@@ -106,8 +106,8 @@ describe('http routes', () => {
     assert.match(csp, /script-src 'self'/);
     assert.match(csp, /frame-ancestors 'self' https:\/\/smartvid\.app/);
     assert.ok(!/unsafe-inline/.test(csp.split(';').find((d) => d.includes('script-src'))));
-    assert.match(await r.text(), /app\.js/);
-    for (const f of ['app.js', 'app.css', 'nav.js']) assert.equal((await fetch(`${base}/_gate/free-audit/${f}`)).status, 200, f);
+    assert.match(await r.text(), /standalone\.js/);
+    for (const f of ['standalone.js', 'standalone.css', 'nav.js', 'handoff.js', 'studio/index.js', 'studio/audit.js', 'studio/market.js', 'studio/studio.css']) assert.equal((await fetch(`${base}/_gate/free-audit/${f}`)).status, 200, f);
   });
   it('ignores paths that are not its own', async () => {
     assert.equal((await fetch(`${base}/audits`)).status, 404);

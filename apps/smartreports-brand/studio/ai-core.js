@@ -2,8 +2,8 @@
 // The two model libraries are loaded through an `engine loader` the page supplies, so this file runs the same in a browser and in the tests (with stand-in engines).
 // A model's words are checked by the same rules as the server's own written summary (ai-check.mjs) before anything is shown, and they are only ever labelled
 // "model estimate" / "written by a model in your browser". They never replace a verified finding.
-import { PERMISSIVE } from '../src/ai-models.mjs';
-import { validateAi } from '../src/ai-check.mjs';
+import { PERMISSIVE } from './ai-models.js';
+import { validateAi } from './ai-check.js';
 
 export const SENTIMENT_LABELS = Object.freeze(['POSITIVE', 'NEGATIVE', 'UNCLEAR']);
 export const MIN_CONFIDENCE = 0.6;

@@ -1,40 +1,33 @@
 // The optional Browser AI page. Off by default: nothing is downloaded until a person presses a filled button and then confirms the size. A model runs in this tab only;
 // what it writes is checked here and again on the server, is always labelled, and reaches the reports only if the person presses "Add to reports".
-import { AiError, createRunner, detectHardware } from './core.mjs';
+// The optional Browser AI screen. Off by default: nothing is downloaded until a person presses a filled button and then confirms the size. A model runs in this tab only;
+// what it writes is checked here and again on the server, is always labelled, and reaches the reports only if the person presses "Add to reports".
+// The two model libraries (@huggingface/transformers, @mlc-ai/web-llm) are imported by name only when a person starts a download, and are resolved by the host's bundler.
+import { AiError, createRunner, detectHardware } from './ai-core.js';
 
-(function () {
-  'use strict';
-  var BASE = '/_gate/free-audit';
-  var id = (new URLSearchParams(location.search).get('id') || '').toLowerCase();
-  var app = document.getElementById('app');
-
-  function h(tag, props) {
-    var el = document.createElement(tag);
-    var kids = Array.prototype.slice.call(arguments, 2);
-    Object.keys(props || {}).forEach(function (k) {
-      if (k === 'class') el.className = props[k];
-      else if (k.indexOf('on') === 0) el.addEventListener(k.slice(2), props[k]);
-      else if (props[k] !== false && props[k] != null) el.setAttribute(k, props[k]);
-    });
-    kids.flat(Infinity).forEach(function (c) { if (c != null && c !== false) el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c); });
-    return el;
-  }
-  function call(method, url, body) {
-    return fetch(url, { method: method, credentials: 'same-origin', headers: { 'X-Requested-With': 'smartreports', 'Content-Type': 'application/json', Accept: 'application/json' }, body: body ? JSON.stringify(body) : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || 'Something went wrong.'); return j; }); });
-  }
+export function mountAi(ctx) {
+  var id = ctx.params.get('id').toLowerCase();
+  var app = ctx.root;
+  var win = ctx.win;
+  var h = ctx.h;
+  var call = ctx.call;
+  var API = ctx.api;
+  var HOSTCFG = ctx.cfg;
   var mb = function (n) { return n >= 1000 ? (n / 1000).toFixed(1) + ' GB' : n + ' MB'; };
   var pct = function (x) { return Math.round(x * 100) + '%'; };
   var TONE = { POSITIVE: 'Positive', NEGATIVE: 'Negative', UNCLEAR: 'Unclear' };
 
-  if (!/^[a-f0-9]{32}$/.test(id)) { app.textContent = ''; app.appendChild(h('p', { class: 'ai-err' }, 'Open this page from a finished audit.')); return; }
+  if (!/^[a-f0-9]{32}$/.test(id)) { app.textContent = ''; app.appendChild(h('p', { class: 'ai-err' }, 'Open this page from a finished audit.')); return { destroy: function () {} }; }
 
-  var cfg; var data; var hw; var runner; var ctl = null;
+  var conf; var data; var hw; var runner; var ctl = null;
   var st = { sentiment: [], summary: null, why: null, busy: null, progress: null, text: '', err: null, confirm: null, models: {} };
 
+  // The model libraries load only now. A host's bundler turns each import() into its own file; the pod's own page supplies cfg.aiLoadEngine instead.
+  // wasmBase is where the ONNX Runtime files are served from: the service's own address by default, or the host's own copy (cfg.aiAssetBase).
   function loadEngine(model, opts) {
-    var file = model.engine === 'webllm' ? 'engine-webllm.js' : 'engine-transformers.js';
-    return import(BASE + '/ai/' + file).then(function (m) { return m.load(model, { host: cfg.base, wasmBase: cfg.wasmBase, onProgress: opts.onProgress, signal: opts.signal }); });
+    var file = model.engine === 'webllm' ? 'engine-webllm' : 'engine-transformers';
+    var get = typeof HOSTCFG.aiLoadEngine === 'function' ? HOSTCFG.aiLoadEngine(file) : file === 'engine-webllm' ? import('./engine-webllm.js') : import('./engine-transformers.js');
+    return Promise.resolve(get).then(function (m) { return m.load(model, { host: conf.base, wasmBase: HOSTCFG.aiAssetBase || conf.wasmBase, onProgress: opts.onProgress, signal: opts.signal }); });
   }
 
   function stop() { if (ctl) ctl.abort(); }
@@ -66,7 +59,7 @@ import { AiError, createRunner, detectHardware } from './core.mjs';
 
   function save(body) {
     st.busy = 'Saving…'; st.err = null; draw();
-    return call('POST', BASE + '/api/jobs/' + id + '/browser-ai', body).then(function (v) { data = v; st.busy = null; draw(); }, function (e) { st.busy = null; st.err = e.message; draw(); });
+    return call('POST', API + '/jobs/' + id + '/browser-ai', body).then(function (v) { data = v; st.busy = null; draw(); }, function (e) { st.busy = null; st.err = e.message; draw(); });
   }
   function addToReports() {
     var body = { models: st.models };
@@ -97,15 +90,15 @@ import { AiError, createRunner, detectHardware } from './core.mjs';
 
   function modelCard(model, can, why, run, runLabel) {
     var inTab = runner.loadedId === model.id;
-    var src = model.licenceSource && model.licenceSource.url ? h('a', { href: model.licenceSource.url, target: '_blank', rel: 'noopener noreferrer' }, 'licence source') : null;
+    var src = model.licenceSource && /^https:\/\//i.test(String(model.licenceSource.url || '')) ? h('a', { href: model.licenceSource.url, target: '_blank', rel: 'noopener noreferrer' }, 'licence source') : null;
     var kids = [
       h('h3', null, model.label),
       h('p', { class: 'ai-small' }, h('span', { class: 'ai-chip ok' }, 'Licence: ' + model.licence), ' ', h('span', { class: 'ai-chip' }, '≈ ' + mb(model.downloadMB) + ' download'), ' ', h('span', { class: 'ai-chip' }, 'revision ' + String(model.revision).slice(0, 8)), ' ', src),
-      h('p', { class: 'ai-small' }, model.note + (model.verifiedOn ? ' Licence read on ' + model.verifiedOn + '.' : '') + ' Downloaded from ' + cfg.base + '.'),
+      h('p', { class: 'ai-small' }, model.note + (model.verifiedOn ? ' Licence read on ' + model.verifiedOn + '.' : '') + ' Downloaded from ' + conf.base + '.'),
     ];
     if (!can) kids.push(h('p', { class: 'ai-warn' }, why));
     else if (st.confirm === model.id) {
-      kids.push(h('p', { class: 'ai-warn' }, 'This downloads about ' + mb(model.downloadMB) + ' from ' + cfg.base + ' into this browser. Continue?'));
+      kids.push(h('p', { class: 'ai-warn' }, 'This downloads about ' + mb(model.downloadMB) + ' from ' + conf.base + ' into this browser. Continue?'));
       kids.push(h('div', { class: 'ai-row' }, h('button', { class: 'btn primary', type: 'button', disabled: Boolean(st.busy), onclick: function () { st.confirm = null; run(model); } }, 'Confirm and download'), h('button', { class: 'btn ghost', type: 'button', onclick: function () { st.confirm = null; draw(); } }, 'Not now')));
     } else kids.push(h('div', { class: 'ai-row' }, h('button', { class: 'btn primary', type: 'button', disabled: Boolean(st.busy), onclick: function () { if (inTab) run(model); else { st.confirm = model.id; draw(); } } }, inTab ? runLabel : 'Download and ' + runLabel.toLowerCase())));
     return h('div', { class: 'ai-card' }, kids);
@@ -116,12 +109,12 @@ import { AiError, createRunner, detectHardware } from './core.mjs';
     var root = h('div', { class: 'ai' });
     root.appendChild(h('h1', null, 'Browser AI (optional)'));
     root.appendChild(h('p', { class: 'muted' }, 'Reads and rewords what this audit found, using a small model that runs inside this browser tab. It is off until you press a button. The audit, its scores and every verified finding work without it and are never changed by it.'));
-    root.appendChild(h('p', { class: 'ai-small' }, h('a', { href: BASE + '#' + id }, '← Back to the audit')));
+    root.appendChild(h('p', { class: 'ai-small' }, h('button', { class: 'link', type: 'button', onclick: function () { ctx.go('audit', { id: id }); } }, '← Back to the audit')));
 
-    var usable = cfg.models; var sModels = usable.filter(function (m) { return m.task === 'sentiment'; }); var gModels = usable.filter(function (m) { return m.task === 'generate'; });
-    if (!cfg.assets || !usable.length) {
-      var why = !cfg.assets && usable.length ? 'This server does not have the Browser AI files.' : 'Browser AI is not turned on for this server.';
-      root.appendChild(h('div', { class: 'ai-card' }, h('h2', null, 'Not available'), h('p', null, why), cfg.refused.map(function (r) { return h('p', { class: 'ai-small' }, r.label + ': ' + r.why + '.'); }), cfg.problems.map(function (p) { return h('p', { class: 'ai-err' }, p + '.'); }),
+    var usable = conf.models; var sModels = usable.filter(function (m) { return m.task === 'sentiment'; }); var gModels = usable.filter(function (m) { return m.task === 'generate'; });
+    if (!conf.assets || !usable.length) {
+      var why = !conf.assets && usable.length ? 'This server does not have the Browser AI files.' : 'Browser AI is not turned on for this server.';
+      root.appendChild(h('div', { class: 'ai-card' }, h('h2', null, 'Not available'), h('p', null, why), conf.refused.map(function (r) { return h('p', { class: 'ai-small' }, r.label + ': ' + r.why + '.'); }), conf.problems.map(function (p) { return h('p', { class: 'ai-err' }, p + '.'); }),
         h('p', { class: 'ai-small' }, 'The operator turns it on by naming one https host to load models from (BROWSER_AI_MODEL_HOST). Nothing is loaded from anywhere else.')));
       app.appendChild(root); return;
     }
@@ -148,7 +141,7 @@ import { AiError, createRunner, detectHardware } from './core.mjs';
     var sec2 = h('div', { class: 'ai-card' }, h('h2', null, 'A plain-words summary'),
       h('p', { class: 'ai-small' }, 'A text model rewords the audit’s own facts. If it uses a number, price, address or promise that is not in the audit, its answer is thrown away.'));
     gModels.forEach(function (m) { sec2.appendChild(modelCard(m, hw.can.generate, hw.reasons.generate, runWrite, 'Write the summary')); });
-    if (!gModels.length) sec2.appendChild(h('p', { class: 'ai-small' }, 'No text model is turned on: ' + cfg.refused.filter(function (r) { return /^llm|writing|text generation|Qwen|SmolLM/i.test(r.label + ' ' + r.why); }).map(function (r) { return r.label + ' (' + r.why + ')'; }).join('; ') + '.'));
+    if (!gModels.length) sec2.appendChild(h('p', { class: 'ai-small' }, 'No text model is turned on: ' + conf.refused.filter(function (r) { return /^llm|writing|text generation|Qwen|SmolLM/i.test(r.label + ' ' + r.why); }).map(function (r) { return r.label + ' (' + r.why + ')'; }).join('; ') + '.'));
     if (st.summary) {
       sec2.appendChild(h('div', { class: 'ai-out' }, h('span', { class: 'ai-model-label' }, 'Written by a model in your browser, check before sending'), '\n\n' + st.summary));
       var recs = {}; (data.input.recs || []).forEach(function (r) { recs[r.id] = r.title; });
@@ -170,10 +163,14 @@ import { AiError, createRunner, detectHardware } from './core.mjs';
     app.appendChild(root);
   }
 
-  window.addEventListener('pagehide', function () { stop(); runner.dispose(); });
-  Promise.all([call('GET', BASE + '/ai-config'), call('GET', BASE + '/api/jobs/' + id + '/browser-ai'), detectHardware()]).then(function (r) {
-    cfg = r[0]; data = r[1]; hw = r[2];
-    runner = createRunner({ loadEngine: loadEngine, models: cfg.models });
+  function shutdown() { stop(); if (runner) runner.dispose(); }
+  ctx.on(win, 'pagehide', shutdown);
+  ctx.cleanup(shutdown);
+  Promise.all([call('GET', API + '/ai-config'), call('GET', API + '/jobs/' + id + '/browser-ai'), detectHardware()]).then(function (r) {
+    if (!ctx.alive()) return;
+    conf = r[0]; data = r[1]; hw = r[2];
+    runner = createRunner({ loadEngine: loadEngine, models: conf.models });
     draw();
-  }).catch(function (e) { app.textContent = ''; app.appendChild(h('p', { class: 'ai-err' }, e instanceof AiError || e instanceof Error ? e.message : 'Could not open Browser AI.')); });
-})();
+  }).catch(function (e) { if (!ctx.alive()) return; app.textContent = ''; app.appendChild(h('p', { class: 'ai-err' }, e instanceof AiError || e instanceof Error ? e.message : 'Could not open Browser AI.')); });
+  return { destroy: shutdown };
+}

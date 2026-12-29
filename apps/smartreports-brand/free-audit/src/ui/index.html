@@ -5,26 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--host-origins-->
 <title>Free site audit · SmartReports</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="/_gate/free-audit/app.css">
+<link rel="stylesheet" href="/_gate/free-audit/studio/studio.css">
+<link rel="stylesheet" href="/_gate/free-audit/standalone.css">
 </head>
 <body>
-<header class="bar">
-  <div class="brand"><span class="dot"></span><strong>SmartReports</strong></div>
-  <nav>
-    <a href="/audits">Audits</a>
-    <a href="/_gate/free-audit" aria-current="page">Free site audit</a>
-    <a href="/_gate/free-audit/market">Market scan</a>
-    <a href="/settings">Settings</a>
-  </nav>
-</header>
-<main id="app">
+<!-- One studio, in apps/smartreports-brand/studio. This page is only a start for it (standalone.js). -->
+<main id="app" data-view="audit" data-autostart="1">
   <noscript>This page needs JavaScript.</noscript>
 </main>
-<script src="/_gate/free-audit/roi.js" defer></script>
-<script src="/_gate/free-audit/gsc.js" defer></script>
 <script src="/_gate/free-audit/handoff.js" defer></script>
-<script src="/_gate/free-audit/app.js" defer></script>
+<script type="module" src="/_gate/free-audit/standalone.js"></script>
 </body>
 </html>

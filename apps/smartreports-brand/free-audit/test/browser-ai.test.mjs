@@ -17,7 +17,7 @@ import { reportsHtml } from '../src/reports/html.mjs';
 import { buildReports } from '../src/reports/model.mjs';
 import { createFreeAuditRoutes, createJobStore } from '../src/routes.mjs';
 import { factsFor } from '../src/summary.mjs';
-import { AiError, MIN_CONFIDENCE, createRunner, detectHardware, normalizeSentiment, writeMessages } from '../browser-ai/core.mjs';
+import { AiError, MIN_CONFIDENCE, createRunner, detectHardware, normalizeSentiment, writeMessages } from '../../studio/ai-core.js';
 import { goodSite, listen } from './fixture.mjs';
 
 const NOW = Date.parse('2026-06-01T12:00:00Z');
@@ -248,13 +248,13 @@ describe('the server side: wording from the audit, saving and the report', () =>
 describe('the engine files', () => {
   it('pin every file to the allow-listed revision, load only from the named host, and never reach a CDN for the runtime', async () => {
     const { readFileSync } = await import('node:fs');
-    const t = readFileSync(new URL('../browser-ai/engine-transformers.mjs', import.meta.url), 'utf8'); const w = readFileSync(new URL('../browser-ai/engine-webllm.mjs', import.meta.url), 'utf8');
+    const t = readFileSync(new URL('../../studio/engine-transformers.js', import.meta.url), 'utf8'); const w = readFileSync(new URL('../../studio/engine-webllm.js', import.meta.url), 'utf8');
     assert.match(t, /resolve\/\$\{model\.revision\}/); assert.match(t, /env\.useWasmCache = false/); assert.match(t, /new URL\(wasmBase, self\.location\.href\)/); assert.match(t, /\^\[a-f0-9\]\{40\}\$/);
     assert.match(w, /resolve\/\$\{model\.revision\}/); assert.match(w, /model_lib: model\.lib/); assert.ok(!/https?:\/\/(?!\$)/.test(t.replace(/\/\/.*$/gm, '')) && !/https?:\/\/(?!\$)/.test(w.replace(/\/\/.*$/gm, '')), 'no address is written into either engine');
   });
   it('a failed model download says what happened in plain words, not the browser\u2019s "Failed to fetch"', async () => {
     const { readFileSync } = await import('node:fs');
-    const src = readFileSync(new URL('../browser-ai/main.js', import.meta.url), 'utf8');
+    const src = readFileSync(new URL('../../studio/ai.js', import.meta.url), 'utf8');
     const m = /function plain\(e\) \{[\s\S]*?\n  \}\n/.exec(src); assert.ok(m, 'the page has one place that words errors');
     const plain = new Function(`${m[0]}; return plain;`)();
     assert.match(plain(new TypeError('Failed to fetch')), /could not be downloaded/); assert.match(plain(new Error('Load failed')), /could not be downloaded/);

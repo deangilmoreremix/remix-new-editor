@@ -1,35 +1,16 @@
 // The market scan page. Everything the public sources say (business names, places, register entries) is untrusted, so the page is built with
 // textContent and createElement only, never innerHTML.
-(function () {
-  'use strict';
-  var BASE = '/_gate/free-audit';
-  var API = BASE + '/api/market';
-  var app = document.getElementById('app');
+// The market scan screen. Everything the public sources say (business names, places, register entries) is untrusted, so the screen is built with
+// textContent and createElement only, never innerHTML.
+export function mountMarket(ctx) {
+  var API = ctx.api + '/market';
+  var app = ctx.root;
+  var win = ctx.win;
   var timer = null;
-
-  function h(tag, props) {
-    var el = document.createElement(tag);
-    var kids = Array.prototype.slice.call(arguments, 2);
-    Object.keys(props || {}).forEach(function (k) {
-      if (k === 'class') el.className = props[k];
-      else if (k.indexOf('on') === 0) el.addEventListener(k.slice(2), props[k]);
-      else if (props[k] !== false && props[k] != null) el.setAttribute(k, props[k]);
-    });
-    kids.flat(Infinity).forEach(function (c) { if (c != null && c !== false) el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c); });
-    return el;
-  }
-  function svg(tag, attrs) {
-    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
-    return el;
-  }
-  function call(method, url, body) {
-    return fetch(url, {
-      method: method, credentials: 'same-origin',
-      headers: { 'X-Requested-With': 'smartreports', 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: body ? JSON.stringify(body) : undefined,
-    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || 'Something went wrong.'); return j; }); });
-  }
+  var h = ctx.h;
+  var svg = ctx.svg;
+  var call = ctx.call;
+  var fileNote = h('p', { class: 'status error', role: 'alert' });
   var tone = function (n) { return n === null || n === undefined ? 'none' : n >= 65 ? 'good' : n >= 45 ? 'ok' : 'bad'; };
   var date = function (s) { try { return new Date(s).toLocaleString(); } catch (e) { return s; } };
   var num = function (n) { return n === null || n === undefined ? '–' : Number(n).toLocaleString('en-US'); };
@@ -137,7 +118,7 @@
         h('tbody', null, show.map(function (b) {
           var ok = /^https?:\/\//i.test(b.website);
           return h('tr', null, h('td', null, b.name), h('td', null, dist(b.distanceM)), h('td', null, ok ? h('span', { class: 'muted' }, b.website.replace(/^https?:\/\//i, '').slice(0, 40)) : h('span', { class: 'chip medium' }, 'none listed')), h('td', null, b.phone || '–'),
-            h('td', null, ok ? h('a', { href: BASE + '?url=' + encodeURIComponent(b.website), class: 'noprint' }, 'Audit site') : null));
+            h('td', null, ok ? h('button', { class: 'link noprint', type: 'button', onclick: function () { ctx.go('audit', { audit: b.website }); } }, 'Audit site') : null));
         }))));
   }
 
@@ -147,9 +128,9 @@
       h('div', { class: 'card hero' }, o.scored ? ring(o.score, o.label) : null,
         h('div', { class: 'hero-t' }, h('h2', null, r.industry.plural.charAt(0).toUpperCase() + r.industry.plural.slice(1) + ' near ' + r.place.short), h('p', { class: 'muted' }, r.place.label),
           h('p', null, h('span', { class: 'pill ' + tone(o.score) }, o.label), ' ', h('span', { class: 'muted' }, o.scored ? 'An indicator built from the factors below, not a forecast.' : 'Too little public data to move the score from the middle.')),
-          h('div', { class: 'actions noprint' }, h('button', { class: 'btn ghost', onclick: function () { window.print(); } }, 'Print / save as PDF'),
-            h('a', { class: 'btn ghost', href: API + '/' + id + '/prospects.csv', download: 'smartreports-prospects.csv' }, 'Download prospect list (CSV)'),
-            h('button', { class: 'btn ghost', onclick: function () { var a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' })), download: 'smartreports-market-scan.json' }); document.body.appendChild(a); a.click(); a.remove(); } }, 'Download JSON')))),
+          h('div', { class: 'actions noprint' }, h('button', { class: 'btn ghost', onclick: function () { ctx.printNode(app.querySelector('.out')); } }, 'Print / save as PDF'),
+            h('button', { class: 'btn ghost', type: 'button', onclick: function () { fileNote.textContent = ''; ctx.download(API + '/' + id + '/prospects.csv', 'smartreports-prospects.csv').catch(function (e) { fileNote.textContent = e.message; }); } }, 'Download prospect list (CSV)'),
+            h('button', { class: 'btn ghost', onclick: function () { ctx.saveText('smartreports-market-scan.json', JSON.stringify(r, null, 2), 'application/json'); } }, 'Download JSON')))),
       o.factors.length ? h('div', { class: 'card' }, h('h3', null, 'Why this score'), h('ul', { class: 'plain' }, o.factors.map(function (f) { return h('li', null, h('span', { class: 'pts ' + (f.points > 0 ? 'up' : 'down') }, (f.points > 0 ? '+' : '') + f.points), ' ', h('strong', null, f.label + '. '), f.note); }))) : null,
       h('div', { class: 'card' }, h('h3', null, 'What to do with this'), h('ul', { class: 'plain' }, r.recommendations.map(function (x) { return h('li', null, h('strong', null, x.area + ': '), x.text); }))),
       r.density ? h('div', { class: 'card' }, h('h3', null, 'Competitor map'), h('p', { class: 'muted' }, (r.density.truncated ? 'At least ' : '') + r.density.count + ' listed in ' + r.density.areaKm2 + ' km² (' + (r.density.truncated ? 'at least ' : '') + r.density.perKm2 + ' per km²). ' + (r.density.truncated ? 'Too many to place on the map, so empty squares are not shown; use a smaller radius.' : r.density.gaps.length ? r.density.gaps.length + ' squares inside the circle list none; the nearest is about ' + r.density.gaps[0].distanceKm + ' km ' + r.density.gaps[0].direction + ' of the centre.' : 'Every square inside the circle has at least one.')), map(r)) : null,
@@ -162,10 +143,10 @@
   var status = h('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
   var out = h('div', { class: 'out' });
   var history = h('div', { class: 'card noprint' });
-  var place = h('input', { type: 'text', id: 'm-place', name: 'place', placeholder: 'Austin, Texas', maxlength: '160', autocomplete: 'off', required: 'required' });
-  var kind = h('select', { id: 'm-kind', name: 'industry' }, h('option', { value: '' }, 'Loading…'));
-  var radius = h('select', { id: 'm-radius', name: 'radiusKm' }, [2, 5, 10, 25].map(function (k) { return h('option', { value: String(k), selected: k === 5 ? 'selected' : false }, k + ' km'); }));
-  var biz = h('input', { type: 'text', id: 'm-biz', name: 'business', placeholder: 'Optional: a business to look up on public registers', maxlength: '100', autocomplete: 'off' });
+  var place = h('input', { type: 'text', id: 'sr-m-place', name: 'place', placeholder: 'Austin, Texas', maxlength: '160', autocomplete: 'off', required: 'required' });
+  var kind = h('select', { id: 'sr-m-kind', name: 'industry' }, h('option', { value: '' }, 'Loading…'));
+  var radius = h('select', { id: 'sr-m-radius', name: 'radiusKm' }, [2, 5, 10, 25].map(function (k) { return h('option', { value: String(k), selected: k === 5 ? 'selected' : false }, k + ' km'); }));
+  var biz = h('input', { type: 'text', id: 'sr-m-biz', name: 'business', placeholder: 'Optional: a business to look up on public registers', maxlength: '100', autocomplete: 'off' });
   var go = h('button', { class: 'btn primary', type: 'submit' }, 'Scan the market');
 
   function setStatus(text, kindName, progress) {
@@ -176,12 +157,12 @@
   }
 
   function poll(id) {
-    clearTimeout(timer);
+    ctx.clear(timer);
     call('GET', API + '/' + id).then(function (j) {
-      if (j.status === 'done') { go.disabled = false; setStatus(''); out.textContent = ''; out.appendChild(report(j.report, id)); location.hash = id; loadHistory(); return; }
+      if (j.status === 'done') { go.disabled = false; setStatus(''); out.textContent = ''; out.appendChild(report(j.report, id)); ctx.sync('market', { id: id }); loadHistory(); return; }
       if (j.status === 'error') { go.disabled = false; setStatus(j.error || 'The scan failed.', 'error'); loadHistory(); return; }
       setStatus(j.stage || 'Working…', '', j.progress || 0);
-      timer = setTimeout(function () { poll(id); }, 1500);
+      timer = ctx.after(function () { poll(id); }, 1500);
     }).catch(function (e) { go.disabled = false; setStatus(e.message, 'error'); });
   }
   function open(id) { out.textContent = ''; go.disabled = true; setStatus('Loading…'); poll(id); }
@@ -209,7 +190,7 @@
     h('h1', null, 'Market scan'),
     h('p', { class: 'muted' }, 'Pick a town and a kind of business. SmartReports lists the local competitors, shows where the map has gaps, finds businesses with no website, and adds the area’s demographics, how crowded the industry is, local wages and unemployment. It uses free public data (OpenStreetMap, the US Census, the Bureau of Labor Statistics) and needs no keys.'),
     h('div', { class: 'mform' },
-      h('label', { for: 'm-place' }, 'Town or address', place), h('label', { for: 'm-kind' }, 'Kind of business', kind), h('label', { for: 'm-radius' }, 'Radius', radius), h('label', { for: 'm-biz' }, 'Business to look up (optional)', biz),
+      h('label', { for: 'sr-m-place' }, 'Town or address', place), h('label', { for: 'sr-m-kind' }, 'Kind of business', kind), h('label', { for: 'sr-m-radius' }, 'Radius', radius), h('label', { for: 'sr-m-biz' }, 'Business to look up (optional)', biz),
       h('div', null, go)), status);
 
   call('GET', API + '/industries').then(function (j) {
@@ -218,7 +199,9 @@
     j.industries.forEach(function (x) { kind.appendChild(h('option', { value: x.tag }, x.plural.charAt(0).toUpperCase() + x.plural.slice(1))); });
   }).catch(function () { kind.textContent = ''; kind.appendChild(h('option', { value: '' }, 'Could not load the list')); });
 
-  app.appendChild(form); app.appendChild(out); app.appendChild(history);
+  app.appendChild(form); app.appendChild(fileNote); app.appendChild(out); app.appendChild(history);
   loadHistory();
-  if (/^#[a-f0-9]{32}$/.test(location.hash)) open(location.hash.slice(1));
-})();
+  var openId = ctx.params.get('id').toLowerCase();
+  if (/^[a-f0-9]{32}$/.test(openId)) open(openId);
+  return { destroy: function () { ctx.clear(timer); } };
+}
