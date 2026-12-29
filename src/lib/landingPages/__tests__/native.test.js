@@ -29,6 +29,17 @@ describe('form prefill (names only, never email)', () => {
     expect(v.root.innerHTML).not.toContain('maya@brightline.com');
   });
 
+  it('prefills a name in the same case the page shows, and leaves a mixed-case one alone', () => {
+    expect(prefillFor('name', { firstname: 'dana', lastname: 'SMITH' })).toBe('Dana Smith');
+    expect(prefillFor('firstname', { firstname: 'SAM' })).toBe('Sam');
+    expect(prefillFor('company', { company: 'acme dental' })).toBe('Acme Dental');
+    expect(prefillFor('company', { company: 'RIVER CAFE LLC' })).toBe('RIVER CAFE LLC');
+    expect(prefillFor('company', { company: 'iPhone Repair Co' })).toBe('iPhone Repair Co');
+    expect(prefillFor('name', { firstname: 'Maria', lastname: 'McDonald' })).toBe('Maria McDonald');
+    const v = renderLandingPage({ page: page(defaultConfig('personal')), tokens: { firstname: 'dana', lastname: 'smith', company: 'acme dental' } });
+    expect(q(v, '[name=name]').value).toBe('Dana Smith');
+  });
+
   it('shows empty fields when there is no contact', () => {
     const v = renderLandingPage({ page: page(defaultConfig('personal')), tokens: {} });
     expect(q(v, '[name=name]').value).toBe('');

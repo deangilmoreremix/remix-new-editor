@@ -755,7 +755,8 @@ export function formatTranscript(items = []) {
  * email is private by design (the contact lookup never returns it), so it is never revealed to a link holder.
  */
 export function prefillFor(key, tokens = {}) {
-  const t = (k) => String(tokens[k] ?? '').trim();
+  // The same name case the page text shows (fixByKey leaves a role or city alone), so the form box agrees with "Made for Acme Dental".
+  const t = (k) => fixByKey(k, String(tokens[k] ?? '').trim());
   if (key === 'name') return [t('firstname'), t('lastname')].filter(Boolean).join(' ');
   if (key === 'firstname' || key === 'lastname' || key === 'company' || key === 'role' || key === 'city') return t(key);
   return '';
