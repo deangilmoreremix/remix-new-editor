@@ -1,14 +1,19 @@
 // @vitest-environment jsdom
-// Task 07, remix host: the SmartReports page believes a message only from its own frame, at the service's origin, and only a well-formed one. It answers a hello with
-// the actions THIS site can open (Video Pages opens its picker with the audit's text copy seeded, as a draft), and each action only opens a studio with the business filled in.
+// Remix host: the native SmartReports studio mounts into this page for a person with paid access (no iframe), calls only this site's same-origin API with that person's
+// Clerk token and own key, and offers the direct actions THIS site can open (Video Pages opens its picker with the audit's text copy seeded, as a draft), and each action only opens a studio with the business filled in.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../lib/clerkEntitlements.js', () => ({ hasPaidAccess: () => true, waitForClerkLoaded: async () => ({ addListener: () => () => {} }) }));
-vi.mock('../../lib/openaiKeyHeader.js', () => ({ openaiKeyHeader: () => ({}) }));
+const clerkState = vi.hoisted(() => ({ paid: true, listener: null }));
+vi.mock('../../lib/clerkEntitlements.js', () => ({
+  hasPaidAccess: () => clerkState.paid,
+  waitForClerkLoaded: async () => ({ addListener: (cb) => { clerkState.listener = cb; return () => { clerkState.listener = null; }; } }),
+}));
+const keyState = vi.hoisted(() => ({ key: '' }));
+vi.mock('../../lib/openaiKeyHeader.js', () => ({ openaiKeyHeader: () => (keyState.key ? { 'X-OpenAI-Key': keyState.key } : {}) }));
 vi.mock('../../lib/thumbnails.js', () => ({ createEditorBanner: () => document.createElement('div') }));
 const go = vi.hoisted(() => ({ calls: [] }));
 vi.mock('../../lib/smartsalesLinks.js', () => ({ openBusinessPractice: (a) => { go.calls.push(a); } }));
-import { SmartReportsPage, runHandoff, HOST_ACTIONS } from '../SmartReportsPage.js';
+import { SmartReportsPage, SMARTREPORTS_API, createApiFetch, handleAction, leadParams, runHandoff, HOST_ACTIONS } from '../SmartReportsPage.js';
 import { BRIEFING_KEY } from '../../lib/smartsales/briefing.ts';
 
 const ORIGIN = 'https://smartreports.example.com';
@@ -17,46 +22,27 @@ const body = (over = {}) => ({
   facts: [{ text: 'Describes itself as: Plumber', provenance: 'discovered', from: 'website', source: 'https://acme.example/', collectedAt: '2026-06-01T12:00:00.000Z' }],
   brand: { colors: ['#0057b8'], logoUrl: '' }, services: [], offers: [], ctas: [], findings: [], proposal: { saved: false, packages: [] }, reportId: 'a'.repeat(32), createdAt: '2026-06-01T12:00:00.000Z', ...over,
 });
-const handoff = (action, payload = body()) => ({ type: 'smartreports:handoff', v: 1, action, payload });
 const flush = async () => { for (let i = 0; i < 12; i += 1) await Promise.resolve(); };
 
-async function mount(search = '') {
+async function mount(search = '', { answer = () => new Response('{"jobs":[]}', { status: 200, headers: { 'content-type': 'application/json' } }) } = {}) {
   window.history.pushState(null, '', `/smartreports${search}`);
   window.Clerk = { user: { id: 'user_a' }, session: { getToken: async () => 'tok' }, loaded: true };
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ url: `${ORIGIN}/_gate/exchange?token=T` }), { status: 200, headers: { 'content-type': 'application/json' } })));
+  const fetchSpy = vi.fn(async () => answer());
+  vi.stubGlobal('fetch', fetchSpy);
   const page = SmartReportsPage(); document.body.appendChild(page); await flush();
-  const frame = page.querySelector('iframe');
-  const post = vi.spyOn(frame.contentWindow, 'postMessage');
-  const send = (data, { origin = ORIGIN, source = frame.contentWindow } = {}) => { window.dispatchEvent(new window.MessageEvent('message', { data, origin, source })); };
-  return { page, frame, post, send };
+  return { page, fetchSpy };
 }
+const urls = (spy) => spy.mock.calls.map((c) => String(c[0]));
+const headersOf = (spy, part) => new Headers((spy.mock.calls.find((c) => String(c[0]).includes(part)) || [])[1]?.headers);
 
-describe('SmartReports page: messages from its frame', () => {
-  beforeEach(() => { localStorage.clear(); sessionStorage.clear(); go.calls.length = 0; });
+describe('SmartReports page: the native studio and its direct actions', () => {
+  beforeEach(() => { localStorage.clear(); sessionStorage.clear(); go.calls.length = 0; clerkState.paid = true; keyState.key = ''; });
   afterEach(() => { document.body.innerHTML = ''; vi.unstubAllGlobals(); vi.restoreAllMocks(); delete window.Clerk; });
 
   it('offers practice, thumbnail, Video Pages, personalize and outreach', () => { expect(HOST_ACTIONS).toEqual(['practice', 'thumbnail', 'video-page', 'personalize', 'outreach']); });
 
-  it('answers a hello with the offered actions, to the frame origin only', async () => {
-    const { send, post } = await mount();
-    send({ type: 'smartreports:hello', v: 1 });
-    expect(post).toHaveBeenCalledTimes(1);
-    expect(post.mock.calls[0]).toEqual([{ type: 'smartreports:host', v: 1, actions: ['practice', 'thumbnail', 'video-page', 'personalize', 'outreach'] }, ORIGIN]);
-  });
-
-  it('ignores another origin, another window, a bad shape or an action this site does not offer', async () => {
-    const { send, post } = await mount();
-    send({ type: 'smartreports:hello', v: 1 }, { origin: 'https://evil.example' });
-    send(handoff('practice'), { origin: 'https://evil.example' });
-    send(handoff('practice'), { source: window }); send(handoff('practice'), { source: null });
-    send({ ...handoff('practice'), v: 9 }); send(handoff('delete-everything')); send(handoff('practice', { business: { name: '' } })); send('practice'); send(null);
-    await flush();
-    expect(post).not.toHaveBeenCalled(); expect(go.calls).toEqual([]); expect(localStorage.getItem(BRIEFING_KEY)).toBeNull();
-  });
-
   it('practice saves a SmartSales briefing and opens SmartSales; nothing is sent to the business', async () => {
-    const { send } = await mount();
-    send(handoff('practice', body({ findings: [{ id: 'seo-1', title: 'Shared titles', action: 'Write a unique title for each page.', impact: 'high', effort: 'low', priority: 'high', service: 'Local SEO tune-up', evidence: [] }] })));
+    await runHandoff({ action: 'practice', payload: body({ findings: [{ id: 'seo-1', title: 'Shared titles', action: 'Write a unique title for each page.', impact: 'high', effort: 'low', priority: 'high', service: 'Local SEO tune-up', evidence: [] }] }) });
     await flush();
     const b = JSON.parse(localStorage.getItem(BRIEFING_KEY));
     expect(b).toMatchObject({ v: 1, source: 'smartreports', businessName: 'Acme Plumbing', website: 'https://acme.example/' });
@@ -140,20 +126,92 @@ describe('SmartReports page: messages from its frame', () => {
     expect(localStorage.getItem('outreach-draft-v1')).toBe(was); expect(opened).toBe(0);
   });
 
-  it('accepts at most ten handoffs a minute', async () => {
-    const { send } = await mount();
-    for (let i = 0; i < 15; i += 1) send(handoff('practice'));
-    await flush();
-    expect(go.calls).toHaveLength(10);
+  // ---- the native studio in this page ----
+  it('draws the studio into the page for a person with paid access: no iframe, no other site', async () => {
+    const { page } = await mount();
+    expect(page.querySelector('iframe')).toBeNull();
+    expect(page.querySelector('.sr-studio')).not.toBeNull();
+    expect(page.querySelector('a[href*="github.com/deangilmoreremix/remix-new-editor"]')).not.toBeNull();   // the AGPL source link stays
   });
 
-  it('starts the frame on the free audit with a business from Lead Finder in the address', async () => {
-    const { frame } = await mount(`?website=${encodeURIComponent('https://acme.example/')}&name=Acme%20Co&place=Austin`);
-    const u = new URL(frame.src);
-    expect([u.searchParams.get('token'), u.searchParams.get('audit'), u.searchParams.get('name'), u.searchParams.get('place')]).toEqual(['T', 'https://acme.example/', 'Acme Co', 'Austin']);
+  it('asks only this site\'s own API, with the person\'s Clerk token, and wakes the service first', async () => {
+    const { fetchSpy } = await mount();
+    const seen = urls(fetchSpy);
+    expect(seen.length).toBeGreaterThan(0);
+    for (const u of seen) expect(u.startsWith(`${SMARTREPORTS_API}/`)).toBe(true);
+    expect(seen).toContain(`${SMARTREPORTS_API}/health`);
+    expect(seen.some((u) => u.startsWith(`${SMARTREPORTS_API}/jobs`))).toBe(true);
+    expect(headersOf(fetchSpy, '/jobs').get('authorization')).toBe('Bearer tok');
   });
-  it('ignores an address that is not a web address', async () => {
-    const { frame } = await mount(`?website=${encodeURIComponent('javascript:alert(1)')}`);
-    expect(new URL(frame.src).searchParams.get('audit')).toBeNull();
+
+  it('sends the person\'s own OpenAI key only as the x-openai-key header of those calls, and nothing without one', async () => {
+    const none = await mount();
+    expect(headersOf(none.fetchSpy, '/jobs').get('x-openai-key')).toBeNull();
+    document.body.innerHTML = ''; vi.unstubAllGlobals();
+    keyState.key = 'sk-test-' + 'k'.repeat(40);
+    const own = await mount();
+    expect(headersOf(own.fetchSpy, '/jobs').get('x-openai-key')).toBe(keyState.key);
+    for (const u of urls(own.fetchSpy)) expect(u).not.toContain(keyState.key);
+    expect(document.body.innerHTML).not.toContain(keyState.key);
+  });
+
+  it('shows Unlock and asks nothing when the person has no paid access', async () => {
+    clerkState.paid = false;
+    const { page, fetchSpy } = await mount();
+    expect(page.querySelector('.sr-studio')).toBeNull();
+    expect(page.textContent).toMatch(/included with SmartVideo full access/);
+    expect(page.querySelector('button')?.textContent).toBe('Unlock');
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('starts clean when another person signs in, and removes everything when the page closes', async () => {
+    const { page, fetchSpy } = await mount();
+    const first = page.querySelector('.sr-studio');
+    window.Clerk.user = { id: 'user_b' };
+    clerkState.listener?.(); await flush();
+    expect(page.querySelector('.sr-studio')).not.toBe(first);
+    expect(first.isConnected).toBe(false);
+    clerkState.paid = false; clerkState.listener?.(); await flush();
+    expect(page.querySelector('.sr-studio')).toBeNull();
+    clerkState.paid = true; clerkState.listener?.(); await flush();
+    page.cleanup(); await flush();
+    expect(page.querySelector('.sr-studio')).toBeNull();
+    const calls = fetchSpy.mock.calls.length; await flush();
+    expect(fetchSpy.mock.calls.length).toBe(calls);   // nothing keeps polling after the page closed
+  });
+
+  it('asks the person to sign in again when the service says they are signed out', async () => {
+    const { page } = await mount('', { answer: () => new Response('{"error":"UNAUTHENTICATED"}', { status: 401, headers: { 'content-type': 'application/json' } }) });
+    await flush(); await flush();
+    expect(page.querySelector('.sr-studio')).toBeNull();
+    expect(page.textContent).toMatch(/Sign in or unlock/);
+  });
+
+  it('reads a business from Lead Finder as the free audit\'s prefill, only when it is a web address', () => {
+    const p = leadParams(`website=${encodeURIComponent('https://acme.example/')}&name=Acme%20Co&place=Austin`);
+    expect([p.get('audit'), p.get('name'), p.get('place')]).toEqual(['https://acme.example/', 'Acme Co', 'Austin']);
+    expect(leadParams(`website=${encodeURIComponent('javascript:alert(1)')}`).get('audit')).toBeNull();
+    expect(leadParams('').get('audit')).toBeNull();
+  });
+
+  it('createApiFetch adds the token when there is one, and sends the call anyway when signed out', async () => {
+    const base = vi.fn(async () => new Response('{}'));
+    await createApiFetch(() => ({ session: { getToken: async () => 'abc' } }), base)('/api/smartreports/v1/jobs', { headers: { 'X-Requested-With': 'smartreports' } });
+    expect(new Headers(base.mock.calls[0][1].headers).get('authorization')).toBe('Bearer abc');
+    expect(new Headers(base.mock.calls[0][1].headers).get('x-requested-with')).toBe('smartreports');
+    await createApiFetch(() => ({ session: { getToken: async () => { throw new Error('signed out'); } } }), base)('/x');
+    expect(new Headers(base.mock.calls[1][1].headers).get('authorization')).toBeNull();
+  });
+
+  it('checks what an audit says before any studio opens: an action this site does not offer, or a business without a name, opens nothing', async () => {
+    const events = [];
+    expect(await handleAction({ action: 'delete-everything', payload: body() })).toMatch(/could not be opened/);
+    expect(await handleAction({ action: 'practice', payload: { business: { name: '' } } })).toMatch(/could not be opened/);
+    expect(await handleAction({ action: 'practice', payload: 'not an object' })).toMatch(/could not be opened/);
+    expect(await handleAction()).toMatch(/could not be opened/);
+    expect(go.calls).toEqual([]); expect(localStorage.getItem(BRIEFING_KEY)).toBeNull(); expect(events).toEqual([]);
+    // a good one goes through the same path, with its text fields cleaned
+    expect(await handleAction({ action: 'practice', payload: body({ business: { name: 'Acme <b>Plumbing</b>', website: 'https://acme.example/', industry: 'Plumber', place: 'Austin, TX', category: 'Plumber' } }) })).toBe('');
+    expect(go.calls).toHaveLength(1);
   });
 });

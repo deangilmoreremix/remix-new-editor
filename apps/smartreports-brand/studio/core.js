@@ -127,6 +127,15 @@ export function createScope(root, cfg, shared) {
 
   // The reports and the brand kit are whole web pages of their own. They are shown in an inert frame: no scripts, no navigation, its own strict policy
   // (a <meta> tag in the page), so nothing the audited site said can run. The frame is the report, never SmartReports itself.
+  // The report page carries one script and a Print button of its own (they only work in a page that may run scripts). In this inert frame the script could not run (the browser
+  // would log an error each time) and the button would do nothing next to the studio's own Print button, so both are left out. Nothing else of the page is changed.
+  function inertPage(html) {
+    try {
+      var d = new DOMParser().parseFromString(html, 'text/html');
+      Array.prototype.forEach.call(d.querySelectorAll('script, #print'), function (n) { n.remove(); });
+      return '<!doctype html>' + d.documentElement.outerHTML;
+    } catch (e) { return html; }
+  }
   var viewer = null;
   function closeViewer() { if (viewer) { var u = viewer.url; viewer.el.remove(); viewer = null; if (u) freeUrl(u); } }
   function viewPage(url, title) {
@@ -148,10 +157,9 @@ export function createScope(root, cfg, shared) {
       return r.text();
     }).then(function (html) {
       if (viewer !== mine || !live) return;
-      var u = blobUrl(new Blob([html], { type: 'text/html' }));
-      mine.url = u;
+      // The page goes in as the frame's own document (srcdoc), not as a blob address: a host's frame-src policy does not apply to it, so no host needs a policy change.
       // No allow-scripts: nothing in the page can run. allow-same-origin lets this studio's own Print button reach the frame; allow-modals lets that print open.
-      frame = b.h('iframe', { class: 'sr-viewer-frame', sandbox: 'allow-same-origin allow-modals', referrerpolicy: 'no-referrer', title: title || 'Report', src: u });
+      frame = b.h('iframe', { class: 'sr-viewer-frame', sandbox: 'allow-same-origin allow-modals', referrerpolicy: 'no-referrer', title: title || 'Report', srcdoc: inertPage(html) });
       note.remove(); el.appendChild(frame); printBtn.removeAttribute('disabled');
     }).catch(function (e) { if (viewer === mine) note.textContent = (e && e.message) || 'The report could not be opened.'; });
   }

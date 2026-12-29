@@ -50,7 +50,7 @@ Returned handle: `destroy()`, `refreshActions()` (draw again after `actions` cha
   `innerHTML` with remote data, links are only drawn for `http(s)` addresses, colours are checked. `core.js` holds the element builders, the request path
   (`raw`/`call`: `cfg.fetch`, the key header, the 401 rule, abort on destroy), downloads and the report viewer.
 - **Report pages** ("View") are fetched through `cfg.fetch` and shown in an inert frame inside the studio: `sandbox="allow-same-origin allow-modals"`, no scripts, the page's
-  own strict `<meta>` policy, a blob address. The studio's own Print button prints that frame. Printing a screen's report ("Print / save as PDF") prints it
+  own strict `<meta>` policy, as the frame's own document (`srcdoc`, no blob address). The studio's own Print button prints that frame. Printing a screen's report ("Print / save as PDF") prints it
   alone in a hidden, inert frame with the studio's styles. The frame is the report, never SmartReports itself.
 - **Lazy screens.** `index.js` imports `./video.js` and `./ai.js` only when those screens are opened. `video.js` imports `./video-app.jsx` (React, `react-dom/client`,
   `remotion`, `@remotion/web-renderer`, `@remotion/media`, all imported by name); Browser AI imports `@huggingface/transformers` and `@mlc-ai/web-llm` (by name, in
@@ -65,8 +65,7 @@ Returned handle: `destroy()`, `refreshActions()` (draw again after `actions` cha
 - The two bundler paths: resolve `react`, `react-dom/client`, `remotion`, `@remotion/web-renderer`, `@remotion/media`, `@huggingface/transformers`, `@mlc-ai/web-llm` from the host's own `node_modules`; compile `.jsx`.
 - The API: a same-origin function at `cfg.api` (see `docs/SMARTREPORTS_NATIVE_STUDIO.md`) that signs and forwards to the pod. Paths used: `${api}/jobs[/...]`, `${api}/market[/...]`,
   `${api}/agency/logo`, `${api}/ai-config`.
-- CSP of the host page (only where it has one): `img-src blob:` (screenshots, logo), `frame-src blob:` (the report viewer) and `style-src 'unsafe-inline'` for that frame (a blob frame
-  inherits the page's policy), `media-src blob:` and `worker-src blob:` (video report, voiceover), `connect-src` for `https://www.remotion.pro` (Remotion's licence metering) and, for Browser AI, the model host
+- CSP of the host page (only where it has one): `img-src blob:` (screenshots, logo) and `style-src 'unsafe-inline'` for the report frame (it is an inline frame, so it inherits the page's policy; `frame-src` does not apply to it), `media-src blob:` and `worker-src blob:` (video report, voiceover), `connect-src` for `https://www.remotion.pro` (Remotion's licence metering) and, for Browser AI, the model host
   named by `ai-config` (and `script-src 'wasm-unsafe-eval'`). Without those the screen that needs one says so or stays plain; nothing else breaks.
 - Browser AI only: copy `onnxruntime-web/dist/ort-wasm-simd-threaded.{mjs,wasm}` to a path of the host and pass it as `cfg.aiAssetBase`, or set `cfg.ai = false`.
 - The handoff: list `cfg.actions` and implement `cfg.onAction` (open the other studio with the business filled in; text only).

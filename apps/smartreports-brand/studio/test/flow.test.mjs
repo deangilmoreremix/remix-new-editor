@@ -68,7 +68,8 @@ describe('the audit screen against the real routes', () => {
     const frame = await until(() => h.root.querySelector('iframe.sr-viewer-frame'), 'the viewer');
     const sandbox = frame.getAttribute('sandbox');
     assert.ok(!/allow-scripts/.test(sandbox) && !/allow-top-navigation|allow-popups|allow-forms/.test(sandbox), sandbox);
-    assert.match(frame.getAttribute('src'), /^blob:/);
+    assert.equal(frame.getAttribute('src'), null, 'the page is the frame\'s own document, not an address a host policy must allow');
+    assert.match(frame.getAttribute('srcdoc'), /<html|<!doctype/i);
     assert.ok(fetch.calls.some((c) => /reports\/all\.html\?view=1$/.test(c.url)));
     assert.equal(h.root.querySelectorAll('iframe').length, 1, 'only the inert report frame, never SmartReports itself');
     h.root.querySelector('.sr-viewer button.ghost').click(); // Close
