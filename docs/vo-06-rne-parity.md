@@ -452,3 +452,29 @@ Each item was diffed against this repository first (path mapping `apps/video-out
 
 ### Tests (all of the new ones fail on the code before this port)
 `src/lib/outreach/__tests__/batchRun.test.js` (41), `research/approvedVars.test.ts`, `research/approvedVarsPanel.test.ts`, `research/approvedVarsNoSend.test.ts`, `review-trail.test.ts`, `src/lib/landingPages/__tests__/approvedVariantFields.test.js`, `approvedVariantRender.test.jsx`; `prospectRetry.test.js` updated for the new `voice` field of a plan.
+
+### VO-10 merge ledger and what is still to port (docs-only tracker, checked against the GitHub API on 2026-12-29)
+
+Every row was read from `gh api repos/<owner>/<repo>/pulls/<n>` (`merged`, `merge_commit_sha`, `merged_at`, `base.ref`). RNE merges go to `develop`; OpenHiggsBolt (OHB) merges go to `main`. GitHub reports each of these pull requests as `merged: true`.
+
+| VO-10 slice | RNE PR | RNE merge commit on `develop` | OHB PR | OHB merge commit on `main` | OHB merged at (UTC) | In RNE |
+| --- | --- | --- | --- | --- | --- | --- |
+| A: batch reliability | 694 (A and B together) | `608f9d52dd7480b42406dd443592b1d317655207` (2026-12-28T23:29:25Z) | 539 | `ad27e10e0323bfa608c00af5109c77416abb413e` | 2026-12-28T20:12:53Z | Yes, via 694 |
+| B: approved business variables | 694 (same PR) | `608f9d52dd7480b42406dd443592b1d317655207` | 537 | `06fea344dc47e4e44859ee7aec38321254e49137` | 2026-12-28T19:45:06Z | Yes, via 694 |
+| C: thumbnails on pages, draft pages review and sharing | none | none | 543 | `17c8c33844a35e40a495538794e4e1401ba9c5d0` | 2026-12-28T20:53:56Z | **No** |
+| D1: Lead Finder follows the OpenStreetMap usage policies | none | none | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 2026-12-29T00:21:02Z | **No** |
+| D2: honest engagement analytics | none | none | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | 2026-12-28T20:37:16Z | **No** |
+
+**Ported to RNE (A and B, via PR 694), with the documented skips (see the two "skipped" tables above):** slice A is ported except the composed-layout thumbnail Pause hook (RNE has no `thumb/studioBridge.js`). Slice B is ported except the pieces that need files RNE does not have: there is no personal-page variant builder, no Review card, no `research/facts.js` and no `research/messagePack.js`. So approved variables reach scripts, emails and thumbnails, but **not personal pages yet**; `variantFields()` / `cleanVariantFields()` are the ready hand-over.
+
+**Still to port to RNE (not started; nothing below is in RNE today):**
+- Slice C (OHB 543): each prospect's thumbnail on their page, the draft pages review, sharing, and the Review card.
+- Slice D1 (OHB 544): the Lead Finder policy, including the shared geocoding client, the sequential Overpass fallback and the ODbL attribution.
+- Slice D2 (OHB 541): analytics honesty, including the null-versus-0 report, booking click versus booking, the watch-time column and the reconcile helper.
+- The slice B hand-over into personal pages (`approvedProfileFor` / `buildProspectVariant`), which waits on a personal-page variant builder in RNE.
+
+**Limitations (the same honest list as the VO-10 slice documents):**
+- The evidence is mocked or synthetic only: unit tests and a production build (for RNE), and stand-in or synthetic data in OHB.
+- Nothing was verified against live Overpass or Nominatim, a live Supabase project, real traffic, or a deployed page.
+- No browser run of the full Generate flow with Pause/Resume in RNE, and no production run of either app.
+- Nothing in VO-10 is production-verified (VO-12 is not done).
