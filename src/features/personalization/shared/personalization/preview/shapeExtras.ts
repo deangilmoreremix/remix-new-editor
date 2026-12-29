@@ -406,6 +406,8 @@ export interface SweepBox { left: number; top: number; right: number; bottom: nu
  */
 export function shapeSweepBox(s: ShapeLayer, boxW: number, boxH: number, compW: number, compH: number, samples = 48): SweepBox | null {
   const m = s.motionPath
+  // Keyframes that move, scale or tilt the shape (with or without a motion path) are swept frame by frame, the way the layer draws them.
+  if (s.keyframes?.some((k) => k.dx !== undefined || k.dy !== undefined || k.scale !== undefined || k.rotation !== undefined)) return keyframeSweepBox(s, boxW, boxH, compW, compH, samples)
   if (!m) return null
   const d = motionPathPx(m, compW, compH)
   const len = getLength(d)
@@ -430,4 +432,34 @@ export function shapeSweepBox(s: ShapeLayer, boxW: number, boxH: number, compW: 
     box = box ? { left: Math.min(box.left, b.left), top: Math.min(box.top, b.top), right: Math.max(box.right, b.right), bottom: Math.max(box.bottom, b.bottom) } : b
   }
   return box
+}
+
+/** The union box over the shape's life when keyframes (move / size / tilt) act on it, on top of any motion path: sampled per frame with the same maths as `maskPathAt` / `ShapesLayer`. */
+function keyframeSweepBox(s: ShapeLayer, boxW: number, boxH: number, compW: number, compH: number, samples: number): SweepBox {
+  const kfs = s.keyframes ?? []
+  const lastKf = Math.max(...kfs.map((k) => k.frame))
+  const m = s.motionPath
+  const motionEnd = m ? s.startFrame + s.animationDelay + m.delay + m.duration : 0
+  const lo = s.startFrame
+  let hi = Math.max(lastKf, motionEnd, lo)
+  if (s.endFrame !== undefined && s.endFrame >= lo) hi = Math.min(hi, s.endFrame)
+  const frames = new Set<number>()
+  for (let i = 0; i <= samples; i++) frames.add(Math.round(lo + ((hi - lo) * i) / samples))
+  for (const k of kfs) if (k.frame >= lo && k.frame <= hi) frames.add(k.frame)
+  const cx = s.x * compW, cy = s.y * compH
+  let box: SweepBox | null = null
+  for (const f of frames) {
+    const mo = motionPathState(s, f, compW, compH)
+    const kf = keyframeStateFor(kfs, f)
+    const kr = (kf.rotation * Math.PI) / 180
+    const x = cx + (mo.x * Math.cos(kr) - mo.y * Math.sin(kr)) * kf.scale + kf.dx * compW
+    const y = cy + (mo.x * Math.sin(kr) + mo.y * Math.cos(kr)) * kf.scale + kf.dy * compH
+    const r = ((s.rotation + mo.rotation + kf.rotation) * Math.PI) / 180
+    const bw = boxW * kf.scale, bh = boxH * kf.scale
+    const ew = Math.abs(bw * Math.cos(r)) + Math.abs(bh * Math.sin(r))
+    const eh = Math.abs(bw * Math.sin(r)) + Math.abs(bh * Math.cos(r))
+    const b: SweepBox = { left: x - ew / 2, top: y - eh / 2, right: x + ew / 2, bottom: y + eh / 2 }
+    box = box ? { left: Math.min(box.left, b.left), top: Math.min(box.top, b.top), right: Math.max(box.right, b.right), bottom: Math.max(box.bottom, b.bottom) } : b
+  }
+  return box as SweepBox
 }

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { defaultShape, MASK_MAIN_TARGET, normalizeShapes, type ShapeLayer } from '../shapes'
-import { maskClipPathFor, maskPathAt } from '../shapeExtras'
+import { maskClipPathFor, maskPathAt, shapeSweepBox } from '../shapeExtras'
+import { listOverlayItems, itemRect } from '../overlayItems'
+import { buildPlacementInput } from '../placement/buildInput'
+import { createDefaultPreviewSettings } from '../presets'
 
 const star = (over: Partial<ShapeLayer> = {}) => defaultShape('star', 'shape-star-1', { x: 0.5, y: 0.5, width: 0.4, height: 0.4, maskTarget: MASK_MAIN_TARGET, animation: 'none', ...over })
 /** Bounding box of the numbers in a mask path (all coordinates are absolute composition px). */
@@ -66,5 +69,40 @@ describe('mask keyframes', () => {
     const s = star({ motionPath: { preset: 'arc', dx: 0.3, dy: 0, delay: 0, duration: 30 }, keyframes: [{ frame: 0, easing: 'linear', dx: 0 }, { frame: 30, easing: 'linear', dx: 0.1 }] })
     const a = bbox(maskPathAt(s, 0, W, H)!), b = bbox(maskPathAt(s, 30, W, H)!)
     expect((b.l + b.r) / 2 - (a.l + a.r) / 2).toBeCloseTo(0.4 * W, 0)
+  })
+})
+
+describe('selection box and collision use the real geometry', () => {
+  const W = 1920, H = 1080
+  const rect = (over: Partial<ShapeLayer> = {}) => defaultShape('rect', 'shape-rect-1', { x: 0.5, y: 0.5, width: 0.2, height: 0.1, animation: 'none', ...over })
+  it('a keyframed shape sweeps the box it covers (move + scale + tilt)', () => {
+    const s = rect({ keyframes: [{ frame: 0, easing: 'linear', dx: 0, scale: 1 }, { frame: 30, easing: 'linear', dx: 0.3, scale: 2 }] })
+    const box = shapeSweepBox(s, 0.2 * W, 0.1 * H, W, H)!
+    expect(box.left).toBeCloseTo(0.5 * W - 0.1 * W, 0)
+    expect(box.right).toBeCloseTo(0.8 * W + 0.2 * W, 0)
+    expect(box.bottom - box.top).toBeCloseTo(0.1 * H * 2, 0)
+  })
+  it('opacity-only keyframes do not widen the box', () => {
+    expect(shapeSweepBox(rect({ keyframes: [{ frame: 0, easing: 'linear', opacity: 0 }, { frame: 20, easing: 'linear', opacity: 1 }] }), 100, 50, W, H)).toBeNull()
+  })
+  it('motion path + keyframes are swept together and still cover the whole trip', () => {
+    const s = rect({ motionPath: { preset: 'arc', dx: 0.3, dy: 0, delay: 0, duration: 30 }, keyframes: [{ frame: 0, easing: 'linear', dy: 0 }, { frame: 30, easing: 'linear', dy: 0.2 }] })
+    const box = shapeSweepBox(s, 0.2 * W, 0.1 * H, W, H)!
+    expect(box.right).toBeGreaterThan(0.8 * W)
+    expect(box.bottom).toBeGreaterThan(0.5 * H + 0.2 * H)
+  })
+  it('without keyframes the sweep is exactly what it was', () => {
+    const s = rect({ motionPath: { preset: 'arc', dx: 0.3, dy: 0, delay: 0, duration: 30 } })
+    expect(shapeSweepBox(s, 0.2 * W, 0.1 * H, W, H)).toEqual(shapeSweepBox({ ...s, keyframes: [{ frame: 0, easing: 'linear', opacity: 1 }] }, 0.2 * W, 0.1 * H, W, H))
+  })
+  it('the overlay item of a keyframed shape carries the sweep; a mask shape is flagged and is no obstacle for text placement', () => {
+    const settings = { ...createDefaultPreviewSettings(), shapes: [rect({ keyframes: [{ frame: 0, easing: 'linear', dx: 0 }, { frame: 30, easing: 'linear', dx: 0.3 }] }), star()] }
+    const items = listOverlayItems(settings)
+    expect(items.find((i) => i.id === 'shape-rect-1')!.sweep).toBeTruthy()
+    expect(items.find((i) => i.id === 'shape-star-1')!.mask).toBe(true)
+    const input = buildPlacementInput({ settings, brand: settings.brandColors } as never)
+    expect(input.fixedBoxes?.map((b) => b.id)).toEqual(['shape-rect-1'])
+    const r = itemRect(items.find((i) => i.id === 'shape-rect-1')!, settings.width, settings.height)
+    expect(r.width).toBeGreaterThan(0.2 * settings.width + 0.29 * settings.width)
   })
 })

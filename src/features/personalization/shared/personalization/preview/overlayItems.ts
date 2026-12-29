@@ -51,6 +51,8 @@ export interface OverlayItem {
   posterRadius?: number
   /** A shape that moves along a path: the box it covers over its whole trip (composition px, rotation included). Collision checks and the stage use it instead of the base box. */
   sweep?: SweepBox
+  /** A mask shape: it is not drawn (it clips another layer or the main picture), so it blocks nothing. */
+  mask?: boolean
 }
 
 export interface ItemSettings {
@@ -90,6 +92,7 @@ function shapeItem(s: ShapeLayer, compW: number, compH: number): OverlayItem {
     resize: linear ? 'horizontal' : UNIFORM_KINDS.has(s.kind) ? 'uniform' : 'free',
     rotatable: s.kind !== 'progress-bar' && s.kind !== 'counter',
     sweep: shapeSweepBox(s, g.width, h, compW, compH) ?? undefined,
+    mask: s.maskTarget ? true : undefined,
   }
 }
 
