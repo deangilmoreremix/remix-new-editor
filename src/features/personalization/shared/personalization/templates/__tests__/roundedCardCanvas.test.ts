@@ -131,3 +131,12 @@ describe('unpaintableProp names the first unsupported property', () => {
     expect(unpaintableProp({ ...base, backgroundImage: 'url(a.png)' })).toContain('background-image')
   })
 })
+
+describe('slice final50: LayoutUnit-quantised snapping', () => {
+  it('takes a half-pixel tie up even when the measured value carries float noise', async () => {
+    const { snapBox, snapChildInCard, q64 } = await import('../designs/webExportCompat/roundedCardCanvas')
+    expect(q64(389.49997)).toBe(389.5)
+    expect(snapBox({ left: 10, top: 389.49997, width: 20, height: 100 }).top).toBe(390)
+    expect(snapChildInCard({ left: 14.49997, top: 14.49997, width: 20, height: 20 }, { left: 10, top: 10 }).left).toBe(15)
+  })
+})

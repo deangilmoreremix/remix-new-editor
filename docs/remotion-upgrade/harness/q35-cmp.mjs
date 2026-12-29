@@ -15,6 +15,11 @@ page.on('console', (m) => { if (m.text().startsWith('DBG')) console.log(m.text()
 await page.goto(`http://localhost:${process.env.PORT}/`, { waitUntil: 'networkidle' }); await page.waitForFunction(() => window.__ready === true)
 if (flags.includes('dom')) await page.evaluate(() => window.__masonryCanvas(false))
 for (const f of flags) if (f.startsWith('imgm=')) await page.evaluate((m) => window.__masonryImgMode(m), f.slice(5))
+if (flags.includes('cover=blink')) await page.evaluate(() => window.__masonryCover('blink'))
+if (flags.includes('cover=crop')) await page.evaluate(() => window.__masonryCover('crop'))
+if (flags.includes('lu=off')) await page.evaluate(() => window.__lu(false))
+if (flags.includes('dbgimg')) await page.evaluate(() => { window.__dbgImg = true })
+if (flags.includes('img=stage')) await page.evaluate(() => window.__masonryImgStage(true))
 if (flags.includes('img=card')) await page.evaluate(() => window.__masonryImgStage(false)) // final50: an <img> snapped in the card's space
 for (const f of flags) { if (f === 'stagetext') await page.evaluate(() => window.__stageText('all')); if (f === 'nostage') await page.evaluate(() => window.__stageText('off')); if (f.startsWith('rot=')) await page.evaluate((m) => window.__rotSnap(m), f.slice(4)); if (f.startsWith('tc=')) await page.evaluate((m) => window.__textCard(+m), f.slice(3)); if (f.startsWith('sa=')) await page.evaluate((m) => window.__masonryShAa(m === 'on'), f.slice(3)); if (f.startsWith('pc=')) await page.evaluate((m) => window.__masonryPadClip(m === 'on'), f.slice(3)); if (f.startsWith('tt=')) await page.evaluate((m) => window.__masonryTileTex(m), f.slice(3)); if (f === 'oldrel') await page.evaluate(() => { window.__masonryCardRel(false); window.__textCard(0) }); if (f === 'old35') await page.evaluate(() => window.__masonryFinal35(false)); if (f === 'norich') await page.evaluate(() => window.__masonryRich(false)); if (f.startsWith('snap=')) await page.evaluate((m) => window.__masonryTextSnap(m), f.slice(5)) }
 await page.evaluate(() => { window.__mu = [] })

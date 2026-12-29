@@ -172,9 +172,12 @@ function snapCoord(env: PaintEnv, isCard: boolean, axis: 0 | 1, v: number): numb
   return Math.round(v)
 }
 
-let imgStageSnap = true
+let imgCoverMode: 'crop' | 'blink' = 'blink'
+/** Harness hook (slice final50): how an `object-fit: cover` picture is drawn (`crop` = the source window into the float box, `blink` = the snapped whole picture clipped by the box). */
+export function setMasonryImgCoverMode(mode: 'crop' | 'blink'): void { imgCoverMode = mode }
+let imgStageSnap = false
 export type MasonryImgSnapMode = 'stage' | 'card' | 'cardx' | 'cardy'
-let imgSnapMode: MasonryImgSnapMode = 'stage'
+let imgSnapMode: MasonryImgSnapMode = 'card'
 
 /** Harness/test hook (slice final38): false = an <img> is snapped in the card's space like any box. */
 export function setMasonryImgStageSnap(value: boolean): void {
@@ -516,7 +519,19 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
         ctx.save()
         // `none` can draw beyond the image's own box: the picture is clipped to it (a whole-pixel rectangle, so the clip's missing anti-aliasing does not show)
         if (cs.objectFit === 'none' || cs.objectFit === 'scale-down') { ctx.beginPath(); ctx.rect(box.left, box.top, box.width, box.height); ctx.clip() }
-        ctx.drawImage(el, fit.sx, fit.sy, fit.sw, fit.sh, box.left + fit.dx, box.top + fit.dy, fit.dw, fit.dh)
+        const blinkCover = imgCoverMode === 'blink' && cs.objectFit === 'cover' && pos && pos.x.unit === '%' && pos.y.unit === '%' && !isCard
+        if (blinkCover) {
+          // Blink (ImagePainter): the replaced content rect of `cover` is the WHOLE scaled picture laid out in LayoutUnits, snapped to whole pixels like a box and
+          // drawn with the full source, and the box clips it (slice final50)
+          const abs = floatBox(env, el)
+          const k = Math.max(abs.width / el.naturalWidth, abs.height / el.naturalHeight)
+          const dw = el.naturalWidth * k
+          const dh = el.naturalHeight * k
+          const want: LayoutBox = { left: abs.left + (abs.width - dw) * (pos.x.value / 100), top: abs.top + (abs.height - dh) * (pos.y.value / 100), width: dw, height: dh }
+          const d = cardRelativeSnap && cardIsTransformed(env.cardScale) && !imgStageSnap ? snapChildInCard(want, env.cardLocal) : snapBox(want)
+          ctx.beginPath(); ctx.rect(box.left, box.top, box.width, box.height); ctx.clip()
+          ctx.drawImage(el, 0, 0, el.naturalWidth, el.naturalHeight, d.left, d.top, d.width, d.height)
+        } else ctx.drawImage(el, fit.sx, fit.sy, fit.sw, fit.sh, box.left + fit.dx, box.top + fit.dy, fit.dw, fit.dh)
         ctx.restore()
       }
     }
