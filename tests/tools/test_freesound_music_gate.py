@@ -37,6 +37,7 @@ def calls(monkeypatch):
                 "id": 7, "name": "Drone", "duration": 40, "username": "alice",
                 "previews": {"preview-hq-mp3": "https://cdn.freesound.org/p.mp3"},
                 "tags": ["music"], "avg_rating": 4.5,
+                "license": "http://creativecommons.org/licenses/by/4.0/",
             }]}).encode())
         return _Resp(b"mp3-bytes")
 
@@ -86,3 +87,5 @@ def test_switch_on_restores_search_download_and_attribution(calls, monkeypatch, 
     assert result.data["freesound_url"] == "https://freesound.org/people/alice/sounds/7/"
     assert result.data["license"] == "Creative Commons (check individual sound license)"
     assert result.data["name"] == "Drone"
+    assert result.data["license_url"] == "http://creativecommons.org/licenses/by/4.0/"
+    assert "license" in calls[0]  # requested in `fields` so the credit can link the licence page

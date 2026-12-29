@@ -189,6 +189,8 @@ class FreesoundMusic(BaseTool):
                 "output": str(output_path),
                 "format": "mp3",
                 "license": "Creative Commons (check individual sound license)",
+                # The credit must link the sound's own licence page (the API's `license` field is that URL).
+                "license_url": sound.get("license") or "",
                 "freesound_url": f"https://freesound.org/people/{sound.get('username', '')}/sounds/{sound.get('id', '')}/",
                 "results_found": len(search_result),
             },
@@ -207,7 +209,7 @@ class FreesoundMusic(BaseTool):
             "query": query,
             "filter": f"duration:[{min_dur} TO {max_dur}]",
             "sort": "rating_desc",
-            "fields": "id,name,duration,previews,tags,avg_rating,username",
+            "fields": "id,name,duration,previews,tags,avg_rating,username,license",
             "token": api_key,
             "page_size": 15,
         })
