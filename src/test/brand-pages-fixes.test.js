@@ -91,14 +91,14 @@ describe('Photo Studio', () => {
   it('follows the brand dropdown for the logo and the saved brand', () => {
     expect(src).toMatch(/let selectedBrand/);
     expect(src).toMatch(/selectedBrand = b \|\| null/);
-    expect(src).toContain('logoUrl: state.logoUrl || null');
-    expect(src).not.toMatch(/logoUrl: selectedBrand\?\.logoUrl \|\| null,\s*category/); // the generate call must not use the first brand
+    expect(src).toContain('logoUrl: brandAtStart?.logoUrl || null'); // the brand chosen when generating started
+    expect(src).not.toMatch(/logoUrl: brands\[0\]/); // the generate call must not use the first brand
   });
   it('Animate is a button that hands the photo to Animate Studio, not a root-relative link', () => {
     expect(src).not.toMatch(/href="\/animate/);
-    expect(src).toContain('data-photo-animate');
-    expect(src).toContain("sessionStorage.setItem('storyboard_animate_frame'");
-    expect(src).toMatch(/navigate\('animate'/); // with the brand: navigate('animate', { brandId })
+    expect(src).toContain("sourceType: 'photoshoot'");
+    // animateLink builds /animate?image=&sourceType=photoshoot&sourceId=&brandId= and navigates inside the app
+    expect(fs.readFileSync('src/lib/brandLinks.js', 'utf8')).toContain("navigate(route, params)");
   });
   it('the Animate hand-off key is the one Animate Studio reads', () => {
     expect(fs.readFileSync('src/components/AnimatePage.js', 'utf8')).toContain("sessionStorage.getItem('storyboard_animate_frame')");

@@ -26,71 +26,181 @@ describe('recommended platforms', () => {
   });
 });
 
-describe('campaign wizard', () => {
-  const run = async (concept) => {
-    muapiMock.text.mockResolvedValue(JSON.stringify({ concepts: [concept] }));
-    const { CampaignWizard } = await import('../components/CampaignWizard.js');
-    const el = CampaignWizard();
-    [...el.querySelectorAll('div.cursor-pointer')].find((d) => d.textContent.includes('Product launch')).click();
-    el.querySelector('button[data-action="generate-concepts"]').click();
-    await vi.waitFor(() => expect(el.querySelector('button[data-action="select-concept"]')).toBeTruthy());
-    return el;
-  };
+describe('campaign page: concepts and per-concept asset generation', () => {
   const concept = { title: 'T <img src=x onerror="window.__xss=1">', theme: 'th', key_message: 'km', hook: 'The hook', cta: 'Go', tone_notes: 'warm', visual_direction: 'Neon skyline', recommended_platforms: ['instagram', 'banner'] };
+  const mount = async (concepts = [concept], assets = []) => {
+    localStorage.setItem('brand_campaigns', JSON.stringify([{ id: 'c1', brandId: 'b1', goal: 'product-launch', direction: 'summer', concepts, createdAt: '2026-01-01T00:00:00Z' }]));
+    localStorage.setItem('brand_assets', JSON.stringify(assets));
+    at('?campaignId=c1');
+    const { CampaignPage } = await import('../components/CampaignPage.js');
+    return CampaignPage();
+  };
 
   it('shows Hook, Key message, CTA, Tone and Visual on each concept, as text not markup', async () => {
-    const el = await run(concept);
-    const card = el.querySelector('button[data-action="select-concept"]').closest('div.cursor-pointer');
+    const el = await mount();
+    const card = el.querySelector('[data-concept="0"]');
     for (const t of ['Hook', 'The hook', 'Key message', 'CTA', 'Tone', 'warm', 'Visual', 'Neon skyline']) expect(card.textContent).toContain(t);
     expect(card.querySelector('img')).toBeNull();
     expect(window.__xss).toBeUndefined();
   });
-  it('ticks the recommended platforms when a concept is chosen, counts them, and labels the button', async () => {
-    const el = await run(concept);
-    el.querySelector('button[data-action="select-concept"]').click();
-    const on = [...el.querySelectorAll('button[data-platform]')].filter((b) => b.className.includes('bg-primary')).map((b) => b.dataset.platform);
+  it('hides a row whose value is empty', async () => {
+    const el = await mount([{ title: 'Only', hook: 'H' }]);
+    const labels = [...el.querySelectorAll('[data-concept="0"] dt')].map((d) => d.textContent);
+    expect(labels).toEqual(['Hook']);
+  });
+  it('the platform panel is closed by default and toggles Generate assets → / Hide platforms', async () => {
+    const el = await mount();
+    const toggle = el.querySelector('[data-action="toggle-platforms"]');
+    const panel = el.querySelector('[data-platform-panel]');
+    expect(toggle.textContent).toBe('Generate assets →');
+    expect(panel.hidden).toBe(true);
+    toggle.click();
+    expect(toggle.textContent).toBe('Hide platforms');
+    expect(panel.hidden).toBe(false);
+  });
+  it('ticks the recommended platforms, counts them, and labels the button', async () => {
+    const el = await mount();
+    const on = [...el.querySelectorAll('input[data-platform]')].filter((b) => b.checked).map((b) => b.dataset.platform);
     expect(on).toEqual(['instagram-feed', 'instagram-story', 'web-banner']);
     expect(el.querySelector('[data-selected-count]').textContent).toBe('3 selected');
-    const gen = el.querySelector('button[data-action="generate-assets"]');
+    const gen = el.querySelector('[data-action="generate-assets"]');
     expect(gen.textContent).toBe('Generate 3');
     expect(gen.disabled).toBe(false);
   });
+  it('ticks ALL 8 platforms when nothing in recommended_platforms matches', async () => {
+    const el = await mount([{ ...concept, recommended_platforms: ['google_ad', 'tiktok'] }]);
+    expect([...el.querySelectorAll('input[data-platform]')].filter((b) => b.checked)).toHaveLength(8);
+    expect(el.querySelector('[data-action="generate-assets"]').textContent).toBe('Generate 8');
+  });
   it('the count and button follow every tick and untick; with none ticked the button is disabled', async () => {
-    const el = await run({ ...concept, recommended_platforms: [] });
-    el.querySelector('button[data-action="select-concept"]').click();
-    const gen = el.querySelector('button[data-action="generate-assets"]');
+    const el = await mount();
+    el.querySelectorAll('input[data-platform]').forEach((b) => { if (b.checked) { b.checked = false; b.dispatchEvent(new Event('change')); } });
+    const gen = el.querySelector('[data-action="generate-assets"]');
     expect(gen.disabled).toBe(true);
     expect(el.querySelector('[data-selected-count]').textContent).toBe('0 selected');
-    el.querySelector('button[data-platform="linkedin"]').click();
-    el.querySelector('button[data-platform="youtube"]').click();
+    for (const id of ['linkedin', 'youtube']) { const b = el.querySelector(`input[data-platform="${id}"]`); b.checked = true; b.dispatchEvent(new Event('change')); }
     expect(gen.textContent).toBe('Generate 2');
     expect(gen.disabled).toBe(false);
-    el.querySelector('button[data-platform="linkedin"]').click();
-    expect(gen.textContent).toBe('Generate 1');
+  });
+  it('generates with concurrency 3, shows per-platform progress, and one failure does not stop the others', async () => {
+    let inFlight = 0; let peak = 0;
+    muapiMock.text.mockImplementation(async () => {
+      inFlight += 1; peak = Math.max(peak, inFlight);
+      await new Promise((r) => setTimeout(r, 5));
+      inFlight -= 1;
+      return '{"headline":"H","body":"B","cta":"C"}';
+    });
+    muapiMock.image.mockResolvedValue('https://img/new.png');
+    muapiMock.imageEdit.mockImplementation(async (_p, _r, aspect) => { if (aspect === '9:16') throw new Error('x'); return 'https://img/edit.png'; });
+    muapiMock.image.mockRejectedValueOnce(new Error('boom '.repeat(40)));
+    const el = await mount([{ ...concept, recommended_platforms: [] }]);
+    el.querySelector('[data-action="generate-assets"]').click();
+    await vi.waitFor(() => expect(el.querySelectorAll('[data-concept-assets] a[data-asset-id]').length).toBeGreaterThan(0));
+    await vi.waitFor(() => expect(el.querySelector('[data-action="generate-assets"]').textContent).toBe('Generate 8'));
+    expect(peak).toBeLessThanOrEqual(3);
+    expect(peak).toBeGreaterThan(1);
+    const saved = JSON.parse(localStorage.getItem('brand_assets'));
+    expect(saved.length).toBeGreaterThanOrEqual(7);
+    expect(saved.every((a) => a.campaignId === 'c1' && a.variants.conceptIndex === 0)).toBe(true);
+  });
+  it('groups generated assets under their own concept and links them to the editor', async () => {
+    const el = await mount([{ title: 'A' }, { title: 'B' }], [
+      { id: 'a1', campaignId: 'c1', platform: 'linkedin', format: 'LinkedIn — Feed (1:1)', headline: 'H1', cta: 'Go', imageUrl: 'https://img/1.png', variants: { conceptIndex: 1, platformId: 'linkedin' } },
+      { id: 'a2', campaignId: 'c1', platform: 'email', headline: 'H2', variants: { platformId: 'email' } }, // no conceptIndex -> concept 0
+    ]);
+    const c0 = el.querySelector('[data-concept="0"]');
+    const c1 = el.querySelector('[data-concept="1"]');
+    expect(c0.textContent).toContain('Generated assets (1)');
+    expect(c0.querySelector('[data-asset-id="a2"]')).toBeTruthy();
+    expect(c1.querySelector('[data-asset-id="a1"]')).toBeTruthy();
+    const link = c1.querySelector('[data-asset-id="a1"]');
+    expect(link.getAttribute('href')).toContain('/asset-edit?id=a1');
+    expect(link.textContent).toContain('LinkedIn — Feed (1:1)');
+    expect(link.textContent).toContain('H1');
+    expect(link.textContent).toContain('Edit →');
+    expect(c0.querySelector('[data-asset-id="a2"]').textContent).toContain('no image');
+  });
+  it('shows the header (brand link, direction, New campaign) and the empty state', async () => {
+    const el = await mount([]);
+    expect(el.querySelector('h1').textContent).toBe('Product launch');
+    expect(el.querySelector('[data-campaign-for]').textContent).toContain('— “summer”');
+    expect(el.querySelector('[data-campaign-for] a').textContent).toContain('Acme');
+    expect([...el.querySelectorAll('a')].some((a) => a.textContent === 'New campaign')).toBe(true);
+    expect(el.querySelector('[data-no-concepts]').textContent).toBe('No concepts were saved for this campaign. Try regenerating.');
   });
 });
 
-describe('Photo Studio recent photoshoots', () => {
+describe('new campaign form', () => {
+  it('preselects "product launch", has the upstream placeholder, and saves 4 concepts then opens the campaign', async () => {
+    muapiMock.text.mockResolvedValue(JSON.stringify([{ title: 'A' }, { title: 'B' }, { title: 'C' }, { title: 'D' }]));
+    const { CampaignWizard, DIRECTION_PLACEHOLDER } = await import('../components/CampaignWizard.js');
+    const el = CampaignWizard();
+    expect(el.querySelector('[data-goal="product-launch"]').getAttribute('aria-checked')).toBe('true');
+    expect(el.querySelector('textarea').placeholder).toBe(DIRECTION_PLACEHOLDER);
+    expect(el.textContent).toContain('Custom direction (optional)');
+    const btn = el.querySelector('[data-action="generate-concepts"]');
+    expect(btn.textContent).toBe('Generate 4 concepts');
+    el.querySelector('[data-goal="sales"]').click();
+    el.querySelector('textarea').value = '  summer  ';
+    el.querySelector('textarea').dispatchEvent(new Event('input'));
+    btn.click();
+    expect(btn.textContent).toBe('Generating concepts…');
+    expect(btn.disabled).toBe(true);
+    await vi.waitFor(() => expect(JSON.parse(localStorage.getItem('brand_campaigns') || '[]')).toHaveLength(1));
+    const c = JSON.parse(localStorage.getItem('brand_campaigns'))[0];
+    expect(c).toMatchObject({ brandId: 'b1', goal: 'sales', direction: 'summer' });
+    expect(c.concepts).toHaveLength(4);
+    expect(muapiMock.text.mock.calls[0][0]).toContain('USER DIRECTION: summer');
+  });
+  it('shows a red error box when generation fails', async () => {
+    muapiMock.text.mockRejectedValue(new Error('no credits'));
+    const { CampaignWizard } = await import('../components/CampaignWizard.js');
+    const el = CampaignWizard();
+    el.querySelector('[data-action="generate-concepts"]').click();
+    await vi.waitFor(() => expect(el.querySelector('[role="alert"]').textContent).toContain('no credits'));
+  });
+});
+
+describe('Photo Studio results', () => {
   const shots = [
-    { id: 's1', brandId: 'b1', imageUrl: 'https://img/1.png', styleLabel: 'Scandi living', styleId: 'scandi_living', aspect: '16:9' },
-    { id: 's2', brandId: 'b1', imageUrl: 'https://img/2.png', styleLabel: 'Dark techy', styleId: 'dark_techy', aspect: '1:1' },
+    { id: 's1', brandId: 'b1', imageUrl: 'https://img/1.png', styleLabel: 'Scandi living', styleId: 'scandi_living', category: 'home', aspect: '16:9' },
+    { id: 's2', brandId: 'b1', imageUrl: 'https://img/2.png', styleLabel: 'Dark techy', styleId: 'dark_techy', category: 'tech', aspect: '1:1' },
     { id: 's3', brandId: 'other', imageUrl: 'https://img/3.png', styleLabel: 'Not mine', styleId: 'x', aspect: '1:1' },
+    { id: 's4', brandId: null, imageUrl: 'https://img/4.png', styleLabel: 'No brand shot', styleId: 'y', aspect: '1:1' },
   ];
-  it('lists this brand\'s saved shots (not other brands\'), with Open and Animate', async () => {
+  it('lists this brand\'s saved shots (not other brands\'), each with an image link, style, category and Animate →', async () => {
     localStorage.setItem('brand_photoshoots', JSON.stringify(shots));
     const { PhotoStudioPage } = await import('../components/PhotoStudioPage.js');
     const el = PhotoStudioPage();
     const cards = el.querySelectorAll('[data-photoshoot-id]');
     expect([...cards].map((c) => c.dataset.photoshootId)).toEqual(['s1', 's2']);
-    expect(el.querySelector('[data-photo-history]').textContent).toContain('Recent photoshoots');
-    const open = cards[0].querySelector('a');
+    const open = cards[0].querySelector('[data-photo-open]');
     expect(open.getAttribute('href')).toBe('https://img/1.png');
     expect(open.getAttribute('target')).toBe('_blank');
     expect(open.getAttribute('rel')).toContain('noopener');
+    expect(cards[0].textContent).toContain('Scandi living');
+    expect(cards[0].textContent).toContain('home');
+    const animate = cards[0].querySelector('[data-animate-link]');
+    expect(animate.textContent).toBe('Animate →');
+    const href = new URL(animate.getAttribute('href'), 'http://x');
+    expect(href.pathname).toBe('/animate');
+    expect(Object.fromEntries(href.searchParams)).toEqual({ image: 'https://img/1.png', sourceType: 'photoshoot', sourceId: 's1', brandId: 'b1' });
   });
-  it('shows nothing (no empty heading) when the brand has no shots', async () => {
+  it('with "No brand logo" selected, shows only the shots made with no brand', async () => {
+    localStorage.setItem('brand_photoshoots', JSON.stringify(shots));
     const { PhotoStudioPage } = await import('../components/PhotoStudioPage.js');
-    expect(PhotoStudioPage().querySelector('[data-photo-history]').textContent).toBe('');
+    const el = PhotoStudioPage();
+    const sel = [...el.querySelectorAll('select')].find((s) => s.textContent.includes('No brand logo'));
+    sel.value = ''; sel.dispatchEvent(new Event('change'));
+    expect([...el.querySelectorAll('[data-photoshoot-id]')].map((c) => c.dataset.photoshootId)).toEqual(['s4']);
+    expect(el.querySelector('[data-brand-context]').hidden).toBe(true);
+  });
+  it('shows the empty state and the brand context line', async () => {
+    const { PhotoStudioPage } = await import('../components/PhotoStudioPage.js');
+    const el = PhotoStudioPage();
+    expect(el.querySelector('[data-photo-empty]').textContent).toBe('No shots yet. Upload a product and pick a style.');
+    expect(el.querySelector('[data-brand-context]').textContent).toBe('Brand context: Acme <b>Co</b>');
+    expect(el.textContent).toContain('Results');
   });
   it('a brand name with markup is shown as text in the dropdown', async () => {
     const { PhotoStudioPage } = await import('../components/PhotoStudioPage.js');
