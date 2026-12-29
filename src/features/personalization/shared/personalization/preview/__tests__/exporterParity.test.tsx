@@ -124,6 +124,14 @@ describe('the real text of a right-to-left paragraph, as the exporter draws it',
     // Hebrew only: punctuation is right to left (odd level), a number is not.
     expect(ltrChars(realRuns('שלום, עולם (x) 12', 0, analyzeRuns('שלום, עולם (x) 12')))).toBe('12')
   })
+  it('final54: a per-word entrance unit made only of a number (1,234.5) in a Hebrew paragraph is written one character at a time, like the plain text', () => {
+    const base = { lines: ['שלום עולם 1,234.5'], rows: true, mode: 'word' as const, frame: 90, startFrame: 0, fps: 30, motion: undefined, animation: 'slide-up' as const, fontSizePx: 100, plain: true, host: { direction: 'rtl' as const } }
+    const out = html(React.createElement(MotionText, base))
+    expect([...out.matchAll(/data-testid="ltr-char" style="direction:ltr">([^<]*)</g)].map((m) => m[1]).join('')).toBe('1,234.5')
+    // The Hebrew words stay whole units, and a left-to-right paragraph is unchanged.
+    expect(out).toContain('>שלום<')
+    expect(html(React.createElement(MotionText, { ...base, lines: ['Save 1,234.5 today'], host: { direction: 'ltr' as const } }))).not.toContain('ltr-char')
+  })
   it('does nothing in a left-to-right paragraph, and does not touch Arabic-run numbers (letter-spacing 0 runs)', () => {
     expect(analyzeRuns('Save 1,234.5 today').ltr).toBeUndefined()
     expect(realRuns('Save 1,234.5 today', 0, analyzeRuns('Save 1,234.5 today'))).toBe('Save 1,234.5 today')
