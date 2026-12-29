@@ -70,13 +70,13 @@ async function readBody(req) {
  * @returns {(args: { req: Request, rest: string, userId: string, secret: string, origin: string, openaiKey?: string }) => Promise<Response>}
  *   `rest` is restOf(req.url) (checked by the caller). The person is whoever the host verified; nothing in the browser's request can change that.
  */
-export function createForwarder({ signRequest, site, fetchImpl = fetch, now = Date.now }) {
+export function createForwarder({ signRequest, site, fetchImpl = null, now = Date.now }) {
   return async function forward({ req, rest, userId, secret, origin, openaiKey = '' }) {
     const method = req.method.toUpperCase();
     const body = isWrite(method) ? await readBody(req) : Buffer.alloc(0);
     if (body === null) return fail(413, 'TOO_LARGE', 'That request is too large.');
     const path = `/_api/v1${rest}`;
-    const send = () => fetchImpl(`${origin}${path}`, {
+    const send = () => (fetchImpl || globalThis.fetch)(`${origin}${path}`, { // looked up per call, so a host or a test can replace the global
       method,
       redirect: 'manual',
       signal: AbortSignal.timeout(POD_TIMEOUT_MS),

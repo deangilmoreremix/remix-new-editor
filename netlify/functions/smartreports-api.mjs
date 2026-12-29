@@ -28,7 +28,7 @@ export { restOf, sameSiteWrite };
 /** The pod's origin: https only (http://localhost is allowed outside production). */
 export const smartreportsOrigin = (env = process.env) => podOrigin(env.SMARTREPORTS_URL, { production: env.CONTEXT === 'production' });
 
-export function createHandler({ check = createPaidAccessCheck(), env = process.env, now = Date.now, fetchImpl = fetch } = {}) {
+export function createHandler({ check = createPaidAccessCheck(), env = process.env, now = Date.now, fetchImpl = null } = {}) {
   const forward = createForwarder({ signRequest, site: SITE, fetchImpl, now });
   return async function smartreportsApi(req) {
     const method = req.method.toUpperCase();
