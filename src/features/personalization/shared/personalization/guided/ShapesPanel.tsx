@@ -5,7 +5,7 @@ import { Shapes, Trash2, Copy } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { ColorField } from './editor/ColorField'
 import { C, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
-import { BADGE_STYLES, MASK_MAIN_TARGET, MAX_SHAPES, PATH_PRESETS, PATH_PRESET_IDS, SHAPE_KINDS, SHAPE_KIND_LABELS, defaultShape, isChartKind, nextShapeId, normalizeMotionPath, safePathData, type BadgeStyle, type PathPresetId, type ShapeKind, type ShapeLayer, type ShapeMotionPath } from '../preview/shapes'
+import { BADGE_STYLES, MASK_MAIN_TARGET, MAX_CHART_VALUES, MAX_DONUT_VALUES, MAX_EXTRA_SERIES, MAX_CHART_VALUE, MAX_SHAPES, PATH_PRESETS, PATH_PRESET_IDS, SHAPE_KINDS, SHAPE_KIND_LABELS, defaultShape, isChartKind, nextShapeId, normalizeMotionPath, safePathData, type BadgeStyle, type ChartSeries, type PathPresetId, type ShapeKind, type ShapeLayer, type ShapeMotionPath } from '../preview/shapes'
 import type { PreviewAnimationId, PreviewInputProps } from '../preview/types'
 
 const ANIMATIONS: { id: PreviewAnimationId; label: string }[] = [
@@ -162,17 +162,23 @@ export function ShapesPanel({ inputProps, selectedId: controlledId, onSelectedCh
               {isChartKind(selected.kind) && (
                 <div data-testid="shape-chart-controls" style={{ display: 'grid', gap: 6 }}>
                   <label style={{ display: 'grid', gap: 2, fontSize: 11, color: C.muted }}>
-                    {selected.kind === 'donut-chart' ? 'Slice sizes (comma separated, 2 to 8)' : 'Values (0 to 100, comma separated, 2 to 8)'}
-                    <input data-testid="shape-values" style={{ ...inputStyle, minHeight: 30 }} defaultValue={(selected.values ?? []).join(', ')} key={selected.id} onBlur={(e) => { const v = e.target.value.split(/[,\s]+/).map(Number).filter((n) => Number.isFinite(n)).slice(0, 8).map((n) => Math.max(0, Math.min(100, n))); if (v.length >= 2) patch(selected.id, { values: v }) }} />
+                    {selected.kind === 'donut-chart' ? `Slice sizes (comma separated, 2 to ${MAX_DONUT_VALUES})` : `Values (comma separated, 2 to ${MAX_CHART_VALUES}; any size)`}
+                    <input data-testid="shape-values" style={{ ...inputStyle, minHeight: 30 }} defaultValue={(selected.values ?? []).join(', ')} key={`${selected.id}-values-${(selected.values ?? []).length}`} onBlur={(e) => { const v = parseNumberList(e.target.value, selected.kind === 'donut-chart' ? MAX_DONUT_VALUES : MAX_CHART_VALUES); if (v.length >= 2) patch(selected.id, { values: v }) }} />
                   </label>
                   <label style={{ display: 'grid', gap: 2, fontSize: 11, color: C.muted }}>
-                    Labels (comma separated, in the same order)
-                    <input data-testid="shape-labels" style={{ ...inputStyle, minHeight: 30 }} defaultValue={(selected.labels ?? []).join(', ')} key={`${selected.id}-labels`} placeholder="Mon, Tue, Wed" onBlur={(e) => { const l = e.target.value.split(',').map((t) => t.trim()).slice(0, 8); patch(selected.id, { labels: l.some(Boolean) ? l : undefined }) }} />
+                    Labels (comma separated, in the same order; long lists show every other or every third name)
+                    <input data-testid="shape-labels" style={{ ...inputStyle, minHeight: 30 }} defaultValue={(selected.labels ?? []).join(', ')} key={`${selected.id}-labels`} placeholder="Mon, Tue, Wed" onBlur={(e) => { const l = e.target.value.split(',').map((t) => t.trim()).slice(0, selected.kind === 'donut-chart' ? MAX_DONUT_VALUES : MAX_CHART_VALUES); patch(selected.id, { labels: l.some(Boolean) ? l : undefined }) }} />
                   </label>
                   <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                     <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}><input type="checkbox" data-testid="shape-show-values" checked={!!selected.showValues} onChange={(e) => patch(selected.id, { showValues: e.target.checked || undefined })} /> Show the numbers</label>
                     {selected.kind !== 'donut-chart' && <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}><input type="checkbox" data-testid="shape-show-axis" checked={!!selected.showAxis} onChange={(e) => patch(selected.id, { showAxis: e.target.checked || undefined })} /> Show the value axis</label>}
                   </div>
+                  {selected.kind !== 'donut-chart' && (
+                    <>
+                      <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}><input type="checkbox" data-testid="shape-auto-scale" checked={!!selected.autoScale} onChange={(e) => patch(selected.id, { autoScale: e.target.checked || undefined })} /> Fit the axis to the largest number (always on above 100)</label>
+                      <ChartSeriesControls shape={selected} onChange={(p) => patch(selected.id, p)} />
+                    </>
+                  )}
                   <label style={{ display: 'grid', gap: 2, fontSize: 11, color: C.muted }}>
                     After each number (for example % or $)
                     <input data-testid="shape-chart-suffix" maxLength={6} style={{ ...inputStyle, minHeight: 30 }} value={selected.suffix ?? ''} onChange={(e) => patch(selected.id, { suffix: e.target.value || undefined })} />
@@ -205,7 +211,7 @@ export function ShapesPanel({ inputProps, selectedId: controlledId, onSelectedCh
                     {(previewSettings.videoLayers ?? []).map((v) => <option key={v.id} value={v.id}>Clip: {v.name || v.id}</option>)}
                     {(previewSettings.lotties ?? []).map((l) => <option key={l.id} value={l.id}>Animation: {l.name || l.id}</option>)}
                   </select>
-                  {selected.maskTarget && <span style={hintStyle}>The shape is not drawn. It clips that layer to its outline, and its outline draw-in time reveals the layer.</span>}
+                  {selected.maskTarget && <span style={hintStyle}>The shape is not drawn. It clips that layer to its outline, and its outline draw-in time reveals the layer. Its motion path and keyframes (move, size, tilt) move the cut-out too.</span>}
                 </label>
               )}
               {selected.kind === 'counter' && (
@@ -243,6 +249,40 @@ export function ShapesPanel({ inputProps, selectedId: controlledId, onSelectedCh
   )
 }
 
+
+const parseNumberList = (text: string, cap: number): number[] => text.split(/[,\s]+/).filter((t) => t !== '').map(Number).filter((n) => Number.isFinite(n)).slice(0, cap).map((n) => Math.max(0, Math.min(MAX_CHART_VALUE, n)))
+
+/** Bar / line charts: a name for the first series, up to three more series (name, numbers, colour) and the legend switch. */
+function ChartSeriesControls({ shape, onChange }: { shape: ShapeLayer; onChange: (p: Partial<ShapeLayer>) => void }): React.JSX.Element {
+  const extra = shape.series ?? []
+  const n = (shape.values ?? []).length
+  const setSeries = (next: ChartSeries[]) => onChange({ series: next.length ? next : undefined })
+  const upd = (i: number, p: Partial<ChartSeries>) => setSeries(extra.map((x, j) => (j === i ? { ...x, ...p } : x)))
+  return (
+    <div data-testid="shape-series-controls" style={{ display: 'grid', gap: 6, borderTop: `1px solid ${C.border}`, paddingTop: 6 }}>
+      <label style={{ display: 'grid', gap: 2, fontSize: 11, color: C.muted }}>
+        Name of the first series (legend)
+        <input data-testid="shape-series-name" maxLength={18} style={{ ...inputStyle, minHeight: 30 }} value={shape.seriesName ?? ''} placeholder="Series 1" onChange={(e) => onChange({ seriesName: e.target.value || undefined })} />
+      </label>
+      {extra.map((x, i) => (
+        <div key={i} data-testid={`shape-series-${i + 2}`} style={{ display: 'grid', gap: 4, border: `1px solid ${C.border}`, borderRadius: 6, padding: 6 }}>
+          <input data-testid={`shape-series-${i + 2}-name`} aria-label={`Series ${i + 2} name`} maxLength={18} style={{ ...inputStyle, minHeight: 28 }} value={x.name} placeholder={`Series ${i + 2}`} onChange={(e) => upd(i, { name: e.target.value })} />
+          <input data-testid={`shape-series-${i + 2}-values`} aria-label={`Series ${i + 2} numbers`} style={{ ...inputStyle, minHeight: 28 }} defaultValue={x.values.join(', ')} key={`${shape.id}-s${i}-${n}`} placeholder={`${n} numbers`} onBlur={(e) => { const v = parseNumberList(e.target.value, n); if (v.length) upd(i, { values: Array.from({ length: n }, (_, j) => v[j] ?? 0) }) }} />
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <input data-testid={`shape-series-${i + 2}-color`} type="color" aria-label={`Series ${i + 2} color`} value={/^#[0-9a-f]{6}$/i.test(x.color ?? '') ? (x.color as string) : '#3b82f6'} onChange={(e) => upd(i, { color: e.target.value })} />
+            <button type="button" data-testid={`shape-series-${i + 2}-remove`} onClick={() => setSeries(extra.filter((_, j) => j !== i))} style={{ ...secondaryButtonStyle, minHeight: 26, fontSize: 10, padding: '0 8px' }}>Remove series</button>
+          </div>
+        </div>
+      ))}
+      {extra.length < MAX_EXTRA_SERIES && (
+        <button type="button" data-testid="shape-series-add" onClick={() => setSeries([...extra, { name: '', values: (shape.values ?? []).map((v) => Math.round(v * 0.7 * 10) / 10) }])} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 10, padding: '0 8px' }}>+ Add another series</button>
+      )}
+      {extra.length > 0 && (
+        <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}><input type="checkbox" data-testid="shape-show-legend" checked={shape.showLegend !== false} onChange={(e) => onChange({ showLegend: e.target.checked ? undefined : false })} /> Show the legend</label>
+      )}
+    </div>
+  )
+}
 
 /** Custom SVG path text: kept as typed until it leaves the field, then validated (only path commands and numbers; invalid text is refused). */
 function PathDataField({ id, value, onCommit }: { id: string; value: string; onCommit: (d: string | undefined) => void }): React.JSX.Element {
