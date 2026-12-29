@@ -3,6 +3,7 @@
 // (scripts/build-studio-guides.mjs) writes exactly what the browser renders.
 
 import { SITE_NAME, GUIDE_CATEGORIES } from '../../data/studioGuides.core.js';
+import { outcomeSlugs } from '../landing/studioGoals.js';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -163,6 +164,11 @@ export const GUIDE_CSS = `
 .sg-foot a{text-decoration:none;color:var(--mute)}
 .sg-foot a:hover{color:var(--accent)}
 .sg-cat{margin:0 0 48px;scroll-margin-top:80px}
+.sg-cat h3{margin-top:24px}
+.sg-facts{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:20px 0 0}
+.sg-facts h3{margin:0 0 10px;font-size:16px}
+.sg-facts .sg-limits{border-color:rgba(245,158,11,.4)}
+.sg-how a{color:var(--accent);font-weight:700}
 .sg-note{border:1px solid rgba(245,158,11,.4);background:rgba(245,158,11,.08);border-radius:12px;padding:12px 16px;margin:20px 0 0;font-size:14px}
 .sg-appbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px}
 .sg-appsearch{flex:1 1 220px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:10px 14px;font:inherit;font-size:14px}
@@ -594,17 +600,22 @@ export function renderOutcomesHtml(goals, groups, tours = {}) {
   const total = bySlug.size;
   const featureTotal = [...bySlug.values()].reduce((n, g) => n + guideCount(g), 0);
   const tile = (g) => `<a class="sg-tile" href="${guideHref(g.slug)}" title="${esc(`${g.name}: ${g.shortDescription}`)}">${img(g.thumbnail, `${g.name} screenshot`)}<div><strong>${esc(g.name)}</strong><p>${esc(g.shortDescription)}</p><span class="count">${tours[g.slug]?.seconds ? `▶ Watch tour · ${mmss(tours[g.slug].seconds)} · ` : ''}${guideCount(g)} features →</span></div></a>`;
+  const list = (items) => `<ul class="sg-ul">${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  const how = (x) => `<h3>How you get there</h3><ol class="sg-steps sg-how">${x.steps.filter((s) => bySlug.has(s.slug)).map((s) => `<li><a href="${guideHref(s.slug)}">${esc(bySlug.get(s.slug).name)}</a>: ${esc(s.text)}</li>`).join('')}</ol>
+    <div class="sg-grid sg-facts"><div class="sg-card"><h3>What you need</h3>${list(x.need)}</div><div class="sg-card"><h3>What you walk away with</h3>${list(x.get)}</div><div class="sg-card sg-limits"><h3>What it won't do</h3>${list(x.limits)}</div></div>
+    <h3>Studios for this outcome</h3>`;
   return `<div class="sg" data-guide="outcomes">${topBar()}<main class="sg-wrap">
   <nav class="sg-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Outcomes</span></nav>
   <section class="sg-hero" style="grid-template-columns:1fr"><div>
     <span class="sg-eyebrow">Outcomes</span>
     <h1>Pick your outcome. <em>We'll show you the studio.</em></h1>
-    <p class="sg-lead">${total} studios and ${featureTotal} features. Start from what you want to get done, then open the guide for each studio: what it does, how to use it, inputs, outputs and limits.</p>
+    <p class="sg-lead">${total} studios and ${featureTotal} features. Each outcome shows the steps, what you need, what you walk away with and what it won't do, with a full guide for every studio.</p>
     <div class="sg-cta"><a class="sg-btn primary" href="/studios/">Browse all studio guides</a><a class="sg-btn ghost" href="/demos/">Watch studio demos</a><a class="sg-btn ghost" href="/signup">Get started</a></div>
   </div></section>
   <nav class="sg-toc" aria-label="Outcomes"><strong>Outcomes</strong><ul>${goals.map((x) => `<li><a href="#${esc(x.id)}">${esc(x.title)}</a></li>`).join('')}</ul></nav>
   ${goals.map((x) => `<section class="sg-cat" id="${esc(x.id)}" aria-labelledby="${esc(x.id)}-h"><h2 id="${esc(x.id)}-h">${esc(x.title)}</h2><p class="sg-sub">${esc(x.promise)}</p>
-    <div class="sg-rel">${x.slugs.map((slug) => bySlug.get(slug)).filter(Boolean).map(tile).join('')}</div></section>`).join('')}
+    ${how(x)}
+    <div class="sg-rel">${outcomeSlugs(x).map((slug) => bySlug.get(slug)).filter(Boolean).map(tile).join('')}</div></section>`).join('')}
   </main>${footer(total, groups)}</div>`;
 }
 
@@ -613,7 +624,7 @@ export function outcomesHead(origin, goals, groups) {
   const o = String(origin || '').replace(/\/$/, '');
   const url = `${o}/outcomes/`;
   const bySlug = guidesBySlug(groups);
-  const listed = [...new Set(goals.flatMap((x) => x.slugs))].map((slug) => bySlug.get(slug)).filter(Boolean);
+  const listed = [...new Set(goals.flatMap(outcomeSlugs))].map((slug) => bySlug.get(slug)).filter(Boolean);
   const description = `Pick what you want to get done, such as selling a product with video, building an AI influencer or directing a film, and open the right ${SITE_NAME} studio guide.`;
   return {
     title: `Pick your outcome: find the right AI studio | ${SITE_NAME}`,
