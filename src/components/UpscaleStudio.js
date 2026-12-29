@@ -48,7 +48,7 @@ export function UpscaleStudio() {
   container.appendChild(header);
 
   const methodWrapper = document.createElement('div');
-  methodWrapper.className = 'mb-6 flex flex-col items-center gap-2 animate-fade-in-up';
+  methodWrapper.className = 'relative z-50 mb-6 flex flex-col items-center gap-2 animate-fade-in-up';
   methodWrapper.style.animationDelay = '0.1s';
 
 const triggerBtn = document.createElement('button');

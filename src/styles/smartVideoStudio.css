@@ -1508,6 +1508,13 @@
 
   .smart-video-studio-body {
     flex-direction: column;
+    overflow-y: auto;
+  }
+
+  /* Scroll the page rather than squash the icon row and the model box. */
+  .mode-rail,
+  .smart-video-studio-config {
+    flex-shrink: 0;
   }
 
   .mode-rail {
