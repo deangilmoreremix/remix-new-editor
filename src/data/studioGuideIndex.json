@@ -373,7 +373,7 @@
         "name": "SmartReports",
         "route": "smartreports",
         "shortDescription": "Audit a business website, compare it with competitors and build the report and proposal.",
-        "features": 25,
+        "features": 23,
         "thumbnail": "/guides/smartreports/overview.webp"
       },
       {

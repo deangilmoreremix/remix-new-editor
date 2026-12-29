@@ -1,9 +1,9 @@
 #!/bin/sh
-# Runs the SmartReports server on a private port, the gateway on the public one, and (when Chromium is installed) the browser worker.
-# If the server or the gateway stops, the container stops; the browser worker is restarted if it stops.
+# Runs the gateway on the public port and (when Chromium is installed) the browser worker. The retired upstream server runs on a private port only with SMARTREPORTS_UPSTREAM=1.
+# If the gateway (or the upstream server, when it runs) stops, the container stops; the browser worker is restarted if it stops.
 #
 # Started as root, it fixes the owner of the mounted /data disk and then runs everything else without root:
-#   - the server and gateway as the "node" user, with /data private to that user;
+#   - the gateway (and the upstream server, when on) as the "node" user, with /data private to that user;
 #   - the browser worker as the separate "browser" user with an empty environment, so a page that broke out of Chromium would find no secret,
 #     no saved API key and no audit data to take (Chromium runs with --no-sandbox, which a container needs).
 set -e
@@ -32,12 +32,16 @@ if [ "$(id -u)" = "0" ] && command -v setpriv >/dev/null 2>&1 && id node >/dev/n
   [ -n "$WORKER" ] && kill "$WORKER" 2>/dev/null
   exit 1
 fi
-(cd /app/service && exec node_modules/.bin/next start -H 127.0.0.1 -p 3001) &
-SERVICE=$!
+# The upstream dashboard is retired: its Next.js server only starts when SMARTREPORTS_UPSTREAM=1 (rollback; needs an image built with WITH_UPSTREAM=1).
+SERVICE=""
+if [ "${SMARTREPORTS_UPSTREAM:-0}" = "1" ]; then
+  (cd /app/service && exec node_modules/.bin/next start -H 127.0.0.1 -p 3001) &
+  SERVICE=$!
+fi
 (cd /app/gateway && exec node gateway.mjs) &
 GATEWAY=$!
 trap 'kill $SERVICE $GATEWAY 2>/dev/null' TERM INT
 # Wait for whichever exits first, then take the other down.
-while kill -0 $SERVICE 2>/dev/null && kill -0 $GATEWAY 2>/dev/null; do sleep 2; done
+while kill -0 $GATEWAY 2>/dev/null && { [ -z "$SERVICE" ] || kill -0 $SERVICE 2>/dev/null; }; do sleep 2; done
 kill $SERVICE $GATEWAY 2>/dev/null || true
 exit 1

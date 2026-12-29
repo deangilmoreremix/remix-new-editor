@@ -861,3 +861,41 @@ Design note: the pod's own primary buttons (`.btn.primary`) are filled lime, whi
 
 - remix-new-editor: related Vitest files 228 passed (29 files, including the session function tests and `SmartReportsPage`); lint 0 errors (185 warnings); `npm run build` exit 0; gateway 43 and theme current; free-audit 604 (none skipped); Chromium host test 33 of 33.
 - OpenHiggsBolt: `tests/smartreports` and the audit-action test 72 passed; gateway 43 and theme current; free-audit 604 (none skipped); `tsc` shows only the 4 errors that are on `main` (`motion-director` and `personalization` tests).
+
+## 26. Native studio integration (architecture correction)
+
+SmartReports had been built as an iframe of a separate site (`smartreports.smartvid.app`, a Netlify proxy in front of the Beam pod). It is now a studio inside both SmartVideo apps. Decision recorded with the owner: **integrate A (our own screens), retire B (the upstream Next.js dashboard)**. Full design, wire format and data-isolation matrix: [`SMARTREPORTS_NATIVE_STUDIO.md`](SMARTREPORTS_NATIVE_STUDIO.md). Steps for the Beam CLI agent: [`SMARTREPORTS_BEAM_HANDOFF.md`](SMARTREPORTS_BEAM_HANDOFF.md).
+
+### 26.1 What was done (Phase 1, additive)
+
+| Part | Where | Status |
+|---|---|---|
+| One mountable UI module (`mountSmartReports`), all of A's screens, scoped CSS, no remote data in `innerHTML` | `apps/smartreports-brand/studio/` | Done; 25 tests |
+| Pod: signed server-to-server API `/_api/v1/*` (HMAC, time window, one-time nonce, site allow-list, per-person owner, key in memory only) | `gateway/serverAuth.mjs`, `gateway/gateway.mjs` | Done; 63 gateway tests incl. a two-person isolation matrix against the real routes |
+| Pod: upstream dashboard off by default (`SMARTREPORTS_UPSTREAM=0`, `WITH_UPSTREAM=0`), data left on disk | `Dockerfile`, `start.sh` | Done; rollback documented |
+| Shared forwarding code (path allow-list, same-site writes, size and time limits, redirect refusal, safe answer) | `bff/bff.mjs` | Done |
+| Host server: remix `netlify/functions/smartreports-api.mjs`; OpenHiggsBolt `app/api/smartreports/v1/[...path]/route.ts` | both repos | Done; 45 and 19 tests |
+| Host page: the studio replaces the iframe; handoffs check the request shape (`parseHandoff`) before any studio opens | `src/components/SmartReportsPage.js`; `src/apps/smartreports/SmartReports.jsx` | Done; tests |
+| Help guide, deployment guide, feature doc | `src/data/askKb/smartreports.json`, `docs/SMARTREPORTS_DEPLOYMENT.md`, OpenHiggsBolt `docs/features/studio/smart-reports.md` | Done |
+
+### 26.2 Data isolation (what changed for customers)
+
+Reports, audit history, market scans, exports, agency name and logo, saved preferences and jobs were already keyed by the signed person in A. B kept one shared SQLite file (shared history and saved keys); it is no longer started or reachable by customers. The person comes only from the server-side signature, never from anything the browser sends. The OpenAI key is the person's own, never a platform key, and a call without it removes it from the pod's memory.
+
+### 26.3 Decisions and known limits
+
+- **Browser AI is off on both sites** (`ai: false`): it needs an operator-named model host and the ONNX runtime files served by each site. The dependency (`@mlc-ai/web-llm`) is in place; enabling it is a later, separate step.
+- **Report viewer** uses an inline frame (`srcdoc`), so no host policy needs `frame-src blob:` (OpenHiggsBolt's site policy lists only the SmartSales pod).
+- **Remotion** needs no key here: the pod answers `free-license`, and the video renders in the person's own browser.
+- **First call after idle is slow** (the pod sleeps and wakes on demand); the page pings `/health` when it opens.
+
+### 26.4 Phase 2 (not done; needs the owner's approval after both sites are verified)
+
+Remove the legacy iframe path: `/_gate/exchange`, `/_gate/key` and the page routes in the gateway; `netlify/functions/smartreports-session.mjs` with its `netlify.toml` redirect and baseline entry (remix); `app/api/smartreports/session` and the `SMARTREPORTS_FRAME` entries in `middleware.js` (OpenHiggsBolt); the `apps/smartreports-brand/proxy/` folder. Then the owner deletes the separate Netlify project and its DNS record. Nothing outside this repository was changed or deleted.
+
+### 26.5 Verification (sandbox only)
+
+- remix: studio 25, free-audit 606, gateway 63; `SmartReportsHandoff` 19; function tests 45; `npm run build` completed.
+- OpenHiggsBolt: `tests/smartreports` 87.
+- A browser run (Chromium) of a host page drawing the studio through the real shared forwarding code and the real signed gateway with a real audit of a local site: audit and report, inert report frame, Word download, a second person sees none of the first person's data (404 for her ids and exports), the key reaches only its owner, signed-out sign-in request, unsigned and cross-site calls refused, no console errors or policy violations.
+- Not verified: Docker image build, real Beam, real Clerk, Netlify function platform limits, OpenHiggsBolt's full `next build`, Safari/Firefox video rendering, the studio on the live sites.

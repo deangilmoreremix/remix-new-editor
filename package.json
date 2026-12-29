@@ -199,6 +199,7 @@
     "@mediabunny/aac-encoder": "1.64.0",
     "@mediapipe/tasks-vision": "1.2.0",
     "@met4citizen/headtts": "1.4.0",
+    "@mlc-ai/web-llm": "0.2.89",
     "@mozilla/readability": "^0.6.0",
     "@page-editor/core": "npm:@puckeditor/core@^0.24.0",
     "@radix-ui/react-dialog": "^1.1.15",
