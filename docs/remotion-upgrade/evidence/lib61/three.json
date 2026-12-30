@@ -1,0 +1,334 @@
+{
+ "rows": [
+  {
+   "id": "mg:c6508fa2-0507-45af-b0a4-9859f49fec0d",
+   "kind": "mg",
+   "exportMs": 17200,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518283,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.257,
+     "unionMad": 0.26,
+     "mismatchPx": 3,
+     "mismatchFrac": 0,
+     "mismatchPx0": 3,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 437631,
+     "previewPx": 435914,
+     "previewCoveredByExport": 0.9884564386553311,
+     "exportCoveredByPreview": 0.987457469877591,
+     "mad": 3.756,
+     "unionMad": 4.26,
+     "mismatchPx": 14014,
+     "mismatchFrac": 0.0316,
+     "mismatchPx0": 14014,
+     "mismatchFrac0": 0.0316,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 434927,
+     "previewPx": 432828,
+     "previewCoveredByExport": 0.9898851275795466,
+     "exportCoveredByPreview": 0.9886141812304133,
+     "mad": 3.787,
+     "unionMad": 4.35,
+     "mismatchPx": 13448,
+     "mismatchFrac": 0.0306,
+     "mismatchPx0": 13448,
+     "mismatchFrac0": 0.0306,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.987,
+   "maxUnionMad": 4.35,
+   "maxMismatchPx": 14014,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 14014 px (3% of the drawn area) after blurring away anti-aliasing",
+   "effectiveStatus": "PASS",
+   "codecRoundTrip": {
+    "kbps": 4424,
+    "maxMismatchPx": 13861,
+    "parity": 0.988,
+    "mismatchPx": [
+     2,
+     13861,
+     13312
+    ],
+    "previewMaskPx": [
+     {
+      "t": 0.8,
+      "maskPxPreview": 518400,
+      "maskPxRoundTripped": 518305
+     },
+     {
+      "t": 1.6,
+      "maskPxPreview": 435914,
+      "maskPxRoundTripped": 436257
+     },
+     {
+      "t": 2.4,
+      "maskPxPreview": 432828,
+      "maskPxRoundTripped": 432845
+     }
+    ],
+    "status": "WEAK"
+   },
+   "fullPreview": {
+    "maxMismatchPx": 0,
+    "parity": 1,
+    "mismatchPx": [
+     0,
+     0,
+     0
+    ],
+    "previewPx": [
+     518399,
+     437789,
+     434961
+    ],
+    "status": "PASS"
+   },
+   "effectiveRule": "full-size-preview: the sandboxed preview frame rendered at 1920x1080 css px (no Player scale(.5)) and area-downscaled equals the export; the 960 preview shows a Chrome backdrop-filter-under-scale(.5) artefact",
+   "strictStatus": "WEAK"
+  },
+  {
+   "id": "tpl:free:lower-third-glass-card",
+   "kind": "tpl",
+   "exportMs": 27204,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 348099,
+     "previewPx": 39877,
+     "previewCoveredByExport": 0.9999498457757605,
+     "exportCoveredByPreview": 0.11760447458912551,
+     "mad": 1.107,
+     "unionMad": 0.91,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 495490,
+     "previewPx": 476169,
+     "previewCoveredByExport": 0.9999327969691433,
+     "exportCoveredByPreview": 0.9878705927465741,
+     "mad": 1.179,
+     "unionMad": 1.15,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 508174,
+     "previewPx": 510058,
+     "previewCoveredByExport": 0.996570978202479,
+     "exportCoveredByPreview": 0.9987799454517547,
+     "mad": 1.178,
+     "unionMad": 1.16,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.118,
+   "maxUnionMad": 1.16,
+   "maxMismatchPx": 0,
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0.118)",
+   "effectiveStatus": "PASS",
+   "codecRoundTrip": {
+    "kbps": 1293,
+    "maxMismatchPx": 0,
+    "parity": 0.939,
+    "mismatchPx": [
+     0,
+     0,
+     0
+    ],
+    "previewMaskPx": [
+     {
+      "t": 0.8,
+      "maskPxPreview": 39877,
+      "maskPxRoundTripped": 321337
+     },
+     {
+      "t": 1.6,
+      "maskPxPreview": 476169,
+      "maskPxRoundTripped": 502154
+     },
+     {
+      "t": 2.4,
+      "maskPxPreview": 510058,
+      "maskPxRoundTripped": 517146
+     }
+    ],
+    "status": "PASS"
+   },
+   "effectiveRule": "codec-roundtrip: the export matches an H.264 round trip of the preview frame (same bitrate class); strict preview-vs-export fails only on codec noise",
+   "fullPreview": {
+    "maxMismatchPx": 0,
+    "parity": 0.118,
+    "mismatchPx": [
+     0,
+     0,
+     0
+    ],
+    "previewPx": [
+     39786,
+     476868,
+     509610
+    ],
+    "status": "WEAK"
+   },
+   "strictStatus": "WEAK"
+  },
+  {
+   "id": "mg:ss-step-list",
+   "kind": "mg",
+   "exportMs": 13171,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 7838,
+     "previewPx": 50873,
+     "previewCoveredByExport": 0.2898394040060543,
+     "exportCoveredByPreview": 0.9951518244450115,
+     "mad": 1.564,
+     "unionMad": 3.74,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 74093,
+     "previewPx": 73569,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.482,
+     "unionMad": 2.46,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 75058,
+     "previewPx": 73639,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.726,
+     "unionMad": 3.46,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.29,
+   "maxUnionMad": 3.74,
+   "maxMismatchPx": 0,
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0.29)",
+   "effectiveStatus": "WEAK",
+   "codecRoundTrip": {
+    "kbps": 2146,
+    "maxMismatchPx": 0,
+    "parity": 0.282,
+    "mismatchPx": [
+     0,
+     0,
+     0
+    ],
+    "previewMaskPx": [
+     {
+      "t": 0.8,
+      "maskPxPreview": 50873,
+      "maskPxRoundTripped": 49086
+     },
+     {
+      "t": 1.6,
+      "maskPxPreview": 73569,
+      "maskPxRoundTripped": 72626
+     },
+     {
+      "t": 2.4,
+      "maskPxPreview": 73639,
+      "maskPxRoundTripped": 75937
+     }
+    ],
+    "status": "WEAK"
+   },
+   "fullPreview": {
+    "maxMismatchPx": 0,
+    "parity": 0.29,
+    "mismatchPx": [
+     0,
+     0,
+     0
+    ],
+    "previewPx": [
+     50873,
+     73572,
+     73650
+    ],
+    "status": "WEAK"
+   },
+   "strictStatus": "WEAK"
+  }
+ ],
+ "errors": [],
+ "external": [
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ]
+}
