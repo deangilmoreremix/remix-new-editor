@@ -1026,3 +1026,50 @@ set('FIT', 'Timeline ripple updates', IV, { src: 'agent/speechRipple.js planRipp
   set('ALN', 'Audio-video drift detection', IV, { src: 'localAI/qa/projectQa.ts (cues-<track>), localAI/qa/speechQa.ts', tests: T2 + ', localAI/qa/__tests__/speechQa.test.ts, __tests__/projectQa.test.ts', ev: `${E2}/drift-warning.png, ${E2}/drift-tried.json (the quality check passes, then warns "1 of 3 items appear more than 0.3 s away from their words" after the logo layer is moved 1.2 s later in the Personalization Modal; exported audio 12.011 s vs video 12.000 s)`, rem: 'A defect was found and fixed: a logo or business-name layer with no text of its own was never checked (the business name came only from layer text).' });
 }
 set('ALN', 'Manual timing correction', IV, { src: 'agent/ctcAlignCore.js editWordTiming, agent/smartSpeechModal.js word-times table', ui: 'Timeline Editor > Smart Speech > Verify timing > Word times > edit a start or end > Add', tests: 'tests/e2e/wave8-word-edit-persist.spec.js, agent/__tests__/ctc-align.test.js', ev: 'docs/evidence/smart-speech/wave8-word-edit-persist/results.json (the word "Sarah" moved from 0.58-0.90 s to 0.98-1.30 s in the table: "1 word adjusted by hand"; the saved project holds 0.98/1.30 with edited:true before and after a page reload and reopen)', rem: 'If the fit speaks the line again faster, a hand correction belongs to the earlier audio and is dropped; the window now says so.' });
+
+// Captions task: caption style, languages, subtitle track, spoken visual cues, HeadTTS timing (real browser + exported MP4s)
+{
+  const E = 'docs/evidence/smart-speech/captions';
+  const TS = 'tests/e2e/smart-speech-extra-X-captions-studio.spec.js';
+  const TC = 'tests/e2e/smart-speech-extra-X-head-cues.spec.js';
+  const U = 'captionStudio/__tests__ (108 tests)';
+  const cs = `${E}/captions-studio-results.json`;
+  const cap = (label, what, extra = '') => set('CAP', label, IV, { src: 'lib/captionStudio/layout.js (one function for preview and export), burn.js, modal.js', ui: 'Caption Studio (Captions > style panel) > export', tests: `${TS}, ${U}`, ev: `${cs}, ${E}/r1-karaoke-late.jpg ... r7c-inter-5.jpg (${what})${extra}` });
+  set('CAP', 'From original speech', IV, { src: 'lib/captionStudio (transcribe in the browser, whisper-tiny), burn.js', ui: 'Caption Studio > Make captions from speech', tests: `${TS}, ${U}`, ev: `${cs}, ${E}/source-whisper-reference.json, ${E}/studio-captions-from-speech.jpg (browser transcript equals the spoken line; against a separate Whisper-base run on the same audio 6 words matched, median start difference 140 ms)` });
+  cap('Animated', 'karaoke highlight pixels 4646 to 6474 within one caption, exported frames');
+  cap('Templates', 'Hormozi template highlight colour differs from the karaoke template, exported frames');
+  cap('Font selection', 'Anton 8 caption width 301 px vs Inter 8 374 px');
+  cap('Font size', 'Inter 8 vs 5 width ratio 1.59 (expected 1.6)');
+  cap('Text color', 'green text 4871 px, yellow text 7651 px in exported frames');
+  cap('Background color', 'blue 60% background 23295 px in exported frame');
+  cap('Position', 'positionY 25 gives centre y 0.2535, 75 gives 0.7507');
+  cap('Outline', 'red outline touching the text 572 px');
+  cap('Shadow', 'blue shadow 1411 px');
+  cap('Safe zones', 'positionY 0.96: bottom 0.9797 without a zone, 0.800 with the TikTok zone');
+  set('CAP', 'Language-specific wrapping', IV, { src: 'lib/captionStudio/layout.js (CJK, Thai, kinsoku; Arabic and Hindi follow the shaping of the browser), model.js', ui: 'Caption Studio > export', tests: `${TS}, captionStudio/__tests__/captionLayoutLanguages.test.js`, ev: `${cs}, ${E}/r6-wrap-{zh,ja,th,ar,hi}.jpg (one page each, inside 5 to 95 percent of the width)` });
+  set('CAP', 'Embedded subtitle tracks', IV, { src: 'lib/captionStudio/burn.js subtitles option, modal.js Subtitle track select, model.js captionsToSrt/Vtt', ui: 'Caption Studio > Subtitle track > export', tests: `${TS}, scripts/speech-live/captions/read-subtitle-track.mjs`, ev: `${E}/subtitle-track-readback.json (ffprobe tag wvtt, 5 cues read from the MP4 boxes, 5 of 5 equal to the SRT), ${E}/r6-wrap-with-webvtt-track.mp4`, rem: 'mov_text is not available in the web muxer (mediabunny writes only the WebVTT sample entry); a WebVTT track is written, and .srt and .vtt downloads stay. ffmpeg cannot decode wvtt, so the track was read with ffprobe and the MP4 boxes.' });
+
+  const cue = (id, label, what) => set(id.sec, label, IV, { src: 'localAI/speech/applySpeech.ts planVisualSync, spokenCues.ts planSpokenCues, guided/SpokenCuesPanel.tsx', ui: 'Personalization Modal > step 3 > Smart Speech (timed voice) > Add > Show when spoken > render', tests: `${TC}, localAI/speech/__tests__/spokenCues.test.ts, guided/__tests__/spokenCuesPanel.test.tsx`, ev: `${E}/cue-onsets.json, ${E}/cue-onsets-b.json, ${E}/head-cues.mp4, ${E}/head-cues-run.json (${what}; offsets in ms against the word start shown in the cue row, frame step 41.7 ms)` });
+  cue({ sec: 'VIS' }, 'Price when announced', 'headline text at "forty nine": -22 ms vs word, +58 ms vs plan');
+  cue({ sec: 'VIS' }, 'Approved testimonial when referenced', 'headline text at "I love": +52 ms vs word, +132 ms vs plan');
+  cue({ sec: 'VIS' }, 'Lower-third sync', 'tagline text at "Doctor Lee": -48 ms vs word, +32 ms vs plan');
+  cue({ sec: 'VIS' }, 'Motion graphics sync', 'shape at "swoosh": -40 ms vs word, +40 ms vs plan');
+  cue({ sec: 'VIS' }, 'Transition sync', 'shape wipe at "next scene" with a 400 ms manual nudge: +347 ms vs word, +27 ms vs plan');
+  cue({ sec: 'VIS' }, 'Product demonstration sync', 'clip at "live demo": -73 ms vs word, +7 ms vs plan');
+  cue({ sec: 'VIS' }, 'Picture-in-picture sync', 'clip at "corner camera": -100 ms vs word, -20 ms vs plan');
+  set('VIS', 'Manual cue correction', IV, { src: 'guided/SpokenCuesPanel.tsx (offset input), spokenCues.ts', ui: 'Show when spoken > Offset (ms)', tests: `${TC}, guided/__tests__/spokenCuesPanel.test.tsx`, ev: `${E}/head-cues-run.json (offset 400 ms: plan 8.73 to 9.13 s), ${E}/cue-onsets.json (transition onset 9.167 s, +27 ms vs the corrected plan)` });
+  set('VIS', 'Preview synchronization', IV, { src: 'preview player and export share planVisualSync output', ui: 'Step 4 live player vs rendered MP4', tests: TC, ev: `${E}/head-cues-run.json previewOnsets (player: demo clip frame 238, picture-in-picture frame 270 at 24 fps) vs ${E}/cue-onsets.json (export 9.917 s = frame 238, 11.25 s = frame 270): 0 frames difference`, rem: '' });
+  const H = (label, what, src) => set('ENG', label, IV, { src, ui: 'Smart Speech > Timed voice (HeadTTS) > Add > render', tests: `${TC}, agent/__tests__/speech-timing-export.test.js`, ev: `${E}/head-cues-run.json, ${E}/head-timing.json (${what})` });
+  H('HeadTTS: phoneme timestamps', '163 phonemes, ordered, no overlap, counts equal to the visemes', 'agent/headSpeech.js nativeTimingFrom');
+  H('HeadTTS: viseme timestamps', '163 visemes, ordered, every word has one', 'agent/headSpeech.js nativeTimingFrom');
+  set('ENG', 'HeadTTS: synchronized captions', IV, { src: 'agent/headSpeech.js, localAI/speech/applySpeech.ts speechCaptionCues', ui: 'Smart Speech > Timed voice > Add > render', tests: TC, ev: `${E}/head-caption-onsets.json (10 of 10 caption cues appear -23 to +104 ms from the cue start in the exported MP4), ${E}/head-whisper-words.json (Whisper heard the same script)` });
+  set('ENG', 'HeadTTS: timestamp metadata export', IV, { src: 'agent/speechTimingExport.js, smartSpeechModal.js dl-timing', ui: 'Smart Speech > Download timing (.json)', tests: `${TC}, agent/__tests__/speech-timing-export.test.js`, ev: `${E}/head-timing.json (smart-speech-timing/1: 46 words, 10 sentences, 163 phonemes, 163 visemes)` });
+  set('ENG', 'HeadTTS: segment previews', IV, { src: 'agent/smartSpeechModal.js seg-play', ui: 'Smart Speech > Sentences > Play', tests: TC, ev: `${E}/head-cues-run.json (10 segments; segment 2, 4.931 to 5.717 s, stopped at 5.909 s: 179 to 195 ms after its end)` });
+  set('ENG', 'HeadTTS: preferred when precise timing is needed', IV, { src: 'agent/smartSpeechModal.js auto pick', ui: 'Smart Speech > Voice > Choose for me > each word timed by the voice itself', tests: TC, ev: `${E}/head-cues-run.json (asked for word timing: picked head; without it: piper)` });
+  const text = (label, why) => set('ENG', label, CN, { src: 'localAI/speech/applySpeech.ts planVisualSync, spokenCues.ts', tests: TC, ev: `${E}/cue-onsets.json`, rem: why });
+  text('HeadTTS: synchronized animated text', 'Text layers appear at the spoken word (headline, tagline measured), but no entrance animation of the text was measured against HeadTTS words.');
+  text('HeadTTS: synchronized CTAs', 'No call-to-action layer was driven in the HeadTTS run (the project in this flow holds headline and tagline layers). The CTA row of the other engine stays verified separately.');
+  text('HeadTTS: synchronized personalized images', 'No picture upload exists in the simple flow; logo and service image layers had no picture in the run.');
+  set('ENG', 'HeadTTS: avatar viseme integration', CN, { src: 'agent/headSpeech.js visemes', tests: TC, ev: `${E}/head-timing.json (163 visemes)`, rem: 'The app has no avatar or mouth overlay to drive (mouthOpenAt and mouthCurve are not used by any layer), so the visemes are stored and exported but not shown.' });
+  set('VIS', 'Avatar viseme sync', CN, { src: 'agent/headSpeech.js visemes', tests: TC, ev: `${E}/head-timing.json`, rem: 'No avatar or mouth overlay exists in the app; the visemes are exported only.' });
+}

@@ -43,16 +43,15 @@ test('Timed voice: timing JSON, segments, automatic pick, spoken cues and their 
   await root.locator('#guided-video-upload').setInputFiles(flat);
   await page.waitForTimeout(3000);
   await goToStep3(page, root);
-  // The text layers (price, testimonial, lower third) only draw when they hold words, so the person types them here.
   const fillField = async (label, ph, v) => {
     const byLabel = root.getByLabel(label, { exact: false }).first();
     const target = (await byLabel.count().catch(() => 0)) ? byLabel : root.getByPlaceholder(ph).first();
     await target.fill(v, { timeout: 15000 }).catch((e) => note('field not filled: ' + label, String(e).slice(0, 80)));
   };
-  await fillField('Business name', 'Your business name', 'Doctor Lee, founder');
-  await fillField('Headline', 'A short opening line', 'Only forty nine dollars a month');
-  await fillField('Tagline', 'A short line about what makes your business different', 'I love this clinic, says Sarah');
-  await fillField('Call to action', 'e.g. Book a free quote', 'Book your visit today');
+  // Before the voice is added: the business name, a tagline and an offer (the layers the automatic sync looks at). The words each cue shows are typed after it.
+  await fillField('Business name', 'Your business name', 'Maple Dental');
+  await fillField('Tagline', 'A short line about what makes your business different', 'Doctor Lee, founder');
+  await fillField('Offer', 'Leave empty unless you have one', 'Only forty nine dollars a month');
   await root.locator('[data-testid="free-content-toggle"]').click();
   await root.locator('[data-testid="fc-script"]').fill(LINE);
   await root.locator('[data-testid="fc-speak-script"]').click();
@@ -87,7 +86,11 @@ test('Timed voice: timing JSON, segments, automatic pick, spoken cues and their 
   for (;;) {
     if (await audio.evaluate((el) => !el.hidden && !!el.src).catch(() => false)) break;
     const errs = await modal.locator('.speech-modal__errors li:not(.is-busy)').allTextContents().catch(() => []);
-    if (errs.length) throw new Error('Smart Speech reported: ' + errs.join(' | '));
+    if (errs.length) {
+      // huggingface.co answers HTTP 429 to repeated downloads of the 92 MB model from one address; the app itself says "may pass on a retry", so press Preview again (up to 4 times)
+      if (/may pass on a retry/i.test(errs.join(' ')) && (R.previewRetries = (R.previewRetries || 0) + 1) <= 4) { note('model host busy, preview retry ' + R.previewRetries, errs.join(' | ').slice(0, 120)); await page.waitForTimeout(60000 * R.previewRetries); await modal.locator('[data-act="preview"]').click(); await page.waitForTimeout(3000); continue; }
+      throw new Error('Smart Speech reported: ' + errs.join(' | '));
+    }
     if (Date.now() - t0 > 20 * 60 * 1000) throw new Error('Timed voice did not finish in 20 min');
     await page.waitForTimeout(2000);
   }
@@ -125,6 +128,11 @@ test('Timed voice: timing JSON, segments, automatic pick, spoken cues and their 
 
   // ---- add to the project ----------------------------------------------------------------------------------------------------------
   for (let a = 0; a < 3; a++) { await modal.locator('[data-act="add"]').click(); if (await modal.waitFor({ state: 'detached', timeout: 4 * 60 * 1000 }).then(() => true).catch(() => false)) break; }
+  // The words the cues show (text layers only draw when they hold words): a price, a testimonial, a lower third and a call to action.
+  await page.waitForTimeout(1500);
+  const VARIANT = process.env.CUE_VARIANT === 'b' ? 'b' : 'a'; // the project has two text layers (headline, tagline): run a = price + lower third, run b = approved testimonial
+  await fillField('Headline', 'A short opening line', VARIANT === 'b' ? 'I love this clinic, says Sarah' : 'Only forty nine dollars a month');
+  await fillField('Tagline', 'A short line about what makes your business different', 'Doctor Lee, founder');
   const mp4 = path.join(TMP, 'head-cues.mp4');
   // the shapes, clips and cues live in Advanced Editing > Overlays & Create; the guided steps continue afterwards with the same project
   await attempt('advanced-editing-open', async () => {
@@ -156,9 +164,9 @@ test('Timed voice: timing JSON, segments, automatic pick, spoken cues and their 
       return { kind, target: hit, phrase };
     };
     const plan = [];
-    plan.push(await addCue('price', /headline/i, 'forty nine'));
-    plan.push(await addCue('testimonial', /tagline/i, 'I love'));
-    plan.push(await addCue('lowerThird', /businessName|business/i, 'Doctor Lee'));
+    if (VARIANT === 'b') plan.push(await addCue('testimonial', /headline/i, 'I love'));
+    else plan.push(await addCue('price', /headline/i, 'forty nine'));
+    plan.push(await addCue('lowerThird', /tagline/i, 'Doctor Lee'));
     plan.push(await addCue('motionGraphic', /rect|rectangle|shape/i, 'swoosh', 0));
     plan.push(await addCue('transition', /ellipse|circle|oval|shape/i, 'next scene', 1));
     plan.push(await addCue('productDemo', /clip/i, 'live demo', 0));
@@ -167,7 +175,7 @@ test('Timed voice: timing JSON, segments, automatic pick, spoken cues and their 
     const rows = await cues.locator('[data-testid="spoken-cue-row"]').evaluateAll((els) => els.map((e) => ({ id: e.dataset.cueId, time: e.querySelector('[data-testid="spoken-cue-time"]')?.textContent })));
     R.cueRowsBefore = rows; note('cue rows', rows);
     // VIS-021: the person nudges the transition cue 400 ms later
-    const tRow = cues.locator('[data-testid="spoken-cue-row"]').nth(4);
+    const tRow = cues.locator('[data-testid="spoken-cue-row"]').nth(plan.findIndex((c) => c.kind === 'transition'));
     await tRow.locator('[data-testid="spoken-cue-offset"]').fill('400'); await tRow.locator('[data-testid="spoken-cue-offset"]').blur();
     await page.waitForTimeout(400);
     const applyBtn = cues.locator('[data-testid="spoken-cue-apply"]'); if (await applyBtn.count()) await applyBtn.click();
@@ -212,11 +220,11 @@ test('Timed voice: timing JSON, segments, automatic pick, spoken cues and their 
   });
   // ---- the render (ENG-033: the captions the app made from the Timed voice's words are burned in too) ------------------------
   const rr = await flow.approveAndRender();
-  R.render = { ...rr, file: 'head-cues.mp4' };
-  fs.copyFileSync(mp4, path.join(OUT, 'head-cues.mp4'));
+  R.variant = VARIANT; R.render = { ...rr, file: VARIANT === 'b' ? 'head-cues-b.mp4' : 'head-cues.mp4' };
+  fs.copyFileSync(mp4, path.join(OUT, VARIANT === 'b' ? 'head-cues-b.mp4' : 'head-cues.mp4'));
   note('render', rr);
   R.networkPaid = net.paid;
-  fs.writeFileSync(path.join(OUT, 'head-cues-run.json'), JSON.stringify(R, null, 2));
+  fs.writeFileSync(path.join(OUT, VARIANT === 'b' ? 'head-cues-run-b.json' : 'head-cues-run.json'), JSON.stringify(R, null, 2));
   expectNoPaid(net);
   await context.close();
 });

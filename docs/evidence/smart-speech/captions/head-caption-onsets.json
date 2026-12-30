@@ -1,0 +1,364 @@
+{
+  "mp4": "docs/evidence/smart-speech/captions/head-cues.mp4",
+  "frames": 576,
+  "fps": 24,
+  "cues": 10,
+  "cuesWithOnset": 10,
+  "onsetOffsetMs": {
+    "min": -23,
+    "median": 83,
+    "max": 104
+  },
+  "rows": [
+    {
+      "id": "speech-1",
+      "text": "Welcome to our clinic today.",
+      "cueStartSec": 0.04,
+      "onsetSec": 0.125,
+      "onsetOffsetMs": 85,
+      "wordsWithHighlight": 4,
+      "wordsTotal": 5,
+      "highlightStepsRightwards": "2/3",
+      "words": [
+        {
+          "text": "Welcome",
+          "start": 0.04,
+          "highlightCentreX": null
+        },
+        {
+          "text": "to",
+          "start": 0.336,
+          "highlightCentreX": 0.485
+        },
+        {
+          "text": "our",
+          "start": 0.516,
+          "highlightCentreX": 0.611
+        },
+        {
+          "text": "clinic",
+          "start": 0.681,
+          "highlightCentreX": 0.804
+        },
+        {
+          "text": "today.",
+          "start": 0.887,
+          "highlightCentreX": 0.49
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "text": "The Smile Plan costs forty nine dollars",
+      "cueStartSec": 1.645,
+      "onsetSec": 1.708,
+      "onsetOffsetMs": 63,
+      "wordsWithHighlight": 6,
+      "wordsTotal": 7,
+      "highlightStepsRightwards": "4/5",
+      "words": [
+        {
+          "text": "The",
+          "start": 1.645,
+          "highlightCentreX": null
+        },
+        {
+          "text": "Smile",
+          "start": 1.746,
+          "highlightCentreX": 0.351
+        },
+        {
+          "text": "Plan",
+          "start": 1.955,
+          "highlightCentreX": 0.559
+        },
+        {
+          "text": "costs",
+          "start": 2.22,
+          "highlightCentreX": 0.772
+        },
+        {
+          "text": "forty",
+          "start": 2.48,
+          "highlightCentreX": 0.242
+        },
+        {
+          "text": "nine",
+          "start": 2.649,
+          "highlightCentreX": 0.459
+        },
+        {
+          "text": "dollars",
+          "start": 2.804,
+          "highlightCentreX": 0.701
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "text": "a month.",
+      "cueStartSec": 3.023,
+      "onsetSec": 3,
+      "onsetOffsetMs": -23,
+      "wordsWithHighlight": 1,
+      "wordsTotal": 2,
+      "highlightStepsRightwards": "0/0",
+      "words": [
+        {
+          "text": "a",
+          "start": 3.023,
+          "highlightCentreX": null
+        },
+        {
+          "text": "month.",
+          "start": 3.074,
+          "highlightCentreX": 0.512
+        }
+      ]
+    },
+    {
+      "id": "speech-4",
+      "text": "Sarah says, I love this clinic.",
+      "cueStartSec": 3.896,
+      "onsetSec": 4,
+      "onsetOffsetMs": 104,
+      "wordsWithHighlight": 5,
+      "wordsTotal": 6,
+      "highlightStepsRightwards": "3/4",
+      "words": [
+        {
+          "text": "Sarah",
+          "start": 3.896,
+          "highlightCentreX": null
+        },
+        {
+          "text": "says,",
+          "start": 4.142,
+          "highlightCentreX": 0.419
+        },
+        {
+          "text": "I",
+          "start": 4.486,
+          "highlightCentreX": 0.55
+        },
+        {
+          "text": "love",
+          "start": 4.621,
+          "highlightCentreX": 0.661
+        },
+        {
+          "text": "this",
+          "start": 4.768,
+          "highlightCentreX": 0.84
+        },
+        {
+          "text": "clinic.",
+          "start": 4.897,
+          "highlightCentreX": 0.489
+        }
+      ]
+    },
+    {
+      "id": "speech-5",
+      "text": "Our founder is Doctor Lee.",
+      "cueStartSec": 5.735,
+      "onsetSec": 5.833,
+      "onsetOffsetMs": 98,
+      "wordsWithHighlight": 4,
+      "wordsTotal": 5,
+      "highlightStepsRightwards": "2/3",
+      "words": [
+        {
+          "text": "Our",
+          "start": 5.735,
+          "highlightCentreX": null
+        },
+        {
+          "text": "founder",
+          "start": 5.962,
+          "highlightCentreX": 0.398
+        },
+        {
+          "text": "is",
+          "start": 6.221,
+          "highlightCentreX": 0.591
+        },
+        {
+          "text": "Doctor",
+          "start": 6.338,
+          "highlightCentreX": 0.775
+        },
+        {
+          "text": "Lee.",
+          "start": 6.617,
+          "highlightCentreX": 0.49
+        }
+      ]
+    },
+    {
+      "id": "speech-6",
+      "text": "Here comes the swoosh.",
+      "cueStartSec": 7.313,
+      "onsetSec": 7.417,
+      "onsetOffsetMs": 104,
+      "wordsWithHighlight": 3,
+      "wordsTotal": 4,
+      "highlightStepsRightwards": "2/2",
+      "words": [
+        {
+          "text": "Here",
+          "start": 7.313,
+          "highlightCentreX": null
+        },
+        {
+          "text": "comes",
+          "start": 7.526,
+          "highlightCentreX": 0.355
+        },
+        {
+          "text": "the",
+          "start": 7.711,
+          "highlightCentreX": 0.554
+        },
+        {
+          "text": "swoosh.",
+          "start": 7.794,
+          "highlightCentreX": 0.777
+        }
+      ]
+    },
+    {
+      "id": "speech-7",
+      "text": "Now the next scene.",
+      "cueStartSec": 8.59,
+      "onsetSec": 8.667,
+      "onsetOffsetMs": 77,
+      "wordsWithHighlight": 4,
+      "wordsTotal": 4,
+      "highlightStepsRightwards": "3/3",
+      "words": [
+        {
+          "text": "Now",
+          "start": 8.59,
+          "highlightCentreX": 0.199
+        },
+        {
+          "text": "the",
+          "start": 8.762,
+          "highlightCentreX": 0.526
+        },
+        {
+          "text": "next",
+          "start": 8.818,
+          "highlightCentreX": 0.526
+        },
+        {
+          "text": "scene.",
+          "start": 9.001,
+          "highlightCentreX": 0.748
+        }
+      ]
+    },
+    {
+      "id": "speech-8",
+      "text": "See the live demo.",
+      "cueStartSec": 9.75,
+      "onsetSec": 9.833,
+      "onsetOffsetMs": 83,
+      "wordsWithHighlight": 3,
+      "wordsTotal": 4,
+      "highlightStepsRightwards": "2/2",
+      "words": [
+        {
+          "text": "See",
+          "start": 9.75,
+          "highlightCentreX": null
+        },
+        {
+          "text": "the",
+          "start": 9.916,
+          "highlightCentreX": 0.377
+        },
+        {
+          "text": "live",
+          "start": 9.986,
+          "highlightCentreX": 0.527
+        },
+        {
+          "text": "demo.",
+          "start": 10.204,
+          "highlightCentreX": 0.704
+        }
+      ]
+    },
+    {
+      "id": "speech-9",
+      "text": "Look at the corner camera.",
+      "cueStartSec": 11.017,
+      "onsetSec": 11.083,
+      "onsetOffsetMs": 66,
+      "wordsWithHighlight": 4,
+      "wordsTotal": 5,
+      "highlightStepsRightwards": "2/3",
+      "words": [
+        {
+          "text": "Look",
+          "start": 11.017,
+          "highlightCentreX": null
+        },
+        {
+          "text": "at",
+          "start": 11.168,
+          "highlightCentreX": 0.379
+        },
+        {
+          "text": "the",
+          "start": 11.282,
+          "highlightCentreX": 0.509
+        },
+        {
+          "text": "corner",
+          "start": 11.348,
+          "highlightCentreX": 0.724
+        },
+        {
+          "text": "camera.",
+          "start": 11.59,
+          "highlightCentreX": 0.488
+        }
+      ]
+    },
+    {
+      "id": "speech-10",
+      "text": "Book your visit today.",
+      "cueStartSec": 12.427,
+      "onsetSec": 12.5,
+      "onsetOffsetMs": 73,
+      "wordsWithHighlight": 4,
+      "wordsTotal": 4,
+      "highlightStepsRightwards": "3/3",
+      "words": [
+        {
+          "text": "Book",
+          "start": 12.427,
+          "highlightCentreX": 0.165
+        },
+        {
+          "text": "your",
+          "start": 12.644,
+          "highlightCentreX": 0.383
+        },
+        {
+          "text": "visit",
+          "start": 12.791,
+          "highlightCentreX": 0.568
+        },
+        {
+          "text": "today.",
+          "start": 12.999,
+          "highlightCentreX": 0.783
+        }
+      ]
+    }
+  ]
+}
