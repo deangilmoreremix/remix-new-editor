@@ -1,0 +1,39 @@
+{
+  "layers": [
+    "Select Tagline",
+    "Select Headline",
+    "Select Service image",
+    "Select Logo"
+  ],
+  "pickedByHand": "Select Tagline",
+  "shownFromSec": 2,
+  "roomNothingPicked": "Fit to the scene 5.0 s of room the whole video",
+  "roomLayerPicked": "Fit to the scene 3.0 s of room selected layer tagline (2.0–5.0 s)",
+  "status": "Fits as is (2.5 s line) in 3.0 s of room selected layer tagline (2.0–5.0 s).",
+  "hostNote": "Added to the audio mix as a voiceover. Fits as is (2.5 s line) in 3.0 s of room selected layer tagline (2.0–5.0 s). Captions were created from the spoken words. No on-screen business name, headline, offer or call-to-action text was found to sync (layers: logo (no text), serviceImage (no text), headline (no text), tagline (no text)). | Timing: transcribed (heard by Whisper), verified.",
+  "exportProbe": {
+    "video": "h264",
+    "audio": "aac",
+    "duration": 6.016
+  },
+  "firstSoundInExportSec": 2.30662,
+  "whisper": [
+    {
+      "heard": "Call us today to book your visit.",
+      "similarity": 1
+    }
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3471",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev",
+    "www.remotion.pro"
+  ]
+}

@@ -159,6 +159,8 @@ export class VideoBatchRun {
     await this.queue.flush()
     await idbQueueStore(`video-${this.persisted.batchId}`).clear()
     await this.blobs.clearPrefix(`${this.persisted.batchId}/`)
+    // the spoken lines (and their audio) cached for these recipients carry their names: they go with the batch
+    await this.cache.purgeRecipients(new Set(this.recipients.keys())).catch(() => 0)
     await deleteRun(this.persisted.batchId)
     if (lastRunId() === this.persisted.batchId) rememberLastRun(null)
   }
