@@ -1,0 +1,69 @@
+{
+  "voices": [
+    {
+      "accent": "American English",
+      "voice": "af_heart",
+      "dispatch": {
+        "provider": "local",
+        "voice": "af_heart",
+        "language": "en",
+        "mode": "wasm",
+        "at": 1798659710964
+      },
+      "savedAs": "smart-speech-local-af_heart.wav",
+      "riff": true,
+      "codec": "pcm_s16le",
+      "sampleRate": 24000,
+      "channels": 1,
+      "durationSec": 6.445,
+      "bytes": 309404,
+      "meanDb": -22.9
+    },
+    {
+      "accent": "British English",
+      "voice": "bf_emma",
+      "dispatch": {
+        "provider": "local",
+        "voice": "bf_emma",
+        "language": "en",
+        "mode": "wasm",
+        "at": 1798659737478
+      },
+      "savedAs": "smart-speech-local-bf_emma.wav",
+      "riff": true,
+      "codec": "pcm_s16le",
+      "sampleRate": 24000,
+      "channels": 1,
+      "durationSec": 6.37,
+      "bytes": 305804,
+      "meanDb": -21.2
+    }
+  ],
+  "usVoices": 20,
+  "ukVoices": 8,
+  "whisper": [
+    {
+      "id": "af_heart",
+      "similarity": 1,
+      "heard": "Hello Sarah, welcome to Maple Dental. We would love to see you this week. Book your visit today."
+    },
+    {
+      "id": "bf_emma",
+      "similarity": 1,
+      "heard": "Hello Sarah, welcome to Maple Dental, we would love to see you this week. Book your visit today."
+    }
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3431",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev"
+  ],
+  "paid": []
+}

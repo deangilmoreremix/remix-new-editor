@@ -1,0 +1,46 @@
+{
+  "lang": "pt",
+  "voice": "pf_dora",
+  "line": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+  "genSeconds": 16.616,
+  "preview": {
+    "duration": 4.195,
+    "mean": -23.5,
+    "max": -4.9
+  },
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "mean": -26.4,
+    "max": -4.9
+  },
+  "whisper": {
+    "lang": "pf_dora__pt",
+    "similarity": 0.96,
+    "expected": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+    "heard": "Olá, Alex! Este vídeo foi feito só para você e para a ABC Cool Fing.",
+    "id": "pf_dora"
+  },
+  "dispatched": [
+    {
+      "provider": "local",
+      "voice": "pf_dora",
+      "language": "pt",
+      "mode": "wasm",
+      "at": 1798660393309
+    }
+  ],
+  "dialogs": [
+    "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.",
+    "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  ],
+  "workers": [
+    "blob:http://127.0.0.1:3431/4586b972-26e8-4947-8533-495303566ace",
+    "blob:http://127.0.0.1:3431/52b61abd-5c59-43cd-b610-51aa313216d2",
+    "http://127.0.0.1:3431/src/features/personalization/shared/personalization/backgroundRemoval/removeBackgroundWorker.js?worker_file&type=module",
+    "http://127.0.0.1:3431/src/lib/editor/ml/kokoroPhonemizer.worker.js?worker_file&type=module",
+    "blob:http://127.0.0.1:3431/64778f0a-6e5b-40fd-9dfa-9e4888529e56",
+    "blob:http://127.0.0.1:3431/1233ff31-432a-4ba7-9cf7-c31affd3fb42"
+  ]
+}

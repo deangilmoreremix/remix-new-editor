@@ -1,0 +1,56 @@
+{
+  "auto": [
+    {
+      "language": "ko",
+      "offeredBy": [
+        "multi"
+      ],
+      "chosen": "multi",
+      "languageAfter": "ko",
+      "message": "Chose Multilingual (Multilingual speaks Korean; needs a one-time 398 MB download; runs on WASM; this device reports 16 GB of memory)."
+    },
+    {
+      "language": "es",
+      "offeredBy": [
+        "local",
+        "piper",
+        "multi",
+        "sherpa"
+      ],
+      "chosen": "piper",
+      "languageAfter": "es",
+      "message": "Chose Piper (Piper speaks Spanish; needs a one-time 28 MB download; runs on WASM; this device reports 16 GB of memory)."
+    },
+    {
+      "language": "ar",
+      "offeredBy": [
+        "piper",
+        "multi"
+      ],
+      "chosen": "piper",
+      "languageAfter": "ar",
+      "message": "Chose Piper (Piper speaks Arabic; needs a one-time 63 MB download; runs on WASM; this device reports 16 GB of memory)."
+    },
+    {
+      "language": "bg",
+      "offeredBy": [
+        "multi"
+      ],
+      "chosen": "multi",
+      "languageAfter": "bg",
+      "message": "Chose Multilingual (Multilingual speaks Bulgarian; needs a one-time 398 MB download; runs on WASM; this device reports 16 GB of memory)."
+    }
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3431",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev"
+  ],
+  "paid": []
+}

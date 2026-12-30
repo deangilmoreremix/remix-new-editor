@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "if_sara__it",
+      "similarity": 0.96,
+      "expected": "Ciao Alex, questo video è stato fatto solo per te e per ABC Roofing.",
+      "heard": "Ciao Alex, questo video è stato fatto solo per te e per Abiciro Ofing."
+    }
+  ]
+}

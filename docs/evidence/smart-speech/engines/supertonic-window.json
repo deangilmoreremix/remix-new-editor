@@ -1,0 +1,70 @@
+{
+  "speed": [
+    {
+      "speed": 0.7,
+      "ffprobeSec": 9.27771,
+      "windowSec": 9.28,
+      "engine": "multi",
+      "voice": "F1"
+    },
+    {
+      "speed": 1,
+      "ffprobeSec": 6.626939,
+      "windowSec": 6.63,
+      "engine": "multi",
+      "voice": "F1"
+    },
+    {
+      "speed": 1.5,
+      "ffprobeSec": 4.489206,
+      "windowSec": 4.49,
+      "engine": "multi",
+      "voice": "F1"
+    }
+  ],
+  "cache": {
+    "dispatchesBefore": 0,
+    "afterFirstPreview": 1,
+    "afterSecondPreview": 1,
+    "firstPreviewSec": 15.813,
+    "secondClickWaitedMs": 1528,
+    "sameAudioUrl": true,
+    "busyAfterSecond": 0
+  },
+  "speedRatios": {
+    "slow(0.7) / normal": 1.4,
+    "normal / fast(1.5)": 1.476,
+    "expectedSlow": 1.429,
+    "expectedFast": 1.5
+  },
+  "whisper": [
+    {
+      "id": "s0.7",
+      "similarity": 1,
+      "heard": "Hello Sarah, welcome to Maple Dental. We would love to see you this week. Book your visit today."
+    },
+    {
+      "id": "s1",
+      "similarity": 1,
+      "heard": "Hello Sarah, welcome to Maple Dental. We would love to see you this week. Book your visit today."
+    },
+    {
+      "id": "s1.5",
+      "similarity": 1,
+      "heard": "Hello Sarah, welcome to Maple Dental, we would love to see you this week, book your visit today."
+    }
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3431",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev"
+  ],
+  "paid": []
+}

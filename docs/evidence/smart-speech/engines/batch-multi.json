@@ -1,0 +1,92 @@
+{
+  "engine": "multi",
+  "engineLabel": "Multilingual voice (free, in your browser)",
+  "voice": "F1",
+  "summary": "Finished · 2 of 2 done",
+  "batchSec": 24.072,
+  "items": [
+    {
+      "recipientId": "row-2",
+      "provider": "multi",
+      "voice": "F1",
+      "language": "en",
+      "speed": 1,
+      "spokenText": "Hi Sarah, this video is for Maple Dental.",
+      "modelRevision": "supertonic-3@3cadd1ee6394adea1bd021217a0e650ede09a323",
+      "speechKey": "ba53d6ee496e76b5",
+      "speechCacheHit": false,
+      "speechSec": 2.98,
+      "qaOk": true
+    },
+    {
+      "recipientId": "row-3",
+      "provider": "multi",
+      "voice": "F1",
+      "language": "en",
+      "speed": 1,
+      "spokenText": "Hi Marcus, this video is for Iron Anchor Roofing.",
+      "modelRevision": "supertonic-3@3cadd1ee6394adea1bd021217a0e650ede09a323",
+      "speechKey": "05bb382c232ce581",
+      "speechCacheHit": false,
+      "speechSec": 3.55,
+      "qaOk": true
+    }
+  ],
+  "probes": [
+    {
+      "file": "v1.mp4",
+      "video": "h264",
+      "audio": "aac",
+      "duration": 5.013333,
+      "size": "360x360",
+      "meanDb": -28.5
+    },
+    {
+      "file": "v2.mp4",
+      "video": "h264",
+      "audio": "aac",
+      "duration": 5.013333,
+      "size": "360x360",
+      "meanDb": -26.4
+    }
+  ],
+  "whisper": [
+    {
+      "id": "r1",
+      "heard": "Hi Sarah, this video is for Maple Dental.",
+      "similarity": 1
+    },
+    {
+      "id": "r2",
+      "heard": "Hi Marcus, this video is for iron anchor roofing.",
+      "similarity": 1
+    }
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3431",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev",
+    "www.remotion.pro"
+  ],
+  "paid": [],
+  "config": {
+    "provider": "multi",
+    "voice": "F1",
+    "language": "en",
+    "speed": 1,
+    "script": "Hi {{firstName}}, this video is for {{businessName}}.",
+    "visual": {
+      "businessName": "{{businessName}}",
+      "offer": "{{offer}}",
+      "cta": "{{callToAction}}"
+    },
+    "startSec": 0.3
+  }
+}

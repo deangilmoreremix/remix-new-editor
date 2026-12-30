@@ -349,6 +349,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           ${fitHtml()}
           ${keyMissing() ? `<p class="speech-modal__key">Add your ${KEY_NAME[d.provider]} key in <strong>Settings → API keys</strong> to use ${PROVIDER_LABEL[d.provider]} voices.</p>` : ''}
           <audio class="speech-modal__audio" controls ${ui.previewUrl && last?.url === ui.previewUrl && last.key === previewKey() ? `src="${esc(ui.previewUrl)}"` : 'hidden'}></audio>
+          ${ui.previewUrl && last?.url === ui.previewUrl && last.key === previewKey() ? `<p><button type="button" class="speech-modal__ghost" data-act="dl-audio" data-testid="speech-dl-audio">Download this voice (.wav)</button></p>` : ''}
         </div>
         <aside class="speech-modal__voice" aria-label="Voice">
           <div class="speech-modal__carousel">
@@ -960,6 +961,17 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     }
     if (act === 'unshorten-line') { if (ui.shortenUndo !== null) { d.text = ui.shortenUndo; ui.shortenUndo = null; last = null; ui.fitAckKey = null; draw(); } return; }
     if (act === 'verify') { await verifyTiming(); return; }
+    if (act === 'dl-audio' && last?.url) {
+      // The clip as a PCM WAV file: a WAV from the engine is saved as it is, anything else is decoded and written as 16-bit WAV.
+      try {
+        let blob = await (await fetch(last.url)).blob();
+        const head = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+        if (String.fromCharCode(...head.slice(0, 4)) !== 'RIFF' || String.fromCharCode(...head.slice(8, 12)) !== 'WAVE') { const m = await decodeUrlToMono(last.url); blob = new Blob([encodeWav(m.samples, m.sampleRate)], { type: 'audio/wav' }); }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `smart-speech-${d.provider}-${String(d.voice).replace(/[^\w.-]+/g, '_')}.wav`; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      } catch (err) { setErrors([`The audio could not be saved: ${err?.message || err}`]); }
+      return;
+    }
     if (act === 'dl-timing' && ui.timing) { downloadText(`smart-speech-timing-${d.provider}.json`, JSON.stringify(timingMetadata(ui.timing, { text: previewLine(d, services.resolveTokens), provider: d.provider, voice: d.voice, language: d.language || 'en', durationSec: last?.duration }), null, 2)); return; }
     if (act === 'seg-play') {
       // one sentence of the narration: play from its start and stop at its end (the person checks a segment without hearing the whole line)
