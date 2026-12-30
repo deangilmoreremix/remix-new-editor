@@ -523,7 +523,6 @@ export function runRecord(
   startedMs: number,
   endedMs: number,
   result: { summary: PassSummary } | { error: unknown },
-  secrets: Array<string | null | undefined> = [],
 ): RunRecord {
   const base = {
     started_at: new Date(startedMs).toISOString(),
@@ -538,9 +537,10 @@ export function runRecord(
       outcomes: s.outcomes, error: null,
     };
   }
-  const message = redact(clip((result.error as { message?: unknown } | null)?.message ?? result.error, 200), ...secrets).trim();
+  // A run that threw is stored as a fixed code, never the error text: a top-level failure (database, storage, MuAPI) happens outside the
+  // per-destination redaction, so its message could carry something it should not. The detail goes to the function log, redacted.
   return {
     ...base, ok: false, paused: false, claimed: 0, recovered_unknown: 0, recovered_released: 0, released: 0, keys_deleted: 0,
-    media_deleted: 0, stopped_early: false, outcomes: {}, error: message || "run_failed",
+    media_deleted: 0, stopped_early: false, outcomes: {}, error: "run_failed",
   };
 }

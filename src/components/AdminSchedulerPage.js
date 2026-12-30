@@ -77,13 +77,18 @@ export function AdminSchedulerPage({
     }
   }
 
-  async function load({ quiet = false } = {}) {
+  async function load({ quiet = false, keepNotice = false } = {}) {
     const mine = ++seq;
     if (!quiet && !data) inner.replaceChildren(el('p', 'py-24 text-center text-sm text-white/50', 'Loading...'));
     const res = await request('GET');
     if (mine !== seq) return;
     if (res.status === 200 && res.body?.ok === true && res.body.overview) { data = res.body; draw(); return; }
-    if (data && res.status !== 401 && res.status !== 403) { notice = { kind: 'error', text: 'Could not refresh. Showing the last report.' }; draw(); return; }
+    if (data && res.status !== 401 && res.status !== 403) {
+      // After a pause or resume, the result of that change is the more useful message: do not replace it with a refresh error.
+      if (!keepNotice || !notice) notice = { kind: 'error', text: 'Could not refresh. Showing the last report.' };
+      draw();
+      return;
+    }
     unavailable();
   }
 
@@ -103,7 +108,7 @@ export function AdminSchedulerPage({
     } else {
       notice = { kind: 'error', text: 'The change could not be made.' };
     }
-    await load({ quiet: true });
+    await load({ quiet: true, keepNotice: true });
   }
 
   function card(label, value, tone = '') {
@@ -181,6 +186,7 @@ export function AdminSchedulerPage({
       input.placeholder = 'Why are you pausing? (shown in the log and on this page)';
       input.value = reason;
       input.dataset.field = 'pause-reason';
+      input.setAttribute('aria-label', 'Reason for pausing publishing');
       const confirm = el('button', BTN_DANGER, 'Pause now');
       confirm.type = 'button';
       confirm.dataset.action = 'pause-confirm';

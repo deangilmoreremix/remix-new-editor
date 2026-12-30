@@ -129,7 +129,7 @@ begin
         'avg_duration_ms_24h', round(avg(duration_ms) filter (where started_at > now() - interval '24 hours'))::integer,
         'max_duration_ms_24h', max(duration_ms) filter (where started_at > now() - interval '24 hours'),
         'stopped_early_24h', count(*) filter (where stopped_early and started_at > now() - interval '24 hours'),
-        'runs_30d', count(*))
+        'runs_30d', count(*) filter (where started_at > now() - interval '30 days'))
       from public.scheduler_runs),
     'queue', (select jsonb_build_object(
         'total', count(*),

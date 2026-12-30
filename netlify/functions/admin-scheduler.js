@@ -5,7 +5,7 @@
  *        → 200 { ok: true, overview, problems, alerts, usage }   (queue health, worker runs, stuck and failed work)
  *   POST /api/admin/scheduler  { action: 'pause', reason: '...' }   → 200 { ok: true, scheduler }
  *   POST /api/admin/scheduler  { action: 'resume' }                  → 200 { ok: true, scheduler }
- *   → 400 bad request · 401 no/invalid session · 403 not an admin · 405 · 409 refused by the database · 502 · 503 not configured
+ *   → 400 bad request · 401 no/invalid session · 403 not an admin · 405 · 409 refused by the database · 502 · 503 not configured · 504 no answer within 10 s
  *
  * Closed by default, exactly like admin-onboarding-funnel: the verified Clerk user id must be listed in ADMIN_CLERK_USER_IDS (comma
  * separated). A missing or empty list, or an id that is not on it, gets the same 403.
@@ -27,6 +27,7 @@ const fail = (statusCode, error, message) => json(statusCode, { ok: false, error
 export const adminIds = (env) => String(env.ADMIN_CLERK_USER_IDS || '').split(',').map((s) => s.trim()).filter(Boolean);
 
 const MAX_BODY_BYTES = 2_000;
+export const RPC_TIMEOUT_MS = 10_000;
 const OVERDUE_SECONDS = 300;
 // pg_cron wakes the worker once a minute, only when there is work; this is the most it can run in a 30-day month.
 export const MAX_WORKER_RUNS_PER_MONTH = 43_200;
@@ -37,6 +38,8 @@ function config(env) {
   const key = env.SUPABASE_SERVICE_ROLE_KEY || '';
   return url && key ? { url, key } : null;
 }
+
+const isTimeout = (err) => err?.name === 'TimeoutError' || err?.name === 'AbortError';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -111,6 +114,7 @@ async function rpc(cfg, fetchImpl, name, body = {}) {
     method: 'POST',
     headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
   });
   if (!res.ok) {
     // The database refused on purpose (for example: resuming while the old scheduler is on): pass its plain reason back.
@@ -154,6 +158,7 @@ export async function handle({ method = 'GET', userId = '', body = '' } = {}, { 
       });
       return json(200, { ok: true, scheduler });
     } catch (err) {
+      if (isTimeout(err)) return fail(504, 'gateway_timeout', 'The database did not answer in time. Refresh to see whether the change was made.');
       if (err?.status === 400 && err.db) return fail(409, 'refused', err.db.slice(0, 300));
       console.error('[admin-scheduler] change failed:', err?.message);
       return fail(502, 'change_failed', 'Could not change the scheduler');
@@ -168,6 +173,7 @@ export async function handle({ method = 'GET', userId = '', body = '' } = {}, { 
     if (!overview || typeof overview !== 'object') return fail(502, 'report_failed', 'Could not build the report');
     return json(200, { ok: true, overview, problems: Array.isArray(problems) ? problems : [], alerts: deriveAlerts(overview, now), usage: deriveUsage(overview) });
   } catch (err) {
+    if (isTimeout(err)) return fail(504, 'gateway_timeout', 'The database did not answer in time. Try again.');
     console.error('[admin-scheduler] report failed:', err?.message);
     return fail(502, 'report_failed', 'Could not build the report');
   }

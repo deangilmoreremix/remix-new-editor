@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from 'vitest';
-import { handle, handler, adminIds, deriveAlerts, deriveUsage, MAX_WORKER_RUNS_PER_MONTH } from '../admin-scheduler.js';
+import { handle, handler, adminIds, deriveAlerts, deriveUsage, MAX_WORKER_RUNS_PER_MONTH, RPC_TIMEOUT_MS } from '../admin-scheduler.js';
 
 const env = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service-secret', ADMIN_CLERK_USER_IDS: ' user_admin , user_two ' };
 const NOW = new Date('2026-12-30T12:00:00Z');
@@ -149,6 +149,32 @@ describe('admin-scheduler: pause and resume', () => {
     const res = await post({ action: 'resume' }, { fetchImpl: f });
     expect(res.statusCode).toBe(502);
     expect(res.body).not.toContain('secret detail');
+  });
+});
+
+describe('admin-scheduler: a database that does not answer', () => {
+  const timeout = () => Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' });
+  it('every database call carries a deadline', async () => {
+    const f = dbFetch();
+    await call({}, { fetchImpl: f });
+    await post({ action: 'resume' }, { fetchImpl: f });
+    expect(f.mock.calls.length).toBeGreaterThan(0);
+    for (const [, init] of f.mock.calls) expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(RPC_TIMEOUT_MS).toBe(10_000);
+  });
+  it('a timed-out report is a JSON 504, not a hung request', async () => {
+    const res = await call({}, { fetchImpl: vi.fn(async () => { throw timeout(); }) });
+    expect(res.statusCode).toBe(504);
+    expect(JSON.parse(res.body)).toMatchObject({ ok: false, error: 'gateway_timeout' });
+  });
+  it('a timed-out pause tells the admin to refresh to see whether it happened', async () => {
+    const res = await post({ action: 'pause', reason: 'incident' }, { fetchImpl: vi.fn(async () => { throw timeout(); }) });
+    expect(res.statusCode).toBe(504);
+    expect(JSON.parse(res.body).message).toContain('Refresh');
+  });
+  it('an aborted call is treated the same way', async () => {
+    const res = await call({}, { fetchImpl: vi.fn(async () => { throw Object.assign(new Error('x'), { name: 'AbortError' }); }) });
+    expect(res.statusCode).toBe(504);
   });
 });
 

@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { constantTimeEqual, MEDIA_BUCKET } from "../_shared/scheduledPosts.ts";
+import { constantTimeEqual, MEDIA_BUCKET, redact } from "../_shared/scheduledPosts.ts";
 import {
   runRecord,
   runWorkerPass,
@@ -162,8 +162,8 @@ Deno.serve(async (req: Request) => {
     await record({ summary });
     return json({ ok: true, ...summary });
   } catch (err) {
-    // The message can mention the database or MuAPI, never a customer key (keys are redacted inside the core).
-    console.error("[social-schedule-worker] run failed:", (err as Error)?.message ?? err);
+    // The detail stays in the function log, redacted and cut; the stored run record only ever gets the fixed code "run_failed".
+    console.error("[social-schedule-worker] run failed:", redact(String((err as Error)?.message ?? err).slice(0, 300)));
     await record({ error: err });
     return json({ ok: false, error: "run_failed" }, 500);
   }

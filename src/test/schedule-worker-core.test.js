@@ -542,21 +542,22 @@ describe('run record', () => {
     expect(runRecord(T0, T0 + 10, { summary: summary({ outcomes: { failed: 5 } }) }).ok).toBe(true);
   });
 
-  test('a run that threw is recorded as failed with a short message', () => {
+  test('a run that threw is recorded as failed under a fixed code', () => {
     const r = runRecord(T0, T0 + 50, { error: new Error('connection refused') });
-    expect(r).toMatchObject({ ok: false, error: 'connection refused', claimed: 0, duration_ms: 50 });
+    expect(r).toMatchObject({ ok: false, error: 'run_failed', claimed: 0, duration_ms: 50 });
   });
 
-  test('the error is cut, and a customer key in it is redacted', () => {
-    const r = runRecord(T0, T0 + 5, { error: new Error(`failed with ${KEY} ${'x'.repeat(500)}`) }, [KEY]);
-    expect(r.error).not.toContain(KEY);
-    expect(r.error).toContain('[redacted]');
-    expect(r.error.length).toBeLessThanOrEqual(200);
-  });
-
-  test('an error with no message is still recorded as a failure', () => {
-    expect(runRecord(T0, T0 + 5, { error: undefined }).error).toBe('run_failed');
-    expect(runRecord(T0, T0 + 5, { error: new Error('') }).ok).toBe(false);
+  test('the text of a thrown error is never stored, so a key inside it cannot reach the admin report', () => {
+    for (const error of [
+      new Error(`failed with ${KEY}`),
+      new Error(`x-api-key: ${KEY} ${'x'.repeat(500)}`),
+      { message: KEY }, KEY, undefined, null, new Error(''),
+    ]) {
+      const r = runRecord(T0, T0 + 5, { error });
+      expect(r.ok).toBe(false);
+      expect(r.error).toBe('run_failed');
+      expect(JSON.stringify(r)).not.toContain(KEY);
+    }
   });
 
   test('a clock that went backwards never gives a negative duration', () => {

@@ -209,6 +209,22 @@ describe('AdminSchedulerPage', () => {
       expect(q('[data-role="state"]').textContent).toContain('Running');
     });
 
+    test("a failed change keeps its own message even when the reload after it also fails", async () => {
+      await mount((init) => init.method === 'POST'
+        ? { status: 409, body: { ok: false, error: 'refused', message: 'The old Netlify scheduler is still enabled. Turn it off first.' } }
+        : (calls.length > 2 ? { status: 500, body: null } : { status: 200, body: withScheduler({ paused: true, paused_reason: 'x' }) }));
+      q('button[data-action="resume"]').click();
+      await settle();
+      expect(q('[data-role="notice"]').textContent).toContain('still enabled');
+      expect(q('[data-role="notice"]').textContent).not.toContain('Could not refresh');
+    });
+
+    test('the reason box has an accessible name', async () => {
+      await mount({ status: 200, body: report() });
+      q('button[data-action="pause-open"]').click();
+      expect(q('input[data-field="pause-reason"]').getAttribute('aria-label')).toBe('Reason for pausing publishing');
+    });
+
     test('the buttons cannot be pressed twice while a change is in flight', async () => {
       let release;
       const gate = new Promise((r) => { release = r; });

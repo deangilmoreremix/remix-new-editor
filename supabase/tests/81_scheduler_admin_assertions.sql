@@ -1,4 +1,4 @@
--- Asserting checks for 20261230120000_scheduler_admin_monitoring.sql (run on a fresh database and on the production-shaped one).
+-- Asserting checks for 20261230120000_scheduler_admin_monitoring.sql (run on a fresh database with a known queue; the production-shaped database gets the migration applied twice and a check that the overview builds, see run-scheduling-assertions.sh).
 -- Any failed expectation raises and psql exits non-zero. Run by run-scheduling-assertions.sh.
 \set ON_ERROR_STOP on
 \pset format unaligned
@@ -132,7 +132,10 @@ select t.ok('the overview has no caption, media address or request id fields', (
 select public.record_scheduler_run('{"ok": true, "duration_ms": 1000, "claimed": 2}'::jsonb);
 select public.record_scheduler_run('{"ok": true, "duration_ms": 3000, "stopped_early": true}'::jsonb);
 select public.record_scheduler_run('{"ok": false, "duration_ms": 500, "error": "run_failed"}'::jsonb);
+-- A run older than 30 days is only trimmed when a later run is recorded, so an idle scheduler can still hold one: it must not be counted.
+insert into public.scheduler_runs (started_at, ok) values (now() - interval '40 days', true);
 create temp table ov2 as select public.scheduler_admin_overview() as j;
+select t.eq('runs in 30 days ignores a run older than 30 days', (select (j #>> '{worker,runs_30d}')::int from ov2), 3);
 select t.eq('runs in 24h', (select (j #>> '{worker,runs_24h}')::int from ov2), 3);
 select t.eq('errors in 24h', (select (j #>> '{worker,errors_24h}')::int from ov2), 1);
 select t.eq('average duration', (select (j #>> '{worker,avg_duration_ms_24h}')::int from ov2), 1500);
