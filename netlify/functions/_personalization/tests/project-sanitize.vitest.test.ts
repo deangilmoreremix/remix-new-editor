@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../src/lib/supabase', () => ({ createServerClient: vi.fn() }))
 
-import { sanitizeValue } from '../app/api/personalization/project/route'
+import { sanitizeValue, savedProjectStatus } from '../app/api/personalization/project/route'
 
 describe('project route sanitizeValue', () => {
   it('truncates long text', () => {
@@ -19,5 +19,15 @@ describe('project route sanitizeValue', () => {
         40,
       ),
     ).toEqual({ outputUrls: ['https://cdn.example/a.png', small], caption: 'hi' })
+  })
+})
+
+describe('project route savedProjectStatus', () => {
+  it('saves the editor\'s "draft" as "idle": the table\'s status check constraint refuses any other word', () => {
+    expect(savedProjectStatus('draft')).toBe('idle')
+    expect(savedProjectStatus('something-else')).toBe('idle')
+    expect(savedProjectStatus(undefined)).toBe('idle')
+    expect(savedProjectStatus(7)).toBe('idle')
+    for (const ok of ['idle', 'generating', 'complete', 'failed', 'error']) expect(savedProjectStatus(ok)).toBe(ok)
   })
 })

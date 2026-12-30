@@ -665,7 +665,7 @@
       "shared": {
         "status": "browser-verified",
         "verifiedWith": "real headless Chromium, original patched Bulk Create dialog (patch 0147) mounted by the real PostmillBulkBridgeHost; 100-row CSV -> exactly 100 saved projects and 0 renders; 10-row CSV -> project opened in the real editor, text layer edited, saved and persisted across a reload",
-        "note": "Remix host layer: browser-verified on a local rig (real headless Chromium, stand-in saved-project route and upload sink; evidence docs/postmill/evidence/bulk-fix-remix). OpenHiggsBolt host layer: 10 rows run in a real browser on the same kind of rig (docs/postmill/evidence/bulk-fix-ohb); the 100-row run was not repeated there. The real Netlify function and Supabase table were not exercised.",
+        "note": "Remix host layer: browser-verified on a local rig (real headless Chromium, stand-in saved-project route and upload sink; evidence docs/postmill/evidence/bulk-fix-remix). OpenHiggsBolt host layer: 10 rows run in a real browser on the same kind of rig (docs/postmill/evidence/bulk-fix-ohb); the 100-row run was not repeated there. The real Netlify function and Supabase table were not exercised. Later (2026-12-30) the REAL OpenHiggsBolt Next route app/social/page.tsx ran under next dev with the real Clerk provider and middleware, the real postmill-session handler, the real project route and the repo's own Supabase table and CHECK constraints (disclosed stand-ins: fake Clerk at the network boundary, an edge proxy, a PostgREST-style mock over a throwaway Postgres, a MuAPI upload mock; evidence docs/postmill/evidence/ohb-real-page): 3 projects created and rendered, Open project from the dialog link and from the history panel opens the saved row on step 4 with its business details, logo and product picture, an edited headline survives a reload, a reload mid-batch resumes to 3 of 3 with exactly 3 uploads, 0 browser requests to MuAPI, OpenAI or Beam. That run found and fixed three defects (Unlock Social did nothing on the real route, a synchronous params.slug read, Open project from the panel landing on an empty step 1 through a lazy-modal race) plus a saved-project CHECK constraint refusal of the editor's draft status that applies to both hosts. Not run: a production build, real Clerk, Supabase, Netlify or Stripe, paid generation modes, and the remix host on the real-page rig.",
         "targets": [
           {
             "file": "services/postmill/bridge/src/runner.ts",
@@ -682,7 +682,9 @@
         ],
         "evidence": [
           "docs/postmill/evidence/bulk-fix-remix/README.md",
-          "docs/postmill/evidence/bulk-fix-remix/contact-sheet-s1-10-rows.jpg"
+          "docs/postmill/evidence/bulk-fix-remix/contact-sheet-s1-10-rows.jpg",
+          "docs/postmill/evidence/ohb-real-page/README.md",
+          "docs/postmill/evidence/ohb-real-page/09-after-reload-reopen-edit-persisted.jpg"
         ]
       },
       "remix": {
