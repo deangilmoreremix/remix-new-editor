@@ -1,0 +1,123 @@
+{
+  "voice": "en_US-lessac-medium.onnx",
+  "line": "Hi Sarah, welcome to Acme Dental. Teeth whitening for fifty dollars. Call us today.",
+  "whisper": "onnx-community/whisper-base_timestamped",
+  "trim": {
+    "speech": {
+      "fileSec": 5.22449,
+      "ffmpegFirstSound": 0,
+      "ffmpegLastSound": 5.01864,
+      "silenceBoundsStart": 0.04,
+      "silenceBoundsEnd": 5.024,
+      "silentSec": 0.24,
+      "plan": {},
+      "trimmedFile": "speech-trimmed.wav",
+      "trimmedFileSec": 5.22449,
+      "removedSec": 0,
+      "sameWordsHeardAfter": true,
+      "wordsBefore": "hisarahwelcometoacmedentalteethwhiteningfor50callustoday",
+      "wordsAfter": "hisarahwelcometoacmedentalteethwhiteningfor50callustoday"
+    },
+    "padded": {
+      "fileSec": 7.92449,
+      "ffmpegFirstSound": 1.23991,
+      "ffmpegLastSound": 6.21864,
+      "silenceBoundsStart": 1.24,
+      "silenceBoundsEnd": 6.224,
+      "silentSec": 2.94,
+      "plan": {
+        "trimStartSec": 1.19,
+        "lengthSec": 5.154489795918367
+      },
+      "trimmedFile": "padded-trimmed.wav",
+      "trimmedFileSec": 5.154467,
+      "removedSec": 2.77,
+      "sameWordsHeardAfter": true,
+      "wordsBefore": "hisarahwelcometoacmedentalteethwhiteningfor50callustoday",
+      "wordsAfter": "hisarahwelcometoacmedentalteethwhiteningfor50callustoday"
+    }
+  },
+  "offset": {
+    "realShiftSec": 0.4,
+    "measured": {
+      "offsetSec": 0.4,
+      "maxDeltaSec": 0.44,
+      "matched": 12,
+      "total": 12,
+      "residualSec": 0.04,
+      "spreadSec": 0
+    },
+    "residualAfterCorrectionMaxSec": 0.04,
+    "residualBeforeMaxSec": 0.44,
+    "correctedFirstWordSec": 0.6,
+    "heardFirstWordSec": 0.6
+  },
+  "pauses": {
+    "sentenceSecWanted": 0.6,
+    "clauseSecWanted": 0.25,
+    "inserted": [
+      {
+        "atSec": 1.026,
+        "addSec": 0.2,
+        "afterWord": 1,
+        "kind": "clause",
+        "hadSec": 0.05
+      },
+      {
+        "atSec": 2.47,
+        "addSec": 0.25,
+        "afterWord": 4,
+        "kind": "clause",
+        "hadSec": 0
+      },
+      {
+        "atSec": 4.12,
+        "addSec": 0.359,
+        "afterWord": 8,
+        "kind": "sentence",
+        "hadSec": 0.241
+      }
+    ],
+    "addedSec": 0.809,
+    "originalFileSec": 5.22449,
+    "pausedFileSec": 6.033515,
+    "fileLongerBySec": 0.809,
+    "perPause": [
+      {
+        "kind": "clause",
+        "afterWord": 1,
+        "addedSec": 0.2,
+        "silenceThereBeforeSec": 0.113,
+        "silenceThereAfterSec": 0.253,
+        "wanted": 0.25
+      },
+      {
+        "kind": "clause",
+        "afterWord": 4,
+        "addedSec": 0.25,
+        "silenceThereBeforeSec": 0.195,
+        "silenceThereAfterSec": 0.25,
+        "wanted": 0.25
+      },
+      {
+        "kind": "sentence",
+        "afterWord": 8,
+        "addedSec": 0.359,
+        "silenceThereBeforeSec": 0.243,
+        "silenceThereAfterSec": 0.602,
+        "wanted": 0.6
+      }
+    ],
+    "wordTimesPredictedVersusHeard": {
+      "offsetSec": -0.009,
+      "maxDeltaSec": 0.2,
+      "matched": 10,
+      "total": 12,
+      "residualSec": 0.191,
+      "spreadSec": 0.009
+    },
+    "textSimilarityBeforeAfter": 0.911,
+    "heardAfter": "Hi Sarah, welcome to AcmeDental, T -Earth Whiping for $50. Call us today.",
+    "heardBefore": "Hi Sarah, welcome to AcmeDental, teeth whitening for $50. Call us today."
+  }
+}

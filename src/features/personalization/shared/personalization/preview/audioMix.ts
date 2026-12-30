@@ -79,6 +79,8 @@ export interface SpeechTrackInfo {
   words: Array<{ word: string; startSec: number; endSec: number; /** 0..1 how sure the aligner was of this word (forced timing). */ confidence?: number; /** The person moved this word's time by hand. */ edited?: boolean }>
   /** How many words were adjusted by hand (the source label is unchanged). */
   edited?: number
+  /** The person approved this timing: a new measurement of the same audio does not replace it. */
+  approved?: boolean
   /** The personal details this line says (name, business, price, web address, offer, call to action) as they were when it was made. A later change to one makes the line out of date. */
   values?: { name?: string; business?: string; price?: string; url?: string; cta?: string; offer?: string; product?: string; service?: string }
   /** Speech was fitted to its slot: playback rate it was generated at, scene seconds added. */
@@ -191,7 +193,7 @@ export function normalizeSpeechInfo(raw: unknown): SpeechTrackInfo | undefined {
   if (!words.length) return undefined
   const fit = isRecord(raw.fit) && finite(raw.fit.rate) && finite(raw.fit.extendSec)
     ? { rate: clamp(raw.fit.rate, 0.25, 4), extendSec: clamp(raw.fit.extendSec, 0, 600), ...(text(raw.fit.note) ? { note: text(raw.fit.note)!.slice(0, 300) } : {}) } : undefined
-  return { language: text(raw.language)?.slice(0, 12) ?? 'en', script: String(raw.script ?? '').slice(0, 2000), source, verified: source !== 'estimated' && raw.verified === true, confidence: finite(raw.confidence) ? clamp(raw.confidence, 0, 1) : 0, words, ...(words.some((w) => w.edited) ? { edited: words.filter((w) => w.edited).length } : {}), ...(fit ? { fit } : {}) }
+  return { language: text(raw.language)?.slice(0, 12) ?? 'en', script: String(raw.script ?? '').slice(0, 2000), source, verified: source !== 'estimated' && raw.verified === true, confidence: finite(raw.confidence) ? clamp(raw.confidence, 0, 1) : 0, words, ...(words.some((w) => w.edited) ? { edited: words.filter((w) => w.edited).length } : {}), ...(raw.approved === true ? { approved: true as const } : {}), ...(fit ? { fit } : {}) }
 }
 
 export function normalizeTrackLoudness(raw: unknown): TrackLoudness | undefined {

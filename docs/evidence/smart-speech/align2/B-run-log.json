@@ -1,0 +1,411 @@
+[
+  {
+    "t": "2026-12-30T08:40:19.901Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-30T08:40:20.169Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3424/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-30T08:40:20.775Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/3ad463e9-fa5b-41b6-95cb-66842b2d3e52"
+  },
+  {
+    "t": "2026-12-30T08:40:21.020Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/6cc44f82-fa53-4187-a250-2319321c2a28"
+  },
+  {
+    "t": "2026-12-30T08:40:21.458Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:40:22.470Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:40:24.510Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:40:27.244Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-30T08:40:27.386Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-30T08:40:27.478Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-30T08:40:27.647Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-30T08:40:28.776Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:40:29.494Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:40:35.166Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:40:37.040Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T08:40:37.930Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:40:41.641Z",
+    "k": "generated",
+    "v": {
+      "s": 4.553,
+      "wav": "b-base.wav",
+      "first": 0,
+      "last": 4.176,
+      "total": 4.176,
+      "gaps": [
+        {
+          "start": 1.62206,
+          "end": 1.80475,
+          "len": 0.18269000000000002
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:40:41.846Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T08:40:49.324Z",
+    "k": "verified",
+    "v": {
+      "label": "Timing verified (transcribed, confidence 0.76). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "words": 11
+    }
+  },
+  {
+    "t": "2026-12-30T08:40:50.639Z",
+    "k": "script after the change (old audio still shown), timing verified?",
+    "v": "true"
+  },
+  {
+    "t": "2026-12-30T08:40:55.412Z",
+    "k": "generated",
+    "v": {
+      "s": 4.569,
+      "wav": "b-script.wav",
+      "first": 0,
+      "last": 4.508,
+      "total": 4.672,
+      "gaps": [
+        {
+          "start": 1.593,
+          "end": 1.7315,
+          "len": 0.13850000000000007
+        },
+        {
+          "start": 3.65144,
+          "end": 3.78819,
+          "len": 0.13675000000000015
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:40:55.421Z",
+    "k": "script new audio before Verify: timing verified?",
+    "v": {
+      "staleOnNew": "false",
+      "wordTableShown": 0
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:00.827Z",
+    "k": "verified",
+    "v": {
+      "label": "Timing verified (transcribed, confidence 0.81). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "words": 11
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:06.113Z",
+    "k": "generated",
+    "v": {
+      "s": 4.57,
+      "wav": "b-base2.wav",
+      "first": 0,
+      "last": 4.176,
+      "total": 4.176,
+      "gaps": [
+        {
+          "start": 1.62206,
+          "end": 1.80475,
+          "len": 0.18269000000000002
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:11.529Z",
+    "k": "verified",
+    "v": {
+      "label": "Timing verified (transcribed, confidence 0.76). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "words": 11
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:11.533Z",
+    "k": "speed control present",
+    "v": 1
+  },
+  {
+    "t": "2026-12-30T08:41:12.352Z",
+    "k": "speed after the change (old audio still shown), timing verified?",
+    "v": "true"
+  },
+  {
+    "t": "2026-12-30T08:41:18.604Z",
+    "k": "generated",
+    "v": {
+      "s": 6.077,
+      "wav": "b-speed.wav",
+      "first": 0,
+      "last": 5.38094,
+      "total": 5.504,
+      "gaps": [
+        {
+          "start": 2.15269,
+          "end": 2.41281,
+          "len": 0.2601199999999997
+        },
+        {
+          "start": 5.08331,
+          "end": 5.23238,
+          "len": 0.14907000000000004
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:18.611Z",
+    "k": "speed new audio before Verify: timing verified?",
+    "v": {
+      "staleOnNew": "false",
+      "wordTableShown": 0
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:23.391Z",
+    "k": "verified",
+    "v": {
+      "label": "Timing verified (transcribed, confidence 0.76). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "words": 11
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:23.821Z",
+    "k": "voices",
+    "v": {
+      "cur": "en_GB-alan-low",
+      "voices": [
+        {
+          "v": "en_GB-alan-low",
+          "t": "Alan — en-GB, low quality, 63 MB"
+        },
+        {
+          "v": "en_GB-alan-medium",
+          "t": "Alan — en-GB, medium quality, 63 MB"
+        },
+        {
+          "v": "en_GB-alba-medium",
+          "t": "Alba — en-GB, medium quality, 63 MB"
+        },
+        {
+          "v": "en_GB-aru-medium",
+          "t": "Aru — en-GB, medium quality, 77 MB"
+        },
+        {
+          "v": "en_GB-cori-high",
+          "t": "Cori — en-GB, high quality, 114 MB"
+        },
+        {
+          "v": "en_GB-cori-medium",
+          "t": "Cori — en-GB, medium quality, 64 MB"
+        },
+        {
+          "v": "en_GB-jenny_dioco-medium",
+          "t": "Jenny_dioco — en-GB, medium quality, 63 MB"
+        },
+        {
+          "v": "en_GB-northern_english_male-medium",
+          "t": "Northern_english_male — en-GB, medium quality, 63 MB"
+        },
+        {
+          "v": "en_GB-semaine-medium",
+          "t": "Semaine — en-GB, medium quality, 77 MB"
+        },
+        {
+          "v": "en_GB-southern_english_female-low",
+          "t": "Southern_english_female — en-GB, low quality, 63 MB"
+        },
+        {
+          "v": "en_GB-vctk-medium",
+          "t": "Vctk — en-GB, medium quality, 77 MB"
+        },
+        {
+          "v": "en_US-amy-low",
+          "t": "Amy — en-US, low quality, 63 MB"
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:24.644Z",
+    "k": "voice after the change (old audio still shown), timing verified?",
+    "v": "true"
+  },
+  {
+    "t": "2026-12-30T08:41:29.434Z",
+    "k": "generated",
+    "v": {
+      "s": 4.576,
+      "wav": "b-voice.wav",
+      "first": 0,
+      "last": 4.075102,
+      "total": 4.075102,
+      "gaps": [
+        {
+          "start": 1.52,
+          "end": 1.65147,
+          "len": 0.13146999999999998
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:29.442Z",
+    "k": "voice new audio before Verify: timing verified?",
+    "v": {
+      "staleOnNew": "false",
+      "wordTableShown": 0
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:34.749Z",
+    "k": "verified",
+    "v": {
+      "label": "Timing verified (transcribed, confidence 0.81). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "words": 11
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:35.077Z",
+    "k": "languages",
+    "v": [
+      "ar",
+      "ca",
+      "zh",
+      "cs",
+      "da",
+      "nl",
+      "en",
+      "fa",
+      "fi",
+      "fr",
+      "ka",
+      "de",
+      "el",
+      "hu",
+      "is",
+      "it",
+      "kk",
+      "lb",
+      "ne",
+      "no",
+      "pl",
+      "pt",
+      "ro",
+      "ru",
+      "sr",
+      "sk",
+      "sl",
+      "es",
+      "sw",
+      "sv",
+      "tr",
+      "uk",
+      "vi",
+      "cy"
+    ]
+  },
+  {
+    "t": "2026-12-30T08:41:36.517Z",
+    "k": "language after the change (old audio still shown), timing verified?",
+    "v": "false"
+  },
+  {
+    "t": "2026-12-30T08:41:36.580Z",
+    "k": "dialog",
+    "v": "The Piper voice es_ES-carlfm-x_low needs a one-time 28 MB download (MIT runtime; the voice has its own licence) to this browser. The text yo"
+  },
+  {
+    "t": "2026-12-30T08:41:42.805Z",
+    "k": "generated",
+    "v": {
+      "s": 6.073,
+      "wav": "b-language.wav",
+      "first": 0,
+      "last": 3.69925,
+      "total": 3.888,
+      "gaps": [
+        {
+          "start": 1.30069,
+          "end": 1.88338,
+          "len": 0.5826900000000002
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:42.813Z",
+    "k": "language new audio before Verify: timing verified?",
+    "v": {
+      "staleOnNew": "false",
+      "wordTableShown": 0
+    }
+  },
+  {
+    "t": "2026-12-30T08:41:48.204Z",
+    "k": "verified",
+    "v": {
+      "label": "Timing verified (transcribed, confidence 0.75). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "words": 10
+    }
+  }
+]

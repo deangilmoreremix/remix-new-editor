@@ -4,7 +4,8 @@ import { DEFAULT_CAPTION_STYLE } from '../preview/captions'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { profileFromClient } from '../registry/variableRegistry'
 import { MAX_AUDIO_TRACKS, type SpeechTrackInfo } from '../preview/audioMix'
-import { planVisualSync, speechCaptionCues } from '../localAI/speech/applySpeech'
+import { buildTrackTimingPlan, publishTrackPlan } from '../localAI/speech/trackTimingPlan'
+import { placeNarration } from '../localAI/alignment/timingAdjust'
 import { narrationForScenes } from '../localAI/analysis/sceneScript'
 import { makeSceneRewriter } from '../localAI/analysis/narrationLlmRun'
 import { currentVideoIndex } from '../localAI/analysis/videoIndexBridge'
@@ -41,6 +42,14 @@ export interface SpeechRequest { provider: string; text: string; voice: string; 
  * script written elsewhere (the free content panel) can be spoken without retyping it. One implementation: the Spoken personalization
  * panel and the script generator both use it.
  */
+/** Where a voiceover stops: its own length, else its file's length, else the end of its last spoken word (a line that fits as is has no length set). */
+function voiceEndSec(t: { start: number; length?: number; fileDuration?: number; speech?: { words: Array<{ endSec: number }> } }): number {
+  if (t.length !== undefined) return t.start + t.length
+  if (t.fileDuration !== undefined) return t.start + t.fileDuration
+  const w = t.speech?.words
+  return w?.length ? t.start + w[w.length - 1].endSec + 0.25 : t.start
+}
+
 export function useSpokenLine() {
   const demo = useDemoPersonalize()
   const { clientForm = {}, discoveredProfile = null, discoveredAssets = [], addAudioTrack, previewSettings, previewVideo, updatePreviewComposition, updatePreviewLayer } = demo
@@ -126,7 +135,7 @@ export function useSpokenLine() {
         const ps = live.current.previewSettings
         const fps = ps.fps > 0 ? ps.fps : 30
         const total = ps.durationInFrames / fps
-        const voice = (ps.audioTracks ?? []).filter((t) => t.kind === 'voiceover' && t.length !== undefined)
+        const voice = (ps.audioTracks ?? []).filter((t) => t.kind === 'voiceover' && voiceEndSec(t) > t.start)
         const pick = readSpeechSelection()
         const layer = pick.layerId ? ps.layers.find((l) => l.id === pick.layerId && l.visible && l.kind !== 'endCard') : undefined
         const selection = layer && (layer.endFrame !== undefined || layer.startFrame > 0)
@@ -134,7 +143,7 @@ export function useSpokenLine() {
           : null
         return resolveSpeechTarget({
           videoSec: total, playheadSec: pick.playheadFrame > 0 ? pick.playheadFrame / fps : null, selection,
-          voiceovers: voice.map((t) => ({ startSec: t.start, endSec: t.start + (t.length ?? 0) })),
+          voiceovers: voice.map((t) => ({ startSec: t.start, endSec: voiceEndSec(t) })),
         })
       },
       // The resolved brand values: their phrases are never cut from the line, and each one's on-screen layer appears when it is spoken.
@@ -176,7 +185,12 @@ export function useSpokenLine() {
           const target = live.current.previewSettings
           const fps = target.fps > 0 ? target.fps : 30
           // the line starts where the room starts (selection, playhead, or after the last voiceover)
-          const startSec = Number.isFinite(at) ? Math.max(0, at as number) : tts?.variants ? 0 : Math.max(0, roomTarget?.startSec ?? (existing.filter((t) => t.kind === 'voiceover' && t.length !== undefined).reduce((end, t) => Math.max(end, t.start + (t.length ?? 0)), 0)))
+          const wanted = Number.isFinite(at) ? Math.max(0, at as number) : tts?.variants ? 0 : Math.max(0, roomTarget?.startSec ?? (existing.filter((t) => t.kind === 'voiceover' && voiceEndSec(t) > t.start).reduce((end, t) => Math.max(end, voiceEndSec(t)), 0)))
+          // automatic placement: where the line was asked to start, unless that would talk over a voiceover that is already there; then the first free place
+          const lineSecForPlacing = Number.isFinite(measuredSec) && (measuredSec as number) > 0 ? (measuredSec as number) : fit?.lengthSec ?? 0
+          const windowsNow = existing.filter((t) => t.kind === 'voiceover' && !t.muted && voiceEndSec(t) > t.start).map((t) => ({ startSec: t.start, endSec: voiceEndSec(t) }))
+          const placed = lineSecForPlacing > 0 && windowsNow.length ? placeNarration({ speechSec: lineSecForPlacing, videoSec: target.durationInFrames / fps, windows: windowsNow, preferredStartSec: wanted }) : null
+          const startSec = placed && windowsNow.some((w) => w.startSec < wanted + lineSecForPlacing - 0.01 && w.endSec > wanted + 0.01) ? placed.startSec : wanted
           const timing = tts?.variants?.[CURRENT_BUSINESS_ID] ? undefined : tts?.timing // a per-business variant was spoken from other words than the fallback line
           const speech: SpeechTrackInfo | undefined = timing && timing.words?.length
             ? { language: tts.language || 'en', script: String(tts.fallback || tts.text || ''), source: timing.source, verified: !!timing.verified, confidence: timing.confidence, words: timing.words, values: expectedInScript(String(tts.fallback || tts.text || ''), expectedRef.current), ...(fit ? { fit: { rate: fit.rate, extendSec: fit.extendSec } } : {}) }
@@ -191,6 +205,7 @@ export function useSpokenLine() {
             ...(speech ? { speech } : {}),
           })
           const notes: string[] = ['Added to the audio mix as a voiceover.']
+          if (startSec !== wanted && placed) notes.push(`It was placed at ${startSec.toFixed(2)} s instead of ${wanted.toFixed(2)} s so it does not talk over the voiceover that is already there. ${placed.reason}`)
           if (fit?.extendSec) {
             const hold = (fit as { hold?: 'freeze' | 'loop' }).hold
             // the picture is held (or played again) from where it used to end; a later line keeps the first point
@@ -226,14 +241,16 @@ export function useSpokenLine() {
           if (speech && !speech.verified) {
             notes.push('The word timing is estimated, so captions and on-screen text were not moved. Add the voiceover again and allow the timing download to sync them.')
           } else if (speech) {
-            // captions from the spoken words, and each brand layer appears when its words are spoken: the same plan the preview and the export read
-            if (!(target.captions?.cues?.length)) {
-              live.current.updatePreviewComposition({ captions: { enabled: true, cues: speechCaptionCues(speech, startSec), style: target.captions?.style ?? DEFAULT_CAPTION_STYLE, language: speech.language } })
-              notes.push('Captions were created from the spoken words.')
-            } else notes.push('Your existing captions were kept.')
+            // captions from the spoken words, and each brand layer appears when its words are spoken: the one plan the preview, the export and the quality check read
             const textOf = (kind: string) => target.layers.find((l) => l.kind === kind && l.visible)?.text
             const totalFrames = target.durationInFrames + (fit?.extendSec ? Math.ceil(fit.extendSec * fps) : 0)
-            const plan = planVisualSync(speech, target.layers, { businessName: textOf('businessName') || businessName || undefined, headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }, startSec, fps, { cueSec, totalFrames })
+            const timingPlan = buildTrackTimingPlan({ info: speech, layers: target.layers, brand: { businessName: textOf('businessName') || businessName || undefined, headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }, startSec, fps, videoSec: totalFrames / fps, cueSec, totalFrames })
+            publishTrackPlan(timingPlan, 'add')
+            if (!(target.captions?.cues?.length)) {
+              live.current.updatePreviewComposition({ captions: { enabled: true, cues: timingPlan.captions, style: target.captions?.style ?? DEFAULT_CAPTION_STYLE, language: speech.language } })
+              notes.push('Captions were created from the spoken words.')
+            } else notes.push('Your existing captions were kept.')
+            const plan = timingPlan.visual
             // each cue is a real layer of this composition: its start (and end, when a length was chosen) is set, nothing else is drawn
             plan.patches.forEach((p) => live.current.updatePreviewLayer(p.layerId, { startFrame: p.startFrame, animationDelay: p.animationDelay, ...(p.endFrame !== undefined ? { endFrame: p.endFrame ?? undefined } : {}) }))
             if (plan.patches.length) notes.push(`${plan.patches.length} on-screen item${plan.patches.length === 1 ? '' : 's'} now appear when spoken: ${plan.cues.map((c) => `${c.trigger} at ${c.startSec.toFixed(2)} s`).join(', ')}.`)

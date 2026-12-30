@@ -1,0 +1,379 @@
+{
+  "results": {
+    "baseline": {
+      "text": "Welcome to Acme Dental. Book a free whitening visit this week.",
+      "words": [
+        "Welcome",
+        "to",
+        "Acme",
+        "Dental",
+        "Book",
+        "a",
+        "free",
+        "whitening",
+        "visit",
+        "this",
+        "week"
+      ],
+      "firstWord": 0.38,
+      "firstSound": 0,
+      "lastWordEnd": 4,
+      "lastSound": 4.176,
+      "total": 4.176
+    },
+    "script": {
+      "change": "text edited",
+      "staleOnRegeneratedAudio": true,
+      "wordTableShownBeforeVerify": 0,
+      "words": [
+        "Welcome",
+        "to",
+        "Acme",
+        "Dental",
+        "Whitening",
+        "is",
+        "half",
+        "price",
+        "today",
+        "Call",
+        "now"
+      ],
+      "firstWord": 0.34,
+      "firstSound": 0,
+      "lastWordEnd": 4.68,
+      "lastSound": 4.508,
+      "total": 4.672,
+      "rows": [
+        {
+          "word": "Welcome",
+          "start": 0.34,
+          "end": 0.66
+        },
+        {
+          "word": "to",
+          "start": 0.66,
+          "end": 0.88
+        },
+        {
+          "word": "Acme",
+          "start": 0.88,
+          "end": 1.27
+        },
+        {
+          "word": "Dental",
+          "start": 1.27,
+          "end": 1.82
+        },
+        {
+          "word": "Whitening",
+          "start": 1.82,
+          "end": 2.42
+        },
+        {
+          "word": "is",
+          "start": 2.42,
+          "end": 2.66
+        },
+        {
+          "word": "half",
+          "start": 2.66,
+          "end": 3.04
+        },
+        {
+          "word": "price",
+          "start": 3.04,
+          "end": 3.5
+        },
+        {
+          "word": "today",
+          "start": 3.5,
+          "end": 3.68
+        },
+        {
+          "word": "Call",
+          "start": 3.94,
+          "end": 4.32
+        },
+        {
+          "word": "now",
+          "start": 4.32,
+          "end": 4.68
+        }
+      ]
+    },
+    "speed": {
+      "change": "speed 1 -> 0.7",
+      "staleOnRegeneratedAudio": true,
+      "wordTableShownBeforeVerify": 0,
+      "words": [
+        "Welcome",
+        "to",
+        "Acme",
+        "Dental",
+        "Book",
+        "a",
+        "free",
+        "whitening",
+        "visit",
+        "this",
+        "week"
+      ],
+      "firstWord": 0.48,
+      "firstSound": 0,
+      "lastWordEnd": 5.44,
+      "lastSound": 5.38094,
+      "total": 5.504,
+      "rows": [
+        {
+          "word": "Welcome",
+          "start": 0.48,
+          "end": 0.9
+        },
+        {
+          "word": "to",
+          "start": 0.9,
+          "end": 1.18
+        },
+        {
+          "word": "Acme",
+          "start": 1.18,
+          "end": 1.74
+        },
+        {
+          "word": "Dental",
+          "start": 1.74,
+          "end": 2.52
+        },
+        {
+          "word": "Book",
+          "start": 2.52,
+          "end": 2.7
+        },
+        {
+          "word": "a",
+          "start": 2.7,
+          "end": 3.02
+        },
+        {
+          "word": "free",
+          "start": 3.02,
+          "end": 3.34
+        },
+        {
+          "word": "whitening",
+          "start": 3.34,
+          "end": 4.14
+        },
+        {
+          "word": "visit",
+          "start": 4.14,
+          "end": 4.72
+        },
+        {
+          "word": "this",
+          "start": 4.72,
+          "end": 5.08
+        },
+        {
+          "word": "week",
+          "start": 5.08,
+          "end": 5.44
+        }
+      ]
+    },
+    "voice": {
+      "change": "voice en_GB-alan-low -> en_GB-alan-medium",
+      "staleOnRegeneratedAudio": true,
+      "wordTableShownBeforeVerify": 0,
+      "words": [
+        "Welcome",
+        "to",
+        "Acme",
+        "Dental",
+        "Book",
+        "a",
+        "free",
+        "whitening",
+        "visit",
+        "this",
+        "week"
+      ],
+      "firstWord": 0.36,
+      "firstSound": 0,
+      "lastWordEnd": 4,
+      "lastSound": 4.075102,
+      "total": 4.075102,
+      "rows": [
+        {
+          "word": "Welcome",
+          "start": 0.36,
+          "end": 0.62
+        },
+        {
+          "word": "to",
+          "start": 0.62,
+          "end": 0.82
+        },
+        {
+          "word": "Acme",
+          "start": 0.82,
+          "end": 1.23
+        },
+        {
+          "word": "Dental",
+          "start": 1.23,
+          "end": 1.8
+        },
+        {
+          "word": "Book",
+          "start": 1.8,
+          "end": 1.92
+        },
+        {
+          "word": "a",
+          "start": 1.92,
+          "end": 2.18
+        },
+        {
+          "word": "free",
+          "start": 2.18,
+          "end": 2.48
+        },
+        {
+          "word": "whitening",
+          "start": 2.48,
+          "end": 3.16
+        },
+        {
+          "word": "visit",
+          "start": 3.16,
+          "end": 3.54
+        },
+        {
+          "word": "this",
+          "start": 3.54,
+          "end": 3.8
+        },
+        {
+          "word": "week",
+          "start": 3.8,
+          "end": 4
+        }
+      ]
+    },
+    "voices": 35,
+    "language": {
+      "change": "language en -> es (with the line in Spanish)",
+      "staleOnRegeneratedAudio": true,
+      "wordTableShownBeforeVerify": 0,
+      "words": [
+        "Bienvenido",
+        "a",
+        "Acme",
+        "Dental",
+        "Reserve",
+        "una",
+        "visita",
+        "gratis",
+        "esta",
+        "semana"
+      ],
+      "firstWord": 0.28,
+      "firstSound": 0,
+      "lastWordEnd": 3.68,
+      "lastSound": 3.69925,
+      "total": 3.888,
+      "rows": [
+        {
+          "word": "Bienvenido",
+          "start": 0.28,
+          "end": 0.66
+        },
+        {
+          "word": "a",
+          "start": 0.66,
+          "end": 0.82
+        },
+        {
+          "word": "Acme",
+          "start": 0.82,
+          "end": 1.23
+        },
+        {
+          "word": "Dental",
+          "start": 1.23,
+          "end": 1.8
+        },
+        {
+          "word": "Reserve",
+          "start": 1.8,
+          "end": 2.46
+        },
+        {
+          "word": "una",
+          "start": 2.46,
+          "end": 2.64
+        },
+        {
+          "word": "visita",
+          "start": 2.64,
+          "end": 3
+        },
+        {
+          "word": "gratis",
+          "start": 3,
+          "end": 3.32
+        },
+        {
+          "word": "esta",
+          "start": 3.32,
+          "end": 3.64
+        },
+        {
+          "word": "semana",
+          "start": 3.64,
+          "end": 3.68
+        }
+      ],
+      "languageNow": "es",
+      "voiceNow": "es_ES-carlfm-x_low"
+    }
+  },
+  "voices": 35,
+  "languages": [
+    "ar",
+    "ca",
+    "zh",
+    "cs",
+    "da",
+    "nl",
+    "en",
+    "fa",
+    "fi",
+    "fr",
+    "ka",
+    "de",
+    "el",
+    "hu",
+    "is",
+    "it",
+    "kk",
+    "lb",
+    "ne",
+    "no",
+    "pl",
+    "pt",
+    "ro",
+    "ru",
+    "sr",
+    "sk",
+    "sl",
+    "es",
+    "sw",
+    "sv",
+    "tr",
+    "uk",
+    "vi",
+    "cy"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "method": "word stems + character trigrams, TF-IDF weighted among the candidates, cosine; no model, no download",
+  "thresholds": {
+    "minScore": 0.15,
+    "minMargin": 0.05
+  },
+  "sample": "Hand-labelled sample written for this check: each sentence is paired with the one picture (by its name) that a person would put on screen, or null when none of the pictures fits. Four businesses, six pictures each.",
+  "tunedSample": {
+    "cases": 38,
+    "offered": 31,
+    "right": 31,
+    "precision": 1,
+    "recall": 0.969,
+    "falseOffersOnNoMatchSentences": "0/6",
+    "misses": [
+      "Strength training with a coach. -> no match (wanted weights; Two pictures fit about equally well (0.52 and 0.50); choose one.)"
+    ]
+  },
+  "heldOut": {
+    "note": "Written after the thresholds were fixed (min 0.15, margin 0.05) from the first sample; not used to choose them. Two businesses the first sample did not contain.",
+    "cases": 20,
+    "offered": 16,
+    "right": 14,
+    "precision": 0.875,
+    "recall": 0.875,
+    "falseOffersOnNoMatchSentences": "1/4",
+    "misses": [
+      "Honest prices and friendly service. -> oil (wanted null)",
+      "Our mechanics service every make of car. -> no match (wanted oil; Two pictures fit about equally well (0.26 and 0.26); choose one.)",
+      "Free coffee while you wait for your tyres. -> waiting (wanted tyres)"
+    ]
+  }
+}

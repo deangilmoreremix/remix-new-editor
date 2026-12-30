@@ -89,7 +89,7 @@ export async function buildTtsTiming({ url, script, language = 'en', signal, dec
       verified: a.source !== 'estimated',
       speechStartSec: Number(a.speechStartSec.toFixed(3)),
       speechEndSec: Number(a.speechEndSec.toFixed(3)),
-      words: a.words.map((w) => ({ word: w.word, startSec: Number(w.startSec.toFixed(3)), endSec: Number(w.endSec.toFixed(3)) })),
+      words: a.words.map((w) => ({ word: w.word, startSec: Number(w.startSec.toFixed(3)), endSec: Number(w.endSec.toFixed(3)), ...(Number.isFinite(w.confidence) ? { confidence: Number(w.confidence.toFixed(2)) } : {}) })),
       captions: captionCues(a.words),
       notes: a.notes,
     };
