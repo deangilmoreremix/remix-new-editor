@@ -16,7 +16,7 @@ export const STUDIO_GOALS = [
     ],
     need: ['A clear product photo with the whole product visible.', 'A MuAPI API key with credits, and a signed-in account with an active plan.', 'Your website address, if you want Brand Studio to read your brand.'],
     get: ['Product photos (PNG or image downloads).', 'Short product videos.', 'A saved campaign with copy and pictures per platform.'],
-    limits: ['Product scenes are presets: there is no free-text scene box or multi-product layout.', 'Campaign Studio and the Asset Editor have no download button, so asset layouts stay in the app, stored in your browser.', 'It does not promise sales: you still test what your buyers respond to.'] },
+    limits: ['Product scenes start from presets, with optional style notes; there is no multi-product layout.', 'Campaign Studio and the Asset Editor have no download button, so asset layouts stay in the app, stored in your browser.', 'It does not promise sales: you still test what your buyers respond to.'] },
 
   { id: 'ai-influencer', title: 'Build an AI influencer', promise: 'A consistent face and voice you can put in every post.',
     slugs: ['ai-influencer', 'character-studio', 'avatar-studio', 'image-studio'],
@@ -83,9 +83,9 @@ export const STUDIO_GOALS = [
       { slug: 'smartchat', text: 'Or edit by chat: add your media, ask for a clean talking-head cut or highlights, check it on the timeline and export.' },
       { slug: 'video-render', text: 'Open a library video, choose a look and format, and export social size variants or a highlight reel.' },
     ],
-    need: ['Footage you own or have permission to reuse.', 'SmartVidDownloader needs an allowlisted, signed-in account.', 'A MuAPI key for Video Tools, and your own OpenAI key for chat editing in Timeline or Workbench.', 'SmartChat needs its own provider settings, and only opens where it is set up.', 'Director needs your own VideoDB and OpenAI keys and an active plan.'],
+    need: ['Footage you own or have permission to reuse.', 'SmartVidDownloader needs you to be signed in.', 'A MuAPI key for Video Tools, and your own OpenAI key for chat editing in Timeline or Workbench.', 'SmartChat needs its own provider settings, and only opens where it is set up.', 'Director needs your own VideoDB and OpenAI keys and an active plan.'],
     get: ['Downloaded video, audio and subtitle files.', 'Transcripts (text, Markdown, SRT).', 'Edited MP4 exports.'],
-    limits: ['The editors do not share projects: you export from one and import into the next yourself.', 'SmartVidDownloader is shared by everyone allowed in: history and files are visible to them, and deleting removes it for all.', 'Automatic cuts and transcripts can be wrong, so watch them before posting.'] },
+    limits: ['The editors do not share projects: you export from one and import into the next yourself.', 'SmartVidDownloader stores your files on its server, not your computer, so save the ones you want to keep.', 'Automatic cuts and transcripts can be wrong, so watch them before posting.'] },
 
   { id: 'fix-upscale', title: 'Fix, clean up and upscale', promise: 'Sharpen images, remove objects and watermarks, enhance video.',
     slugs: ['upscale-suite', 'edit-studio', 'video-tools', 'video-watermark-remover'],
