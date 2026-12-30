@@ -1,0 +1,492 @@
+[
+  {
+    "t": "2026-12-30T11:13:59.147Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-30T11:13:59.396Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3425/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-30T11:14:00.473Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/03ab1b1a-09d6-4c25-92cd-c16a4dbda98c"
+  },
+  {
+    "t": "2026-12-30T11:14:00.585Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:14:00.940Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/370e9d8c-bed4-42ba-8ce8-d25e330a1352"
+  },
+  {
+    "t": "2026-12-30T11:14:01.594Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:14:03.603Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:14:05.877Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-30T11:14:06.087Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-30T11:14:06.190Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3425/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-30T11:14:06.387Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-30T11:14:06.937Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/saved-searches"
+  },
+  {
+    "t": "2026-12-30T11:14:06.938Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/lead-feedback"
+  },
+  {
+    "t": "2026-12-30T11:14:07.866Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:14:08.376Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:14:10.898Z",
+    "k": "advanced content filled",
+    "v": {
+      "product": "Whitening Gel",
+      "offer": "Teeth whitening for $50",
+      "cta": "Call us today"
+    }
+  },
+  {
+    "t": "2026-12-30T11:14:12.461Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:14:14.107Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:14:15.845Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3425/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T11:14:20.152Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3425/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T11:14:27.991Z",
+    "k": "timing label",
+    "v": "Timing verified (transcribed, confidence 0.83).\nVerify timing\nUses Whisper base (about 80 MB, downloaded once). It asks before downloading anything."
+  },
+  {
+    "t": "2026-12-30T11:14:48.048Z",
+    "k": "modal still open after Add",
+    "v": "\"50 dollars\" was not found in the timed words, so it could not be confirmed. Nothing was changed. Press Add again to add the line anyway. | Fitted: Sped up 1.11× · 5.0 s of room the whole video."
+  },
+  {
+    "t": "2026-12-30T11:14:56.632Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-30T11:14:57.066Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd2eq/e25c43aaa0bbcdc55c593ee10f89 net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:15:00.496Z",
+    "k": "first look",
+    "v": [
+      "qa-images:fail",
+      "qa-paid:warn",
+      "qa-listen-audio_mya1fzew_hdpwj:not-checked",
+      "qa-pass-tokens:pass",
+      "qa-pass-recipientBusiness:pass",
+      "qa-pass-recipientMapping:pass",
+      "qa-pass-personalizedContent:pass",
+      "qa-pass-silent-audio_mya1fzew_hdpwj:pass",
+      "qa-pass-overlap:pass",
+      "qa-pass-captionBounds:pass",
+      "qa-pass-stale-audio_mya1fzew_hdpwj:pass",
+      "qa-pass-timing:pass",
+      "qa-pass-overflow:pass",
+      "qa-pass-captionOrder:pass",
+      "qa-pass-captionText:pass",
+      "qa-pass-drift-audio_mya1fzew_hdpwj:pass",
+      "qa-pass-cues-audio_mya1fzew_hdpwj:pass",
+      "qa-pass-lang-audio_mya1fzew_hdpwj:pass"
+    ]
+  },
+  {
+    "t": "2026-12-30T11:15:02.286Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:04.247Z",
+    "k": "baseline rows",
+    "v": [
+      "qa-paid:warn:! No paid AI used. This session contacted MuAPI (1 request). That is e",
+      "qa-listen-audio_mya1fzew_hdpwj:not-checked:– Voiceover: heard by an independent listener. Not checked. Nobody has",
+      "qa-pass-tokens:pass:",
+      "qa-pass-recipientBusiness:pass:",
+      "qa-pass-recipientMapping:pass:",
+      "qa-pass-personalizedContent:pass:",
+      "qa-pass-images:pass:",
+      "qa-pass-silent-audio_mya1fzew_hdpwj:pass:",
+      "qa-pass-overlap:pass:",
+      "qa-pass-captionBounds:pass:",
+      "qa-pass-stale-audio_mya1fzew_hdpwj:pass:",
+      "qa-pass-timing:pass:",
+      "qa-pass-overflow:pass:",
+      "qa-pass-captionOrder:pass:",
+      "qa-pass-captionText:pass:",
+      "qa-pass-drift-audio_mya1fzew_hdpwj:pass:",
+      "qa-pass-lang-audio_mya1fzew_hdpwj:pass:"
+    ]
+  },
+  {
+    "t": "2026-12-30T11:15:04.262Z",
+    "k": "listen button",
+    "v": "LISTEN AND CHECK"
+  },
+  {
+    "t": "2026-12-30T11:15:11.278Z",
+    "k": "after listen",
+    "v": [
+      "qa-say-business-audio_mya1fzew_hdpwj:warn:! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard ",
+      "qa-pass-heard-agree-audio_mya1fzew_hdpwj:pass:",
+      "qa-pass-heard-missing-audio_mya1fzew_hdpwj:pass:",
+      "qa-pass-heard-repeat-audio_mya1fzew_hdpwj:pass:",
+      "qa-pass-heard-extra-audio_mya1fzew_hdpwj:pass:",
+      "qa-pass-say-price-audio_mya1fzew_hdpwj:pass:",
+      "qa-pass-say-offer-audio_mya1fzew_hdpwj:pass:",
+      "qa-pass-say-cta-audio_mya1fzew_hdpwj:pass:",
+      "qa-pass-say-product-audio_mya1fzew_hdpwj:pass:",
+      "qa-pass-heard-language-audio_mya1fzew_hdpwj:pass:"
+    ]
+  },
+  {
+    "t": "2026-12-30T11:15:11.281Z",
+    "k": "says rows",
+    "v": {
+      "QA-003": {
+        "status": "warn",
+        "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+      },
+      "QA-004": {
+        "status": "pass",
+        "text": ""
+      },
+      "QA-006": {
+        "status": "pass",
+        "text": ""
+      },
+      "QA-007": {
+        "status": "pass",
+        "text": ""
+      },
+      "price": {
+        "status": "pass",
+        "text": ""
+      }
+    }
+  },
+  {
+    "t": "2026-12-30T11:15:12.287Z",
+    "k": "caption lines",
+    "v": 4
+  },
+  {
+    "t": "2026-12-30T11:15:12.429Z",
+    "k": "step buttons",
+    "v": [
+      "ADVANCED EDITING",
+      "?",
+      "⛶",
+      "×",
+      "✓\nFind your business\nSTEP 1",
+      "✓\nYour video\nSTEP 2",
+      "3\nPersonalize\nSTEP 3",
+      "4\nPreview and approve\nSTEP 4",
+      "SUGGEST WORDING",
+      "0:00",
+      "0:01",
+      "0:02",
+      "COPY CHAPTERS",
+      "GENERATE FREE CONTENT",
+      "#D9FF00",
+      "#22C55E",
+      "#FFFFFF",
+      "Business Introduction",
+      "Product Showcase",
+      "Service Promotion",
+      "Special Offer",
+      "Branded Ending",
+      "WHAT TO PERSONALIZE · 1 SELECT",
+      "BATCH PERSONALIZED MP4 VIDEOS",
+      "DOWNLOAD ZIP",
+      "DOWNLOAD MANIFEST",
+      "CLEAR BATCH",
+      "DOWNLOAD MP4",
+      "EDIT IN THE CAPTION STUDIO[disabled]",
+      "IMPORT .SRT / .VTT",
+      "DRAW THESE LINES IN THE STUDIO",
+      "TRANSLATE",
+      "DOWNLOAD .SRT",
+      "DOWNLOAD .VTT",
+      "DOWNLOAD .TXT",
+      "DOWNLOAD .ASS",
+      "DOWNLOAD TIMING .JSON",
+      "COPY TEXT",
+      "REMOVE CAPTIONS",
+      "PREVIEW MY VIDEO"
+    ]
+  },
+  {
+    "t": "2026-12-30T11:15:14.191Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:16.794Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:21.785Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:24.363Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:28.468Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:28.470Z",
+    "k": "drift rows",
+    "v": [
+      "qa-drift-audio_mya1fzew_hdpwj:warn"
+    ]
+  },
+  {
+    "t": "2026-12-30T11:15:28.471Z",
+    "k": "on-screen items row",
+    "v": "not applicable: no business layers in this project"
+  },
+  {
+    "t": "2026-12-30T11:15:30.170Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:33.674Z",
+    "k": "overflow rows",
+    "v": [
+      "qa-window-audio_mya1fzew_hdpwj:fail:✕ Voiceover: inside the video. It runs to 6.57 s but the video ends at 2.00 s. Let the video run lon",
+      "qa-overflow:fail:✕ Voiceover: Speech fits its scene. The speech ends at 6.39 s but the scene ends at 2.00 s. Shorten "
+    ]
+  },
+  {
+    "t": "2026-12-30T11:15:35.395Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:38.377Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd2eq/62f174e259bae44aafb20c4606d7 net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:15:39.951Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:39.998Z",
+    "k": "clip row",
+    "v": {
+      "id": "qa-clip-audio_mya1gv49_v8bwp",
+      "status": "warn",
+      "text": "! Voiceover 2: not clipped. 84.35% of the samples are at full scale. Lower its volume. LOWER THE VOLUME"
+    }
+  },
+  {
+    "t": "2026-12-30T11:15:41.693Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:46.758Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:47.710Z",
+    "k": "stale row",
+    "v": {
+      "id": "qa-stale-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: says the current details. Changed since this line was made: “$50” is now “$75”; “Teeth whitening for $50” is now “Teeth whitening for $75”. The voice still says the old ones. Open Smart Speech with the line updated, then press Preview and Add. UPDATE THE SPOKEN LINE"
+    }
+  },
+  {
+    "t": "2026-12-30T11:15:49.850Z",
+    "k": "Smart Speech opened with",
+    "v": "Welcome to Maple Dental. Try our Whitening Gel. Teeth whitening for $75. Call us today."
+  },
+  {
+    "t": "2026-12-30T11:15:52.941Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:53.878Z",
+    "k": "content rows",
+    "v": [
+      {
+        "id": "qa-pass-recipientMapping",
+        "status": "pass",
+        "text": ""
+      },
+      {
+        "id": "qa-pass-personalizedContent",
+        "status": "pass",
+        "text": ""
+      }
+    ]
+  },
+  {
+    "t": "2026-12-30T11:15:56.582Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:15:57.542Z",
+    "k": "mapping row",
+    "v": {
+      "id": "qa-recipientMapping",
+      "status": "warn",
+      "text": "! Recipient details matched correctly. The business \"owner@mapledental.test\" looks like an e-mail address. Check which value is in the name field and which is in the business field. OPEN OVERLAY TEXT"
+    }
+  },
+  {
+    "t": "2026-12-30T11:16:00.250Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:16:01.550Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:16:01.565Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-30T11:16:01.969Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is wrong. OPEN SMART SPEECH ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid ch"
+  },
+  {
+    "t": "2026-12-30T11:16:02.299Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-30T11:16:02.362Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/3e838b24-c785-4acb-91b9-260212723446"
+  },
+  {
+    "t": "2026-12-30T11:16:04.158Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:16:14.312Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/3e838b24-c785-4acb-91b9-260212723446"
+  },
+  {
+    "t": "2026-12-30T11:16:14.545Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:16:14.643Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 815069,
+      "renderSeconds": 12.344
+    }
+  },
+  {
+    "t": "2026-12-30T11:16:14.643Z",
+    "k": "pre-render dialog",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is wrong. OPEN SMART SPEECH ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-30T11:16:14.902Z",
+    "k": "export qa",
+    "v": [
+      "export-qa-exportHeard:not-checked",
+      "export-qa-pass-container:pass",
+      "export-qa-pass-videoStream:pass",
+      "export-qa-pass-audioStream:pass",
+      "export-qa-pass-duration:pass",
+      "export-qa-pass-previewDuration:pass",
+      "export-qa-pass-drift:pass",
+      "export-qa-pass-blackFrames:pass",
+      "export-qa-pass-playable:pass",
+      "export-qa-pass-exportSilent:pass",
+      "export-qa-pass-exportClip:pass"
+    ]
+  },
+  {
+    "t": "2026-12-30T11:16:15.054Z",
+    "k": "ffprobe",
+    "v": {
+      "v": "vp9",
+      "a": "opus",
+      "duration": 8.02,
+      "mean": -18.9,
+      "max": -1
+    }
+  }
+]

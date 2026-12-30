@@ -1,0 +1,62 @@
+{
+  "audioSays": "Welcome to Acme Dental. Try our Whitening Gel. Free whitening kit for fifty dollars. We are open Monday to Friday. Call us today.",
+  "textAsks": "Welcome to {{businessName}}. Try our {{productName}}. {{offer}}. We are open Monday to Friday. Visit mapledental.com. {{callToAction}}.",
+  "heard": "The recogniser heard: \"Welcome to Accidental. Try our whitening gel. Free whitening kit for $50. We are open Monday to Friday. Call us today.\"",
+  "rows": [
+    {
+      "id": "heard-agree",
+      "status": "pass",
+      "text": "✓ Heard by an independent listener. The recogniser matched 73% of the words in the script (19 of 26)."
+    },
+    {
+      "id": "heard-missing",
+      "status": "warn",
+      "text": "! No words missing. 7 words in the script were not heard: \"maple dental teeth visit mapledental dot …\". Listen to the line; speak it again if words are skipped."
+    },
+    {
+      "id": "heard-repeat",
+      "status": "pass",
+      "text": "✓ No repeated words. No word was heard twice in a row."
+    },
+    {
+      "id": "heard-extra",
+      "status": "warn",
+      "text": "! No unexpected words. Words that are not in the script were heard: \"accidental free kit\". Listen to the line; speak it again if the voice added or changed words."
+    },
+    {
+      "id": "say-price",
+      "status": "pass",
+      "text": "✓ Says the price. \"$50\" was heard in the audio."
+    },
+    {
+      "id": "say-url",
+      "status": "warn",
+      "text": "! Says the web address. the recogniser did not hear \"mapledental.com\" (it heard \"Welcome to Accidental. Try our whitening gel. Free whitening kit for $50. We are open Mond…\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; speak it again if it is wrong."
+    },
+    {
+      "id": "say-businessName",
+      "status": "warn",
+      "text": "! Says the businessName. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Accidental. Try our whitening gel. Free whitening kit for $50. We are open Mond…\"). Listen to the line. Listen to the line; speak it again if it is wrong."
+    },
+    {
+      "id": "say-productName",
+      "status": "pass",
+      "text": "✓ Says the productName. \"Whitening Gel\" was heard in the audio."
+    },
+    {
+      "id": "say-offer",
+      "status": "warn",
+      "text": "! Says the offer. the recogniser did not hear \"Teeth whitening for $50\" (it heard \"Welcome to Accidental. Try our whitening gel. Free whitening kit for $50. We are open Mond…\"). Listen to the line. Listen to the line; speak it again if it is wrong."
+    },
+    {
+      "id": "say-callToAction",
+      "status": "pass",
+      "text": "✓ Says the callToAction. \"Call us today\" was heard in the audio."
+    },
+    {
+      "id": "heard-language",
+      "status": "pass",
+      "text": "✓ Spoken in the right language. The words heard look like en."
+    }
+  ]
+}

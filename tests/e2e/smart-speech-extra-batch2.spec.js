@@ -50,7 +50,8 @@ function soundSpan(file) {
   const starts = [...out.matchAll(/silence_start: (-?[\d.]+)/g)].map((m) => Number(m[1]));
   const ends = [...out.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]));
   const first = starts.length && starts[0] <= 0.02 ? (ends[0] ?? 0) : 0;
-  const last = starts.length && ends.length < starts.length ? Math.max(0, starts[starts.length - 1]) : total;
+  const lastEnd = ends.length ? ends[ends.length - 1] : total;
+  const last = starts.length && Math.abs(lastEnd - total) < 0.06 ? Math.max(0, starts[starts.length - 1]) : total; // the final silence runs to the end of the file
   return { first, last, total };
 }
 
@@ -184,6 +185,8 @@ test('BATCH2: CSV file, per-recipient voices and pronunciation, checks, leak and
   expect(marcus.spokenText + JSON.stringify(marcus.onScreen)).not.toMatch(/Sarah|Daniel|Maple|XYZ/);
 
   // ---- BAT-034 run 2 (same first recipient, cache) and run 3 (another speed) ----
+  // a speed no earlier run of this spec used, so the persistent profile cannot already hold this speech
+  const FRESH_SPEED = 0.8 + (Math.floor(Date.now() / 1000) % 60) / 100;
   const rerun = async (csvText, { speed } = {}) => {
     await panel.locator('[data-testid="batchvid-clear"]').click();
     await panel.locator('[data-testid="batchvid-csv-text"]').fill(csvText);
@@ -200,15 +203,15 @@ test('BATCH2: CSV file, per-recipient voices and pronunciation, checks, leak and
     return manifestOf(`manifest-run${speed ? 3 : 2}.json`);
   };
   const m2 = await rerun([HEAD, R1].join('\n')); const s2 = m2.items.find((x) => x.status === 'done');
-  const m3 = await rerun([HEAD, R1].join('\n'), { speed: 1.2 }); const s3 = m3.items.find((x) => x.status === 'done');
+  const m3 = await rerun([HEAD, R1].join('\n'), { speed: FRESH_SPEED }); const s3 = m3.items.find((x) => x.status === 'done');
   const cache = { run1: { key: sarah.speechKey, hit: sarah.speechCacheHit }, run2: { key: s2.speechKey, hit: s2.speechCacheHit }, run3: { key: s3.speechKey, hit: s3.speechCacheHit, speed: s3.speed } };
   note('cache (BAT-034)', cache);
-  expect(sarah.speechCacheHit).toBe(false);
+  // run 1 may already hit: the persistent browser profile keeps speech made by earlier runs of this spec (that is the cache working); the misses are shown by the changed speed in run 3
   expect(s2.speechKey, 'same recipient, same settings: the same key').toBe(sarah.speechKey);
   expect(s2.speechCacheHit, 'second run takes the speech from the cache').toBe(true);
   expect(s3.speechKey, 'another speed is another key').not.toBe(sarah.speechKey);
   expect(s3.speechCacheHit, 'another speed is not a cache hit').toBe(false);
-  expect(s3.speed).toBe(1.2);
+  expect(s3.speed).toBe(FRESH_SPEED);
   expect(m1.analysis?.runsThisSession, 'the approved design was analysed once for all four recipients').toBe(1);
   expect(m1.analysis?.sharedByRecipients).toBeGreaterThanOrEqual(4);
 

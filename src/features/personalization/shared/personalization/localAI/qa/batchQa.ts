@@ -83,11 +83,13 @@ export function qaForRecipient(i: BatchRecipientQaInput): RecipientQa {
   } else if (i.probe) checks.push(...runSpeechQa({ script: '', probe: i.probe, planSec: i.planSec }).filter((c) => c.id !== 'tokens'))
   // This recipient's own values are all in this video, and nobody else's are.
   const own = [i.name, i.business, i.offer, i.cta].map((v) => v?.trim() ?? '').filter(Boolean)
+  // Only who this recipient IS (name, business) excuses a shorter value of someone else ("Maple" inside "Maple Dental"); an offer or call to action that names another recipient's business is a leak.
+  const identity = [i.name, i.business].map((v) => v?.trim() ?? '').filter(Boolean)
   const joined = i.texts.join(' \n ')
   const missingOwn = own.filter((v) => !has(v))
   const leaks = (i.others ?? []).flatMap((o) => ([['name', o.name], ['business', o.business]] as const)
     .map(([k, v]) => ({ who: o.id, kind: k, value: (v ?? '').trim() }))
-    .filter((x) => x.value && !own.some((m) => m.toLowerCase() === x.value.toLowerCase()) && !own.some((m) => norm(m).includes(norm(x.value))) && wordIn(joined, x.value)))
+    .filter((x) => x.value && !own.some((m) => m.toLowerCase() === x.value.toLowerCase()) && !identity.some((m) => norm(m).includes(norm(x.value))) && wordIn(joined, x.value)))
   if (i.texts.length) {
     checks.push(leaks.length
       ? { id: 'personalizedContent', label: 'Only this recipient’s content', status: 'fail', hard: true, detail: `This video contains ${leaks.slice(0, 3).map((l) => `another recipient’s ${l.kind} "${l.value}"`).join(', ')}.`, fix: 'Check the recipient’s row and the line for a value that belongs to someone else.' }
