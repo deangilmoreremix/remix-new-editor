@@ -15,7 +15,8 @@ def cut(spec,dur,out,st,dim):
     else: f="[0:v]scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080"
     if dim: f+=",eq=brightness=-0.3:saturation=0.6"
     if kind=='M':
-        L=float(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=duration','-of','csv=p=0',p]).decode().strip().strip(',').split(',')[0])
+        o=subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',p]).decode().strip()
+        L=float(o) if o not in ('','N/A') else 4.0
         st=st%max(L-min(dur,L*0.8),0.5)
     pre=['-loop','1','-framerate','30'] if kind=='I' else ['-ss',str(st)]
     subprocess.run(['ffmpeg','-v','error','-y',*pre,'-i',p,'-filter_complex',f+',fps=30,format=yuv420p,tpad=stop_mode=clone:stop_duration=6','-an','-t',str(dur),'-c:v','libx264','-preset','veryfast','-crf','18','-g','15',out],check=True)
