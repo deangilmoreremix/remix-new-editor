@@ -27,7 +27,10 @@ export function openQaTarget(target: string): boolean {
  * did. Nothing is applied that the person did not press.
  */
 export function useQaActions(deps: { probes: Readonly<Record<string, AssetProbe>>; refreshTiming?: () => void; renderAgain?: () => void; setHeard?: (trackId: string, text: string) => void }) {
-  const { previewSettings, updatePreviewComposition, updatePreviewLayer, removeAudioTrack } = useDemoPersonalize()
+  const { previewSettings, updatePreviewComposition, updatePreviewLayer, removeAudioTrack, clientForm } = useDemoPersonalize()
+  const formBusiness = String((clientForm as { businessName?: string } | undefined)?.businessName ?? '').trim()
+  const formBusinessRef = useRef(formBusiness)
+  formBusinessRef.current = formBusiness
   const { openSpeech } = useSpokenLine()
   const expectedNow = useExpectedSpoken()
   const expectedRef = useRef(expectedNow)
@@ -89,7 +92,7 @@ export function useQaActions(deps: { probes: Readonly<Record<string, AssetProbe>
         const t = trackOf(a.target)
         if (!t?.speech) return ''
         const text = (k: string) => ps.layers.find((l) => l.kind === k && l.visible)?.text
-        const tp = buildTrackTimingPlan({ info: t.speech, layers: ps.layers, brand: { businessName: text('businessName'), headline: text('headline'), offer: text('offer'), cta: text('cta') }, startSec: t.start, fps, videoSec: ps.durationInFrames / fps, trackId: t.id })
+        const tp = buildTrackTimingPlan({ info: t.speech, layers: ps.layers, brand: { businessName: text('businessName') || formBusinessRef.current || undefined, headline: text('headline'), offer: text('offer'), cta: text('cta') }, startSec: t.start, fps, videoSec: ps.durationInFrames / fps, trackId: t.id })
         publishTrackPlan(tp, 'resyncLayers')
         const plan = tp.visual
         plan.patches.forEach((p) => updatePreviewLayer(p.layerId, { startFrame: p.startFrame, animationDelay: p.animationDelay }))

@@ -23,7 +23,8 @@ const TIMING_MB = 80
  * It reads the same plan the preview and the export read (localAI/speech/trackTimingPlan.ts); nothing here draws anything of its own.
  */
 export function SyncPreview({ track, onChange }: { track: AudioTrack; onChange: (patch: Partial<AudioTrack>) => void }): React.JSX.Element | null {
-  const { previewSettings, updatePreviewLayer } = useDemoPersonalize()
+  const { previewSettings, updatePreviewLayer, clientForm } = useDemoPersonalize()
+  const formBusiness = String((clientForm as { businessName?: string } | undefined)?.businessName ?? '').trim()
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [shift, setShift] = useState('0.4')
@@ -33,7 +34,8 @@ export function SyncPreview({ track, onChange }: { track: AudioTrack; onChange: 
   const videoSec = previewSettings.durationInFrames / fps
   const layers = previewSettings.layers ?? []
   const textOf = (kind: string) => layers.find((l) => l.kind === kind && l.visible)?.text
-  const brand = useMemo(() => ({ businessName: textOf('businessName'), headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }), [layers]) // eslint-disable-line react-hooks/exhaustive-deps
+  // the same business name Add uses (the layer's own text, else the one typed in the form), so the preview and Add read one plan
+  const brand = useMemo(() => ({ businessName: textOf('businessName') || formBusiness || undefined, headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }), [layers, formBusiness]) // eslint-disable-line react-hooks/exhaustive-deps
   const tp = useMemo(() => (info ? buildTrackTimingPlan({ info, layers, brand, startSec: track.start, fps, videoSec, trackId: track.id }) : null), [info, layers, brand, track.start, track.id, fps, videoSec])
   const pictures = useMemo(() => layers.filter((l) => l.visible && l.imageUrl && (l.kind === 'productImage' || l.kind === 'serviceImage')).map((l) => ({ id: l.id, text: pictureName(l) })).filter((c) => c.text), [layers])
   const pictureRows = useMemo(() => (tp && pictures.length ? tp.sentences.map((st) => ({ st, res: matchSemantic(st.text, pictures) })) : []), [tp, pictures])

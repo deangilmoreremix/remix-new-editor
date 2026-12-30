@@ -38,27 +38,34 @@ function soundMap(file, d = 0.12) {
 }
 
 let ctx = null;
-async function session(browser, tag) {
+const INIT = () => {
+  const wrap = (Cls, bad) => { if (!Cls || !Cls.isConfigSupported) return; const orig = Cls.isConfigSupported.bind(Cls); Cls.isConfigSupported = async (cfg) => (bad.test(String(cfg?.codec)) ? { supported: false, config: cfg } : orig(cfg)); };
+  wrap(window.VideoEncoder, /^(avc1|avc3|hvc1|hev1)/i); wrap(window.AudioEncoder, /^mp4a/i);
+  // every plan the app publishes is kept, in order, so a test can compare what the preview showed with what was applied
+  const log = []; window.__planLog = log;
+  window.__smartSpeechPlans = new Proxy({}, { set(t, k, v) { t[k] = v; log.push({ id: String(k), plan: JSON.parse(JSON.stringify(v)) }); if (log.length > 400) log.shift(); return true; } });
+};
+async function session(browser, tag, { fresh = false } = {}) {
   fs.mkdirSync(OUT, { recursive: true });
-  if (!ctx) {
+  let c = ctx;
+  if (fresh) {
+    // a browser that has never agreed to the recogniser download (no cached model, no consent): used for the "estimated timing" case
+    c = await browser.newContext({ viewport: { width: 1500, height: 1100 }, acceptDownloads: true });
+    await c.addInitScript(INIT); await disableTours(c); await warmDevServer(c, APP);
+  } else if (!ctx) {
     const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
     ctx = await chromium.launchPersistentContext(PROFILE, {
       viewport: { width: 1500, height: 1100 }, acceptDownloads: true, executablePath: process.env.PW_CHROMIUM_PATH || undefined, args: ['--no-sandbox', '--disable-gpu'],
       ...(proxy ? { proxy: { server: proxy, bypass: 'localhost,127.0.0.1' } } : {}),
     });
     // H.264 / AAC encoders reported unsupported: the export is VP9 + Opus, which this Chromium decodes (so frame checks really run)
-    await ctx.addInitScript(() => {
-      const wrap = (Cls, bad) => { if (!Cls || !Cls.isConfigSupported) return; const orig = Cls.isConfigSupported.bind(Cls); Cls.isConfigSupported = async (cfg) => (bad.test(String(cfg?.codec)) ? { supported: false, config: cfg } : orig(cfg)); };
-      wrap(window.VideoEncoder, /^(avc1|avc3|hvc1|hev1)/i); wrap(window.AudioEncoder, /^mp4a/i);
-      // every plan the app publishes is kept, in order, so a test can compare what the preview showed with what was applied
-      const log = []; window.__planLog = log;
-      window.__smartSpeechPlans = new Proxy({}, { set(t, k, v) { t[k] = v; log.push({ id: String(k), plan: JSON.parse(JSON.stringify(v)) }); if (log.length > 400) log.shift(); return true; } });
-    });
+    await ctx.addInitScript(INIT);
     await disableTours(ctx);
     await warmDevServer(ctx, APP);
+    c = ctx;
   }
-  const net = watchNetwork(ctx);
-  const page = await ctx.newPage();
+  const net = watchNetwork(c);
+  const page = await c.newPage();
   const log = []; const note = (k, v) => { log.push({ t: new Date().toISOString(), k, v }); console.log(`[${tag}]`, k, typeof v === 'string' ? v : JSON.stringify(v)?.slice(0, 500) ?? ''); };
   watchPage(page, note);
   const root = await openPersonalizationModal(page, APP, note);
@@ -72,7 +79,7 @@ async function session(browser, tag) {
   await goToStep3(page, root);
   await root.locator('#guided-offer').fill('Teeth whitening for $50').catch(() => {});
   await root.locator('#guided-cta').fill('Call us today').catch(() => {});
-  return { page, root, note, net, log, flush: () => write(`${tag}-run-log.json`, log) };
+  return { page, root, note, net, log, flush: () => write(`${tag}-run-log.json`, log), close: async () => { await page.close(); if (fresh) await c.close(); } };
 }
 
 /** Opens the Smart Speech window from step 3 (Piper), with `line` typed. */
@@ -155,14 +162,24 @@ async function openSync(root) {
 
 const planLog = (page) => page.evaluate(() => (window.__planLog || []).map((e) => ({ id: e.id, where: e.plan.where, at: e.plan.at, startSec: e.plan.startSec, captions: e.plan.captions, cues: e.plan.cues, words: e.plan.words, warnings: e.plan.warnings, source: e.plan.source, verified: e.plan.verified, scenes: e.plan.scenes })));
 
-/** Per-frame picture difference of an MP4 (32x32 grey): the evidence of WHEN something on screen changed. */
-function frameSeries(file, fps) {
-  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', `fps=${fps},scale=64:64,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 512 * 1024 * 1024 });
-  const n = Math.floor(buf.length / 4096); const frames = [];
-  for (let i = 0; i < n; i++) frames.push(buf.subarray(i * 4096, (i + 1) * 4096));
-  return frames;
+/**
+ * Burned-in caption presence per frame: the captions are drawn white (spoken words yellow) in the lower part of the picture, so the share of
+ * bright white/yellow pixels in the rows 62%..96% tells whether a caption is on screen in each frame of the exported file.
+ */
+function captionPresence(file, fps) {
+  const W = 128, H = 128;
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', `fps=${fps},scale=${W}:${H}`, '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], { maxBuffer: 1024 * 1024 * 1024 });
+  const n = Math.floor(buf.length / (W * H * 3)); const share = [];
+  for (let f = 0; f < n; f++) {
+    let on = 0, tot = 0; const base = f * W * H * 3;
+    for (let y = Math.floor(H * 0.62); y < Math.floor(H * 0.96); y++) for (let x = 0; x < W; x++) {
+      const i = base + (y * W + x) * 3; const r = buf[i], g = buf[i + 1], b = buf[i + 2]; tot++;
+      if ((r > 215 && g > 215 && b > 215) || (r > 215 && g > 150 && b < 90)) on++;
+    }
+    share.push(on / tot);
+  }
+  return share;
 }
-const frameDiff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
 
 // ------------------------------------------------------------------------------------------------------------------------------------------
 test('A ALN-011: the plan the preview showed is the plan the export drew (one real export, read back)', async ({ browser }) => {
@@ -214,24 +231,26 @@ test('A ALN-011: the plan the preview showed is the plan the export drew (one re
   note('export audio', { firstSound: snd.first, planFirstWord: planFirst, lastSound: snd.last, planLastWord: planLast });
   expect(Math.abs(snd.first - planFirst), 'first word: exported sound vs plan (<=0.3 s)').toBeLessThanOrEqual(0.3);
   expect(Math.abs(snd.last - planLast), 'last word: exported sound vs plan (<=0.45 s)').toBeLessThanOrEqual(0.45);
-  // (2) what is drawn changes on the plan's caption and cue times (picture difference around each time vs quiet control pairs)
-  const fps = 24; const frames = frameSeries(file, fps);
-  const at = (t) => frames[Math.max(0, Math.min(frames.length - 1, Math.round(t * fps)))];
-  const events = [...prev.captions.flatMap((c) => [{ kind: 'caption-start', t: c.start, text: c.text }, { kind: 'caption-end', t: c.end, text: c.text }]), ...prev.cues.map((c) => ({ kind: 'cue:' + c.trigger, t: c.startSec, text: c.layerId }))].filter((e) => e.t > 0.3 && e.t < frames.length / fps - 0.5);
-  const dur = frames.length / fps;
-  const nearEvent = (t) => events.some((e) => Math.abs(e.t - t) < 0.7);
-  const controls = []; for (let t = 0.4; t < dur - 0.6; t += 0.25) if (!nearEvent(t)) controls.push(frameDiff(at(t - 0.15), at(t + 0.35)));
-  controls.sort((a, b) => a - b);
-  const ctlMedian = controls.length ? controls[Math.floor(controls.length / 2)] : 0; const ctlMax = controls.length ? controls[controls.length - 1] : 0;
-  const measured = events.map((e) => ({ ...e, diff: Math.max(frameDiff(at(e.t - 0.15), at(e.t + 0.35)), frameDiff(at(e.t - 0.05), at(e.t + 0.25))) }));
-  const changed = measured.filter((m) => m.diff > Math.max(ctlMax * 1.5, ctlMedian * 3, 0.6));
-  note('picture changes at plan times', { controlMedian: ctlMedian, controlMax: ctlMax, events: measured.map((m) => `${m.kind}@${m.t.toFixed(2)}:${m.diff.toFixed(2)}`) });
-  // a caption bar and a layer change are drawn at the plan's times: the large majority of the plan's events show as a picture change
-  const share = measured.length ? changed.length / measured.length : 0;
-  write('a-aln011-results.json', { line: LINE, status, shown, planAdd: { where: add.where, startSec: add.startSec, captions: add.captions, cues: add.cues, warnings: add.warnings, words: add.words.length }, previewEqualsAdd: true, export: { codec: pr.v?.codec_name, audio: pr.a?.codec_name, duration: pr.duration }, exportAudio: { firstSound: snd.first, planFirstWord: planFirst, lastSound: snd.last, planLastWord: planLast }, picture: { controlMedian: ctlMedian, controlMax: ctlMax, events: measured, changedShare: share } });
-  expect(share, 'the export shows a picture change at the plan times of its captions and cues').toBeGreaterThanOrEqual(0.6);
+  // (2) the captions burned into the exported picture are on screen exactly when the plan says (presence of caption text per frame vs the plan's caption times)
+  const fps = 24; const share = captionPresence(file, fps);
+  const tEnd = Math.min(share.length / fps, Math.max(...prev.captions.map((c) => c.end)) + 0.6); // the end card (bright background) comes after the last caption
+  const peak = Math.max(...share.slice(0, Math.floor(tEnd * fps)));
+  const present = share.map((v) => v > peak * 0.25);
+  const planOn = (t) => prev.captions.some((c) => t >= c.start && t < c.end);
+  const nearBoundary = (t) => prev.captions.some((c) => Math.abs(t - c.start) < 0.12 || Math.abs(t - c.end) < 0.12);
+  let agree = 0, total = 0; const miss = [];
+  for (let k = 0; k < Math.floor(tEnd * fps); k++) { const t = k / fps; if (nearBoundary(t)) continue; total++; if (present[k] === planOn(t)) agree++; else miss.push(+t.toFixed(2)); }
+  const edges = []; for (let k = 1; k < present.length && k / fps < tEnd; k++) if (present[k] !== present[k - 1]) edges.push({ t: +(k / fps).toFixed(3), kind: present[k] ? 'appears' : 'disappears' });
+  const bounds = prev.captions.flatMap((c) => [c.start, c.end]);
+  const edgeErr = edges.map((e) => ({ ...e, nearestPlanBoundary: +Math.min(...bounds.map((b) => Math.abs(b - e.t))).toFixed(3) }));
+  note('captions in the exported picture vs the plan', { peak, agree, total, share: agree / total, edges: edgeErr, plan: prev.captions.map((c) => [c.start, c.end]) });
+  const measured = { peak, framesAgree: agree, framesCompared: total, agreeShare: agree / total, disagreeAtSec: miss.slice(0, 20), edges: edgeErr };
+  const changed = []; const ctlMedian = 0, ctlMax = 0; void changed; void ctlMedian; void ctlMax;
+  write('a-aln011-results.json', { line: LINE, status, shown, planAdd: { where: add.where, startSec: add.startSec, captions: add.captions, cues: add.cues, warnings: add.warnings, words: add.words.length }, previewEqualsAdd: true, export: { codec: pr.v?.codec_name, audio: pr.a?.codec_name, duration: pr.duration }, exportAudio: { firstSound: snd.first, planFirstWord: planFirst, lastSound: snd.last, planLastWord: planLast }, picture: measured, cueNote: 'the studio sample has no logo picture (the pre-render check says logo and serviceImage have no picture), so the logo cue at ' + (prev.cues[0]?.startSec ?? 'n/a') + ' s has nothing visible to read back; captions are the visible output of the plan' });
+  expect(measured.agreeShare, 'the captions in the exported file are on screen when the plan says (>= 95% of the frames away from a boundary)').toBeGreaterThanOrEqual(0.95);
+  expect(edgeErr.every((e) => e.nearestPlanBoundary <= 0.2), 'every caption appearing or disappearing in the export is within 0.2 s of a plan boundary').toBe(true);
   expectNoPaid(s.net);
-  s.flush(); await page.close();
+  s.flush(); await s.close();
 });
 
 // ------------------------------------------------------------------------------------------------------------------------------------------
@@ -278,7 +297,7 @@ test('B ALN-028/029/030/031: a script, voice, language or speed change drops the
   // ALN-028 script edit
   const L2 = 'Welcome to Acme Dental. Whitening is half price today. Call now.';
   await step('script', 'text edited', async () => { await modal.locator('[data-k="text"]').fill(L2); }, true);
-  expect(results.script.lastWordEnd - results.script.firstWord, 'a longer line is timed longer').not.toBeCloseTo(results.baseline.lastWordEnd - results.baseline.firstWord, 0);
+  expect(results.script.lastWordEnd - results.script.firstWord, 'a longer line is timed longer (more words, so a later last word)').toBeGreaterThan(results.baseline.lastWordEnd - results.baseline.firstWord + 0.15);
 
   // ALN-031 speed change
   await modal.locator('[data-k="text"]').fill(L1); await generate(page, modal, path.join(OUT, 'b-base2.wav'), note); await verify(modal, note);
@@ -305,8 +324,13 @@ test('B ALN-028/029/030/031: a script, voice, language or speed change drops the
   const langSel = modal.locator('[data-k="language"]');
   const langs = await langSel.count() ? await langSel.locator('option').evaluateAll((os) => os.map((o) => o.value)) : [];
   note('languages', langs);
+  if (langs.includes('es')) {
+    const ES = 'Bienvenido a Acme Dental. Reserve una visita gratis esta semana.';
+    await step('language', 'language en -> es (with the line in Spanish)', async () => { await langSel.selectOption('es'); await page.waitForTimeout(600); await modal.locator('[data-k="text"]').fill(ES); }, true);
+    results.language.languageNow = await langSel.inputValue(); results.language.voiceNow = await voiceSel.inputValue().catch(() => '');
+  }
   write('b-aln028-031-results.json', { results, voices: voices.length, languages: langs });
-  s.flush(); await page.close();
+  s.flush(); await s.close();
 });
 
 // ------------------------------------------------------------------------------------------------------------------------------------------
@@ -400,12 +424,13 @@ test('C ALN-019/021/022: Add natural pauses, Measure offset and Correct, on real
   expect(res.correct.residualVsBefore, 'after Correct the words are back within 0.1 s of where they were').toBeLessThanOrEqual(0.1);
   write('c-aln019-021-022-results.json', res);
   expectNoPaid(s.net);
-  s.flush(); await page.close();
+  s.flush(); await s.close();
 });
 
 // ------------------------------------------------------------------------------------------------------------------------------------------
-test('D ALN-024/034/035: a mis-timed voiceover shows low-confidence, synchronization warnings and the Sync preview in the real panel', async ({ browser }) => {
-  const s = await session(browser, 'D'); const { page, root, note } = s;
+test('D1 ALN-034/037: timing that was never measured is shown as estimated, with a warning, and no caption is made from the guess', async ({ browser }) => {
+  const s = await session(browser, 'D1', { fresh: true });
+  const { page, root, note } = s;
   const res = {};
   const warningsOf = (sp) => sp.evaluate((el) => [...el.querySelectorAll('[data-testid^="sync-warning-"]')].map((e) => ({ code: e.getAttribute('data-testid').replace('sync-warning-', ''), severity: e.getAttribute('data-severity'), text: e.textContent.replace(/\s+/g, ' ').trim() })));
   // ---- (1) timing never measured: estimated -> warning (ALN-034) and no caption is made from a guess
@@ -413,7 +438,11 @@ test('D ALN-024/034/035: a mis-timed voiceover shows low-confidence, synchroniza
     const LINE = 'Welcome to Acme Dental. Book a free whitening visit this week.';
     const modal = await openWindow(page, root, LINE);
     await generate(page, modal, path.join(OUT, 'd-estimated.wav'), note);
+    // the person declines the recogniser download when Add asks for it: the line stays on estimated timing
+    page.removeAllListeners('dialog');
+    page.on('dialog', (d) => { note('dialog (answered)', `${/speech recogniser|Whisper/i.test(d.message()) ? 'No' : 'Yes'}: ${d.message().slice(0, 90)}`); if (/speech recogniser|Whisper/i.test(d.message())) d.dismiss().catch(() => {}); else d.accept().catch(() => {}); });
     const status = await addToVideo(page, root, modal, note);
+    page.removeAllListeners('dialog'); page.on('dialog', (d) => { d.accept().catch(() => {}); });
     await toStep4(page, root, note);
     const sp = await openSync(root); await page.waitForTimeout(1200);
     res.estimated = { status, source: await sp.getAttribute('data-source'), verified: await sp.getAttribute('data-verified'), warnings: await warningsOf(sp), captions: Number(await sp.getAttribute('data-captions')), summary: await sp.locator('[data-testid="sync-summary"]').innerText() };
@@ -421,9 +450,17 @@ test('D ALN-024/034/035: a mis-timed voiceover shows low-confidence, synchroniza
     await page.screenshot({ path: path.join(OUT, 'd-estimated-panel.png') });
     expect(res.estimated.warnings.map((w) => w.code), 'the panel warns the timing is estimated').toContain('estimated');
     expect(res.estimated.captions, 'no caption is drawn from guessed timing').toBe(0);
-    await root.locator('[data-testid="audio-track-delete"]').first().click();
-    await goToStep3(page, root);
   }
+  write('d1-aln034-037-results.json', res);
+  expectNoPaid(s.net);
+  s.flush(); await s.close();
+});
+
+test('D2 ALN-024/034/035: a mis-timed voiceover shows low-confidence words, synchronization warnings and the Sync preview in the real panel', async ({ browser }) => {
+  const s = await session(browser, 'D2');
+  const { page, root, note } = s;
+  const res = {};
+  const warningsOf = (sp) => sp.evaluate((el) => [...el.querySelectorAll('[data-testid^="sync-warning-"]')].map((e) => ({ code: e.getAttribute('data-testid').replace('sync-warning-', ''), severity: e.getAttribute('data-severity'), text: e.textContent.replace(/\s+/g, ' ').trim() })));
   // ---- (2) verified timing, then the voiceover is moved late: the logo cue is off and the speech runs past the video
   {
     const LINE = 'Welcome to Acme Dental. Book a free whitening visit this week.';
@@ -480,9 +517,9 @@ test('D ALN-024/034/035: a mis-timed voiceover shows low-confidence, synchroniza
       await page.screenshot({ path: path.join(OUT, 'd-gibberish-panel.png') });
     }
   }
-  write('d-aln024-034-035-results.json', res);
+  write('d2-aln024-034-035-results.json', res);
   expectNoPaid(s.net);
-  s.flush(); await page.close();
+  s.flush(); await s.close();
 });
 
 // ------------------------------------------------------------------------------------------------------------------------------------------
@@ -509,5 +546,5 @@ test('G ALN-018: a second narration is placed after the first one, not on top of
   expect(tracks.length, 'two voiceovers are in the mix').toBe(2);
   expect(spans.length).toBe(2);
   expect(spans[1].firstWord, 'the second narration starts after the first one has finished speaking').toBeGreaterThanOrEqual(spans[0].lastWordEnd - 0.05);
-  s.flush(); await page.close();
+  s.flush(); await s.close();
 });

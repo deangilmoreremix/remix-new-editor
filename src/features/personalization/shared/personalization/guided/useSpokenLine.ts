@@ -42,6 +42,14 @@ export interface SpeechRequest { provider: string; text: string; voice: string; 
  * script written elsewhere (the free content panel) can be spoken without retyping it. One implementation: the Spoken personalization
  * panel and the script generator both use it.
  */
+/** Where a voiceover stops: its own length, else its file's length, else the end of its last spoken word (a line that fits as is has no length set). */
+function voiceEndSec(t: { start: number; length?: number; fileDuration?: number; speech?: { words: Array<{ endSec: number }> } }): number {
+  if (t.length !== undefined) return t.start + t.length
+  if (t.fileDuration !== undefined) return t.start + t.fileDuration
+  const w = t.speech?.words
+  return w?.length ? t.start + w[w.length - 1].endSec + 0.25 : t.start
+}
+
 export function useSpokenLine() {
   const demo = useDemoPersonalize()
   const { clientForm = {}, discoveredProfile = null, discoveredAssets = [], addAudioTrack, previewSettings, previewVideo, updatePreviewComposition, updatePreviewLayer } = demo
@@ -127,7 +135,7 @@ export function useSpokenLine() {
         const ps = live.current.previewSettings
         const fps = ps.fps > 0 ? ps.fps : 30
         const total = ps.durationInFrames / fps
-        const voice = (ps.audioTracks ?? []).filter((t) => t.kind === 'voiceover' && t.length !== undefined)
+        const voice = (ps.audioTracks ?? []).filter((t) => t.kind === 'voiceover' && voiceEndSec(t) > t.start)
         const pick = readSpeechSelection()
         const layer = pick.layerId ? ps.layers.find((l) => l.id === pick.layerId && l.visible && l.kind !== 'endCard') : undefined
         const selection = layer && (layer.endFrame !== undefined || layer.startFrame > 0)
@@ -135,7 +143,7 @@ export function useSpokenLine() {
           : null
         return resolveSpeechTarget({
           videoSec: total, playheadSec: pick.playheadFrame > 0 ? pick.playheadFrame / fps : null, selection,
-          voiceovers: voice.map((t) => ({ startSec: t.start, endSec: t.start + (t.length ?? 0) })),
+          voiceovers: voice.map((t) => ({ startSec: t.start, endSec: voiceEndSec(t) })),
         })
       },
       // The resolved brand values: their phrases are never cut from the line, and each one's on-screen layer appears when it is spoken.
@@ -177,10 +185,10 @@ export function useSpokenLine() {
           const target = live.current.previewSettings
           const fps = target.fps > 0 ? target.fps : 30
           // the line starts where the room starts (selection, playhead, or after the last voiceover)
-          const wanted = Number.isFinite(at) ? Math.max(0, at as number) : tts?.variants ? 0 : Math.max(0, roomTarget?.startSec ?? (existing.filter((t) => t.kind === 'voiceover' && t.length !== undefined).reduce((end, t) => Math.max(end, t.start + (t.length ?? 0)), 0)))
+          const wanted = Number.isFinite(at) ? Math.max(0, at as number) : tts?.variants ? 0 : Math.max(0, roomTarget?.startSec ?? (existing.filter((t) => t.kind === 'voiceover' && voiceEndSec(t) > t.start).reduce((end, t) => Math.max(end, voiceEndSec(t)), 0)))
           // automatic placement: where the line was asked to start, unless that would talk over a voiceover that is already there; then the first free place
           const lineSecForPlacing = Number.isFinite(measuredSec) && (measuredSec as number) > 0 ? (measuredSec as number) : fit?.lengthSec ?? 0
-          const windowsNow = existing.filter((t) => t.kind === 'voiceover' && !t.muted && t.length !== undefined).map((t) => ({ startSec: t.start, endSec: t.start + (t.length ?? 0) }))
+          const windowsNow = existing.filter((t) => t.kind === 'voiceover' && !t.muted && voiceEndSec(t) > t.start).map((t) => ({ startSec: t.start, endSec: voiceEndSec(t) }))
           const placed = lineSecForPlacing > 0 && windowsNow.length ? placeNarration({ speechSec: lineSecForPlacing, videoSec: target.durationInFrames / fps, windows: windowsNow, preferredStartSec: wanted }) : null
           const startSec = placed && windowsNow.some((w) => w.startSec < wanted + lineSecForPlacing - 0.01 && w.endSec > wanted + 0.01) ? placed.startSec : wanted
           const timing = tts?.variants?.[CURRENT_BUSINESS_ID] ? undefined : tts?.timing // a per-business variant was spoken from other words than the fallback line
