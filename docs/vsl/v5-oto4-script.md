@@ -41,6 +41,10 @@ One honest note. A popular prompt doesn't promise you views. It gives you a star
 
 Picture a candle maker on a Monday. She filters for product ads, finds a slow pour shot she likes, swaps in her own candle, and has a plan for the week before the coffee's cold.
 
+Or picture a freelancer with a client who says "surprise me." That's the worst brief there is. So they search the client's trade, pull three looks, and send them over before lunch. Now the client isn't asking for a surprise. They're choosing. And choosing is a much shorter meeting.
+
+That's the real job of this feed. It turns "I don't know what to make" into "that one, but ours."
+
 ## 3. Workbench: pieces into motion (3:30-5:35)
 
 VO: Now you have pieces. Workbench is where they become a moving story.
@@ -61,6 +65,10 @@ The preview matches what you'll get. When you're happy, export an MP4 right from
 
 It runs in English, Chinese or Russian. Think of a gym with three phone clips and a price. Titles on top, a flash between each, and the offer at the end. One sitting.
 
+Here's why that matters. A raw clip shows something happened. A title says why anyone should care. A caption carries it when the sound is off. A card at the end says what to do next. Those are four small things, and plenty of videos are missing most of them.
+
+And because it's your timeline, you're never starting over. The offer changes next week? Open the project, change the card, export again. Last month's video becomes this month's, without a new shoot.
+
 ## 4. Timeline Editor: the editing room (5:35-7:40)
 
 VO: When you need real control, open the Timeline Editor. This is the big one.
@@ -79,6 +87,12 @@ And Frame Chat lets you talk about the exact shot under your playhead.
 
 Undo is always there. On a big project, switch on the lighter proxy preview so it stays smooth.
 
+Think about a realtor with a twelve minute walkthrough. Nobody watches twelve minutes of hallways. Blade out the dead air. Ripple the gaps closed. Drop a marker where the kitchen appears. Put the best shot first. Add the address on screen and a sound under it.
+
+Now keep that long cut for serious buyers, open a second timeline, and make the short one for social. Same footage, same project, two audiences.
+
+None of this is exotic. It's ordinary editing, done with real tools. The difference between amateur and finished is usually a handful of decisions, and this is where you get to make them.
+
 ## 5. Plan it, script it, voice it (7:40-9:20)
 
 VO: The same editor starts before the first clip.
@@ -95,6 +109,8 @@ It can clean up hiss and hum, balance your levels, and duck the music under your
 
 And when you need the same video for many people, give it your list. It makes one finished video for each name.
 
+Picture a mortgage broker who explains the same five things all week. They write it once from their own details, hear the voice, fix how the town's name is said, and lay it under the pictures. When one number changes, they redo that sentence, not the whole recording. No closet full of blankets. No tenth take because a truck drove by.
+
 ## 6. Out the door (9:20-10:45)
 
 VO: Now ship it.
@@ -106,6 +122,8 @@ Export wide, tall or square, up to 4K where your browser can handle it, with cap
 Publish an interactive version with a link that collects leads. Send it to your contacts by email. Or connect your social accounts and prepare the post: reframe it, caption it, make several shapes at once, and put it on a calendar.
 
 Then look at the analytics. Who watched, which audience to follow up with, and alerts that tell you when something happens.
+
+This is the part most people skip, because by the time the video is exported they're worn out. So it sits on the desktop. A video nobody sees did all that work for nothing. Having the send, the post and the numbers one tab away from the edit means the finished one can actually leave the building.
 
 ## 7. One week (10:45-11:30)
 
