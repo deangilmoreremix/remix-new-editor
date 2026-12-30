@@ -53,3 +53,26 @@ describe('video index bridge', () => {
     publishVideoIndex(null)
   })
 })
+
+describe('owner facts (SCR-002)', () => {
+  const people: BeamBusinessProfile = {
+    name: 'Acme Dental',
+    people: [
+      { name: 'Maria Whitfield', role: 'Owner and lead dentist', source_url: 'https://acme.example/about', method: 'jsonld', image_url: 'https://acme.example/maria.jpg' },
+      { name: 'Sam Lee', role: 'Receptionist', source_url: 'https://acme.example/about', method: 'jsonld' },
+      { name: 'No Role', source_url: 'https://acme.example/about' },
+    ],
+  } as BeamBusinessProfile
+  it('offers only the person the site calls its owner or founder, with the page it was read from and no picture', () => {
+    const facts = factsFromProfile(people).filter((f) => f.kind === 'owner')
+    expect(facts).toHaveLength(1)
+    expect(facts[0]).toMatchObject({ name: 'Maria Whitfield', text: 'Owner and lead dentist', sourceUrl: 'https://acme.example/about' })
+    expect(facts[0].imageUrl).toBeUndefined()
+  })
+  it('says nothing about the owner until the fact is ticked', () => {
+    const facts = factsFromProfile(people)
+    const key = facts.find((f) => f.kind === 'owner')!.key
+    expect(websiteSegments(facts, [], { businessName: 'Acme Dental' }).segments.map((s: { text: string }) => s.text).join(' ')).not.toMatch(/Maria/)
+    expect(websiteSegments(facts, [key], { businessName: 'Acme Dental' }).segments.map((s: { text: string }) => s.text).join(' ')).toMatch(/Maria Whitfield, the owner and lead dentist of Acme Dental/)
+  })
+})

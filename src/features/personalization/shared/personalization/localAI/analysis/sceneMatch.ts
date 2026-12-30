@@ -22,7 +22,7 @@ export function rankScenes(shots: ReadonlyArray<Pick<Shot, 'index' | 'startSec' 
 }
 
 type Keyframe = { atSec: number; blob: Blob }
-async function toFrame(blob: Blob): Promise<FrameImage> {
+export async function toFrame(blob: Blob): Promise<FrameImage> {
   const bmp = await createImageBitmap(blob)
   const r = Math.min(1, 224 / Math.max(bmp.width, bmp.height))
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * r)); c.height = Math.max(1, Math.round(bmp.height * r))

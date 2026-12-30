@@ -4,6 +4,7 @@ import type { AudioTrack } from '../preview/audioMix'
 import { buildTrackTimingPlan, publishTrackPlan } from '../localAI/speech/trackTimingPlan'
 import { applyPauses, estimateOffset, planPauses, shiftWords } from '../localAI/alignment/timingAdjust'
 import { matchSemantic } from '../localAI/alignment/sceneMatch'
+import { currentSceneBounds, sceneLabel } from '../localAI/analysis/videoIndexBridge'
 import { transcribeAudioUrl } from '../../../../../lib/editor/agent/speechTiming.js'
 import { decodeToMono, encodeWav16 } from '../../../../../lib/audio/pcm.js'
 import { C, chipStyle, hintStyle, inputStyle, secondaryButtonStyle } from './tokens'
@@ -36,7 +37,9 @@ export function SyncPreview({ track, onChange }: { track: AudioTrack; onChange: 
   const textOf = (kind: string) => layers.find((l) => l.kind === kind && l.visible)?.text
   // the same business name Add uses (the layer's own text, else the one typed in the form), so the preview and Add read one plan
   const brand = useMemo(() => ({ businessName: textOf('businessName') || formBusiness || undefined, headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }), [layers, formBusiness]) // eslint-disable-line react-hooks/exhaustive-deps
-  const tp = useMemo(() => (info ? buildTrackTimingPlan({ info, layers, brand, startSec: track.start, fps, videoSec, trackId: track.id }) : null), [info, layers, brand, track.start, track.id, fps, videoSec])
+  // the scenes of the analysed video (Analyze video), when there are some: each sentence and phrase is put in the scene it is heard in
+  const scenes = currentSceneBounds()
+  const tp = useMemo(() => (info ? buildTrackTimingPlan({ info, layers, brand, startSec: track.start, fps, videoSec, trackId: track.id, ...(scenes.length ? { scenes } : {}) }) : null), [info, layers, brand, track.start, track.id, fps, videoSec, scenes.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const pictures = useMemo(() => layers.filter((l) => l.visible && l.imageUrl && (l.kind === 'productImage' || l.kind === 'serviceImage')).map((l) => ({ id: l.id, text: pictureName(l) })).filter((c) => c.text), [layers])
   const pictureRows = useMemo(() => (tp && pictures.length ? tp.sentences.map((st) => ({ st, res: matchSemantic(st.text, pictures) })) : []), [tp, pictures])
   if (!info || !tp) return null
@@ -103,8 +106,18 @@ export function SyncPreview({ track, onChange }: { track: AudioTrack; onChange: 
       </div>
       <ul data-testid="sync-cues" style={{ margin: 0, padding: 0, listStyle: 'none', fontSize: 10, color: C.muted2 }}>
         {tp.visual.cues.map((c) => <li key={c.layerId} data-testid="sync-cue-row">{c.trigger} appears at {sec(c.startSec)} (the words “{c.phrase}” are spoken, {c.source} timing)</li>)}
-        {tp.phrases.filter((p) => p.found).map((p) => <li key={p.id} data-testid="sync-phrase-row">“{p.phrase}” is spoken at {sec(track.start + p.startSec!)}{p.sceneId ? ` in ${p.sceneId}` : ''}, sentence {(p.sentenceIndex ?? 0) + 1}</li>)}
+        {tp.phrases.filter((p) => p.found).map((p) => <li key={p.id} data-testid="sync-phrase-row">“{p.phrase}” is spoken at {sec(track.start + p.startSec!)}{p.sceneId ? ` in ${sceneLabel(p.sceneId)}` : ''}, sentence {(p.sentenceIndex ?? 0) + 1}</li>)}
       </ul>
+      {scenes.length > 0 && tp.sentences.length > 0 && (
+        <ul data-testid="sync-sentences" style={{ margin: 0, padding: 0, listStyle: 'none', fontSize: 10, color: C.muted2 }}>
+          {tp.sentences.map((st) => (
+            <li key={st.index} data-testid="sync-sentence-row" data-sentence={st.index} data-scene={st.sceneId ?? ''} data-straddles={String(st.straddles)}>
+              Sentence {st.index + 1} (“{st.text.length > 48 ? `${st.text.slice(0, 48)}…` : st.text}”, {sec(track.start + st.startSec)} to {sec(track.start + st.endSec)}) is heard in {st.sceneId ? sceneLabel(st.sceneId) : 'no scene'}
+              {st.straddles ? `; it runs across ${st.overlaps.filter((o) => o.sec >= 0.15).map((o) => sceneLabel(o.sceneId)).join(' and ')}${st.crossesLocked ? ' and crosses a locked scene boundary' : ''}` : ''}.
+            </li>
+          ))}
+        </ul>
+      )}
       {pictureRows.length > 0 && (
         <ul data-testid="sync-pictures" style={{ margin: 0, padding: 0, listStyle: 'none', fontSize: 10, color: C.muted2, display: 'flex', flexDirection: 'column', gap: 2 }}>
           {pictureRows.map(({ st, res }) => {

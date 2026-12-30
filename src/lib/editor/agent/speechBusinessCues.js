@@ -61,7 +61,7 @@ function hash(s) { let h = 5381; for (const c of String(s)) h = (Math.imul(h, 33
  * }} i
  * @returns {{ cues: Array<object>, rejected: Array<{ key: string, kind: string, reason: string }>, skipped?: string }}
  */
-export function planBusinessCues({ facts = [], approved = [], assets, replace = {}, pool = facts, typed = {}, layers = [], takenLayers = [], timing, language = 'en', fps = 30, trackStartSec = 0, totalFrames, cueSec = 0, leadSec = 0.08, now = Date.now() }) {
+export function planBusinessCues({ facts = [], approved = [], assets, replace = {}, phraseFor = {}, pool = facts, typed = {}, layers = [], takenLayers = [], timing, language = 'en', fps = 30, trackStartSec = 0, totalFrames, cueSec = 0, leadSec = 0.08, now = Date.now() }) {
   const rejected = [];
   if (!timing?.verified || timing.source === 'estimated' || !timing.words?.length) {
     return { cues: [], rejected, skipped: 'The word timing is estimated or missing, so nothing was placed at a spoken word. Verify the timing first.' };
@@ -82,7 +82,8 @@ export function planBusinessCues({ facts = [], approved = [], assets, replace = 
     const text = wantText ? sanitizeUntrusted(f.text || f.name, 120) : '';
     const imageUrl = wantText ? '' : swap ? swap.imageUrl : httpUrl(f.imageUrl);
     if (wantText ? !text : !imageUrl) { rejected.push({ key: f.key, kind, reason: wantText ? 'No readable text to show.' : 'No picture address (http or https) to show.' }); continue; }
-    const phrase = kind === 'logo' ? firstWords(typed.businessName) : kind === 'screenshot' ? firstWords(f.phrase) : firstWords(f.name || f.text);
+    // a picture chosen by the meaning of a sentence appears when that sentence starts (its first words), not at the fact's own name
+    const phrase = phraseFor[f.key] ? firstWords(phraseFor[f.key]) : kind === 'logo' ? firstWords(typed.businessName) : kind === 'screenshot' ? firstWords(f.phrase) : firstWords(f.name || f.text);
     if (!phrase) { rejected.push({ key: f.key, kind, reason: 'There is no spoken phrase to wait for.' }); continue; }
     const layerKind = CUE_LAYER[kind];
     // a website screenshot takes whichever picture slot is still free (the product picture first, then the service picture)

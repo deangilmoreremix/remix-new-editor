@@ -55,6 +55,8 @@ def item(o, method):
     return {k: v for k, v in out.items() if v is not None}
 profile['products'] = [item(o, 'jsonld') for o in items if o.get('@type') == 'Product']
 profile['services'] = [item(o, 'jsonld') for o in items if o.get('@type') == 'Service']
+# people the page itself names (schema.org Person): owner, founder, team members; the app decides which of them it offers
+profile['people'] = [{'name': o.get('name'), 'role': o.get('jobTitle'), 'source_url': url, 'method': 'jsonld', 'confidence': 0.9} for o in items if o.get('@type') == 'Person' and o.get('name') and o.get('jobTitle')]
 profile['offers'] = [{'text': t.strip(), 'source_url': url, 'method': 'dom', 'confidence': 0.6} for t in page.css('.offer::text').getall() if t.strip()]
 profile['ctas'] = [{'text': (a.text or '').strip(), 'url': a.attrib.get('href', ''), 'intent': 'booking', 'source_url': url, 'method': 'dom', 'confidence': 0.7} for a in page.css('a.cta')]
 profile['testimonials'] = [{'text': (b.css('p::text').get() or '').strip(), 'author': (b.css('cite::text').get() or '').strip() or None, 'source_url': url, 'method': 'dom', 'confidence': 0.6} for b in page.css('blockquote.review')]

@@ -102,8 +102,8 @@ export function useQaActions(deps: { probes: Readonly<Record<string, AssetProbe>
         const t = trackOf(a.target)
         // only the sentences that say a changed detail are rewritten; the rest of the line is the one that was spoken before
         const r = t?.speech ? refreshScript(t.speech.script, t.speech.values, expectedRef.current) : null
-        openSpeech(r?.changes.length ? r.script : t?.speech?.script)
-        return r?.changes.length ? `Opened Smart Speech with ${r.changedSentences.length} sentence${r.changedSentences.length === 1 ? '' : 's'} updated (${r.changes.map((c) => `${c.from} → ${c.to}`).join(', ')}). Press Preview, then Add.` : 'Opened Smart Speech.'
+        openSpeech(r?.changes.length ? r.script : t?.speech?.script, t && r?.changes.length ? { replaceTrackId: t.id } : {})
+        return r?.changes.length ? `Opened Smart Speech with ${r.changedSentences.length} sentence${r.changedSentences.length === 1 ? '' : 's'} updated (${r.changes.map((c) => `${c.from} → ${c.to}`).join(', ')}). Press Preview, then Add: the new line replaces the old voiceover.` : 'Opened Smart Speech.'
       }
       case 'listenCheck': {
         const t = trackOf(a.target)

@@ -1,0 +1,66 @@
+{
+  "summary": "Finished · 3 of 3 done",
+  "batchSec": 40.157,
+  "recipients": [
+    {
+      "recipient": "Al",
+      "business": "Oak Dental",
+      "planWords": 11,
+      "heardWords": 11,
+      "planNameAt": 0.8600000000000001,
+      "heardNameAt": 0.86,
+      "planEndsAt": 3.5799999999999996,
+      "heardEndsAt": 3.6,
+      "planStart": 0.3,
+      "source": "transcribed",
+      "verified": true,
+      "cues": [],
+      "transcript": " Hi All, this video is for Oak Dental, call us today.",
+      "probe": {
+        "v": "h264",
+        "a": "aac",
+        "duration": 5.013333
+      }
+    },
+    {
+      "recipient": "Bartholomew",
+      "business": "Wellington Heating and Plumbing",
+      "planWords": 13,
+      "heardWords": 13,
+      "planNameAt": 0.62,
+      "heardNameAt": 0.64,
+      "planEndsAt": 5.02,
+      "heardEndsAt": 5.04,
+      "planStart": 0.3,
+      "source": "transcribed",
+      "verified": true,
+      "cues": [],
+      "transcript": " Hi Bartholomew, this video is for Wellington Heating and Plumbing. Call us today.",
+      "probe": {
+        "v": "h264",
+        "a": "aac",
+        "duration": 5.269333
+      }
+    },
+    {
+      "recipient": "Dana",
+      "business": "Maple Dental",
+      "planWords": 11,
+      "heardWords": 11,
+      "planNameAt": 0.74,
+      "heardNameAt": 0.8,
+      "planEndsAt": 3.78,
+      "heardEndsAt": 3.8,
+      "planStart": 0.3,
+      "source": "transcribed",
+      "verified": true,
+      "cues": [],
+      "transcript": " Hi Dana, this video was from April Dental. Call us today.",
+      "probe": {
+        "v": "h264",
+        "a": "aac",
+        "duration": 5.013333
+      }
+    }
+  ]
+}

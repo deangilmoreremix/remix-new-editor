@@ -58,6 +58,8 @@ const BANK = {
   service: ['{name} is one of the services offered.', 'Ask about {name}.', 'Services include {name}.', 'They offer {name}.'],
   offer: ['Here is the current offer: {text}', 'Special offer: {text}', '{text}'],
   testimonial: ['One customer says: “{text}”', 'Here is what a customer said: “{text}”'],
+  owner: ['Meet {name}, the {role} of {business}.', '{name} is the {role} of {business}.', 'Your host is {name}, {role}.'],
+  ownerNoBiz: ['Meet {name}, the {role}.', 'Your host is {name}, {role}.'],
   testimonialBy: ['{author} says: “{text}”', 'In the words of {author}: “{text}”'],
   cta: ['{text}', 'Ready? {text}', 'So, {lower}'],
   visit: ['Visit {site}.', 'Find out more at {site}.', 'You can find it at {site}.'],
@@ -75,6 +77,7 @@ export function renderGen(gen, variant = 0) {
     case 'service': return stop(fill(pick(BANK.service, variant), { name: a.name }));
     case 'offer': return fill(pick(BANK.offer, variant), { text: stop(a.text) });
     case 'testimonial': return a.author ? fill(pick(BANK.testimonialBy, variant), { author: a.author, text: a.text.replace(/[.!?]+$/, '') }).replace(/([^.!?”])$/, '$1.') : fill(pick(BANK.testimonial, variant), { text: a.text.replace(/[.!?]+$/, '') }).replace(/([^.!?”])$/, '$1.');
+    case 'owner': return a.business ? fill(pick(BANK.owner, variant), { name: a.name, role: a.role, business: a.business }) : fill(pick(BANK.ownerNoBiz, variant), { name: a.name, role: a.role });
     case 'cta': return stop(fill(pick(BANK.cta, variant), { text: stop(a.text).replace(/\.$/, ''), lower: a.text.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase()) }).replace(/\.\./g, '.'));
     case 'screenshot': return 'Take a look at our website.';
     case 'closing': return [a.cta && stop(a.cta.replace(/\.$/, '')), a.site && fill(pick(BANK.visit, variant), { site: a.site }), a.phone && fill(pick(BANK.call, variant), { phone: a.phone })].filter(Boolean).join(' ');
@@ -94,6 +97,7 @@ export function variantCount(gen) {
     case 'service': return BANK.service.length;
     case 'offer': return BANK.offer.length;
     case 'testimonial': return gen.args?.author ? BANK.testimonialBy.length : BANK.testimonial.length;
+    case 'owner': return gen.args?.business ? BANK.owner.length : BANK.ownerNoBiz.length;
     case 'cta': return BANK.cta.length;
     case 'closing': return BANK.visit.length;
     case 'scene': return (BANK.scene[gen.args?.source] || [1]).length;
@@ -142,7 +146,7 @@ export function scenesToScript(scenes) {
 /**
  * A fact is VERIFIED when it has real provenance: a page address it was read from, readable text left after sanitizing, and (for an
  * offer) it has not expired. Only verified facts the person also APPROVED can appear in a script.
- * fact: { key, kind: 'business'|'product'|'service'|'offer'|'testimonial'|'cta'|'contact', name?, text?, author?, imageUrl?, sourceUrl?, validUntil? }
+ * fact: { key, kind: 'business'|'product'|'service'|'offer'|'testimonial'|'cta'|'contact'|'owner', name?, text?, author?, imageUrl?, sourceUrl?, validUntil? }
  */
 export function isVerifiedFact(f, now = Date.now()) {
   if (!f || !f.key || !f.kind) return false;
@@ -187,6 +191,12 @@ export function websiteSegments(facts, approved, typed = {}, now = Date.now()) {
     } else if (f.kind === 'offer') {
       const gen = { type: 'offer', variant: 0, args: { text: clean(f.text) } };
       segs.push(makeSegment({ text: renderGen(gen), gen, origin: 'generated', kind: 'offer', provenance: prov(f) }));
+    } else if (f.kind === 'owner') {
+      // a person the website names as its owner or founder: only when the person ticked this fact (they said the owner agrees to be named)
+      const role = clean(f.text).toLowerCase();
+      if (!role) continue;
+      const gen = { type: 'owner', variant: 0, args: { name: clean(f.name), role, ...(name ? { business: name } : {}) } };
+      segs.push(makeSegment({ text: renderGen(gen), gen, origin: 'generated', kind: 'owner', provenance: prov(f) }));
     } else if (f.kind === 'testimonial') {
       const gen = { type: 'testimonial', variant: 0, args: { text: clean(f.text), ...(clean(f.author) ? { author: clean(f.author) } : {}) } };
       segs.push(makeSegment({ text: renderGen(gen), gen, origin: 'generated', kind: 'testimonial', provenance: prov(f) }));
