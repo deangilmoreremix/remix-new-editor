@@ -20,6 +20,7 @@ import { WEIGHTS, EMBEDDED_FONTS } from './fonts/captionFonts.js';
 import { captionLines, setLineText, removeLine, setLineTiming, nudgeLine, findReplace, changeCase, captionsToPlain } from './lines.js';
 import { captionsToTxt, captionsToAss } from './exports.js';
 import { burnCaptions } from './burn.js';
+import { SAFE_ZONES } from './layout.js';
 import { liveSpeechSupported, startLiveCaptions, spreadWords } from './live.js';
 import {
   CAPTION_PRESETS, CAPITE_PRESETS, CAPITE_PRESET_GROUPS, CAPTION_POSITIONS, defaultCaptionStyle, sortCaptions, captionsFromFile,
@@ -31,6 +32,7 @@ import { languageLabel } from './language.js';
 import { saveJob, updateJob, listJobs, getJob, deleteJob, clearJobs, formatBytes, formatDuration } from './history.js';
 
 const FONTS = [...new Set([...BASE_FONTS, ...EMBEDDED_FONTS.map((f) => f.name), ...Object.values(CAPITE_PRESETS).map((p) => p.fontFamily)])];
+const SAFE_ZONE_LABELS = { tiktok: 'TikTok', reels: 'Instagram Reels', shorts: 'YouTube Shorts', square: 'Square feed (1:1)', portrait: 'Feed 4:5', linkedin: 'LinkedIn', stories: 'Stories', 'facebook-reels': 'Facebook Reels', snapchat: 'Snapchat Spotlight', pinterest: 'Pinterest Idea Pins', 'linkedin-landscape': 'LinkedIn 16:9', 'x-video': 'X video', landscape: 'YouTube / website' };
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const secs = (ms) => (Math.round(ms / 10) / 100).toFixed(2);
 const toHex = (c) => {
@@ -282,7 +284,7 @@ export class CaptionStudioModal extends ModalShell {
     this.live = null; // { handle, interim, mode, recorder }
     this.shift = 0;
     this.speed = 1; this.viewResult = false; this.backdrop = 'cinematic'; this.view = 'lines'; this.styleFilter = 'all'; this.autoScroll = true; this.editingLine = -1; this.fr = { find: '', replace: '', matchCase: false };
-    this.renderQuality = 'high'; this.renderSize = 'original'; this._wi = -1;
+    this.renderQuality = 'high'; this.renderSize = 'original'; this.embedTrack = 'no'; this._wi = -1;
     // "Your videos" (everything the host reports + videos finished in this tab) and the history of caption jobs
     this.source = 'library'; this.library = []; this.libraryLoading = true; this.libQuery = ''; this.libStudio = 'all'; this.libLimit = 24;
     this.selectedUrl = options.videoUrl || ''; this.frame = ''; this.jobs = []; this.jobId = ''; this.processingMs = 0; this.captionedUrls = new Set();
@@ -732,6 +734,10 @@ export class CaptionStudioModal extends ModalShell {
       <label class="csm-row"><span>Size</span><input type="range" min="2" max="14" step="0.5" value="${esc(s.fontSize)}" data-style="fontSize" data-kind="num" /></label>
       <label class="csm-row"><span>Position</span><select data-style="position">${CAPTION_POSITIONS.map((q) => `<option value="${q}" ${q === s.position && !Number.isFinite(s.positionY) ? 'selected' : ''}>${q[0].toUpperCase() + q.slice(1)}</option>`).join('')}${Number.isFinite(s.positionY) ? '<option value="custom" selected>Custom (dragged)</option>' : ''}</select></label>
       <label class="csm-row"><span>Height</span><input type="range" min="4" max="96" step="1" value="${Math.round(this.effectiveY() * 100)}" data-style="positionY" data-kind="pct" title="Or drag the ⇕ handle on the video" /></label>
+      <label class="csm-row"><span>Safe zone</span><select data-style="safeZone" data-testid="csm-safe-zone" title="Keeps the captions out of the area a platform covers with its own buttons and text (estimates)"><option value="">Whole frame</option>${Object.keys(SAFE_ZONES).map((k) => `<option value="${k}" ${k === s.safeZone ? 'selected' : ''}>${esc(SAFE_ZONE_LABELS[k] || k)}</option>`).join('')}</select></label>
+      <label class="csm-row"><span>Shadow</span><select data-shadow="mode" data-testid="csm-shadow-mode"><option value="" ${s.shadow === undefined ? 'selected' : ''}>Look default</option><option value="off" ${s.shadow === false ? 'selected' : ''}>None</option><option value="on" ${s.shadow && typeof s.shadow === 'object' ? 'selected' : ''}>Custom</option></select></label>
+      ${s.shadow && typeof s.shadow === 'object' ? `<label class="csm-row"><span>Shadow colour</span><input type="color" value="${toHex(s.shadow.color || '#000000')}" data-shadow="color" data-testid="csm-shadow-color" /></label>
+      <label class="csm-row"><span>Shadow distance</span><input type="range" min="0" max="0.3" step="0.01" value="${esc(s.shadow.distance ?? 0.06)}" data-shadow="distance" /></label>` : ''}
       <label class="csm-row"><span>Text colour</span><input type="color" value="${toHex(s.color)}" data-style="color" /></label>
       <label class="csm-row"><span>Highlight</span><input type="color" value="${toHex(s.highlightColor)}" data-style="highlightColor" /></label>
       <label class="csm-row"><span>Outline</span><input type="color" value="${toHex(s.strokeColor || '#000000')}" data-style="strokeColor" /></label>
@@ -788,8 +794,9 @@ export class CaptionStudioModal extends ModalShell {
       <h3 class="csm-sec-title"><span class="glyph">⬇</span>Export</h3>
       <p class="csm-hint">Rendered in your browser with the style shown in the preview, keeping the original audio. ${this.caps?.webCodecs === false ? 'This browser lacks WebCodecs, so the render runs in real time.' : 'Output is MP4 where the browser can encode it, otherwise WebM.'} Use <em>Render video</em> under the preview.</p>
       <label class="csm-row"><span>Quality</span><select data-set="renderQuality"><option value="high" ${this.renderQuality === 'high' ? 'selected' : ''}>High</option><option value="veryHigh" ${this.renderQuality === 'veryHigh' ? 'selected' : ''}>Very high (larger file)</option></select></label>
+      <label class="csm-row"><span>Subtitle track</span><select data-set="embedTrack" data-testid="csm-embed-track" title="Adds the captions as a selectable WebVTT subtitle track in the file (players that support it can switch it on or off)"><option value="no" ${this.embedTrack !== 'yes' ? 'selected' : ''}>Burned in only</option><option value="yes" ${this.embedTrack === 'yes' ? 'selected' : ''}>Burned in and a separate WebVTT track</option></select></label>
       <label class="csm-row"><span>Size</span><select data-set="renderSize"><option value="original" ${this.renderSize === 'original' ? 'selected' : ''}>Original (up to 4K)</option><option value="1080" ${this.renderSize === '1080' ? 'selected' : ''}>1080p</option><option value="720" ${this.renderSize === '720' ? 'selected' : ''}>720p</option></select></label>
-      ${r ? `<h4>Result (${esc(r.ext.toUpperCase())}, ${r.engine === 'webcodecs' ? 'fast render' : 'real-time render'})</h4><video src="${esc(r.url)}" controls playsinline style="width:100%;border-radius:14px;background:#000"></video>` : '<p class="csm-hint">Nothing rendered yet.</p>'}`;
+      ${r ? `<h4>Result (${esc(r.ext.toUpperCase())}, ${r.engine === 'webcodecs' ? 'fast render' : 'real-time render'}${r.subtitleTrack ? ', with a WebVTT subtitle track' : ''})</h4><video src="${esc(r.url)}" controls playsinline style="width:100%;border-radius:14px;background:#000"></video>` : '<p class="csm-hint">Nothing rendered yet.</p>'}`;
   }
 
   // ---------------------------------------------------------------- wiring (delegated once; survives refresh())
@@ -940,11 +947,19 @@ export class CaptionStudioModal extends ModalShell {
     if (t.dataset.set) { this[t.dataset.set] = t.value; return; }
     if (t.dataset.speed !== undefined) { this.speed = Number(t.value); this.video.playbackRate = this.speed; return; }
     if (t.dataset.fr) { this.fr[t.dataset.fr] = t.type === 'checkbox' ? t.checked : t.value; return; }
+    if (t.dataset.shadow) {
+      const k = t.dataset.shadow;
+      if (k === 'mode') { if (t.value === 'on') this.style = { ...this.style, shadow: { color: '#000000', blur: 0.04, distance: 0.1 } }; else if (t.value === 'off') this.style = { ...this.style, shadow: false }; else { const { shadow: _drop, ...rest } = this.style; this.style = rest; } this.refresh(); }
+      else if (this.style.shadow && typeof this.style.shadow === 'object') this.style = { ...this.style, shadow: { ...this.style.shadow, [k]: k === 'color' ? t.value : Number(t.value) } };
+      this.queueSave();
+      return;
+    }
     if (t.dataset.style) {
       const k = t.dataset.style; const kind = t.dataset.kind;
       if (k === 'position' && t.value === 'custom') return;
       this.style = { ...this.style, [k]: kind === 'bool' ? t.checked : kind === 'num' ? Number(t.value) : kind === 'pct' ? Number(t.value) / 100 : kind === 'rgba' ? hexToRgba(t.value, 0.6) : t.value };
       if (k === 'position') { delete this.style.positionY; this.refresh(); }
+      if (k === 'safeZone') { if (!this.style.safeZone) delete this.style.safeZone; this.refresh(); }
       if (k === 'weight' && !this.style.weight) delete this.style.weight;
       if (k === 'weightTransition' && !this.style.weightTransition) delete this.style.weightTransition;
       if (k === 'fontFamily' || k === 'bold' || k === 'italic' || k === 'weight') ensureCaptionFont(this.style, this.fontText());
@@ -1009,6 +1024,7 @@ export class CaptionStudioModal extends ModalShell {
     try {
       const out = await burnCaptions({
         src: this.srcBlob || this.srcUrl, captions: this.captions, style: this.style, signal: ctl.signal,
+        subtitles: this.embedTrack === 'yes' ? { vtt: captionsToVtt(this.captions, { combineMs: this.style.combineMs }), language: this.language && this.language.length === 3 ? this.language : undefined } : undefined,
         quality: this.renderQuality, maxLongEdge: { original: 4096, 1080: 1920, 720: 1280 }[this.renderSize] || 1920,
         onProgress: (p) => this.setBusy(p.stage === 'fallback' ? 'This browser can’t render faster than real time — recording the video with captions…' : 'Rendering captions into the video…', p.progress || 0),
       });

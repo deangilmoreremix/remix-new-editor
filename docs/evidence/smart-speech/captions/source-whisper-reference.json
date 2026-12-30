@@ -1,0 +1,56 @@
+{
+  "model": "onnx-community/whisper-base_timestamped",
+  "text": "Hi Sarah, this video was from April Dental. Free Checkup.",
+  "words": [
+    {
+      "word": "Hi",
+      "startSec": 0.48,
+      "endSec": 0.8
+    },
+    {
+      "word": "Sarah,",
+      "startSec": 0.8,
+      "endSec": 1.1
+    },
+    {
+      "word": "this",
+      "startSec": 1.22,
+      "endSec": 1.54
+    },
+    {
+      "word": "video",
+      "startSec": 1.54,
+      "endSec": 1.78
+    },
+    {
+      "word": "was",
+      "startSec": 1.78,
+      "endSec": 1.94
+    },
+    {
+      "word": "from",
+      "startSec": 1.94,
+      "endSec": 2.14
+    },
+    {
+      "word": "April",
+      "startSec": 2.14,
+      "endSec": 2.3
+    },
+    {
+      "word": "Dental.",
+      "startSec": 2.3,
+      "endSec": 2.8
+    },
+    {
+      "word": "Free",
+      "startSec": 3.08,
+      "endSec": 3.26
+    },
+    {
+      "word": "Checkup.",
+      "startSec": 3.26,
+      "endSec": 3.8
+    }
+  ]
+}

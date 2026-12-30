@@ -484,7 +484,7 @@ export function nextShapeId(existing: readonly Pick<ShapeLayer, 'id'>[], kind: S
 
 /** Entrance for the shape's own animation, shaped like a PreviewLayer so `entranceFor` can run it. */
 export function shapeAsEntranceLayer(s: ShapeLayer) {
-  return { startFrame: s.startFrame, animationDelay: s.animationDelay, animation: s.animation } as import('./types').PreviewLayer
+  return { id: s.id, startFrame: s.startFrame, animationDelay: s.animationDelay, animation: s.animation } as import('./types').PreviewLayer
 }
 
 // ── motion along a path ──────────────────────────────────────────────────────────────────────────────────────

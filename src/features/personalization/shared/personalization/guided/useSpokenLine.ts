@@ -6,6 +6,8 @@ import { profileFromClient } from '../registry/variableRegistry'
 import { MAX_AUDIO_TRACKS, type SpeechTrackInfo } from '../preview/audioMix'
 import { buildTrackTimingPlan, publishTrackPlan } from '../localAI/speech/trackTimingPlan'
 import { placeNarration } from '../localAI/alignment/timingAdjust'
+import { planVisualSync, speechCaptionCues } from '../localAI/speech/applySpeech'
+import { itemPatchesFor, planSpokenCues } from '../localAI/speech/spokenCues'
 import { narrationForScenes } from '../localAI/analysis/sceneScript'
 import { makeSceneRewriter } from '../localAI/analysis/narrationLlmRun'
 import { currentVideoIndex } from '../localAI/analysis/videoIndexBridge'
@@ -253,6 +255,18 @@ export function useSpokenLine() {
             const plan = timingPlan.visual
             // each cue is a real layer of this composition: its start (and end, when a length was chosen) is set, nothing else is drawn
             plan.patches.forEach((p) => live.current.updatePreviewLayer(p.layerId, { startFrame: p.startFrame, animationDelay: p.animationDelay, ...(p.endFrame !== undefined ? { endFrame: p.endFrame ?? undefined } : {}) }))
+            // price, testimonial, lower third, motion graphic, transition and clip cues the person set up in "Show when spoken": same measured word times
+            const saved = live.current.previewSettings.spokenCues
+            if (saved?.length) {
+              const ps = live.current.previewSettings
+              const itemSettings = { shapes: ps.shapes, lotties: ps.lotties, videoLayers: ps.videoLayers, width: ps.width, height: ps.height }
+              const sc = planSpokenCues(saved, { layers: target.layers, items: itemSettings, info: speech, trackStartSec: startSec, fps, totalFrames, cueSec })
+              sc.layerPatches.forEach((x) => live.current.updatePreviewLayer(x.layerId, x.patch))
+              const ip = itemPatchesFor(sc, itemSettings)
+              if (Object.keys(ip).length) live.current.updatePreviewComposition(ip)
+              if (sc.rows.length) notes.push(`Cues placed at the spoken words: ${sc.rows.map((r) => `${r.phrase} at ${r.startSec.toFixed(2)} s`).join(', ')}.`)
+              for (const m of sc.missing) notes.push(`${m.id}: ${m.reason}`)
+            }
             if (plan.patches.length) notes.push(`${plan.patches.length} on-screen item${plan.patches.length === 1 ? '' : 's'} now appear when spoken: ${plan.cues.map((c) => `${c.trigger} at ${c.startSec.toFixed(2)} s`).join(', ')}.`)
             if (!plan.patches.length && !plan.missing.length) notes.push(`No on-screen business name, headline, offer or call-to-action text was found to sync (layers: ${target.layers.map((l) => `${l.kind}${l.visible ? '' : ' (hidden)'}${textOf(l.kind) ? '' : ' (no text)'}`).join(', ') || 'none'}).`)
             if (plan.missing.length) notes.push(`Not spoken, so left where they were: ${plan.missing.join(', ')}.`)

@@ -49,6 +49,7 @@ import { DESIGN_FONT_STACK } from '../templates/typography'
 import { normalizeAngle } from './rotation'
 import { normalizeVideoFreeze, normalizeVideoSegments, videoPlaybackRate } from './videoTiming'
 import { normalizeVideoLayers } from './videoLayers'
+import { normalizeSpokenCues } from '../localAI/speech/spokenCues'
 import { restoreProvenance } from '../assetProvenance'
 
 const LAYER_KINDS: PreviewLayerKind[] = [
@@ -1567,6 +1568,8 @@ function normalizePreviewSettingsCore(raw: unknown): PersonalizationPreviewSetti
   if (videoSegments) out.videoSegments = videoSegments
   const videoLayers = normalizeVideoLayers(raw.videoLayers)
   if (videoLayers) out.videoLayers = videoLayers
+  const spokenCues = normalizeSpokenCues(raw.spokenCues)
+  if (spokenCues) out.spokenCues = spokenCues
   for (const k of ['videoFadeIn', 'videoFadeOut'] as const) {
     const v = raw[k]
     if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[k] = Math.min(10, v)

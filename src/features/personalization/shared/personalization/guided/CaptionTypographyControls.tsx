@@ -4,6 +4,7 @@ import type React from 'react'
 import { EMBEDDED_FONTS } from '../../../../../lib/captionStudio/fonts/captionFonts.js'
 import { C, hintStyle, inputStyle, labelStyle, secondaryButtonStyle } from './tokens'
 import { ColorField } from './editor/ColorField'
+import { SAFE_ZONES } from '../captions/studioLayout'
 import { parseColor } from '../preview/captionsFromStudio'
 import type { StudioCaptionStyle } from '../captions/studioCaptions'
 
@@ -99,6 +100,13 @@ export function CaptionTypographyControls({ style, onChange, brand }: { style: S
       )}
       <div>
         <button type="button" data-testid={id('reset')} onClick={() => put(Object.fromEntries(['letterSpacing', 'textCase', 'strokeWidth', 'shadow'].map((k) => [k, undefined])))} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 10, padding: '0 10px' }}>Reset spacing, case, outline thickness and shadow</button>
+      </div>
+      <div>
+        <label style={labelStyle} htmlFor={id('safe-zone')}>Platform safe zone</label>
+        <select id={id('safe-zone')} data-testid={id('safe-zone')} aria-label="Caption platform safe zone" value={style.safeZone ?? ''} onChange={(e) => put({ safeZone: e.target.value || undefined })} style={{ ...inputStyle, minHeight: 32 }}>
+          <option value="">Whole frame</option>
+          {Object.keys(SAFE_ZONES).map((k) => <option key={k} value={k}>{k}</option>)}
+        </select>
       </div>
       <p style={{ ...hintStyle, margin: 0 }}>Drawn the same way in the preview and in the exported video. Saved with the project.</p>
     </div>

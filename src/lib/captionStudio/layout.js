@@ -47,20 +47,73 @@ const applyCase = (text, mode) => {
   return text.toUpperCase();
 };
 
+/**
+ * Language-specific wrapping. Chinese, Japanese, Thai, Lao, Khmer and Myanmar are written without spaces, so a "word" of those scripts is
+ * a whole phrase that must be allowed to break between its own characters; a token that follows another without a leading space belongs
+ * to it (no gap is drawn). Closing punctuation never starts a line and opening brackets never end one (kinsoku). Korean, Hindi, Arabic
+ * and Latin text keep their spaces and wrap between words as before.
+ */
+const NO_SPACE_SCRIPT = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff]/u;
+const NO_START = /^[\u3001\u3002\uff0c\uff0e\uff01\uff1f\uff1a\uff1b\u30fb\u30fc\u300d\u300f\u3011\u3009\u300b\uff09\u3015\u30fd\u30fe\u3005,.!?;:)\]}\u201d\u2019%]+$/u;
+const NO_END = /[\u300c\u300e\u3010\u3008\u300a\uff08\u3014([{\u201c\u2018]$/u;
+/** The pieces a token of an unspaced script may break into: words by the browser's dictionary where it has one (Chinese, Japanese, Thai), the whole text otherwise. */
+export function breakUnits(text) {
+  if (!NO_SPACE_SCRIPT.test(text)) return [text];
+  if (typeof Intl === 'undefined' || !Intl.Segmenter) return [text];
+  return Array.from(new Intl.Segmenter(undefined, { granularity: 'word' }).segment(text), (x) => x.segment).filter(Boolean);
+}
+/** A piece that is wider than a whole line is cut between characters (whole letter clusters, so Thai vowels and tone marks stay attached). */
+const graphemes = (text) => (typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text), (x) => x.segment) : Array.from(text));
+
 /** Word-wrap a page's tokens into lines that fit maxWidth. `measure(text) => width` is the only thing that touches a font. */
 export function layoutWords(tokens, measure, maxWidth, uppercase) {
-  const words = tokens.map((t) => ({ token: t, text: applyCase(t.text.trim(), uppercase) })).filter((w) => w.text);
+  const words = [];
+  let prevEnd = '';
+  tokens.forEach((t) => {
+    const raw = String(t.text ?? '');
+    const text = applyCase(raw.trim(), uppercase);
+    if (!text) return;
+    const unspaced = NO_SPACE_SCRIPT.test(text) || NO_SPACE_SCRIPT.test(prevEnd);
+    const joinsPrevious = words.length > 0 && !/^\s/.test(raw) && unspaced && NO_SPACE_SCRIPT.test(prevEnd + text.charAt(0));
+    text.split(/\s+/).forEach((chunk, ci) => {
+      let startOfChunk = true;
+      breakUnits(chunk).forEach((u) => {
+        const pieces = NO_SPACE_SCRIPT.test(u) && measure(u) > maxWidth ? graphemes(u) : [u];
+        pieces.forEach((p) => { words.push({ token: t, text: p, join: startOfChunk ? (ci === 0 && joinsPrevious) : true }); startOfChunk = false; });
+      });
+    });
+    prevEnd = text.slice(-1);
+  });
   const space = measure(' ');
   const lines = [];
   let line = null;
   words.forEach((w) => {
     w.width = measure(w.text);
-    if (!line || line.width + space + w.width > maxWidth) { line = { words: [], width: 0 }; lines.push(line); }
-    line.width += (line.words.length ? space : 0) + w.width;
+    const gap = line && line.words.length && !w.join ? space : 0;
+    if (!line || (line.width + gap + w.width > maxWidth && !NO_START.test(w.text))) {
+      // an opening bracket left at the end of a line goes with the word after it
+      let carry = null;
+      if (line && line.words.length > 1 && NO_END.test(line.words[line.words.length - 1].text)) { carry = line.words.pop(); line.width -= carry.width + (carry.join ? 0 : space); }
+      line = { words: [], width: 0 }; lines.push(line);
+      if (carry) { carry.join = false; line.words.push(carry); line.width = carry.width; w.join = true; }
+    }
+    line.width += (line.words.length && !w.join ? space : 0) + w.width;
     line.words.push(w);
   });
   return { lines, space };
 }
+
+/**
+ * Platform safe zones as fractions of the frame to keep captions out of (the same numbers as intelligence/safeZones.ts PLATFORM_ZONES;
+ * a test fails if they differ). `style.safeZone` names one; absent or unknown = the whole frame as before.
+ */
+export const SAFE_ZONES = {
+  tiktok: { top: 0.08, bottom: 0.2, left: 0.05, right: 0.14 }, reels: { top: 0.13, bottom: 0.25, left: 0.05, right: 0.12 }, shorts: { top: 0.08, bottom: 0.2, left: 0.05, right: 0.14 },
+  square: { top: 0.04, bottom: 0.08, left: 0.04, right: 0.04 }, portrait: { top: 0.04, bottom: 0.1, left: 0.04, right: 0.04 }, linkedin: { top: 0.04, bottom: 0.1, left: 0.04, right: 0.04 },
+  stories: { top: 0.13, bottom: 0.13, left: 0.04, right: 0.04 }, 'facebook-reels': { top: 0.1, bottom: 0.22, left: 0.05, right: 0.13 }, snapchat: { top: 0.12, bottom: 0.2, left: 0.05, right: 0.12 },
+  pinterest: { top: 0.1, bottom: 0.2, left: 0.05, right: 0.1 }, 'linkedin-landscape': { top: 0.05, bottom: 0.1, left: 0.05, right: 0.05 }, 'x-video': { top: 0.04, bottom: 0.1, left: 0.04, right: 0.04 },
+  landscape: { top: 0.05, bottom: 0.1, left: 0.05, right: 0.05 },
+};
 
 /** The smallest font a line limit may shrink the captions to (percent of the frame height), the same floor as the plain captions. */
 export const MIN_FONT_PCT = 3;
@@ -138,15 +191,17 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
   const caseMode = style.textCase === 'upper' || style.textCase === 'lower' || style.textCase === 'title' ? style.textCase : (style.uppercase ? 'upper' : false);
   const tracking = Number.isFinite(style.letterSpacing) ? Math.max(-0.1, Math.min(0.5, style.letterSpacing)) : 0;
   const tracked = tracking ? (t) => measure(t) + Array.from(t).length * tracking * requestedPx : measure;
-  let fit = fitToMaxLines(page.tokens, tracked, W * 0.88, caseMode, requestedPx, H, style.maxLines);
+  const zone = SAFE_ZONES[style.safeZone] || null;
+  const usableW = zone ? W * (1 - zone.left - zone.right) : W * 0.88;
+  let fit = fitToMaxLines(page.tokens, tracked, Math.min(W * 0.88, usableW), caseMode, requestedPx, H, style.maxLines);
   // The limit cannot be met even at the smallest allowed font: show the page in pieces that each fit it (the words are never dropped).
   const limit = Number.isFinite(style.maxLines) && style.maxLines >= 1 ? Math.round(style.maxLines) : 0;
   let regrouped = null;
   if (limit && fit.layout.lines.length > limit && page.tokens.length > 1) {
-    const pieces = splitForLineLimit(page.tokens, tracked, W * 0.88, caseMode, limit);
+    const pieces = splitForLineLimit(page.tokens, tracked, Math.min(W * 0.88, usableW), caseMode, limit);
     const at = pieceAt(pieces, ms);
     regrouped = { piece: at, pieces: pieces.length };
-    fit = fitToMaxLines(pieces[at], tracked, W * 0.88, caseMode, requestedPx, H, style.maxLines);
+    fit = fitToMaxLines(pieces[at], tracked, Math.min(W * 0.88, usableW), caseMode, requestedPx, H, style.maxLines);
   }
   const fontPx = fit.fontPx;
   const lineH = fontPx * 1.25;
@@ -155,7 +210,9 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
 
   const blockH = lines.length * lineH;
   const centreY = Number.isFinite(style.positionY) ? clamp01(style.positionY) : (POSITION_Y[style.position] ?? POSITION_Y.bottom);
-  const top = Math.max(H * 0.02, Math.min(H * 0.98 - blockH, centreY * H - blockH / 2));
+  const topLimit = zone ? zone.top : 0.02;
+  const bottomLimit = zone ? 1 - zone.bottom : 0.98;
+  const top = Math.max(H * topLimit, Math.min(H * bottomLimit - blockH, centreY * H - blockH / 2));
   const outlined = !!style.stroke && !lineBgColor && !boxed;
   const outlineEm = Number.isFinite(style.strokeWidth) ? Math.max(0, Math.min(0.2, style.strokeWidth)) : 0.06;
   const custom = style.shadow && typeof style.shadow === 'object' ? style.shadow : null;
@@ -164,11 +221,11 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
   const words = [];
   lines.forEach((line, li) => {
     const cy = top + li * lineH + lineH / 2;
-    const x0 = (W - line.width) / 2;
+    const x0 = zone ? W * zone.left + (usableW - line.width) / 2 : (W - line.width) / 2;
     const rtl = isRtlLine(line);
     const xs = [];
     let cursor = x0;
-    (rtl ? line.words.map((_, i) => i).reverse() : line.words.map((_, i) => i)).forEach((i) => { xs[i] = cursor; cursor += line.words[i].width + space; });
+    (rtl ? line.words.map((_, i) => i).reverse() : line.words.map((_, i) => i)).forEach((i) => { xs[i] = cursor; cursor += line.words[i].width + (!rtl && line.words[i + 1]?.join ? 0 : space); });
     if (lineBgColor) lineBoxes.push({ x: x0 - fontPx * 0.35, y: cy - lineH / 2 + fontPx * 0.06, w: line.width + fontPx * 0.7, h: lineH - fontPx * 0.12, r: fontPx * 0.18, color: lineBgColor });
     line.words.forEach((w, wi) => {
       const x = xs[wi];

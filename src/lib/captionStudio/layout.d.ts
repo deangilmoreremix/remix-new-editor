@@ -1,7 +1,7 @@
 export interface CaptionToken { text: string; fromMs: number; toMs: number }
 export interface CaptionPage { startMs: number; durationMs: number; tokens: CaptionToken[] }
 export interface CaptionFrameStyle {
-  fontSize?: number; maxLines?: number; position?: 'top' | 'middle' | 'bottom'; positionY?: number
+  fontSize?: number; maxLines?: number; safeZone?: string; position?: 'top' | 'middle' | 'bottom'; positionY?: number
   color?: string; highlightColor?: string; strokeColor?: string; backgroundColor?: string
   uppercase?: boolean; textCase?: 'upper' | 'lower' | 'title'; letterSpacing?: number; strokeWidth?: number; shadow?: false | { color?: string; blur?: number; distance?: number }
   stroke?: boolean; background?: boolean; highlightActive?: boolean
@@ -15,6 +15,7 @@ export interface FrameWord {
 }
 export interface CaptionFrame { fontPx: number; requestedPx: number; lineH: number; anim: string; lineBoxes: FrameBox[]; words: FrameWord[]; regrouped?: { piece: number; pieces: number } }
 export function activePageAt(pages: CaptionPage[], ms: number, holdMs?: number): CaptionPage | null
+export const SAFE_ZONES: Readonly<Record<string, { top: number; bottom: number; left: number; right: number }>>
 export function layoutWords(tokens: { text: string }[], measure: (t: string) => number, maxWidth: number, uppercase?: boolean | 'upper' | 'lower' | 'title'): { lines: { words: { text: string; width: number; token: unknown }[]; width: number }[]; space: number }
 export function layoutCaptionFrame(o: { page: CaptionPage | null | undefined; style?: CaptionFrameStyle; ms: number; width: number; height: number; measure: (t: string) => number }): CaptionFrame | null
 

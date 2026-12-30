@@ -12,6 +12,7 @@
  * Runs on the user's own MuAPI / OpenAI keys (BYOK); the logic lives in
  * smartSpeech.js. Styled with the timeline tokens (timeline-addons.css).
  */
+import { timingMetadata } from './speechTimingExport.js';
 import { checkStorage } from './storagePreflight.js';
 import { kokoroLanguageOf } from './localVoices.js';
 import { ctcModelFor, editWordTiming } from './ctcAlignCore.js';
@@ -164,8 +165,11 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         <td><input type="number" step="0.01" min="0" aria-label="End of ${esc(w.word)} in seconds" data-word-i="${i}" data-word-edge="end" value="${Number(w.endSec).toFixed(2)}"></td>
         <td>${typeof w.confidence === 'number' ? `${Math.round(w.confidence * 100)}%${w.confidence < 0.5 ? ' (check)' : ''}` : '-'}${w.edited ? ' edited' : ''}</td></tr>`).join('');
     const ph = t.phonemes?.length || 0, vis = t.visemes?.length || 0;
+    const segs = (t.captions || []).slice(0, 40).map((c, i) => `<li data-segment="${i}" data-start="${c.startSec}" data-end="${c.endSec}"><button type="button" class="speech-modal__ghost" data-act="seg-play" data-seg="${i}" aria-label="Play segment ${i + 1}">▶ ${Number(c.startSec).toFixed(2)}–${Number(c.endSec).toFixed(2)} s</button> ${esc(c.text)}</li>`).join('');
     return `<details class="speech-modal__words" data-word-times data-timing-source="${esc(t.source)}" data-phonemes="${ph}" data-visemes="${vis}"><summary>Word times (${esc(t.source)}${t.verified ? '' : ', estimated'})${ph || vis ? ` · ${ph} phonemes, ${vis} mouth shapes timed by the voice` : ''}</summary>
-      <table><thead><tr><th>Word</th><th>Start s</th><th>End s</th><th>Sure</th></tr></thead><tbody>${rows}</tbody></table></details>`;
+      <table><thead><tr><th>Word</th><th>Start s</th><th>End s</th><th>Sure</th></tr></thead><tbody>${rows}</tbody></table>
+      ${segs ? `<ol class="speech-modal__segments" data-segments>${segs}</ol>` : ''}
+      <p><button type="button" class="speech-modal__ghost" data-act="dl-timing">Download timing (.json)</button></p></details>`;
   };
 
   /** The room the host has for the line, with the person's scene lock applied. Null when the host cannot say. */
@@ -954,6 +958,18 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     }
     if (act === 'unshorten-line') { if (ui.shortenUndo !== null) { d.text = ui.shortenUndo; ui.shortenUndo = null; last = null; ui.fitAckKey = null; draw(); } return; }
     if (act === 'verify') { await verifyTiming(); return; }
+    if (act === 'dl-timing' && ui.timing) { downloadText(`smart-speech-timing-${d.provider}.json`, JSON.stringify(timingMetadata(ui.timing, { text: previewLine(d, services.resolveTokens), provider: d.provider, voice: d.voice, language: d.language || 'en', durationSec: last?.duration }), null, 2)); return; }
+    if (act === 'seg-play') {
+      // one sentence of the narration: play from its start and stop at its end (the person checks a segment without hearing the whole line)
+      const li = t.closest('[data-segment]'); const el = backdrop.querySelector('.speech-modal__audio');
+      if (li && el) {
+        const from = Number(li.dataset.start), to = Number(li.dataset.end);
+        el.hidden = false; el.currentTime = from;
+        const stop = () => { if (el.currentTime >= to) { el.pause(); el.removeEventListener('timeupdate', stop); ui.segmentPlayed = { from, to, stoppedAt: Number(el.currentTime.toFixed(3)) }; backdrop.dataset.segmentStopped = String(ui.segmentPlayed.stoppedAt); } };
+        el.addEventListener('timeupdate', stop); backdrop.dataset.segmentStopped = ''; Promise.resolve(el.play?.()).catch(() => {});
+      }
+      return;
+    }
     if (act === 'listen') { await listenAndCheck(); return; }
     if (act === 'align-forced') { await alignForced(); return; }
     if (act === 'add' && hasTokens(d.text)) {
@@ -1022,6 +1038,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         if (el) { el.hidden = false; el.volume = d.volume; el.src = audio.url; Promise.resolve(el.play?.()).catch(() => {}); }
         // A voice that times itself (HeadTTS) has real timing already; others are measured only when the clip is added.
         const own = nativeTimingFor(audio.url) ? await buildTtsTiming({ url: audio.url, script: previewLine(d, services.resolveTokens) }) : null;
+        if (own) { ui.timing = own; ui.timingKey = last?.key; }
         await runQa({ url: audio.url, script: previewLine(d, services.resolveTokens), timing: own });
         if (!closed) draw();
       } else {

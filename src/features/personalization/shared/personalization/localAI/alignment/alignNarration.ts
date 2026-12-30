@@ -94,7 +94,8 @@ export function captionCues(words: WordTiming[], opts: { maxWords?: number; maxC
   const maxWords = opts.maxWords ?? 7, maxChars = opts.maxChars ?? 42, gap = opts.gapSec ?? 0.7
   const cues: CaptionCue[] = []
   let cur: WordTiming[] = []
-  const flush = () => { if (cur.length) { cues.push({ text: cur.map((w) => w.word).join(' '), startSec: cur[0].startSec, endSec: cur.at(-1)!.endSec }); cur = [] } }
+  // Neighbouring words of a voice's own timing can overlap by a few milliseconds: a caption never runs into the next one.
+  const flush = () => { if (cur.length) { const startSec = cur[0].startSec, last = cues.at(-1); if (last && last.endSec > startSec) last.endSec = Math.max(last.startSec, startSec); cues.push({ text: cur.map((w) => w.word).join(' '), startSec, endSec: cur.at(-1)!.endSec }); cur = [] } }
   for (const w of words) {
     const prev = cur.at(-1)
     const chars = cur.reduce((a, x) => a + x.word.length + 1, 0) + w.word.length

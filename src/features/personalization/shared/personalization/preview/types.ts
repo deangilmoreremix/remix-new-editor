@@ -205,6 +205,8 @@ export interface PersonalizationPreviewSettings {
   videoSegments?: { start: number; end: number; rate?: number }[]
   /** Extra video clips placed on the frame (picture-in-picture). Optional so saved projects restore unchanged. */
   videoLayers?: import('./videoLayers').VideoLayer[]
+  /** "Show when spoken" cues: price, testimonial, lower third, motion graphic, transition and clip items tied to the words that introduce them. */
+  spokenCues?: import('../localAI/speech/spokenCues').SpokenCue[]
   showEndCard: boolean
   /** Frames the end card's logo is held back before it fades in (0 to 12). Set by the layout check when the logo would ghost over a design's text or a layer; absent = 0. */
   endCardLogoDelay?: number

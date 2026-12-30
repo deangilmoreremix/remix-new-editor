@@ -1,0 +1,226 @@
+{
+  "model": "onnx-community/whisper-base_timestamped",
+  "text": "Welcome to our clinic today. The Smile Plan costs $49 a month. Sarah says, I love this clinic. Our founder is Dr. Lee. Here comes the swoosh. Now the next scene. See the live demo. Look out the corner camera. Book your visit today.",
+  "words": [
+    {
+      "word": "Welcome",
+      "startSec": 0.2,
+      "endSec": 0.4
+    },
+    {
+      "word": "to",
+      "startSec": 0.4,
+      "endSec": 0.62
+    },
+    {
+      "word": "our",
+      "startSec": 0.62,
+      "endSec": 0.8
+    },
+    {
+      "word": "clinic",
+      "startSec": 0.8,
+      "endSec": 1.06
+    },
+    {
+      "word": "today.",
+      "startSec": 1.06,
+      "endSec": 1.46
+    },
+    {
+      "word": "The",
+      "startSec": 1.72,
+      "endSec": 1.92
+    },
+    {
+      "word": "Smile",
+      "startSec": 1.92,
+      "endSec": 2.12
+    },
+    {
+      "word": "Plan",
+      "startSec": 2.12,
+      "endSec": 2.38
+    },
+    {
+      "word": "costs",
+      "startSec": 2.38,
+      "endSec": 2.62
+    },
+    {
+      "word": "$49",
+      "startSec": 2.62,
+      "endSec": 3.18
+    },
+    {
+      "word": "a",
+      "startSec": 3.18,
+      "endSec": 3.34
+    },
+    {
+      "word": "month.",
+      "startSec": 3.34,
+      "endSec": 3.88
+    },
+    {
+      "word": "Sarah",
+      "startSec": 4.08,
+      "endSec": 4.28
+    },
+    {
+      "word": "says,",
+      "startSec": 4.28,
+      "endSec": 4.62
+    },
+    {
+      "word": "I",
+      "startSec": 4.62,
+      "endSec": 4.76
+    },
+    {
+      "word": "love",
+      "startSec": 4.76,
+      "endSec": 4.92
+    },
+    {
+      "word": "this",
+      "startSec": 4.92,
+      "endSec": 5.12
+    },
+    {
+      "word": "clinic.",
+      "startSec": 5.12,
+      "endSec": 5.76
+    },
+    {
+      "word": "Our",
+      "startSec": 5.88,
+      "endSec": 6.16
+    },
+    {
+      "word": "founder",
+      "startSec": 6.16,
+      "endSec": 6.36
+    },
+    {
+      "word": "is",
+      "startSec": 6.36,
+      "endSec": 6.56
+    },
+    {
+      "word": "Dr.",
+      "startSec": 6.56,
+      "endSec": 6.64
+    },
+    {
+      "word": "Lee.",
+      "startSec": 6.72,
+      "endSec": 7.22
+    },
+    {
+      "word": "Here",
+      "startSec": 7.44,
+      "endSec": 7.66
+    },
+    {
+      "word": "comes",
+      "startSec": 7.66,
+      "endSec": 7.78
+    },
+    {
+      "word": "the",
+      "startSec": 7.78,
+      "endSec": 7.92
+    },
+    {
+      "word": "swoosh.",
+      "startSec": 7.92,
+      "endSec": 8.56
+    },
+    {
+      "word": "Now",
+      "startSec": 8.7,
+      "endSec": 8.78
+    },
+    {
+      "word": "the",
+      "startSec": 8.78,
+      "endSec": 8.94
+    },
+    {
+      "word": "next",
+      "startSec": 8.94,
+      "endSec": 9.16
+    },
+    {
+      "word": "scene.",
+      "startSec": 9.16,
+      "endSec": 9.62
+    },
+    {
+      "word": "See",
+      "startSec": 9.86,
+      "endSec": 9.96
+    },
+    {
+      "word": "the",
+      "startSec": 9.96,
+      "endSec": 10.12
+    },
+    {
+      "word": "live",
+      "startSec": 10.12,
+      "endSec": 10.4
+    },
+    {
+      "word": "demo.",
+      "startSec": 10.4,
+      "endSec": 10.84
+    },
+    {
+      "word": "Look",
+      "startSec": 11.14,
+      "endSec": 11.22
+    },
+    {
+      "word": "out",
+      "startSec": 11.22,
+      "endSec": 11.34
+    },
+    {
+      "word": "the",
+      "startSec": 11.34,
+      "endSec": 11.52
+    },
+    {
+      "word": "corner",
+      "startSec": 11.52,
+      "endSec": 11.82
+    },
+    {
+      "word": "camera.",
+      "startSec": 11.82,
+      "endSec": 12.3
+    },
+    {
+      "word": "Book",
+      "startSec": 12.54,
+      "endSec": 12.7
+    },
+    {
+      "word": "your",
+      "startSec": 12.7,
+      "endSec": 12.92
+    },
+    {
+      "word": "visit",
+      "startSec": 12.92,
+      "endSec": 13.2
+    },
+    {
+      "word": "today.",
+      "startSec": 13.2,
+      "endSec": 13.76
+    }
+  ]
+}

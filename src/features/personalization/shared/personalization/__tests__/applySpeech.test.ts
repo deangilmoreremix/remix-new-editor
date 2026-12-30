@@ -77,3 +77,16 @@ describe('saved speech info', () => {
     expect(normalizeAudioTrack({ ...t, speech: { source: 'bogus', words: [] } })!.speech).toBeUndefined()
   })
 })
+
+describe('speechCaptionCues with words that overlap by a few milliseconds (the Timed voice)', () => {
+  it('ends a caption no later than the next one starts', () => {
+    const w = (word: string, startSec: number, endSec: number) => ({ word, startSec, endSec })
+    const timed: SpeechTrackInfo = {
+      language: 'en', script: 'latin', source: 'native', verified: true, confidence: 0.95,
+      words: [w('The', 0, 0.2), w('plan', 0.18, 0.5), w('costs.', 0.484, 3.039), w('Sarah', 3.023, 3.3), w('says', 3.284, 3.6)],
+    }
+    const cues = speechCaptionCues(timed, 0)
+    expect(cues.length).toBeGreaterThan(1)
+    cues.slice(1).forEach((c, k) => { expect(cues[k].end).toBeLessThanOrEqual(c.start); expect(cues[k].end).toBeGreaterThan(cues[k].start) })
+  })
+})
