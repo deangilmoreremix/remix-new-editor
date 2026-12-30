@@ -1,0 +1,4 @@
+just-169 image 1920 x 1080 text lines (y0,y1,left_ink_x,right_ink_x): [(521, 569, 99, 1820), (574, 622, 99, 1515)]
+  right edge spread over all but last line: 0 px; left edge spread: 0 px
+left-169 image 1920 x 1080 text lines (y0,y1,left_ink_x,right_ink_x): [(521, 569, 99, 1531), (574, 622, 99, 1515)]
+  right edge spread over all but last line: 0 px; left edge spread: 0 px

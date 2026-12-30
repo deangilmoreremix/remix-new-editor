@@ -1,0 +1,8 @@
+codec_name=gif
+width=480
+height=270
+avg_frame_rate=25/2
+nb_read_frames=63
+duration=5.040000
+size=1235659
+loop=0 (PIL), frame duration 80 ms x63 = 5040 ms

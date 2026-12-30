@@ -1,0 +1,139 @@
+/**
+ * Export only (slice final23): reproduces the way a browser pixel-snaps the box of a TRANSFORMED element, which the web renderer does not do.
+ *
+ * Measured (probe `harness/q23-edge.mjs`, real Chromium, card `top 181.27 / height 134.73`, `transform: scale(.87)`): the browser first snaps the
+ * element's border box in the local space of its transformed ancestor (`left = round(left)`, `right = round(left + width)`, same for top / bottom:
+ * 181.27 .. 316.00 became 181 .. 316), resolves the transform origin against that SNAPPED box (50% of 135, not of 134.73) and only then
+ * transforms and anti-aliases the edges. The renderer draws the unsnapped box around the unsnapped origin, so the edge of a scaling card sat up to
+ * 0.3 px away from the browser's (top edge 189.76 in the browser, 190.03 in the export; bottom 307.24 / 307.00). Over the six cards of
+ * `rve-masonry-gallery` that is a 1.0 to 1.2% frame difference while the cards spring in.
+ *
+ * Fix: give the element the snapped box as its LAYOUT box (relative offset + explicit px size) and cancel the size change with negative margins,
+ * so siblings stay where they are (`flex-shrink: 0` keeps the flex distribution of the siblings unchanged). The transform itself is not touched (a matrix with a non-uniform correction pushes the renderer onto its
+ * unaligned layer path, which resamples the layer and blurs the edge: measured, worse than before). Pure maths here, unit tested;
+ * `applyExportSnapTransform` reads the live layout and writes the inline styles.
+ *
+ * Second cause (same probe family, `harness/q23-canvas2.mjs`): a canvas `clip()` (what the renderer uses for `border-radius` and `overflow: hidden`) is NOT
+ * anti-aliased in an OffscreenCanvas when its edge is not on a whole pixel (edge at 189.775: browser 0.23 coverage on row 189, canvas clip 0.00). A
+ * card drawn straight through the renderer's UNIFORM-scale layer path therefore has a hard, rounded-to-the-pixel edge. A layer whose transform is not a
+ * uniform scale is drawn through the unaligned path: the layer is rendered at whole pixels (exact clip) and then resampled by the transform, which
+ * gives a soft edge close to the browser's (189.89 / 307.17 against 189.76 / 307.24). `UNIFORM_BREAK` makes `d` differ from `a` by 0.01%
+ * (0.014 px over a 135 px card) to select that path.
+ */
+
+export interface LayoutBox {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+/** Chromium's pixel snapping of a layout box (PixelSnappedIntRect): the origin is rounded and the size is `round(origin + size) - round(origin)`. */
+export function snapBox(box: LayoutBox): LayoutBox {
+  const left = Math.round(box.left)
+  const top = Math.round(box.top)
+  return { left, top, width: Math.round(box.left + box.width) - left, height: Math.round(box.top + box.height) - top }
+}
+
+export interface SnapDeltas {
+  /** relative offset from the layout position to the snapped one */
+  dx: number
+  dy: number
+  /** size change (snapped minus layout) */
+  dw: number
+  dh: number
+}
+
+/** Difference between the snapped and the layout box, or null when nothing changes (or the box is degenerate). */
+export function snapDeltas(box: LayoutBox): SnapDeltas | null {
+  if (!(box.width > 0) || !(box.height > 0)) return null
+  const s = snapBox(box)
+  if (!(s.width > 0) || !(s.height > 0)) return null
+  const dx = s.left - box.left, dy = s.top - box.top, dw = s.width - box.width, dh = s.height - box.height
+  if (Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6 && Math.abs(dw) < 1e-6 && Math.abs(dh) < 1e-6) return null
+  return { dx, dy, dw, dh }
+}
+
+let enabled = true
+
+/** Harness/test hook: switch the correction off to compare before / after in the same build. */
+export function setExportSnapTransformEnabled(value: boolean): void {
+  enabled = value
+}
+
+const px = (v: number) => `${+v.toFixed(4)}px`
+const UNIFORM_BREAK = 1.0001
+const PROPS = ['position', 'left', 'top', 'width', 'height', 'marginRight', 'marginBottom', 'flexShrink'] as const
+const ATTR = 'data-export-snap-orig'
+const ATTR_T = 'data-export-snap-transform-set'
+
+/**
+ * Space the browser snaps in: the nearest ancestor with a pure scale/translate transform (its local px), else the design canvas (the stage's
+ * unscaled canvas, which sits at a whole pixel in the preview), else the page. Anything with a rotation or skew is left alone (null).
+ */
+function localSpace(el: HTMLElement): { originX: number; originY: number; k: number } | null {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const t = getComputedStyle(p).transform
+    const canvas = p.hasAttribute('data-remotion-design-canvas')
+    if ((!t || t === 'none') && !canvas) continue
+    const m = !t || t === 'none' ? new DOMMatrix() : new DOMMatrix(t)
+    if (m.b !== 0 || m.c !== 0 || !(m.a > 0) || !(m.d > 0)) return null
+    const r = p.getBoundingClientRect()
+    return { originX: r.left, originY: r.top, k: p.offsetWidth > 0 ? r.width / p.offsetWidth : 1 }
+  }
+  return { originX: 0, originY: 0, k: 1 }
+}
+
+/** Puts back the inline values the element had before this module touched it (JSON in a data attribute). */
+function restore(el: HTMLElement): void {
+  const saved = el.getAttribute(ATTR)
+  if (saved === null) return
+  const o = JSON.parse(saved) as Record<string, string>
+  for (const k of PROPS) el.style[k] = o[k] ?? ''
+  // the transform is React's: put the original back only if it is still OUR value (otherwise React has written a newer one)
+  if (el.style.transform === el.getAttribute(ATTR_T)) el.style.transform = o.transform ?? ''
+  el.removeAttribute(ATTR)
+  el.removeAttribute(ATTR_T)
+}
+
+/**
+ * Gives `el` the box a browser would paint for it (see the header). Safe to call every frame: the previous result is undone first, so the measured
+ * layout is always the real one. Returns true when the element was moved or resized.
+ */
+export function applyExportSnapTransform(el: HTMLElement): boolean {
+  restore(el)
+  if (!enabled) return false
+  const cs = getComputedStyle(el)
+  if (!cs.transform || cs.transform === 'none') return false
+  const space = localSpace(el)
+  if (!space) return false
+  const m = new DOMMatrix(cs.transform)
+  const keep = el.style.transform
+  el.style.transform = 'none'
+  const lr = el.getBoundingClientRect()
+  el.style.transform = keep
+  const box: LayoutBox = { left: (lr.left - space.originX) / space.k, top: (lr.top - space.originY) / space.k, width: lr.width / space.k, height: lr.height / space.k }
+  const d = snapDeltas(box)
+  const uniform = m.b === 0 && m.c === 0 && m.a > 0 && Math.abs(m.a - m.d) < 1e-9 && m.is2D
+  if (!d && !uniform) return false
+  const saved: Record<string, string> = { transform: keep }
+  for (const k of PROPS) saved[k] = el.style[k]
+  el.setAttribute(ATTR, JSON.stringify(saved))
+  if (d) {
+    if (cs.position === 'static') el.style.position = 'relative'
+    el.style.left = px(d.dx)
+    el.style.top = px(d.dy)
+    el.style.width = px(box.width + d.dw)
+    el.style.height = px(box.height + d.dh)
+    // an explicit size must not take part in flex shrinking: the other items keep sharing the remaining space as before
+    el.style.flexShrink = '0'
+    el.style.marginRight = px((parseFloat(cs.marginRight) || 0) - d.dw)
+    el.style.marginBottom = px((parseFloat(cs.marginBottom) || 0) - d.dh)
+  }
+  if (uniform) {
+    const next = `matrix(${m.a}, 0, 0, ${m.d * UNIFORM_BREAK}, ${m.e}, ${m.f})`
+    el.style.transform = next
+    el.setAttribute(ATTR_T, next)
+  }
+  return true
+}

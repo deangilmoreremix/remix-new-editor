@@ -1,0 +1,70 @@
+{
+ "steps": [
+  {
+   "name": "open brand-dna",
+   "ok": true
+  },
+  {
+   "name": "open modal",
+   "ok": true
+  },
+  {
+   "name": "1 details",
+   "ok": true
+  },
+  {
+   "name": "continue to step 2",
+   "ok": true,
+   "d": "Brand DNA\nThe International Association of Certified Heating, Ventilation and Air Conditioning Contractors of Greater Metropolitan Springfield\n\nHVAC\n\nNew campaign\nPhoto Studio\nAnimate\nSave\nPersonalize\nBRAND NAME\nINDUSTRY\nTAGLINE\nVALUE PROPOSITION\nTARGET AUDIENCE\nIMAGERY STYLE\nLAYOUT STYLE\nLOGO URL\nTONE OF VOICE\nAdd\nBRAND PERSONALITY\nAdd\nKEY MESSAGES\nAdd\nDETECTED FONTS\nAdd\nCOLORS\nPRIMARY\n+\nSECONDARY\n+\nAsk SmartVideo\n✦\nPersonalize this demo\n\nTurn this demo into a custom version for yourself, your business, or a customer. Personalize the person, branding, products, prompt, offer and CTA.\n\nADVANCE"
+  },
+  {
+   "name": "continue to step 3",
+   "ok": true
+  },
+  {
+   "name": "preview",
+   "ok": true
+  },
+  {
+   "name": "approve",
+   "ok": true
+  },
+  {
+   "name": "render",
+   "ok": true,
+   "d": {
+    "res": "finished",
+    "sec": 19.715,
+    "d": "personalized-my91yq48.mp4",
+    "alerts": [],
+    "tail": "another. Layers you placed by hand keep their position as a fraction of the frame, so check each shape in the preview first.\n\nEXPORT ALL 4 SHAPES\nYOUR FINISHED VIDEO\n🔁\n🎨\nImprove Picture\nℹ️\nInfo\n🗗\nAdvanced\n💬\nCaptions\n🔍\nZoom & View\n⊟\n⛶\n0:00/0:05\n⏪\n▶\n⏩\n🔊\n100%\n1x\nAuto\n∿\nDOWNLOAD VIDEO\nUPLOAD TO ASSET LIBRARY\nCREATE LANDING PAGE\n\nTo make a landing page, upload the video to the Asset Library first. A page needs a link other people can open. It starts as a draft.\n\nBACK TO PERSONALIZATION\nAPPROVED"
+   }
+  }
+ ],
+ "dl": [
+  "/tmp/claude-0/s/642985684886/scratchpad/outA/A-personalized-my91yq48.mp4",
+  "/tmp/claude-0/s/642985684886/scratchpad/outA/A-personalized-my91yq48.mp4"
+ ],
+ "ai": [
+  "POST http://127.0.0.1:5358/functions/v1/muapi-proxy"
+ ],
+ "external": [
+  "GET https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
+  "GET https://fonts.googleapis.com/css2?family=Archivo:wght@400;800&text=SmartVid&display=swap",
+  "POST https://www.remotion.pro/api/track/register-usage-point"
+ ],
+ "pageErrors": [],
+ "consoleErrors": [
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "workarounds": []
+}

@@ -1,0 +1,32 @@
+{
+ "src30": {
+  "file": "source/src30.mp4",
+  "ms": 17147,
+  "bytes": 3397718,
+  "frames": 240
+ },
+ "trim2": {
+  "file": "source/trim2.mp4",
+  "ms": 10038,
+  "bytes": 2551877,
+  "frames": 180,
+  "trim": 2,
+  "rate": 1
+ },
+ "rate125": {
+  "file": "source/rate125.mp4",
+  "ms": 13042,
+  "bytes": 2551013,
+  "frames": 180,
+  "trim": 0,
+  "rate": 1.25
+ },
+ "rate075trim1": {
+  "file": "source/rate075trim1.mp4",
+  "ms": 12901,
+  "bytes": 2584909,
+  "frames": 180,
+  "trim": 1,
+  "rate": 0.75
+ }
+}

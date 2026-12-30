@@ -11,6 +11,7 @@ const P2 = 'Smart Home, "Heating" (HVAC) خدمات التدفئة 24-7 والت
 const P3 = 'مرحبا، Smart Home! "خدمات" (التدفئة) HVAC-24/7 و3 والتبريد الموثوقة'
 const P4 = '«Smart Home» مرحبا بكم - 2024 (الموثوقة) Heating، Cooling؟ لكل منزل'
 const P5 = 'اتصل على +971 4 555-0100 أو (555) 010-0100 Smart Home - 24/7؟ "مرحبا" و«Hello» Fast-Repair, Smart Home!'
+const PUNCT = 'Smart Home، مرحبا! "خدمات التدفئة" (HVAC) و 24-7 رقم 1,200 الموثوقة Smart-Home, Heating خدمات التدفئة والتبريد الموثوقة لكل منزل في كل موسم'
 const RED = { color: '#ff0000', width: 0.06 }
 const head = (id, patch, text, aspect = '16:9') => ({ id, base: id, aspect, frame: 90, brand: { businessName: '', headline: text }, layerPatch: { ...HIDE, headline: { color: '#ffffff', x: 0.5, y: 0.4, scale: 0.05, animation: 'none', ...patch } } })
 const J = { textAlign: 'justify', x: 0.5 }
@@ -27,6 +28,10 @@ const cases = [
   head('p5-just-wide', { ...J, scale: 0.09, typography: { outline: RED } }, P5),
   head('p2-just-narrow', { ...J, scale: 0.07, typography: { outline: RED } }, P2),
 ]
+cases.push(
+  head('pp-static', { typography: { outline: RED } }, PUNCT), head('pp-just', { ...J, typography: { outline: RED } }, PUNCT),
+  head('pp-just-ar', { ...J, typography: { outline: RED } }, 'مرحبا، Smart Home! ' + PUNCT), head('pp-stag', { animation: 'slide-up', motion: { stagger: 'word', staggerFrames: 3 }, typography: { outline: RED } }, PUNCT),
+)
 const todo = filter ? cases.filter((c) => c.id.includes(filter)) : cases
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
 const page = await browser.newPage({ viewport: { width: 1000, height: 1200 }, deviceScaleFactor: 1 })
@@ -71,13 +76,23 @@ for (const c of todo) {
   if (r.error) { console.log(c.id, r.error); continue }
   const n = Math.min(r.real.length, r.stroke.length)
   const diffs = []
-  for (let i = 0; i < n; i++) diffs.push({ i, ch: r.real[i].ch, sch: r.stroke[i].ch, dx: r.stroke[i].x - r.real[i].x, dy: r.stroke[i].y - r.real[i].y })
+  for (let i = 0; i < n; i++) diffs.push({ i, ch: r.real[i].ch, sch: r.stroke[i].ch, dw: r.stroke[i].w - r.real[i].w, dx: r.stroke[i].x - r.real[i].x, dy: r.stroke[i].y - r.real[i].y })
+  // final10: the real text writes a right-to-left bracket as its mirror image (a different character in the same place), so those characters are compared as a group by position.
+  const MIRRORED = new Set('()[]{}<>«»‹›'.split(''))
+  const swapped = diffs.filter((d) => d.ch !== d.sch && MIRRORED.has(d.ch) && MIRRORED.has(d.sch))
+  if (swapped.length) {
+    const rx = swapped.map((d) => r.real[d.i].x).sort((a, b) => a - b), sx = swapped.map((d) => r.stroke[d.i].x).sort((a, b) => a - b)
+    const order = swapped.map((d, k) => [d, k])
+    swapped.sort((a, b) => r.real[a.i].x - r.real[b.i].x)
+    swapped.forEach((d, k) => { d.dx = sx[k] - rx[k]; d.sch = d.ch })
+  }
   const mism = diffs.filter((d) => d.ch !== d.sch).length
   const mx = Math.max(0, ...diffs.map((d) => Math.abs(d.dx))), my = Math.max(0, ...diffs.map((d) => Math.abs(d.dy)))
   const worst = [...diffs].sort((a, b) => Math.abs(b.dx) - Math.abs(a.dx)).slice(0, 4).map((d) => `${d.ch}:${d.dx.toFixed(1)},${d.dy.toFixed(1)}`)
   // the stroke copy is the same size as the real text; glyph extents differ a little by font metrics, so an offset beyond 2 px is a real displacement
   const bad = diffs.filter((d) => Math.abs(d.dx) > 2 || Math.abs(d.dy) > 2).length
   console.log(c.id.padEnd(16), `chars real ${r.real.length} stroke ${r.stroke.length} | char-mismatch ${mism} | max|dx| ${mx.toFixed(2)} max|dy| ${my.toFixed(2)} | >2px: ${bad} | worst ${worst.join(' ')}`)
+  if (process.env.WIDTH) console.log('   width diff > 1.5:', diffs.filter((d) => Math.abs(d.dw) > 1.5).map((d) => `${d.i}${d.ch}(dw ${d.dw.toFixed(1)} dx ${d.dx.toFixed(1)})`).join(' '))
   if (process.env.DETAIL) console.log('   off:', diffs.filter((d) => Math.abs(d.dx) > 2 || Math.abs(d.dy) > 2).map((d) => `${d.i}${d.ch}(${d.dx.toFixed(0)})`).join(' '))
   out.push({ id: c.id, real: r.real.length, stroke: r.stroke.length, mism, maxDx: +mx.toFixed(2), maxDy: +my.toFixed(2), over2px: bad, worst })
 }

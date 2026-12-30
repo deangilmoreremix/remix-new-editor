@@ -19,7 +19,7 @@ export async function openBrowser(kind, opts = {}) {
     return { driver, kind, close: async () => driver.quit() }
   }
   if (kind === 'webkit') {
-    const port = opts.port ?? 4455
+    const port = opts.port ?? Number(process.env.WK_PORT ?? 4455)
     const proc = spawn('WebKitWebDriver', [`--port=${port}`], { stdio: 'inherit' })
     await new Promise((r) => setTimeout(r, 1500))
     const caps = { browserName: 'MiniBrowser', 'webkitgtk:browserOptions': { binary: '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser', args: ['--automation', ...(process.env.WK_ARGS ? process.env.WK_ARGS.split(' ') : [])] } }

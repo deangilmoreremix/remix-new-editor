@@ -1,0 +1,113 @@
+/**
+ * Export only (slice final23): reproduces how a browser pixel-snaps the VERTICAL position of text, which the web renderer does not do.
+ *
+ * Measured with a DOM-only scan (`harness/q23-scan.mjs`, real Chromium, text in a `scale(1.776)` parent, block offset 20.0 .. 21.0 in steps of 0.1):
+ * the painted text is identical for every offset below 20.5 and jumps by one LOCAL pixel at 20.5; the horizontal offset is NOT snapped (every 0.1
+ * step changes the picture). The rounded quantity is the top of the line box (font 30 px with `line-height: 45px`, font 34 px `normal` and font 40 px
+ * all switch at .5, so the half-leading is added after rounding). The renderer draws the text at the exact fractional position, which in a
+ * stage scaled by 1.776 is up to 0.9 device px away and outlines every glyph in the difference image (isolated case 7253 px differ, with the
+ * baseline moved to the rounded position 816 px).
+ *
+ * `snapDeltaY` is the pure rule; `applyExportTextSnap` measures the live layout and moves each text block with a relative offset.
+ */
+
+/** Distance (in the local space) the text block has to move to sit where the browser paints it: `round(top) - top`. */
+export function snapDeltaY(localTop: number): number {
+  return Math.round(localTop) - localTop
+}
+
+const ATTR = 'data-export-text-snap'
+
+interface Saved {
+  position: string
+  top: string
+  appliedPosition: string
+  appliedTop: string
+}
+
+function restoreAll(root: Element): void {
+  root.querySelectorAll<HTMLElement>(`[${ATTR}]`).forEach((el) => {
+    try {
+      const s = JSON.parse(el.getAttribute(ATTR) ?? 'null') as Saved | null
+      if (s) {
+        // only undo what is still OUR value: if React wrote a newer inline value in between it stays
+        if (el.style.top === s.appliedTop) el.style.top = s.top
+        if (el.style.position === s.appliedPosition) el.style.position = s.position
+      }
+    } catch { /* attribute written by someone else */ }
+    el.removeAttribute(ATTR)
+  })
+}
+
+/** The nearest element (`el` itself included) that has a transform, else null. */
+function transformNode(el: HTMLElement, stop: Element | null): HTMLElement | null {
+  for (let p: HTMLElement | null = el; p && p !== stop; p = p.parentElement) {
+    const t = getComputedStyle(p).transform
+    if (t && t !== 'none') return p
+  }
+  return null
+}
+
+/** Product of the x scale of every transformed ancestor above `node` (pure scale/translate chains; anything else gives null = leave alone). */
+function ancestorScale(node: HTMLElement): number | null {
+  let k = 1
+  for (let p = node.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+    const t = getComputedStyle(p).transform
+    if (!t || t === 'none') continue
+    const m = new DOMMatrix(t)
+    if (m.b !== 0 || m.c !== 0 || !(m.a > 0) || Math.abs(m.a - m.d) > 1e-6) return null
+    k *= m.a
+  }
+  return k
+}
+
+/** True when the element has a non-blank text node of its own. */
+function hasOwnText(el: Element): boolean {
+  for (const n of Array.from(el.childNodes)) if (n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '') return true
+  return false
+}
+
+/**
+ * Moves every text block under `root` to where the browser paints it (see the header). Safe to call every frame. Returns the number of blocks moved.
+ * Blocks whose nearest transformed ancestor is the block itself, or whose ancestors are rotated / skewed, are left alone.
+ */
+export function applyExportTextSnap(root: HTMLElement): number {
+  restoreAll(root)
+  const elements = Array.from(root.querySelectorAll<HTMLElement>('*')).filter(hasOwnText)
+  const planned: Array<{ el: HTMLElement; delta: number }> = []
+  for (const el of elements) {
+    const node = transformNode(el, root.parentElement)
+    const kp = ancestorScale(node)
+    if (kp === null) continue
+    const keep = node.style.transform
+    node.style.transform = 'none'
+    const nr = node.getBoundingClientRect()
+    const er = el.getBoundingClientRect()
+    const cs = getComputedStyle(el)
+    node.style.transform = keep
+    const lineTop = er.top + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.paddingTop) || 0)
+    const delta = snapDeltaY((lineTop - nr.top) / kp)
+    if (Math.abs(delta) >= 0.01) planned.push({ el, delta })
+  }
+  // a moved ancestor carries its descendants along: each block only needs the difference to what it already inherited
+  const applied = new Map<HTMLElement, number>()
+  let moved = 0
+  for (const { el, delta } of planned) {
+    let inherited = 0
+    for (let p = el.parentElement; p && p !== root.parentElement; p = p.parentElement) inherited += applied.get(p) ?? 0
+    const extra = delta - inherited
+    applied.set(el, extra)
+    if (Math.abs(extra) < 0.005) continue
+    const cs = getComputedStyle(el)
+    const base = parseFloat(cs.top)
+    if (cs.position === 'static' ) { /* becomes relative below */ } else if (Number.isNaN(base) && cs.position !== 'relative') continue
+    const saved: Saved = { position: el.style.position, top: el.style.top, appliedPosition: cs.position === 'static' ? 'relative' : el.style.position, appliedTop: '' }
+    if (cs.position === 'static') el.style.position = 'relative'
+    const nextTop = `${+((Number.isNaN(base) ? 0 : base) + extra).toFixed(4)}px`
+    el.style.top = nextTop
+    saved.appliedTop = nextTop
+    el.setAttribute(ATTR, JSON.stringify(saved))
+    moved++
+  }
+  return moved
+}

@@ -24,6 +24,7 @@ import type {
 import type { PreviewAspectRatio } from '../../../preview/types'
 import { darkenColor, pickColor, slotText, slotValue, truncateText } from '../shared'
 import { RVE_ATTRIBUTION, lightenColor, rveFontSizePx, rveMaxChars } from '../rveSharedDesign'
+import { firstGrapheme } from '../../../preview/textUnits'
 
 /* -------------------------------------------------------------------------- */
 /* Source                                                                      */
@@ -176,7 +177,7 @@ export function BrandCardContent({
   const subtitleSize = rveFontSizePx(props, SUBTITLE_RATIO)
   const emblem = Math.round(shortEdge * 0.13)
   const logo = typeof props.media?.logo === 'string' && props.media.logo.trim() ? props.media.logo : null
-  const monogram = title.trim().charAt(0).toUpperCase()
+  const monogram = firstGrapheme(title.trim()).toUpperCase()
 
   return (
     <div

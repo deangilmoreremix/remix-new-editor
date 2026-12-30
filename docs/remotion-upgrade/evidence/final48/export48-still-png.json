@@ -1,0 +1,118 @@
+{
+ "OPTS": {
+  "tag": "still-png",
+  "mode": "still",
+  "still": "png",
+  "res": "720p"
+ },
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 6267,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 804,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "text": "READY FOR YOUR VIDEO\nLogos 1\nPhotos 3\nSAVE THIS BUSINESS\nREFRESH FROM THE WEBSITE\nCONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 1026,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32667,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 826,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 5754,
+   "detail": {}
+  },
+  {
+   "step": "S1 choose export options in the real UI",
+   "ok": true,
+   "ms": 675,
+   "detail": {
+    "res": "720p",
+    "sizeNote": "File size in pixels: 1280 × 720.",
+    "formatMsg": [],
+    "formats": [
+     "auto",
+     "mp4",
+     "webm",
+     "gif",
+     "webp"
+    ],
+    "aspectOptions": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:5",
+     "4:3",
+     "21:9"
+    ]
+   }
+  },
+  {
+   "step": "4d approve",
+   "ok": true,
+   "ms": 402,
+   "detail": {}
+  },
+  {
+   "step": "S2 still picture",
+   "ok": true,
+   "ms": 1926,
+   "detail": {
+    "info": "1280 × 720 PNG, 265 KB, frame 61. Same renderer as the video.",
+    "name": "personalized-frame-61.png"
+   }
+  }
+ ],
+ "downloads": [
+  "personalized-frame-61.png"
+ ],
+ "dlFiles": [
+  "/tmp/claude-0/s/642985684886/scratchpad/f48/exp/still-png-0-personalized-frame-61.png"
+ ],
+ "log": {
+  "ai": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "pageErrors": [],
+  "api": 9
+ }
+}

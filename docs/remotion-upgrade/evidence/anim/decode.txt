@@ -1,0 +1,2 @@
+webp-169 PIL(libwebp) decoded (480, 270) frames 50 riff parse: ANMF 50 total_ms 4000 delays [80] pixels changed (>7/255) frame0 vs frame 16 : 7492
+webp-916 PIL(libwebp) decoded (480, 853) frames 38 riff parse: ANMF 38 total_ms 3040 delays [80] pixels changed (>7/255) frame0 vs frame 12 : 46983

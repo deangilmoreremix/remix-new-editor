@@ -1,0 +1,292 @@
+{
+ "TRN": "flip-2d",
+ "introLen": 90,
+ "D": 15,
+ "fps": 30,
+ "shots": {
+  "before": {
+   "frame": 87,
+   "scrubberFrame": 87,
+   "w": 901,
+   "h": 507
+  },
+  "q1": {
+   "frame": 94,
+   "scrubberFrame": 94,
+   "w": 901,
+   "h": 507
+  },
+  "mid": {
+   "frame": 98,
+   "scrubberFrame": 98,
+   "w": 901,
+   "h": 507
+  },
+  "q3": {
+   "frame": 101,
+   "scrubberFrame": 101,
+   "w": 901,
+   "h": 507
+  },
+  "after": {
+   "frame": 111,
+   "scrubberFrame": 111,
+   "w": 901,
+   "h": 507
+  }
+ },
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 6865,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 763,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "ready": "READY FOR YOUR VIDEO | Logos 1 | Photos 3 | SAVE THIS BUSINESS | REFRESH FROM THE WEBSITE | CONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 1030,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32668,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 864,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 5474,
+   "detail": {
+    "frame": {
+     "w": 901.3,
+     "h": 507
+    },
+    "texts": [
+     {
+      "text": "Acme",
+      "left": 19.5,
+      "right": 97.4,
+      "top": 341.7,
+      "bottom": 374.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "Plumbing",
+      "left": 103.1,
+      "right": 230.4,
+      "top": 341.7,
+      "bottom": 374.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "Fast,",
+      "left": 19.5,
+      "right": 73.8,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "friendly",
+      "left": 78.4,
+      "right": 164.1,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "repairs",
+      "left": 168.7,
+      "right": 245.8,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Acme Plumbing",
+      "left": 18.8,
+      "right": 229.8,
+      "top": 329.1,
+      "bottom": 363.1,
+      "dir": "ltr"
+     },
+     {
+      "text": "Fast, friendly repairs",
+      "left": 18.8,
+      "right": 267.1,
+      "top": 370.8,
+      "bottom": 400.8,
+      "dir": "ltr"
+     }
+    ],
+    "images": [
+     {
+      "src": "0.0.1:5429/__fx/logo.png",
+      "left": 34.3,
+      "right": 202.1,
+      "top": 82,
+      "bottom": 137.9
+     }
+    ],
+    "outOfFrame": []
+   }
+  },
+  {
+   "step": "T1 opening scene: pick the first scene card in \"Opening and closing scenes\"",
+   "ok": true,
+   "ms": 4276,
+   "detail": {
+    "cards": 147,
+    "names": [
+     "None",
+     "Logo Burst",
+     "Kinetic Story",
+     "Gradient Sweep",
+     "Kinetic Words",
+     "Neon Sign",
+     "Shatter Reveal",
+     "Fireworks Finale"
+    ],
+    "picked": "Logo Burst"
+   }
+  },
+  {
+   "step": "T2 select a layer, Timing tab, Scene transition style = flip-2d",
+   "ok": true,
+   "ms": 3416,
+   "detail": {
+    "style": "flip-2d",
+    "frames": 15
+   }
+  },
+  {
+   "step": "T3 play the preview (real Play button), then pause",
+   "ok": true,
+   "ms": 6380,
+   "detail": {
+    "buttonBefore": "Play preview",
+    "buttonWhilePlaying": "Pause preview",
+    "buttonAfter": "Play preview",
+    "scrubberFrameAfter2_5s": 75,
+    "advanced": true,
+    "introLen": 90,
+    "transitionFrames": 15
+   }
+  },
+  {
+   "step": "T4 preview frames before / 25% / mid / 75% / after the transition (live Player)",
+   "ok": true,
+   "ms": 17831,
+   "detail": {
+    "before": {
+     "frame": 87,
+     "scrubberFrame": 87,
+     "w": 901,
+     "h": 507
+    },
+    "q1": {
+     "frame": 94,
+     "scrubberFrame": 94,
+     "w": 901,
+     "h": 507
+    },
+    "mid": {
+     "frame": 98,
+     "scrubberFrame": 98,
+     "w": 901,
+     "h": 507
+    },
+    "q3": {
+     "frame": 101,
+     "scrubberFrame": 101,
+     "w": 901,
+     "h": 507
+    },
+    "after": {
+     "frame": 111,
+     "scrubberFrame": 111,
+     "w": 901,
+     "h": 507
+    }
+   }
+  },
+  {
+   "step": "T5 export MP4 through the real Render button (Export settings: MP4, 720p) and download",
+   "ok": true,
+   "ms": 61916,
+   "detail": {
+    "file": "../../evidence/final27/trn/flip-2d/final-flip-2d.mp4",
+    "name": "personalized-my63k28j.mp4",
+    "bytes": 1057086
+   }
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "workarounds": []
+ }
+}

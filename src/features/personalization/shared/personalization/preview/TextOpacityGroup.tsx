@@ -19,3 +19,19 @@ export function TextOpacityGroup({ opacity, inline, children }: { opacity: numbe
     </div>
   )
 }
+
+/**
+ * Marks the element that carries a `filter: blur()` as a group for the browser exporter, and widens the area it composes to the blur's reach.
+ * Why: the exporter draws a glyph once per text-shadow and once more for the fill, each draw blurred and faded by itself, so blurred or translucent text with a
+ * shadow accumulated alpha at its soft edges and came out bolder and brighter than the live preview, which blurs the element as one group. An element with a
+ * descendant that has a non-normal `mix-blend-mode` is composed as a group (see TextOpacityGroup), and the group is then blurred as one picture. The group's area
+ * is the element's own boxes, so the marker covers 3 sigma of the blur around it, or the halo would be cut at the box edge. Draws nothing in the browser.
+ * Put it inside the element that has the filter (the nearest ancestor that is a stacking context is the one that becomes the group).
+ */
+export const blurReachPx = (blurPx: number): number => Math.ceil(3 * blurPx) + 2
+
+export function BlurGroupMark({ blurPx }: { blurPx: number }): React.JSX.Element | null {
+  if (!(blurPx > 0.05)) return null
+  const r = blurReachPx(blurPx)
+  return <span aria-hidden="true" data-testid="blur-group-mark" style={{ position: 'absolute', left: -r, top: -r, right: -r, bottom: -r, background: '#ffffff', mixBlendMode: 'multiply', opacity: 0, pointerEvents: 'none' }} />
+}

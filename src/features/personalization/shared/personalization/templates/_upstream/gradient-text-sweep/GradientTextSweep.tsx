@@ -16,8 +16,9 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { mixTowardsHex, offCenterRadial } from "../../designs/webExportCompat/compat";
+import { offCenterRadial } from "../../designs/webExportCompat/compat";
 import { ExportGroupMarker } from "../../designs/webExportCompat/ExportGroupMarker";
+import { alignClipTextBox, snapTransformedOrigin } from "../../designs/webExportCompat/pixelAlign";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 110;
@@ -57,6 +58,14 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
+  // ADDED (export only): the clipped-text block sits on whole pixels so the renderer composites its glyph layer 1:1 (pixelAlign.ts).
+  const titleRef = React.useRef<HTMLSpanElement>(null);
+  const groupRef = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    // the group is snapped first (a browser rounds the box of a transformed element), then the clipped-text block inside it
+    if (exportCompat && groupRef.current) snapTransformedOrigin(groupRef.current);
+    if (exportCompat && titleRef.current) alignClipTextBox(titleRef.current);
+  });
 
   const title = String(headline || "BUILD BOLD").toUpperCase();
   const sub = String(subline || "").toUpperCase();
@@ -90,7 +99,7 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
 
   // The text gradient: base text color with a moving accent-colored highlight.
   const sheen = sweepActive ? 1 : 0;
-  const glyphColor = exportCompat ? mixTowardsHex(textColor, accentColor, 0.18) : textColor;
+  const glyphColor = textColor;
   const textGradient = `linear-gradient(100deg, ${glyphColor} 0%, ${glyphColor} ${Math.max(
     0,
     bandPos - 18
@@ -159,6 +168,7 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
       )}
 
       <div
+        ref={groupRef}
         style={{
           position: "relative",
           display: "flex",
@@ -169,9 +179,32 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
         }}
       >
         <ExportGroupMarker />
+        <span
+          ref={titleRef}
+          data-gts-title=""
+          style={{
+            ...(exportCompat ? { position: "relative" as const } : null),
+            fontSize,
+            fontWeight: 800,
+            letterSpacing: Math.round(fontSize * 0.01),
+            lineHeight: 1,
+            textAlign: "center",
+            color: textColor,
+            backgroundImage: textGradient,
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+            WebkitTextFillColor: sheen ? "transparent" : textColor,
+            textShadow: exportCompat ? undefined : `0 0 ${Math.round(fontSize * 0.18)}px ${accentColor}55`,
+          }}
+        >
+          {title}
+        </span>
+
         {exportCompat ? (
           // ADDED (export only): the renderer paints a `text-shadow` on this gradient-clipped text with the glyph colours (a pale halo
-          // instead of the accent glow; measured 2.24 % vs 0.35 % without it), so the glow is a blurred accent copy of the headline behind it.
+          // instead of the accent glow; measured 2.24 % vs 0.35 % without it), so the glow is a blurred accent copy of the headline. Slice final42: it is
+          // painted OVER the gradient glyphs (a browser paints a text-shadow over the background-clip:text gradient, so the interior is tinted by the blurred
+          // coverage, strongest near the edges) instead of the earlier flat 18 % colour mix.
           <span
             data-export-glow=""
             aria-hidden
@@ -192,26 +225,6 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
             {title}
           </span>
         ) : null}
-
-        <span
-          data-gts-title=""
-          style={{
-            ...(exportCompat ? { position: "relative" as const } : null),
-            fontSize,
-            fontWeight: 800,
-            letterSpacing: Math.round(fontSize * 0.01),
-            lineHeight: 1,
-            textAlign: "center",
-            color: textColor,
-            backgroundImage: textGradient,
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-            WebkitTextFillColor: sheen ? "transparent" : textColor,
-            textShadow: exportCompat ? undefined : `0 0 ${Math.round(fontSize * 0.18)}px ${accentColor}55`,
-          }}
-        >
-          {title}
-        </span>
 
         {/* Accent underline drawing L->R */}
         <div

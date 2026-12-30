@@ -1,0 +1,42 @@
+[
+{
+"text": "Save ‭خدمة (b) كلمة طويلة جدا‬ now (c)",
+"wrap": 300
+},
+{
+"text": "‭خدمة (خدمة) خدمة x (y) [z] خدمات كثيرة‬ end",
+"wrap": 330
+},
+{
+"text": "Hello ‮abc (def) ghi jkl mno pqr‬ stu",
+"wrap": 300
+},
+{
+"text": "خدمات ‮a < b ≤ c خدمة ‬ tail (x) خدمات more",
+"wrap": 330
+},
+{
+"text": "‭(a) [b] 123-45 خدمات‬ x ‭y‬ z longer text here for lines",
+"wrap": 280
+},
+{
+"text": "‭שלום (a) עולם שלום עולם‬ end",
+"wrap": 280
+},
+{
+"text": "‭a ‮(b) c d e f‬ g h i j k l‬ m",
+"wrap": 250
+},
+{
+"text": "‮one (two) three four five six seven eight nine ten",
+"wrap": 220
+},
+{
+"text": "x ‭خدمات خدمة‬",
+"wrap": 160
+},
+{
+"text": "‮خدمات (a) خدمة b c d e f g h‬ z",
+"wrap": 240
+}
+]

@@ -1,0 +1,5 @@
+PASS ja-9x16              export-vs-preview hot=1
+PASS ar-16x9              export-vs-preview hot=0
+PASS emoji-1x1            export-vs-preview hot=0
+PASS hi-4x5               export-vs-preview hot=26
+failures 0

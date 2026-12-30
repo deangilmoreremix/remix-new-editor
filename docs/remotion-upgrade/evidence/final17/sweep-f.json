@@ -1,0 +1,3129 @@
+{
+ "rows": [
+  {
+   "id": "rui:frosted-glass-wipe",
+   "kind": "rui",
+   "exportMs": 14786,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.725,
+     "unionMad": 0.72,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.367,
+     "unionMad": 2.37,
+     "mismatchPx": 8528,
+     "mismatchFrac": 0.0165,
+     "mismatchPx0": 8712,
+     "mismatchFrac0": 0.0168,
+     "shift": [
+      0,
+      -1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.383,
+     "unionMad": 1.38,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 2.37,
+   "maxMismatchPx": 8528,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "FIXED: Chrome reads the backdrop of a backdrop-filter element without the clip-path of the layers under it; the backdrop clone now has its clip-paths removed (applyBackdropClipCompat). 8.0% -> 1.6% worst time."
+  },
+  {
+   "id": "tpl:free:lower-third-glass-card",
+   "kind": "tpl",
+   "exportMs": 22686,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 348122,
+     "previewPx": 39877,
+     "previewCoveredByExport": 0.9996238433182035,
+     "exportCoveredByPreview": 0.1171801839584973,
+     "mad": 1.104,
+     "unionMad": 0.92,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 495605,
+     "previewPx": 476169,
+     "previewCoveredByExport": 0.9999138961167149,
+     "exportCoveredByPreview": 0.9875747823367399,
+     "mad": 1.171,
+     "unionMad": 1.14,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 508330,
+     "previewPx": 510058,
+     "previewCoveredByExport": 0.996071035058758,
+     "exportCoveredByPreview": 0.9986347451458698,
+     "mad": 1.172,
+     "unionMad": 1.16,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.117,
+   "maxUnionMad": 1.16,
+   "maxMismatchPx": 0,
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0.117)",
+   "strictStatus": "WEAK",
+   "note": "NOT FIXED, metric artifact: mismatchPx is 0 at all three times and the frames look identical. At 0.8 s the ambient wash is 1 level darker in the MP4 round trip (export 12,25,45 vs preview 12,26,46) and the preview sits exactly at the 40 difference threshold from the background (40 vs 42), so previewPx 39877 vs exportPx 348098 and coverage 0.117. Not a render difference; not fixable in compat."
+  },
+  {
+   "id": "rui:liquid-text-morph",
+   "kind": "rui",
+   "exportMs": 15755,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 5131,
+     "previewPx": 5008,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.377,
+     "unionMad": 5.77,
+     "mismatchPx": 17,
+     "mismatchFrac": 0.0033,
+     "mismatchPx0": 17,
+     "mismatchFrac0": 0.0033,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 8532,
+     "previewPx": 8109,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.412,
+     "unionMad": 8.07,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 8640,
+     "previewPx": 8179,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.358,
+     "unionMad": 7.74,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 8.07,
+   "maxMismatchPx": 17,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "FIXED: goo filter (feGaussianBlur + alpha feColorMatrix) baked with canvas blur + alpha threshold (applyGooFilterCompat). 59/20/19% -> 0.3/0/0%."
+  },
+  {
+   "id": "rui:counter",
+   "kind": "rui",
+   "exportMs": 107893,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 10358,
+     "previewPx": 10347,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.47,
+     "unionMad": 8.06,
+     "mismatchPx": 16,
+     "mismatchFrac": 0.0015,
+     "mismatchPx0": 16,
+     "mismatchFrac0": 0.0015,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 9151,
+     "previewPx": 9115,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.409,
+     "unionMad": 7.51,
+     "mismatchPx": 9,
+     "mismatchFrac": 0.001,
+     "mismatchPx0": 9,
+     "mismatchFrac0": 0.001,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 10469,
+     "previewPx": 10435,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.42,
+     "unionMad": 9.22,
+     "mismatchPx": 27,
+     "mismatchFrac": 0.0025,
+     "mismatchPx0": 27,
+     "mismatchFrac0": 0.0025,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 9.22,
+   "maxMismatchPx": 27,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "FIXED: the group-separator comma lives in its own text node under a tabular-nums element; its tnum advance was not applied (applyTabularPunctCompat, case b). 3.3-3.6% -> 0.1-0.25%."
+  },
+  {
+   "id": "mg:c6508fa2-0507-45af-b0a4-9859f49fec0d",
+   "kind": "mg",
+   "exportMs": 23907,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518288,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.009,
+     "unionMad": 1.01,
+     "mismatchPx": 4006,
+     "mismatchFrac": 0.0077,
+     "mismatchPx0": 4006,
+     "mismatchFrac0": 0.0077,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 437718,
+     "previewPx": 435914,
+     "previewCoveredByExport": 0.9884564386553311,
+     "exportCoveredByPreview": 0.9874622473830182,
+     "mad": 3.76,
+     "unionMad": 4.26,
+     "mismatchPx": 14015,
+     "mismatchFrac": 0.0316,
+     "mismatchPx0": 14015,
+     "mismatchFrac0": 0.0316,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 434926,
+     "previewPx": 432827,
+     "previewCoveredByExport": 0.9898851042102271,
+     "exportCoveredByPreview": 0.988614155051664,
+     "mad": 3.784,
+     "unionMad": 4.35,
+     "mismatchPx": 13437,
+     "mismatchFrac": 0.0305,
+     "mismatchPx0": 13437,
+     "mismatchFrac0": 0.0305,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.987,
+   "maxUnionMad": 4.35,
+   "maxMismatchPx": 14015,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 14015 px (3% of the drawn area) after blurring away anti-aliasing",
+   "strictStatus": "WEAK",
+   "note": "NOT FIXED: 3.2/3.1% (gate 3%). Chrome shows blurred arc fragments mirrored at BOTH card edges and no purple circle inside the card; a plain probe of the same structure (backdrop root, rounded card, blur 10) shows the normal blur incl. the circle, so the preview behaviour depends on something else in the template (the card sits in a transform: scale() wrapper); not reproduced."
+  },
+  {
+   "id": "rui:donut-chart",
+   "kind": "rui",
+   "exportMs": 32431,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 13533,
+     "previewPx": 13395,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.444,
+     "unionMad": 5.44,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 14204,
+     "previewPx": 14043,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.449,
+     "unionMad": 6.66,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 14202,
+     "previewPx": 14005,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.407,
+     "unionMad": 6.51,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 6.66,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "FIXED: Inter tnum also changes the advance of \".\" , : - ( ) etc; the cells only covered digits, so everything after the \".\" sat 1-3 px off (applyTabularPunctCompat, case a). 4.0/3.8/3.0% -> 0 px."
+  },
+  {
+   "id": "mg:17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5",
+   "kind": "mg",
+   "exportMs": 61320,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 21483,
+     "previewPx": 21537,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.536,
+     "unionMad": 6.06,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 76434,
+     "previewPx": 74860,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.379,
+     "unionMad": 8.53,
+     "mismatchPx": 5604,
+     "mismatchFrac": 0.072,
+     "mismatchPx0": 5950,
+     "mismatchFrac0": 0.0764,
+     "shift": [
+      0,
+      1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 93348,
+     "previewPx": 92293,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.745,
+     "unionMad": 7.52,
+     "mismatchPx": 5153,
+     "mismatchFrac": 0.054,
+     "mismatchPx0": 5153,
+     "mismatchFrac0": 0.054,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 8.53,
+   "maxMismatchPx": 5604,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 5604 px (7% of the drawn area) after blurring away anti-aliasing",
+   "strictStatus": "WEAK",
+   "note": "NOT FIXED: 7.2/5.4%. Edge pixels of saturated pink text differ (export 81,29,88 vs preview 47,55,68: G undershoot below both colours = ringing). Not reproduced by: a renderer still of the same markup (0 px, incl. text-shadow 3px 4px 6px, scale .5, will-change, flex), an x264 yuv420p crf18 round trip of the preview (0 px), or exporting at 0.5 scale (6%). Cause is in the export video path, not in compat."
+  },
+  {
+   "id": "mg:53dd0f34-fa25-4999-b317-5122f11d258c",
+   "kind": "mg",
+   "exportMs": 22362,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 12825,
+     "previewPx": 12978,
+     "previewCoveredByExport": 0.9996917860995531,
+     "exportCoveredByPreview": 0.9952436647173489,
+     "mad": 1.631,
+     "unionMad": 11.66,
+     "mismatchPx": 1316,
+     "mismatchFrac": 0.0933,
+     "mismatchPx0": 1316,
+     "mismatchFrac0": 0.0933,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 69493,
+     "previewPx": 73522,
+     "previewCoveredByExport": 0.9801828024264846,
+     "exportCoveredByPreview": 0.999266113133697,
+     "mad": 1.896,
+     "unionMad": 4.49,
+     "mismatchPx": 1202,
+     "mismatchFrac": 0.0161,
+     "mismatchPx0": 1202,
+     "mismatchFrac0": 0.0161,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 71536,
+     "previewPx": 76411,
+     "previewCoveredByExport": 0.9644815537030009,
+     "exportCoveredByPreview": 0.999119324535898,
+     "mad": 1.214,
+     "unionMad": 5.39,
+     "mismatchPx": 2048,
+     "mismatchFrac": 0.0264,
+     "mismatchPx0": 2048,
+     "mismatchFrac0": 0.0264,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.964,
+   "maxUnionMad": 11.66,
+   "maxMismatchPx": 2048,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 1316 px (9% of the drawn area) after blurring away anti-aliasing",
+   "strictStatus": "WEAK",
+   "note": "NOT FIXED: 9.3/1.6/2.6% (only 0.8 s over the gate). Glow around the title is blobby in the export. Not reproduced in probes at 1920x1080 (title + number with opacity/blur/text-shadow in all combinations, 0 px) so the real trigger is not found."
+  },
+  {
+   "id": "mg:aa69b6e7-ef97-4baf-8594-c614d4d12117",
+   "kind": "mg",
+   "exportMs": 14310,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 15215,
+     "previewPx": 15058,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.654,
+     "unionMad": 11.84,
+     "mismatchPx": 86,
+     "mismatchFrac": 0.0055,
+     "mismatchPx0": 86,
+     "mismatchFrac0": 0.0055,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 33177,
+     "previewPx": 32111,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.988275009795943,
+     "mad": 1.996,
+     "unionMad": 11.93,
+     "mismatchPx": 1179,
+     "mismatchFrac": 0.0349,
+     "mismatchPx0": 1179,
+     "mismatchFrac0": 0.0349,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 55673,
+     "previewPx": 55403,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.059,
+     "unionMad": 7.09,
+     "mismatchPx": 46,
+     "mismatchFrac": 0.0008,
+     "mismatchPx0": 46,
+     "mismatchFrac0": 0.0008,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.988,
+   "maxUnionMad": 11.93,
+   "maxMismatchPx": 1179,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 1179 px (3% of the drawn area) after blurring away anti-aliasing",
+   "strictStatus": "WEAK",
+   "note": "NOT FIXED: 0.6/3.5/0.1% (one time 0.5 points over the gate, 1179 px, text mid typing). Not diagnosed further."
+  },
+  {
+   "id": "mg:b30d07d4-30ba-4db6-8970-093b1cfcecf7",
+   "kind": "mg",
+   "exportMs": 12276,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 5407,
+     "previewPx": 5349,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.352,
+     "unionMad": 3.39,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 16427,
+     "previewPx": 16584,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.388,
+     "unionMad": 3.91,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 26092,
+     "previewPx": 26218,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.405,
+     "unionMad": 5.11,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 5.11,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "FIXED: mask-image + overflow:hidden on the same element is drawn hard-edged and 3 css px in from top/left by the renderer (probe: 82,34 vs 76,28 at scale 2, no fade); overflow:visible for the pass when the content fits (applyMaskOverflowCompat). 45/22/23% -> 0 px."
+  },
+  {
+   "id": "mg:a2abdfc4-c794-4224-b89a-07c0f4009129",
+   "kind": "mg",
+   "exportMs": 14382,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518319,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.916,
+     "unionMad": 0.92,
+     "mismatchPx": 21,
+     "mismatchFrac": 0,
+     "mismatchPx0": 21,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 517647,
+     "previewPx": 517878,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.258,
+     "unionMad": 1.26,
+     "mismatchPx": 36,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 36,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517507,
+     "previewPx": 517601,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.246,
+     "unionMad": 1.24,
+     "mismatchPx": 33,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 33,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.26,
+   "maxMismatchPx": 36,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "FIXED: the renderer ignores object-position (probe: center 15% drawn at 50%); the picture is drawn with fit+position into a canvas the size of the box (applyObjectPositionCompat). 5.0% -> 0.01%."
+  },
+  {
+   "id": "hw-title",
+   "kind": "hf",
+   "exportMs": 15358,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 6221,
+     "previewPx": 6213,
+     "previewCoveredByExport": 0.9961371318203767,
+     "exportCoveredByPreview": 0.9987140331136474,
+     "mad": 1.54,
+     "unionMad": 16.01,
+     "mismatchPx": 696,
+     "mismatchFrac": 0.0978,
+     "mismatchPx0": 696,
+     "mismatchFrac0": 0.0978,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 6469,
+     "previewPx": 6385,
+     "previewCoveredByExport": 0.9976507439310884,
+     "exportCoveredByPreview": 0.9984541660225692,
+     "mad": 1.534,
+     "unionMad": 17.9,
+     "mismatchPx": 743,
+     "mismatchFrac": 0.1013,
+     "mismatchPx0": 743,
+     "mismatchFrac0": 0.1013,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 6773,
+     "previewPx": 6654,
+     "previewCoveredByExport": 0.997595431319507,
+     "exportCoveredByPreview": 1,
+     "mad": 0.795,
+     "unionMad": 35.7,
+     "mismatchPx": 2291,
+     "mismatchFrac": 0.2976,
+     "mismatchPx0": 2291,
+     "mismatchFrac0": 0.2976,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.996,
+   "maxUnionMad": 35.7,
+   "maxMismatchPx": 2291,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 2291 px (30% of the drawn area) after blurring away anti-aliasing",
+   "strictStatus": "WEAK",
+   "note": "NOT FIXED: 9.8/10/30%. Export strokes of the handwriting face look slightly bolder and the grey words 1 px off; not diagnosed."
+  },
+  {
+   "id": "rui:slot-roll",
+   "kind": "rui",
+   "exportMs": 8416,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 6312,
+     "previewPx": 6302,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.368,
+     "unionMad": 4.16,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 6832,
+     "previewPx": 6822,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.33,
+     "unionMad": 3.74,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 6828,
+     "previewPx": 6815,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.256,
+     "unionMad": 3.52,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 4.16,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "FIXED: digit cells include the trailing letter-spacing (0.04em) and centre the glyph in all of it, so every digit sat half the spacing too far right; the spacing goes back to the end of the cell. 13/13/9% -> 0 px. Earlier WEAK was caused by this, not by the font stack."
+  }
+ ],
+ "baseline": {
+  "rui:frosted-glass-wipe": {
+   "status": "WEAK",
+   "maxMismatchPx": 41255,
+   "times": [
+    [
+     0,
+     0
+    ],
+    [
+     41255,
+     0.0796
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "tpl:free:lower-third-glass-card": {
+   "status": "WEAK",
+   "maxMismatchPx": 0,
+   "times": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "rui:liquid-text-morph": {
+   "status": "WEAK",
+   "maxMismatchPx": 4994,
+   "times": [
+    [
+     4994,
+     0.5907
+    ],
+    [
+     1805,
+     0.2013
+    ],
+    [
+     1708,
+     0.1868
+    ]
+   ]
+  },
+  "rui:counter": {
+   "status": "WEAK",
+   "maxMismatchPx": 362,
+   "times": [
+    [
+     350,
+     0.0331
+    ],
+    [
+     338,
+     0.0362
+    ],
+    [
+     362,
+     0.0337
+    ]
+   ]
+  },
+  "mg:c6508fa2-0507-45af-b0a4-9859f49fec0d": {
+   "status": "WEAK",
+   "maxMismatchPx": 14023,
+   "times": [
+    [
+     4007,
+     0.0077
+    ],
+    [
+     14023,
+     0.0316
+    ],
+    [
+     13445,
+     0.0306
+    ]
+   ]
+  },
+  "rui:donut-chart": {
+   "status": "WEAK",
+   "maxMismatchPx": 547,
+   "times": [
+    [
+     547,
+     0.0397
+    ],
+    [
+     547,
+     0.0376
+    ],
+    [
+     430,
+     0.0296
+    ]
+   ]
+  },
+  "mg:17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5": {
+   "status": "WEAK",
+   "maxMismatchPx": 5604,
+   "times": [
+    [
+     1,
+     0
+    ],
+    [
+     5604,
+     0.072
+    ],
+    [
+     5153,
+     0.0539
+    ]
+   ]
+  },
+  "mg:53dd0f34-fa25-4999-b317-5122f11d258c": {
+   "status": "WEAK",
+   "maxMismatchPx": 2050,
+   "times": [
+    [
+     1311,
+     0.0928
+    ],
+    [
+     1198,
+     0.016
+    ],
+    [
+     2050,
+     0.0264
+    ]
+   ]
+  },
+  "mg:aa69b6e7-ef97-4baf-8594-c614d4d12117": {
+   "status": "WEAK",
+   "maxMismatchPx": 1181,
+   "times": [
+    [
+     81,
+     0.0052
+    ],
+    [
+     1181,
+     0.0349
+    ],
+    [
+     44,
+     0.0008
+    ]
+   ]
+  },
+  "mg:b30d07d4-30ba-4db6-8970-093b1cfcecf7": {
+   "status": "WEAK",
+   "maxMismatchPx": 6004,
+   "times": [
+    [
+     2487,
+     0.4499
+    ],
+    [
+     3720,
+     0.2227
+    ],
+    [
+     6004,
+     0.2271
+    ]
+   ]
+  },
+  "mg:a2abdfc4-c794-4224-b89a-07c0f4009129": {
+   "status": "WEAK",
+   "maxMismatchPx": 25958,
+   "times": [
+    [
+     22,
+     0
+    ],
+    [
+     1069,
+     0.0021
+    ],
+    [
+     25958,
+     0.0501
+    ]
+   ]
+  },
+  "hw-title": {
+   "status": "WEAK",
+   "maxMismatchPx": 2293,
+   "times": [
+    [
+     695,
+     0.0976
+    ],
+    [
+     745,
+     0.1016
+    ],
+    [
+     2293,
+     0.2974
+    ]
+   ]
+  },
+  "rui:slot-roll": {
+   "status": "WEAK",
+   "maxMismatchPx": 986,
+   "times": [
+    [
+     922,
+     0.1333
+    ],
+    [
+     986,
+     0.1309
+    ],
+    [
+     689,
+     0.0915
+    ]
+   ]
+  }
+ },
+ "regression": [
+  {
+   "id": "mg:a8881761-23dc-4cb7-ac6e-11aa29aa6df7",
+   "kind": "mg",
+   "exportMs": 12938,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 182383,
+     "previewPx": 182400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.463,
+     "unionMad": 1.71,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 182082,
+     "previewPx": 182145,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.292,
+     "unionMad": 1.3,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 179054,
+     "previewPx": 178173,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.797,
+     "unionMad": 1.75,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.75,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:79b030e8-cd48-4065-8beb-4cd3644ab9fe",
+   "kind": "mg",
+   "exportMs": 16098,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 429554,
+     "previewPx": 429210,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.688,
+     "unionMad": 0.55,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 429551,
+     "previewPx": 429210,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.822,
+     "unionMad": 0.71,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 429550,
+     "previewPx": 429210,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.678,
+     "unionMad": 0.79,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.79,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:3515f6e1-019d-408d-9396-59cdea42abb1",
+   "kind": "mg",
+   "exportMs": 20948,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 429368,
+     "previewPx": 431364,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.489,
+     "unionMad": 0.26,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 428149,
+     "previewPx": 429934,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.595,
+     "unionMad": 0.39,
+     "mismatchPx": 9,
+     "mismatchFrac": 0,
+     "mismatchPx0": 9,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 428574,
+     "previewPx": 430648,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.569,
+     "unionMad": 0.58,
+     "mismatchPx": 23,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 23,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.58,
+   "maxMismatchPx": 23,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:97d3b441-1916-48bc-a11c-9af4ff6fb0be",
+   "kind": "mg",
+   "exportMs": 15051,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 516234,
+     "previewPx": 516148,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.798,
+     "unionMad": 0.79,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 515984,
+     "previewPx": 515929,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.85,
+     "unionMad": 0.84,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518101,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.91,
+     "unionMad": 0.91,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.91,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:7ef378f4-bbee-4529-8e79-30d5591e3017",
+   "kind": "mg",
+   "exportMs": 15939,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.206,
+     "unionMad": 0.21,
+     "mismatchPx": 83,
+     "mismatchFrac": 0.0002,
+     "mismatchPx0": 83,
+     "mismatchFrac0": 0.0002,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518145,
+     "previewPx": 518153,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.439,
+     "unionMad": 0.44,
+     "mismatchPx": 137,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 137,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517759,
+     "previewPx": 517819,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.498,
+     "unionMad": 0.5,
+     "mismatchPx": 221,
+     "mismatchFrac": 0.0004,
+     "mismatchPx0": 221,
+     "mismatchFrac0": 0.0004,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.5,
+   "maxMismatchPx": 221,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:7e255237-89e4-40c7-b7f2-bc9c6acfb934",
+   "kind": "mg",
+   "exportMs": 31644,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.029,
+     "unionMad": 1.03,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518185,
+     "previewPx": 518245,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.09,
+     "unionMad": 1.09,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517357,
+     "previewPx": 517645,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.621,
+     "unionMad": 1.62,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.62,
+   "maxMismatchPx": 1,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:2e4c55aa-3c66-49b9-9b24-bd85d03e58a4",
+   "kind": "mg",
+   "exportMs": 20691,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 429517,
+     "previewPx": 429219,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.953,
+     "unionMad": 0.87,
+     "mismatchPx": 1191,
+     "mismatchFrac": 0.0028,
+     "mismatchPx0": 1197,
+     "mismatchFrac0": 0.0028,
+     "shift": [
+      0,
+      1
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 425204,
+     "previewPx": 424927,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.056,
+     "unionMad": 1,
+     "mismatchPx": 1178,
+     "mismatchFrac": 0.0028,
+     "mismatchPx0": 1178,
+     "mismatchFrac0": 0.0028,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 426370,
+     "previewPx": 426285,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.014,
+     "unionMad": 1.18,
+     "mismatchPx": 1075,
+     "mismatchFrac": 0.0025,
+     "mismatchPx0": 1075,
+     "mismatchFrac0": 0.0025,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.18,
+   "maxMismatchPx": 1191,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:85d7e708-1806-4f49-9bf2-f6e078f54129",
+   "kind": "mg",
+   "exportMs": 14954,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.244,
+     "unionMad": 1.24,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518254,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.414,
+     "unionMad": 1.41,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 516560,
+     "previewPx": 515698,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.398,
+     "unionMad": 1.39,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.41,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:8f195239-642e-44fa-aa03-7de513e56ab4",
+   "kind": "mg",
+   "exportMs": 17868,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 193319,
+     "previewPx": 193942,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.246,
+     "unionMad": 1.1,
+     "mismatchPx": 34,
+     "mismatchFrac": 0.0002,
+     "mismatchPx0": 34,
+     "mismatchFrac0": 0.0002,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 190074,
+     "previewPx": 191270,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.186,
+     "unionMad": 1.02,
+     "mismatchPx": 306,
+     "mismatchFrac": 0.0016,
+     "mismatchPx0": 306,
+     "mismatchFrac0": 0.0016,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 190323,
+     "previewPx": 189942,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.523,
+     "unionMad": 1.01,
+     "mismatchPx": 306,
+     "mismatchFrac": 0.0016,
+     "mismatchPx0": 306,
+     "mismatchFrac0": 0.0016,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.1,
+   "maxMismatchPx": 306,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:924f80bf-9391-405e-8307-7a9bd628e208",
+   "kind": "mg",
+   "exportMs": 14917,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 460800,
+     "previewPx": 460800,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.862,
+     "unionMad": 1.93,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 3220,
+     "mismatchFrac0": 0.007,
+     "shift": [
+      0,
+      1
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 460360,
+     "previewPx": 460504,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.308,
+     "unionMad": 2.44,
+     "mismatchPx": 315,
+     "mismatchFrac": 0.0007,
+     "mismatchPx0": 3700,
+     "mismatchFrac0": 0.008,
+     "shift": [
+      0,
+      1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 460094,
+     "previewPx": 460302,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.198,
+     "unionMad": 2.44,
+     "mismatchPx": 355,
+     "mismatchFrac": 0.0008,
+     "mismatchPx0": 3736,
+     "mismatchFrac0": 0.0081,
+     "shift": [
+      0,
+      1
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 2.44,
+   "maxMismatchPx": 355,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:f59761bb-89af-47ae-a79a-bbe0bf1a365c",
+   "kind": "mg",
+   "exportMs": 15426,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 232032,
+     "previewPx": 232858,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.748,
+     "unionMad": 2.23,
+     "mismatchPx": 2930,
+     "mismatchFrac": 0.0126,
+     "mismatchPx0": 2930,
+     "mismatchFrac0": 0.0126,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 230948,
+     "previewPx": 231026,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.648,
+     "unionMad": 2.05,
+     "mismatchPx": 2803,
+     "mismatchFrac": 0.0121,
+     "mismatchPx0": 2803,
+     "mismatchFrac0": 0.0121,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 230717,
+     "previewPx": 230910,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.847,
+     "unionMad": 1.52,
+     "mismatchPx": 1834,
+     "mismatchFrac": 0.0079,
+     "mismatchPx0": 1834,
+     "mismatchFrac0": 0.0079,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 2.23,
+   "maxMismatchPx": 2930,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:75dae426-6c04-4ffd-9de5-9a4c5959d87c",
+   "kind": "mg",
+   "exportMs": 15850,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.173,
+     "unionMad": 1.17,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518253,
+     "previewPx": 518327,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.31,
+     "unionMad": 1.31,
+     "mismatchPx": 255,
+     "mismatchFrac": 0.0005,
+     "mismatchPx0": 255,
+     "mismatchFrac0": 0.0005,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517016,
+     "previewPx": 516382,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 3.395,
+     "unionMad": 3.37,
+     "mismatchPx": 3344,
+     "mismatchFrac": 0.0065,
+     "mismatchPx0": 3344,
+     "mismatchFrac0": 0.0065,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 3.37,
+   "maxMismatchPx": 3344,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:6fba5c4c-4003-41c3-b1ea-3482b1214293",
+   "kind": "mg",
+   "exportMs": 22255,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.079,
+     "unionMad": 1.08,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518338,
+     "previewPx": 518253,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.091,
+     "unionMad": 1.09,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518213,
+     "previewPx": 518192,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.123,
+     "unionMad": 1.12,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.12,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "mg:dd96bb2f-ec3c-466b-84b6-23c5735339b7",
+   "kind": "mg",
+   "exportMs": 12370,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518209,
+     "previewPx": 518268,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.4,
+     "unionMad": 1.4,
+     "mismatchPx": 4,
+     "mismatchFrac": 0,
+     "mismatchPx0": 4,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 517872,
+     "previewPx": 517378,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.521,
+     "unionMad": 1.52,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 515982,
+     "previewPx": 516027,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.374,
+     "unionMad": 1.37,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.52,
+   "maxMismatchPx": 4,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "tpl:rve:cinematic-title-intro",
+   "kind": "tpl",
+   "exportMs": 11928,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518391,
+     "previewPx": 518378,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.006,
+     "unionMad": 1.01,
+     "mismatchPx": 7,
+     "mismatchFrac": 0,
+     "mismatchPx0": 7,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518018,
+     "previewPx": 517987,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.899,
+     "unionMad": 0.9,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518150,
+     "previewPx": 518164,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.92,
+     "unionMad": 0.92,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.01,
+   "maxMismatchPx": 7,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "rui:parallax-layers",
+   "kind": "rui",
+   "exportMs": 27111,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.747,
+     "unionMad": 0.75,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 517666,
+     "previewPx": 517617,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.791,
+     "unionMad": 0.79,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517426,
+     "previewPx": 517358,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.795,
+     "unionMad": 0.79,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.79,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "rui:arrow-annotate",
+   "kind": "rui",
+   "exportMs": 9074,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 186,
+     "previewPx": 179,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.335,
+     "unionMad": 10.52,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 434,
+     "previewPx": 387,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.309,
+     "unionMad": 14.91,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 504,
+     "previewPx": 465,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.224,
+     "unionMad": 10.75,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 14.91,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "rui:notification-stack",
+   "kind": "rui",
+   "exportMs": 9678,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 29811,
+     "previewPx": 29572,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.339,
+     "unionMad": 1.72,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 53865,
+     "previewPx": 53344,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.367,
+     "unionMad": 2.23,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 55149,
+     "previewPx": 54851,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.481,
+     "unionMad": 2.29,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 2.29,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "rui:transition-morph-shape",
+   "kind": "rui",
+   "exportMs": 8578,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.726,
+     "unionMad": 0.73,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.323,
+     "unionMad": 1.32,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.38,
+     "unionMad": 1.38,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.38,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "transitions-destruction",
+   "kind": "hf",
+   "exportMs": 10166,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518169,
+     "previewPx": 518192,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.878,
+     "unionMad": 0.88,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 517962,
+     "previewPx": 518098,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.938,
+     "unionMad": 0.94,
+     "mismatchPx": 14,
+     "mismatchFrac": 0,
+     "mismatchPx0": 14,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517987,
+     "previewPx": 518057,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.938,
+     "unionMad": 0.94,
+     "mismatchPx": 14,
+     "mismatchFrac": 0,
+     "mismatchPx0": 14,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.94,
+   "maxMismatchPx": 14,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "rui:sports-scorebug",
+   "kind": "rui",
+   "exportMs": 13654,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 18492,
+     "previewPx": 18474,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.397,
+     "unionMad": 3.12,
+     "mismatchPx": 5,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 5,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 18050,
+     "previewPx": 17992,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.371,
+     "unionMad": 3.28,
+     "mismatchPx": 6,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 6,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 18273,
+     "previewPx": 18158,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.309,
+     "unionMad": 3.15,
+     "mismatchPx": 6,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 6,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 3.28,
+   "maxMismatchPx": 6,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "caret-swap",
+   "kind": "hf",
+   "exportMs": 13708,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 3.712,
+     "unionMad": 3.71,
+     "mismatchPx": 15752,
+     "mismatchFrac": 0.0304,
+     "mismatchPx0": 15895,
+     "mismatchFrac0": 0.0307,
+     "shift": [
+      -1,
+      1
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518346,
+     "previewPx": 518295,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.386,
+     "unionMad": 2.39,
+     "mismatchPx": 7046,
+     "mismatchFrac": 0.0136,
+     "mismatchPx0": 7113,
+     "mismatchFrac0": 0.0137,
+     "shift": [
+      1,
+      -1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518004,
+     "previewPx": 517966,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 4.854,
+     "unionMad": 4.85,
+     "mismatchPx": 16819,
+     "mismatchFrac": 0.0324,
+     "mismatchPx0": 16981,
+     "mismatchFrac0": 0.0328,
+     "shift": [
+      1,
+      -1
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 4.85,
+   "maxMismatchPx": 16819,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 16819 px (3% of the drawn area) after blurring away anti-aliasing",
+   "strictStatus": "WEAK"
+  },
+  {
+   "id": "tpl:rve:lower-third",
+   "kind": "tpl",
+   "exportMs": 7639,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 390945,
+     "previewPx": 379399,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.978,
+     "unionMad": 1.02,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 323016,
+     "previewPx": 281906,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.9377368303737276,
+     "mad": 0.971,
+     "unionMad": 1.02,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 515209,
+     "previewPx": 502134,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.998610272724273,
+     "mad": 0.971,
+     "unionMad": 0.97,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.938,
+   "maxUnionMad": 1.02,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "rui:voice-note-bubble",
+   "kind": "rui",
+   "exportMs": 12752,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 13391,
+     "previewPx": 13361,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.356,
+     "unionMad": 2.2,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 12759,
+     "previewPx": 12519,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.335,
+     "unionMad": 2.85,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 13300,
+     "previewPx": 13106,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.266,
+     "unionMad": 2.66,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 2.85,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "transitions-radial",
+   "kind": "hf",
+   "exportMs": 8060,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 517803,
+     "previewPx": 518197,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.891,
+     "unionMad": 0.89,
+     "mismatchPx": 25,
+     "mismatchFrac": 0,
+     "mismatchPx0": 25,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518065,
+     "previewPx": 518147,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.891,
+     "unionMad": 0.89,
+     "mismatchPx": 25,
+     "mismatchFrac": 0,
+     "mismatchPx0": 25,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518075,
+     "previewPx": 518168,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.891,
+     "unionMad": 0.89,
+     "mismatchPx": 25,
+     "mismatchFrac": 0,
+     "mismatchPx0": 25,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.89,
+   "maxMismatchPx": 25,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "rui:tracking-in",
+   "kind": "rui",
+   "exportMs": 8217,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 11464,
+     "previewPx": 11366,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.581,
+     "unionMad": 12.3,
+     "mismatchPx": 3,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 3,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 11614,
+     "previewPx": 11533,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.553,
+     "unionMad": 12.45,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 11609,
+     "previewPx": 11512,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.502,
+     "unionMad": 11.97,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 12.45,
+   "maxMismatchPx": 3,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "transitions-scale",
+   "kind": "hf",
+   "exportMs": 9107,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518188,
+     "previewPx": 518240,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.84,
+     "unionMad": 0.84,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518010,
+     "previewPx": 518128,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.893,
+     "unionMad": 0.89,
+     "mismatchPx": 22,
+     "mismatchFrac": 0,
+     "mismatchPx0": 22,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518051,
+     "previewPx": 518103,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.893,
+     "unionMad": 0.89,
+     "mismatchPx": 22,
+     "mismatchFrac": 0,
+     "mismatchPx0": 22,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.89,
+   "maxMismatchPx": 22,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "tpl:rve:logo-fade-reveal",
+   "kind": "tpl",
+   "exportMs": 7354,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 517023,
+     "previewPx": 516901,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.442,
+     "unionMad": 0.44,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 517476,
+     "previewPx": 517447,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.393,
+     "unionMad": 0.39,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518314,
+     "previewPx": 518296,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.393,
+     "unionMad": 0.39,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.44,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "ai-answer-rank",
+   "kind": "hf",
+   "exportMs": 11658,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 291600,
+     "previewPx": 291600,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.108,
+     "unionMad": 0.94,
+     "mismatchPx": 2603,
+     "mismatchFrac": 0.0089,
+     "mismatchPx0": 2603,
+     "mismatchFrac0": 0.0089,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 291511,
+     "previewPx": 291526,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.01,
+     "unionMad": 0.78,
+     "mismatchPx": 1369,
+     "mismatchFrac": 0.0047,
+     "mismatchPx0": 1380,
+     "mismatchFrac0": 0.0047,
+     "shift": [
+      0,
+      1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 291481,
+     "previewPx": 291448,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.449,
+     "unionMad": 0.63,
+     "mismatchPx": 317,
+     "mismatchFrac": 0.0011,
+     "mismatchPx0": 332,
+     "mismatchFrac0": 0.0011,
+     "shift": [
+      0,
+      1
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.94,
+   "maxMismatchPx": 2603,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "ai-chat-reveal",
+   "kind": "hf",
+   "exportMs": 32416,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 164157,
+     "previewPx": 164160,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.318,
+     "unionMad": 1.29,
+     "mismatchPx": 3,
+     "mismatchFrac": 0,
+     "mismatchPx0": 3,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 164012,
+     "previewPx": 164000,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.297,
+     "unionMad": 1.3,
+     "mismatchPx": 3,
+     "mismatchFrac": 0,
+     "mismatchPx0": 3,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 163894,
+     "previewPx": 163867,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.579,
+     "unionMad": 1.35,
+     "mismatchPx": 3,
+     "mismatchFrac": 0,
+     "mismatchPx0": 3,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.35,
+   "maxMismatchPx": 3,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "rui:gauge-dial",
+   "kind": "rui",
+   "exportMs": 8724,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 6596,
+     "previewPx": 6459,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.39,
+     "unionMad": 5.8,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 6697,
+     "previewPx": 6580,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.353,
+     "unionMad": 5.59,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 6676,
+     "previewPx": 6570,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.306,
+     "unionMad": 5.3,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 5.8,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  },
+  {
+   "id": "conic-progress-ring",
+   "kind": "hf",
+   "exportMs": 16391,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 27454,
+     "previewPx": 26629,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.47,
+     "unionMad": 3.71,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 31595,
+     "previewPx": 30361,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.456,
+     "unionMad": 3.84,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 31627,
+     "previewPx": 30332,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.46,
+     "unionMad": 3.91,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 3.91,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "reason": null,
+   "strictStatus": "PASS"
+  }
+ ],
+ "regressionNote": "caret-swap is 3.04/3.24% (gate 3%): the same borderline numbers (0.0324 at t2.4) as in slice final13 with every change reverted; not caused by this slice."
+}

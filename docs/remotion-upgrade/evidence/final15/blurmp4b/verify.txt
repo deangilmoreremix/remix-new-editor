@@ -1,0 +1,68 @@
+PASS latin-block@0                whole MAD=0.448 region MAD=1.54 
+PASS latin-block@2                whole MAD=0.575 region MAD=1.12 
+PASS latin-block@4                whole MAD=1.033 region MAD=1.91 
+PASS latin-block@6                whole MAD=1.070 region MAD=2.27 
+PASS latin-block@8                whole MAD=1.184 region MAD=3.33 
+PASS latin-block@10               whole MAD=1.185 region MAD=3.35 
+PASS latin-block@12               whole MAD=1.206 region MAD=3.54 
+PASS latin-block@15               whole MAD=1.185 region MAD=3.36 
+PASS latin-block@20               whole MAD=1.179 region MAD=3.30 
+PASS latin-block@45               whole MAD=1.188 region MAD=3.39 
+PASS latin-block-outline@0        whole MAD=0.448 region MAD=1.54 
+PASS latin-block-outline@2        whole MAD=0.633 region MAD=1.53 
+PASS latin-block-outline@4        whole MAD=1.071 region MAD=2.18 red IoU=0.795
+PASS latin-block-outline@6        whole MAD=1.057 region MAD=2.21 red IoU=0.773
+PASS latin-block-outline@8        whole MAD=1.130 region MAD=2.90 red IoU=0.768
+PASS latin-block-outline@10       whole MAD=1.214 region MAD=3.68 red IoU=0.777
+PASS latin-block-outline@12       whole MAD=1.277 region MAD=4.27 red IoU=0.774
+PASS latin-block-outline@15       whole MAD=1.281 region MAD=4.30 red IoU=0.797
+PASS latin-block-outline@20       whole MAD=1.261 region MAD=4.12 red IoU=0.801
+PASS latin-block-outline@45       whole MAD=1.261 region MAD=4.12 red IoU=0.801
+PASS latin-char-outline@0         whole MAD=0.448 region MAD=1.54 
+PASS latin-char-outline@2         whole MAD=0.569 region MAD=1.28 
+PASS latin-char-outline@4         whole MAD=0.902 region MAD=0.83 
+PASS latin-char-outline@6         whole MAD=0.902 region MAD=0.86 
+PASS latin-char-outline@8         whole MAD=0.911 region MAD=0.94 red IoU=0.787
+PASS latin-char-outline@10        whole MAD=0.918 region MAD=1.02 red IoU=0.803
+PASS latin-char-outline@12        whole MAD=0.925 region MAD=1.09 red IoU=0.843
+PASS latin-char-outline@15        whole MAD=0.932 region MAD=1.17 red IoU=0.839
+PASS latin-char-outline@20        whole MAD=0.946 region MAD=1.31 red IoU=0.847
+PASS latin-char-outline@45        whole MAD=1.029 region MAD=2.03 red IoU=0.813
+PASS mixed-block@0                whole MAD=0.448 region MAD=1.54 
+PASS mixed-block@2                whole MAD=0.546 region MAD=1.13 
+PASS mixed-block@4                whole MAD=1.079 region MAD=1.93 
+PASS mixed-block@6                whole MAD=1.111 region MAD=2.25 
+PASS mixed-block@8                whole MAD=1.254 region MAD=3.29 
+PASS mixed-block@10               whole MAD=1.261 region MAD=3.35 
+PASS mixed-block@12               whole MAD=1.279 region MAD=3.48 
+PASS mixed-block@15               whole MAD=1.248 region MAD=3.26 
+PASS mixed-block@20               whole MAD=1.242 region MAD=3.21 
+PASS mixed-block@45               whole MAD=1.258 region MAD=3.33 
+PASS mixed-word-outline@0         whole MAD=0.448 region MAD=1.54 
+PASS mixed-word-outline@2         whole MAD=0.560 region MAD=1.33 
+PASS mixed-word-outline@4         whole MAD=0.925 region MAD=0.89 red IoU=0.941
+PASS mixed-word-outline@6         whole MAD=0.926 region MAD=0.96 red IoU=0.869
+PASS mixed-word-outline@8         whole MAD=0.958 region MAD=1.24 red IoU=0.786
+PASS mixed-word-outline@10        whole MAD=0.947 region MAD=1.14 red IoU=0.806
+PASS mixed-word-outline@12        whole MAD=0.996 region MAD=1.58 red IoU=0.754
+PASS mixed-word-outline@15        whole MAD=1.029 region MAD=1.89 red IoU=0.825
+PASS mixed-word-outline@20        whole MAD=1.079 region MAD=1.97 red IoU=0.800
+PASS mixed-word-outline@45        whole MAD=1.309 region MAD=3.51 red IoU=0.782
+PASS mixed-block-outline@0        whole MAD=0.448 region MAD=1.54 
+PASS mixed-block-outline@2        whole MAD=0.593 region MAD=1.59 
+PASS mixed-block-outline@4        whole MAD=1.099 region MAD=2.04 red IoU=0.807
+PASS mixed-block-outline@6        whole MAD=1.097 region MAD=2.16 red IoU=0.806
+PASS mixed-block-outline@8        whole MAD=1.195 region MAD=2.90 red IoU=0.765
+PASS mixed-block-outline@10       whole MAD=1.315 region MAD=3.77 red IoU=0.750
+PASS mixed-block-outline@12       whole MAD=1.403 region MAD=4.41 red IoU=0.748
+PASS mixed-block-outline@15       whole MAD=1.400 region MAD=4.39 red IoU=0.777
+PASS mixed-block-outline@20       whole MAD=1.348 region MAD=4.01 red IoU=0.782
+PASS mixed-block-outline@45       whole MAD=1.347 region MAD=4.00 red IoU=0.782
+--- worst per case (whole MAD, region MAD, min red IoU)
+latin-block              1.206 3.54 1.000
+latin-block-outline      1.281 4.30 0.768
+latin-char-outline       1.029 2.03 0.787
+mixed-block              1.279 3.48 1.000
+mixed-word-outline       1.309 3.51 0.754
+mixed-block-outline      1.403 4.41 0.748
+failures 0 of 60

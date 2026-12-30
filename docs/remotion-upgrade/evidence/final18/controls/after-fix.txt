@@ -1,0 +1,18 @@
+PASS h-rle              whole MAD=0.179 region MAD=3.35 hot px=0
+PASS h-lre              whole MAD=0.247 region MAD=4.04 hot px=15
+PASS h-rlo              whole MAD=0.248 region MAD=3.48 hot px=0
+FAIL h-lro              whole MAD=0.202 region MAD=3.74 hot px=72
+PASS h-rli              whole MAD=0.179 region MAD=3.35 hot px=0
+PASS h-fsi              whole MAD=0.247 region MAD=4.04 hot px=15
+PASS h-lrm              whole MAD=0.206 region MAD=3.27 hot px=0
+PASS h-unterminated     whole MAD=0.234 region MAD=4.11 hot px=0
+PASS h-lone             whole MAD=0.175 region MAD=4.62 hot px=0
+PASS h-math-ar          whole MAD=0.192 region MAD=3.24 hot px=0
+PASS h-math-en          whole MAD=0.370 region MAD=4.81 hot px=0
+PASS h-math-ar2         whole MAD=0.197 region MAD=3.28 hot px=0
+PASS h-plain-noout      whole MAD=0.231 region MAD=4.59 hot px=0
+PASS cap-rle            whole MAD=0.083 region MAD=0.50 hot px=0
+PASS cap-math-ar        whole MAD=0.078 region MAD=0.47 hot px=0
+PASS studio-rle         whole MAD=0.134 region MAD=0.82 hot px=0
+PASS studio-math        whole MAD=0.118 region MAD=0.80 hot px=0
+failures 1

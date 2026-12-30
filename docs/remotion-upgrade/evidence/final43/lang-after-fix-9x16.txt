@@ -1,0 +1,9 @@
+PASS ko-9x16-ov           export-vs-preview hot=0
+PASS ko-9x16-cap          export-vs-preview hot=0
+failures 0
+PASS ja-9x16-ov           export-vs-preview hot=0
+PASS ja-9x16-cap          export-vs-preview hot=0
+failures 0
+PASS ko-1x1-ov            export-vs-preview hot=0
+PASS ko-1x1-cap           export-vs-preview hot=0
+failures 0

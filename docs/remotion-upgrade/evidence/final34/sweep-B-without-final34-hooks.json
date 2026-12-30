@@ -1,0 +1,333 @@
+{
+ "rows": [
+  {
+   "id": "hw-path-text",
+   "kind": "hf",
+   "exportMs": 13118,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 645,
+     "previewPx": 779,
+     "previewCoveredByExport": 0.8228498074454429,
+     "exportCoveredByPreview": 0.9891472868217054,
+     "mad": 1.468,
+     "unionMad": 76.77,
+     "mismatchPx": 581,
+     "mismatchFrac": 0.6161,
+     "mismatchPx0": 592,
+     "mismatchFrac0": 0.6278,
+     "shift": [
+      1,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 1213,
+     "previewPx": 3079,
+     "previewCoveredByExport": 0.4787268593699253,
+     "exportCoveredByPreview": 0.9018961253091509,
+     "mad": 2.212,
+     "unionMad": 131.01,
+     "mismatchPx": 4346,
+     "mismatchFrac": 1.1881,
+     "mismatchPx0": 4346,
+     "mismatchFrac0": 1.1881,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 1221,
+     "previewPx": 5720,
+     "previewCoveredByExport": 0.37797202797202795,
+     "exportCoveredByPreview": 0.9025389025389026,
+     "mad": 1.88,
+     "unionMad": 136.83,
+     "mismatchPx": 8204,
+     "mismatchFrac": 1.3004,
+     "mismatchPx0": 8206,
+     "mismatchFrac0": 1.3007,
+     "shift": [
+      -1,
+      0
+     ]
+    }
+   ],
+   "parity": 0.378,
+   "maxUnionMad": 136.83,
+   "maxMismatchPx": 8204,
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0.378)",
+   "effectiveStatus": "WEAK",
+   "strictStatus": "WEAK"
+  },
+  {
+   "id": "instagram-follow",
+   "kind": "hf",
+   "exportMs": 12347,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 3157,
+     "previewPx": 9911,
+     "previewCoveredByExport": 0.6307133488043588,
+     "exportCoveredByPreview": 1,
+     "mad": 1.73,
+     "unionMad": 21.03,
+     "mismatchPx": 9,
+     "mismatchFrac": 0.0009,
+     "mismatchPx0": 9,
+     "mismatchFrac0": 0.0009,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 1775,
+     "previewPx": 8692,
+     "previewCoveredByExport": 0.4669811320754717,
+     "exportCoveredByPreview": 1,
+     "mad": 1.702,
+     "unionMad": 21.96,
+     "mismatchPx": 70,
+     "mismatchFrac": 0.008,
+     "mismatchPx0": 70,
+     "mismatchFrac0": 0.008,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 1751,
+     "previewPx": 8800,
+     "previewCoveredByExport": 0.4540909090909091,
+     "exportCoveredByPreview": 1,
+     "mad": 0.741,
+     "unionMad": 27.46,
+     "mismatchPx": 518,
+     "mismatchFrac": 0.058,
+     "mismatchPx0": 518,
+     "mismatchFrac0": 0.058,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.454,
+   "maxUnionMad": 27.46,
+   "maxMismatchPx": 518,
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0.454)",
+   "effectiveStatus": "WEAK",
+   "strictStatus": "WEAK"
+  },
+  {
+   "id": "mg:ss-step-list",
+   "kind": "mg",
+   "exportMs": 10257,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 7800,
+     "previewPx": 50873,
+     "previewCoveredByExport": 0.2846303540188312,
+     "exportCoveredByPreview": 0.9951282051282051,
+     "mad": 1.566,
+     "unionMad": 3.75,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 74093,
+     "previewPx": 73569,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.48,
+     "unionMad": 2.46,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 75059,
+     "previewPx": 73639,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.729,
+     "unionMad": 3.47,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.285,
+   "maxUnionMad": 3.75,
+   "maxMismatchPx": 0,
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0.285)",
+   "effectiveStatus": "WEAK",
+   "strictStatus": "WEAK"
+  },
+  {
+   "id": "tiktok-follow",
+   "kind": "hf",
+   "exportMs": 10055,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 3040,
+     "previewPx": 9446,
+     "previewCoveredByExport": 0.6348719034511963,
+     "exportCoveredByPreview": 1,
+     "mad": 1.71,
+     "unionMad": 21.12,
+     "mismatchPx": 10,
+     "mismatchFrac": 0.0011,
+     "mismatchPx0": 10,
+     "mismatchFrac0": 0.0011,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 1652,
+     "previewPx": 8131,
+     "previewCoveredByExport": 0.4575083015619235,
+     "exportCoveredByPreview": 1,
+     "mad": 1.677,
+     "unionMad": 21.96,
+     "mismatchPx": 72,
+     "mismatchFrac": 0.0088,
+     "mismatchPx0": 72,
+     "mismatchFrac0": 0.0088,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 1630,
+     "previewPx": 8207,
+     "previewCoveredByExport": 0.44206165468502495,
+     "exportCoveredByPreview": 1,
+     "mad": 0.714,
+     "unionMad": 27.45,
+     "mismatchPx": 429,
+     "mismatchFrac": 0.0516,
+     "mismatchPx0": 429,
+     "mismatchFrac0": 0.0516,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.442,
+   "maxUnionMad": 27.45,
+   "maxMismatchPx": 429,
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0.442)",
+   "effectiveStatus": "WEAK",
+   "strictStatus": "WEAK"
+  },
+  {
+   "id": "stop-motion-cadence",
+   "kind": "hf",
+   "exportMs": 25504,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 3.443,
+     "unionMad": 3.44,
+     "mismatchPx": 4179,
+     "mismatchFrac": 0.0081,
+     "mismatchPx0": 4179,
+     "mismatchFrac0": 0.0081,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518378,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 6.022,
+     "unionMad": 6.02,
+     "mismatchPx": 14998,
+     "mismatchFrac": 0.0289,
+     "mismatchPx0": 14998,
+     "mismatchFrac0": 0.0289,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 514743,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.9950038580246914,
+     "mad": 6.379,
+     "unionMad": 6.38,
+     "mismatchPx": 16404,
+     "mismatchFrac": 0.0316,
+     "mismatchPx0": 16404,
+     "mismatchFrac0": 0.0316,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.995,
+   "maxUnionMad": 6.38,
+   "maxMismatchPx": 16404,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 16404 px (3% of the drawn area) after blurring away anti-aliasing",
+   "effectiveStatus": "WEAK",
+   "strictStatus": "WEAK"
+  }
+ ],
+ "errors": [],
+ "external": [
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "browser": "firefox",
+ "version": "162.0.1",
+ "runs": {
+  "16x9": {
+   "still": {
+    "width": 1920,
+    "height": 1080
+   },
+   "export": {
+    "ok": true,
+    "ext": "mp4",
+    "ms": 74941,
+    "frames": 150,
+    "fps": 30,
+    "size": "1920x1080",
+    "bytes": 337900,
+    "decode": "ok"
+   }
+  },
+  "9x16": {
+   "still": {
+    "width": 1080,
+    "height": 1920
+   },
+   "export": {
+    "ok": true,
+    "ext": "mp4",
+    "ms": 57661,
+    "frames": 150,
+    "fps": 30,
+    "size": "1080x1920",
+    "bytes": 381793,
+    "decode": "ok"
+   }
+  }
+ },
+ "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+}

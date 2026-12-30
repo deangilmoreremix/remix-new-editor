@@ -60,6 +60,8 @@
 
 import React from "react";
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+// slice final52: one unit per grapheme cluster (emoji / ZWJ / combining marks are not split)
+import { splitGraphemes } from "../../../preview/textUnits";
 
 export type PulsingTextProps = {
   /** Upstream literal: "Pulse". */
@@ -125,7 +127,7 @@ export const PulsingText: React.FC<PulsingTextProps> = ({
         gap,
       }}
     >
-      {text.split("").map((char, i) => {
+      {splitGraphemes(text).map((char, i) => {
         const delay = i * 6;
         const pulse = interpolate(
           ((frame - delay) % 30) / 30,

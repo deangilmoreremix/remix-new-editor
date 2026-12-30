@@ -2,7 +2,7 @@
 import React, { act } from 'react'
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { StudioCaptionLine } from '../StudioCaptionLine'
+import { CAPS_BRACKET, StudioCaptionLine } from '../StudioCaptionLine'
 import { CaptionsLayer } from '../CaptionsLayer'
 import { cleanStudioCaptions } from '../../captions/studioCaptions'
 import { normalizeCaptions, type CaptionSettings } from '../captions'
@@ -96,5 +96,29 @@ describe('CaptionsLayer chooses the Studio drawing when the project has one', ()
   })
   it('draws nothing while switched off', () => {
     expect(layer({ ...base, enabled: false, studio: studio() }).querySelector('[data-testid="captions-layer"]')).toBeNull()
+  })
+})
+
+describe('StudioCaptionLine: what the exporter cannot reproduce word by word (final18)', () => {
+  const words = (texts: string[]) => cleanStudioCaptions({
+    pages: [{ startMs: 0, durationMs: 1600, tokens: texts.map(tok) }],
+    style: { fontFamily: 'Anton', fontSize: 6, position: 'bottom', color: '#ffffff', highlightColor: '#ff0000', strokeColor: '#001122', stroke: true, animation: 'highlight' },
+  })!
+  it('a bracket touching a capital letter turns the contextual alternates off in that word, and only there', () => {
+    const el = line(words(['Heating', '(HVAC)', 'and', '[Smart', 'home]']), 100)
+    const spans = [...el.querySelectorAll('span')] as HTMLElement[]
+    const by = (t: string) => spans.find((s) => s.textContent === t)!
+    expect(by('(HVAC)').style.fontFeatureSettings).toContain('calt')
+    expect(by('[Smart').style.fontFeatureSettings).toContain('calt')
+    expect(by('Heating').style.fontFeatureSettings).toBe('')
+    expect(by('home]').style.fontFeatureSettings).toBe('')
+    expect(CAPS_BRACKET.test('(HVAC)')).toBe(true)
+    expect(CAPS_BRACKET.test('(hvac)')).toBe(false)
+  })
+  it('a typed override is written in its on-screen order for the exporter (a bracket under RLO is mirrored)', () => {
+    const el = line(words(['\u202E(ab)\u202C']), 100)
+    const run = el.querySelector('[data-testid="override-run"]') as HTMLElement
+    expect(run).not.toBeNull()
+    expect(run.textContent).toBe('(ba)')
   })
 })

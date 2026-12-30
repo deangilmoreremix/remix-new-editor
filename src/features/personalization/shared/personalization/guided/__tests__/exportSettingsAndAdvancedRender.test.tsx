@@ -13,12 +13,13 @@ vi.mock('../../webExport', () => ({ probeWebExportSupport: async () => probe.val
 vi.mock('../../preview/webStill', () => ({ captureCompositionFrame: vi.fn(async () => ({ ok: true, blob: new Blob(['x'], { type: 'image/png' }), width: 1280, height: 720, frame: 20 })) }))
 import { AdvancedRenderPanel } from '../AdvancedRenderPanel'
 import { ExportSettingsPanel } from '../ExportSettingsPanel'
-import { getExportPrefs, resetExportPrefs } from '../../exportPrefs'
+import { getExportPrefs, resetExportPrefs, setExportPrefs } from '../../exportPrefs'
 
 beforeAll(() => { (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true })
 beforeEach(() => { localStorage.clear(); resetExportPrefs(); probe.value = { mp4: { ok: true, codec: 'h264', reason: null }, webm: { ok: true, codec: 'vp9', reason: null } } })
 afterEach(() => { document.body.innerHTML = ''; vi.clearAllMocks() })
 const mount = async (node: React.JSX.Element) => { const el = document.createElement('div'); document.body.appendChild(el); await act(async () => { createRoot(el).render(node) }); return el }
+const cleanupDom = () => { document.body.innerHTML = '' }
 const click = (el: Element | null) => act(async () => { (el as HTMLElement).click() })
 const q = (el: HTMLElement, id: string) => el.querySelector(`[data-testid="${id}"]`) as HTMLButtonElement | null
 
@@ -43,6 +44,33 @@ describe('ExportSettingsPanel', () => {
     const sel = q(el, 'export-quality') as unknown as HTMLSelectElement
     await act(async () => { sel.value = 'low'; sel.dispatchEvent(new Event('change', { bubbles: true })) })
     expect(getExportPrefs().quality).toBe('low')
+  })
+  it('Animated WebP is greyed out with the reason in a browser whose canvas cannot save WebP, and chosen once it can (final27)', async () => {
+    const toDataURL = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL')
+    try {
+      toDataURL.mockImplementation((type?: string) => (type === 'image/webp' ? 'data:image/png;base64,AAAA' : 'data:image/png;base64,AAAA')) // Safari: a PNG comes back
+      const s = setup()
+      const el = await mount(<ExportSettingsPanel inputProps={s.inputProps} />)
+      expect(q(el, 'export-format-webp')!.disabled).toBe(true)
+      expect(q(el, 'export-format-webp')!.title).toMatch(/cannot save WebP/)
+      expect(q(el, 'export-format-gif')!.disabled).toBe(false) // GIF does not need it
+      cleanupDom()
+      toDataURL.mockImplementation((type?: string) => `data:${type ?? 'image/png'};base64,AAAA`) // Chrome: WebP comes back
+      const el2 = await mount(<ExportSettingsPanel inputProps={s.inputProps} />)
+      expect(q(el2, 'export-format-webp')!.disabled).toBe(false)
+      await click(q(el2, 'export-format-webp'))
+      expect(getExportPrefs().format).toBe('webp')
+      expect(el2.textContent).toContain('Animated WebP: no sound')
+    } finally { toDataURL.mockRestore() }
+  })
+  it('a stored Animated WebP choice in a browser that cannot encode it shows the clear message', async () => {
+    const toDataURL = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(() => 'data:image/png;base64,AAAA')
+    try {
+      setExportPrefs({ format: 'webp' })
+      const s = setup()
+      const el = await mount(<ExportSettingsPanel inputProps={s.inputProps} />)
+      expect(q(el, 'export-format-missing')!.textContent).toMatch(/Animated GIF or MP4/)
+    } finally { toDataURL.mockRestore() }
   })
   it('frame rate is the project setting', async () => {
     const s = setup()

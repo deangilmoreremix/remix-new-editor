@@ -1,0 +1,199 @@
+{
+ "rows": [
+  {
+   "id": "rui:counter",
+   "kind": "rui",
+   "exportMs": 15229,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 9824,
+     "previewPx": 10347,
+     "previewCoveredByExport": 0.9554460230018362,
+     "exportCoveredByPreview": 1,
+     "mad": 2.302,
+     "unionMad": 45.61,
+     "mismatchPx": 3174,
+     "mismatchFrac": 0.2799,
+     "mismatchPx0": 4985,
+     "mismatchFrac0": 0.4396,
+     "shift": [
+      -1,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 8536,
+     "previewPx": 9115,
+     "previewCoveredByExport": 0.9494240263302249,
+     "exportCoveredByPreview": 1,
+     "mad": 2.036,
+     "unionMad": 40.42,
+     "mismatchPx": 3103,
+     "mismatchFrac": 0.3173,
+     "mismatchPx0": 3103,
+     "mismatchFrac0": 0.3173,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 10347,
+     "previewPx": 10435,
+     "previewCoveredByExport": 0.9779587925251557,
+     "exportCoveredByPreview": 1,
+     "mad": 1.054,
+     "unionMad": 37.71,
+     "mismatchPx": 3413,
+     "mismatchFrac": 0.2967,
+     "mismatchPx0": 4933,
+     "mismatchFrac0": 0.4288,
+     "shift": [
+      -1,
+      0
+     ]
+    }
+   ],
+   "parity": 0.949,
+   "maxUnionMad": 45.61,
+   "maxMismatchPx": 3413,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 3413 px (32% of the drawn area) after blurring away anti-aliasing",
+   "strictStatus": "WEAK"
+  },
+  {
+   "id": "rui:donut-chart",
+   "kind": "rui",
+   "exportMs": 7212,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 13548,
+     "previewPx": 13395,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.508,
+     "unionMad": 7.83,
+     "mismatchPx": 550,
+     "mismatchFrac": 0.0399,
+     "mismatchPx0": 550,
+     "mismatchFrac0": 0.0399,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 14221,
+     "previewPx": 14043,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.515,
+     "unionMad": 8.98,
+     "mismatchPx": 529,
+     "mismatchFrac": 0.0364,
+     "mismatchPx0": 529,
+     "mismatchFrac0": 0.0364,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 14220,
+     "previewPx": 14005,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.469,
+     "unionMad": 8.78,
+     "mismatchPx": 437,
+     "mismatchFrac": 0.0301,
+     "mismatchPx0": 499,
+     "mismatchFrac0": 0.0344,
+     "shift": [
+      -1,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 8.98,
+   "maxMismatchPx": 550,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 550 px (4% of the drawn area) after blurring away anti-aliasing",
+   "strictStatus": "WEAK"
+  },
+  {
+   "id": "rui:gauge-dial",
+   "kind": "rui",
+   "exportMs": 6165,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 6573,
+     "previewPx": 6460,
+     "previewCoveredByExport": 0.9990712074303405,
+     "exportCoveredByPreview": 1,
+     "mad": 1.411,
+     "unionMad": 7.45,
+     "mismatchPx": 168,
+     "mismatchFrac": 0.0252,
+     "mismatchPx0": 168,
+     "mismatchFrac0": 0.0252,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 6697,
+     "previewPx": 6583,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.349,
+     "unionMad": 5.32,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 6674,
+     "previewPx": 6572,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.303,
+     "unionMad": 5.01,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.999,
+   "maxUnionMad": 7.45,
+   "maxMismatchPx": 168,
+   "status": "PASS",
+   "strictStatus": "PASS"
+  }
+ ],
+ "errors": [],
+ "external": [
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ]
+}

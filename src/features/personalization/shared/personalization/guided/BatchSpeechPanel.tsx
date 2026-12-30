@@ -1,3 +1,4 @@
+import { underscoreFileStem, uniqueStems } from '../downloadFileName'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Layers } from 'lucide-react'
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
@@ -92,10 +93,18 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
 
   const clear = async () => { const s = readSaved(); queue.current?.cancel(); queue.current = null; if (s) { await idbQueueStore(s.batchId).clear(); await blobs.clearPrefix(`${s.batchId}/`) }; writeSaved(null); setRecovered(null); setNote(null); tick((n) => n + 1) }
 
+  // `a.download` with a non-ASCII name is saved by Chromium as "download": ASCII stems (accents folded, other scripts hashed), unique across the batch
+  const nameFor = (job: { label: string }) => {
+    const all = (queue.current?.getJobs() ?? []) as Array<{ label: string }>
+    const stems = uniqueStems(all.map((x) => underscoreFileStem(x.label)), '_')
+    const i = all.findIndex((x) => x === job)
+    return i >= 0 ? stems[i] : underscoreFileStem(job.label)
+  }
+
   const save = async (job: BatchJob<SpeechJobResult>) => {
     const key = job.result?.audioKey; if (!key) return
     const b = await blobs.get(key); if (!b) { setError('The audio is no longer stored in this browser.'); return }
-    const url = URL.createObjectURL(b); const a = document.createElement('a'); a.href = url; a.download = `${job.label.replace(/[^\w-]+/g, '_')}.wav`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000)
+    const url = URL.createObjectURL(b); const a = document.createElement('a'); a.href = url; a.download = `${nameFor(job)}.wav`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000)
   }
 
   const q = queue.current

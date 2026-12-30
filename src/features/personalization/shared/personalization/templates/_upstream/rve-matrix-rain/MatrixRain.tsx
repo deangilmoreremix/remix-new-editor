@@ -45,7 +45,13 @@
 //   upstream line 53  Math.floor((frame + i) / 5)  ->  / charSwapFrames (default 5)
 //
 // ADDED (not present upstream): `import React from "react";`, the prop
-// types, `defaultMatrixRainProps`, a trailing `export default`.
+// types, `defaultMatrixRainProps`, a trailing `export default`, and
+// (slice final35, export only) the `exportGlowCopy` prop: Chromium paints a
+// text-shadow at its own colour alpha whatever the glyph colour's alpha is,
+// the web renderer draws the shadow with the glyph's alpha (alpha 0.4 glyph =
+// 0.4 x shadow). With `exportGlowCopy` each drop is a glow element (an opaque
+// glyph placed far to the left, its shadow offset back by the same distance)
+// under a plain glyph without a shadow. Default false = upstream markup.
 //
 // NOT TOUCHED: the seeded `random(i)` drop layout (y, speed and initial char
 // all draw from the same seed, exactly as upstream) and the `% height` wrap.
@@ -69,6 +75,8 @@ export type MatrixRainProps = {
   fontWeight?: React.CSSProperties["fontWeight"];
   glow?: string;
   charSwapFrames?: number;
+  /** Export only: glow and glyph as two elements so the glow keeps its own alpha (see the header). */
+  exportGlowCopy?: boolean;
 };
 
 export const defaultMatrixRainProps = {
@@ -84,7 +92,16 @@ export const defaultMatrixRainProps = {
   fontWeight: "bold" as React.CSSProperties["fontWeight"],
   glow: "0 0 8px rgba(59, 130, 246, 0.9)",
   charSwapFrames: 5,
+  exportGlowCopy: false,
 };
+
+const GLOW_FAR = 3000;
+
+/** `0 0 8px rgba(...)` -> the same shadow with its x offset moved by `dx` px (null when it is not `<x> <y> ...`). */
+export function shiftTextShadowX(shadow: string, dx: number): string | null {
+  const m = /^\s*(-?\d*\.?\d+)(?:px)?\s+(-?\d*\.?\d+)(?:px)?\s+(.*)$/.exec(shadow);
+  return m ? `${parseFloat(m[1]) + dx}px ${m[2]}px ${m[3]}` : null;
+}
 
 export const MatrixRain: React.FC<MatrixRainProps> = ({
   characters = defaultMatrixRainProps.characters,
@@ -99,6 +116,7 @@ export const MatrixRain: React.FC<MatrixRainProps> = ({
   fontWeight = defaultMatrixRainProps.fontWeight,
   glow = defaultMatrixRainProps.glow,
   charSwapFrames = defaultMatrixRainProps.charSwapFrames,
+  exportGlowCopy = defaultMatrixRainProps.exportGlowCopy,
 }) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
@@ -122,6 +140,20 @@ export const MatrixRain: React.FC<MatrixRainProps> = ({
     >
       {drops.map((drop, i) => {
         const y = (drop.y + frame * drop.speed) % height;
+        const alpha = 1 - (y / height) * fadeAmount;
+        const glyph = characters[Math.floor((frame + i) / charSwapFrames) % characters.length];
+        const shifted = exportGlowCopy && glow ? shiftTextShadowX(glow, GLOW_FAR) : null;
+        if (shifted) {
+          const base: React.CSSProperties = { position: "absolute", top: y, fontSize, fontFamily, fontWeight };
+          return (
+            <React.Fragment key={i}>
+              <div aria-hidden style={{ ...base, left: drop.x - GLOW_FAR, color: `rgb(${charRgb})`, textShadow: shifted }}>
+                {glyph}
+              </div>
+              <div style={{ ...base, left: drop.x, color: `rgba(${charRgb}, ${alpha})` }}>{glyph}</div>
+            </React.Fragment>
+          );
+        }
         return (
           <div
             key={i}
@@ -129,14 +161,14 @@ export const MatrixRain: React.FC<MatrixRainProps> = ({
               position: "absolute",
               left: drop.x,
               top: y,
-              color: `rgba(${charRgb}, ${1 - (y / height) * fadeAmount})`,
+              color: `rgba(${charRgb}, ${alpha})`,
               fontSize,
               fontFamily,
               fontWeight,
               textShadow: glow,
             }}
           >
-            {characters[Math.floor((frame + i) / charSwapFrames) % characters.length]}
+            {glyph}
           </div>
         );
       })}

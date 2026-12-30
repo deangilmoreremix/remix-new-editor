@@ -1,0 +1,222 @@
+{
+ "OPTS": {
+  "mode": "cancel51",
+  "tag": "c51",
+  "throttle": 6,
+  "cancelAtPct": 10
+ },
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 11573,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 1490,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "text": "READY FOR YOUR VIDEO\nLogos 1\nPhotos 3\nSAVE THIS BUSINESS\nREFRESH FROM THE WEBSITE\nCONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 1350,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32746,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 1078,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 6216,
+   "detail": {}
+  },
+  {
+   "step": "S1 choose export options in the real UI",
+   "ok": true,
+   "ms": 689,
+   "detail": {
+    "sizeNote": "File size in pixels: 1920 × 1080.",
+    "formatMsg": [],
+    "formats": [
+     "auto",
+     "mp4",
+     "webm",
+     "gif",
+     "webp"
+    ],
+    "aspectOptions": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:5",
+     "4:3",
+     "21:9"
+    ]
+   }
+  },
+  {
+   "step": "4d approve",
+   "ok": true,
+   "ms": 801,
+   "detail": {}
+  },
+  {
+   "step": "S2 throttled render, cancel mid-render, next render works",
+   "ok": true,
+   "ms": 309354,
+   "detail": {
+    "throttle": 6,
+    "trace": [
+     [
+      33,
+      0
+     ],
+     [
+      64,
+      0
+     ],
+     [
+      94,
+      0
+     ],
+     [
+      125,
+      0
+     ],
+     [
+      156,
+      0
+     ],
+     [
+      187,
+      0
+     ],
+     [
+      217,
+      0
+     ],
+     [
+      248,
+      0
+     ]
+    ],
+    "pctAtCancel": 0,
+    "cancelVisible": 1,
+    "stopMs": 6278,
+    "before": {
+     "urls": {
+      "created": 1,
+      "revoked": 0,
+      "live": 1
+     },
+     "workers": {
+      "created": 0,
+      "terminated": 0,
+      "alive": 0
+     },
+     "videoEls": 0,
+     "heapMB": 157
+    },
+    "during": {
+     "urls": {
+      "created": 3,
+      "revoked": 0,
+      "live": 3
+     },
+     "workers": {
+      "created": 2,
+      "terminated": 0,
+      "alive": 2
+     },
+     "videoEls": 0,
+     "heapMB": 169
+    },
+    "after": {
+     "urls": {
+      "created": 3,
+      "revoked": 2,
+      "live": 1
+     },
+     "workers": {
+      "created": 2,
+      "terminated": 2,
+      "alive": 0
+     },
+     "videoEls": 0,
+     "heapMB": 193
+    },
+    "renderBtn": {
+     "visible": 1,
+     "disabled": false
+    },
+    "finishedAfterCancel": 0,
+    "downloadsAfterCancel": 0,
+    "next": {
+     "finished": 1,
+     "downloads": [
+      "personalized-my7zja6k.mp4"
+     ],
+     "secondS": 40.496,
+     "res": {
+      "urls": {
+       "created": 7,
+       "revoked": 4,
+       "live": 3
+      },
+      "workers": {
+       "created": 4,
+       "terminated": 4,
+       "alive": 0
+      },
+      "videoEls": 1,
+      "heapMB": 166
+     }
+    }
+   }
+  }
+ ],
+ "downloads": [
+  "personalized-my7zja6k.mp4"
+ ],
+ "dlFiles": [
+  "/tmp/claude-0/s/642985684886/scratchpad/f51/cancel/c51-0-personalized-my7zja6k.mp4"
+ ],
+ "log": {
+  "ai": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "pageErrors": [],
+  "api": 14
+ }
+}

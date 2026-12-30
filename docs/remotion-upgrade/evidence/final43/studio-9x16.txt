@@ -1,0 +1,9 @@
+PASS st-ar-9x16           export-vs-preview hot=0
+PASS st-he-9x16           export-vs-preview hot=0
+PASS st-hi-9x16           export-vs-preview hot=0
+PASS st-ja-9x16           export-vs-preview hot=4
+PASS st-zh-9x16           export-vs-preview hot=0
+PASS st-ko-9x16           export-vs-preview hot=0
+PASS st-th-9x16           export-vs-preview hot=0
+PASS st-emoji-9x16        export-vs-preview hot=0
+failures 0
