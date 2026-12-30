@@ -200,9 +200,22 @@ describe('landing demo sections', () => {
     const s = StudioGoalsSection();
     expect(s.querySelectorAll('h2').length).toBe(1);
     expect(s.querySelectorAll('h3').length).toBe(STUDIO_GOALS.length);
-    expect(s.querySelectorAll('a[href^="/studios/"]').length).toBe(STUDIO_GOALS.reduce((n, g) => n + g.slugs.length, 0) + 1);
-    expect(s.querySelector('a[href="/studios/ai-influencer/"]').textContent).toMatch(/consistent AI influencer/i);
-    expect(s.querySelector('a[href="/studios/ai-influencer/"]').textContent).toMatch(/Watch tour · \d+:\d\d/);
+    expect(s.querySelectorAll('a[href^="/studios/"]').length).toBe(STUDIO_GOALS.reduce((n, g) => n + g.slugs.length + g.steps.length, 0) + 1);
+    expect(s.querySelector('li > a.group[href="/studios/ai-influencer/"]').textContent).toMatch(/consistent AI influencer/i);
+    expect(s.querySelector('li > a.group[href="/studios/ai-influencer/"]').textContent).toMatch(/Watch tour · \d+:\d\d/);
+  });
+
+  it('Studio goals show the same outcome details as /outcomes, collapsed in a native <details>', () => {
+    const s = StudioGoalsSection();
+    const details = s.querySelectorAll('details');
+    expect(details.length).toBe(STUDIO_GOALS.length);
+    STUDIO_GOALS.forEach((g, i) => {
+      const d = details[i];
+      expect(d.open).toBe(false);
+      for (const text of [...g.steps.map((x) => x.text), ...g.need, ...g.get, ...g.limits]) expect(d.textContent).toContain(text);
+      expect(d.querySelector(`a[href="/outcomes/#${g.id}"]`)).toBeTruthy();
+    });
+    expect(s.querySelector('a[href="/outcomes/"]')).toBeTruthy();
   });
 
   it('former dead buttons are real in-page links, and engine app links are always visible', () => {
