@@ -1,14 +1,15 @@
 import { makeRecord, type RawAnalysis, type StoredAnalysis } from './analysisRecord'
 import type { AnalysisStore } from './indexCache'
 import { readDescriptions, readOnScreenText, readSpeech } from './readers'
+import { readVisualTags } from './visualTags'
 import type { Shot } from './shots'
 import { sourceKeyOf } from './sourceKey'
 import { readFrame, readStructure } from './structureClient'
 import type { StructureResult } from './structureTypes'
 
 /** Which optional readers to run. Scenes (shots, thumbnails, sound level) always run and need no download. */
-export interface Stages { ocr: boolean; speech: boolean; describe: false | 'clip' | 'florence' }
-export type StageName = 'scenes' | 'text' | 'speech' | 'describe'
+export interface Stages { ocr: boolean; speech: boolean; describe: false | 'clip' | 'florence'; /** recognise objects, products, services and activities */ visual?: boolean }
+export type StageName = 'scenes' | 'text' | 'speech' | 'describe' | 'visual'
 export interface PipelineProgress { stage: StageName; progress: number; message?: string }
 type Keyframe = { atSec: number; blob: Blob }
 
@@ -18,6 +19,7 @@ export interface PipelineDeps {
   text: typeof readOnScreenText
   speech: (file: Blob, o: { signal?: AbortSignal; onProgress?: (p: number, m?: string) => void }) => ReturnType<typeof readSpeech>
   describe: typeof readDescriptions
+  visual?: typeof readVisualTags
 }
 export const realDeps: PipelineDeps = {
   structure: (file, o) => readStructure(file, o),
@@ -25,18 +27,21 @@ export const realDeps: PipelineDeps = {
   text: readOnScreenText,
   speech: async (file, o) => { const url = URL.createObjectURL(file); try { return await readSpeech(url, o) } finally { URL.revokeObjectURL(url) } },
   describe: readDescriptions,
+  visual: readVisualTags,
 }
 
 export const hasStage = {
   ocr: (r: StoredAnalysis) => r.raw.ocr !== null,
   speech: (r: StoredAnalysis) => r.raw.words !== null,
   describe: (r: StoredAnalysis) => r.raw.describedBy != null,
+  visual: (r: StoredAnalysis) => r.raw.tags != null,
 }
 /** Readers the person asked for that this analysis does not have yet (what a run would still have to do). */
-export const missingStages = (rec: StoredAnalysis | null | undefined, want: Stages): Array<'ocr' | 'speech' | 'describe'> => [
+export const missingStages = (rec: StoredAnalysis | null | undefined, want: Stages): Array<'ocr' | 'speech' | 'describe' | 'visual'> => [
   ...(want.ocr && (!rec || !hasStage.ocr(rec)) ? ['ocr' as const] : []),
   ...(want.speech && (!rec || !hasStage.speech(rec)) ? ['speech' as const] : []),
   ...(want.describe && (!rec || !hasStage.describe(rec)) ? ['describe' as const] : []),
+  ...(want.visual && (!rec || !hasStage.visual(rec)) ? ['visual' as const] : []),
 ]
 
 const abort = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' })
@@ -89,6 +94,11 @@ export async function analyzeVideoSource(file: Blob, o: { name?: string; stages:
     say('describe', 0, 'Starting the scene describer…')
     const found = await deps.describe(o.stages.describe, rec.raw.shots, await getKeyframes(), { signal: o.signal, onProgress: (p, m) => say('describe', p, m) })
     await commit({ descriptions: [...(rec.raw.descriptions ?? []).filter((d) => d.source === 'manual'), ...found], describedBy: o.stages.describe })
+  }
+  if (todo.includes('visual')) {
+    say('visual', 0, 'Starting the object recogniser…')
+    const tags = await (deps.visual ?? readVisualTags)(rec.raw.shots, await getKeyframes(), { signal: o.signal, onProgress: (p, m) => say('visual', p, m) })
+    await commit({ tags })
   }
   return { record: rec, reused: reused && todo.length === 0 }
 }

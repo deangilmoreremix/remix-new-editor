@@ -1,0 +1,266 @@
+{
+  "a woman in a gym": [
+    {
+      "i": 0,
+      "rank": 3,
+      "band": "weak",
+      "text": "Fit with your line: weak (37%, similarity 0.22), rank 3"
+    },
+    {
+      "i": 1,
+      "rank": 1,
+      "band": "possible",
+      "text": "Fit with your line: possible (63%, similarity 0.26), rank 1 · best fit"
+    },
+    {
+      "i": 2,
+      "rank": 7,
+      "band": "weak",
+      "text": "Fit with your line: weak (17%, similarity 0.18), rank 7"
+    },
+    {
+      "i": 3,
+      "rank": 2,
+      "band": "possible",
+      "text": "Fit with your line: possible (43%, similarity 0.23), rank 2"
+    },
+    {
+      "i": 4,
+      "rank": 4,
+      "band": "weak",
+      "text": "Fit with your line: weak (34%, similarity 0.21), rank 4"
+    },
+    {
+      "i": 5,
+      "rank": 5,
+      "band": "weak",
+      "text": "Fit with your line: weak (32%, similarity 0.21), rank 5"
+    },
+    {
+      "i": 6,
+      "rank": 6,
+      "band": "weak",
+      "text": "Fit with your line: weak (31%, similarity 0.20), rank 6"
+    }
+  ],
+  "cooking food over a campfire": [
+    {
+      "i": 0,
+      "rank": 5,
+      "band": "weak",
+      "text": "Fit with your line: weak (23%, similarity 0.19), rank 5"
+    },
+    {
+      "i": 1,
+      "rank": 4,
+      "band": "weak",
+      "text": "Fit with your line: weak (27%, similarity 0.20), rank 4"
+    },
+    {
+      "i": 2,
+      "rank": 1,
+      "band": "strong",
+      "text": "Fit with your line: strong (78%, similarity 0.29), rank 1 · best fit"
+    },
+    {
+      "i": 3,
+      "rank": 3,
+      "band": "weak",
+      "text": "Fit with your line: weak (33%, similarity 0.21), rank 3"
+    },
+    {
+      "i": 4,
+      "rank": 7,
+      "band": "weak",
+      "text": "Fit with your line: weak (15%, similarity 0.18), rank 7"
+    },
+    {
+      "i": 5,
+      "rank": 2,
+      "band": "possible",
+      "text": "Fit with your line: possible (46%, similarity 0.23), rank 2"
+    },
+    {
+      "i": 6,
+      "rank": 6,
+      "band": "weak",
+      "text": "Fit with your line: weak (23%, similarity 0.19), rank 6"
+    }
+  ],
+  "a bottle of shampoo": [
+    {
+      "i": 0,
+      "rank": 1,
+      "band": "strong",
+      "text": "Fit with your line: strong (74%, similarity 0.28), rank 1 · best fit"
+    },
+    {
+      "i": 1,
+      "rank": 4,
+      "band": "weak",
+      "text": "Fit with your line: weak (34%, similarity 0.21), rank 4"
+    },
+    {
+      "i": 2,
+      "rank": 6,
+      "band": "weak",
+      "text": "Fit with your line: weak (24%, similarity 0.19), rank 6"
+    },
+    {
+      "i": 3,
+      "rank": 2,
+      "band": "possible",
+      "text": "Fit with your line: possible (47%, similarity 0.23), rank 2"
+    },
+    {
+      "i": 4,
+      "rank": 7,
+      "band": "weak",
+      "text": "Fit with your line: weak (22%, similarity 0.19), rank 7"
+    },
+    {
+      "i": 5,
+      "rank": 3,
+      "band": "possible",
+      "text": "Fit with your line: possible (47%, similarity 0.23), rank 3"
+    },
+    {
+      "i": 6,
+      "rank": 5,
+      "band": "weak",
+      "text": "Fit with your line: weak (34%, similarity 0.21), rank 5"
+    }
+  ],
+  "a diamond ring in a small box": [
+    {
+      "i": 0,
+      "rank": 4,
+      "band": "weak",
+      "text": "Fit with your line: weak (31%, similarity 0.21), rank 4"
+    },
+    {
+      "i": 1,
+      "rank": 7,
+      "band": "weak",
+      "text": "Fit with your line: weak (24%, similarity 0.19), rank 7"
+    },
+    {
+      "i": 2,
+      "rank": 3,
+      "band": "possible",
+      "text": "Fit with your line: possible (39%, similarity 0.22), rank 3"
+    },
+    {
+      "i": 3,
+      "rank": 6,
+      "band": "weak",
+      "text": "Fit with your line: weak (27%, similarity 0.20), rank 6"
+    },
+    {
+      "i": 4,
+      "rank": 1,
+      "band": "possible",
+      "text": "Fit with your line: possible (55%, similarity 0.25), rank 1 · best fit"
+    },
+    {
+      "i": 5,
+      "rank": 2,
+      "band": "possible",
+      "text": "Fit with your line: possible (52%, similarity 0.24), rank 2"
+    },
+    {
+      "i": 6,
+      "rank": 5,
+      "band": "weak",
+      "text": "Fit with your line: weak (29%, similarity 0.20), rank 5"
+    }
+  ],
+  "a man making espresso with a coffee machine": [
+    {
+      "i": 0,
+      "rank": 3,
+      "band": "weak",
+      "text": "Fit with your line: weak (28%, similarity 0.20), rank 3"
+    },
+    {
+      "i": 1,
+      "rank": 6,
+      "band": "weak",
+      "text": "Fit with your line: weak (14%, similarity 0.18), rank 6"
+    },
+    {
+      "i": 2,
+      "rank": 2,
+      "band": "weak",
+      "text": "Fit with your line: weak (31%, similarity 0.21), rank 2"
+    },
+    {
+      "i": 3,
+      "rank": 4,
+      "band": "weak",
+      "text": "Fit with your line: weak (26%, similarity 0.20), rank 4"
+    },
+    {
+      "i": 4,
+      "rank": 7,
+      "band": "weak",
+      "text": "Fit with your line: weak (14%, similarity 0.17), rank 7"
+    },
+    {
+      "i": 5,
+      "rank": 1,
+      "band": "strong",
+      "text": "Fit with your line: strong (72%, similarity 0.28), rank 1 · best fit"
+    },
+    {
+      "i": 6,
+      "rank": 5,
+      "band": "weak",
+      "text": "Fit with your line: weak (24%, similarity 0.19), rank 5"
+    }
+  ],
+  "skiers on a snowy mountain at sunset": [
+    {
+      "i": 0,
+      "rank": 6,
+      "band": "weak",
+      "text": "Fit with your line: weak (6%, similarity 0.16), rank 6"
+    },
+    {
+      "i": 1,
+      "rank": 5,
+      "band": "weak",
+      "text": "Fit with your line: weak (9%, similarity 0.17), rank 5"
+    },
+    {
+      "i": 2,
+      "rank": 1,
+      "band": "weak",
+      "text": "Fit with your line: weak (36%, similarity 0.21), rank 1"
+    },
+    {
+      "i": 3,
+      "rank": 4,
+      "band": "weak",
+      "text": "Fit with your line: weak (12%, similarity 0.17), rank 4"
+    },
+    {
+      "i": 4,
+      "rank": 7,
+      "band": "weak",
+      "text": "Fit with your line: weak (6%, similarity 0.16), rank 7"
+    },
+    {
+      "i": 5,
+      "rank": 3,
+      "band": "weak",
+      "text": "Fit with your line: weak (17%, similarity 0.18), rank 3"
+    },
+    {
+      "i": 6,
+      "rank": 2,
+      "band": "weak",
+      "text": "Fit with your line: weak (23%, similarity 0.19), rank 2"
+    }
+  ]
+}

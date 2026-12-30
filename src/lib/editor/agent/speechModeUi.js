@@ -19,7 +19,7 @@ import { buildTtsTiming, transcribeAudioUrl } from './speechTiming.js';
 import { planSpeechFit } from './speechFit.js';
 import { visualCues } from '../../../features/personalization/shared/personalization/localAI/alignment/alignNarration';
 import { resolveLineFor } from '../personalize/perContact.js';
-import { planBusinessCues } from './speechBusinessCues.js';
+import { planBusinessCues, pictureChoices } from './speechBusinessCues.js';
 import { createWriteUi } from './speechWriteUi.js';
 
 const PRON_KEY = 'remix.smartSpeech.pronunciations';
@@ -36,6 +36,7 @@ export function createModeController(api) {
   ui.pron = ui.pron ?? '';
   ui.speakerVoices = ui.speakerVoices || {};
   ui.approvedFacts = ui.approvedFacts || new Set();
+  ui.replacePicture = ui.replacePicture || {};
   ui.hybridVolume = ui.hybridVolume ?? 0.25;
   ui.human = ui.human || null;
   ui.note = ui.note || '';
@@ -213,6 +214,22 @@ export function createModeController(api) {
   }
   function defaultSpeakerVoice(k) { const v = api.voices(); return v.length ? v[(k * 3) % v.length][0] : d.voice; }
 
+  /** The picture a segment's cue shows: the recommended one, or the verified website picture the person chose instead. */
+  function swapped(seg) {
+    const fk = (seg.provenance || []).map((p) => p.key).find((k) => ui.replacePicture[k]);
+    const pick = fk ? pictureChoices(fk, ui.facts || []).find((c) => c.key === ui.replacePicture[fk]) : undefined;
+    return pick ? pick.imageUrl : seg.cue.imageUrl;
+  }
+  /** Offers the other verified pictures of this website in place of the recommended one (only for a ticked fact that has a picture). */
+  function swapHtml(f, problem) {
+    if (problem || !f.imageUrl || !ui.approvedFacts.has(f.key)) return '';
+    const choices = pictureChoices(f.key, ui.facts || []);
+    if (!choices.length) return '';
+    const cur = ui.replacePicture[f.key] || '';
+    const shown = choices.find((c) => c.key === cur);
+    return `<div class="speech-facts__swap"><label>Picture shown <select data-replace-picture="${esc(f.key)}"><option value="">Recommended: this fact’s own picture</option>${choices.map((c) => `<option value="${esc(c.key)}"${c.key === cur ? ' selected' : ''}>Use the picture of: ${esc(c.label)} (${esc(c.kind)})</option>`).join('')}</select></label>${shown ? `<small data-replaced-from>Replaced by a picture read from <a href="${esc(safeHttp(shown.sourceUrl))}" target="_blank" rel="noopener noreferrer">${esc(shown.sourceUrl.replace(/^https?:\/\//, '').slice(0, 40))}</a></small>` : ''}</div>`;
+  }
+
   function factsHtml() {
     const facts = ui.facts || [];
     const shotBtn = services.siteShot && ui.typed?.website && !facts.some((f) => f.kind === 'screenshot') ? `<div class="speech-modal__row"><button type="button" class="speech-modal__ghost" data-act="site-shot"${ui.shotBusy ? ' disabled' : ''}>${ui.shotBusy ? 'Taking the screenshot…' : 'Take a screenshot of the website'}</button>${ui.shotError ? `<span class="speech-modal__note" data-shot-error>${esc(ui.shotError)}</span>` : ''}</div>` : '';
@@ -223,7 +240,7 @@ export function createModeController(api) {
         const problem = factProblem(f); const url = safeHttp(f.sourceUrl);
         const shown = sanitizeUntrusted(f.name || f.text, 120);
         return `<label class="speech-facts__row${problem ? ' is-blocked' : ''}"><input type="checkbox" data-fact="${esc(f.key)}" ${ui.approvedFacts.has(f.key) ? 'checked' : ''} ${problem ? 'disabled' : ''}/> <span>${esc(shown)}${f.author ? ` — ${esc(sanitizeUntrusted(f.author, 40))}` : ''}</span>
-          <small>${problem ? esc(problem) : url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url.replace(/^https?:\/\//, '').slice(0, 40))}</a>` : ''}${f.imageUrl ? ` · picture ${f.imageFrom === 'discovered-photo' ? 'matched by name' : 'from the page'}` : ''}</small></label>`; }).join('')}</fieldset>` : ''; }).join('')}
+          <small>${problem ? esc(problem) : url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url.replace(/^https?:\/\//, '').slice(0, 40))}</a>` : ''}${f.imageUrl ? ` · picture ${f.imageFrom === 'discovered-photo' ? 'matched by name' : 'from the page'}` : ''}</small></label>${swapHtml(f, problem)}`; }).join('')}</fieldset>` : ''; }).join('')}
       ${ui.skipped?.length ? `<p class="speech-modal__note">Left out: ${ui.skipped.map((s) => esc(`${s.key} (${s.reason})`)).join('; ')}.</p>` : ''}</div>`;
   }
 
@@ -544,14 +561,14 @@ export function createModeController(api) {
       if (ui.mode === 'website' && services.cueLayers) {
         const keys = new Set((seg.provenance || []).map((p) => p.key).filter(Boolean));
         const cl = services.cueLayers();
-        const plan = planBusinessCues({ facts: (ui.facts || []).filter((f) => keys.has(f.key)), approved: [...keys].filter((k) => ui.approvedFacts.has(k)), typed: ui.typed || {}, layers: cl.layers, takenLayers, timing, language: language(), fps: cl.fps, trackStartSec: startSec, totalFrames: 0 })  // the video length is checked once every line is added (the timeline may grow to hold them): see addCues;
+        const plan = planBusinessCues({ facts: (ui.facts || []).filter((f) => keys.has(f.key)), approved: [...keys].filter((k) => ui.approvedFacts.has(k)), replace: ui.replacePicture, pool: ui.facts || [], typed: ui.typed || {}, layers: cl.layers, takenLayers, timing, language: language(), fps: cl.fps, trackStartSec: startSec, totalFrames: 0 })  // the video length is checked once every line is added (the timeline may grow to hold them): see addCues;
         for (const c of plan.cues) takenLayers.push(c.layerId);
         for (const c of plan.cues) cueRows.push({ planned: true, kind: c.kind, layerId: c.layerId, apply: c.apply, startFrame: c.startFrame, endFrame: c.endFrame, startSec: c.startSec, endSec: c.endSec, source: c.timingSource, provenance: c.provenance, alt: c.phrase });
         if (plan.skipped) warnings.push(plan.skipped);
         for (const r of plan.rejected) if (r.reason !== 'Not approved.') warnings.push(`${r.kind}: ${r.reason}`);
       } else if (seg.cue?.imageUrl) {
         const r = visualCues(timing?.words || [], cueTriggers([seg]), language(), timing?.source ?? null, audio.duration);
-        if (r.cues[0]) cueRows.push({ imageUrl: seg.cue.imageUrl, alt: seg.cue.alt || seg.cue.phrase, kind: seg.cue.kind, startSec: startSec + r.cues[0].startSec, endSec: startSec + audio.duration, source: r.cues[0].source });
+        if (r.cues[0]) cueRows.push({ imageUrl: swapped(seg),  alt: seg.cue.alt || seg.cue.phrase, kind: seg.cue.kind, startSec: startSec + r.cues[0].startSec, endSec: startSec + audio.duration, source: r.cues[0].source });
         else warnings.push(`“${seg.cue.phrase}” was not heard in the line, so its picture was not placed.`);
       }
       const label = String(personal ? seg.fallback : seg.text);
@@ -706,6 +723,7 @@ export function createModeController(api) {
     const t = e.target;
     if (writeUi.onChange(t)) return true;
     if (t.dataset?.segApprove) { const s = seg(t.dataset.segApprove); if (s) { s.approved = t.checked; draw(); } return true; }
+    if (t.dataset?.replacePicture) { if (t.value) ui.replacePicture[t.dataset.replacePicture] = t.value; else delete ui.replacePicture[t.dataset.replacePicture]; draw(); return true; }
     if (t.dataset?.fact) { if (t.checked) ui.approvedFacts.add(t.dataset.fact); else ui.approvedFacts.delete(t.dataset.fact); rebuildWebsite(); draw(); return true; }
     if (t.dataset?.speakerVoice) { ui.speakerVoices[t.dataset.speakerVoice] = t.value; return true; }
     if (t.dataset?.analyzeOcr !== undefined) { ui.analyzeOcr = t.checked; return true; }
