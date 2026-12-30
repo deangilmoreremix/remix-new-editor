@@ -1,0 +1,29 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "sarah__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, this video is for Maple Dental. Free checkup.",
+      "heard": "Hi Sarah, this video is for Maple Dental. Free check up."
+    },
+    {
+      "lang": "marcus__en",
+      "similarity": 1,
+      "expected": "Hi Marcus, this video is for Blue Lake Veterinary. Free vaccination day and a complimentary nail trim for every pet this month.",
+      "heard": "Hi Marcus, this video is for Blue Lake Veterinary, Free Vaccination Day and a complimentary nail trim for every pet this month."
+    },
+    {
+      "lang": "daniel__en",
+      "similarity": 1,
+      "expected": "Hi Daniel, this video is for XYZ Bakery. Free tasting as loved by Maple Dental.",
+      "heard": "Hi Daniel, this video is for XYZ Bakery. Free tasting as loved by Maple Dental."
+    },
+    {
+      "lang": "dan__en",
+      "similarity": 1,
+      "expected": "Hi Dan, this video is for dan at pine test. Free polish.",
+      "heard": "Hi Dan, this video is for Dan at Pine.test, free polish."
+    }
+  ]
+}

@@ -1,0 +1,491 @@
+[
+  {
+    "t": "2026-12-30T11:25:39.364Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-30T11:25:39.711Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3425/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-30T11:25:40.692Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/0d5fac63-21ca-4784-91f1-685a2a2c9def"
+  },
+  {
+    "t": "2026-12-30T11:25:40.793Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:25:41.098Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/d48a01aa-f531-42e6-b2b8-72511f044df1"
+  },
+  {
+    "t": "2026-12-30T11:25:41.806Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:25:43.817Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:25:46.051Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-30T11:25:46.197Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-30T11:25:46.268Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3425/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-30T11:25:46.434Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-30T11:25:48.080Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:25:48.279Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:25:50.485Z",
+    "k": "auto-mapped columns",
+    "v": [
+      "First Name",
+      "Business Name",
+      "Email",
+      "Offer",
+      "Call To Action",
+      "Voice",
+      "Pronunciation (Name = how to say it)"
+    ]
+  },
+  {
+    "t": "2026-12-30T11:25:50.677Z",
+    "k": "recipient checks",
+    "v": "Maple Dental Ready “Hi Sarah, this video is for Maple Dental. Free checkup.” Blue Lake Veterinary Ready “Hi Marcus, this video is for Blue Lake Veterinary. Free vaccination day and a complimentary nail trim for every pet this month.” XYZ Bakery Ready “Hi Daniel, this video is for XYZ Bakery. Free tasting as loved by Maple Dental.” Maple Dental Duplicate of row-2 (will be skipped) Iron Anchor Roofing Missing offer dan@pine.test Ready “Hi Dan, this video is for dan@pine.test. Free polish.”"
+  },
+  {
+    "t": "2026-12-30T11:25:50.982Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3425/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T11:25:59.077Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/b9ebf9a8-1847-4fea-be38-a3fbc52e5eff"
+  },
+  {
+    "t": "2026-12-30T11:25:59.160Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/cd0f0bb1-7990-4c14-8e74-28f8855f653c"
+  },
+  {
+    "t": "2026-12-30T11:26:05.271Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/cd0f0bb1-7990-4c14-8e74-28f8855f653c"
+  },
+  {
+    "t": "2026-12-30T11:26:05.304Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/b9ebf9a8-1847-4fea-be38-a3fbc52e5eff"
+  },
+  {
+    "t": "2026-12-30T11:26:05.558Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:26:06.820Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:26:09.081Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:26:11.448Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/a3706b38-a4d3-4c42-950f-3ccb82d20378"
+  },
+  {
+    "t": "2026-12-30T11:26:11.474Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/ab8df336-7eff-43a0-b542-c99f6dd16988"
+  },
+  {
+    "t": "2026-12-30T11:26:13.528Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-30T11:26:22.083Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/ab8df336-7eff-43a0-b542-c99f6dd16988"
+  },
+  {
+    "t": "2026-12-30T11:26:22.112Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/a3706b38-a4d3-4c42-950f-3ccb82d20378"
+  },
+  {
+    "t": "2026-12-30T11:26:22.369Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:26:23.630Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:26:25.892Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:26:27.105Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/145a1f2c-c09d-4dd9-8ed3-eac9ba341437"
+  },
+  {
+    "t": "2026-12-30T11:26:27.131Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/77fb7c94-43d4-4104-ad5b-d3231a3b3132"
+  },
+  {
+    "t": "2026-12-30T11:26:30.220Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-30T11:26:35.283Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/77fb7c94-43d4-4104-ad5b-d3231a3b3132"
+  },
+  {
+    "t": "2026-12-30T11:26:35.310Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/145a1f2c-c09d-4dd9-8ed3-eac9ba341437"
+  },
+  {
+    "t": "2026-12-30T11:26:35.568Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:26:36.851Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:26:39.112Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:26:40.114Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/288d125f-bd7c-4cf9-94d9-e1fe6af5aa55"
+  },
+  {
+    "t": "2026-12-30T11:26:40.139Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/f0e3e6e7-5304-4adf-8b87-71122c71a6cc"
+  },
+  {
+    "t": "2026-12-30T11:26:43.205Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-30T11:26:45.257Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/f0e3e6e7-5304-4adf-8b87-71122c71a6cc"
+  },
+  {
+    "t": "2026-12-30T11:26:45.280Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/288d125f-bd7c-4cf9-94d9-e1fe6af5aa55"
+  },
+  {
+    "t": "2026-12-30T11:26:45.494Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:26:46.506Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:26:48.272Z",
+    "k": "finished",
+    "v": "Finished · 4 of 4 done"
+  },
+  {
+    "t": "2026-12-30T11:26:48.272Z",
+    "k": "run 1 seconds",
+    "v": 57.367
+  },
+  {
+    "t": "2026-12-30T11:26:48.419Z",
+    "k": "manifest analysis (BAT-036)",
+    "v": {
+      "runsThisSession": 1,
+      "sharedByRecipients": 4
+    }
+  },
+  {
+    "t": "2026-12-30T11:26:48.555Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:26:48.629Z",
+    "k": "job QA",
+    "v": {
+      "Maple Dental Done 5.01s · 0.16 MB · avc/": {
+        "head": "Quality check: no failure · 17 passed · 1 not checked",
+        "rows": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "text": "Audio is not silent / clipped. No audio was given to check."
+          }
+        ]
+      },
+      "Blue Lake Veterinary Done 8.98s · 0.32 M": {
+        "head": "Quality check: no failure · 17 passed · 1 not checked",
+        "rows": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "text": "Audio is not silent / clipped. No audio was given to check."
+          }
+        ]
+      },
+      "XYZ Bakery Done 5.97s · 0.22 MB · avc/aa": {
+        "head": "Quality check: something to fix · 16 passed · 1 to fix · 1 not checked",
+        "rows": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "text": "Audio is not silent / clipped. No audio was given to check."
+          },
+          {
+            "id": "personalizedContent",
+            "status": "fail",
+            "text": "Only this recipient’s content. This video contains another recipient’s business \"Maple Dental\". Check the recipient’s row and the line for a value that belongs to someone else."
+          }
+        ]
+      },
+      "dan@pine.test Done 5.01s · 0.16 MB · avc": {
+        "head": "Quality check: no failure · 16 passed · 1 to look at · 1 not checked",
+        "rows": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "text": "Audio is not silent / clipped. No audio was given to check."
+          },
+          {
+            "id": "recipientMapping",
+            "status": "warn",
+            "text": "Recipient columns matched correctly. The business \"dan@pine.test\" looks like an e-mail address. Check which column is matched to the name and to the business."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "t": "2026-12-30T11:27:00.751Z",
+    "k": "files",
+    "v": [
+      {
+        "who": "Sarah",
+        "file": "v-1.mp4",
+        "duration": 5.013333,
+        "mean": -22.3,
+        "max": -4.1,
+        "sound": {
+          "first": 0.357083,
+          "last": 3.7434,
+          "total": 5.013333
+        },
+        "speechSecInManifest": 3.66,
+        "voice": "en_US-lessac-medium",
+        "speechKey": "3ecdd87f629b4af32c47654e275cfb32c64d726a747a255b8afbe092e47e695c",
+        "heard": "Hi Sarah, this video is for Maple Dental. Free check up.",
+        "similarity": 1
+      },
+      {
+        "who": "Marcus",
+        "file": "v-2.mp4",
+        "duration": 8.981333,
+        "mean": -17.2,
+        "max": -1.7,
+        "sound": {
+          "first": 0.332,
+          "last": 8.981333,
+          "total": 8.981333
+        },
+        "speechSecInManifest": 8.66,
+        "voice": "en_GB-alan-low",
+        "speechKey": "3dfaf4f3fe0548f2c88ec1f8286333fd11784e9debba1a1f88f212c7f5961c7c",
+        "heard": "Hi Marcus, this video is for Blue Lake Veterinary, Free Vaccination Day and a complimentary nail trim for every pet this month.",
+        "similarity": 1
+      },
+      {
+        "who": "Daniel",
+        "file": "v-3.mp4",
+        "duration": 5.973333,
+        "mean": -21.9,
+        "max": -5.1,
+        "sound": {
+          "first": 0.333229,
+          "last": 5.973333,
+          "total": 5.973333
+        },
+        "speechSecInManifest": 5.64,
+        "voice": "en_US-lessac-medium",
+        "speechKey": "452e1b67a244360daa50e7cf6e76f5664ffb7770555a3844e67d08ed70f90be2",
+        "heard": "Hi Daniel, this video is for XYZ Bakery. Free tasting as loved by Maple Dental.",
+        "similarity": 1
+      },
+      {
+        "who": "Dan",
+        "file": "v-4.mp4",
+        "duration": 5.013333,
+        "mean": -22.6,
+        "max": -5.6,
+        "sound": {
+          "first": 0.362937,
+          "last": 4.3046,
+          "total": 5.013333
+        },
+        "speechSecInManifest": 4.2,
+        "voice": "en_US-lessac-medium",
+        "speechKey": "5c35b4a84523c263ef766bdd1b01bfbfa3db957bfdf54a81659e60031c6c7787",
+        "heard": "Hi Dan, this video is for Dan at Pine.test, free polish.",
+        "similarity": 1
+      }
+    ]
+  },
+  {
+    "t": "2026-12-30T11:27:00.771Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-30T11:27:06.159Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/d481e8fc-5870-41b4-9365-d304d43188ff"
+  },
+  {
+    "t": "2026-12-30T11:27:06.183Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/2b992081-88e8-4f68-b967-fad17f9d3bb8"
+  },
+  {
+    "t": "2026-12-30T11:27:11.547Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/2b992081-88e8-4f68-b967-fad17f9d3bb8"
+  },
+  {
+    "t": "2026-12-30T11:27:11.572Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/d481e8fc-5870-41b4-9365-d304d43188ff"
+  },
+  {
+    "t": "2026-12-30T11:27:11.834Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:27:13.095Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:27:13.792Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3425/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T11:27:15.355Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:27:19.734Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-30T11:27:21.309Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/1525c8e6-65f0-4a78-a005-b6f48f10dce7"
+  },
+  {
+    "t": "2026-12-30T11:27:21.344Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/345b8d48-ecbb-4acd-bfdc-862d0f6fd885"
+  },
+  {
+    "t": "2026-12-30T11:27:27.043Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/345b8d48-ecbb-4acd-bfdc-862d0f6fd885"
+  },
+  {
+    "t": "2026-12-30T11:27:27.061Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3425/1525c8e6-65f0-4a78-a005-b6f48f10dce7"
+  },
+  {
+    "t": "2026-12-30T11:27:27.322Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:27:28.585Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3425/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T11:27:28.891Z",
+    "k": "cache (BAT-034)",
+    "v": {
+      "run1": {
+        "key": "3ecdd87f629b4af32c47654e275cfb32c64d726a747a255b8afbe092e47e695c",
+        "hit": true
+      },
+      "run2": {
+        "key": "3ecdd87f629b4af32c47654e275cfb32c64d726a747a255b8afbe092e47e695c",
+        "hit": true
+      },
+      "run3": {
+        "key": "7e2c9cd8884ae54e9e0ca033740246493b08e3efd04ccdd0ac577296372d48e7",
+        "hit": false,
+        "speed": 0.8
+      }
+    }
+  }
+]

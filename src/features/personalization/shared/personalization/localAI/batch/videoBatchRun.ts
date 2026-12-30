@@ -87,12 +87,15 @@ export class VideoBatchRun {
   private heapTimer: ReturnType<typeof setInterval> | null = null
   private peakHeap = 0
   private sessionIds = new Set<string>()
+  /** How many times the approved design was analysed for this run (the one analysis is shared by every recipient; recorded in the manifest). */
+  private analysisRuns = 0
 
   private constructor(readonly persisted: PersistedRun, private svc: RunServices) {
     this.blobs = svc.blobs ?? idbBlobStore(VIDEO_BLOBS_PREFIX)
     this.cache = svc.cache ?? new SpeechCache()
     for (const r of persisted.recipients) this.recipients.set(r.id, r)
     const analysis = analyzeTemplate(persisted.template, persisted.config.outputHeight)
+    this.analysisRuns += 1
     const deps = svc.deps ?? browserDeps()
     const processor = personalizedVideoProcessor({
       config: persisted.config, analysis, recipients: this.recipients, blobs: this.blobs, cache: this.cache, deps,
@@ -198,6 +201,7 @@ export class VideoBatchRun {
       manifestVersion: 1, batchId: p.batchId, createdAt: p.createdAt, exportedAt: new Date().toISOString(),
       note: 'One MP4 per recipient, made in the browser with a free local voice. Spoken text and recipient fields are the data you supplied.',
       config: { provider: p.config.provider, voice: p.config.voice, language: p.config.language, speed: p.config.speed, script: p.config.script, visual: p.config.visual, startSec: p.config.startSec },
+      analysis: { runsThisSession: this.analysisRuns, sharedByRecipients: this.recipients.size },
       summary: this.summary(), items,
     }
   }

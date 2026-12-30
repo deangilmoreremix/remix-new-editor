@@ -91,6 +91,17 @@ describe('batch recipient QA', () => {
     expect(bad.firstProblem).toMatch(/Personalization filled in/)
     expect(qaForRecipient({ ...ok, texts: ['Hi Sarah'] }).checks.find((c) => c.id === 'recipientBusiness')?.status).toBe('fail')
   })
+  it('QA-023: another recipient\u2019s business inside this recipient\u2019s offer is a leak, a shorter name inside this recipient\u2019s own business is not', () => {
+    const others = [{ id: 'r9', name: 'Marcus', business: 'Blue Lake Veterinary' }, { id: 'r8', name: 'Dan', business: 'Maple' }]
+    const leak = qaForRecipient({ ...ok, offer: 'Free tasting as loved by Blue Lake Veterinary', texts: ['Hi Sarah', 'Acme Dental', 'Free tasting as loved by Blue Lake Veterinary'], others })
+    const row = leak.checks.find((c) => c.id === 'personalizedContent')
+    expect(row?.status).toBe('fail')
+    expect(row?.detail).toContain('another recipient’s business "Blue Lake Veterinary"')
+    expect(leak.blocked).toBe(true)
+    // "Maple" is part of this recipient's own business name: not a leak
+    const own = qaForRecipient({ id: 'r1', name: 'Sarah', business: 'Maple Dental', texts: ['Hi Sarah', 'Maple Dental'], others })
+    expect(own.checks.find((c) => c.id === 'personalizedContent')?.status).toBe('pass')
+  })
   it('summarises a batch and names the blocked recipients', () => {
     const r = qaForBatch([ok, { ...ok, id: 'r2', texts: ['{{x}}'] }])
     expect(r.ok).toBe(false)

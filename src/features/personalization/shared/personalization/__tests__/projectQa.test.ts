@@ -37,6 +37,23 @@ describe('runProjectQa', () => {
     expect(by(runProjectQa(base({ layers, recipient: { business: 'Other Co' } })), 'recipientBusiness')?.status).toBe('warn')
     expect(by(runProjectQa(base({ layers })), 'recipient')?.status).toBe('not-checked')
   })
+  it('QA-023/024: project details must be in an overlay, script or caption (the form echo does not count); a name or business that is really an e-mail address is a mapping problem', () => {
+    const layers = [layer({ id: 'b', kind: 'businessName', text: 'Acme Dental' }), layer({ id: 'o', kind: 'offer', text: 'Free whitening' })]
+    const ok = runProjectQa(base({ layers, recipient: { business: 'Acme Dental' }, expectedSpoken: { offer: 'Free whitening' } }))
+    expect(by(ok, 'personalizedContent')?.status).toBe('pass')
+    expect(by(ok, 'recipientMapping')?.status).toBe('pass')
+    // the offer is only in the client form text: not in the video
+    const echo = runProjectQa(base({ layers, texts: { 'form.cta': 'Call us today' }, recipient: { business: 'Acme Dental' }, expectedSpoken: { cta: 'Call us today', product: 'Whitening Gel' } }))
+    const miss = by(echo, 'personalizedContent')!
+    expect(miss.status).toBe('warn')
+    expect(miss.detail).toContain('call to action "Call us today"')
+    expect(miss.detail).toContain('product "Whitening Gel"')
+    expect(miss.action).toMatchObject({ op: 'openOverlay' })
+    const mapped = by(runProjectQa(base({ layers, recipient: { business: 'owner@acme.test', name: 'Sarah' } })), 'recipientMapping')!
+    expect(mapped.status).toBe('warn')
+    expect(mapped.detail).toMatch(/e-mail address/)
+    expect(by(runProjectQa(base({ layers })), 'recipientMapping')).toBeUndefined()
+  })
   it('reports pictures with no file, broken files, and unverifiable ones (not as passed)', () => {
     const logo = layer({ id: 'l', kind: 'logo', imageUrl: 'blob:logo' })
     expect(by(runProjectQa(base({ layers: [logo], assets: { 'blob:logo': { state: 'ok' } } })), 'images')?.status).toBe('pass')

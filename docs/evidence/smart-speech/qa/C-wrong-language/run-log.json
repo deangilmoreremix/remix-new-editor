@@ -1,0 +1,116 @@
+[
+  {
+    "t": "2026-12-30T11:06:57.899Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-30T11:06:58.179Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3425/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-30T11:06:59.712Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/007ec768-fd7d-46bb-a542-e88ea055720e"
+  },
+  {
+    "t": "2026-12-30T11:06:59.876Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/bd9fd3b0-590c-47f4-9f90-6eef1a6ad8b4"
+  },
+  {
+    "t": "2026-12-30T11:06:59.898Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:07:00.907Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:07:03.028Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:07:05.180Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-30T11:07:05.361Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-30T11:07:05.371Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-30T11:07:05.434Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3425/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-30T11:07:07.282Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:07:07.431Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:07:09.623Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3425/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T11:07:13.608Z",
+    "k": "window audio ready",
+    "v": {
+      "language": "es",
+      "text": "Welcome to Maple Dental. Our teeth whitening costs fifty dollars. Call us today "
+    }
+  },
+  {
+    "t": "2026-12-30T11:07:13.810Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3425/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T11:07:14.438Z",
+    "k": "console.warning",
+    "v": "Failed to cache ort-wasm-simd-threaded.asyncify.wasm: NetworkError: Failed to execute 'put' on 'Cache': Cache.put() encountered a network error"
+  },
+  {
+    "t": "2026-12-30T11:07:28.166Z",
+    "k": "listen",
+    "v": {
+      "heard": "The check could not run: token_ids must be a non-empty array of integers..",
+      "rows": []
+    }
+  },
+  {
+    "t": "2026-12-30T11:07:33.471Z",
+    "k": "window audio ready",
+    "v": {
+      "language": "en",
+      "text": "Bienvenido a Maple Dental. Nuestro blanqueamiento dental cuesta cincuenta dolare"
+    }
+  },
+  {
+    "t": "2026-12-30T11:07:42.902Z",
+    "k": "listen",
+    "v": {
+      "heard": "The recogniser heard: \"By Invernido and Maple Dental, New Strobe Lankwime into Dental Custer Syncune to Dollars, Lamehoy Pararizzo of Arsu's Sita.\"",
+      "rows": [
+        "heard-agree:review",
+        "heard-language:review"
+      ]
+    }
+  }
+]
