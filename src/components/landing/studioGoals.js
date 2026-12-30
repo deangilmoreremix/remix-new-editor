@@ -7,7 +7,7 @@
 export const STUDIO_GOALS = [
   { id: 'product-video', title: 'Sell a product with video', promise: 'Studio photos, motion and on-brand campaigns from one product shot.',
     slugs: ['product-shot-studio', 'photo-studio', 'animate-studio', 'campaign-studio'],
-    also: ['brand-studio', 'brand-dna-editor', 'asset-editor'],
+    also: ['brand-studio', 'brand-dna-editor', 'asset-editor', 'text-to-image', 'image-to-image', 'image-to-video'],
     steps: [
       { slug: 'product-shot-studio', text: 'Upload one sharp product photo and pick a scene preset. You get a product image to download. Its Ad video mode can also make a short ad from a script.' },
       { slug: 'photo-studio', text: 'Want a set instead? Upload the product and pick presets (30 to choose from), with your saved brand if you have one. You get one PNG per preset, and the shoot is saved to that brand.' },
@@ -20,7 +20,7 @@ export const STUDIO_GOALS = [
 
   { id: 'ai-influencer', title: 'Build an AI influencer', promise: 'A consistent face and voice you can put in every post.',
     slugs: ['ai-influencer', 'character-studio', 'avatar-studio', 'image-studio'],
-    also: ['audio-studio'],
+    also: ['audio-studio', 'text-to-image'],
     steps: [
       { slug: 'ai-influencer', text: 'Upload a reference photo, pick face, body and style attributes and a style preset. You get one still of your character. Save the one you like.' },
       { slug: 'character-studio', text: 'Upload that saved image as the reference face and describe a new outfit or scene. Repeat for each post, using the same reference every time to keep the face close.' },
@@ -33,7 +33,7 @@ export const STUDIO_GOALS = [
 
   { id: 'direct-film', title: 'Direct a film from an idea', promise: 'Plan scenes, set the camera, add effects and render.',
     slugs: ['storyboard-studio', 'cinema-studio', 'motion-director', 'ai-vfx-studio'],
-    also: ['cinema-templates', 'effects-studio', 'director', 'video-render'],
+    also: ['cinema-templates', 'effects-studio', 'director', 'video-render', 'text-to-video', 'image-to-video'],
     steps: [
       { slug: 'storyboard-studio', text: 'Describe the story. You get a board of shots with camera notes, narration and optional frame images, exportable as a PDF shot sheet or CSV.' },
       { slug: 'cinema-studio', text: 'Take a shot from your board, attach its frame as the start frame and set camera, lens, movement and film look. You carry the frame and the shot description across yourself, and get one clip per shot.' },
@@ -47,7 +47,7 @@ export const STUDIO_GOALS = [
 
   { id: 'story-video', title: 'Turn a topic or story into a finished video', promise: 'Script-to-video pipelines and motion graphics, with you approving the steps.',
     slugs: ['zack-d-studio', 'smartdrama', 'video-agent', 'motion-director'],
-    also: ['smart-video-academy'],
+    also: ['smart-video-academy', 'text-to-video'],
     steps: [
       { slug: 'zack-d-studio', text: 'For explainers: type a topic, edit and approve the script, then run character sheets, keyframes and clips. The final cut is assembled in your browser with optional voice-over, music and captions.' },
       { slug: 'smartdrama', text: 'For short drama: paste an idea or script and make it in one click, or step by step with editable characters, scenes and storyboard.' },
@@ -61,7 +61,7 @@ export const STUDIO_GOALS = [
 
   { id: 'watchable-content', title: 'Make content people watch', promise: 'Borrow proven prompt styles, generate, add captions and post on a schedule.',
     slugs: ['smart-video-viral', 'video-studio', 'smart-video-scheduler', 'smartsocial'],
-    also: ['effects-studio', 'image-studio', 'smartvid-studio'],
+    also: ['effects-studio', 'image-studio', 'smartvid-studio', 'text-to-image', 'text-to-video'],
     steps: [
       { slug: 'smart-video-viral', text: 'Browse prompts with preview media, then press "Create This Style". It opens a creation studio with the prompt filled in.' },
       { slug: 'video-studio', text: 'Edit the prompt, attach a start image if you have one, and generate. Use "Add AI Captions", then download or "Publish to Social".' },
@@ -75,7 +75,7 @@ export const STUDIO_GOALS = [
 
   { id: 'edit-repurpose', title: 'Edit and repurpose what you have', promise: 'Turn long footage and old videos into new cuts, captions and formats.',
     slugs: ['smartviddownloader', 'video-tools', 'timeline-editor', 'smartchat'],
-    also: ['workbench', 'director', 'video-render'],
+    also: ['workbench', 'director', 'video-render', 'video-to-video'],
     steps: [
       { slug: 'smartviddownloader', text: 'Paste a link to your own video. You get the file and a transcript with speaker labels. Files are kept on the server, so open and save the one you need.' },
       { slug: 'video-tools', text: 'Upload that file yourself and run AI Clipping, Luma Flash Reframe, a translation or captions. Download the result.' },
@@ -89,7 +89,7 @@ export const STUDIO_GOALS = [
 
   { id: 'fix-upscale', title: 'Fix, clean up and upscale', promise: 'Sharpen images, remove objects and watermarks, enhance video.',
     slugs: ['upscale-suite', 'edit-studio', 'video-tools', 'video-watermark-remover'],
-    also: ['image-studio'],
+    also: ['image-studio', 'image-to-image'],
     steps: [
       { slug: 'edit-studio', text: 'Upload a photo and pick a tool, such as Remove Object or Remove Background. Use "Use result as new source" to chain edits, then download.' },
       { slug: 'upscale-suite', text: 'Upload the downloaded image and pick an upscale method. You get a larger file.' },
