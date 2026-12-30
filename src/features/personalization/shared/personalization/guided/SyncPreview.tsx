@@ -3,11 +3,18 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import type { AudioTrack } from '../preview/audioMix'
 import { buildTrackTimingPlan, publishTrackPlan } from '../localAI/speech/trackTimingPlan'
 import { applyPauses, estimateOffset, planPauses, shiftWords } from '../localAI/alignment/timingAdjust'
+import { matchSemantic } from '../localAI/alignment/sceneMatch'
 import { transcribeAudioUrl } from '../../../../../lib/editor/agent/speechTiming.js'
 import { decodeToMono, encodeWav16 } from '../../../../../lib/audio/pcm.js'
 import { C, chipStyle, hintStyle, inputStyle, secondaryButtonStyle } from './tokens'
 
 const sec = (n: number) => `${n.toFixed(2)} s`
+/** What a picture layer is called: its own words, else the words in its file name ("whitening-visit.jpg" -> "whitening visit"). */
+const pictureName = (l: { text?: string; imageUrl?: string; kind: string }): string => {
+  if (l.text?.trim()) return l.text.trim()
+  const file = (l.imageUrl ?? '').split(/[?#]/)[0].split('/').pop() ?? ''
+  try { return decodeURIComponent(file).replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[-_+.]+/g, ' ').replace(/\b[0-9a-f]{8,}\b/gi, ' ').trim() } catch { return '' }
+}
 const TIMING_MB = 80
 
 /**
@@ -16,7 +23,7 @@ const TIMING_MB = 80
  * It reads the same plan the preview and the export read (localAI/speech/trackTimingPlan.ts); nothing here draws anything of its own.
  */
 export function SyncPreview({ track, onChange }: { track: AudioTrack; onChange: (patch: Partial<AudioTrack>) => void }): React.JSX.Element | null {
-  const { previewSettings } = useDemoPersonalize()
+  const { previewSettings, updatePreviewLayer } = useDemoPersonalize()
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [shift, setShift] = useState('0.4')
@@ -28,6 +35,8 @@ export function SyncPreview({ track, onChange }: { track: AudioTrack; onChange: 
   const textOf = (kind: string) => layers.find((l) => l.kind === kind && l.visible)?.text
   const brand = useMemo(() => ({ businessName: textOf('businessName'), headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }), [layers]) // eslint-disable-line react-hooks/exhaustive-deps
   const tp = useMemo(() => (info ? buildTrackTimingPlan({ info, layers, brand, startSec: track.start, fps, videoSec, trackId: track.id }) : null), [info, layers, brand, track.start, track.id, fps, videoSec])
+  const pictures = useMemo(() => layers.filter((l) => l.visible && l.imageUrl && (l.kind === 'productImage' || l.kind === 'serviceImage')).map((l) => ({ id: l.id, text: pictureName(l) })).filter((c) => c.text), [layers])
+  const pictureRows = useMemo(() => (tp && pictures.length ? tp.sentences.map((st) => ({ st, res: matchSemantic(st.text, pictures) })) : []), [tp, pictures])
   if (!info || !tp) return null
   publishTrackPlan(tp, 'sync-preview')
   const win = { a: track.start + (info.words[0]?.startSec ?? 0), b: track.start + (info.words[info.words.length - 1]?.endSec ?? 0) }
@@ -78,7 +87,7 @@ export function SyncPreview({ track, onChange }: { track: AudioTrack; onChange: 
 
   const sev = (s: string) => (s === 'error' ? C.danger : s === 'warning' ? '#f59e0b' : C.muted2)
   return (
-    <div data-testid="sync-preview" data-track-id={track.id} data-verified={String(info.verified)} data-approved={String(!!info.approved)} data-source={info.source} data-warnings={tp.warnings.map((w) => w.code).join(',')} data-captions={tp.captions.length} data-cues={tp.visual.cues.length}
+    <div data-testid="sync-preview" data-track-id={track.id} data-audio-url={track.url} data-verified={String(info.verified)} data-approved={String(!!info.approved)} data-source={info.source} data-warnings={tp.warnings.map((w) => w.code).join(',')} data-captions={tp.captions.length} data-cues={tp.visual.cues.length}
       style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ fontSize: 11, fontWeight: 700, color: C.text, flex: 1 }}>Synchronization</span>
@@ -94,6 +103,19 @@ export function SyncPreview({ track, onChange }: { track: AudioTrack; onChange: 
         {tp.visual.cues.map((c) => <li key={c.layerId} data-testid="sync-cue-row">{c.trigger} appears at {sec(c.startSec)} (the words “{c.phrase}” are spoken, {c.source} timing)</li>)}
         {tp.phrases.filter((p) => p.found).map((p) => <li key={p.id} data-testid="sync-phrase-row">“{p.phrase}” is spoken at {sec(track.start + p.startSec!)}{p.sceneId ? ` in ${p.sceneId}` : ''}, sentence {(p.sentenceIndex ?? 0) + 1}</li>)}
       </ul>
+      {pictureRows.length > 0 && (
+        <ul data-testid="sync-pictures" style={{ margin: 0, padding: 0, listStyle: 'none', fontSize: 10, color: C.muted2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {pictureRows.map(({ st, res }) => {
+            const hit = res.best ? pictures.find((p) => p.id === res.best!.id) : undefined
+            return (
+              <li key={st.index} data-testid="sync-picture-row" data-sentence={st.index} data-picture={res.best?.id ?? ''} data-score={res.best ? res.best.score.toFixed(2) : ''}>
+                Sentence {st.index + 1} (“{st.text.length > 48 ? `${st.text.slice(0, 48)}…` : st.text}”, {sec(track.start + st.startSec)}): {hit ? `the picture “${hit.text}” fits (match ${res.best!.score.toFixed(2)}). ` : `${res.reason ?? 'no picture fits.'} `}
+                {hit && <button type="button" data-testid="sync-picture-apply" onClick={() => { updatePreviewLayer(hit.id, { startFrame: Math.round((track.start + st.startSec) * fps) }); setNote(`The picture “${hit.text}” now appears at ${sec(track.start + st.startSec)}, when sentence ${st.index + 1} starts.`) }} style={{ ...secondaryButtonStyle, minHeight: 20, fontSize: 10, padding: '0 6px' }}>Show it when this is said</button>}
+              </li>
+            )
+          })}
+        </ul>
+      )}
       <ul data-testid="sync-warnings" style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2 }}>
         {tp.warnings.length === 0 && <li data-testid="sync-ok" style={{ fontSize: 10, color: C.green }}>Nothing found that is out of step.</li>}
         {tp.warnings.map((w) => <li key={w.code + (w.atSec ?? '')} data-testid={`sync-warning-${w.code}`} data-severity={w.severity} style={{ fontSize: 10, color: sev(w.severity) }}>{w.message} <span style={{ color: C.muted2 }}>{w.fix}</span></li>)}
