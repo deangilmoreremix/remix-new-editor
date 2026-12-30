@@ -21,6 +21,7 @@ import { voiceSrcFor } from '../personalize/perContact.js';
 import { personalizedImageLook } from '../../personalization/imageStyle.js';
 import { clipSrcFor } from '../../personalization/aiContactClips.js';
 import { buildLowerThirdLottie } from '../addons/lowerThirds.js';
+import { missingRequired } from '../addons/requiredValues.js';
 import { mapVideoTransition } from './transitionMap.js';
 import { defaultCaptionStyle } from './captions.js';
 import { buildCtaLottie } from '../addons/ctaLottie.js';
@@ -56,12 +57,16 @@ export const QUALITY_PRESETS = {
 
 const round = (n) => Math.round(n * 1000) / 1000;
 
-function clipSeconds(clip, T) {
+function clipSeconds(clip, T, profile = null) {
+  let r;
   if (typeof clip.left === 'number' && typeof clip.width === 'number') {
     const start = (clip.left / 100) * T;
-    return { start, end: start + (clip.width / 100) * T };
-  }
-  return { start: Number(clip.start) || 0, end: Number(clip.end) || 0 };
+    r = { start, end: start + (clip.width / 100) * T };
+  } else r = { start: Number(clip.start) || 0, end: Number(clip.end) || 0 };
+  // VO-09: a clip can carry each contact's own end (the name card and greeting cover last as long as THAT contact's greeting). Only ever shortens.
+  const own = profile?.id != null && clip.endByContact ? Number(clip.endByContact[String(profile.id)]) : NaN;
+  if (Number.isFinite(own) && own < r.end) r = { ...r, end: Math.max(r.start, own) };
+  return r;
 }
 
 const isVideoTrack = (track) => (track.type || '').toLowerCase() === 'video';
@@ -127,8 +132,11 @@ export function frameForAspect(quality, aspect) {
   return a >= 1 ? { width: even(short * a), height: short } : { width: short, height: even(short / a) };
 }
 
-export function timelineToComposition(state, { fps = 30, quality = '1080p', aspect = '16:9', profile = null, proxies = null } = {}) {
-  const { width, height } = frameForAspect(quality, aspect);
+export function timelineToComposition(state, { fps = 30, quality = '1080p', aspect = '16:9', profile = null, proxies = null, size = null } = {}) {
+  // [remix] REN-025: an exact custom frame (even sides, 16..7680) replaces the preset-and-ratio frame
+  const custom = size && Number.isFinite(size.width) && Number.isFinite(size.height) && size.width >= 16 && size.height >= 16 && size.width <= 7680 && size.height <= 7680
+    ? { width: Math.max(2, Math.round(size.width / 2) * 2), height: Math.max(2, Math.round(size.height / 2) * 2) } : null;
+  const { width, height } = custom || frameForAspect(quality, aspect);
   const T = Number(state?.timelineSeconds) || 60;
   const tracks = Array.isArray(state?.tracks) ? state.tracks : [];
   const audible = audibleTracks(tracks);
@@ -144,7 +152,7 @@ export function timelineToComposition(state, { fps = 30, quality = '1080p', aspe
 
   tracks.forEach((track, trackIndex) => {
     const items = (track.items || track.clips || [])
-      .map((clip) => ({ clip, ...clipSeconds(clip, T) }))
+      .map((clip) => ({ clip, ...clipSeconds(clip, T, profile) }))
       .filter((c) => c.end > c.start)
       .sort((a, b) => a.start - b.start);
 
@@ -160,6 +168,8 @@ export function timelineToComposition(state, { fps = 30, quality = '1080p', aspe
         effects: Array.isArray(clip.effects) ? clip.effects : [],
         // [remix] OpenChatCut GL effects / LUT ({ id, overrides }[]), burned in by <OccClipFx>
         ...(Array.isArray(clip.occFx) && clip.occFx.length ? { occFx: clip.occFx } : {}),
+        // VO-09: a picture that must be drawn above the Multi-Cam camera bubble (the greeting cutaway covers the presenter)
+        ...(clip.aboveCamera ? { aboveCamera: true } : {}),
         ...(clip.blendMode && clip.blendMode !== 'normal' ? { clipBlend: clip.blendMode } : {}),
         ...(clip.zoom ? { clipZoom: clip.zoom } : {}),
         ...(clip.transform ? { clipTransform: clip.transform } : {}),
@@ -198,6 +208,7 @@ export function timelineToComposition(state, { fps = 30, quality = '1080p', aspe
         return;
       }
       if (addon) {
+        if (missingRequired(clip, profile)) return; // VO-09: the clip needs a value this contact does not have (e.g. the name card)
         layers.push(overlayLayer(clip, addonOptions(clip), profile, base));
         return;
       }

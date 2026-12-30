@@ -1,0 +1,29 @@
+{
+ "file": "/tmp/claude-0/s/642985684886/scratchpad/fx/jpeg-as-video.mp4",
+ "seen": {
+  "at": 2,
+  "alert": [],
+  "prog": null,
+  "finished": false,
+  "err": null,
+  "msg": "Input has an unsupported or unrecognizable format."
+ },
+ "waitedS": 2,
+ "timeline": [
+  [
+   2,
+   null,
+   0,
+   false,
+   "Input has an unsupported or unrecognizable format."
+  ]
+ ],
+ "pageErrors": [
+  "Input has an unsupported or unrecognizable format."
+ ],
+ "ai": [],
+ "external": [
+  "POST https://www.remotion.pro/api/track/register-usage-point"
+ ],
+ "downloads": []
+}

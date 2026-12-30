@@ -1,0 +1,403 @@
+{
+ "steps": [
+  {
+   "step": "open production modal (mount.jsx)",
+   "ok": true,
+   "ms": 4125,
+   "detail": {
+    "heading": "Find your business"
+   }
+  },
+  {
+   "step": "1 business details (name + website) and asset discovery (stubbed)",
+   "ok": true,
+   "ms": 638,
+   "detail": {
+    "nameShown": "Acme Plumbing",
+    "nameKept": true,
+    "ready": "READY FOR YOUR VIDEO | Logos 1 | Photos 3 | SAVE THIS BUSINESS | REFRESH FROM THE WEBSITE | CONTINUE"
+   }
+  },
+  {
+   "step": "1b approve assets (import found logo/photos)",
+   "ok": true,
+   "ms": 1027,
+   "detail": {}
+  },
+  {
+   "step": "2 choose source video (upload, audio click clip)",
+   "ok": true,
+   "ms": 32653,
+   "detail": {
+    "videos": [],
+    "note": "Uploaded videos stay in this browser preview — nothing is uploaded to a server."
+   }
+  },
+  {
+   "step": "3 personalize: details, automatic layout, short/long/RTL text",
+   "ok": true,
+   "ms": 831,
+   "detail": {
+    "layouts": [
+     "layout-thumb-business-introduction",
+     "layout-thumb-product-showcase",
+     "layout-thumb-service-promotion",
+     "layout-thumb-special-offer",
+     "layout-thumb-branded-ending"
+    ],
+    "used": "IN THE VIDEO"
+   }
+  },
+  {
+   "step": "3b preview",
+   "ok": true,
+   "ms": 5809,
+   "detail": {
+    "frame": {
+     "w": 901.3,
+     "h": 507
+    },
+    "texts": [
+     {
+      "text": "Acme",
+      "left": 19.5,
+      "right": 97.4,
+      "top": 341.7,
+      "bottom": 374.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "Plumbing",
+      "left": 103.1,
+      "right": 230.4,
+      "top": 341.7,
+      "bottom": 374.9,
+      "dir": "ltr"
+     },
+     {
+      "text": "𓀀𓀁𓀂𓀃",
+      "left": 19.5,
+      "right": 116.4,
+      "top": 381.6,
+      "bottom": 409.2,
+      "dir": "ltr"
+     },
+     {
+      "text": "Acme Plumbing",
+      "left": 18.8,
+      "right": 229.8,
+      "top": 329.1,
+      "bottom": 363.1,
+      "dir": "ltr"
+     },
+     {
+      "text": "𓀀𓀁𓀂𓀃",
+      "left": 18.8,
+      "right": 125.5,
+      "top": 370.8,
+      "bottom": 400.8,
+      "dir": "ltr"
+     }
+    ],
+    "images": [
+     {
+      "src": "0.0.1:5503/__fx/logo.png",
+      "left": 34.3,
+      "right": 202.1,
+      "top": 82,
+      "bottom": 137.9
+     }
+    ],
+    "outOfFrame": []
+   }
+  },
+  {
+   "step": "S1 panel on the untouched preview",
+   "ok": true,
+   "ms": 834,
+   "detail": {
+    "score": "70",
+    "band": "fair",
+    "status": "needs-adjustment",
+    "blocks": false,
+    "applyAll": true,
+    "issues": [
+     {
+      "code": "subject-unknown",
+      "severity": "review",
+      "badge": "REVIEW",
+      "help": true,
+      "applyBtn": false,
+      "msg": "REVIEW The subject area of the footage is not marked, so text and images cannot be checked against it. Mark wh"
+     },
+     {
+      "code": "baked-in-unknown",
+      "severity": "review",
+      "badge": "REVIEW",
+      "help": true,
+      "applyBtn": false,
+      "msg": "REVIEW Nobody has checked this video for text, logos or watermarks already baked into it. Overlays cannot remo"
+     },
+     {
+      "code": "rights-unverified",
+      "severity": "review",
+      "badge": "REVIEW",
+      "help": true,
+      "applyBtn": false,
+      "msg": "REVIEW No licence or ownership record exists for this clip, so commercial use is not verified. This could not "
+     },
+     {
+      "code": "text-contrast-bright",
+      "severity": "review",
+      "badge": "REVIEW",
+      "help": true,
+      "applyBtn": true,
+      "msg": "REVIEW This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, 3:1 recommended). On"
+     },
+     {
+      "code": "text-contrast-bright",
+      "severity": "review",
+      "badge": "REVIEW",
+      "help": true,
+      "applyBtn": true,
+      "msg": "REVIEW This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, 3:1 recommended). On"
+     },
+     {
+      "code": "missing-glyphs",
+      "severity": "adjust",
+      "badge": "ADJUST",
+      "help": true,
+      "applyBtn": false,
+      "msg": "ADJUST Text has 5 characters the font cannot draw (𓀀 𓀁 𓀂 𓀃 …); they would show as empty boxes. Some charac"
+     },
+     {
+      "code": "design-collision",
+      "severity": "adjust",
+      "badge": "ADJUST",
+      "help": true,
+      "applyBtn": true,
+      "msg": "ADJUST While the end card fades in, “Acme Plumbing” still shows through a picture (21% of the smaller line, bo"
+     }
+    ]
+   }
+  },
+  {
+   "step": "S2 panel after the long headline",
+   "ok": true,
+   "ms": 1678,
+   "detail": {
+    "score": "70",
+    "band": "fair",
+    "status": "needs-adjustment",
+    "blocks": false,
+    "applyAll": true,
+    "issues": [
+     {
+      "code": "subject-unknown",
+      "severity": "review",
+      "badge": "REVIEW",
+      "help": true,
+      "applyBtn": false,
+      "msg": "REVIEW The subject area of the footage is not marked, so text and images cannot be checked against it. Mark wh"
+     },
+     {
+      "code": "baked-in-unknown",
+      "severity": "review",
+      "badge": "REVIEW",
+      "help": true,
+      "applyBtn": false,
+      "msg": "REVIEW Nobody has checked this video for text, logos or watermarks already baked into it. Overlays cannot remo"
+     },
+     {
+      "code": "rights-unverified",
+      "severity": "review",
+      "badge": "REVIEW",
+      "help": true,
+      "applyBtn": false,
+      "msg": "REVIEW No licence or ownership record exists for this clip, so commercial use is not verified. This could not "
+     },
+     {
+      "code": "text-contrast-bright",
+      "severity": "review",
+      "badge": "REVIEW",
+      "help": true,
+      "applyBtn": true,
+      "msg": "REVIEW This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, 3:1 recommended). On"
+     },
+     {
+      "code": "text-contrast-bright",
+      "severity": "review",
+      "badge": "REVIEW",
+      "help": true,
+      "applyBtn": true,
+      "msg": "REVIEW This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, 3:1 recommended). On"
+     },
+     {
+      "code": "missing-glyphs",
+      "severity": "adjust",
+      "badge": "ADJUST",
+      "help": true,
+      "applyBtn": false,
+      "msg": "ADJUST Text has 5 characters the font cannot draw (𓀀 𓀁 𓀂 𓀃 …); they would show as empty boxes. Some charac"
+     },
+     {
+      "code": "design-collision",
+      "severity": "adjust",
+      "badge": "ADJUST",
+      "help": true,
+      "applyBtn": true,
+      "msg": "ADJUST While the end card fades in, “Acme Plumbing” still shows through a picture (21% of the smaller line, bo"
+     }
+    ]
+   }
+  },
+  {
+   "step": "S2b score, per-issue Apply correction, Apply all safe corrections, REVIEW of the automatic changes, Undo",
+   "ok": true,
+   "ms": 5243,
+   "detail": {
+    "scoreBefore": 70,
+    "scoreAfterApplyAll": 70,
+    "hasApplyAll": true,
+    "issueRows": [
+     {
+      "code": "subject-unknown",
+      "severity": "review",
+      "layerHint": "REVIEW / The subject area of the footage is not marked, so text and images cannot be checked",
+      "why": true,
+      "apply": false
+     },
+     {
+      "code": "baked-in-unknown",
+      "severity": "review",
+      "layerHint": "REVIEW / Nobody has checked this video for text, logos or watermarks already baked into it. ",
+      "why": true,
+      "apply": false
+     },
+     {
+      "code": "rights-unverified",
+      "severity": "review",
+      "layerHint": "REVIEW / No licence or ownership record exists for this clip, so commercial use is not verif",
+      "why": true,
+      "apply": false
+     },
+     {
+      "code": "text-contrast-bright",
+      "severity": "review",
+      "layerHint": "REVIEW / This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, ",
+      "why": true,
+      "apply": true
+     },
+     {
+      "code": "text-contrast-bright",
+      "severity": "review",
+      "layerHint": "REVIEW / This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, ",
+      "why": true,
+      "apply": true
+     },
+     {
+      "code": "missing-glyphs",
+      "severity": "adjust",
+      "layerHint": "ADJUST / Text has 5 characters the font cannot draw (𓀀 𓀁 𓀂 𓀃 …); they would show as empt",
+      "why": true,
+      "apply": false
+     },
+     {
+      "code": "design-collision",
+      "severity": "adjust",
+      "layerHint": "ADJUST / While the end card fades in, “Acme Plumbing” still shows through a picture (21% of ",
+      "why": true,
+      "apply": true
+     }
+    ],
+    "review": {
+     "shown": true,
+     "items": [
+      "Business name: soft dark band behind the text made weaker",
+      "Headline: soft dark band behind the text made weaker"
+     ]
+    },
+    "afterUndo": {
+     "score": 70,
+     "reviewGone": true
+    }
+   }
+  },
+  {
+   "step": "S3 render is held by the pre-export warning (nothing starts)",
+   "ok": true,
+   "ms": 3456,
+   "detail": {
+    "warningShown": true,
+    "finishedVideo": 0,
+    "rendering": false,
+    "text": "1 layout problem may show in the finished video: | Text has 5 characters the font cannot draw (𓀀 𓀁 𓀂 𓀃 …); they would show as empty boxes. (no safe automatic correction) | APPLY ALL SAFE CORRECTIONS | RENDER ANYWAY",
+    "buttons": [
+     "APPLY ALL SAFE CORRECTIONS",
+     "RENDER ANYWAY"
+    ]
+   }
+  },
+  {
+   "step": "S4 click \"Apply all safe corrections\" in the real warning: it stays open and names what it could not fix",
+   "ok": true,
+   "ms": 3159,
+   "detail": {
+    "stillOpen": true,
+    "sevBefore": [
+     "Text has 5 characters the font cannot draw (𓀀 𓀁 𓀂 𓀃 …); they would show as empty boxes. (no safe automatic correction)"
+    ],
+    "sevAfter": [
+     "Text has 5 characters the font cannot draw (𓀀 𓀁 𓀂 𓀃 …); they would show as empty boxes. (no safe automatic correction)"
+    ],
+    "unfixableFlags": 1,
+    "note": "1 of 1 could not be fixed automatically: Text has 5 characters the font cannot draw (𓀀 𓀁 𓀂 𓀃 …); they would show as empty boxes. Change it by hand, or choose Render anyway.",
+    "finishedVideo": 0
+   }
+  },
+  {
+   "step": "S5 \"Render anyway\" is the explicit way through",
+   "ok": true,
+   "ms": 2814,
+   "detail": {
+    "warningGoneAfterAnyway": true,
+    "renderingStarted": true
+   }
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "workarounds": []
+ }
+}

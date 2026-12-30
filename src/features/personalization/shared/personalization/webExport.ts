@@ -18,8 +18,10 @@
  * runtime and never pull the package into a bundle.
  */
 
+import { probeExport } from './localAI/qa/probeExport'
 import { addLibraryAnimationsToVideo, hasLibraryAnimations } from './preview/libraryAnimations'
 import { ensureMasks } from './preview/cutout/maskStore'
+import { withTextShadowAlphaFix } from './templates/designs/webExportCompat/textShadowAlpha'
 import type {
   CanRenderMediaOnWebOptions,
   CanRenderMediaOnWebResult,
@@ -46,6 +48,7 @@ import {
   type WebExportPlan,
   type WebRenderCodecSupport,
 } from './finalOutput'
+import { withWorkerBlobCleanup } from './workerBlobCleanup'
 
 const REMOTION_LICENSE_KEY: string =
   (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_REMOTION_LICENSE_KEY || 'free-license'
@@ -87,7 +90,7 @@ export interface WebExportOptions {
    */
   description?: string
   /**
-   * OPTIONAL output size factor, 0.25..1 (default 1 = the project's own size). A 720p file from a 1080p project is
+   * OPTIONAL output size factor, 0.25..4 (default 1 = the project's own size; 720p = 2/3, 4K = 2). A 720p file from a 1080p project is
    * `scale: exportScaleForResolution(settings, '720p')`. The composition is laid out at its own size and the renderer scales the result.
    */
   scale?: number
@@ -95,6 +98,13 @@ export interface WebExportOptions {
   videoBitrate?: WebExportQuality
   /** Make an animated GIF instead of a video (see `gifExport.ts`): 480 px wide at most, no sound, same length as the video. Codec/quality/scale are ignored. */
   gif?: boolean
+  /** Make an animated WebP instead (same frames and limits as the GIF, see `gifExport.ts` / `webpAnim.ts`). */
+  webp?: boolean
+  /**
+   * WebM with an alpha channel: the picture behind your layers (footage, backdrop colour, dim) is left transparent, so only text, logos and shapes are in the file.
+   * Forces VP9 (or VP8) in WebM; the footage's own sound is not included (it belongs to the hidden footage). Not available with library animations.
+   */
+  transparent?: boolean
 }
 
 /** The renderer's video quality presets, lowest to highest bitrate. */
@@ -112,7 +122,7 @@ export function exportScaleForResolution(settings: { width: number, height: numb
 }
 
 function clampExportScale(value: unknown): number {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.max(0.25, Math.min(1, value)) : 1
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 4 ? Math.max(0.25, value) : 1
 }
 
 export interface WebExportSuccess {
@@ -122,6 +132,10 @@ export interface WebExportSuccess {
   extension: string
   /** Non-fatal notes, e.g. audio dropped because no audio codec is encodable. */
   warning: string | null
+  /** What the finished file really contains (streams, codecs, lengths), read back after rendering; null when it could not be read. */
+  probe?: import('./localAI/qa/speechQa').ProbeResult | null
+  /** What the final-mix limiter did (null when no audio could be read): how far the unlimited mix would have peaked and the largest reduction. */
+  mixLimiter?: { peakBeforeDb: number; peakAfterDb: number; maxReductionDb: number; limitedFrames: number; notes: string[] } | null
 }
 
 export interface WebExportFailure {
@@ -175,6 +189,7 @@ type LoadedWebRenderer = {
     muted: boolean
     scale?: number
     videoBitrate?: WebExportQuality
+    transparent?: boolean
     licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void
@@ -281,6 +296,38 @@ export function applyConvertedImages(inputProps: PreviewInputProps, converted: R
       ),
     },
   }
+}
+
+/** A render that makes no frame progress for this long is stopped (the renderer can wait forever on a source it cannot read). */
+export const RENDER_STALL_MS = 60_000
+
+/** Thrown into the render when nothing has moved for `RENDER_STALL_MS`. Carries the plain-language message shown to the person. */
+export class RenderStalledError extends Error {
+  constructor() {
+    super('The video stopped making progress, so the render was stopped. Check that your video plays, then try again.')
+    this.name = 'RenderStalledError'
+  }
+}
+
+/**
+ * A stall guard: `promise` rejects with `RenderStalledError` (and `onStall` runs, to abort the renderer) when `touch()` has not been called
+ * for `ms`. Call `touch()` on every frame of progress and `stop()` when the render has settled.
+ */
+export function createStallGuard(ms: number, onStall: () => void): { promise: Promise<never>, touch: () => void, stop: () => void } {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let fire: (error: Error) => void = () => {}
+  const promise = new Promise<never>((_, reject) => { fire = reject })
+  // Nobody may be racing yet when it fires (or after the render ended): never leave an unhandled rejection behind.
+  promise.catch(() => {})
+  const arm = () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      onStall()
+      fire(new RenderStalledError())
+    }, ms)
+  }
+  arm()
+  return { promise, touch: arm, stop: () => clearTimeout(timer) }
 }
 
 /** Cancel the in-flight export, if any. Returns true when one was running. */
@@ -471,27 +518,39 @@ async function exportPersonalizedVideoPrepared(
     return { ok: false, reason: 'cancelled', error: 'Render cancelled before it started.' }
   }
 
-  if (options.gif) {
+  if (options.gif || options.webp) {
     const { exportPersonalizedGif } = await import('./gifExport')
-    return exportPersonalizedGif({ inputProps: rawInputProps, onProgress, signal, applyViewerAdjustments: options.applyViewerAdjustments })
+    return exportPersonalizedGif({ animated: options.webp ? 'webp' : 'gif', inputProps: rawInputProps, onProgress, signal, applyViewerAdjustments: options.applyViewerAdjustments })
   }
 
   // The web renderer cannot draw SVG images, so SVG logos and photos are
   // turned into PNGs first; the preview already shows them either way.
   // A viewer's own picture/caption adjustments are viewing-only and must never be rendered into a file.
-  const inputProps = await rasterizeSvgImages(options.applyViewerAdjustments ? keepViewerAdjustments(rawInputProps) : stripViewerOverride(rawInputProps))
+  const rasterized = await rasterizeSvgImages(options.applyViewerAdjustments ? keepViewerAdjustments(rawInputProps) : stripViewerOverride(rawInputProps))
+  // Final-mix safety limiter: the summed narration + music + video sound is measured from the real decoded audio and, where it
+  // would pass the ceiling, every channel is lowered by the same per-frame gain (the preview applies the same plan).
+  const { withMixLimiter } = await import('./localAI/audio/mixPlan')
+  const mixed = await withMixLimiter(rasterized.settings, rasterized.isImageSource ? null : rasterized.videoUrl, rasterized.audioUrl)
+  const mixedProps = mixed.settings === rasterized.settings ? rasterized : { ...rasterized, settings: mixed.settings }
+  const transparent = options.transparent === true
+  const inputProps = transparent ? { ...mixedProps, transparent: true } : mixedProps
   const settings = inputProps.settings
   // Library animations are drawn by a second pass: the first pass stays full size (the animations are laid out on it), and the
   // customer's size and quality are applied to the FINAL file by that second pass. Without animations they apply to the only pass.
   const withLibrary = hasLibraryAnimations(settings)
   const finalScale = clampExportScale(options.scale)
   const scale = withLibrary ? 1 : finalScale
+  if (transparent && withLibrary) return { ok: false, reason: 'unsupported-codec', error: 'A transparent video cannot include library animations (they are drawn by a second pass that has no alpha). Remove them or turn transparency off.' }
+  if (transparent && options.videoCodec && options.videoCodec !== 'vp8' && options.videoCodec !== 'vp9') return { ok: false, reason: 'unsupported-codec', error: 'Transparent video needs WebM (VP9 or VP8), and MP4 (H.264) has no alpha channel.' }
   const chosenQuality = options.videoBitrate && WEB_EXPORT_QUALITIES.includes(options.videoBitrate) ? options.videoBitrate : null
   // The first pass of a library export is an intermediate that gets encoded again: it keeps the renderer's default quality.
   const quality = withLibrary ? null : chosenQuality
   const width = evenDimension(settings?.width ?? 0)
   const height = evenDimension(settings?.height ?? 0)
   const fps = settings?.fps && settings.fps > 0 ? settings.fps : 30
+  if (finalScale > 1 && withLibrary) {
+    return { ok: false, reason: 'render-failed', error: 'Animations from the library are drawn at the project size (1080p). Choose 1080p or smaller for this video, or remove the library animations.' }
+  }
   // The export includes the opening and closing scenes around the video.
   const durationInFrames = Math.max(1, settings ? totalDurationInFrames(settings) : 1)
 
@@ -541,7 +600,7 @@ async function exportPersonalizedVideoPrepared(
   const plan = chooseWebExportProfile({
     video: codecSupport.video,
     audio: codecSupport.audio,
-    requestedVideoCodec: options.videoCodec ?? null,
+    requestedVideoCodec: options.videoCodec ?? (transparent ? 'vp9' : null),
     requestedAudioCodec: options.audioCodec ?? null,
   })
   if (plan.error) {
@@ -556,8 +615,9 @@ async function exportPersonalizedVideoPrepared(
       audioCodec: plan.audioCodec,
       width: evenDimension(settings?.width ?? 0),
       height: evenDimension(settings?.height ?? 0),
-      ...(scale < 1 ? { scale } : {}),
+      ...(scale !== 1 ? { scale } : {}),
       ...(quality ? { videoBitrate: quality } : {}),
+      ...(transparent ? { transparent: true } : {}),
       muted: plan.muted,
     })
   } catch (error) {
@@ -610,8 +670,16 @@ async function exportPersonalizedVideoPrepared(
 
   // The credits for openly licensed media in this video, unless the caller supplied its own text (empty string = write none).
   const creditsText = (options.description ?? creditsForInput(inputProps)).trim()
+  // No frame progress for RENDER_STALL_MS: abort the renderer (releases it) and fail with a plain message instead of waiting forever.
+  let stalled = false
+  let lastProgress = -1
+  const stallGuard = createStallGuard(RENDER_STALL_MS, () => {
+    stalled = true
+    controller.abort()
+  })
   try {
-    const result = await renderer.renderMediaOnWeb({
+    // The race sits INSIDE the wrappers, so the canvas patch and the worker-URL cleanup unwind even if the renderer never settles.
+    const result = await withWorkerBlobCleanup(() => withTextShadowAlphaFix(() => Promise.race([stallGuard.promise, renderer.renderMediaOnWeb({
       composition: {
         id: PERSONALIZATION_COMPOSITION_ID,
         component: PersonalizationComposition,
@@ -622,8 +690,9 @@ async function exportPersonalizedVideoPrepared(
         durationInFrames,
         defaultProps: inputProps,
       },
-      ...(scale < 1 ? { scale } : {}),
+      ...(scale !== 1 ? { scale } : {}),
       ...(quality ? { videoBitrate: quality } : {}),
+      ...(transparent ? { transparent: true } : {}),
       inputProps,
       container: plan.profile.container,
       videoCodec: plan.profile.videoCodec,
@@ -635,10 +704,17 @@ async function exportPersonalizedVideoPrepared(
       licenseKey: REMOTION_LICENSE_KEY,
       signal: controller.signal,
       onProgress: (progress) => {
+        const clamped = clampProgress(progress.progress)
+        // Only a frame that moved the bar forward counts as progress.
+        if (clamped > lastProgress) {
+          lastProgress = clamped
+          stallGuard.touch()
+        }
         // With library animations a second pass follows, so this pass fills the first 70% of the bar.
-        onProgress?.(clampProgress(progress.progress) * (withLibrary ? 0.7 : 1))
+        onProgress?.(clamped * (withLibrary ? 0.7 : 1))
       },
-    })
+    })])))
+    stallGuard.stop()
     const blob = await result.getBlob()
     if (withLibrary) {
       // The animations come from the Timeline Editor's library and run in its sandboxed export frame: render them over the finished video.
@@ -656,7 +732,7 @@ async function exportPersonalizedVideoPrepared(
       if (!second.ok) {
         return { ok: false, reason: second.reason === 'cancelled' ? 'cancelled' : 'render-failed', error: second.error }
       }
-      return { ok: true, blob: second.blob, mimeType: second.mimeType, extension: second.extension, warning: plan.warning }
+      return { ok: true, blob: second.blob, mimeType: second.mimeType, extension: second.extension, warning: plan.warning, probe: await probeExport(second.blob), mixLimiter: mixed.result && { peakBeforeDb: mixed.result.peakBeforeDb, peakAfterDb: mixed.result.peakAfterDb, maxReductionDb: mixed.result.maxReductionDb, limitedFrames: mixed.result.limitedFrames, notes: mixed.result.notes } }
     }
     return {
       ok: true,
@@ -664,8 +740,14 @@ async function exportPersonalizedVideoPrepared(
       mimeType: WEB_RENDER_MIME_TYPE[plan.profile.container],
       extension: WEB_RENDER_EXTENSION[plan.profile.container],
       warning: plan.warning,
+      probe: await probeExport(blob),
+      mixLimiter: mixed.result && { peakBeforeDb: mixed.result.peakBeforeDb, peakAfterDb: mixed.result.peakAfterDb, maxReductionDb: mixed.result.maxReductionDb, limitedFrames: mixed.result.limitedFrames, notes: mixed.result.notes },
     }
   } catch (error) {
+    // The stall guard aborts the controller itself, so check it first: a stall is a failure, not a person's cancel.
+    if (stalled || error instanceof RenderStalledError) {
+      return { ok: false, reason: 'render-failed', error: new RenderStalledError().message }
+    }
     if (controller.signal.aborted) {
       return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
     }
@@ -675,6 +757,7 @@ async function exportPersonalizedVideoPrepared(
       error: friendlyRenderError(error),
     }
   } finally {
+    stallGuard.stop()
     if (signal) signal.removeEventListener('abort', forwardAbort)
     if (activeController === controller) activeController = null
   }
@@ -688,6 +771,19 @@ export function friendlyRenderError(error: unknown): string {
   const message = error instanceof Error ? error.message : ''
   if (/^(failed to fetch|load failed|networkerror)/i.test(message.trim())) {
     return "We couldn't read this video in your browser. Try a different demo or upload your own."
+  }
+  // The browser could not decode the video or picture (damaged file, or a format it does not support).
+  if (/unsupported or unrecognizable format|unsupportedinputformat|no video track found|could not be decoded|failed to recognize format/i.test(message)) {
+    return "Your browser can't read this video. The file may be damaged or in a format it doesn't support. Choose a different video (an MP4 works best) and try again."
+  }
+  // The renderer gave up waiting for the video to load.
+  if (/delayrender|timeout|timed out/i.test(message)) {
+    return 'The video took too long to load, so the render was stopped. Check your connection or choose a different video, then try again.'
+  }
+  // A long technical message (stack trace, file paths) is no use to the person; keep the details in the console.
+  if (message.length > 240 || /\n\s*at\s/.test(message)) {
+    console.error('[export] render failed:', error)
+    return 'The video could not be rendered in this browser. Try again, or choose a different video.'
   }
   return message || 'The in-browser render failed.'
 }

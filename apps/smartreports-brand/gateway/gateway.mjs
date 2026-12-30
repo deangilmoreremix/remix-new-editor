@@ -22,11 +22,15 @@
 //   INSECURE_COOKIES=1        local testing over http only: omit the Secure flag
 //   THEME_FILE                the stylesheet to inject, default ./theme.css next to this file (missing: the UI is left as upstream draws it)
 //   BROWSER_WORKER_URL        where the browser worker listens (start.sh sets http://127.0.0.1:3002); without it the free audit skips screenshots and Lighthouse
+//   SMARTREPORTS_UPSTREAM     1 = also proxy the retired upstream dashboard (rollback only); default 0: nothing is sent to UPSTREAM_URL
+//   SMARTREPORTS_SITES        site names the signed API accepts in X-SR-Site, default smartvid,go
 //   FREE_AUDIT=0              turn the free site audit (../free-audit) off (people's saved OpenAI keys still reach upstream's audits); FREE_AUDIT_DIR is where its finished audits are kept (default /data/free-audits)
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
+import { Readable } from 'node:stream';
 import { MAX_AUDIT_BODY, checkAuditBody } from './auditInput.mjs';
+import { createNonceStore, mapApiPath, parseSites, verifyRequest } from './serverAuth.mjs';
 import { MIN_SECRET_LENGTH, signSession, verifyKeyPush, verifySession, verifyToken } from './ssoToken.mjs';
 
 export const COOKIE = 'pr_session';
@@ -34,6 +38,18 @@ const SESSION_SECONDS = 12 * 60 * 60;
 const USED_MAX = 5000; // single-use token ids remembered at once (one instance, so memory is enough)
 const MAX_BODY = 10 * 1024 * 1024; // the largest request body handed to SmartReports (a logo upload is the biggest thing it takes)
 const UPSTREAM_IDLE_MS = 5 * 60 * 1000; // a request to SmartReports that goes this long without any traffic is abandoned (the person gets a 502)
+const MAX_API_BODY = 1024 * 1024; // the signed API: the largest body it buffers (the routes' own limits are smaller: 64 KB of JSON, a 300 KB logo)
+const API_METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'DELETE']);
+const API_MESSAGES = {
+  SIGNATURE_INVALID: 'The request signature is missing or not valid.',
+  STALE: 'The request is too old or its clock is off.',
+  REPLAY: 'That request was already used.',
+  SITE_NOT_ALLOWED: 'That site is not allowed.',
+  BAD_REQUEST: 'The request is not valid.',
+  TOO_LARGE: 'That request is too large.',
+  NOT_FOUND: 'Not found.',
+  NOT_CONFIGURED: 'This service is not configured.',
+};
 const HOP = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade']);
 
 export function cookieValue(header, name = COOKIE) {
@@ -79,8 +95,60 @@ export function injectTheme(html, link) {
 }
 
 /** The request handler: gate, then forward to the SmartReports server. */
-export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', frameAncestors = "'self'", now = Date.now, secureCookies = true, theme = null, freeAudit = null, keys = null, lookup }) {
+/** The landing path after sign-in: /audits, or the free audit with a website (and optionally a name and town) filled in. */
+export function auditTarget(params) {
+  const site = String(params.get('audit') || '');
+  if (!/^https?:\/\/[^\s]{1,2040}$/i.test(site)) return '/audits';
+  const q = new URLSearchParams({ url: site });
+  // eslint-disable-next-line no-control-regex
+  for (const [k, n] of [['name', 80], ['place', 100]]) { const v = String(params.get(k) || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n); if (v) q.set(k, v); }
+  return `/_gate/free-audit?${q}`;
+}
+
+function apiRefuse(res, status, error) {
+  const body = JSON.stringify({ error, message: API_MESSAGES[error] || 'Refused.' });
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(body), ...(status === 413 ? { Connection: 'close' } : {}) });
+  res.end(body);
+}
+
+export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', upstreamEnabled = false, sites = parseSites(), frameAncestors = "'self'", now = Date.now, secureCookies = true, theme = null, freeAudit = null, keys = null, lookup }) {
   const target = new URL(upstream);
+  const nonces = createNonceStore();
+
+  // The signed server-to-server API (/_api/v1/*), used by the SmartVideo sites' Netlify functions. No cookies are read or set here.
+  const serveApi = (req, res, rawPath) => {
+    if (!API_METHODS.has(req.method)) { apiRefuse(res, 400, 'BAD_REQUEST'); return; }
+    const declared = Number(req.headers['content-length'] || 0);
+    if (declared > MAX_API_BODY) { apiRefuse(res, 413, 'TOO_LARGE'); return; }
+    const chunks = []; let size = 0; let over = false;
+    req.on('data', (c) => {
+      if (over) return;
+      size += c.length;
+      if (size > MAX_API_BODY) { over = true; chunks.length = 0; apiRefuse(res, 413, 'TOO_LARGE'); return; }
+      chunks.push(c);
+    });
+    req.on('error', () => { if (!res.headersSent) apiRefuse(res, 400, 'BAD_REQUEST'); });
+    req.on('end', () => {
+      if (over) return;
+      if (!configured) { apiRefuse(res, 503, 'NOT_CONFIGURED'); return; }
+      const body = Buffer.concat(chunks);
+      const v = verifyRequest({ secret, method: req.method, path: req.url, headers: req.headers, body, sites, nonces, now: now() });
+      if (!v.ok) { apiRefuse(res, v.status, v.error); return; }
+      const mapped = mapApiPath(rawPath);
+      if (!mapped || !freeAudit) { apiRefuse(res, mapped ? 503 : 404, mapped ? 'NOT_CONFIGURED' : 'NOT_FOUND'); return; }
+      // Every signed request states the person's CURRENT key: present = store it, absent = remove whatever is held for this person (and only this person).
+      if (keys) {
+        if (v.openaiKey) { if (!keys.set(v.user, v.openaiKey)) { apiRefuse(res, 400, 'BAD_REQUEST'); return; } } else keys.set(v.user, '');
+      } else if (v.openaiKey) { apiRefuse(res, 400, 'BAD_REQUEST'); return; }
+      // The person's key is in the key store now; nothing downstream sees the header, any cookie or any Authorization.
+      const headers = {};
+      for (const [k, val] of Object.entries(req.headers)) if (!k.startsWith('x-sr-') && k !== 'cookie' && k !== 'authorization') headers[k] = val;
+      headers['x-requested-with'] = 'smartreports'; // the route's browser-only check; the signature is what proves the caller here
+      const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+      const inner = Object.assign(Readable.from(body.length ? [body] : []), { method: req.method, url: mapped + query, headers, socket: req.socket });
+      if (!freeAudit.handle(inner, res, { sub: v.user })) apiRefuse(res, 404, 'NOT_FOUND');
+    });
+  };
   const configured = typeof secret === 'string' && secret.length >= MIN_SECRET_LENGTH;
   const used = new Map(); // jti -> exp (seconds)
 
@@ -101,14 +169,21 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
       return;
     }
     if (url.pathname === '/_gate/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok'); return; }
+    // The raw path (not the normalised one): the signature covers exactly what was sent, and "..", "//" and encoded slashes must not be tidied into a match.
+    const rawPath = String(req.url).split('?')[0];
+    if (rawPath === '/_api/v1/health') { res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }); res.end('ok'); return; }
+    if (rawPath.startsWith('/_api/')) { serveApi(req, res, rawPath); return; }
     if (!configured) { refuse(req, res, 503, 'NOT_CONFIGURED', frameAncestors); return; }
 
     if (url.pathname === '/_gate/exchange') {
       const claims = req.method === 'GET' ? verifyToken(url.searchParams.get('token'), secret, now()) : null;
       if (!claims || used.has(claims.jti) || !remember(claims.jti, claims.exp)) { refuse(req, res, 401, 'TOKEN_REJECTED', frameAncestors); return; }
       const exp = Math.floor(now() / 1000) + SESSION_SECONDS;
+      // A studio can send a person straight to the free audit with the business filled in (?audit=<website>&name=&place=). The address is built here from
+      // checked values only, so this can never be a way to send the browser somewhere else; it only fills the form, the person still presses Audit.
+      const target = auditTarget(url.searchParams);
       res.writeHead(302, {
-        Location: '/audits',
+        Location: target,
         'Cache-Control': 'no-store',
         'Set-Cookie': `${COOKIE}=${signSession({ sub: claims.sub, exp }, secret)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_SECONDS}${secureCookies ? '; Secure' : ''}`,
         'Content-Security-Policy': `frame-ancestors ${frameAncestors}`,
@@ -143,6 +218,9 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
       res.end(req.method === 'HEAD' ? undefined : theme.css);
       return;
     }
+
+    // The upstream dashboard is retired: unless SMARTREPORTS_UPSTREAM=1, nothing else is proxied anywhere.
+    if (!upstreamEnabled) { res.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Content-Security-Policy': `frame-ancestors ${frameAncestors}` }); res.end('{"error":"NOT_FOUND","message":"Not found."}'); return; }
 
     const headers = {};
     for (const [k, v] of Object.entries(req.headers)) if (!HOP.has(k)) headers[k] = v;
@@ -230,6 +308,8 @@ export function createGatewayFromEnv(env = process.env, { freeAudit = null, keys
   return http.createServer(createHandler({
     secret: env.SMARTREPORTS_SSO_SECRET,
     upstream: env.UPSTREAM_URL || 'http://127.0.0.1:3001',
+    upstreamEnabled: env.SMARTREPORTS_UPSTREAM === '1',
+    sites: parseSites(env.SMARTREPORTS_SITES),
     frameAncestors,
     secureCookies: env.INSECURE_COOKIES !== '1',
     theme,
@@ -267,7 +347,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const speak = createSpeaker({ keys, model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts' });
       freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: { ...(browser ? { browser } : {}), keys: keyConfig, publicApi, edgar }, marketOptions: { keys: keyConfig, pub: publicApi, edgar }, narrate,
         // The video report's optional voiceover (the person's own OpenAI key only) and the Remotion licence key the operator holds ('free-license' by default).
-        speak, keys, remotionLicense: process.env.REMOTION_LICENSE_KEY || 'free-license' });
+        speak, keys, remotionLicense: process.env.REMOTION_LICENSE_KEY || 'free-license',
+        // The optional Browser AI page stays off unless the operator names a host to load models from (BROWSER_AI_MODEL_HOST); BROWSER_AI_MODELS adds or supplies details for models.
+        browserAi: { hostValue: process.env.BROWSER_AI_MODEL_HOST || '', modelsJson: process.env.BROWSER_AI_MODELS || '' } });
     } catch (e) { console.warn(`free site audit not loaded: ${e.message}`); }
   }
   createGatewayFromEnv(process.env, { freeAudit, keys }).listen(port, '0.0.0.0', () => console.log(`smartreports gateway on :${port}${freeAudit ? ` (free site audit on${browserOn ? ', with browser checks' : ''})` : ''}`));

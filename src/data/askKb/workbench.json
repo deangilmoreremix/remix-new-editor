@@ -16,7 +16,7 @@
   ],
   "whenToUseAnother": [
     "Use Timeline (#/timeline) when you want the full cut-and-export editor with its own AI chat modes (Ask, Search, Cut, Timeline); note Workbench is not the editor used for Director, Timeline or Video Agent results.",
-    "Use Director (#/director) when you want AI agents to analyse or cut an existing video (subtitles, highlights, dubbing).",
+    "Use Director (#/director) when you want AI agents to analyze or cut an existing video (subtitles, highlights, dubbing).",
     "Use Video Agent (#/video-agent) when you want a coded motion-graphics animation created from a prompt.",
     "Use Motion Director (#/motion-director) when you want a promo film planned from your website; it has its own editor.",
     "Use Video (#/video), Image (#/image) or Audio (#/audio) first when you do not have any media yet.",
@@ -107,7 +107,7 @@
     },
     {
       "feature": "Preview player and playback controls",
-      "explanation": "The centre of the editor shows a live preview of the whole project at its own size. A bar below it has a go-to-start button, Play / Pause (Space), and a timecode showing the current time and the total length. It also has a Loop checkbox and the project size and frame rate (for example 1920x1080 and 30fps).\n\nClicking the picture also plays or pauses. Left and Right arrow keys step one frame, and Shift plus an arrow steps ten frames. Click or drag the ruler at the top of the timeline to jump the playhead.",
+      "explanation": "The center of the editor shows a live preview of the whole project at its own size. A bar below it has a go-to-start button, Play / Pause (Space), and a timecode showing the current time and the total length. It also has a Loop checkbox and the project size and frame rate (for example 1920x1080 and 30fps).\n\nClicking the picture also plays or pauses. Left and Right arrow keys step one frame, and Shift plus an arrow steps ten frames. Click or drag the ruler at the top of the timeline to jump the playhead.",
       "whyToUse": "Check timing and the look of the edit before you export.",
       "inputRequired": "None.",
       "restrictions": "Loop is on by default. The frame-step keys and Space do nothing while you are typing in a text box."
@@ -128,9 +128,9 @@
     },
     {
       "feature": "Themes and palette editor",
-      "explanation": "The Themes tab shows Presets (the project's styles, with a tick on the active one). Next comes 'My themes' (palettes you saved). Then comes a 'Replace colors' editor with a colour swatch and HEX box for Background, Card, Text, Secondary text, Accent, Light fill and Border.\n\nThe tab also has an optional Palette name box and the buttons Save palette, Import palette (a JSON file under 64 KB) and Export palette, plus Reset preset. Palette changes apply to preview and export and can be undone. Colours you set on an individual clip win over the palette.",
+      "explanation": "The Themes tab shows Presets (the project's styles, with a tick on the active one). Next comes 'My themes' (palettes you saved). Then comes a 'Replace colors' editor with a color swatch and HEX box for Background, Card, Text, Secondary text, Accent, Light fill and Border.\n\nThe tab also has an optional Palette name box and the buttons Save palette, Import palette (a JSON file under 64 KB) and Export palette, plus Reset preset. Palette changes apply to preview and export and can be undone. Colors you set on an individual clip win over the palette.",
       "whyToUse": "Restyle a whole film in one place and keep palettes you like.",
-      "inputRequired": "A project that provides themes; a HEX colour like #RRGGBB.",
+      "inputRequired": "A project that provides themes; a HEX color like #RRGGBB.",
       "restrictions": "If the project has no themes the tab says 'This project provides no themes yet.' Saved palettes live only in this browser (up to 50: '50 palettes saved. Delete unused ones first.'). Switching presets resets the palette, and the original paper theme keeps its screenshots, so its full palette is not editable."
     },
     {

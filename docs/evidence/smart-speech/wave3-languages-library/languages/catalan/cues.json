@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "language": "ca",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.8
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.16,
+      "end": 2.74,
+      "text": "Hola Àlex aquest vídeo s'ha fet només",
+      "words": [
+        {
+          "text": "Hola",
+          "start": 0.16,
+          "end": 0.4
+        },
+        {
+          "text": "Àlex",
+          "start": 0.42,
+          "end": 0.86
+        },
+        {
+          "text": "aquest",
+          "start": 1.08,
+          "end": 1.42
+        },
+        {
+          "text": "vídeo",
+          "start": 1.42,
+          "end": 1.84
+        },
+        {
+          "text": "s'ha",
+          "start": 1.84,
+          "end": 1.98
+        },
+        {
+          "text": "fet",
+          "start": 1.98,
+          "end": 2.36
+        },
+        {
+          "text": "només",
+          "start": 2.36,
+          "end": 2.74
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.74,
+      "end": 4.131,
+      "text": "per a tu i per a ABC",
+      "words": [
+        {
+          "text": "per",
+          "start": 2.74,
+          "end": 2.84
+        },
+        {
+          "text": "a",
+          "start": 2.84,
+          "end": 3.02
+        },
+        {
+          "text": "tu",
+          "start": 3.02,
+          "end": 3.5
+        },
+        {
+          "text": "i",
+          "start": 3.5,
+          "end": 3.68
+        },
+        {
+          "text": "per",
+          "start": 3.68,
+          "end": 3.84
+        },
+        {
+          "text": "a",
+          "start": 3.84,
+          "end": 3.88
+        },
+        {
+          "text": "ABC",
+          "start": 3.88,
+          "end": 4.131
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 4.131,
+      "end": 4.632,
+      "text": "Roofing",
+      "words": [
+        {
+          "text": "Roofing",
+          "start": 4.131,
+          "end": 4.632
+        }
+      ]
+    }
+  ]
+}

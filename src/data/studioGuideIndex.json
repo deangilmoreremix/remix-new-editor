@@ -254,7 +254,7 @@
         "name": "Campaign Studio",
         "route": "campaign",
         "shortDescription": "Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms.",
-        "features": 12,
+        "features": 8,
         "thumbnail": "/guides/campaign-studio/overview.webp"
       },
       {
@@ -284,7 +284,7 @@
         "slug": "director",
         "name": "Director",
         "route": "director",
-        "shortDescription": "AI agentic editor with 48 agents that analyse and edit an existing video through chat.",
+        "shortDescription": "AI agentic editor with 48 agents that analyze and edit an existing video through chat.",
         "features": 12,
         "thumbnail": "/guides/director/overview.webp"
       },
@@ -301,16 +301,8 @@
         "name": "Lead Finder",
         "route": "leadfinder",
         "shortDescription": "Search local businesses by niche and location and save them as leads.",
-        "features": 22,
+        "features": 23,
         "thumbnail": "/guides/lead-finder/overview.webp"
-      },
-      {
-        "slug": "microdrama-studio",
-        "name": "MicroDrama Studio",
-        "route": "microdrama",
-        "shortDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
-        "features": 6,
-        "thumbnail": "/guides/microdrama-studio/overview.webp"
       },
       {
         "slug": "motion-director",
@@ -325,7 +317,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Make a video for each business in four guided steps, with help on every control.",
-        "features": 23,
+        "features": 28,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
@@ -365,23 +357,31 @@
         "name": "SmartChat",
         "route": "smartchat",
         "shortDescription": "Edit a video by chatting with an AI agent, with a full timeline editor beside it.",
-        "features": 7,
+        "features": 23,
         "thumbnail": "/guides/smartchat/overview.webp"
+      },
+      {
+        "slug": "smartdrama",
+        "name": "SmartDrama",
+        "route": "microdrama",
+        "shortDescription": "Turns a story idea, or your own scene script, into a short drama on your MuAPI key: in one click, or step by step with editable script, reusable characters, scenes and props, storyboard, clips, voices, lip sync and export with subtitles.",
+        "features": 10,
+        "thumbnail": "/thumbnails/studios/storyboard.webp"
       },
       {
         "slug": "smartreports",
         "name": "SmartReports",
         "route": "smartreports",
-        "shortDescription": "Audit a local business and export the report.",
-        "features": 11,
-        "thumbnail": "/thumbnails/pages/placeholder.webp"
+        "shortDescription": "Audit a business website, compare it with competitors and build the report and proposal.",
+        "features": 23,
+        "thumbnail": "/guides/smartreports/overview.webp"
       },
       {
         "slug": "smartsales",
         "name": "SmartSales AI",
         "route": "smartsales",
         "shortDescription": "Rehearse sales calls against an AI buyer, learn in the Academy and track your scores.",
-        "features": 11,
+        "features": 13,
         "thumbnail": "/guides/smartsales/overview.webp"
       },
       {
@@ -405,7 +405,7 @@
         "name": "Timeline Editor",
         "route": "timeline",
         "shortDescription": "Multi-track timeline for editing and rendering your videos, with built-in AI tools.",
-        "features": 48,
+        "features": 60,
         "thumbnail": "/guides/timeline-editor/overview.webp"
       },
       {
@@ -413,7 +413,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 78,
+        "features": 81,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {
@@ -421,7 +421,7 @@
         "name": "Video Pages",
         "route": "video-pages",
         "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
-        "features": 9,
+        "features": 30,
         "thumbnail": "/guides/video-pages/overview.webp"
       },
       {

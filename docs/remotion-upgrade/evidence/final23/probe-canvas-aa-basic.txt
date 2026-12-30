@@ -1,0 +1,9 @@
+fillRect                     0 0 179 255 255
+clip(rect)+fillRect          0 0 191 255 255
+clip(roundRect)+fillRect     0 0 192 255 255
+fill(roundRect)              0 0 192 255 255
+T clip(rect)+scale           0 0 134 255 255
+T clip(ellipse path)+scale   0 0 135 255 255
+T fill(ellipse path)+scale   0 0 192 255 255
+T clip(ellipse path)+scale+save 0 0 135 255 255
+drawImage frac               0 0 255 255 255

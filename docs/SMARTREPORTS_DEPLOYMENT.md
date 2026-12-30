@@ -1,19 +1,44 @@
 # SmartReports deployment (Beam)
 
-SmartReports is built on the open-source [PhantomReach](https://github.com/calesthio/PhantomReach) (vendored in `apps/smartreports`, AGPL-3.0, unmodified). It is a Next.js + SQLite server with root-relative URLs and no sign-in, so it does **not** run on Netlify and cannot live under a path of the site. It runs on its own origin, as **one Beam pod shared by both sites** (smartvid.app and go.smartvid.app), and SmartVideo frames it. It follows the same pattern as SmartAgentSDR (`docs/AGENTSDR_DEPLOYMENT.md`).
+> **Current architecture (native studio).** SmartReports is a studio inside smartvid.app and go.smartvid.app. Each site's Netlify function (`smartreports-api`, path `/api/smartreports/v1/*`) checks the Clerk session and paid access, signs the request and calls the pod server to server at `/_api/v1/*`. There is no iframe, no third Netlify project and no Google Places key. The upstream dashboard described further down (Audits, Scouts, Settings, share pages, the shared SQLite and the 60-second iframe token) is **retired**: it is not built, started or reachable by default. Contract: `docs/SMARTREPORTS_NATIVE_STUDIO.md`. Exact steps for the Beam CLI agent: `docs/SMARTREPORTS_BEAM_HANDOFF.md`. The older sections below still describe the legacy iframe path, which keeps working until phase 2 of the contract.
+
+## Pod settings after the change
+
+| Name | Where | Meaning |
+|---|---|---|
+| `SMARTREPORTS_SSO_SECRET` | Beam secret (exists), at least 32 characters, same value as on both sites | Signs and verifies everything: the signed API (through a derived key) and the legacy token. |
+| `SMARTREPORTS_SITES` | env, default `smartvid,go` | Site names the signed API accepts in `X-SR-Site`. |
+| `SMARTREPORTS_UPSTREAM` | env, default `0` | `1` starts and proxies the retired upstream dashboard (rollback only; needs an image built with `WITH_UPSTREAM=1`). |
+| `WITH_UPSTREAM` | Docker build argument, default `0` | `1` copies, patches and builds upstream into the image (rollback only). |
+| `HOST_ORIGINS` | env | Only the legacy iframe path uses it now; the signed path ignores it. |
+| `FREE_AUDIT_DIR` | env, default `/data/free-audits` | Audits, market scans, agency logos and service-name preferences, on the durable disk. |
+| `UPSTREAM_URL` | env, default `http://127.0.0.1:3001` | Ignored unless `SMARTREPORTS_UPSTREAM=1`. |
+
+The pod stays at 1 CPU (shared tier), 4 GiB and one instance, with the 5 GiB disk at `/data`. `beam/app.py` needs no change: both defaults (`0`) are set in the Dockerfile.
+
+## Old upstream data (kept, never deleted by this change)
+The upstream dashboard keeps its data on the same disk. From the Dockerfile and `apps/smartreports/src/lib/db/local-sqlite.ts`: the SQLite database is `/data/phantom-reach.db` (plus `-wal` and `-shm` files; the image links `/app/service/data` to `/data`, and upstream's default path is `./data/phantom-reach.db`), and the encryption key for its saved API keys is `/data/.phantom-reach/instance.key` (`PHANTOM_REACH_HOME=/data`). The free audit's files are separate, in `/data/free-audits/`. Nothing in this change reads, moves or deletes the upstream files, and nothing in the free audit uses them. It holds the old shared audit history and any saved keys, so treat it as sensitive.
+- **Export (human, optional):** with a shell on a running pod, copy `/data/phantom-reach.db*` and the key file out (for example `beam` shell or a one-off pod mounting the same disk), or run `sqlite3 /data/phantom-reach.db .dump` for a text copy.
+- **Delete (human, only after the owner approves and has an export if wanted):** remove those files by hand from `/data`. Do not remove `/data/free-audits`, which is live customer data.
+
+SmartReports is built on the open-source [PhantomReach](https://github.com/calesthio/PhantomReach) (vendored in `apps/smartreports`, AGPL-3.0, unmodified). Its screens for customers are our own (`apps/smartreports-brand/studio`, bundled into each site's build and drawn into the studio page); the heavy, persistent part (browser, Lighthouse, report files) runs as **one Beam pod shared by both sites** (smartvid.app and go.smartvid.app) and is reached only server to server.
 
 ```
-smartvid.app  / go.smartvid.app  --(Clerk + paid check, 60 s signed token)-->  iframe -->  smartreports.smartvid.app (Netlify proxy) --> Beam pod
-                                                                                                                                       gateway :3000 -> SmartReports :3001 (127.0.0.1), data on a durable disk
+browser (studio in the site's own page)
+   -> /api/smartreports/v1/*   (same origin: netlify/functions/smartreports-api.mjs here, app/api/smartreports/v1 in OpenHiggsBolt)
+        Clerk session + paid access checked, request signed with the person's id (and their own OpenAI key, read on the server)
+   -> Beam pod  /_api/v1/*      (gateway :3000 -> free-audit routes, data on the durable disk, owner = the signed person)
 ```
+
+Wire format, data isolation and the phased plan are in [`SMARTREPORTS_NATIVE_STUDIO.md`](SMARTREPORTS_NATIVE_STUDIO.md). The steps for the Beam CLI agent are in [`SMARTREPORTS_BEAM_HANDOFF.md`](SMARTREPORTS_BEAM_HANDOFF.md).
 
 ## There is no login page
-1. The page (`src/components/SmartReportsPage.js` here, `src/apps/smartreports/SmartReports.jsx` in OpenHiggsBolt) asks its own site's server for a way in.
-2. The server (`netlify/functions/smartreports-session.mjs`, or `app/api/smartreports/session/route.ts` in OpenHiggsBolt) checks the Clerk session and the paid access (Clerk Billing feature `smartvideo_full_access`, or `legacy_access`), then returns `https://smartreports.smartvid.app/_gate/exchange?token=…`. The token is signed for **60 seconds** with a secret only the two sites' servers and the pod share (`apps/smartreports-brand/gateway/ssoToken.mjs` is the one signer both import).
-3. The frame loads it. The gateway in the pod verifies signature, audience, expiry and that the token was not used before, sets its own `HttpOnly` session cookie (12 hours) and redirects to `/audits`.
-4. Every other request to the pod needs that cookie. Without it the pod answers 401. When the session ends, the frame asks the page for a new one (at most 3 times a minute).
+1. The studio page (`src/components/SmartReportsPage.js` here, `src/apps/smartreports/SmartReports.jsx` in OpenHiggsBolt) draws the studio only for a person with paid access (Clerk Billing feature `smartvideo_full_access`, or `legacy_access`); everyone else sees an Unlock button.
+2. Every call from the studio goes to the site's own `/api/smartreports/v1/*`. That server code checks the Clerk session and the paid access again, then signs the call (HMAC over the method, path, body, time, a one-time nonce and the person's id, with a key derived from `SMARTREPORTS_SSO_SECRET`) and sends it to the pod. A browser can never set the person or the site: those headers are written by the server only.
+3. The pod verifies the signature, the time window and that the nonce was not used, then runs the route as that person. Without a valid signature it answers 401.
+4. Everything the pod keeps (audits, market scans, reports, exports, history, agency logo and name, jobs) is owned by that person and is never readable by another.
 
-The pod holds **no Clerk keys**. Its only secret is `SMARTREPORTS_SSO_SECRET`. Upstream's Google and other data-source keys are entered once in SmartReports' **Settings** page and kept on the durable disk. Upstream's own **AI narrative is the exception**: it reads only environment variables on the pod (`LLM_PROVIDER`, default `anthropic`, plus `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`); keys typed into Settings are tested but never used by it. Without one, audits still complete, with no written summary. (The free site audit's summary is separate and uses each person's own OpenAI key, below.)
+The pod holds **no Clerk keys**. Its only secret is `SMARTREPORTS_SSO_SECRET`. **No platform OpenAI key exists**: a person's own key (Settings -> API keys on the site) is passed on each call as a signed header, kept in the pod's memory only, and removed the next time a call arrives without it. Nothing needs a Google key (the keyless reports use public sources).
 
 ## 1. Create the Beam secret
 Run on a machine where you are logged in to Beam (`beam login`; the Beam CLI talks gRPC to `gateway.beam.cloud`, which the Claude Code sandbox cannot reach). Generate the value once and **keep a copy: both sites' Netlify/Next servers need the same value** (step 4).
@@ -27,25 +52,22 @@ Beam secrets are shared by the whole workspace, which is why the name is specifi
 ```bash
 beam deploy apps/smartreports-brand/beam/app.py:pod
 ```
-Run from the repository root. The build context is `apps/` and `apps/.dockerignore` lets only `smartreports` and `smartreports-brand` through. The pod: 1 CPU on the **shared** tier, 2 GiB, a 5 GiB durable disk at `/data`, port 3000, `keep_warm_seconds=600`. **Exactly one instance** (the data is one SQLite file): to change anything, stop the old deployment before deploying the new one (`beam deployment list`, then `beam deployment stop <id>`).
+Run from the repository root. The build context is `apps/` and `apps/.dockerignore` lets only `smartreports` and `smartreports-brand` through. The pod: 1 CPU on the **shared** tier, **4 GiB** (Chromium, used for screenshots and Lighthouse, needs room next to the server; 2 GiB is enough only with `BROWSER_WORKER=0`), a 5 GiB durable disk at `/data`, port 3000, `keep_warm_seconds=600`. **Exactly one instance** (the data is one SQLite file): to change anything, stop the old deployment before deploying the new one (`beam deployment list`, then `beam deployment stop <id>`).
 
 An audit keeps running **inside the server** after the request that started it returns. Closing the tab does not stop it, but the pod must stay up: if it scales to zero mid-audit, that report stays "processing" (upstream does not recover it). The 10-minute warm window covers normal audits; raise `keep_warm_seconds` if yours run longer.
 
-## 3. Point smartreports.smartvid.app at it
-A plain CNAME to Beam does not work (Beam's TLS certificate covers only its own names). Use the Netlify proxy in `apps/smartreports-brand/proxy/` (its README: put the pod address in `public/_redirects`, deploy the folder, add the domain alias and the DNS record). The hostname must stay a subdomain of `smartvid.app` so the session cookie is first-party inside the frames of both sites.
-
-## 4. Tell both sites where it is and let them sign tokens
-Set these on **both** sites, then redeploy each (they must be the **same values** on both):
-- **smartvid.app (remix-new-editor, Netlify):** `SMARTREPORTS_URL=https://smartreports.smartvid.app` and `SMARTREPORTS_SSO_SECRET=<the Beam secret value>` (at least 32 characters; server-only, never `VITE_`-prefixed).
+## 3. Tell both sites where the pod is and let them sign requests
+Set these on **both** sites (server-side only, never `VITE_`-prefixed), then redeploy each. The secret must be the **same value** on both and on the Beam secret:
+- **smartvid.app (remix-new-editor, Netlify):** `SMARTREPORTS_URL` = the pod's `https://` origin (the address `beam deploy` prints) and `SMARTREPORTS_SSO_SECRET` = the Beam secret value (at least 32 characters).
 - **go.smartvid.app (OpenHiggsBolt):** the same two variables.
 
-Without them the page says "SmartReports is not set up on this site yet" and nothing else breaks. OpenHiggsBolt also needs `SMARTREPORTS_URL` at build/run time for its CSP `frame-src`.
+Without them the studio answers "SmartReports is not set up yet" and nothing else breaks. During the transition `SMARTREPORTS_URL` may still be `https://smartreports.smartvid.app` (the old Netlify proxy forwards `/_api/v1/*` like any other path); once the pod's own address is used, that proxy site is no longer needed (Phase 2 in `SMARTREPORTS_NATIVE_STUDIO.md`; it is deleted by its owner, after approval, not by this repository).
 
-## 5. First-run checks
-1. `curl -sI https://smartreports.smartvid.app/_gate/health` is `200` with a `content-security-policy` naming `frame-ancestors` and the SmartVideo sites.
-2. `curl -s -o /dev/null -w '%{http_code}\n' https://smartreports.smartvid.app/audits` is `401`.
-3. Signed in as a buyer, open `#/smartreports`: Audits opens. Signed out or without access: the Unlock button, never the service.
-4. In SmartReports **Settings**, add upstream's data-source keys (Google Places is the main one) and run one audit. Then open **Free site audit** in the sidebar, audit a real business site (it needs no keys), and download a PDF with Print. Set an AI key as a Beam secret only if you want the written summary (see above).
+## 4. First-run checks
+1. `curl -s https://<pod origin>/_api/v1/health` is `200 ok`; `curl -s -o /dev/null -w '%{http_code}\n' https://<pod origin>/_api/v1/jobs` is `401` (unsigned).
+2. On each site, signed out: `POST /api/smartreports/v1/jobs` answers `401`. Signed in as a buyer, open the SmartReports studio: the free audit opens (there is no iframe in the page). Without access: the Unlock button, never the studio.
+3. Audit a real business site (it needs no keys), open its report and download a Word file. Sign in as a second account and confirm the first account's audit is not listed and its report id answers `404`.
+4. Optional: save an OpenAI key in the site's API modal and ask for a written summary or a voiceover; remove the key and confirm the next call falls back to the keyless report.
 
 ## Cost and sleeping
 Beam bills compute only while the pod runs (check Beam's pricing page; the AgentSDR doc quotes about $0.044 an hour on the shared tier at the time). The pod sleeps after 10 idle minutes and wakes on the next request in a few seconds. Nothing else wakes it.
@@ -70,10 +92,30 @@ SmartReports' own executive summary and recommendations also use the signed-in p
 
 A second build-time patch (`apps/smartreports-brand/patches/smartreports-branding.mjs`) shows the SmartReports name wherever the vendored app shows its own, in the sidebar, page titles, share image and the PDF, Word, PowerPoint and Excel exports. It has an exact match count per edit, so an upstream update that moves a string fails the build and `npm run verify:smartreports` instead of leaving the old name in a client's report.
 
-## Optional keys for the free audit's market context
-Set any of these as Beam secrets/env if you want the extra figures (all free tiers; off when unset; shared by everyone using the pod): `YOUTUBE_API_KEY` (channel stats when the site links a channel), `CENSUS_API_KEY` and optionally `CENSUS_ACS_YEAR` (ZIP population and income, US only), `GEONAMES_USERNAME` (nearest place), `FRED_API_KEY` (US unemployment and consumer sentiment), `BLS_API_KEY` (inflation figure; it also works with no key at lower limits). Each service's own terms and quotas apply, and none of these could be called from the sandbox.
+## Optional keys and settings for the pod
+**Nothing here is needed for the core audit, the free site audit or the six reports.** The pod only sees what `apps/smartreports-brand/beam/app.py` hands it: today the secret list is exactly `SMARTREPORTS_SSO_SECRET`, and the environment is `HOST_ORIGINS`. Creating a Beam secret is not enough: **to use an optional one, create the Beam secret and also add its name to `SECRETS` in `app.py` (or a fixed value to `env`) before `beam deploy`.** Do not list a name in `SECRETS` until you have created that secret, or the deploy fails. All of these are shared by everyone using the pod, off when unset, and none could be called from the sandbox. Each service's own terms and quotas apply.
+
+| Name | Kind | What it adds | Without it |
+|---|---|---|---|
+| `SMARTREPORTS_SSO_SECRET` | Beam secret, **required** | Verifies the sign-in token. At least 32 characters, the same value on both sites. | Sign-in tokens cannot be verified, so nobody gets in. |
+| `YOUTUBE_API_KEY` | Beam secret | Channel stats when the audited site links a YouTube channel. | Card skipped. |
+| `CENSUS_API_KEY` | Beam secret | ZIP population and income (US only). Optional `CENSUS_ACS_YEAR` (plain setting). | Census figures that need no key still work, at lower limits. |
+| `GEONAMES_USERNAME` | Beam secret | Nearest place and region details. | Skipped. |
+| `FRED_API_KEY` | Beam secret | US unemployment and consumer sentiment. | Skipped. |
+| `BLS_API_KEY` | Beam secret | Higher limits for the inflation figure. | Works with no key at lower limits. |
+| `SEC_EDGAR_CONTACT` | Plain setting (not a key) | A name and an email in the form the SEC requires, to read SEC EDGAR filings. | The SEC source stays off. |
+| `REMOTION_LICENSE_KEY` | Beam secret | Your company's Remotion licence for the video report. | The video page uses `free-license`. |
+| `OLLAMA_URL`, `OLLAMA_MODEL` | Plain settings | An operator-run local model for the written summary. Must be reachable at a public address. | Only a person's own OpenAI key can write summaries. |
+| `BROWSER_AI_MODEL_HOST` | Plain setting | Turns the optional **Browser AI** page on: one to four `https` sources, space separated. The **first** is a plain origin and is where models are downloaded from (`https://huggingface.co`, or better your own mirror); the others may be a plain origin or `https://*.name`, because a host can redirect a download to a CDN under another name (Hugging Face does: its files arrive from a `*.hf.co` host, so use `https://huggingface.co https://*.hf.co`). Nothing else is reachable from that page. | Off: the page says it is not turned on and its files are not served. |
+| `BROWSER_AI_MODELS` | Plain setting (JSON) | Optional. A JSON array. An entry with a built-in model's id supplies the compiled library address that **text writing** needs (`{"id":"llm-qwen25-05b","lib":"https://…/….wasm"}`, on a host in the list above; it is code your visitors' browsers will run, so host it yourself) or `"enabled":false`. A new id must carry `task`, `engine`, `repo`, a 40-character `revision`, a permissive `licence` (Apache-2.0, MIT, BSD) and `downloadMB`; the licence is then your own statement. | Sentiment only; text writing needs the library address. |
+| `OPENAI_MODEL`, `OPENAI_TTS_MODEL` | Plain settings | Model names for the summary (default `gpt-4o-mini`) and the voiceover (default `gpt-4o-mini-tts`). The key is always the signed-in person's own; there is no platform key. | Defaults. |
+| `NOMINATIM_URL`, `OVERPASS_URL`, `OSM_GAP_MS` | Plain settings | Your own or a permitted OpenStreetMap server and request spacing (see "Market scan and public data"). | Public OpenStreetMap servers, light use only. |
+| `FREE_AUDIT_DIR` | Plain setting | Where audits, agency logos and each person’s service names are kept (default `/data/free-audits`). | Default. |
+| `BROWSER_WORKER=0` | Plain setting | Turns off Chromium (no screenshots, Lighthouse, competitor speed and phone comparison or PDF downloads; the web page’s Print button still works); 2 GiB then suffices. | Chromium on. |
 
 ## Market scan and public data
+**Map servers.** Address lookups and nearby competitors use OpenStreetMap's public Nominatim and Overpass servers by default, which allow light use only. For more, set `NOMINATIM_URL`, `OVERPASS_URL` and `OSM_GAP_MS` on the pod to a server you run (or one whose terms allow it). The server must be reachable at a public address (the pod refuses private network addresses for every outside call).
+
 The sidebar's **Market scan** and the free audit's identity, social-activity and security-grade cards call free public services (OpenStreetMap Nominatim and Overpass, US Census, BLS, Wikidata, GLEIF, GDELT, Bluesky, Mastodon, Mozilla Observatory, and SEC EDGAR when `SEC_EDGAR_CONTACT` is set to a name and email, which the SEC requires). They are cached and spaced, but they are shared public servers with their own usage policies: for heavy use, put your own Nominatim and Overpass behind them or expect rate limits. Optional keys (`FRED_API_KEY`, `GEONAMES_USERNAME`, `CENSUS_API_KEY`, `BLS_API_KEY`, `YOUTUBE_API_KEY`) add more and are off when unset. None of these could be called from the sandbox, so the first live scan is the real test.
 
 ## Video reports and downloads
@@ -86,6 +128,8 @@ The service is shown in the SmartVideo scheme (dark, lime accent, Inter) by a st
 The pod also serves a keyless website audit at `/_gate/free-audit` (a "Free site audit" sidebar entry), from `apps/smartreports-brand/free-audit`. It crawls a few pages of any public site and checks search visibility, security, accessibility, broken links, email domain setup, conversion, content and video, brand, local details, images and logo, customer voice (review sentiment) and public footprint (map location, nearby competitors, public records, news and social profiles from keyless public sources), and opens with a plain-English summary and proposal outline (list and safety notes in `apps/smartreports-brand/README.md`). It adds no secret and no Beam setting; finished audits are kept 60 days in `/data/free-audits` on the durable disk. Set `FREE_AUDIT=0` to turn it off. The image carries Chromium for the audit's browser layer (screenshots, Lighthouse, colour contrast), which runs as a separate, secret-less `browser` user; the pod is set to **4Gi** for it (`BROWSER_WORKER=0` skips it and 2Gi is enough). If Chromium cannot start, the audit still completes and the report's notes say the browser checks were skipped and why. First-deploy checks: confirm a report shows the **How it looks** screenshots and the **Lighthouse** card (the image installs Debian's Chromium, which could not be built or run from the sandbox; if the notes say the browser was skipped, read the pod's logs for `[browser-worker]`); run an audit of a real site and confirm the TLS and email-domain sections fill in (they use DNS, port 443 and rdap.org from the pod, none of which could be exercised from the sandbox).
 
 ## Status
+**Agency logo.** A person's agency logo for the report covers is kept in the same data directory as the audits (`FREE_AUDIT_DIR`, default `/data/free-audits`) as `agency-<owner>-<w>x<h>.png|jpg`, mode 600, one per signed-in person, re-encoded on upload and removed by the person. It needs nothing new on the pod; with no data directory it is held in memory only. The name, contact, tagline and colour stay in the person's browser.
+
 **Not deployed.** What has been checked from the sandbox: the gateway, token and theme tests, the session functions' tests, the page's tests, the app's lint and build, and a browser run (Chromium) of the built upstream behind the real gateway: sign-in handoff, an audit with no keys, the report, DOCX / PPTX / XLSX / PDF exports, Settings, and audits and saved keys surviving a restart. That run found and fixed two defects in upstream as shipped: the PDF export failed in a production build, and its data folder was outside the mounted disk (both fixed in the Dockerfile). The free site audit was also run end to end in Chromium (sidebar entry, refused private addresses, a full audit of a fixture site, history, reload, print layout, a hostile site that tried to inject script, mobile width) and its 132 tests pass. The newer parts (public-data sources, images, customer voice, summary, the per-person OpenAI key push, change detection) were tested with local fixtures and injected fakes, and the summary card was run in Chromium through the real gateway with a key pushed over `/_gate/key` and a stand-in for OpenAI. Its browser layer (screenshots, Lighthouse, colour contrast, run as a separate empty-environment user) was run through the real gateway with Chromium. **Not checked:** the free audit against real sites on the internet (the sandbox cannot reach them), the public APIs (OpenStreetMap, Wikidata, GLEIF, GDELT, Bluesky, Mastodon) and real OpenAI or Ollama calls, the Docker build and the Debian Chromium it installs (no Docker daemon in the sandbox), whether Beam honors `apps/.dockerignore`, the Beam deploy itself, the Netlify proxy, and a real Clerk sign-in handoff. Treat the first deploy as the test of those.
 
 ## Local
@@ -93,3 +137,6 @@ The pod also serves a keyless website audit at `/_gate/free-audit` (a "Free site
 npm run test:smartreports-gateway
 npm run verify:smartreports -- <path to a clone of upstream at the pinned commit>
 ```
+
+## Hand-off to the studios on each site
+The studio offers the "Use this audit" buttons (practice, thumbnail, Video Pages, personalization, outreach) only because the host page lists them in `cfg.actions`. When one is pressed the studio calls the host's `onAction`, which checks the request's shape first (`parseHandoff`: the action must be offered on that site and every text field is cleaned and cut, because it comes from the audited website) and then only opens the other studio with the business filled in. Nothing is created, published or sent. The pod's own pages (used only until Phase 2) keep their `postMessage` bridge (`handoff.js`).

@@ -40,6 +40,9 @@ for r in rep:
     kind_ok = r['underlay'] in ('svg-stroke', 'svg-stroke-units')
     say(kind_ok, f'{cid}: true SVG stroke (not the ring)', str(r['underlay']))
     say(mad <= 1.0 and rmad <= 6.0, f'{cid}: preview==export (whole-frame MAD <= 1.0; text-region MAD <= 6)', f'MAD={mad:.3f} text-region MAD={rmad:.2f} red IoU={iou:.3f} entranceOpacity={r.get("opMin")}..{r.get("opMax")}')
+    # final10: region-specific check for blur entrances: the outline's own pixels (red), not just the frame. The red mask of the preview and the export must overlap.
+    if 'blur' in r['base'] and r['outline'] and r['frame'] < 60:
+        say(iou >= 0.6 and rmad <= 4.5, f'{cid}: blur entrance outline region (red IoU >= 0.6, region MAD <= 4.5)', f'red IoU={iou:.3f} region MAD={rmad:.2f}')
     if r['frame'] >= 60 and not r['base'].startswith('cta') and r['outline'] and r['fontPx']:
         rpx = r['outline']['width'] * r['fontPx']
         red = (e[:, :, 0] > 200) & (e[:, :, 1] < 70) & (e[:, :, 2] < 70)

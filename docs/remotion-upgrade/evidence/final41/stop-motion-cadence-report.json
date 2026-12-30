@@ -1,0 +1,72 @@
+{
+ "rows": [
+  {
+   "id": "stop-motion-cadence",
+   "kind": "hf",
+   "exportMs": 25721,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.69,
+     "unionMad": 0.69,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518385,
+     "previewPx": 518378,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.71,
+     "unionMad": 0.71,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 514617,
+     "previewPx": 514743,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.703,
+     "unionMad": 0.71,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.71,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "effectiveStatus": "PASS",
+   "strictStatus": "PASS"
+  }
+ ],
+ "errors": [],
+ "external": [
+  "https://www.remotion.pro/api/track/register-usage-point"
+ ]
+}

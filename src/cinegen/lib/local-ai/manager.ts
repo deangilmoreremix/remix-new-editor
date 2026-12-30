@@ -2,14 +2,15 @@
 // The actual download is delegated to a `ModelLoader` (the real one warms the transformers.js pipeline in a worker, whose files land in ModelCache;
 // tests inject a mock). The manager never downloads without a recorded consent and never offers a model whose licence is not verified.
 import { MODEL_CATALOG, estimateBytes, isDownloadable, modelById, type Backend, type ModelEntry } from './catalog';
-import { checkQuota, pickBackend, type Capabilities } from './capabilities';
+import { checkQuota, resolveBackend, type Capabilities } from './capabilities';
 import { ConsentRequiredError, ConsentStore } from './consent';
 import { ModelCache } from './model-cache.js';
 
 export type ModelStatus = 'not-installed' | 'queued' | 'downloading' | 'installed' | 'error' | 'unavailable';
 export interface ModelState { id: string; status: ModelStatus; progress: number; loadedBytes: number; totalBytes: number; error?: string; installedBytes?: number; backend?: Backend }
 export interface DownloadHooks { signal: AbortSignal; onProgress: (loaded: number, total: number) => void }
-export interface ModelLoader { prepare(model: ModelEntry, backend: Backend, hooks: DownloadHooks): Promise<void> }
+/** `prepare` resolves with the backend it really prepared (the worker may fall back from the requested one); void = the requested one. */
+export interface ModelLoader { prepare(model: ModelEntry, backend: Backend, hooks: DownloadHooks): Promise<Backend | void> }
 export interface ManagerDeps { cache: ModelCache; consent: ConsentStore; loader: ModelLoader; capabilities: () => Promise<Capabilities>; now?: () => number }
 
 export class DownloadCancelled extends Error { constructor() { super('Download cancelled'); this.name = 'AbortError'; } }
@@ -71,22 +72,26 @@ export class ModelManager {
     try {
       if (ac.signal.aborted) throw new DownloadCancelled();
       const caps = await this.d.capabilities();
-      const backend = pickBackend(caps, preferred);
+      const backend = resolveBackend(m, caps, preferred);
       if (!backend) throw new Error('This browser cannot run local AI models (no WebAssembly or WebGPU).');
       const need = estimateBytes(m, backend);
       const q = checkQuota(need, caps.storage);
       if (!q.ok) throw new Error(q.message);
       this.set(id, { status: 'downloading', totalBytes: need, backend });
-      await this.d.loader.prepare(m, backend, {
+      let downloaded = 0;
+      const prepared = await this.d.loader.prepare(m, backend, {
         signal: ac.signal,
         // files are announced one by one, so the reported total alone would jump to 100% early: never go below the catalogue estimate
-        onProgress: (loaded, total) => { const t = Math.max(total, need); this.set(id, { loadedBytes: loaded, totalBytes: t, progress: Math.min(1, t ? loaded / t : 0) }); },
+        onProgress: (loaded, total) => { downloaded = Math.max(downloaded, loaded); const t = Math.max(total, need); this.set(id, { loadedBytes: loaded, totalBytes: t, progress: Math.min(1, t ? loaded / t : 0) }); },
       });
       if (ac.signal.aborted) throw new DownloadCancelled();
+      // the worker reports the backend whose files it really loaded: that, not the request, is what the marker and the state must say
+      const used: Backend = prepared === 'webgpu' || prepared === 'wasm' ? prepared : backend;
       const usage = (await this.d.cache.usageByRepo())[m.repo];
-      const bytes = usage?.bytes ?? 0;
-      await this.d.cache.store.setMarker({ id, repo: m.repo, backend, bytes, at: this.d.now?.() ?? Date.now() });
-      this.set(id, { status: 'installed', progress: 1, installedBytes: bytes, backend });
+      // The stored size is read right after the last file lands and can still miss the big model file (seen: "1 MB" for a 372 MB model); what was downloaded is a floor for it.
+      const bytes = Math.max(usage?.bytes ?? 0, downloaded);
+      await this.d.cache.store.setMarker({ id, repo: m.repo, backend: used, bytes, at: this.d.now?.() ?? Date.now() });
+      this.set(id, { status: 'installed', progress: 1, installedBytes: bytes, backend: used });
     } catch (e) {
       const cancelled = ac.signal.aborted || (e as Error)?.name === 'AbortError';
       await this.d.cache.deleteRepo(m.repo).catch(() => 0); // no partial model left behind

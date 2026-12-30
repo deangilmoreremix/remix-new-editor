@@ -1,0 +1,23 @@
+ON  rve-cross-dissolve 9:16 ov=0  WORST f18 0.02% | 18:0.02 37:0.01 75:0 112:0
+ON  rve-fade-through-black 9:16 ov=0  WORST f18 0.01% | 18:0.01 37:0 75:0 112:0
+ON  rve-film-burn 9:16 ov=0  WORST f18 0.02% | 18:0.02 37:0.02 75:0 112:0
+ON  rve-letterbox-reveal 9:16 ov=0  WORST f18 0% | 18:0 37:0 75:0 112:0
+ON  rve-morph-transition 9:16 ov=0  WORST f18 0.11% | 18:0.11 37:0 75:0 112:0
+ON  rve-pixel-transition 9:16 ov=0  WORST f18 0.01% | 18:0.01 37:0 75:0 112:0
+ON  rve-zoom-through 9:16 ov=0  WORST f18 0.06% | 18:0.06 37:0 75:0 112:0
+ON  rve-image-carousel 9:16 ov=0  WORST f18 0.26% | 18:0.26 37:0.24 75:0.2 112:0.08
+ON  rve-image-zoom-reveal 9:16 ov=0  WORST f75 0.07% | 18:0.01 37:0.01 75:0.07 112:0.07
+ON  rve-matrix-rain 9:16 ov=0  WORST f18 0% | 18:0 37:0 75:0 112:0
+ON  scene-kinetic-text 9:16 ov=0  WORST f18 0.19% | 18:0.19 37:0 75:0 112:0
+ON  scene-gradient-text-sweep 9:16 ov=0  WORST f75 0.45% | 18:0.23 37:0.36 75:0.45 112:0.02
+OFF scene-gradient-text-sweep 9:16 ov=0 tsfix=off WORST f75 0.45% | 18:0.23 37:0.36 75:0.45 112:0.12
+ON  scene-kinetic-word-stack 9:16 ov=0  WORST f75 0.6% | 18:0.38 37:0.57 75:0.6 112:0.6
+OFF scene-kinetic-word-stack 9:16 ov=0 tsfix=off WORST f75 0.63% | 18:0.38 37:0.6 75:0.63 112:0.61
+ON  scene-shatter-reveal 9:16 ov=0  WORST f18 0.4% | 18:0.4 37:0.3 75:0.24 112:0.24
+OFF scene-shatter-reveal 9:16 ov=0 tsfix=off WORST f18 0.4% | 18:0.4 37:0.3 75:0.24 112:0.24
+ON  scene-rve-logo-typewriter 9:16 ov=0  WORST f18 0.02% | 18:0.02 37:0.02 75:0.02 112:0.02
+ON  scene-rve-text-highlight 9:16 ov=0  WORST f112 0.1% | 18:0.02 37:0.06 75:0.09 112:0.1
+ON  lib-lt-accent-underline 9:16 ov=0  WORST f37 0.07% | 18:0.04 37:0.07 75:0.07 112:0.07
+ON  lib-lt-kicker-name 9:16 ov=0  WORST f37 0.07% | 18:0.05 37:0.07 75:0.07 112:0.07
+ON  lib-lt-side-rule 9:16 ov=0  WORST f18 0% | 18:0 37:0 75:0 112:0
+DONE

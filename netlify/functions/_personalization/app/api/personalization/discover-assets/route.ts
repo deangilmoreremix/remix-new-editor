@@ -20,7 +20,7 @@ import {
   isBeamConfigured,
   type BeamDiscoveryRequest,
 } from '../../../../src/server/discoveryBeamClient'
-import { normalizeBeamResult } from '../../../../src/server/discoveryBeamPoll'
+import { normalizeBeamResult, normalizeBlockedReason, BLOCKED_SITE_MESSAGE } from '../../../../src/server/discoveryBeamPoll'
 
 export const dynamic = "force-dynamic";
 
@@ -599,7 +599,8 @@ export async function GET(req: NextRequest) {
     ? (job.telemetry_json as Record<string, unknown>)
     : null
   const beamJobId = telemetry?.['beamJobId'] as string | undefined
-  if (beamJobId && isBeamConfigured()) {
+  // A job that already finished is answered from its saved row: the worker scales to zero, and asking it again would only wake it.
+  if (beamJobId && isBeamConfigured() && (job.status === 'queued' || job.status === 'running')) {
     const beamStatus = await getBeamJobStatus(beamJobId, correlationId)
     if (isBeamTransportError(beamStatus)) {
       // Beam unreachable: fall back to the stored job row (may be stale).
@@ -616,8 +617,8 @@ export async function GET(req: NextRequest) {
             beamStatus: beamStatus.status,
             pagesCrawled: beamStatus.pages_discovered,
           },
-          errorCode: beamStatus.error ? 'BEAM_ERROR' : undefined,
-          errorMessage: beamStatus.error || undefined,
+          errorCode: beamStatus.error ? (normalizeBlockedReason(beamStatus.result?.blocked_reason) ? 'DISCOVERY_SITE_BLOCKED' : 'BEAM_ERROR') : undefined,
+          errorMessage: beamStatus.error ? (normalizeBlockedReason(beamStatus.result?.blocked_reason) ? BLOCKED_SITE_MESSAGE : beamStatus.error) : undefined,
           expectedStatus: job.status as 'queued' | 'running',
         })).catch(() => undefined)
       }
@@ -638,8 +639,8 @@ export async function GET(req: NextRequest) {
           beamStatus: beamStatus.status,
           provider: 'scrapling_beam',
         },
-        errorCode: beamStatus.error ? 'BEAM_ERROR' : undefined,
-        errorMessage: beamStatus.error || undefined,
+        errorCode: beamStatus.error ? (normalizeBlockedReason(beamStatus.result?.blocked_reason) ? 'DISCOVERY_SITE_BLOCKED' : 'BEAM_ERROR') : undefined,
+        errorMessage: beamStatus.error ? (normalizeBlockedReason(beamStatus.result?.blocked_reason) ? BLOCKED_SITE_MESSAGE : beamStatus.error) : undefined,
       })
     }
   }

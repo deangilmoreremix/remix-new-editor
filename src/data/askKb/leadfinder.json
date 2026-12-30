@@ -38,11 +38,12 @@
     "Looks wrong flags with hidden bar and Undo flags",
     "Saved searches (Save this search, Run, delete)",
     "Website check, outreach message draft, similar businesses and nearest competitors",
-    "Show competitor map and market stats (Lead Finder results): Leaflet map, competitors in radius, density, mean nearest-neighbour distance, coverage at a service radius and a 0 to 100 saturation score, each tagged Found or Estimate",
+    "Show competitor map and market stats (Lead Finder results): Leaflet map, competitors in radius, density, mean nearest-neighbor distance, coverage at a service radius and a 0 to 100 saturation score, each tagged Found or Estimate",
     "Service-area reports: prospect list, competitor comparison, saturation assessment and opportunity report as Markdown or CSV, plus the map as SVG or PNG",
     "Business intelligence profile (.md): website content (products, prices, offers, testimonials, FAQs, calls to action, blog) plus registry records (Wikidata, GLEIF, SEC EDGAR) for covered companies",
     "Article and feed reader for a business's public pages and feeds",
-    "Audit a prospect's site: SEO checklist, links, speed plan, keywords and topics, accessibility, conversion ideas and annotated desktop and mobile screenshots, exported as Markdown, CSV or Print / PDF"
+    "Audit a prospect's site: SEO checklist, links, speed plan, keywords and topics, accessibility, conversion ideas and annotated desktop and mobile screenshots, exported as Markdown, CSV or Print / PDF",
+    "OpenStreetMap credit under results, a CSV credit row, and a clear wait message when the free map services are busy"
   ],
   "featureExplanations": [
     {
@@ -173,10 +174,10 @@
     },
     {
       "feature": "Competitor map and market stats",
-      "explanation": "Under the search results, 'Show competitor map and market stats' opens a Leaflet map of the radius with the competitors found and a service-radius circle (choose 1, 3, 5 or 10 km). Beside it are Competitors in radius (Found), Density per km2, Mean nearest-neighbour distance, Coverage at the chosen radius and a Saturation score out of 100 (all marked Estimate), with the formula shown. The Found and Estimate tags keep what was read from OpenStreetMap listings apart from what is worked out from them.",
+      "explanation": "Under the search results, 'Show competitor map and market stats' opens a Leaflet map of the radius with the competitors found and a service-radius circle (choose 1, 3, 5 or 10 km). Beside it are Competitors in radius (Found), Density per km2, Mean nearest-neighbor distance, Coverage at the chosen radius and a Saturation score out of 100 (all marked Estimate), with the formula shown. The Found and Estimate tags keep what was read from OpenStreetMap listings apart from what is worked out from them.",
       "whyToUse": "See at a glance whether an area is crowded or has gaps before you pitch a business there.",
       "inputRequired": "A search with results that have map positions.",
-      "restrictions": "Estimates rest on OpenStreetMap, which is incomplete in places, so a thin area may only mean thin data. The map centre is the middle of the results when the search centre is not known. The saturation score is not a measure of demand or revenue."
+      "restrictions": "Estimates rest on OpenStreetMap, which is incomplete in places, so a thin area may only mean thin data. The map center is the middle of the results when the search center is not known. The saturation score is not a measure of demand or revenue."
     },
     {
       "feature": "Service-area and competitor reports",
@@ -197,7 +198,14 @@
       "explanation": "Enter a website, choose Pages (3, 6, 8 or 12), optionally tick 'Include screenshots' and press 'Run audit'. The report has tabs: Checklist (high, medium and low items with a suggested fix), Links, Speed plan, Keywords & topics, Accessibility, Conversion ideas and Screenshots (desktop and mobile with marked areas). Export with Markdown, CSV or 'Print / PDF'.",
       "whyToUse": "Give a prospect a concrete, evidence-based reason to talk to you.",
       "inputRequired": "A website address and a signed-in account.",
-      "restrictions": "You must be signed in, and runs are rate limited ('Too many audits just now'). robots.txt is respected and pages behind a login are refused. The Speed plan is a heuristic from the page's HTML, labelled not measured. Keywords and topics are suggestions from the site's own words, not Google search volumes or rankings. Accessibility findings come from automated checks (axe-core) and cover only part of the real problems. Conversion ideas are recommendations, not proven causes of lost revenue. Large sites give a partial result with a note."
+      "restrictions": "You must be signed in, and runs are rate limited ('Too many audits just now'). robots.txt is respected and pages behind a login are refused. The Speed plan is a heuristic from the page's HTML, labeled not measured. Keywords and topics are suggestions from the site's own words, not Google search volumes or rankings. Accessibility findings come from automated checks (axe-core) and cover only part of the real problems. Conversion ideas are recommendations, not proven causes of lost revenue. Large sites give a partial result with a note."
+    },
+    {
+      "feature": "OpenStreetMap credit, rate limits and CSV footer",
+      "explanation": "Results come from the free OpenStreetMap services, and the finder follows their usage policies. Under the results (in the Lead Finder window and in the Find your business step) a line reads '© OpenStreetMap contributors (ODbL)' with a link to openstreetmap.org/copyright, and says the details are community map data and are not verified, so check them before you reach out.\n\nWhen the free services are busy or ask the finder to wait, the search answers 'OSM_RATE_LIMITED' with how many seconds to wait. The place you typed stays located, results you already have are not cleared, and nothing retries by itself: press the search again after the wait.\n\nExport CSV from Advanced Editing adds one extra last row holding only the OpenStreetMap credit when the results came from OpenStreetMap. Importing that CSV back into Video Outreach skips exactly that row; a real contact row that merely mentions the credit in another column is still imported.",
+      "whyToUse": "Keeps your use of OpenStreetMap data within its licence and its servers' usage rules, and tells you honestly when a search failed because of a wait rather than because nothing was found.",
+      "inputRequired": "None.",
+      "restrictions": "The wait is remembered per server instance, and the public services limit per address. A search returns at most 50 businesses."
     }
   ],
   "howToUse": "1. Open Lead Finder at #/leadfinder. 2. Click Find businesses. 3. Under Find Local Business, pick a Business Type / Niche. 4. Type a Location, for example Tampa, Florida. 5. Pick a Search Radius (5 mi, 10 mi, 15 mi, 25 mi or 50 mi). 6. Click Find Businesses and review the Search Results.\n\n7. Select a business to see its summary. Use Find My Brand to pull its logo and photos from its website. 8. Save the lead (sign in if asked) and set the Lead stage. 9. Close the modal and click Refresh in Saved leads to see it listed.\n\n10. In Simple Mode you can work differently. Pick Search by name and location, enter a website with Find business assets, or choose a saved business profile. Then press Continue through Your video, Personalize and Preview and approve. Use Advanced Editing for Save Lead, Export CSV and the other search tools.",
@@ -208,7 +216,7 @@
     "Select a business and run Find My Brand on its website.",
     "Save the lead and set its stage.",
     "Click Refresh on the Saved leads list.",
-    "Optional: after a search, click 'Show competitor map and market stats' to see density, nearest-neighbour distance and the saturation estimate, then download the reports you want.",
+    "Optional: after a search, click 'Show competitor map and market stats' to see density, nearest-neighbor distance and the saturation estimate, then download the reports you want.",
     "Optional: choose a business under 'Business intelligence profile for' and click 'Build profile (.md)'.",
     "Optional: in 'Audit a prospect's site', enter the website, pick the number of pages and click 'Run audit'; export from the report."
   ],
@@ -287,7 +295,8 @@
     "The full result tools (Save Lead, Open now first, Export CSV, Looks wrong, saved searches, outreach draft) are in Advanced Editing, not Simple Mode.",
     "Market statistics are estimates from OpenStreetMap listings, which can be incomplete.",
     "Registry lookups cover only some companies, and EDGAR is skipped without BIZINTEL_CONTACT_EMAIL.",
-    "The site audit needs sign in, is rate limited, respects robots.txt and refuses login walls; its speed plan is not measured and its keyword ideas are not search volumes."
+    "The site audit needs sign in, is rate limited, respects robots.txt and refuses login walls; its speed plan is not measured and its keyword ideas are not search volumes.",
+    "The free OpenStreetMap services limit how fast they can be asked (about one place lookup a second, one map query at a time). A busy answer shows a wait time; try again after it."
   ],
   "limitationDetails": [
     {
@@ -404,6 +413,14 @@
     {
       "question": "Will fixing the audit items raise the prospect's sales?",
       "answer": "Not promised. The conversion ideas are recommendations, not proven reasons for lost revenue."
+    },
+    {
+      "question": "Why does the exported CSV end with an OpenStreetMap line?",
+      "answer": "OpenStreetMap data must be credited. Export CSV adds one last row, '© OpenStreetMap contributors (ODbL)', when results came from OpenStreetMap. Video Outreach skips that row when you import the file."
+    },
+    {
+      "question": "What does 'try again in N seconds' mean on a search?",
+      "answer": "The free OpenStreetMap services asked the finder to slow down (OSM_RATE_LIMITED). Your located place and earlier results are kept; search again once the wait is over."
     }
   ],
   "glossary": {
@@ -469,7 +486,7 @@
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read LeadFinderStudio.js fully, plus niche and stage lists and search UI strings in the modal. Added the competitor map, registry profile and site audit panels (read their source).",
+    "evidence": "Read LeadFinderStudio.js fully, plus niche and stage lists and search UI strings in the modal. Added the competitor map, registry profile and site audit panels (read their source). VO-10 D1 port: OSM credit, wait message and CSV footer read from the new code and covered by mocked-service tests.",
     "verifiedAt": "2026-12-17",
     "verifiedBy": "Code review (LLM-assisted)"
   }

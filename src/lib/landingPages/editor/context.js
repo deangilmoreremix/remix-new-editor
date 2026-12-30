@@ -19,3 +19,11 @@ export const useViewer = () => useContext(ViewerContext);
 /** The page's interactive-video cues (already sanitised by sanitizeInteractive), or null. Provided by the page root; read by the video slot. */
 export const InteractiveContext = createContext(null);
 export const useInteractive = () => useContext(InteractiveContext);
+
+/** The business pictures the owner approved with a rights decision (see enhance/profileImages.js): offered at the top of every picture field's library. */
+export const ProfileImagesContext = createContext([]);
+export const useProfileImages = () => useContext(ProfileImagesContext);
+
+/** The business videos the owner approved with a rights decision (see enhance/profileVideos.js): offered in the video fields' library. */
+export const ProfileVideosContext = createContext([]);
+export const useProfileVideos = () => useContext(ProfileVideosContext);

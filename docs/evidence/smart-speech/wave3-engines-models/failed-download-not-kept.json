@@ -1,0 +1,23 @@
+{
+  "before": [],
+  "afterFail": [
+    "en_US-ryan-low.onnx.json"
+  ],
+  "afterCut": [
+    "en_US-ryan-low.onnx.json"
+  ],
+  "afterOk": [
+    "en_US-ryan-low.onnx.json",
+    "en_US-ryan-low.onnx"
+  ],
+  "r503": {
+    "ok": false,
+    "message": "Piper download failed (503) for en_US-ryan-low.onnx"
+  },
+  "rCut": {
+    "ok": false,
+    "message": "Piper download incomplete (21034842 of 63104526 bytes) for en_US-ryan-low.onnx"
+  },
+  "retryBytes": 32300,
+  "paidRequests": 0
+}

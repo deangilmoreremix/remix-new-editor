@@ -20,6 +20,9 @@
 //   sender                   { name, title } from the Page step, for the name strap
 import { PERF_PRESETS, recommendPreset, chosenPreset, choosePreset } from '../../lib/outreach/perfPresets.js';
 import { listPresets, savePreset, deletePreset, applyPreset } from '../../lib/outreach/overlayPresets.js';
+import { MAX_VOICEOVERS, newVoiceover } from '../../lib/outreach/audioInserts.js';
+import { audioLibraryControls } from './AudioControls.js';
+import { EXPORT_FORMATS, EXPORT_RESOLUTIONS, EXPORT_FPS, formatBytes } from '../../lib/outreach/exportPlan.js';
 import { MAX_SEGMENTS, FREEZE_RANGE, MIN_PART, finishedDuration, frameReadout } from '../../lib/outreach/finishFilters.js';
 import { ASPECTS, CAPTION_STYLES, TRANSITIONS, QUALITY, STICKERS, newOverlay, newBroll, isPersonal, placeItem, overlapsOf } from '../../lib/outreach/editTools.js';
 
@@ -53,6 +56,13 @@ export function renderEditorTools(o) {
     t.addEventListener('click', () => o.setTab(k));
     tabs.appendChild(t);
   });
+  if (o.history) {
+    // Undo / redo of the recipe (the recording itself is never changed, so stepping back is always safe).
+    const undo = btn('Undo', { attr: 'data-edit-undo' }); undo.disabled = !o.history.canUndo(); undo.title = 'Undo the last change';
+    const redo = btn('Redo', { attr: 'data-edit-redo' }); redo.disabled = !o.history.canRedo(); redo.title = 'Redo the change you undid';
+    undo.addEventListener('click', () => o.history.undo()); redo.addEventListener('click', () => o.history.redo());
+    tabs.append(undo, redo);
+  }
   box.appendChild(tabs);
   const body = el('div', 'flex flex-col gap-3');
   const pane = { cut, look, background, audio, captions, add, broll, chapters, exportTab }[o.tab === 'export' ? 'exportTab' : o.tab] || cut;
@@ -126,6 +136,27 @@ function timeRange(item, o, onChange) {
 
 // ---------------------------------------------------------------- panes
 
+// The last details read (the panel can be redrawn without reading the file again).
+let detailsCache = null;
+/** Video details (MediaInfo, in the browser) for the recording or imported video this edit starts from. */
+function detailsPanel(body, o) {
+  const box = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
+  box.setAttribute('data-video-details', '');
+  box.appendChild(heading('Video details'));
+  const rows = el('dl', 'grid grid-cols-[9rem_1fr] gap-x-3 gap-y-1 text-xs');
+  const paint = (rowsList) => { rows.replaceChildren(); rowsList.forEach(([k, v]) => { const dt = el('dt', 'text-white/50', k); const dd = el('dd', 'text-white/85', v); dd.setAttribute('data-detail', k); rows.append(dt, dd); }); };
+  const go = btn('Show video details', { attr: 'data-video-details-read' });
+  go.addEventListener('click', async () => {
+    go.disabled = true; go.textContent = 'Reading…';
+    try { const r = await o.actions.mediaDetails(); if (r) { detailsCache = r; paint(r.rows); } go.textContent = 'Read again'; }
+    catch { go.textContent = 'Could not read this video'; }
+    go.disabled = false;
+  });
+  if (detailsCache && detailsCache.src === o.sourceUrl) paint(detailsCache.rows);
+  box.append(go, rows, note('Read by MediaInfo in your browser (WebAssembly). Nothing is uploaded.'));
+  body.appendChild(box);
+}
+
 function cut(body, o) {
   body.appendChild(o.cutPanel);
   const sil = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
@@ -141,6 +172,7 @@ function cut(body, o) {
   sil.appendChild(row);
   body.appendChild(sil);
   splitTools(body, o);
+  if (o.actions.mediaDetails) detailsPanel(body, o);
   const tr = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
   tr.appendChild(heading('Transitions'));
   tr.appendChild(choices('Where pieces meet', TRANSITIONS, o.edit.transition, (k) => o.update((e) => { e.transition = k; }), 'data-transition'));
@@ -388,20 +420,46 @@ function audio(body, o) {
     check('Make it louder and even (loudness to -16 LUFS with FFmpeg when you apply)', a.louder, (on) => o.update((e) => { e.audio.louder = on; }), 'data-audio-louder'),
   );
   soundFinish(body, o);
-  body.append(heading('Background music'));
-  if (a.music) {
-    const row = el('div', 'flex flex-wrap items-center gap-2 text-xs');
-    const rm = btn('Remove'); rm.addEventListener('click', () => o.update((e) => { e.audio.music = null; }));
-    row.append(el('span', 'text-white/80', `♪ ${a.music.name}`), rm);
-    body.append(row, slider('Music volume', a.music.volume, { min: 0, max: 1, show: (v) => `${Math.round(v * 100)}%`, attr: 'data-music-volume' }, (v, soft) => o.update((e) => { e.audio.music.volume = v; }, { soft })));
-  } else {
-    body.appendChild(filePick('Add music', 'audio/*', async (file) => {
-      const [src, duration] = await Promise.all([o.actions.upload(file), o.actions.mediaDuration(file)]);
-      if (src) o.update((e) => { e.audio.music = { src, name: file.name, volume: 0.15, duration }; });
-    }, 'data-music-file'));
-    body.appendChild(note('Music plays quietly under your voice. Use music you have the rights to.'));
-  }
+  audioLibraryControls(body, o, { el, btn, slider, check, note, heading }); // music, ducking, sound effects, the free library, credits
+  voiceoverControls(body, o);
 }
+
+/** Voiceover insertion: a recorded, uploaded or locally spoken (Kokoro, free) clip placed at the playhead and mixed over the recording. */
+function voiceoverControls(body, o) {
+  const list = o.edit.audio.voiceovers || [];
+  body.append(heading('Voiceovers'));
+  list.forEach((v, i) => {
+    const row = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+    row.setAttribute('data-voiceover-row', v.id);
+    const rm = btn('Remove', { attr: 'data-voiceover-remove' });
+    rm.addEventListener('click', () => o.update((e) => { e.audio.voiceovers = e.audio.voiceovers.filter((_, j) => j !== i); }));
+    row.append(el('span', 'text-white/80', `\u{1F399} ${v.name} at ${fmt(v.at)}${v.duration ? ` (${v.duration.toFixed(1)} s)` : ''}`), rm);
+    body.append(row, slider('Voiceover volume', v.volume, { min: 0, max: 1, show: (x) => `${Math.round(x * 100)}%`, attr: 'data-voiceover-volume' }, (x, soft) => o.update((e) => { e.audio.voiceovers[i].volume = x; }, { soft })));
+  });
+  const full = list.length >= MAX_VOICEOVERS;
+  const add = (src, name, duration) => o.update((e) => { e.audio.voiceovers = [...e.audio.voiceovers, newVoiceover({ src, name, at: Math.max(0, o.now() || 0), duration, volume: 1 })]; });
+  const pick = filePick('Add a voiceover (recording or audio file) at the playhead', 'audio/*', async (file) => {
+    const [src, duration] = await Promise.all([o.actions.upload(file), o.actions.mediaDuration(file)]);
+    if (src) add(src, file.name.replace(/\.[^.]+$/, ''), duration);
+  }, 'data-voiceover-file');
+  if (full) pick.querySelectorAll('input,button').forEach((n) => { n.disabled = true; });
+  body.append(pick);
+  if (o.actions.speakVoiceover) {
+    const row = el('div', 'flex flex-wrap items-center gap-2');
+    const text = el('input', 'min-w-[12rem] flex-1 rounded-lg border border-white/10 bg-transparent px-2 py-1 text-xs text-white/85');
+    text.type = 'text'; text.placeholder = 'Type what to say (free local voice)'; text.setAttribute('data-voiceover-text', ''); text.setAttribute('aria-label', 'Voiceover text');
+    const go = btn('Speak it at the playhead', { attr: 'data-voiceover-speak' }); go.disabled = full;
+    go.addEventListener('click', async () => {
+      const t = text.value.trim(); if (!t) return;
+      const r = await o.actions.speakVoiceover(t);
+      if (r?.src) add(r.src, t.slice(0, 40), r.duration || 0);
+    });
+    row.append(text, go);
+    body.append(row);
+  }
+  body.append(note(`Voiceovers are mixed over your recording at the time shown. Up to ${MAX_VOICEOVERS}. The spoken ones use the free voice that runs in your browser.`));
+}
+
 
 function captions(body, o) {
   const c = o.edit.captions;
@@ -641,7 +699,31 @@ function devicePresets(o) {
   return wrap;
 }
 
+// Format, resolution, frame rate and the estimated file size. Only what this browser can encode is offered (o.exportInfo()).
+function outputChoices(body, o) {
+  const info = o.exportInfo?.();
+  if (!info) return;
+  const set = (patch) => o.update((e) => { e.output = { ...e.output, ...patch }; });
+  const wrap = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3');
+  wrap.setAttribute('data-export-output', '');
+  const formats = EXPORT_FORMATS.map((f) => [f.id, `${f.label}${info.support && info.support.formats[f.id]?.ok === false ? ' (not in this browser)' : ''}`]);
+  wrap.append(
+    choices('Format', formats.filter(([id]) => !info.support || info.support.formats[id]?.ok !== false || id === info.output.format), info.output.format, (k) => set({ format: k }), 'data-export-format'),
+    choices('Resolution', EXPORT_RESOLUTIONS, info.output.resolution, (k) => set({ resolution: k }), 'data-export-resolution'),
+    choices('Frame rate', EXPORT_FPS.map((f) => [String(f), `${f} fps`]), String(info.output.fps), (k) => set({ fps: Number(k) }), 'data-export-fps'),
+  );
+  const size = el('p', 'text-xs text-white/70', `${info.size.width}×${info.size.height}, ${fmt(info.seconds)} long: up to about ${formatBytes(info.estimate.bytes)}. A quiet picture comes out smaller.`);
+  size.setAttribute('data-export-estimate', '');
+  wrap.appendChild(size);
+  const chosen = info.support?.formats[info.output.format];
+  if (chosen && !chosen.ok) wrap.appendChild(el('p', 'text-[11px] text-amber-300', `${chosen.reason} ${info.format !== info.output.format ? `${info.format.toUpperCase()} will be made instead.` : ''}`));
+  info.warnings.forEach((w) => { const p = el('p', `text-[11px] ${w.severity === 'blocker' ? 'text-red-300' : 'text-amber-300'}`, w.message); p.setAttribute('data-export-warning', w.id); p.setAttribute('role', 'status'); wrap.appendChild(p); });
+  wrap.appendChild(note('Rendered and encoded in this browser (WebCodecs); nothing is uploaded for it and nothing paid is used. Louder sound, noise removal, speed and the file-size presets below finish with FFmpeg and always make an MP4.'));
+  body.appendChild(wrap);
+}
+
 function exportTab(body, o) {
+  outputChoices(body, o);
   body.append(
     devicePresets(o),
     choices('File size', QUALITY.map(([k, n]) => [k, n]), o.edit.quality, (k) => o.update((e) => { e.quality = k; }), 'data-export-quality'),

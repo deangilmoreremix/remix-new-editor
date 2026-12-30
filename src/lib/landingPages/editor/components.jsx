@@ -6,6 +6,9 @@
 import { parseChoices } from './choicesField.jsx';
 import { normalizeOptions, fieldRequired, personalizePage, hasTracking, gateSeen, markGateSeen, PointerHint } from './formOptions.jsx';
 import { PixelLoader } from './optinForm.jsx';
+import { imageLook } from './imageLook.js';
+import { PlayerControls } from './PlayerControls.jsx';
+import { parseQualities, applyRate, pipAvailable, togglePip } from './playerControls.js';
 import { tokenAnswers, leadKindFor } from '../leadPipeline.js';
 import { outreachPlayerSrc } from '../../outreach/landingPage.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,16 +17,35 @@ import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl } from '../t
 import { usePage, useThanks, useAfterSubmit, useViewer, useInteractive } from './context.js';
 import { InteractiveLayer } from './InteractiveLayer.jsx';
 import { MultiStepFormView } from './MultiStepForm.jsx';
-import { resolveAfterSubmit, scheduleRedirect, linkTarget } from '../afterSubmit.js';
+import { leadErrorText } from '../leadErrors.js';
+import { buttonHref } from './ctaKindPicker.js';
+import { buildCta } from '../enhance/ctaKinds.js';
+import { HONEYPOT_STYLE } from './leadGuards.js';
+import { resolveAfterSubmit, scheduleRedirect, linkTarget, EDITOR_AFTER_ACTIONS } from '../afterSubmit.js';
+import { matchAfterRule } from '../enhance/sales.js';
+import { normalizeFields, validateAnswers, stepsOf, profileFields, QUALIFICATION_PRESETS, withQualification } from '../enhance/formRules.js';
 import { ICON_PATHS } from '../siteIcons.js';
 import { attachHls, isHlsUrl } from './hlsSource.js';
+import { parseEmbed, readEmbedMeta, providerThumbnail, EMBED_LABEL } from '../enhance/embedProviders.js';
+import { EmbedFrame } from './embedPlayer.jsx';
+import { createPlayIntent } from '../enhance/playIntent.js';
+import { newProgress, resetProgress, stepProgress, completionCredited } from '../enhance/watchProgress.js';
 
-const MARKS = [{ at: 0.25, kind: 'progress_25' }, { at: 0.5, kind: 'progress_50' }, { at: 0.75, kind: 'progress_75' }];
+/** {{sender}} and {{brand}}: the sender's own business name from the page's public settings (never the private business profile). */
+const ownTokens = (page) => {
+  const c = page?.config && typeof page.config === 'object' ? page.config : {};
+  const out = {};
+  const sender = String(c.sender?.name || '').trim(); const brand = String(c.brand?.name || '').trim();
+  if (sender) out.sender = sender; else if (brand) out.sender = brand;
+  if (brand) out.brand = brand;
+  return out;
+};
 
 export function useTokens() {
   const { tokens, page } = usePage();
-  const own = { ...tokens, duration: '' };
-  return (s) => fillTokens(String(s ?? ''), own, page);
+  // Page-owned tokens always win over a prospect's values, so a prospect can never speak as the sender.
+  const own = { ...tokens, sender: '', brand: '', ...ownTokens(page), duration: '' };
+  return (s) => fillTokens(String(s ?? ''), own);
 }
 
 /** Text with [[accent]] markers: the marked words get the accent style. */
@@ -66,7 +88,7 @@ export function withPlayerPoster(src, image) {
 }
 
 export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', bakedPlay = '' }) {
-  const { page, handlers, preview, tokens } = usePage();
+  const { page, handlers, preview, tokens, playerSearch, playerParams } = usePage();
   const viewer = useViewer();
   const t = useTokens();
   const cues = useInteractive(); // interactive-video cues (null on every page that has none: the player below is then unchanged)
@@ -75,6 +97,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   // A personal link can carry the contact's own video / picture ({{video}}, {{image}}): they beat the slot and the page's.
   const contactVideo = isPlayableVideo(tokens?.video) ? httpsMedia(tokens.video) : '';
   const contactImage = safeImageUrl(tokens?.image) || '';
+  const ownThumb = !!slotImage && !!page?.variantPoster && page.variantPoster === slotImage;
   const fired = useRef(new Set());
   const ref = useRef(null);
   const [started, setStarted] = useState(false);
@@ -94,20 +117,43 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     return () => { live = false; clearTimeout(timer); controller.abort(); if (made) URL.revokeObjectURL(made); };
   }, [subtitlesLink]);
   useEffect(() => { if (cues) setVideoEl(ref.current || null); });
+  // Each coarse event (play, 25/50/75, complete) is sent once per VISIT, not once per page load: the kinds are kept in sessionStorage next to
+  // the visit id, so a reload, or a second player on the page, does not send them again (the numbers count visits that reached a step).
+  const sessKey = `vp-f-${page?.id || ''}`;
+  const savedKinds = () => { try { const v = JSON.parse(globalThis.sessionStorage?.getItem(sessKey) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const hasFired = (kind) => fired.current.has(kind) || (!preview && savedKinds().includes(kind));
   const once = (kind, fn) => {
-    if (preview || fired.current.has(kind)) return;
+    if (preview || hasFired(kind)) return;
     fired.current.add(kind);
+    try { globalThis.sessionStorage?.setItem(sessKey, JSON.stringify([...new Set([...savedKinds(), kind])].slice(0, 12))); } catch { /* private mode: once per page load */ }
     fn?.(kind);
   };
+  // A milestone counts only for playback that walked over it (a seek, a hidden tab or an unknown length credits nothing).
+  const progress = useRef(newProgress());
+  // An autoplayed (muted) video records nothing until the visitor interacts with it (playIntent.js).
+  const intent = useRef(null); if (!intent.current) intent.current = createPlayIntent({ autoplay: false });
+  const tabHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
   // Published pages play https videos only; the editor and previews also play a just-picked local file (blob:),
   // which "Save as my page" uploads before the page is stored.
   const blobPreview = preview && /^blob:/i.test(String(page?.video_url || '')) ? String(page.video_url) : '';
   const pageVideo = isPlayableVideo(page?.video_url) ? page.video_url : blobPreview;
   // "Still only" shows the picture and never plays the video, even when the page has one.
   const stillOnly = viewer.type === 'still';
-  const src = stillOnly ? '' : contactVideo || (isPlayableVideo(slotVideo) ? httpsMedia(slotVideo) : '') || pageVideo;
+  const baseSrc = stillOnly ? '' : contactVideo || (isPlayableVideo(slotVideo) ? httpsMedia(slotVideo) : '') || pageVideo;
+  // VP-068 quality: extra versions of this video the owner listed ("720p | https://..."). The page's own video is the first choice.
+  const levels = useMemo(() => parseQualities(viewer.qualities, (u) => isPlayableVideo(u)), [viewer.qualities]);
+  const [quality, setQuality] = useState(0);
+  const [rate, setRate] = useState(1);
+  const [pip, setPip] = useState(false);
+  const resume = useRef(null);
+  const src = levels.length && levels[quality]?.url && baseSrc ? httpsMedia(levels[quality].url) : baseSrc;
   // An HLS (.m3u8) playlist is attached with hls.js where the browser cannot play it itself (Safari does, natively).
   const hlsOn = isHlsUrl(src);
+  // A YouTube, Vimeo or Wistia address plays in the provider's own player after the visitor presses play (nothing is requested before that).
+  const embed = useMemo(() => { const e = hlsOn ? null : parseEmbed(src); return e && e.https ? e : null; }, [src, hlsOn]);
+  const embedMeta = useMemo(() => (embed ? readEmbedMeta(src) : null), [embed, src]);
+  const embedCtl = useRef(null);
+  const embedDur = useRef(0);
   const [hlsError, setHlsError] = useState('');
   useEffect(() => {
     if (!hlsOn || !ref.current) return undefined;
@@ -115,8 +161,20 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     attachHls(ref.current, src, { onError: (m) => { if (live) setHlsError(m); } }).then((h) => { if (live) handle = h; else h.destroy(); });
     return () => { live = false; handle?.destroy(); };
   }, [hlsOn, src]);
+  // The chosen speed stays through a quality switch; a switch keeps the place and whether it was playing.
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return undefined;
+    const back = resume.current; resume.current = null;
+    applyRate(v, rate);
+    if (!back) return undefined;
+    const on = () => { try { v.currentTime = back.t; } catch { /* not seekable yet */ } applyRate(v, rate); if (back.playing) void v.play?.(); };
+    v.addEventListener('loadedmetadata', on, { once: true });
+    return () => v.removeEventListener('loadedmetadata', on);
+  }, [src]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setPip(!!src && pipAvailable(globalThis.document, ref.current)); }, [src, started]);
   // A Video Outreach campaign plays its personal player (each contact's greeting) here.
-  const outreachSrc = preview || viewer.type === 'still' ? null : outreachPlayerSrc(page?.video_url);   // "still only" never plays a video, personal player included
+  const outreachSrc = preview || viewer.type === 'still' ? null : outreachPlayerSrc(page?.video_url, playerSearch, undefined, playerParams || {});   // "still only" never plays a video, personal player included
   if (outreachSrc) {
     return (
       <div className="pk-video">
@@ -128,17 +186,22 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   // A picture can carry a token ({{custom3}}), so every contact's personal link shows their own picture.
   // An animated cover (a GIF made in the thumbnail designer) moves over the picture until the video is played. A contact's own
   // picture beats it, so a personal link never shows another person's cover. With "reduce motion" the browser's still first frame is used.
-  const coverUrl = contactImage ? '' : safeImageUrl(viewer.cover) || '';
+  const coverUrl = contactImage || ownThumb ? '' : safeImageUrl(viewer.cover) || '';
   const reduceMotion = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const userImage = contactImage || safeImageUrl(t(slotImage)) || pageImage || coverUrl;
+  // A thumbnail made or uploaded for this prospect (page.variantPoster, set from their saved page) is the owner's explicit choice and beats the contact's general picture token.
+  const userImage = (ownThumb && safeImageUrl(slotImage)) || contactImage || safeImageUrl(t(slotImage)) || pageImage || coverUrl;
   const designPoster = safeImageUrl(poster) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(poster) ? poster : '');
-  const posterUrl = userImage || safeImageUrl(page?.poster_url) || designPoster;
-  const ownPicture = !!(userImage || safeImageUrl(page?.poster_url));
+  // An embed's own picture (found with the video, else YouTube's) beats the design's stock picture, never the owner's own.
+  const embedPicture = embed ? safeImageUrl(embedMeta?.thumbnail) || providerThumbnail(embed) || '' : '';
+  const posterUrl = userImage || safeImageUrl(page?.poster_url) || embedPicture || designPoster;
+  const ownPicture = !!(userImage || safeImageUrl(page?.poster_url) || embedPicture);
   const still = !src && (!!userImage || (stillOnly && !!posterUrl));
   const baked = bakedPlay === true || bakedPlay === 'yes';
-  const showPlay = !started && !still && (!baked || ownPicture);
+  const showPlay = !started && !still && !embed && (!baked || ownPicture);
   const mock = !src && !userImage && !still;
   const autoplay = viewer.autoplay === 'yes' && !preview && !!src;
+  if (intent.current.auto !== (autoplay && !embed)) intent.current = createPlayIntent({ autoplay: autoplay && !embed });   // an embedded video never autoplays (its picture must be pressed)
+  const gated = () => intent.current.gated();
   const aspect = ['16 / 9', '4 / 3', '1 / 1', '9 / 16'].includes(viewer.aspect) ? viewer.aspect : '';
   // Trim, start frame, subtitles, a button at a moment, and text on the video.
   const secs = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(n, 86400) : 0; };
@@ -156,12 +219,74 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     if ((!started && frameAt) || v.currentTime < startAt) v.currentTime = startAt;   // every play stays inside the range, replays and seeks before the start too
     if (endAt && v.currentTime >= endAt - 0.05) v.currentTime = startAt;
   };
-  const play = () => { const v = ref.current; if (v && src) { seekToStart(v); void v.play?.(); } };
+  const play = () => { engage(); if (embed) { embedCtl.current?.start?.(); return; } const v = ref.current; if (v && src) { seekToStart(v); void v.play?.(); } };
   // The page's video is also tracked as a published video (plays, watch time, retention), so report the player's state as it changes.
-  const report = (e) => { const v = e.currentTarget; if (!preview) handlers.onPlayerChange?.({ playing: !v.paused && !v.ended, time: v.currentTime, duration: v.duration }); };
+  const report = (e) => { const v = e.currentTarget; if (!preview && !gated()) handlers.onPlayerChange?.({ playing: !v.paused && !v.ended, time: v.currentTime, duration: v.duration }); };
+  // The visitor's first press, key, volume or fullscreen change on an autoplayed video ends the wait: the play that is already running counts now.
+  const engage = () => {
+    if (preview || !intent.current.engage()) return;
+    resetProgress(progress.current);
+    const v = ref.current;
+    if (v && !v.paused && !v.ended) { once('play', () => handlers.onPlay?.()); handlers.onPlayerChange?.({ playing: true, time: v.currentTime, duration: v.duration }); }
+  };
+  // The provider's play / time / end events become the same events the native player sends.
+  const prov = embed ? { provider: embed.provider } : undefined;   // the player events also say which provider they came from
+  // Watch segments of an embedded video (from / to, in seconds) and jumps, reported like the native player's progress.
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const embedTime = useRef(0);
+  const embedWatch = useRef(null);
+  const embedSeeked = useRef(false);
+  // A different video (another prospect's link opened without a reload, a changed slot) is a fresh player: nothing of the previous one stays
+  // (started, the once-per-video analytics marks, an earlier error or embed start check).
+  const lastSrc = useRef(src);
+  useEffect(() => {
+    if (lastSrc.current === src) return;
+    lastSrc.current = src;
+    setStarted(false); setHlsError(''); setCtaShown(false);
+    intent.current.reset(); fired.current = new Set(); progress.current = newProgress(); embedSeeked.current = false; embedTime.current = 0; embedWatch.current = null;
+  }, [src]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const fire = (kind, detail) => { if (!preview) handlers.onInteraction?.(kind, detail); };
+  const closeEmbedWatch = () => {
+    const w = embedWatch.current; embedWatch.current = null;
+    if (w && embed && w.last - w.from >= 1) fire('embed_watch', { from: r1(w.from), to: r1(w.last), provider: embed.provider });
+  };
+  const closeEmbedWatchRef = useRef(closeEmbedWatch); closeEmbedWatchRef.current = closeEmbedWatch;
+  useEffect(() => {
+    if (!embed || typeof document === 'undefined') return undefined;
+    const flush = () => closeEmbedWatchRef.current();
+    const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
+    document.addEventListener('visibilitychange', onHide, true); window.addEventListener('pagehide', flush, true);
+    return () => { document.removeEventListener('visibilitychange', onHide, true); window.removeEventListener('pagehide', flush, true); flush(); };
+  }, [embed?.key]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const embedEvents = embed ? {
+    onPlay: () => {
+      setStarted(true);
+      once('play', () => handlers.onPlay?.(prov));
+      embedWatch.current = { from: embedTime.current, last: embedTime.current };
+    },
+    onPause: () => closeEmbedWatch(),
+    onEnded: () => {
+      closeEmbedWatch();
+      if (ctaOn) setCtaShown(true);
+      if (completionCredited(hasFired, embedDur.current > 0)) once('complete', () => handlers.onComplete?.(prov));
+    },
+    onTime: (cur, duration) => {
+      embedTime.current = cur; if (duration) embedDur.current = duration;
+      if (!embedSeeked.current) { embedSeeked.current = true; if (startAt && cur < startAt - 0.5) { embedCtl.current?.seek(startAt); return; } }   // plays inside its start/stop range
+      if (ctaOn && cur >= ctaAt) setCtaShown(true);
+      const end = duration > 0 ? Math.min(endAt || duration, duration) : endAt;
+      stepProgress(progress.current, cur, startAt, end, { hidden: tabHidden() }).forEach((k) => once(k, () => handlers.onProgress?.(k, prov)));
+      if (endAt && cur >= endAt) { embedCtl.current?.pause(); closeEmbedWatch(); if (completionCredited(hasFired, end > startAt)) once('complete', () => handlers.onComplete?.(prov)); return; }
+      const w = embedWatch.current;
+      if (!w) embedWatch.current = { from: cur, last: cur };
+      else if (cur < w.last || cur - w.last > 2.5) { closeEmbedWatch(); embedWatch.current = { from: cur, last: cur }; fire('embed_seek', { from: r1(w.last), to: r1(cur), provider: embed.provider }); }
+      else { w.last = cur; if (w.last - w.from >= 15) { closeEmbedWatch(); embedWatch.current = { from: cur, last: cur }; } }
+    },
+  } : undefined;
   const body = (
-    <div className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}`}>
-      <video
+    <div onPointerDownCapture={engage} onKeyDownCapture={engage} onTouchStartCapture={engage} className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}${embed ? ' pk-video--embed' : ''}`} data-video-kind={embed ? 'embed' : undefined}>
+      {embed ? <EmbedFrame key={embed.key} embed={embed} meta={embedMeta || {}} poster={posterUrl} label={embedMeta?.title || page?.title || ''} startAt={startAt} ctlRef={embedCtl} events={embedEvents} /> : <video
+        key={src || 'no-video'}
         ref={ref}
         controls={!!src && viewer.controls !== 'no'}
         {...(autoplay ? { autoPlay: true, muted: true } : {})}
@@ -172,26 +297,30 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
         src={src && !hlsOn ? `${src}${fragment}` : undefined}
         poster={posterUrl || undefined}
         aria-label={viewer.alt ? t(viewer.alt) : still || mock ? (page?.title ? `Picture for ${page.title}` : 'Video placeholder') : (page?.title || 'Video')}
-        onError={hlsOn ? () => setHlsError((m) => m || 'This video could not be played.') : undefined}
-        onPlay={(e) => { seekToStart(e.currentTarget); setStarted(true); once('play', () => handlers.onPlay?.()); report(e); }}
+        onError={() => setHlsError((m) => m || 'This video could not be played.')}
+        onPlay={(e) => { seekToStart(e.currentTarget); setStarted(true); if (gated()) return; once('play', () => handlers.onPlay?.()); report(e); }}
         onPause={report}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
           report(e);
           if (!started) return;   // a start-frame seek before play is not watching: no progress, no timed button
           if (ctaOn && v.currentTime >= ctaAt) setCtaShown(true);
+          if (gated() && !(endAt && v.currentTime >= endAt)) { resetProgress(progress.current); return; }   // autoplayed and not touched yet: nothing is recorded
           // Progress (25/50/75%) counts over the part that plays: from the start time to the stop time (or the end).
           const known = !!v.duration && Number.isFinite(v.duration);
           const end = known ? Math.min(endAt || v.duration, v.duration) : endAt;   // a stop time past the video's real end counts to the real end
-          if (end > startAt) { const frac = (v.currentTime - startAt) / (end - startAt); MARKS.forEach((m) => { if (frac >= m.at) once(m.kind, handlers.onProgress); }); }
-          if (endAt && v.currentTime >= endAt) { v.pause(); once('complete', () => handlers.onComplete?.()); if (viewer.loop === 'yes') { v.currentTime = startAt; void v.play?.(); } return; }
+          stepProgress(progress.current, v.currentTime, startAt, end, { hidden: tabHidden() }).forEach((k) => once(k, handlers.onProgress));
+          if (endAt && v.currentTime >= endAt) { v.pause(); if (!gated() && completionCredited(hasFired, end > startAt)) once('complete', () => handlers.onComplete?.()); if (viewer.loop === 'yes') { v.currentTime = startAt; void v.play?.(); } return; }
         }}
-        onEnded={(e) => { report(e); if (ctaOn) setCtaShown(true); once('complete', () => handlers.onComplete?.()); if (viewer.loop === 'yes' && startAt) { e.currentTarget.currentTime = startAt; void e.currentTarget.play?.(); } }}
+        onSeeking={() => resetProgress(progress.current)}
+        onVolumeChange={(e) => { if (!e.currentTarget.muted && e.currentTarget.volume > 0) engage(); }}   // sound turned on
+        onEnded={(e) => { report(e); if (ctaOn) setCtaShown(true); const len = e.currentTarget.duration; if (!gated() && completionCredited(hasFired, !!len && Number.isFinite(len))) once('complete', () => handlers.onComplete?.()); if (viewer.loop === 'yes' && startAt) { e.currentTarget.currentTime = startAt; void e.currentTarget.play?.(); } }}
       >
         {subtitles ? <track kind="subtitles" src={subtitles} srcLang="en" label="Captions" default /> : null}
-      </video>
+      </video>}
       {coverUrl && !reduceMotion && !started ? <img className="pk-video-cover" src={coverUrl} alt={viewer.alt ? t(viewer.alt) : page?.title ? `Preview of ${page.title}` : 'Video preview'} decoding="async" onClick={src ? play : undefined} /> : null}
-      {hlsError ? <p className="pk-status" role="alert">{hlsError}</p> : null}
+      {hlsError ? <p className="pk-status" role="alert" data-video-error>{hlsError}{src ? <> <a href={src} target="_blank" rel="noopener noreferrer">Open the video in a new tab</a></> : null}</p> : null}
+      {embed && (viewer.extras === 'yes' || subtitlesLink) ? <p className="pk-embed-note" role="note" data-embed-note>Speed, quality, picture-in-picture and captions for this {EMBED_LABEL[embed.provider]} video use {EMBED_LABEL[embed.provider]}&apos;s own controls.</p> : null}
       {overlay ? <span className="pk-video-overlay">{overlay}</span> : null}
       {ctaOn && (preview || ctaShown) ? <SafeLink className="pk-btn pk-btn--primary pk-video-cta" href={viewer.ctaUrl} onClick={() => { if (!preview) handlers.onCta?.(); }}>{t(viewer.ctaLabel)}</SafeLink> : null}
       {showPlay ? <button type="button" className="pk-video-play" aria-label={src ? 'Play video' : 'Video placeholder: your video goes here'} onClick={play} tabIndex={src ? 0 : -1} /> : null}
@@ -200,8 +329,16 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       {cues && src && videoEl ? <InteractiveLayer video={videoEl} cues={cues} handlers={handlers} preview={preview} tokens={tokens} extrasHost={extrasHost} /> : null}
     </div>
   );
-  if (!cues || !src) return body;
-  return <>{body}<div ref={setExtrasHost} className="pk-iv-extras-host" /></>;
+  // VP-067 / VP-068: speed, quality and Picture-in-Picture under the video (an embedded video uses its own player's controls).
+  const chooseQuality = (i) => { const v = ref.current; if (v) resume.current = { t: v.currentTime, playing: !v.paused && !v.ended }; setQuality(i); };
+  const changeRate = (r) => { setRate(r); applyRate(ref.current, r); };
+  const wantsBar = viewer.extras === 'yes' || levels.length > 0;
+  const controls = wantsBar && src && !still && !embed ? (
+    <PlayerControls speed={viewer.extras === 'yes'} rate={rate} onRate={changeRate} qualities={levels.map((l) => ({ name: l.name, height: l.height }))} quality={quality} onQuality={chooseQuality}
+      pip={viewer.extras === 'yes' && pip} onPip={() => { void togglePip(ref.current); }} />
+  ) : null;
+  if (!cues || !src) return controls ? <>{body}{controls}</> : body;
+  return <>{body}{controls}<div ref={setExtrasHost} className="pk-iv-extras-host" /></>;
 }
 
 /** Page component: a multi-step lead form (steps, progress, conditional and qualification questions). Answers go through the page's normal lead path. */
@@ -228,51 +365,160 @@ const DEFAULT_FIELDS = [
 
 /** "After the form is sent" for this page: resolves the setting and, once `done`, starts a redirect (never in the editor preview).
  *  A form's own "After the form is sent" option (set in its Lead form options) wins over the page-wide setting. */
-function useAfterSubmitFlow(done, own) {
+function useAfterSubmitFlow(done, own, answers = null) {
   const { preview } = usePage();
   const page = resolveAfterSubmit(useAfterSubmit());
-  const mine = own && (own.afterAction === 'button' || own.afterAction === 'redirect')
-    ? resolveAfterSubmit({ afterSubmitAction: own.afterAction, afterSubmitUrl: own.afterUrl, afterSubmitButtonText: own.afterButtonText })
-    : null;
+  // A rule on the form ("when budget is high, open this page") wins over the form's own setting, which wins over the page-wide one.
+  const hit = own && answers ? matchAfterRule(own.afterRules, answers) : null;
+  const mine = hit
+    ? resolveAfterSubmit({ afterSubmitAction: hit.action, afterSubmitUrl: hit.url, afterSubmitButtonText: hit.buttonText })
+    : own && (own.afterAction === 'button' || own.afterAction === 'redirect')
+      ? resolveAfterSubmit({ afterSubmitAction: own.afterAction, afterSubmitUrl: own.afterUrl, afterSubmitButtonText: own.afterButtonText })
+      : own && EDITOR_AFTER_ACTIONS.includes(own.afterAction) && own.afterAction !== 'message'
+        ? resolveAfterSubmit({ afterSubmitAction: own.afterAction, afterSubmitUrl: own.afterUrl, afterSubmitButtonText: own.afterButtonText })
+        : null;
   const after = mine && mine.action !== 'message' ? mine : page;
   useEffect(() => {
     if (!done || preview || after.action !== 'redirect') return undefined;
     return scheduleRedirect(after.url);
   }, [done, preview, after.action, after.url]);
+  // Scroll to a section of the page once the form is sent (smooth only when the visitor allows motion).
+  useEffect(() => {
+    if (!done || preview || after.action !== 'scroll') return;
+    try { document.querySelector(after.url)?.scrollIntoView?.({ behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' }); } catch { /* no such section */ }
+  }, [done, preview, after.action, after.url]);
   return after;
 }
-const AfterButton = ({ after }) => (after.action === 'button' ? <a className="pk-btn pk-btn--primary pk-after" href={after.url} {...linkTarget(after.url)}>{after.buttonText}</a> : null);
+const AfterButton = ({ after }) => (after.action === 'button' ? <a className="pk-btn pk-btn--primary pk-after" href={after.url} {...linkTarget(after.url)} {...(after.download ? { download: '', 'data-lead-magnet': 'download' } : after.calendar ? { 'data-lead-magnet': 'calendar' } : {})}>{after.buttonText}</a> : null);
+
+export { leadErrorText };
+const failMessage = (res, fallback) => leadErrorText(typeof res === 'string' ? { error: res } : res, fallback);
 
 /** One page-wide claim so only one gate opens when several forms have it switched on. */
 let gateOwner = null;
 
-function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 'Thanks!', privacy, fields = DEFAULT_FIELDS, o, onDone }) {
-  const { handlers, preview, tokens } = usePage();
+// A form is "advanced" only when it uses steps, conditional boxes or a qualification question. Every other form renders as it always did.
+const isAdvanced = (fields, o) => !!o.qualification || fields.some((f) => Number(f.step) > 1 || (f.showIf && f.showIf.key));
+
+/** The form's boxes in the shape formRules.js validates (dropdown choices as {label,value}, rules as {key,op,value}). */
+export function advancedFields(fields, o = {}) {
+  const base = fields.map((f) => ({
+    ...f,
+    options: f.type === 'select' ? (Array.isArray(f.options) ? f.options : parseChoices(f.options).map((c) => ({ label: c, value: c }))) : undefined,   // questions from the form-questions panel already carry {label,value}
+    showIf: f.showIf && f.showIf.key && f.showIf.op ? { key: String(f.showIf.key), op: f.showIf.op, value: f.showIf.op === 'in' && typeof f.showIf.value === 'string' ? f.showIf.value.split(',') : f.showIf.value } : undefined,
+    required: fieldRequired(f, o.kind),
+  }));
+  const preset = QUALIFICATION_PRESETS[o.qualification];
+  if (preset && !base.some((f) => f.key === preset.key)) base.push({ ...preset, step: Math.max(1, ...base.map((f) => Number(f.step) || 1)) });
+  return normalizeFields(base);
+}
+
+function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 'Thanks!', privacy, fields: ownFields = DEFAULT_FIELDS, o, onDone }) {
+  const { handlers, preview, tokens, page } = usePage();
   const t = useTokens();
+  // Questions chosen in the form-questions panel (config.qualification) are asked after the form's own boxes, unless the form already asks that key. Pages with none render as before.
+  const fields = useMemo(() => (o.kind === 'personalizer' ? ownFields : withQualification(ownFields, page?.qualification ?? page?.config?.qualification)), [ownFields, o.kind, page?.qualification, page?.config?.qualification]);
   const [state, setState] = useState({ status: 'idle', error: '' });
+  const sendingRef = useRef(false);
+  // When the page has a consent notice the visitor must tick it before anything is sent; the tick is sent with the answers.
+  const consentNotice = String(page?.consent?.notice ?? page?.config?.consent?.notice ?? '').trim();
+  const [consent, setConsent] = useState(false);
   const formError = useAfterSubmit().formError;
   const failText = formError ? t(formError) : 'Could not send. Please try again.';
-  const after = useAfterSubmitFlow(state.status === 'done', o);
-  if (state.status === 'done') return <div className="pk-form pk-form--done"><p className="pk-thanks">{t(successMessage) || 'Thanks!'}</p><AfterButton after={after} /></div>;  const onSubmit = async (e) => {
-    e.preventDefault();
-    if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
-    const data = {};
-    new FormData(e.currentTarget).forEach((v, k) => { data[k] = String(v); });
+  const after = useAfterSubmitFlow(state.status === 'done', o, state.answers);
+  const advanced = isAdvanced(fields, o) || fields !== ownFields;
+  const defs = useMemo(() => (advanced ? advancedFields(fields, o) : []), [advanced, fields, o]);
+  const typeOf = Object.fromEntries(fields.map((f) => [f.key, f.type]));
+  const [typed, setTyped] = useState({});
+  const [step, setStep] = useState(0);
+  const [errors, setErrors] = useState({});
+  const formEl = useRef(null);
+  const valueOf = (f) => (typed[f.key] !== undefined ? typed[f.key] : prefillFor(f.key, tokens) || '');
+  const answers = Object.fromEntries(defs.map((f) => [f.key, valueOf(f)]));
+  // VP-071 progressive profiling (opt-in per form): a box the visitor's personal link already answers (name, company) is not asked again, but its value is still sent.
+  const known = new Set(o.progressive ? profileFields(fields, tokens).known.map((k) => k.key) : []);
+  const steps = advanced ? stepsOf(defs, answers).map((st) => ({ ...st, fields: st.fields.filter((f) => !known.has(f.key)) })).filter((st) => st.fields.length).map((st, i) => ({ ...st, index: i })) : [];
+  const at = Math.min(step, Math.max(0, steps.length - 1));
+  if (state.status === 'done') return <div className="pk-form pk-form--done"><p className="pk-thanks">{t(successMessage) || 'Thanks!'}</p><AfterButton after={after} /></div>;
+  const finish = async (data, sendFields) => {
+    if (sendingRef.current) return;   // a double tap while the first send is pending
+    sendingRef.current = true;
     setState({ status: 'sending', error: '' });
     // Saved the way the timeline's List Builder / Lead Generator saves: answers keyed by the box tokens, with the form's kind.
-    const res = await (handlers.onLead?.(tokenAnswers(fields, data), { kind: leadKindFor(o.kind) }) ?? { error: 'Form is not available' });
-    if (res?.error) { setState({ status: 'idle', error: failText }); return; }
-    setState({ status: 'done', error: '' });
-    if (o.kind === 'personalizer' && personalizePage(tokenAnswers(fields, data))) return;
+    // A retry of the same answers carries the same submission id (client.js), so the server stores it once.
+    let res;
+    try { res = await (handlers.onLead?.(tokenAnswers(sendFields, data), { kind: leadKindFor(o.kind), ...(consentNotice ? { consent: true } : {}) }) ?? { error: 'Form is not available' }); } catch { res = { error: 'network', code: 'NETWORK' }; }
+    sendingRef.current = false;
+    if (res?.error) { setState({ status: 'idle', error: failMessage(res, failText) }); return; }
+    setState({ status: 'done', error: '', answers: data });
+    if (o.kind === 'personalizer' && personalizePage(tokenAnswers(sendFields, data))) return;
     onDone?.(data);
   };
+  const next = () => {
+    const res = validateAnswers(defs, answers, { onlyStep: steps[at].step });
+    setErrors(res.errors);
+    if (!res.ok) { setTimeout(() => formEl.current?.querySelector?.('[aria-invalid="true"]')?.focus?.(), 0); return; }
+    setStep(at + 1);
+    setTimeout(() => formEl.current?.querySelector?.('input, select, textarea')?.focus?.(), 0);
+  };
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
+    if (consentNotice && !consent && (!advanced || at >= steps.length - 1)) { setState({ status: 'idle', error: leadErrorText({ code: 'CONSENT' }) }); return; }
+    if (advanced) {
+      if (at < steps.length - 1) { next(); return; }
+      const all = validateAnswers(defs, answers);   // only boxes that are shown can be required; answers to hidden boxes are dropped
+      if (!all.ok) {
+        setErrors(all.errors);
+        const bad = steps.find((st) => st.fields.some((f) => all.errors[f.key]));
+        if (bad) setStep(bad.index);
+        return;
+      }
+      setErrors({});
+      const sent = defs.filter((f) => Object.prototype.hasOwnProperty.call(all.clean, f.key));
+      await finish(all.clean, sent);
+      return;
+    }
+    const data = {};
+    new FormData(e.currentTarget).forEach((v, k) => { if (k !== 'pk-consent') data[k] = String(v); });
+    known.forEach((k) => { data[k] = prefillFor(k, tokens); });   // boxes the personal link answered are not shown but are still sent
+    await finish(data, fields);
+  };
   const boxStyle = o.boxRadius != null ? { borderRadius: `${o.boxRadius}px` } : undefined;
+  const shown = advanced ? (steps[at]?.fields || []) : fields.filter((f) => !known.has(f.key));
+  const last = !advanced || at >= steps.length - 1;
+  const sendStyle = o.buttonColor ? { background: o.buttonColor, borderColor: o.buttonColor } : undefined;
   return (
-    <form className="pk-form" onSubmit={onSubmit} data-kind={o.kind}>
+    <form className="pk-form" onSubmit={onSubmit} data-kind={o.kind} ref={formEl} noValidate={advanced || undefined}>
       {title ? <AccentText as="h2" className="pk-form-title" text={title} /> : null}
       {subtitle ? <p className="pk-form-sub">{t(subtitle)}</p> : null}
       {o.pointer && !preview ? <PointerHint text={o.pointerText} seconds={o.pointerSeconds} /> : null}
-      {fields.map((f) => {
+      {advanced && steps.length > 1 ? <p className="pk-steps-progress" aria-live="polite">{`Step ${at + 1} of ${steps.length}`}</p> : null}
+      {shown.map((f) => {
+        if (advanced) {
+          const err = errors[f.key];
+          const common = { name: f.key, value: valueOf(f), onChange: (e) => setTyped((st) => ({ ...st, [f.key]: e.target.value })), style: boxStyle, 'aria-invalid': err ? 'true' : undefined, 'aria-describedby': err ? `${f.key}-err` : undefined, 'aria-required': f.required || undefined };
+          if (f.type === 'checkbox') {
+            return (
+              <label key={f.key} className="pk-field pk-field--check" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <input type="checkbox" name={f.key} checked={['true', 'yes', 'on', '1'].includes(String(valueOf(f)).toLowerCase())} onChange={(e) => setTyped((st) => ({ ...st, [f.key]: e.target.checked ? 'yes' : '' }))} aria-invalid={err ? 'true' : undefined} aria-describedby={err ? `${f.key}-err` : undefined} aria-required={f.required || undefined} />
+                <span>{t(f.label)}</span>
+                {err ? <span className="pk-field-err" id={`${f.key}-err`} role="alert">{err}</span> : null}
+              </label>
+            );
+          }
+          return (
+            <label key={f.key} className="pk-field">
+              <span className="pk-sr">{f.label}</span>
+              {f.type === 'select'
+                ? <select {...common}><option value="" disabled>{t(f.placeholder || f.label)}</option>{f.options.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select>
+                : f.type === 'textarea'
+                  ? <textarea {...common} rows={3} placeholder={t(f.placeholder || f.label)} maxLength={2000} />
+                  : <input {...common} type={['email', 'tel', 'number', 'date'].includes(typeOf[f.key]) ? typeOf[f.key] : 'text'} placeholder={t(f.placeholder || f.label)} maxLength={2000} />}
+              {err ? <span className="pk-field-err" id={`${f.key}-err`} role="alert">{err}</span> : null}
+            </label>
+          );
+        }
         const required = fieldRequired(f, o.kind);
         return (
           <label key={f.key} className="pk-field">
@@ -290,9 +536,21 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
           </label>
         );
       })}
-      <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'} style={o.buttonColor ? { background: o.buttonColor, borderColor: o.buttonColor } : undefined}>{t(submitLabel)}</button>
+      {consentNotice && last ? <label className="pk-field pk-field--check pk-consent" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}><input type="checkbox" name="pk-consent" data-pk-consent checked={consent} onChange={(e) => { setConsent(e.target.checked); if (e.target.checked) setState((st) => (st.status === 'idle' && /consent/i.test(st.error) ? { status: 'idle', error: '' } : st)); }} aria-required="true" /><span>{t(consentNotice)}</span></label> : null}
+      {!advanced
+        ? <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'} style={sendStyle}>{t(submitLabel)}</button>
+        : (
+          <div className="pk-step-nav">
+            {at > 0 ? <button type="button" className="pk-btn pk-btn--secondary" onClick={() => { setErrors({}); setStep(at - 1); }}>Back</button> : null}
+            {last
+              ? <button key="send" type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'} style={sendStyle}>{t(submitLabel)}</button>
+              : <button key="next" type="button" className="pk-btn pk-btn--primary" onClick={next} style={sendStyle}>Next</button>}
+          </div>
+        )}
       <p className="pk-status" role="status">{state.error}</p>
       {privacy || o.privacyLink ? <p className="pk-privacy">{privacy ? t(privacy) : null}{privacy && o.privacyLink ? ' ' : null}{o.privacyLink ? <a href={o.privacyLink} target="_blank" rel="noopener noreferrer">{o.privacyLinkText}</a> : null}</p> : null}
+      {/* hidden field for scripts (no name, so it is never part of the answers); a person never sees or fills it */}
+      <input type="text" data-pk-hp tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
     </form>
   );
 }
@@ -360,10 +618,13 @@ const split = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Bool
 
 /** An email box that records a lead through the page's normal lead handler. */
 export function EmailSignup({ placeholder = 'Enter your email', label = 'Subscribe', source = '', className = '' }) {
-  const { handlers, preview } = usePage();
+  const { handlers, preview, page } = usePage();
   const t = useTokens();
   const thanks = useThanks();
   const [state, setState] = useState({ status: 'idle', error: '' });
+  const sendingRef = useRef(false);
+  const consentNotice = String(page?.consent?.notice ?? page?.config?.consent?.notice ?? '').trim();
+  const [consent, setConsent] = useState(false);
   const formError = useAfterSubmit().formError;
   const failText = formError ? t(formError) : 'Could not send. Please try again.';
   const after = useAfterSubmitFlow(state.status === 'done');
@@ -371,14 +632,22 @@ export function EmailSignup({ placeholder = 'Enter your email', label = 'Subscri
   const onSubmit = async (e) => {
     e.preventDefault();
     if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
-    const email = new FormData(e.currentTarget).get('email');
+    if (sendingRef.current) return;
+    if (consentNotice && !consent) { setState({ status: 'idle', error: leadErrorText({ code: 'CONSENT' }) }); return; }
+    const fd = new FormData(e.currentTarget);
+    const email = fd.get('email');
+    sendingRef.current = true;
     setState({ status: 'sending', error: '' });
-    const res = await (handlers.onLead?.({ email: String(email || ''), message: `Signed up: ${source}` }) ?? { error: 'Form is not available' });
-    setState(res?.error ? { status: 'idle', error: failText } : { status: 'done', error: '' });
+    let res;
+    try { res = await (handlers.onLead?.({ email: String(email || ''), message: `Signed up: ${source}` }, { kind: 'lead-form', hp: String(fd.get('website') || ''), ...(consentNotice ? { consent: true } : {}) }) ?? { error: 'Form is not available' }); } catch { res = { error: 'network', code: 'NETWORK' }; }
+    sendingRef.current = false;
+    setState(res?.error ? { status: 'idle', error: failMessage(res, failText) } : { status: 'done', error: '' });
   };
   return (
     <form className={`pk-mini ${className}`} onSubmit={onSubmit}>
       <label className="pk-mini-field"><span className="pk-sr">Email</span><input name="email" type="email" required maxLength={200} placeholder={t(placeholder)} /></label>
+      <div aria-hidden="true" style={HONEYPOT_STYLE}><input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
+      {consentNotice ? <label className="pk-mini-consent" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: '0.85em' }}><input type="checkbox" name="pk-consent" data-pk-consent checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-required="true" /><span>{t(consentNotice)}</span></label> : null}
       <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'}>{t(label)}</button>
       <span className="pk-status" role="status">{state.error}</span>
     </form>
@@ -387,12 +656,34 @@ export function EmailSignup({ placeholder = 'Enter your email', label = 'Subscri
 
 /* ---------- page sections ---------- */
 
-export function NavBar({ brand, logo, logoAlt, links, loginLabel, loginUrl, ctaLabel, ctaUrl }) {
+/**
+ * A logo imported from the owner's approved business profile (VP-023): drawn through an <img> only (an SVG is never inline), at its own shape (never stretched),
+ * no taller than the slot allows, on a backing chip when the logo and the background would not contrast. A picture that fails to load is dropped (`onFail`), so the
+ * page never shows a broken image and the business name shows as text instead.
+ */
+export function LogoImg({ src, alt, w, h, max, maxW, backing, onFail, className = '' }) {
+  const url = safeImageUrl(src);
+  if (!url) return null;
+  const mh = Math.max(16, Math.min(160, Number(max) || 40)); const mw = Math.max(16, Math.min(320, Number(maxW) || 200));
+  const W = Math.round(Number(w)) || 0; const H = Math.round(Number(h)) || 0;
+  const img = <img className={`pk-logo-img ${className}`.trim()} src={url} alt={alt} {...(W && H ? { width: W, height: H } : {})} decoding="async" data-logo-img style={{ width: 'auto', height: 'auto', maxHeight: mh, maxWidth: mw, objectFit: 'contain', borderRadius: 0, ...(W && H ? { aspectRatio: `${W} / ${H}` } : {}) }} onError={onFail} />;
+  return ['light', 'dark'].includes(backing) ? <span className={`pk-logo-chip pk-logo-chip--${backing}`} data-logo-backing={backing}>{img}</span> : img;
+}
+
+export function NavBar({ brand, logo, logoAlt, logoW, logoH, logoMax, logoMaxW, logoBacking, logoMode, links, loginLabel, loginUrl, ctaLabel, ctaUrl }) {
   const t = useTokens();
+  const [failed, setFailed] = useState(false);
   const logoUrl = safeImageUrl(logo) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(String(logo || '')) ? logo : '');
+  // A logo imported from the approved business profile carries its own size limit (logoMax): it is drawn at its own shape, never the design's 34px square.
+  const imported = !!(logoUrl && logoMax && safeImageUrl(logoUrl));
+  const showLogo = imported && !failed;
+  const logoOnly = showLogo && logoMode === 'logo';
   return (
     <nav className="pk-nav" aria-label="Site">
-      <a className="pk-brand" href="#top">{logoUrl ? <img src={logoUrl} alt={t(logoAlt) || ''} width="34" height="34" /> : null}<span>{t(brand)}</span></a>
+      <a className="pk-brand" href="#top" {...(showLogo ? { 'data-brand-logo': 'yes' } : {})}>
+        {imported ? (showLogo ? <LogoImg src={logoUrl} alt={t(logoAlt) || t(brand)} w={logoW} h={logoH} max={logoMax} maxW={logoMaxW} backing={logoBacking} onFail={() => setFailed(true)} /> : null) : (logoUrl ? <img src={logoUrl} alt={t(logoAlt) || ''} width="34" height="34" /> : null)}
+        <span {...(showLogo ? { 'aria-hidden': 'true' } : {})} className={logoOnly ? 'pk-sr' : undefined}>{t(brand)}</span>
+      </a>
       <ul className="pk-nav-links">
         {asList(links).map((l, i) => (
           <li key={i}>{safeUrl(l.url) ? <SafeLink href={l.url}>{t(l.label)}</SafeLink> : anchor(l.url) ? <a href={anchor(l.url)}>{t(l.label)}</a> : <span>{t(l.label)}</span>}</li>
@@ -412,17 +703,19 @@ const cssImage = (v) => {
   return u && !/["'()\\\s<>]/.test(u) ? `url(${JSON.stringify(u)})` : '';
 };
 
-export function Hero({ variant = 'copy-video-form', background, eyebrow, headline, subhead, bullets, chip, photo, slotImage, slotVideo, bakedPlay, formOptions, formTitle, formSubtitle, submitLabel, formFields, privacy, buttons, showForm = 'yes' }) {
+export function Hero({ variant = 'copy-video-form', logo, logoAlt, logoW, logoH, logoMax, logoMaxW, logoBacking, background, eyebrow, headline, subhead, bullets, chip, photo, slotImage, slotVideo, bakedPlay, formOptions, formTitle, formSubtitle, submitLabel, formFields, privacy, buttons, showForm = 'yes' }) {
   const t = useTokens();
   const fields = asList(formFields).filter((f) => f.key && f.label).map((f) => ({ ...f, key: String(f.key).replace(/[^a-z0-9_]/gi, '').toLowerCase() }));
+  const [logoFailed, setLogoFailed] = useState(false);
   return (
     <header className={`pk-hero pk-hero--${variant}${showForm === 'yes' ? '' : ' pk-hero--noform'}`} id="top" style={cssImage(background) ? { '--pk-hero-bg': cssImage(background) } : undefined}>
       <div className="pk-hero-copy">
+        {logo && logoMax && !logoFailed ? <p className="pk-hero-logo"><LogoImg src={t(logo)} alt={t(logoAlt) || ''} w={logoW} h={logoH} max={logoMax} maxW={logoMaxW} backing={logoBacking} onFail={() => setLogoFailed(true)} /></p> : null}
         {eyebrow ? <span className="pk-eyebrow">{t(eyebrow)}</span> : null}
         <AccentText as="h1" className="pk-headline" text={headline} />
         {subhead ? <p className="pk-subhead">{t(subhead)}</p> : null}
         {asList(bullets).length ? <ul className="pk-bullets">{asList(bullets).map((b, i) => <li key={i}>{t(b.text)}</li>)}</ul> : null}
-        {asList(buttons).length ? <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={b.url}>{t(b.label)}</SafeLink>)}</div> : null}
+        {asList(buttons).length ? <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={buttonHref(b)}>{t(b.label)}</SafeLink>)}</div> : null}
       </div>
       <div className="pk-hero-video" id="video">
         <VideoPlayer poster={photo} slotImage={slotImage} slotVideo={slotVideo} bakedPlay={bakedPlay} />
@@ -478,11 +771,13 @@ export function ContactBand({ eyebrow, title, text, fields, submitLabel, success
   );
 }
 
-export function Footer({ text, links, logo, logoAlt, social }) {
+export function Footer({ text, links, logo, logoAlt, logoW, logoH, logoMax, logoMaxW, logoBacking, social }) {
   const t = useTokens();
+  const [logoFailed, setLogoFailed] = useState(false);
   return (
     <footer className="pk-footer">
-      {imgUrl(logo) ? <img className="pk-footer-logo" src={imgUrl(logo)} alt={t(logoAlt) || ''} height="28" loading="lazy" /> : null}
+      {logoMax && imgUrl(logo) ? (logoFailed ? null : <p className="pk-footer-logo"><LogoImg src={imgUrl(logo)} alt={t(logoAlt) || ''} w={logoW} h={logoH} max={logoMax} maxW={logoMaxW} backing={logoBacking} onFail={() => setLogoFailed(true)} /></p>)
+        : imgUrl(logo) ? <img className="pk-footer-logo" src={imgUrl(logo)} alt={t(logoAlt) || ''} height="28" loading="lazy" /> : null}
       {text ? <p>{t(text)}</p> : null}
       {asList(social).filter((i) => i && ICON_PATHS[i.icon] && (safeUrl(i.url) || anchor(i.url))).length ? <div className="pk-footer-social">{asList(social).filter((i) => i && ICON_PATHS[i.icon] && (safeUrl(i.url) || anchor(i.url))).slice(0, 8).map((i, n) => <SafeLink key={n} className="pk-ctabar-social" href={i.url}><Icon name={i.icon} /><span className="pk-sr">{i.icon}</span></SafeLink>)}</div> : null}
       <ul>{asList(links).map((l, i) => <li key={i}>{safeUrl(l.url) ? <SafeLink href={l.url}>{t(l.label)}</SafeLink> : <span>{t(l.label)}</span>}</li>)}</ul>
@@ -661,20 +956,22 @@ export function ButtonCard({ columns, eyebrow, title, text, buttons }) {
       {eyebrow ? <span className="pk-eyebrow-plain">{t(eyebrow)}</span> : null}
       <h3 className="pk-card-title">{t(title)}</h3>
       {text ? <p className="pk-card-text">{t(text)}</p> : null}
-      <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={b.url}>{t(b.label)}</SafeLink>)}</div>
+      <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={buttonHref(b)}>{t(b.label)}</SafeLink>)}</div>
     </CardShell>
   );
 }
 
-export function PageImage({ src, alt, rounded = 'yes' }) {
+export function PageImage({ src, alt, rounded = 'yes', fit, focusX, focusY, ratio }) {
   const url = safeImageUrl(src) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(String(src || '')) ? src : '');
   if (!url) return null;
-  return <img className={`pk-image${rounded === 'yes' ? ' pk-image--round' : ''}`} src={url} alt={alt || ''} loading="lazy" />;
+  const look = imageLook({ fit, focusX, focusY, ratio });
+  return <img className={`pk-image${rounded === 'yes' ? ' pk-image--round' : ''}${look.className}`} src={url} alt={alt || ''} style={look.style} loading="lazy" decoding="async" {...look.size} />;
 }
 
 /** Text with a tick list and a button next to a picture (e.g. "See it in action" with a laptop mock-up), or a banner with a photo behind it. */
-export function Showcase({ variant = 'split', title, text, bullets, buttonLabel, buttonUrl, button2Label, button2Url, image, imageAlt, background, side = 'right', points }) {
+export function Showcase({ variant = 'split', title, text, bullets, buttonLabel, buttonUrl, button2Label, button2Url, image, imageAlt, background, side = 'right', points, fit, focusX, focusY, ratio }) {
   const t = useTokens();
+  const look = imageLook({ fit, focusX, focusY, ratio });
   const img = safeImageUrl(image) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(String(image || '')) ? image : '');
   return (
     <section className={`pk-showcase pk-showcase--${variant === 'band' ? 'band' : 'split'} pk-showcase--${side === 'left' ? 'left' : 'right'}`} style={cssImage(background) ? { '--pk-showcase-bg': cssImage(background) } : undefined}>
@@ -687,15 +984,16 @@ export function Showcase({ variant = 'split', title, text, bullets, buttonLabel,
       </div>
       {variant === 'band' ? (
         asList(points).length ? <ul className="pk-showcase-points">{asList(points).map((b, i) => <li key={i}>{t(b.text)}</li>)}</ul> : null
-      ) : img ? <div className="pk-showcase-art"><img src={img} alt={imageAlt || ''} loading="lazy" /></div> : null}
+      ) : img ? <div className="pk-showcase-art"><img src={img} alt={imageAlt || ''} loading="lazy" decoding="async" {...look.size} {...(look.className ? { className: look.className.trim(), style: look.style } : {})} /></div> : null}
     </section>
   );
 }
 
 /** A full-width button bar (usually the last thing on a phone-style page). */
-export function CtaBar({ text, label, url, label2, url2, icon, icons }) {
+export function CtaBar({ text, label, url, label2, url2, icon, icons, ctaKind }) {
   const t = useTokens();
-  const href = safeUrl(url) || anchor(url) || '#lead';
+  const typed = ctaKind && url ? buildCta(ctaKind, { destination: url }) : null; // a number / address typed for Call business / Send email
+  const href = (typed?.ok && /^(tel:|mailto:)/i.test(typed.url) ? typed.url : '') || safeUrl(url) || anchor(url) || '#lead';
   const ext = /^https?:/i.test(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
   const social = (Array.isArray(icons) ? icons : []).filter((i) => i && ICON_PATHS[i.icon] && (safeUrl(i.url) || anchor(i.url))).slice(0, 6);
   if (!text) {
@@ -738,7 +1036,7 @@ export function OutreachActions({ senderName, senderTitle, senderPhoto, senderPh
       <div className="pk-outreach-row">
         {name ? (
           <div className="pk-outreach-sender">
-            {photo ? <img src={photo} alt={t(senderPhotoAlt) || ''} width="48" height="48" /> : <span className="pk-outreach-initial" aria-hidden="true">{name.slice(0, 1)}</span>}
+            {photo ? <img loading="lazy" decoding="async" src={photo} alt={t(senderPhotoAlt) || ''} width="48" height="48" /> : <span className="pk-outreach-initial" aria-hidden="true">{name.slice(0, 1)}</span>}
             <div><strong>{name}</strong>{senderTitle ? <span>{t(senderTitle)}</span> : null}</div>
           </div>
         ) : null}
@@ -759,6 +1057,8 @@ export function OutreachActions({ senderName, senderTitle, senderPhoto, senderPh
         <div className="pk-outreach-calendar" id="pk-outreach-calendar">
           {calendarTitle ? <h2 className="pk-h2">{t(calendarTitle)}</h2> : null}
           <iframe src={cal} title={t(calendarTitle) || 'Book a time'} loading="lazy" referrerPolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" />
+          {/* some booking pages refuse to be framed and a frame gives no error to react to: the plain link is always there */}
+          <p className="pk-outreach-calendar-link"><a href={cal} target="_blank" rel="noopener noreferrer" data-booking-fallback>Calendar not showing? Open the booking page</a></p>
         </div>
       ) : null}
     </section>

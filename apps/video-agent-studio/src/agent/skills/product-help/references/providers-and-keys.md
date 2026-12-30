@@ -16,7 +16,7 @@ If a capability is off, say so and offer alternatives (upload, library, another 
 | TTS / voice | `submit_voice` | Provider-specific server key(s): Doubao, ElevenLabs, MiniMax, Inworld, Fish Audio, Speechify, OpenAI, Gemini, Mistral, or Cartesia |
 | Music | `submit_music` | `MUREKA_API_KEY`, `MINIMAX_API_KEY`, `ATLASCLOUD_API_KEY` |
 | Sound FX gen | `submit_sound` | `ELEVENLABS_API_KEY` |
-| Stock search | `search_stock_media` | `PEXELS_API_KEY`, `PIXABAY_API_KEY`, `UNSPLASH_ACCESS_KEY`, `FREESOUND_API_KEY` |
+| Stock search | `search_stock_media` | `PEXELS_API_KEY`, `PIXABAY_API_KEY`, `UNSPLASH_ACCESS_KEY`, `FREESOUND_API_KEY` (Freesound search runs only when `FREESOUND_COMMERCIAL_ENABLED=1`; off by default, no commercial agreement) |
 | Transcription | `transcribe_track` | The provider selected in Settings (or an explicit configured override): local Whisper (default), AssemblyAI, OpenAI, Mistral, Deepgram, Groq, ElevenLabs, or Cartesia |
 | Web | `web_browser` | Firecrawl by default: `FIRECRAWL_API_KEY`. Keyless option: set `WEB_SEARCH_PROVIDER=parallel` (Parallel Search MCP) or `keenable` (Keenable public API, optional `KEENABLE_API_KEY` only raises limits) |
 | Sandbox / ffmpeg helpers | `run_code` | `E2B_API_KEY` (if used) |

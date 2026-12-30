@@ -1,0 +1,240 @@
+[
+  {
+    "t": "2026-12-15T20:33:12.305Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-15T20:33:13.811Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T20:33:14.810Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T20:33:16.811Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T20:33:18.993Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-15T20:33:18.994Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-15T20:33:20.812Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T20:33:26.406Z",
+    "k": "batch ready",
+    "v": "4 recipients · 4 ready"
+  },
+  {
+    "t": "2026-12-15T20:33:26.603Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-15T20:33:32.794Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/3fe49620-ea8b-4b6a-aaa9-8899b39e82ab"
+  },
+  {
+    "t": "2026-12-15T20:33:32.862Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/cb892141-2f0d-419c-ac28-3b15ffdf3c27"
+  },
+  {
+    "t": "2026-12-15T20:33:35.950Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/cb892141-2f0d-419c-ac28-3b15ffdf3c27"
+  },
+  {
+    "t": "2026-12-15T20:33:35.975Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/3fe49620-ea8b-4b6a-aaa9-8899b39e82ab"
+  },
+  {
+    "t": "2026-12-15T20:33:36.233Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-15T20:33:37.084Z",
+    "k": "before reload",
+    "v": "Running · 1 of 4 done"
+  },
+  {
+    "t": "2026-12-15T20:33:37.270Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+  },
+  {
+    "t": "2026-12-15T20:33:37.272Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3210/src/features/personalization/shared/personalizat"
+  },
+  {
+    "t": "2026-12-15T20:33:38.334Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-15T20:33:39.853Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T20:33:40.854Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T20:33:42.855Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T20:33:44.884Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-15T20:33:45.174Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-15T20:33:46.856Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T20:33:48.875Z",
+    "k": "recovery banner",
+    "v": "An earlier batch was found: 1 of 4 videos are finished and kept in this browser. Press Resume to make only the rest."
+  },
+  {
+    "t": "2026-12-15T20:33:49.364Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-15T20:33:52.586Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/492e218e-b3c2-4047-a7ce-2e8dc4779795"
+  },
+  {
+    "t": "2026-12-15T20:33:52.611Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/fb41429a-910c-4a79-b99f-a037da861358"
+  },
+  {
+    "t": "2026-12-15T20:33:55.355Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/fb41429a-910c-4a79-b99f-a037da861358"
+  },
+  {
+    "t": "2026-12-15T20:33:55.384Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/492e218e-b3c2-4047-a7ce-2e8dc4779795"
+  },
+  {
+    "t": "2026-12-15T20:33:55.805Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-15T20:33:57.069Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-15T20:33:58.037Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/1bea9428-0821-429f-afaa-a740e8fa89ac"
+  },
+  {
+    "t": "2026-12-15T20:33:58.064Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/f6ae822c-0fba-4c35-bc75-fad8a4797ca7"
+  },
+  {
+    "t": "2026-12-15T20:33:59.377Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-15T20:34:00.693Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/f6ae822c-0fba-4c35-bc75-fad8a4797ca7"
+  },
+  {
+    "t": "2026-12-15T20:34:00.724Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/1bea9428-0821-429f-afaa-a740e8fa89ac"
+  },
+  {
+    "t": "2026-12-15T20:34:00.979Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-15T20:34:02.244Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-15T20:34:03.637Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-15T20:34:03.777Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/efa2e1a8-3940-4e00-95a4-4542428072c5"
+  },
+  {
+    "t": "2026-12-15T20:34:03.809Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/c0d25e57-4a70-43d9-ab69-261c20e79199"
+  },
+  {
+    "t": "2026-12-15T20:34:04.511Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-15T20:34:06.661Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/c0d25e57-4a70-43d9-ab69-261c20e79199"
+  },
+  {
+    "t": "2026-12-15T20:34:06.691Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/efa2e1a8-3940-4e00-95a4-4542428072c5"
+  },
+  {
+    "t": "2026-12-15T20:34:06.913Z",
+    "k": "finished after resume",
+    "v": "Finished · 4 of 4 done"
+  },
+  {
+    "t": "2026-12-15T20:34:06.916Z",
+    "k": "stats",
+    "v": "3 made now · 5.8 s per video · render 3.0 s · speech 2.8 s · speech cache 0/3 hits · peak page memory 169 MB · elapsed 17.5 s"
+  },
+  {
+    "t": "2026-12-15T20:34:06.946Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalizati"
+  }
+]

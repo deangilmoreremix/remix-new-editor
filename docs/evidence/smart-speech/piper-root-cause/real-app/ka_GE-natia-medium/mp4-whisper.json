@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "v__ka",
+      "similarity": 0.86,
+      "expected": "გამარჯობა ალექს, ეს ვიდეო მხოლოდ შენთვის არის გაკეთებული.",
+      "heard": "Gamar Joba Alex, ևs videon ḍkholot shentwi saris kakete buli."
+    }
+  ]
+}

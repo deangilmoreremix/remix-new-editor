@@ -1,0 +1,9 @@
+OK   open + steps 1-3, then Advanced > Create > Overlays {}
+OK   1 open "What to personalize", pick "Batch branded videos" {"panel":1}
+OK   2 expand panel: contacts counted, naming pattern, pre-start warning {"count":"100 saved contacts"}
+OK   3 start batch {}
+OK   4 run to completion {"summary":"Finished · 100 of 100 done","failed":[],"n":100}
+OK   5 download (naming pattern applied) {"downloads":[]}
+OK   6 clear: blobs and urls released {"urls":{"created":201,"revoked":200,"live":1},"maxRunning":1,"rssBeforeClearMB":2010,"rssAfterClearMB":1710,"heap":132}
+{"N":100,"res":"source","wallTotalS":2004.5,"done":100,"failed":0,"perVideoS":{"min":9.9,"median":16.1,"max":115.7,"mean":19.69},"rssPeakMB":2400,"rssEndMB":1699,"fontRequests":0,"fontUrls":[],"kbSample":[{"kb":1177,"s":35.6},{"kb":1184,"s":43.3},{"kb":1180,"s":37.3},{"kb":1186,"s":115.7},{"kb":1184,"s":115.1}],"failedTexts":[]}
+{"api":9,"ai":[],"external":["POST https://www.remotion.pro/api/track/register-usage-point"],"pageErrors":[]}

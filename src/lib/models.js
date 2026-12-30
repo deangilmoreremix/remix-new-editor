@@ -168,6 +168,12 @@ const KLING_OMNI_REFERENCE_INPUT = Object.freeze({
   name: "images_list", minItems: 1, maxItems: 4,
 });
 
+// Sent with persona_model: voice_persona, which MuAPI's default Suno version (V6) accepts.
+const SUNO_PERSONA_INPUT = Object.freeze({
+  type: "string", title: "Cloned voice ID (optional)", name: "persona_id",
+  placeholder: "Voice ID from Suno Voice Cloning",
+});
+
 const VIDU_REFERENCE_INPUT = Object.freeze({
   type: "array", items: { type: "string" }, title: "Reference images",
   name: "images_list", minItems: 1,
@@ -31236,7 +31242,11 @@ export const audioModels = [
     "type": "tts",
     "hasPrompt": true,
     "description": "Fast text-to-speech with natural voices",
-    "voiceOptions": true
+    "voiceOptions": true,
+    "required": [
+      "prompt",
+      "voice_id"
+    ]
   },
   {
     "id": "minimax-speech-2.6-hd",
@@ -31248,7 +31258,11 @@ export const audioModels = [
     "type": "tts",
     "hasPrompt": true,
     "description": "High-definition text-to-speech with enhanced quality",
-    "voiceOptions": true
+    "voiceOptions": true,
+    "required": [
+      "prompt",
+      "voice_id"
+    ]
   },
   {
     "id": "minimax-voice-clone",
@@ -31258,9 +31272,65 @@ export const audioModels = [
     "endpoint": "minimax-voice-clone",
     "family": "audio",
     "type": "voice-clone",
-    "hasPrompt": false,
+    "hasPrompt": true,
     "description": "Clone voice from audio sample",
-    "requiresAudio": true
+    "requiresAudio": true,
+    "required": [
+      "prompt",
+      "audio_url",
+      "custom_voice_id"
+    ],
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Text spoken in the preview of the cloned voice (up to 2,000 characters).",
+        "maxLength": 2000
+      },
+      "audio_url": {
+        "type": "string",
+        "title": "Voice Sample",
+        "name": "audio_url",
+        "field": "audio"
+      },
+      "custom_voice_id": {
+        "type": "string",
+        "title": "Custom Voice ID",
+        "name": "custom_voice_id",
+        "description": "Your name for this voice: at least 8 characters, starting with a letter, with letters and numbers. It must not be one you already used.",
+        "pattern": "^(?=.*[0-9])[A-Za-z].{7,}$",
+        "patternHint": "needs at least 8 characters, starting with a letter, with letters and numbers"
+      },
+      "model": {
+        "type": "string",
+        "title": "Preview Model",
+        "name": "model",
+        "userPick": true,
+        "default": "speech-02-hd",
+        "description": "Used for the preview only. Default: speech-02-hd.",
+        "enum": [
+          "speech-02-hd",
+          "speech-02-turbo",
+          "speech-2.5-hd-preview",
+          "speech-2.5-turbo-preview",
+          "speech-2.6-hd",
+          "speech-2.6-turbo"
+        ]
+      },
+      "need_noise_reduction": {
+        "type": "boolean",
+        "title": "Noise Reduction",
+        "name": "need_noise_reduction",
+        "default": false
+      },
+      "need_volume_normalization": {
+        "type": "boolean",
+        "title": "Volume Normalization",
+        "name": "need_volume_normalization",
+        "default": false
+      }
+    }
   },
   {
     "id": "suno-create-music",
@@ -31272,7 +31342,23 @@ export const audioModels = [
     "type": "music",
     "hasPrompt": true,
     "description": "Generate full songs from text description",
-    "supportsStyles": true
+    "supportsStyles": true,
+    "required": [
+      "style"
+    ],
+    "inputs": {
+      "persona_id": SUNO_PERSONA_INPUT,
+      "prompt": {
+        "type": "string",
+        "title": "Lyrics",
+        "name": "prompt"
+      },
+      "style": {
+        "type": "string",
+        "title": "Style",
+        "name": "style"
+      }
+    }
   },
   {
     "id": "suno-extend-music",
@@ -31284,7 +31370,30 @@ export const audioModels = [
     "type": "music",
     "hasPrompt": true,
     "hasAudio": true,
-    "description": "Extend existing audio tracks"
+    "description": "Extend existing audio tracks",
+    "required": [
+      "audio_url",
+      "style"
+    ],
+    "inputs": {
+      "persona_id": SUNO_PERSONA_INPUT,
+      "prompt": {
+        "type": "string",
+        "title": "Lyrics",
+        "name": "prompt"
+      },
+      "style": {
+        "type": "string",
+        "title": "Style",
+        "name": "style"
+      },
+      "audio_url": {
+        "type": "string",
+        "title": "Audio Track",
+        "name": "audio_url",
+        "field": "audio"
+      }
+    }
   },
   {
     "id": "suno-remix-music",
@@ -31296,57 +31405,33 @@ export const audioModels = [
     "type": "music",
     "hasPrompt": true,
     "hasAudio": true,
-    "description": "Remix audio in a new style"
-  }
-,
-{
-  "id": "flux-3-audio",
-  "name": "FLUX 3 Audio",
-  "endpoint": "flux-3-audio",
-  "inputs": {
-    "prompt": {
-      "type": "string",
-      "title": "Prompt",
-      "name": "prompt",
-      "description": "Text prompt describing the audio."
-    },
-    "duration": {
-      "title": "Duration",
-      "name": "duration",
-      "type": "int",
-      "default": 30,
-      "minValue": 15,
-      "maxValue": 120,
-      "step": 15
-    },
-    "style": {
-      "enum": [
-        "Pop",
-        "Rock",
-        "Electronic",
-        "Classical",
-        "Jazz",
-        "Hip Hop",
-        "Ambient"
-      ],
-      "title": "Style",
-      "name": "style",
-      "type": "string",
-      "default": "Pop"
-    },
-    "reference_audios": {
-      "type": "array",
-      "title": "Reference Audios",
-      "name": "reference_audios",
-      "description": "Reference audio URLs for style matching.",
-      "items": {
+    "description": "Remix audio in a new style",
+    "required": [
+      "audio_url",
+      "style"
+    ],
+    "inputs": {
+      "persona_id": SUNO_PERSONA_INPUT,
+      "prompt": {
         "type": "string",
-        "format": "url"
+        "title": "Lyrics",
+        "name": "prompt"
+      },
+      "style": {
+        "type": "string",
+        "title": "Style",
+        "name": "style"
+      },
+      "audio_url": {
+        "type": "string",
+        "title": "Audio Track",
+        "name": "audio_url",
+        "field": "audio"
       }
     }
   }
-},
-  {
+,
+{
       "id": "suno-generate-sounds",
       "name": "Suno Generate Sounds",
       "endpoint": "suno-generate-sounds",
@@ -31544,7 +31629,7 @@ export const audioModels = [
     },
   {
       "id": "suno-generate-mashup",
-      "name": "Suno Geneate Mashup",
+      "name": "Suno Generate Mashup",
       "endpoint": "suno-generate-mashup",
       "family": "suno",
       "description": "Create a mashup using 1-5 audio tracks.",

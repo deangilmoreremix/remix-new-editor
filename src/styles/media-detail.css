@@ -943,3 +943,29 @@
   }
   .mdv-panel-has-viewer .mdv-media-wrap { height: auto; }
 }
+
+/* Library videos: the Download / Get link / Publish bar gets its own full-width row. */
+.mdv-actions > [data-result-bar] { flex: 0 0 100%; align-items: flex-start; }
+.mdv-actions > [data-result-bar] > div:first-child { justify-content: flex-start; }
+
+/* Phones: keep the close button clear of the viewer's tools. */
+@media (max-width: 767px) {
+  .mdv-panel-has-viewer { padding-top: 56px; }
+}
+
+/* "Edit video": the editors sit in their own block under the actions. */
+.mdv-action-btn.mdv-edit-toggle { border-color: #d9ff00; color: #d9ff00; }
+.mdv-edit-menu { flex: 0 0 100%; padding: 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); }
+.mdv-edit-title { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.45); }
+.mdv-edit-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.mdv-edit-row:last-child { margin-bottom: 0; }
+
+/* A tall video shrinks to fit the popup, so the player's bar stays on screen. */
+@media (min-width: 768px) {
+  .mdv-has-viewer .mdv-shared-viewer { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+  .mdv-has-viewer .mdv-shared-viewer > .previewmedia-container { flex: 1 1 auto; flex-direction: column; min-height: 0; max-height: 100%; }
+  .mdv-has-viewer .previewmedia-container > * { flex-shrink: 0; }
+  .mdv-has-viewer .previewmedia-container > .previewmedia-viewport { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .mdv-has-viewer .previewmedia-viewport > .viewport-wrapper { flex: 0 1 auto; min-height: 0; }
+  .mdv-has-viewer .viewport-wrapper .media-el { min-height: 0; max-height: 100%; }
+}

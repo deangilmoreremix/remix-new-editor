@@ -457,7 +457,7 @@ export const STUDIO_APPS_DATA = {
    },
    "18-video-studios::13-microdrama-studio": {
     "app_id": "studio-microdrama",
-    "app_name": "MicroDrama Studio",
+    "app_name": "SmartDrama",
     "pageId": "microdrama"
    }
   }

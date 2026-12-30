@@ -89,9 +89,13 @@ export function applyMultiCam(layers, tracks, mc) {
     if (l.trackId === mainId && mainBox) return { ...l, box: mainBox, camera: 'main' };
     return l;
   });
-  // Second camera above every other media layer.
+  // Second camera above every other media layer. Pictures that ask to cover it (`aboveCamera`, e.g. the Video Outreach greeting cutaway) keep their own
+  // place in the layer order and the camera goes immediately BELOW the first of them: whatever comes after the cover (a closing scene, a prospect picture
+  // appended later) stays above both, whatever comes before it stays under the camera. Without such a picture nothing changes.
   const second = out.filter((l) => l.camera === 'second');
   const rest = out.filter((l) => l.camera !== 'second');
+  const firstCover = rest.findIndex((l) => l.aboveCamera && isMedia(l));
+  if (firstCover >= 0) { rest.splice(firstCover, 0, ...second); return rest; }
   let at = -1;
   rest.forEach((l, i) => { if (isMedia(l)) at = i; });
   rest.splice(at + 1, 0, ...second);

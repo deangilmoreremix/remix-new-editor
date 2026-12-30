@@ -1,5 +1,7 @@
-// Timeline Editor demo clips (src/data/timelineClips.json): one short silent clip per feature, served from
-// public/timeline-demo/. Pure helpers shared by the landing page, the guide pages, the Academy, the assistant and
+// Timeline Editor demo clips (src/data/timelineClips.json): one short clip per feature, served from
+// public/timeline-demo/. Whether a clip has a voice-over is decided by that clip's own audio track, not by when it was recorded: many
+// screen recordings are silent with on-screen captions, while others (the Analytics, Publish, Leads and Alerts clips among them) are narrated,
+// so page copy must describe only what the clips it lists actually have (check with ffprobe). Pure helpers shared by the landing page, the guide pages, the Academy, the assistant and
 // the in-app help, so each surface reads the same manifest. Nothing here touches the DOM.
 import MANIFEST from '../data/timelineClips.json';
 

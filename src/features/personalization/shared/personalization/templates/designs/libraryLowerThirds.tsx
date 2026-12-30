@@ -7,6 +7,7 @@
 
 import React from 'react'
 import { DesignStage, pickColor, slotValue, truncateText, type DesignAdapterProps } from './shared'
+import { useWebExportCompat } from './webExportCompat/compat'
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 
@@ -217,11 +218,19 @@ export function makeLibraryLowerThird(spec: LibraryLowerThirdSpec): React.FC<Des
     // The layouts are drawn in pixels for a 1920-wide picture (like the HyperFrames originals). On a narrower or lower-resolution
     // composition they are scaled by the width ratio, so a long business name still fits instead of running off the canvas.
     const scale = Math.max(0.05, props.width / DESIGN_WIDTH)
+    // Export only: the web renderer skips a faded group whose LAYOUT rectangle does not meet the frame (`doRectsIntersect(precomposeRect, parentRect)`, both unscaled). On a frame
+    // narrower than 1920 this virtual canvas is taller than the frame (3413 px at 9:16), so the bottom-anchored block of every lower third laid out at y ~ 3300 and its entrance
+    // fade (opacity < 1 = a group) was not drawn at all (lib-lt-color-block 9:16 frame 4: 3.3 %). Anchoring the canvas at its BOTTOM-left, with a whole-pixel height, puts the
+    // block back inside the frame in layout space and paints it at the same place (the bottom edge stays on the frame's bottom edge).
+    const exporting = useWebExportCompat()
+    const tall = props.height / scale
+    const anchorBottom = exporting && tall > props.height + 1
+    const canvasHeight = anchorBottom ? Math.ceil(tall) : tall
     return (
       <DesignStage designId={spec.id} props={props} credit="Animation: HyperFrames (Apache-2.0)">
         <div
           data-library-lower-third-canvas
-          style={{ position: 'absolute', left: 0, top: 0, width: DESIGN_WIDTH, height: props.height / scale, transform: `scale(${scale})`, transformOrigin: '0 0', fontFamily: 'inherit' }}
+          style={{ position: 'absolute', left: 0, top: anchorBottom ? props.height - canvasHeight : 0, width: DESIGN_WIDTH, height: canvasHeight, transform: `scale(${scale})`, transformOrigin: anchorBottom ? '0 100%' : '0 0', fontFamily: 'inherit' }}
         >
           {spec.render(look(props, spec.accent))}
         </div>

@@ -1,11 +1,13 @@
 'use client'
 
+import { ExportFilesPanel } from './ExportFilesPanel'
+import { FRAME_RATES } from '../../../../../lib/export/exportCapabilities'
 import { FixCenter } from './FixCenter'
 import { suggestGoal } from '../templates/recommendations'
 import { publishedSignals } from '../profileSuggestions'
 import { AddDesignsPanel } from './AddDesignsPanel'
 import { ShapeExportPanel } from './ShapeExportPanel'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useAuthConfig } from '@ohb/lib/authConfig'
 import type { FinalOutputPath } from '../finalOutput'
 import { DesignGallery } from './DesignGallery'
@@ -20,6 +22,8 @@ import { Tip } from './editor/Tip'
 import { RemoveBrandingControl } from './RemoveBrandingControl'
 import { videoBeforeRecast } from '../DemoPersonalizeProvider'
 import { LayoutQualityPanel } from './LayoutQualityPanel'
+import { ProjectQaPanel, QaShownAbove, useQaRenderGate } from './ProjectQaPanel'
+import { ExportQaPanel } from './ExportQaPanel'
 import { SevereExportWarning } from './SevereExportWarning'
 import { useLayoutQuality } from './useLayoutQuality'
 import { severeBeforeExport } from '../preview/placement/layoutQa'
@@ -35,6 +39,7 @@ import { PersonalizationOptions } from './PersonalizationOptions'
 import { VideoPracticeAction } from './VideoPracticeAction'
 import { MediaViewerEmbed } from '../../../../../components/modals/MediaViewerEmbed'
 import { landingPageVideo } from '../landingPageHandoff'
+import { briefingFromProfile, withVideo } from '../../../../../lib/smartsales/briefing'
 // @ts-ignore -- untyped JS module; the profile/id contract is tested with the component
 import { videoPracticeProfile } from '../../../../../lib/smartsalesLinks.js'
 
@@ -57,6 +62,10 @@ const SCENE_TABS: { slot: Exclude<DesignSlot, 'overlay'>; label: string; hint: s
 ]
 
 export function StepPreviewApprove(): React.JSX.Element {
+  return <QaShownAbove.Provider value><StepPreviewApproveInner /></QaShownAbove.Provider>
+}
+
+function StepPreviewApproveInner(): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
     source,
@@ -101,6 +110,14 @@ export function StepPreviewApprove(): React.JSX.Element {
     videoId: loadedProject?.id || null,
     businessName: clientForm.businessName || clientForm.name || null,
   })
+  // What the modal already discovered (no new request), plus the title of the video being sold, for the SmartSales briefing.
+  const practiceName = clientForm.businessName || clientForm.name || null
+  const practiceBriefing = practiceName
+    ? withVideo(
+        briefingFromProfile(ctx.discoveredProfile, { source: 'video', name: practiceName, category: clientForm.industry, website: clientForm.website, businessId: practiceProfile.businessId ?? null, assetCount: (ctx.discoveredAssets ?? []).filter((a: { rejected?: boolean }) => !a.rejected).length }) as NonNullable<ReturnType<typeof briefingFromProfile>>,
+        source?.title,
+      )
+    : null
   const quality = useLayoutQuality(inputProps)
   // Only a CONFIRMED critical rendering failure blocks the branded render; layout
   // judgments (Needs adjustment / Review required) only warn.
@@ -135,14 +152,18 @@ export function StepPreviewApprove(): React.JSX.Element {
   const [uploadSuccess, setUploadSuccess] = useState(false)
   const [uploadedUrl, setUploadedUrl] = useState<string | null>(null)
 
+  // Before any render: every file is read again and the quality list must be clear (hard errors block; the rest can be overridden).
+  const qaGate = useQaRenderGate()
   const runPath = async (path: FinalOutputPath) => {
     if (generating) return
-    setRunningPath(path)
-    try {
-      await createFinalVideo({ path })
-    } catch {
-      /* generation errors surface through the existing generation state */
-    }
+    await qaGate.request(async () => {
+      setRunningPath(path)
+      try {
+        await createFinalVideo({ path })
+      } catch {
+        /* generation errors surface through the existing generation state */
+      }
+    })
   }
 
   // Severe unresolved layout problems (unreadable or cut-off text, critical failures) warn before export; they never silently block it.
@@ -182,6 +203,11 @@ export function StepPreviewApprove(): React.JSX.Element {
     void runPath('ai-generation')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runAiAfterKey, aiKey])
+
+  // The render panel sits far below the buttons: bring a failure into view when it appears so it is never missed.
+  const errorRef = useCallback((node: HTMLDivElement | null) => {
+    node?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+  }, [])
 
   // A page needs a link that works for other people: the finished video if it is already an https link, else the uploaded copy.
   const pageVideo = landingPageVideo(result?.url, uploadedUrl)
@@ -234,7 +260,7 @@ export function StepPreviewApprove(): React.JSX.Element {
       </div>
 
       {/* Practice the pitch for THIS video and THIS business in SmartSales AI. Navigation only. */}
-      <VideoPracticeAction profile={practiceProfile} />
+      <VideoPracticeAction profile={practiceProfile} briefing={practiceBriefing} />
 
       <PersonalizationOptions mode="review" />
 
@@ -258,7 +284,7 @@ export function StepPreviewApprove(): React.JSX.Element {
         </div>
         <AddDesignsPanel suggestion={suggestGoal({ hasOffer: Boolean(clientForm.offer?.trim()), hasProductImages: (assets?.products?.length || 0) > 0, booking: ctx.foundSignals?.booking, published: publishedSignals(ctx.discoveredProfile) })} />
         {remotionDesignTemplates.length > 0 ? (
-          <div data-testid="scene-designs" style={{ marginTop: 14 }}>
+          <div data-testid="scene-designs" data-qa-target="scenes" style={{ marginTop: 14 }}>
             <div style={{ ...labelStyle, marginBottom: 6 }}>Opening and closing scenes <span style={{ color: C.muted, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></div>
             <div role="tablist" aria-label="Which scene" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
               {SCENE_TABS.map((tab) => {
@@ -310,9 +336,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               onChange={(event) => updatePreviewComposition({ fps: Number(event.target.value) })}
               style={{ ...softPanelStyle, width: '100%', color: C.text, fontSize: 12 }}
             >
-              <option value={24}>24</option>
-              <option value={30}>30</option>
-              <option value={60}>60</option>
+              {FRAME_RATES.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
           </div>
           <div>
@@ -339,6 +363,7 @@ export function StepPreviewApprove(): React.JSX.Element {
           />
           End with a branded card (logo, contact details and final call to action)
         </label>
+        <ExportFilesPanel />
       </div>
 
       {/* ── Direct on-video overlay editing ─────────────────────────────── */}
@@ -353,6 +378,8 @@ export function StepPreviewApprove(): React.JSX.Element {
 
       <FixCenter inputProps={inputProps} quality={quality} />
       <FinalChecksPanel inputProps={inputProps} quality={quality} mediaUrl={result?.url ?? null} />
+      <div style={{ ...panelStyle, marginTop: 12 }}><ProjectQaPanel qa={qaGate.qa} renderAgain={() => { void handleRender() }} /></div>
+      {qaGate.dialog}
 
       {/* ── Approve & create ────────────────────────────────────────────── */}
       <div style={{ ...panelStyle, border: `1px solid ${previewApproved ? 'rgba(34,197,94,.45)' : C.border}` }}>
@@ -517,6 +544,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               <p style={{ ...hintStyle, color: isBrandedPath ? C.muted : C.cyan }}>
                 <strong style={{ fontWeight: 800 }}>Generate with AI</strong> uses your own key for changes that need new imagery or footage.
               </p>
+              <ExportQaPanel renderAgain={() => { void handleRender() }} />
               {generating && isBrandedPath && (
                 <button
                   type="button"
@@ -555,7 +583,42 @@ export function StepPreviewApprove(): React.JSX.Element {
           <p style={{ ...hintStyle, marginTop: 8, color: C.cyan }}>{generation.progressMessage}</p>
         )}
         {generation?.status === 'error' && generation?.errorMessage && (
-          <p style={{ ...hintStyle, marginTop: 8, color: C.danger }}>{generation.errorMessage}</p>
+          <div
+            ref={errorRef}
+            role="alert"
+            data-testid="render-error"
+            style={{ marginTop: 12, padding: '12px 14px', borderRadius: 10, border: `1px solid ${C.danger}`, background: 'rgba(239,68,68,.10)', display: 'flex', flexDirection: 'column', gap: 8 }}
+          >
+            <strong style={{ color: C.danger, fontSize: 13 }}>{generation.source === 'branded-render' ? "Your video couldn't be rendered" : "Something went wrong"}</strong>
+            <span style={{ color: C.text, fontSize: 13, lineHeight: 1.45, overflowWrap: 'anywhere' }}>{generation.errorMessage}</span>
+            {generation.source === 'branded-render' && (
+              <button
+                type="button"
+                data-testid="render-retry"
+                onClick={handleRender}
+                disabled={generating || extraRunning || shapeExport.status === 'running' || !previewApproved || exportBlocked || rightsGate}
+                style={{ ...secondaryButtonStyle, alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 8 }}
+              >
+                <PlayCircle size={14} />
+                Try again
+              </button>
+            )}
+          </div>
+        )}
+        {generation?.status === 'complete' && result?.type === 'image' && result.metadata?.source === 'branded-render' && result.url && (
+          <div data-testid="finished-animated-image" style={{ marginTop: 12 }}>
+            <h4 style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Your finished animated picture</h4>
+            {/* An animated GIF / WebP is a picture: a <video> cannot play it. It was already saved to your downloads. */}
+            <img src={result.url} alt="Finished animated picture" style={{ maxWidth: '100%', maxHeight: '50vh', borderRadius: 8, border: `1px solid ${C.border}` }} />
+            <p style={{ ...hintStyle, margin: '6px 0 0' }}>Saved to your downloads as {String(result.metadata?.fileName ?? 'personalized.gif')}. No sound.</p>
+            <button type="button" data-testid="finished-animated-image-download" onClick={handleDownload} style={{ ...secondaryButtonStyle, marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <Download size={14} /> Download again
+            </button>
+          </div>
+        )}
+        {/* REN-036: after a failed or stopped render the same render can be started again (a new renderer call; nothing is replayed) */}
+        {isBrandedPath && !generating && generation?.status === 'error' && (
+          <button type="button" data-testid="modal-render-retry" data-help="retry render" onClick={() => { void handleRender() }} style={{ ...secondaryButtonStyle, marginTop: 6 }}>Try again</button>
         )}
         {generation?.status === 'complete' && result?.type === 'video' && result.url && (
           <div data-testid="finished-video" style={{ marginTop: 12 }}>

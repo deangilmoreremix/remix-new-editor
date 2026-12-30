@@ -5,6 +5,7 @@
 // (single-threaded unless the page is cross-origin isolated). The pipeline structure follows FreeCut's whisper.worker.ts / clip-worker.ts (MIT).
 import { AutoModelForVision2Seq, AutoProcessor, AutoTokenizer, CLIPTextModelWithProjection, CLIPVisionModelWithProjection, RawImage, env, pipeline } from "@huggingface/transformers";
 import { ModelCache, idbBlobStore } from "./model-cache.js";
+import { needsShaderF16 } from "./backend-rules.js";
 env.allowLocalModels = false;
 env.useBrowserCache = false;
 env.useCustomCache = true;
@@ -34,12 +35,14 @@ const progressFor = (id) => {
     post({ type: "progress", id, loaded: l, total: t });
   };
 };
-async function webgpuOk() {
+async function webgpuOk(needF16 = false) {
   try {
     // [remix] Fix Q: an adapter is not enough. When requestDevice() fails, onnxruntime-web fails to start and cannot start a WASM session afterwards in the same
     // worker either (both threw the same bare number), so prove a device can be created BEFORE handing the session to the runtime; otherwise load on WASM.
     const adapter = self.navigator?.gpu ? await self.navigator.gpu.requestAdapter() : null;
     if (!adapter) return false;
+    // fp16 ONNX files (q4f16) need `shader-f16`; without it the session starts but the model returns empty text, so treat the adapter as unusable and load the WASM file instead.
+    if (needF16 && !adapter.features?.has?.("shader-f16")) return false;
     const device = await adapter.requestDevice();
     try { device.destroy?.(); } catch { /* probe device only */ }
     return true;
@@ -86,7 +89,7 @@ async function loadVlm(m, id) {
 async function loadLlm(m, id) {
   return once(`llm:${m.repo}:${m.backend}`, async () => {
     const load = (device, dtype) => pipeline("text-generation", m.repo, { device, dtype, progress_callback: progressFor(id) });
-    if (m.backend === "webgpu" && await webgpuOk()) {
+    if (m.backend === "webgpu" && await webgpuOk(needsShaderF16(m.dtypes?.webgpu))) {
       try {
         return { gen: await load("webgpu", m.dtypes?.webgpu || "q4f16"), backend: "webgpu" };
       } catch {
@@ -180,7 +183,9 @@ self.onmessage = async ({ data }) => {
     if (data.type === "generate") {
       const { gen, backend } = await loadLlm(data.model, id);
       const t0 = Date.now();
-      const out = await gen(data.messages, { max_new_tokens: data.maxNewTokens, do_sample: false, repetition_penalty: 1.1 });
+      // variant > 0 ("write again"): sample, so the wording differs; the first try stays greedy and repeatable
+      const sampling = data.variant > 0 ? { do_sample: true, temperature: 0.7, top_k: 40, top_p: 0.9 } : { do_sample: false };
+      const out = await gen(data.messages, { max_new_tokens: data.maxNewTokens, repetition_penalty: 1.1, ...sampling });
       const reply = out[0].generated_text.at(-1).content;
       let tokens = 0;
       try {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { COOKIE, cookieValue, createHandler, injectTheme, loadTheme } from './gateway.mjs';
+import { COOKIE, auditTarget, cookieValue, createHandler, injectTheme, loadTheme } from './gateway.mjs';
 import { SSO_AUDIENCE, signKeyPush, signSession, signToken, verifyKeyPush, verifySession, verifyToken } from './ssoToken.mjs';
 import { createKeyStore } from '../free-audit/src/narrate.mjs';
 
@@ -51,7 +51,7 @@ async function withGateway(run, opts = {}) {
   let seen;
   const upstream = http.createServer((req, res) => { seen = req.headers; res.writeHead(200, { 'x-frame-options': 'DENY' }); res.end('audit page'); });
   const upPort = await listen(upstream);
-  const gw = http.createServer(createHandler({ secret, upstream: `http://127.0.0.1:${upPort}`, frameAncestors: "'self' https://smartvid.app", now: () => NOW }));
+  const gw = http.createServer(createHandler({ secret, upstreamEnabled: true, upstream: `http://127.0.0.1:${upPort}`, frameAncestors: "'self' https://smartvid.app", now: () => NOW }));
   const port = await listen(gw);
   try { await run({ port, seen: () => seen }); } finally { gw.close(); upstream.close(); }
 }
@@ -89,6 +89,16 @@ test('gateway: a token is exchanged once for a session that opens the service, w
   assert.equal(seen().authorization, undefined);
 }));
 
+test('gateway: a studio can land a person on the free audit with a business filled in, built from checked values only', () => withGateway(async ({ port }) => {
+  const via = async (q) => { const r = await request(port, `/_gate/exchange?token=${encodeURIComponent(signToken(claims({ jti: `a${Math.random()}` }), SECRET))}${q}`); assert.equal(r.status, 302); return r.headers.location; };
+  assert.equal(await via(''), '/audits');
+  assert.equal(await via('&audit=https%3A%2F%2Facme.example%2F&name=Acme%20Plumbing&place=Austin'), '/_gate/free-audit?url=https%3A%2F%2Facme.example%2F&name=Acme+Plumbing&place=Austin');
+  assert.equal(await via('&audit=javascript%3Aalert(1)'), '/audits');
+  assert.equal(await via('&audit=//evil.example/x'), '/audits', 'never a way to send the browser elsewhere');
+  assert.equal(await via('&audit=https%3A%2F%2Fa.example%2F&name=%0d%0aSet-Cookie%3A%20x%3D1'), '/_gate/free-audit?url=https%3A%2F%2Fa.example%2F&name=Set-Cookie%3A+x%3D1', 'control characters are replaced, so no header can be injected');
+  assert.equal(auditTarget(new URLSearchParams({ audit: `https://a.example/${'x'.repeat(2100)}` })), '/audits');
+}));
+
 test('gateway: a bad, expired or missing token is refused and sets no cookie', () => withGateway(async ({ port }) => {
   for (const q of ['', '?token=garbage', `?token=${encodeURIComponent(signToken(claims({ iat: t - 100, exp: t - 10 }), SECRET))}`]) {
     const r = await request(port, `/_gate/exchange${q}`);
@@ -111,7 +121,7 @@ async function withThemedGateway(upstreamHandler, run) {
   const seen = [];
   const upstream = http.createServer((req, res) => { seen.push(req.headers); upstreamHandler(req, res); });
   const upPort = await listen(upstream);
-  const gw = http.createServer(createHandler({ secret: SECRET, upstream: `http://127.0.0.1:${upPort}`, now: () => NOW, theme: THEME }));
+  const gw = http.createServer(createHandler({ secret: SECRET, upstreamEnabled: true, upstream: `http://127.0.0.1:${upPort}`, now: () => NOW, theme: THEME }));
   const port = await listen(gw);
   const cookie = `${COOKIE}=${signSession({ sub: 'user_1', exp: t + 100 }, SECRET)}`;
   try { await run({ port, cookie, seen }); } finally { gw.close(); upstream.close(); }
@@ -166,7 +176,7 @@ test('free audit: its page and API need the session, are never forwarded to the 
   const upPort = await listen(upstream);
   const handled = [];
   const freeAudit = { handle(req, res, session) { if (!req.url.startsWith('/_gate/free-audit')) return false; handled.push(session.sub); res.writeHead(200, { 'content-type': 'text/plain' }); res.end('free audit'); return true; } };
-  const gw = http.createServer(createHandler({ secret: SECRET, upstream: `http://127.0.0.1:${upPort}`, now: () => NOW, theme: THEME, freeAudit }));
+  const gw = http.createServer(createHandler({ secret: SECRET, upstreamEnabled: true, upstream: `http://127.0.0.1:${upPort}`, now: () => NOW, theme: THEME, freeAudit }));
   const port = await listen(gw);
   try {
     for (const path of ['/_gate/free-audit', '/_gate/free-audit/api/jobs', '/_gate/free-audit/app.js']) {
@@ -237,7 +247,7 @@ async function withKeyGateway(run) {
   const keys = createKeyStore({ now: () => NOW });
   keys.set('user_1', 'sk-person-one-key-aaaaaaaaaaaa');
   keys.set('user_2', 'sk-person-two-key-bbbbbbbbbbbb');
-  const gw = http.createServer(createHandler({ secret: SECRET, upstream: `http://127.0.0.1:${upPort}`, now: () => NOW, keys }));
+  const gw = http.createServer(createHandler({ secret: SECRET, upstreamEnabled: true, upstream: `http://127.0.0.1:${upPort}`, now: () => NOW, keys }));
   const port = await listen(gw);
   const cookieFor = (sub) => `${COOKIE}=${signSession({ sub, exp: t + 100 }, SECRET)}`;
   const send = (sub, method, path, headers = {}) => new Promise((resolve, reject) => {
@@ -278,7 +288,7 @@ async function withProxy(run, opts = {}) {
   const upstream = http.createServer((req, res) => { const parts = []; req.on('data', (c) => parts.push(c)); req.on('end', () => { seen.push({ method: req.method, url: req.url, body: Buffer.concat(parts).toString('utf8') }); res.writeHead(200); res.end('ok'); }); });
   const upPort = await listen(upstream);
   const lookup = async (host) => (host === 'public.example' ? [{ address: '93.184.216.34', family: 4 }] : host === 'rebind.example' ? [{ address: '10.0.0.5', family: 4 }] : Promise.reject(Object.assign(new Error('ENOTFOUND'), { code: 'ENOTFOUND' })));
-  const gw = http.createServer(createHandler({ secret: SECRET, upstream: `http://127.0.0.1:${upPort}`, now: () => NOW, lookup, ...opts }));
+  const gw = http.createServer(createHandler({ secret: SECRET, upstreamEnabled: true, upstream: `http://127.0.0.1:${upPort}`, now: () => NOW, lookup, ...opts }));
   const port = await listen(gw);
   const cookie = `${COOKIE}=${signSession({ sub: 'user_1', exp: t + 100 }, SECRET)}`;
   const send = (method, path, body, headers = {}) => new Promise((resolve, reject) => {
@@ -346,7 +356,7 @@ test('startup: with FREE_AUDIT=0 the personal key store still works, so the main
   const upstream = http.createServer((req, res) => { seen.push({ method: req.method, path: req.url, key: req.headers['x-pr-openai-key'] || null, user: req.headers['x-forwarded-user'] || null }); res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); });
   await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
   const child = spawn(process.execPath, [new URL('./gateway.mjs', import.meta.url).pathname], {
-    env: { PATH: process.env.PATH, PORT: String(port), SMARTREPORTS_SSO_SECRET: secret, FREE_AUDIT: '0', INSECURE_COOKIES: '1', UPSTREAM_URL: `http://127.0.0.1:${upstream.address().port}` }, stdio: ['ignore', 'pipe', 'pipe'],
+    env: { PATH: process.env.PATH, PORT: String(port), SMARTREPORTS_SSO_SECRET: secret, FREE_AUDIT: '0', INSECURE_COOKIES: '1', SMARTREPORTS_UPSTREAM: '1', UPSTREAM_URL: `http://127.0.0.1:${upstream.address().port}` }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   try {
     await new Promise((resolve, reject) => {

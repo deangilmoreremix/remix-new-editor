@@ -4,7 +4,7 @@
   "route": "#/animate",
   "description": "Animate Studio turns a single still image or product shot into a 3 to 12 second video with AI motion. You add an image, optionally describe the motion, choose duration and resolution, and press Animate. By default it uses Seedance Lite; you can switch to Choose a model to pick any image-to-video model.",
   "shortDescription": "Turn any image or product shot into a 3-12s video with AI motion.",
-  "fullDescription": "Animate Studio is a simple image-to-video page. The source can be an uploaded image or a photoshoot you made earlier in Photo Studio.\n\nYou write a Motion Prompt, or tap one of five suggestion chips such as Slow pan across the scene with subtle motion. You then pick a Duration (3, 5, 10 or 12 seconds) and a Resolution (480p, 720p or 1080p), and press Animate. In the default mode the studio calls the Seedance Lite image-to-video model with your prompt, duration and resolution.\n\nIf you want another model, press the Model button so it reads Choose a model. Then pick from the MuAPI Model (I2V) list. You can optionally open extra controls (Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Thumbnail URL, Prompt Extend).\n\nThe finished video plays in a result card with a Download button. It is saved to your generation history, and when a brand exists it appears under Animation History. A Use My Brand row lets you connect brand details through a personalization window. Storyboard Studio can also send a frame and its motion prompt straight to this page.",
+  "fullDescription": "Animate Studio is an image-to-video page ('Image to short video'). The source frame can be an uploaded image, a photoshoot from Photo Studio or a campaign asset, and a link such as /animate?image=…&sourceType=asset&sourceId=… (from 'Animate →' in Photo Studio or the Asset Editor) opens with that frame already loaded.\n\nThe Source frame box shows the picture to animate ('No frame' when empty) with an 'Upload frame' / 'Replace' button. The video's aspect ratio matches the frame, so for 9:16 stories use a 9:16 frame. Uploading a replacement frame makes the source an upload.\n\nYou write a Motion prompt, or use 'Use default (asset)', 'Use default (photoshoot)' or 'Use default (upload)', or one of the five suggestion chips. You then pick a Duration (a 3 to 12 second slider; the default model renders 5 or 10 seconds, so other values round to the nearest) and a Resolution (480p, 720p default, or 1080p), and press Animate. The button reads 'Rendering…' and is disabled while it works, or when there is no frame or the prompt is empty.\n\nIf you want another model, press the Model button so it reads Choose a model and pick from the MuAPI Model (I2V) list, with optional extra controls.\n\nThe Renders list shows your latest 24 animations (all brands): a temporary 'rendering…' card while one is running, then a looping, muted video with controls, the source image as its poster, an 'Open ↗' link, '<source> · <duration>s · <resolution>' and the prompt. A failed render shows an error card with the first 100 characters of the reason. The newest video also appears in a result card with Free Captions and Download.",
   "bestFor": "Anyone who wants to bring a photo, product shot, poster or generated image to life with a short camera move or ambient motion, and wants control over the motion prompt, length and model.",
   "whenToUse": [
     "You have one image (product shot, portrait, artwork, storyboard frame) and want a short moving clip.",
@@ -22,19 +22,18 @@
     "Use Image Studio (#/image) if you still need to create the image."
   ],
   "keyFeatures": [
-    "Three source types: Upload image, From Photo Studio, or From campaign asset.",
-    "Motion Prompt box with five one-click suggestion chips.",
-    "Duration choices 3, 5, 10 and 12 seconds; Resolution choices 480p, 720p and 1080p.",
+    "Three source types: Upload image, From Photo Studio, or From campaign asset, plus a Source frame preview with Upload frame / Replace.",
+    "Links with image, sourceType, sourceId and brandId preload the frame and the matching default prompt.",
+    "Motion prompt box with 'Use default (asset / photoshoot / upload)' buttons and five suggestion chips.",
+    "Duration is a 3 to 12 second slider (the default model renders 5 or 10 seconds, so other values round to the nearest); Resolution buttons 480p, 720p (default) and 1080p.",
     "Default model Seedance Lite, or Choose a model with a large list of image-to-video models.",
-    "Optional advanced fields when choosing a model: Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Thumbnail URL, Prompt Extend.",
+    "Optional advanced fields for the chosen model (only those it supports), plus Thumbnail URL.",
     "Use My Brand / Connect Personalization row for brand details.",
-    "Result card with video player, details line and Download button.",
-    "Animation History grid of the latest 8 animations for your brand.",
-    "Hand-off from Storyboard Studio of frame image, motion prompt and duration.",
-    "Source tab From campaign asset: pick an image from your brand's campaign assets.",
+    "Renders list of the latest 24 animations with looping preview, Open ↗, details and prompt, plus a 'rendering…' card while running.",
     "Result card buttons: 💬 Free Captions and Download.",
+    "Hand-off from Storyboard Studio of frame image, motion prompt and duration.",
     "Video Pages button to put the finished video on a landing page.",
-    "Clear checks and errors: \"Please upload an image first\" toast and an \"Animation failed\" banner."
+    "Clear checks and errors: Animate is disabled without a frame or prompt, and an \"Animation failed\" banner plus an error card show the reason."
   ],
   "featureExplanations": [
     {
@@ -60,7 +59,7 @@
     },
     {
       "feature": "Duration and Resolution",
-      "explanation": "Two drop-downs. Duration: 3, 5 (default), 10, 12 seconds. Resolution: 480p, 720p (default), 1080p.",
+      "explanation": "A Duration slider (3 to 12 seconds, 5 by default; the default model renders 5 or 10 seconds and rounds other values to the nearest) and a Resolution drop-down: 480p, 720p (default), 1080p.",
       "whyToUse": "Pick length and sharpness; start at 480p for quick tests (change it from the 720p default).",
       "inputRequired": "Optional, defaults apply.",
       "restrictions": "The page offers all values to every model. If a chosen model does not support a value the service may reject the request or adjust it; this is not checked in the code."
@@ -74,7 +73,7 @@
     },
     {
       "feature": "Advanced model fields",
-      "explanation": "After Choose a model is on: Negative Prompt (Things to avoid...), Seed (-1 for random), Steps (20), Guidance Scale (7.5), Denoise Strength (0.7), CFG Scale (0.5), Thumbnail URL (https://...), and a Prompt Extend checkbox. Placeholders show typical values; empty fields are not sent.",
+      "explanation": "After Choose a model is on and a model is picked, only the settings that model supports are shown (for example Negative Prompt or Seed), plus Thumbnail URL. Empty fields are not sent.",
       "whyToUse": "Reproducibility and steering for models that support these settings.",
       "inputRequired": "Optional.",
       "restrictions": "Not every video model supports every field; unsupported ones may be ignored."
@@ -87,11 +86,11 @@
       "restrictions": "The page does not state how the personalization data is applied to the animation request."
     },
     {
-      "feature": "Result and Animation History",
-      "explanation": "After Animate, a card shows the looping video with the length and resolution (for example 5s, 720p), the label Image to Video and a Download button. Below, Animation History (Recent animations for your brand.) shows up to 8 saved animations.",
+      "feature": "Result and Renders",
+      "explanation": "The newest video plays in a result card (with Free Captions and Download). The Renders list shows the latest 24 animations across all brands with a looping muted preview, the source image as poster, 'Open ↗', '<source> · <duration>s · <resolution>' and the prompt. Failed renders show an error card.",
       "whyToUse": "Review and download.",
       "inputRequired": "A completed animation.",
-      "restrictions": "History is only shown and saved when a brand exists in this browser. Every animation is also saved to the general generation history."
+      "restrictions": "Renders are kept in this browser (latest 24). Every animation is also saved to the general generation history."
     },
     {
       "feature": "Source: From campaign asset",
@@ -123,21 +122,21 @@
     },
     {
       "feature": "Checks and errors",
-      "explanation": "Pressing Animate without a source image shows the toast Please upload an image first and nothing starts. While running, the button reads Animating… and an overlay says Animating image.... If the request fails, the error toast appears and a red Animation failed banner with the message stays under the form so you can read it.",
+      "explanation": "Animate is disabled until there is a source frame and a Motion prompt. While running, the button reads Rendering… and a 'rendering…' card appears in Renders. If the request fails, the error toast appears and a red Animation failed banner with the message stays under the form so you can read it.",
       "whyToUse": "Understand why nothing happened or why a run failed.",
       "inputRequired": "None.",
       "restrictions": "Messages come from the service (for example insufficient credits); the page does not validate duration or resolution per model."
     }
   ],
-  "howToUse": "1. Open Animate Studio from the side menu (#/animate).\n\n2. Choose a source tab: Upload image, From Photo Studio or From campaign asset.\n\n3. Upload your image, or choose a photoshoot under 'Select a photoshoot...'.\n\n4. In Motion Prompt, type how the image should move, or click one of the five suggestion chips.\n\n5. Choose Duration (3, 5, 10 or 12) and Resolution (480p, 720p or 1080p).\n\n6. Leave the Model button on Seedance Lite (default). Or press it to switch to Choose a model and pick one from MuAPI Model (I2V). You can optionally fill the advanced fields.\n\n7. Press Animate. The button reads 'Animating...' and an overlay says 'Animating image...'.\n\n8. When the toast says 'Animation complete', watch the result card and press Download.",
+  "howToUse": "1. Open Animate Studio from the side menu (#/animate), or follow 'Animate →' from Photo Studio or the Asset Editor.\n\n2. Check the Source frame. To change it, use 'Upload frame' / 'Replace', or choose a source tab (Upload image, From Photo Studio, From campaign asset).\n\n3. In Motion prompt, type how the image should move, or click a 'Use default' button or suggestion chip.\n\n4. Choose Duration and Resolution (480p, 720p or 1080p).\n\n5. Leave the Model button on Seedance Lite (default), or press it to Choose a model.\n\n6. Press Animate. The button reads 'Rendering…' and a 'rendering…' card appears in Renders.\n\n7. When the toast says 'Animation complete', watch the video in Renders and use 'Open ↗' or Download.",
   "howToSteps": [
-    "Open #/animate.",
-    "Pick Upload image, From Photo Studio or From campaign asset and add your source.",
-    "Write a Motion Prompt or tap a suggestion chip.",
+    "Open #/animate (or 'Animate →' from another studio).",
+    "Check or upload the Source frame.",
+    "Write a Motion prompt or use a default.",
     "Set Duration and Resolution.",
     "Optionally press the Model button to Choose a model.",
     "Press Animate.",
-    "Download the result."
+    "Watch it in Renders, open or download it."
   ],
   "gettingStarted": [
     "Upload a clean image with an obvious subject.",
@@ -145,82 +144,280 @@
     "If you like it, rerun at 720p or 1080p, or try another model.",
     "Make sure your MuAPI key is saved in settings."
   ],
-  "inputs": ["Source image", "Motion Prompt", "Duration", "Resolution", "Model", "Advanced fields", "Use My Brand"],
-  "requiredInputs": ["Source image"],
-  "optionalInputs": ["Motion Prompt", "Duration", "Resolution", "Model", "Advanced fields", "Use My Brand"],
-  "inputDetails": [
-    {"name": "Source image", "description": "The image to animate, from Upload image, From Photo Studio or From campaign asset. Without it you see the toast: Please upload an image first.", "required": true, "whenToUse": "Always.", "restrictions": "Image only. 10 MB MuAPI image limit. Changing the source tab clears the current image and result."},
-    {"name": "Motion Prompt", "description": "Text describing the motion.", "required": false, "whenToUse": "When you want to control camera or subject movement.", "restrictions": "In Seedance Lite mode, empty means the first suggestion is used."},
-    {"name": "Duration", "description": "3, 5, 10 or 12 seconds.", "required": false, "whenToUse": "Longer for slower moves.", "restrictions": "Default 5. Storyboard hand-off clamps duration between 3 and 12."},
-    {"name": "Resolution", "description": "480p, 720p or 1080p.", "required": false, "whenToUse": "Higher for final output.", "restrictions": "Default 720p. Model support per resolution not checked by the page."},
-    {"name": "Model", "description": "Seedance Lite (default) or any entry from the MuAPI Model (I2V) list.", "required": false, "whenToUse": "To try another look or quality tier.", "restrictions": "You must actually select a model after pressing Choose a model, otherwise Seedance Lite is used."},
-    {"name": "Advanced fields", "description": "Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Thumbnail URL, Prompt Extend.", "required": false, "whenToUse": "Only with Choose a model.", "restrictions": "Hidden in the default Seedance Lite mode."}
+  "inputs": [
+    "Source image",
+    "Motion Prompt",
+    "Duration",
+    "Resolution",
+    "Model",
+    "Advanced fields",
+    "Use My Brand"
   ],
-  "generationModes": ["Default (Seedance Lite)", "Choose a model", "From Photo Studio source", "Storyboard hand-off"],
+  "requiredInputs": [
+    "Source image"
+  ],
+  "optionalInputs": [
+    "Motion Prompt",
+    "Duration",
+    "Resolution",
+    "Model",
+    "Advanced fields",
+    "Use My Brand"
+  ],
+  "inputDetails": [
+    {
+      "name": "Source image",
+      "description": "The image to animate, from Upload image, From Photo Studio or From campaign asset. Without it you see the toast: Please upload an image first.",
+      "required": true,
+      "whenToUse": "Always.",
+      "restrictions": "Image only. 10 MB MuAPI image limit. Changing the source tab clears the current image and result."
+    },
+    {
+      "name": "Motion Prompt",
+      "description": "Text describing the motion.",
+      "required": false,
+      "whenToUse": "When you want to control camera or subject movement.",
+      "restrictions": "In Seedance Lite mode, empty means the first suggestion is used."
+    },
+    {
+      "name": "Duration",
+      "description": "3, 5, 10 or 12 seconds.",
+      "required": false,
+      "whenToUse": "Longer for slower moves.",
+      "restrictions": "Default 5. Storyboard hand-off clamps duration between 3 and 12."
+    },
+    {
+      "name": "Resolution",
+      "description": "480p, 720p or 1080p.",
+      "required": false,
+      "whenToUse": "Higher for final output.",
+      "restrictions": "Default 720p. Model support per resolution not checked by the page."
+    },
+    {
+      "name": "Model",
+      "description": "Seedance Lite (default) or any entry from the MuAPI Model (I2V) list.",
+      "required": false,
+      "whenToUse": "To try another look or quality tier.",
+      "restrictions": "You must actually select a model after pressing Choose a model, otherwise Seedance Lite is used."
+    },
+    {
+      "name": "Advanced fields",
+      "description": "The settings the chosen model supports, plus Thumbnail URL.",
+      "required": false,
+      "whenToUse": "Only with Choose a model.",
+      "restrictions": "Hidden in the default Seedance Lite mode."
+    }
+  ],
+  "generationModes": [
+    "Default (Seedance Lite)",
+    "Choose a model",
+    "From Photo Studio source",
+    "Storyboard hand-off"
+  ],
   "modeExplanations": [
-    {"mode": "Default (Seedance Lite)", "description": "Sends your prompt, source image, duration and resolution to the seedance-lite-i2v model.", "useCase": "Fast, simple animation with no setup."},
-    {"mode": "Choose a model", "description": "Uses the model you pick from MuAPI Model (I2V) and forwards the advanced fields you filled in.", "useCase": "Comparing models or using a higher end one."},
-    {"mode": "From Photo Studio source", "description": "Uses a saved photoshoot image as the source.", "useCase": "Animating branded product photos."},
-    {"mode": "Storyboard hand-off", "description": "Opens with the frame image, motion prompt and duration already filled when sent from Storyboard Studio.", "useCase": "Turning storyboard frames into clips."}
+    {
+      "mode": "Default (Seedance Lite)",
+      "description": "Sends your prompt, source image, duration and resolution to the seedance-lite-i2v model.",
+      "useCase": "Fast, simple animation with no setup."
+    },
+    {
+      "mode": "Choose a model",
+      "description": "Uses the model you pick from MuAPI Model (I2V) and forwards the advanced fields you filled in.",
+      "useCase": "Comparing models or using a higher end one."
+    },
+    {
+      "mode": "From Photo Studio source",
+      "description": "Uses a saved photoshoot image as the source.",
+      "useCase": "Animating branded product photos."
+    },
+    {
+      "mode": "Storyboard hand-off",
+      "description": "Opens with the frame image, motion prompt and duration already filled when sent from Storyboard Studio.",
+      "useCase": "Turning storyboard frames into clips."
+    }
   ],
   "modelCapabilities": "The default model is Seedance Lite I2V (id seedance-lite-i2v). The code describes it as ByteDance Seedance Lite lightweight image-to-video.\n\nWith Choose a model, the dropdown lists the image-to-video models from the app's model list, excluding effect presets (184 entries when reviewed). Families visible by name include Veo 3, 3.1 and Veo 4, and Runway (including Act Two).\n\nThey also include Kling v2.1 to v3.0 and O1, Wan 2.1 to 3.0, and Seedance Lite, Pro, 1.5, 2.0 and 2.5. Others are Pixverse v4.5 to v6, Vidu, MiniMax Hailuo and H3, OpenAI Sora 2 and Sora 2 Pro, and LTX 2 and 2.3. The list also has Midjourney v7, Hunyuan, Leonardo Motion 2.0, Grok Imagine, Gemini Omni, Flux 3 and Happy Horse.\n\nThe catalog has one-line descriptions for some models. Veo 3.1 is high-fidelity image-to-video, and Seedance Pro is image-to-video generation. Kling V2.5 Turbo Pro is fast image-to-video, and Wan 2.5 Fast is for rapid iteration. Runway Act Two is expressive image-to-video, and LTX 2 Fast is low-latency.\n\nA separate relative price, speed and quality table exists for a few models. Examples are Seedance 2.5 I2V (price 4, speed 5, quality 5), Wan 3.0 I2V (3, 4, 4), Flux 3 I2V (3, 4, 5) and MiniMax H3 I2V (2, 3, 4). It is in relative units and is not shown in this studio, so treat it as a rough guide only.",
   "outputs": [
     "One video from 3 to 12 seconds, at 480p, 720p or 1080p as requested.",
     "A looping preview in the result card with a Download button.",
-    "An entry in your generation history and, if a brand exists, Animation History."
+    "An entry in your generation history and a card in Renders."
   ],
   "limitations": [
-    "Image input only (no video input); one image at a time.",
-    "Duration choices are limited to 3, 5, 10 and 12 seconds.",
+    "Image input only (no video input); one render at a time.",
+    "The default model renders 5 or 10 seconds; the 3 to 12 second slider rounds to the nearest.",
     "Models that need first and last frames, reference videos or audio cannot be fully used from this page.",
-    "Animation History only shows when a brand exists and shows the latest 8.",
+    "The Renders list shows the latest 24 animations kept in this browser; failed renders are not kept after you leave.",
     "Resolution and duration support depends on the model; the page does not filter options by model."
   ],
   "limitationDetails": [
-    {"limitation": "Options are not filtered per model", "impact": "A model may not support 1080p or 12 seconds and could reject or change the request.", "workaround": "Use 5s and 480p/720p if you see an error, then increase gradually."},
-    {"limitation": "Choose a model without picking one", "impact": "The studio silently falls back to Seedance Lite.", "workaround": "Pick an entry from MuAPI Model (I2V) before pressing Animate."},
-    {"limitation": "Reference-style models", "impact": "Models named Reference, First Last Frame or Omni Reference need extra inputs that Animate does not collect.", "workaround": "Use Video Studio (#/video) for those models."}
+    {
+      "limitation": "Options are not filtered per model",
+      "impact": "A model may not support 1080p or 12 seconds and could reject or change the request.",
+      "workaround": "Use 5s and 480p/720p if you see an error, then increase gradually."
+    },
+    {
+      "limitation": "Choose a model without picking one",
+      "impact": "The studio silently falls back to Seedance Lite.",
+      "workaround": "Pick an entry from MuAPI Model (I2V) before pressing Animate."
+    },
+    {
+      "limitation": "Reference-style models",
+      "impact": "Models named Reference, First Last Frame or Omni Reference need extra inputs that Animate does not collect.",
+      "workaround": "Use Video Studio (#/video) for those models."
+    }
   ],
   "troubleshooting": [
-    "Toast says Please upload an image first: add an image on the Upload image tab, or pick a photoshoot, before pressing Animate.",
     "From Photo Studio shows No photoshoots found. Create one in Photo Studio first.: make a photoshoot in Photo Studio or switch to Upload image.",
     "Animation returned no video: the service finished without output. Retry, shorten the duration, or try another model.",
     "Error toast after Animate (shows the error text): read the message; common causes are a missing MuAPI key, unsupported duration or resolution for the chosen model, or a service problem. Retry with 5s and 480p.",
     "My model choice seems ignored: press the Model button so it reads Choose a model, then select an entry in MuAPI Model (I2V). If left on Select a model... the default Seedance Lite is used.",
-    "Chosen advanced values have no effect: not every model supports Seed, Steps, Guidance, Denoise or CFG. Leave them empty to use model defaults.",
-    "Animation History is empty: it only records when a brand exists in this browser; your result card and generation history still show the video.",
-    "Prompt box shows a default sentence and the first chip is highlighted: click another chip to replace the text, or type your own. Empty is fine in default mode.",
-    "Upload fails or the image is rejected: use a JPEG, PNG or WebP under 10 MB."
+    "An advanced field is missing: the chosen model does not support it.",
+    "Upload fails or the image is rejected: use a JPEG, PNG or WebP under 10 MB.",
+    "Animate is disabled: add a Source frame and make sure the Motion prompt is not empty.",
+    "Renders is empty: it says 'No animations yet. Pick a frame above and animate it.' until you make one.",
+    "Prompt box shows a default sentence: click a 'Use default' button or chip to replace the text, or type your own."
   ],
   "troubleshootingSteps": [
-    {"issue": "Animate fails right away", "steps": ["Check an image is shown in the preview.", "Make sure your MuAPI key is saved in settings.", "Switch the Model button back to Seedance Lite (default).", "Use 5s and 480p and try again."]},
-    {"issue": "Motion is too subtle or wrong", "steps": ["Be specific: say what moves and how (camera pans left, steam rises).", "Try a different suggestion chip.", "Try Choose a model with a higher end model.", "Use a longer duration for slower moves."]},
-    {"issue": "Result is low resolution", "steps": ["Change Resolution to 720p or 1080p.", "If a model errors, drop to 720p.", "Use Video Tools to upscale afterwards."]}
+    {
+      "issue": "Animate fails right away",
+      "steps": [
+        "Check an image is shown in the preview.",
+        "Make sure your MuAPI key is saved in settings.",
+        "Switch the Model button back to Seedance Lite (default).",
+        "Use 5s and 480p and try again."
+      ]
+    },
+    {
+      "issue": "Motion is too subtle or wrong",
+      "steps": [
+        "Be specific: say what moves and how (camera pans left, steam rises).",
+        "Try a different suggestion chip.",
+        "Try Choose a model with a higher end model.",
+        "Use a longer duration for slower moves."
+      ]
+    },
+    {
+      "issue": "Result is low resolution",
+      "steps": [
+        "Change Resolution to 720p or 1080p.",
+        "If a model errors, drop to 720p.",
+        "Use Video Tools to upscale afterwards."
+      ]
+    }
   ],
   "commonProblems": [
-    {"problem": "The subject distorts or morphs", "whyItHappens": "Large motions on complex images are hard for image-to-video models.", "howToFix": "Use a gentler prompt (subtle camera move), a shorter duration or a different model."},
-    {"problem": "Prompt is not followed", "whyItHappens": "Some models weigh the image more than the text.", "howToFix": "Simplify the prompt to one motion, add Negative Prompt, or try another model."},
-    {"problem": "Clip is shorter than expected", "whyItHappens": "The chosen model may cap duration.", "howToFix": "Pick a different model or shorter setting; join clips in Timeline."}
+    {
+      "problem": "The subject distorts or morphs",
+      "whyItHappens": "Large motions on complex images are hard for image-to-video models.",
+      "howToFix": "Use a gentler prompt (subtle camera move), a shorter duration or a different model."
+    },
+    {
+      "problem": "Prompt is not followed",
+      "whyItHappens": "Some models weigh the image more than the text.",
+      "howToFix": "Simplify the prompt to one motion, add Negative Prompt, or try another model."
+    },
+    {
+      "problem": "Clip is shorter than expected",
+      "whyItHappens": "The chosen model may cap duration.",
+      "howToFix": "Pick a different model or shorter setting; join clips in Timeline."
+    }
   ],
   "exampleWorkflows": [
-    {"title": "Quick product animation", "steps": ["Open Upload image and add a product photo.", "Click Zoom into the subject with gentle focus pull.", "Keep 5 seconds and 480p.", "Press Animate and watch the result.", "If happy, rerun at 1080p and Download."]},
-    {"title": "Compare two models", "steps": ["Upload your image and write one motion prompt.", "Run once with Seedance Lite (default).", "Press the Model button to Choose a model and select another entry.", "Press Animate again and compare both clips in your generation history."]},
-    {"title": "Animate a branded photoshoot", "steps": ["Create a photoshoot in Photo Studio.", "In Animate pick From Photo Studio.", "Choose Select a photoshoot... entry.", "Pick Particle dust floating in light beams.", "Press Animate and Download."]}
+    {
+      "title": "Quick product animation",
+      "steps": [
+        "Open Upload image and add a product photo.",
+        "Click Zoom into the subject with gentle focus pull.",
+        "Keep 5 seconds and 480p.",
+        "Press Animate and watch the result.",
+        "If happy, rerun at 1080p and Download."
+      ]
+    },
+    {
+      "title": "Compare two models",
+      "steps": [
+        "Upload your image and write one motion prompt.",
+        "Run once with Seedance Lite (default).",
+        "Press the Model button to Choose a model and select another entry.",
+        "Press Animate again and compare both clips in your generation history."
+      ]
+    },
+    {
+      "title": "Animate a branded photoshoot",
+      "steps": [
+        "Create a photoshoot in Photo Studio.",
+        "In Animate pick From Photo Studio.",
+        "Choose Select a photoshoot... entry.",
+        "Pick Particle dust floating in light beams.",
+        "Press Animate and Download."
+      ]
+    }
   ],
   "useCases": [
-    {"title": "Ad teaser from a product shot", "description": "Add a slow camera drift to a still.", "steps": ["Upload the shot.", "Use Drift camera to the right with parallax.", "Animate at 720p."], "expectedOutput": "A 5 second product video."},
-    {"title": "Bring an illustration to life", "description": "Add floating particles or light to artwork.", "steps": ["Upload artwork.", "Use the particle dust chip.", "Animate."], "expectedOutput": "A looping atmospheric clip."},
-    {"title": "Storyboard frame to clip", "description": "Turn a storyboard frame into video.", "steps": ["Send the frame from Storyboard Studio.", "Review the prefilled prompt and duration.", "Press Animate."], "expectedOutput": "A short video for that scene."}
+    {
+      "title": "Ad teaser from a product shot",
+      "description": "Add a slow camera drift to a still.",
+      "steps": [
+        "Upload the shot.",
+        "Use Drift camera to the right with parallax.",
+        "Animate at 720p."
+      ],
+      "expectedOutput": "A 5 second product video."
+    },
+    {
+      "title": "Bring an illustration to life",
+      "description": "Add floating particles or light to artwork.",
+      "steps": [
+        "Upload artwork.",
+        "Use the particle dust chip.",
+        "Animate."
+      ],
+      "expectedOutput": "A looping atmospheric clip."
+    },
+    {
+      "title": "Storyboard frame to clip",
+      "description": "Turn a storyboard frame into video.",
+      "steps": [
+        "Send the frame from Storyboard Studio.",
+        "Review the prefilled prompt and duration.",
+        "Press Animate."
+      ],
+      "expectedOutput": "A short video for that scene."
+    }
   ],
   "faqs": [
-    {"question": "What model does Animate use by default?", "answer": "Seedance Lite (model id seedance-lite-i2v). The Model button reads Seedance Lite (default) until you switch it."},
-    {"question": "How long can the video be?", "answer": "You can choose 3, 5, 10 or 12 seconds. Default is 5."},
-    {"question": "Which resolutions are available?", "answer": "480p, 720p (default) and 1080p. Whether a specific model supports each is not checked by the page."},
-    {"question": "Do I have to write a prompt?", "answer": "No. In the default mode an empty prompt uses Slow pan across the scene with subtle motion. A specific prompt usually gives better control."},
-    {"question": "Can I animate a video?", "answer": "No. Animate takes images only. For video, use Video Tools or Video Studio."},
-    {"question": "Where do my animations go?", "answer": "You get a result card with Download, an entry in your generation history, and (when a brand exists) an Animation History entry."},
-    {"question": "Why is Animation History empty?", "answer": "It is tied to a brand saved in this browser. Without one, history is not shown there."},
-    {"question": "What is Use My Brand?", "answer": "A button that opens a personalization window to connect your business name, colours, logos and reference frames."}
+    {
+      "question": "What model does Animate use by default?",
+      "answer": "Seedance Lite (model id seedance-lite-i2v). The Model button reads Seedance Lite (default) until you switch it."
+    },
+    {
+      "question": "How long can the video be?",
+      "answer": "You can choose 3, 5, 10 or 12 seconds. Default is 5."
+    },
+    {
+      "question": "Which resolutions are available?",
+      "answer": "480p, 720p (default) and 1080p. Whether a specific model supports each is not checked by the page."
+    },
+    {
+      "question": "Do I have to write a prompt?",
+      "answer": "No. In the default mode an empty prompt uses Slow pan across the scene with subtle motion. A specific prompt usually gives better control."
+    },
+    {
+      "question": "Can I animate a video?",
+      "answer": "No. Animate takes images only. For video, use Video Tools or Video Studio."
+    },
+    {
+      "question": "Where do my animations go?",
+      "answer": "You get a result card with Download, an entry in your generation history, and a card in Renders."
+    },
+    {
+      "question": "Why is Renders empty?",
+      "answer": "It is tied to a brand saved in this browser. Without one, history is not shown there."
+    },
+    {
+      "question": "What is Use My Brand?",
+      "answer": "A button that opens a personalization window to connect your business name, colors, logos and reference frames."
+    }
   ],
   "glossary": {
     "Image-to-video (I2V)": "AI that creates a short video from one still image.",
@@ -245,13 +442,48 @@
     "Keep the same image and prompt when comparing models.",
     "Download the clip you like straight away."
   ],
-  "relatedStudios": ["effects", "ai-vfx", "video", "storyboard", "image", "videotools", "lipsync", "brand", "timeline"],
+  "relatedStudios": [
+    "effects",
+    "ai-vfx",
+    "video",
+    "storyboard",
+    "image",
+    "videotools",
+    "lipsync",
+    "brand",
+    "timeline"
+  ],
   "relatedStudioGuidance": [
-    {"studio": "storyboard", "relationship": "Can send a frame, motion prompt and duration to Animate.", "whenToMove": "When you are planning a multi-shot sequence.", "why": "It organizes frames before animation."},
-    {"studio": "video", "relationship": "Full video generation with every model option.", "whenToMove": "When you need start and end frames, reference clips or audio.", "why": "Animate is deliberately simple."},
-    {"studio": "effects", "relationship": "Preset effects instead of free prompts.", "whenToMove": "When you want a named effect like Cakeify or Dolly In.", "why": "No prompt writing required."},
-    {"studio": "videotools", "relationship": "Post-processing for finished clips.", "whenToMove": "To upscale or caption an animation.", "why": "Animate does not edit existing videos."},
-    {"studio": "lipsync", "relationship": "Makes an image or video speak.", "whenToMove": "When the subject should talk.", "why": "Animate adds motion but not speech."}
+    {
+      "studio": "storyboard",
+      "relationship": "Can send a frame, motion prompt and duration to Animate.",
+      "whenToMove": "When you are planning a multi-shot sequence.",
+      "why": "It organizes frames before animation."
+    },
+    {
+      "studio": "video",
+      "relationship": "Full video generation with every model option.",
+      "whenToMove": "When you need start and end frames, reference clips or audio.",
+      "why": "Animate is deliberately simple."
+    },
+    {
+      "studio": "effects",
+      "relationship": "Preset effects instead of free prompts.",
+      "whenToMove": "When you want a named effect like Cakeify or Dolly In.",
+      "why": "No prompt writing required."
+    },
+    {
+      "studio": "videotools",
+      "relationship": "Post-processing for finished clips.",
+      "whenToMove": "To upscale or caption an animation.",
+      "why": "Animate does not edit existing videos."
+    },
+    {
+      "studio": "lipsync",
+      "relationship": "Makes an image or video speak.",
+      "whenToMove": "When the subject should talk.",
+      "why": "Animate adds motion but not speech."
+    }
   ],
   "notConfirmed": [
     "Price or credit cost per animation, and per model, is not shown in the code. The comparison table is relative and covers only a few models.",

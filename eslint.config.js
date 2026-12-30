@@ -9,6 +9,9 @@ export default [
       'node_modules',
       'out',
       'public/static/js/lamejs',
+      // vendored sherpa-onnx WebAssembly runtime (Apache-2.0), see public/vendor/sherpa/NOTICE.md
+      'public/vendor/sherpa',
+      'public/vendor/sherpa-tts',
       'dist',
       // verbatim upstream Postmill snapshot (AGPL-3.0), pinned in vendor/postmill/SMARTVIDEO_PROVENANCE.md
       'vendor/postmill',

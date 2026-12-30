@@ -1,0 +1,37 @@
+{
+ "stats": {
+  "N": 1,
+  "res": "720p",
+  "wallTotalS": 24.3,
+  "done": 1,
+  "failed": 0,
+  "perVideoS": {
+   "min": 23.9,
+   "median": 23.9,
+   "max": 23.9,
+   "mean": 23.9
+  },
+  "rssPeakMB": 2325,
+  "rssEndMB": 1480,
+  "fontRequests": 0,
+  "fontUrls": [],
+  "kbSample": [
+   {
+    "kb": 896,
+    "s": 23.9
+   }
+  ],
+  "failedTexts": []
+ },
+ "downloads": [
+  "Acme-Plumbing-promo.mp4"
+ ],
+ "log": {
+  "ai": [],
+  "external": [
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "pageErrors": [],
+  "apiCount": 9
+ }
+}

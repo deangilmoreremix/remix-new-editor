@@ -601,7 +601,7 @@
     "How Batch Count above 1 returns multiple images (the canvas shows a single URL).",
     "The exact list of Advanced controls for each of the 170+ models; they are generated from each model's own input schema.",
     "Which plans have full access (the code only checks whether the account has full access).",
-    "Whether Reference Strength is honoured by every image-to-image model.",
+    "Whether Reference Strength is honored by every image-to-image model.",
     "Maximum prompt length.",
     "Typical generation time per model.",
     "The header text says 20+ models and the landing page says 200+; the code actually bundles 84 text-to-image and 92 image-to-image models."

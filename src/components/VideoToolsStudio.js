@@ -1,3 +1,4 @@
+import { takeEditVideo } from '../lib/editHandoff.js';
 import { muapi } from '../lib/muapi.js';
 import { registerGeneration } from '../lib/generationHistory.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
@@ -51,7 +52,7 @@ function VideoToolsCatalogStudio() {
 
   // Model selector
   const modelWrapper = document.createElement('div');
-  modelWrapper.className = 'mt-4 mb-4 flex flex-col items-center gap-2 animate-fade-in-up';
+  modelWrapper.className = 'relative z-50 mt-4 mb-4 flex flex-col items-center gap-2 animate-fade-in-up';
   modelWrapper.style.animationDelay = '0.1s';
 
 const triggerBtn = document.createElement('button');
@@ -199,6 +200,12 @@ const triggerBtn = document.createElement('button');
 
   formCard.appendChild(videoUploadGroup);
 
+  const editVideo = takeEditVideo('videotools');
+  if (editVideo) {
+    uploadedVideoUrl = editVideo.url;
+    sourceHint.textContent = `Ready: ${editVideo.name}`;
+  }
+
   const pexelsToolsAttr = document.createElement('div');
   pexelsToolsAttr.id = 'pexels-tools-attribution';
   pexelsToolsAttr.className = 'mt-1';
@@ -325,6 +332,7 @@ const triggerBtn = document.createElement('button');
   function buildDynamicControls() {
     if (!dynamicControlsContainer) return;
     if (dynamicControls) dynamicControls.destroy();
+    dynamicControls = null; // a model with no settings must not send the previous ones
     const model = getExtendedModel(selectedModel);
     if (!model || !model.inputs || Object.keys(model.inputs).length === 0) {
       dynamicControlsContainer.classList.add('hidden');

@@ -38,7 +38,7 @@
     {
       "feature": "Model selector (Flux PuLID / Subject Reference)",
       "explanation": "A button at the top of the form opens a dropdown with the two models. Flux PuLID is described as 'Face ID preservation with text prompt'. Subject Reference is described as 'Maintain subject consistency across images'.",
-      "whyToUse": "Try Flux PuLID first for keeping a face recognisable. Try Subject Reference if you want a different look or more aspect ratio options.",
+      "whyToUse": "Try Flux PuLID first for keeping a face recognizable. Try Subject Reference if you want a different look or more aspect ratio options.",
       "inputRequired": "Pick one model (Flux PuLID is the default).",
       "restrictions": "Only these two models are offered in this studio."
     },
@@ -227,7 +227,7 @@
     {
       "limitation": "No built-in way to save a character",
       "impact": "You must re-upload the reference each session unless a character was added to the library elsewhere.",
-      "workaround": "Keep your reference photo and favourite description in your own files; reuse them."
+      "workaround": "Keep your reference photo and favorite description in your own files; reuse them."
     },
     {
       "limitation": "Expression Presets cannot be toggled off",
@@ -264,7 +264,7 @@
       "issue": "The generated face is not the same person",
       "steps": [
         "Replace the reference with a close-up, front-facing, evenly lit photo.",
-        "Remove face details (hair colour, eye colour) from the description unless you want them changed.",
+        "Remove face details (hair color, eye color) from the description unless you want them changed.",
         "Open the Model dropdown and try the other model.",
         "Click Generate Again for a new variation."
       ]
@@ -321,7 +321,7 @@
         "Write 'studio background, soft light, close-up portrait'.",
         "Click Surprised, then Generate Character.",
         "Click Generate Again after swapping the expression phrase for Happy by editing the text.",
-        "Compare results and download your favourite."
+        "Compare results and download your favorite."
       ]
     },
     {

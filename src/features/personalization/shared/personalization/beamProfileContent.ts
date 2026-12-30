@@ -8,7 +8,7 @@
 import type { AutoFilledValues } from './businessContentFromResearch'
 
 type Maybe<T> = T | null | undefined
-interface Sourced { value?: Maybe<string> }
+interface Sourced { value?: Maybe<string>; source_url?: Maybe<string> }
 interface NamedItem { name?: Maybe<string> }
 
 /** Every extracted fact says where it came from (page URL), how, and how sure the heuristic is (not a probability). */
@@ -56,6 +56,8 @@ export interface ProfileTestimonial extends Sourcing {
 export interface ProfileRatingSummary extends Sourcing { value: number; count?: Maybe<number>; best?: Maybe<number> }
 export interface ProfileSellingPoint extends Sourcing { text: string; kind: string }
 export interface ProfileFaq extends Sourcing { question: string; answer: string }
+/** A question the site published with no answer text. Never has an answer: the customer supplies it (a `faq_answer` edit) or it stays open. */
+export interface ProfileUnansweredQuestion extends Sourcing { question: string }
 export interface ProfileEvent extends Sourcing { name: string; start_date?: Maybe<string>; end_date?: Maybe<string>; location?: Maybe<string>; url?: Maybe<string> }
 export interface ProfileHours extends Sourcing { day: string; open?: Maybe<string>; close?: Maybe<string> }
 export interface ProfileLocation extends Sourcing { location_id: string; name?: Maybe<string>; address?: Maybe<string>; city?: Maybe<string>; phone?: Maybe<string> }
@@ -78,6 +80,8 @@ export interface BeamBusinessProfile {
   rating_summary?: Maybe<ProfileRatingSummary>
   selling_points?: Maybe<ProfileSellingPoint[]>
   faqs?: Maybe<ProfileFaq[]>
+  /** Questions found with no answer ("question found, answer needed"). Additive; absent on a worker that has not been redeployed. */
+  unanswered_questions?: Maybe<ProfileUnansweredQuestion[]>
   events?: Maybe<ProfileEvent[]>
   opening_hours?: Maybe<ProfileHours[]>
   history?: Maybe<ProfileHistory[]>
@@ -101,7 +105,9 @@ export interface BeamBusinessProfile {
 }
 
 const clean = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
-const isHttp = (v: string): boolean => /^https?:\/\//i.test(v)
+// https only, no embedded credentials (Task 08): a profile link filled into the client form must be safe to open.
+const isHttp = (v: string): boolean => /^https:\/\/[^\s"'<>\\]+$/i.test(v) && !v.slice(8).split(/[/?#]/)[0].includes('@')
+const asList = (v: unknown): Array<{ name?: unknown } | null | undefined> => (Array.isArray(v) ? v : [])
 
 export function businessContentFromBeamProfile(profile: Maybe<BeamBusinessProfile>): AutoFilledValues {
   const out: AutoFilledValues = {}
@@ -115,14 +121,14 @@ export function businessContentFromBeamProfile(profile: Maybe<BeamBusinessProfil
   set('email', clean(profile.email?.value))
   set('brandDescription', clean(profile.brand?.messaging))
 
-  const social = profile.social_profiles ?? {}
+  const social = (profile.social_profiles && typeof profile.social_profiles === 'object' ? profile.social_profiles : {}) as Record<string, unknown>
   for (const key of ['facebook', 'instagram', 'linkedin', 'youtube', 'tiktok'] as const) {
     const url = clean(social[key])
     if (isHttp(url)) out[key] = url
   }
 
-  const names = [...(profile.products ?? []), ...(profile.services ?? [])]
-    .map((item) => clean(item?.name))
+  const names = [...asList(profile.products), ...asList(profile.services)]
+    .map((item) => clean((item as { name?: unknown } | null | undefined)?.name))
     .filter(Boolean)
   const unique = Array.from(new Set(names)).slice(0, 8)
   set('productService', unique.join(', '))
@@ -140,6 +146,7 @@ export type ApplicableFact =
   | { kind: 'selling_point'; fact: ProfileSellingPoint }
   | { kind: 'about'; text: string }
   | { kind: 'slogan'; text: string }
+  | { kind: 'headline'; text: string }
   | { kind: 'location'; fact: ProfileLocation }
 
 export function isExpired(validUntil: Maybe<string>, now: Date = new Date()): boolean {
@@ -184,6 +191,7 @@ export function clientPatchForFact(item: ApplicableFact, current: { productServi
     case 'selling_point': return { ctaHeadline: clean(item.fact.text) }
     case 'about': return { brandDescription: clean(item.text) }
     case 'slogan': return { ctaHeadline: clean(item.text) }
+    case 'headline': return { ctaHeadline: clean(item.text) }
     case 'location': {
       // Picking a branch is the user's explicit choice, so its place replaces the current one. Its phone only
       // fills an empty phone: a number the user typed is never swapped out.

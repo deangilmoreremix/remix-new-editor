@@ -173,7 +173,7 @@ const luminance = (h) => {
 /** Pure: style overrides for a contact's own brand colour (empty when they have none). */
 export function accentOverride(accent) {
   if (!HEX6.test(String(accent || ''))) return {};
-  return { '--pk-accent': accent, '--pk-on-accent': luminance(accent) > 0.4 ? '#0b0f19' : '#ffffff' };
+  return { '--pk-accent': accent, '--pk-on-accent': (luminance(accent) + 0.05) / 0.0553 > 1.05 / (luminance(accent) + 0.05) ? '#0b0f19' : '#ffffff' };
 }
 
 /** The page's outer box. A contact's own colour ({{accent}}) replaces the page accent for that visitor. */
@@ -182,7 +182,7 @@ export function ContactAccent({ style, children, ...rest }) {
   return <div style={{ ...style, ...accentOverride(tokens?.accent) }} {...rest}>{children}</div>;
 }
 
-const VIEWER_KEYS = ['viewerType', 'viewerCover', 'viewerAlt', 'viewerAspect', 'viewerControls', 'viewerAutoplay', 'viewerLoop', 'viewerCaption', 'viewerStart', 'viewerEnd', 'viewerPosterAt', 'viewerSubtitles', 'viewerOverlay', 'viewerCtaAt', 'viewerCtaLabel', 'viewerCtaUrl'];
+const VIEWER_KEYS = ['viewerType', 'viewerCover', 'viewerAlt', 'viewerAspect', 'viewerControls', 'viewerAutoplay', 'viewerLoop', 'viewerCaption', 'viewerStart', 'viewerEnd', 'viewerPosterAt', 'viewerSubtitles', 'viewerOverlay', 'viewerCtaAt', 'viewerCtaLabel', 'viewerCtaUrl', 'viewerExtras', 'viewerQualities'];
 
 function ViewerScope({ render, props }) {
   const value = {};

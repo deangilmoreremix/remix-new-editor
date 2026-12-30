@@ -32,6 +32,7 @@ import {
   truncateText,
   type DesignAdapterProps,
 } from './shared'
+import { firstGrapheme } from '../../preview/textUnits'
 
 /** Long wordmarks are cut so they can never leave the canvas. */
 const MAX_BRAND_TEXT_LENGTH = 28
@@ -43,7 +44,7 @@ export const LogoMaskWipeDesign: React.FC<DesignAdapterProps> = (props) => {
     slotText(props, 'businessName', ['headline']),
     MAX_BRAND_TEXT_LENGTH,
   )
-  const monogram = brandText.charAt(0).toUpperCase() || '★'
+  const monogram = firstGrapheme(brandText).toUpperCase() || '★'
 
   return (
     <DesignStage designId="logo-mask-wipe" props={props}>

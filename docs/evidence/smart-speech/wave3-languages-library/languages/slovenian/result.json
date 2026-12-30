@@ -1,0 +1,53 @@
+{
+  "row": "Slovenian",
+  "language": "sl",
+  "provider": "multi",
+  "voice": "F5",
+  "text": "Živjo Anna, sestanek se začne čez 3 minute. Si pripravljena?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F5",
+    "language": "sl",
+    "mode": "wasm",
+    "at": 1797515685261
+  },
+  "generatedSec": 12.169,
+  "previewDurationSec": 5.700726,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Živjo Anna sestanek se začne čez 3",
+    "minute",
+    "Si pripravljena"
+  ],
+  "cueCount": 3,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -27.6,
+    "maxDb": -10.3
+  },
+  "whisper": {
+    "heard": "Živjo Anna, se stanek se začneče z tri minute. Si pripravljena.",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "slv",
+    "frames": {
+      "frame-0.png": "Your personalized video preview Select a video or image to preview your branding ŽIVJO ANNA SESTANEK SE ZACNE CEZ 3",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding",
+      "frame-2.png": "Your personalized video preview Select a video or image to preview your branding SI PRIPRAVLJENA"
+    },
+    "letterRecall": 1
+  }
+}

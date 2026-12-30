@@ -1,0 +1,12 @@
+card-flip-transition       40:0.04% 45:0.02% 50:0.62% 55:0% 60:0%
+flip-page-transition       40:0.15% 45:0.09% 50:0.11% 55:0.06% 60:0.38%
+ink-spread-transition      40:0% 45:0% 50:0% 55:0% 60:0%
+pixel-mosaic-transition    40:0% 45:0% 50:0% 55:0% 60:0%
+transition-circle-wipe     40:0% 45:0% 50:0% 55:0% 60:0%
+rve-card-flip              40:0% 45:0% 50:0% 55:0% 60:0%
+card-flip-transition       40:0.1% 45:0.08% 50:0.01% 55:0% 60:0%
+flip-page-transition       40:0.15% 45:0.06% 50:0.05% 55:0.04% 60:0.03%
+ink-spread-transition      40:0% 45:0% 50:0% 55:0% 60:0.03%
+pixel-mosaic-transition    40:0% 45:0% 50:0% 55:0% 60:0%
+transition-circle-wipe     40:0% 45:0% 50:0% 55:0% 60:0%
+rve-card-flip              40:0% 45:0% 50:0% 55:0% 60:0%

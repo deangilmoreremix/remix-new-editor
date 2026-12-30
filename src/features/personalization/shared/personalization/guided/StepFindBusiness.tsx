@@ -1,5 +1,6 @@
 'use client'
 
+import { OsmAttribution } from '../OsmAttribution'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { rolesOfPreview } from '../roleSuggestions'
 import { discoveryJobNote } from '../discoveryJobNotes'
@@ -39,6 +40,8 @@ const SIMPLE_MODE_DROP_ZONES: DiscoveredAssetDropZone[] = [
 ]
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 import { AssetIntelligencePanel } from './SmartTools'
+import { PracticeCallAction } from './PracticeCallAction'
+import { briefingFromLead, briefingFromProfile } from '../../../../../lib/smartsales/briefing'
 import { SiteAuditPanel } from '../../../../../components/bizintel/audit/SiteAuditPanel'
 
 const RADIUS_OPTIONS = [5, 15, 50]
@@ -350,7 +353,7 @@ export function StepFindBusiness({
                   ownership={business.ownership}
                   active={selectedBusiness?.id === business.id}
                   onUse={() => selectBusiness(business)}
-                  extra={<BusinessEnrichmentDetail business={business} />}
+                  extra={<><PracticeCallAction briefing={briefingFromLead(business, 'leadfinder')} compact /><BusinessEnrichmentDetail business={business} /></>}
                 />
               ))}
             </ul>
@@ -361,6 +364,7 @@ export function StepFindBusiness({
             )}
           </div>
         )}
+        {businessSearchResults.length > 0 && <OsmAttribution color={C.muted2} />}
         {businessSearchResults.length > 1 && <DiscoveryIntelPanel businesses={businessSearchResults} radiusMiles={searchRadius} location={searchLocation} niche={searchNiche} accent="#d9ff00" />}
         {!isAnonymous && businessSearchResults.length > 1 && (
           <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctx.previewVideo} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient?.(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
@@ -545,6 +549,21 @@ export function StepFindBusiness({
                 onCancel={discoveryStatus === 'discovering' && discoveryDepth !== 'quick' ? cancelDiscovery : undefined}
                 pagesScanned={discoveryPagesCrawled}
               />
+              {/* Scrapling profile / Asset Finder results already in memory -> SmartSales AI. No new discovery request. */}
+              {!isAnonymous && (discoveredProfile || discoveredCount > 0) && businessName.trim() && (
+                <div style={{ marginTop: 10 }}>
+                  <PracticeCallAction
+                    briefing={briefingFromProfile(discoveredProfile, {
+                      source: discoveredProfile ? 'scrapling' : 'assetfinder',
+                      name: businessName,
+                      businessId: selectedBusiness?.id ?? null,
+                      category: clientForm.industry,
+                      website,
+                      assetCount: discoveredCount,
+                    })}
+                  />
+                </div>
+              )}
             </div>
 
             {showFoundTabs && (
@@ -561,6 +580,14 @@ export function StepFindBusiness({
                   onApply={!isAnonymous ? applyProfileFact : undefined}
                   client={clientForm}
                   onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })}
+                  onApplyColors={!isAnonymous ? (colors) => ctx.updatePreviewBrandColors(colors) : undefined}
+                  onUseVideo={!isAnonymous ? async (url) => {
+                    const { fetchWebsiteVideo } = await import('../websiteVideo')
+                    const { blob, title } = await fetchWebsiteVideo(url)
+                    const objectUrl = URL.createObjectURL(blob)
+                    ctx.setPreviewVideo({ url: objectUrl, poster: null, title, kind: 'uploaded' })
+                    ctx.fitPreviewToVideo?.(objectUrl)
+                  } : undefined}
                   photos={
                     <div data-testid="discovered-assets">
                       {/* The same grid and handlers as Advanced Editing, in its calmer presentation. */}

@@ -1,0 +1,92 @@
+[
+ {
+  "aspect": "16:9",
+  "frame": 15,
+  "size": "1920x1080",
+  "diff_with_lottie": 1.361,
+  "diff_without_lottie_control": 2.738,
+  "lottie_pixels": 35351,
+  "region_diff_with": 5.07,
+  "region_diff_control": 82.35
+ },
+ {
+  "aspect": "16:9",
+  "frame": 33,
+  "size": "1920x1080",
+  "diff_with_lottie": 1.372,
+  "diff_without_lottie_control": 2.764,
+  "lottie_pixels": 38668,
+  "region_diff_with": 4.29,
+  "region_diff_control": 73.53
+ },
+ {
+  "aspect": "16:9",
+  "frame": 51,
+  "size": "1920x1080",
+  "diff_with_lottie": 1.35,
+  "diff_without_lottie_control": 2.494,
+  "lottie_pixels": 27086,
+  "region_diff_with": 4.88,
+  "region_diff_control": 84.41
+ },
+ {
+  "aspect": "9:16",
+  "frame": 15,
+  "size": "1080x1920",
+  "diff_with_lottie": 1.144,
+  "diff_without_lottie_control": 3.7,
+  "lottie_pixels": 62281,
+  "region_diff_with": 6.23,
+  "region_diff_control": 85.06
+ },
+ {
+  "aspect": "9:16",
+  "frame": 33,
+  "size": "1080x1920",
+  "diff_with_lottie": 1.153,
+  "diff_without_lottie_control": 3.886,
+  "lottie_pixels": 71160,
+  "region_diff_with": 5.52,
+  "region_diff_control": 78.87
+ },
+ {
+  "aspect": "9:16",
+  "frame": 51,
+  "size": "1080x1920",
+  "diff_with_lottie": 1.122,
+  "diff_without_lottie_control": 3.42,
+  "lottie_pixels": 48778,
+  "region_diff_with": 7.12,
+  "region_diff_control": 93.66
+ },
+ {
+  "aspect": "1:1",
+  "frame": 15,
+  "size": "1080x1080",
+  "diff_with_lottie": 1.189,
+  "diff_without_lottie_control": 1.907,
+  "lottie_pixels": 11510,
+  "region_diff_with": 6.15,
+  "region_diff_control": 69.48
+ },
+ {
+  "aspect": "1:1",
+  "frame": 33,
+  "size": "1080x1080",
+  "diff_with_lottie": 1.218,
+  "diff_without_lottie_control": 2.0,
+  "lottie_pixels": 13922,
+  "region_diff_with": 5.31,
+  "region_diff_control": 64.2
+ },
+ {
+  "aspect": "1:1",
+  "frame": 51,
+  "size": "1080x1080",
+  "diff_with_lottie": 1.2,
+  "diff_without_lottie_control": 1.84,
+  "lottie_pixels": 9312,
+  "region_diff_with": 6.99,
+  "region_diff_control": 72.16
+ }
+]

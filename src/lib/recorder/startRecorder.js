@@ -12,6 +12,8 @@ export const MEDIA_RECORDER_OPTIONS = {
 export const SAVE_EVERY_MS = 10_000;
 /** How long Stop waits for the last piece to reach the recovery journal before carrying on. */
 export const JOURNAL_FLUSH_WAIT_MS = 5000;
+/** How long Stop waits for the recorder's `stop` event (it follows the final piece) before carrying on with the pieces it has. */
+export const STOP_EVENT_WAIT_MS = 15000;
 const withinMs = (promise, ms) => new Promise((resolve) => {
   const timer = setTimeout(resolve, ms);
   promise.then(() => { clearTimeout(timer); resolve(); }, () => { clearTimeout(timer); resolve(); });
@@ -30,28 +32,41 @@ export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly 
   let kept = null;
   if (journal?.open) { try { kept = await journal.open({ id: filename.replace(/\.[^.]+$/, ''), prefix, mimeType, startedAt: timestamp }); } catch { kept = null; } }
 
-  const periodic = new AbortController();
-  recorder.addEventListener('dataavailable', ({ data }) => { if (data?.size) { writer.write(data); kept?.append(data); } }, { signal: periodic.signal });
+  // Every piece is written in the order it arrives, from the start until the recorder's own `stop` event. Stop used to resolve at the FIRST
+  // piece after stop(): a timed (timeslice) piece already on its way arrived first and the real final piece was dropped.
+  const writes = [];
+  const keeps = [];
+  recorder.addEventListener('dataavailable', ({ data }) => {
+    if (!data?.size) return;
+    writes.push(writer.write(data)); // the writer queues in order
+    if (kept) keeps.push(Promise.resolve(kept.append(data)).catch(() => {}));
+  });
 
   let stopped = null;
   const stopAndWaitUntilDone = () => {
     if (stopped) return stopped;
-    periodic.abort();
     const controller = new AbortController();
     stopped = new Promise((resolve, reject) => {
-      recorder.addEventListener('error', () => reject(new Error(`Error recording ${prefix}`)), { once: true, signal: controller.signal });
-      recorder.addEventListener('dataavailable', ({ data }) => {
-        // The last piece must be in the journal before the take counts as finished, or it could land after the journal is cleared.
-        // Bounded, so a journal that never answers (IndexedDB blocked) cannot hang Stop.
-        const keptLast = withinMs(Promise.resolve(data?.size ? kept?.append(data) : undefined), JOURNAL_FLUSH_WAIT_MS);
-        writer.write(data).then(() => keptLast).then(() => resolve({
-          prefix, mimeType, endDate: Date.now(), journal: kept,
-          data: () => writer.save(),
-          releaseData: () => writer.release(),
-        })).catch(reject);
-      }, { once: true, signal: controller.signal });
-      if (recorder.state === 'inactive') reject(new Error(`Recorder for ${prefix} already stopped`));
-      else recorder.stop();
+      let timer = null;
+      const finish = () => {
+        clearTimeout(timer);
+        // The last piece must be in the file and the journal before the take counts as finished, or it could land after the journal is cleared.
+        // The journal wait is bounded, so a journal that never answers (IndexedDB blocked) cannot hang Stop.
+        Promise.all(writes)
+          .then(() => withinMs(Promise.all(keeps), JOURNAL_FLUSH_WAIT_MS))
+          .then(() => resolve({
+            prefix, mimeType, endDate: Date.now(), journal: kept,
+            data: () => writer.save(),
+            releaseData: () => writer.release(),
+          })).catch(reject);
+      };
+      recorder.addEventListener('error', () => { clearTimeout(timer); reject(new Error(`Error recording ${prefix}`)); }, { once: true, signal: controller.signal });
+      // `stop` is fired after the final dataavailable.
+      recorder.addEventListener('stop', finish, { once: true, signal: controller.signal });
+      if (recorder.state === 'inactive') { clearTimeout(timer); reject(new Error(`Recorder for ${prefix} already stopped`)); return; }
+      // A recorder that never reports `stop` must not hang Stop for ever: carry on with what has arrived.
+      timer = setTimeout(finish, STOP_EVENT_WAIT_MS);
+      recorder.stop();
     });
     stopped.finally(() => controller.abort()).catch(() => {});
     return stopped;
@@ -60,5 +75,7 @@ export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly 
   for (const track of stream.getTracks()) track.addEventListener('ended', () => { stopAndWaitUntilDone().catch(() => {}); }, { once: true });
 
   recorder.start(kept ? sliceMs : SAVE_EVERY_MS);
-  return { recorder, stream, mimeType, stopAndWaitUntilDone };
+  // Save what has been recorded so far now (the page is being hidden or closed, or something went wrong), instead of waiting for the next piece.
+  const checkpoint = () => { try { if (recorder.state !== 'inactive') recorder.requestData(); } catch { /* the recorder is stopping */ } };
+  return { recorder, stream, mimeType, stopAndWaitUntilDone, checkpoint };
 }

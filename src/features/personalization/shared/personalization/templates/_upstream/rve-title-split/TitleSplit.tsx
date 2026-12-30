@@ -81,6 +81,8 @@ export type TitleSplitProps = {
   fontFamily?: string;
   /** ADDED (export only, default false): the web renderer drops the text-shadow of the transparent outlined line, so draw its glow as a blurred copy. */
   exportGlowCopy?: boolean;
+  /** ADDED (export only, default false): keep the blurred copy on one line (the caller sets it when the headline fits its line). */
+  exportGlowNoWrap?: boolean;
 };
 
 export const defaultTitleSplitProps: Required<TitleSplitProps> = {
@@ -96,6 +98,7 @@ export const defaultTitleSplitProps: Required<TitleSplitProps> = {
   travel: 120,
   fontFamily: "Inter, sans-serif",
   exportGlowCopy: false,
+  exportGlowNoWrap: false,
 };
 
 export const TitleSplit: React.FC<TitleSplitProps> = ({
@@ -111,6 +114,7 @@ export const TitleSplit: React.FC<TitleSplitProps> = ({
   travel = defaultTitleSplitProps.travel,
   fontFamily = defaultTitleSplitProps.fontFamily,
   exportGlowCopy = false,
+  exportGlowNoWrap = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -162,7 +166,13 @@ export const TitleSplit: React.FC<TitleSplitProps> = ({
             aria-hidden
             style={{
               position: "absolute",
-              inset: 0,
+              // slice final22: `inset: 0` was replaced by top/left so the copy can be kept on one line (`exportGlowNoWrap`): the renderer laid the
+              // blurred copy out one word earlier than the outlined line on 21:9, where the headline fills the frame (measured 1.06% -> 0.21%).
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              ...(exportGlowNoWrap ? { whiteSpace: "nowrap" as const } : null),
               color: `rgba(${glowRgb}, ${glowOpacity})`,
               fontSize,
               fontWeight: 800,

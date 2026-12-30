@@ -17,7 +17,8 @@ import { buildEffectShaderFrame } from './shaderFrame';
 import { drawStyledFrame, type StyledLook } from './styledFrame';
 import { backgroundFillAppearance, backgroundFillFilter } from '../editor/backgroundFill';
 
-export interface GlSource { src: string; trimBefore: number; playbackRate?: number }
+/** `kind: 'image'` = a still (for example the frozen last frame of a scene): drawn as a picture; the video decoder would refuse a PNG (UnsupportedInputFormatError) and fail the export. */
+export interface GlSource { src: string; trimBefore: number; playbackRate?: number; kind?: 'image' }
 /** [remix] Fix A: how a clip is composited on the timeline (transform, keys, effects, fit, opacity), resolved per frame by `resolveLook` (host-provided, pure). */
 export interface GlSideLook { fit?: 'contain' | 'cover'; [k: string]: unknown }
 export type ResolveSideLook = (side: GlSideLook, frame: number, fps: number) => { look: StyledLook; fill?: { strength: number; transform?: string; opacity?: number } | null; effects: Array<{ id: string; overrides?: Record<string, number | number[]> }>; localFrame: number };
@@ -108,15 +109,39 @@ export function GlTransitionLayer({ out, inn, glType, durationInFrames, fit = 'c
   }, [frame, def, glType, glParams, durationInFrames, fps, width, height, rendering, stage, styled, fxCanvas, fillStage, looks, resolveLook, windowFrom]);
   useEffect(() => () => { disposeRuntimeSlot(runtimeRef); disposeRuntimeSlot(fxRtOut); disposeRuntimeSlot(fxRtInn); }, []);
 
+  // a still side (frozen last frame, photo): loaded once per file, drawn into the side's stage every frame in place of video frames
+  const stills = useRef<Record<string, HTMLImageElement | undefined>>({});
+  useEffect(() => {
+    let cancelled = false;
+    for (const key of ['out', 'inn'] as const) {
+      const s = key === 'out' ? out : inn;
+      if (s.kind !== 'image') continue;
+      const fitOf = looks?.[key]?.fit === 'contain' ? 'contain' : looks?.[key] ? 'cover' : fit;
+      const paint = (img: HTMLImageElement) => {
+        if (cancelled) return;
+        const ctx = stage[key].getContext('2d');
+        if (ctx) { drawFit(ctx, img, fitOf); staged.current[key] = frame; }
+        if (looks?.[key]?.clipTransform && (looks[key]?.clipTransform as { fill?: number }).fill !== undefined) { const fctx = fillStage[key].getContext('2d'); if (fctx) drawFit(fctx, img, 'cover'); }
+      };
+      const have = stills.current[s.src];
+      if (have && have.complete && have.naturalWidth) { paint(have); continue; }
+      const img = have ?? new Image();
+      img.onload = () => paint(img);
+      img.onerror = () => console.error('[gl-transition] the still could not be loaded', s.src);
+      if (!have) { stills.current[s.src] = img; img.src = s.src; } else if (img.complete && img.naturalWidth) paint(img);
+    }
+    return () => { cancelled = true; };
+  }, [frame, out, inn, stage, fillStage, looks, fit]);
+
   if (!def) return null;
   const sideFit = (key: 'out' | 'inn'): 'contain' | 'cover' => (looks?.[key]?.fit === 'contain' ? 'contain' : looks?.[key] ? 'cover' : fit);
-  const src = (s: GlSource, key: 'out' | 'inn') => (
+  const src = (s: GlSource, key: 'out' | 'inn') => (s.kind === 'image' ? null : (
     <AbsoluteFill style={{ opacity: 0, pointerEvents: 'none' }}>
       <MediaVideo src={s.src} trimBefore={s.trimBefore} playbackRate={s.playbackRate ?? 1} muted headless={rendering} objectFit={sideFit(key)}
         style={{ width: '100%', height: '100%' }}
         onVideoFrame={(frameSource: CanvasImageSource) => { const ctx = stage[key].getContext('2d'); if (ctx) { drawFit(ctx, frameSource, sideFit(key)); staged.current[key] = frame; } if (looks?.[key]?.clipTransform && (looks[key]?.clipTransform as { fill?: number }).fill !== undefined) { const fctx = fillStage[key].getContext('2d'); if (fctx) drawFit(fctx, frameSource, 'cover'); } }} />
     </AbsoluteFill>
-  );
+  ));
   return (
     <AbsoluteFill>
       {src(out, 'out')}

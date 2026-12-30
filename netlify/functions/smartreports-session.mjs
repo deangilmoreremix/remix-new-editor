@@ -18,9 +18,9 @@
 // https://smartreports.smartvid.app).
 import { randomBytes } from 'node:crypto';
 import { createPaidAccessCheck } from './_shared/paidAccess.mjs';
-// One signer for both sides: the gateway in the pod verifies tokens with this same file.
-import { MIN_SECRET_LENGTH, SSO_AUDIENCE, TOKEN_TTL_SECONDS, signToken } from '../../apps/smartreports-brand/gateway/ssoToken.mjs';
-import { pushUserKey } from '../../apps/smartreports-brand/gateway/keyPush.mjs';
+// One signer for both sides: _shared/ssoToken.mjs is a byte-identical copy of the gateway's (the pod verifies tokens with the original).
+import { MIN_SECRET_LENGTH, SSO_AUDIENCE, TOKEN_TTL_SECONDS, signToken } from './_shared/ssoToken.mjs';
+import { pushUserKey } from './_shared/keyPush.mjs';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 

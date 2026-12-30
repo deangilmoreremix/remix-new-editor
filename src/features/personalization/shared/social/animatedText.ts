@@ -2,6 +2,7 @@
  * Animated text. ONE function, `textFrame`, says how the text looks at any moment. The preview (Web Animations keyframes sampled from it)
  * and the export (frames painted onto the video) both call it, so what you preview is what is rendered.
  */
+import { splitGraphemes } from '../personalization/preview/textUnits'
 export type TextPreset = 'fade' | 'slide' | 'scale' | 'pop' | 'typewriter' | 'bounce' | 'reveal'
 export const TEXT_PRESETS: Array<{ id: TextPreset; label: string }> = [
   { id: 'fade', label: 'Fade' }, { id: 'slide', label: 'Slide up' }, { id: 'scale', label: 'Scale' }, { id: 'pop', label: 'Pop' },
@@ -101,7 +102,7 @@ export function wrapLines(text: string, maxWidth: number, measure: (s: string) =
 /** Paints one overlay onto a 2D context for video time `t`. A no-op outside its time range. */
 export function drawTextOverlay(ctx: any, o: TextOverlay, t: number, W: number, H: number): boolean {
   const dur = o.end - o.start
-  const f = textFrame(o.preset, t - o.start, dur, { length: o.text.length })
+  const f = textFrame(o.preset, t - o.start, dur, { length: splitGraphemes(o.text).length })
   if (f.opacity <= 0 || !o.text.trim()) return false
   const px = Math.max(10, Math.round(o.size * H))
   ctx.save()
@@ -116,16 +117,18 @@ export function drawTextOverlay(ctx: any, o: TextOverlay, t: number, W: number, 
   ctx.scale(f.scale, f.scale)
   const widest = Math.max(...lines.map((l) => ctx.measureText(l).width))
   if (f.reveal < 1) { ctx.beginPath(); ctx.rect(-widest / 2, -blockH / 2, widest * f.reveal, blockH); ctx.clip() }
-  let shown = Math.ceil(o.text.length * f.chars)
+  let shown = Math.ceil(splitGraphemes(o.text).length * f.chars)
   lines.forEach((line, i) => {
-    const take = Math.max(0, Math.min(line.length, shown)); shown -= line.length + 1
+    const lineG = splitGraphemes(line)
+    const take = Math.max(0, Math.min(lineG.length, shown)); shown -= lineG.length + 1
     if (take <= 0) return
     const y = -blockH / 2 + lineH * (i + 0.5)
     const x = -ctx.measureText(line).width / 2 // anchored on the FULL line so typed-in text does not drift
     ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, px * 0.12); ctx.strokeStyle = 'rgba(0,0,0,0.75)'
-    ctx.strokeText(line.slice(0, take), x, y)
+    const typed = lineG.slice(0, take).join('')
+    ctx.strokeText(typed, x, y)
     ctx.fillStyle = o.color
-    ctx.fillText(line.slice(0, take), x, y)
+    ctx.fillText(typed, x, y)
   })
   ctx.restore()
   return true

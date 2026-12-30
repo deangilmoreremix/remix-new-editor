@@ -3,6 +3,32 @@
 // injects it into dist/index.html as <noscript> for crawlers that skip JS) share it.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+/**
+ * How you get there, what you need, what you get and what it won't do for one outcome.
+ * Shared by the landing section below and the /outcomes page (renderGuide.js), which pass
+ * their own heading tag and class names. Text comes from studioGoals.js only.
+ */
+export function outcomeDetailsHtml(goal, bySlug, c) {
+  const h = (title) => `<${c.tag}${attr(c.heading)}>${title}</${c.tag}>`;
+  const card = (title, items, extra) => `<div${attr(extra ? `${c.card} ${extra}`.trim() : c.card)}>${h(title)}<ul${attr(c.list)}>${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  const steps = goal.steps.filter((s) => bySlug.has(s.slug))
+    .map((s) => `<li><a href="/studios/${esc(encodeURIComponent(s.slug))}/"${attr(c.link)}>${esc(bySlug.get(s.slug).name)}</a>: ${esc(s.text)}</li>`).join('');
+  return `${h('How you get there')}<ol${attr(c.steps)}>${steps}</ol>
+    <div${attr(c.facts)}>${card('What you need', goal.need)}${card('What you walk away with', goal.get)}${card("What it won't do", goal.limits, c.limits)}</div>`;
+}
+const attr = (cls) => (cls ? ` class="${cls}"` : '');
+
+const LANDING_DETAILS = {
+  tag: 'h4',
+  heading: 'text-sm font-semibold text-white mt-4 mb-2',
+  steps: 'list-decimal pl-5 space-y-2 text-sm leading-relaxed text-gray-300 marker:text-cyan-400',
+  link: 'font-semibold text-cyan-300 underline underline-offset-2 hover:text-cyan-200',
+  list: 'list-disc pl-5 space-y-1 text-sm leading-relaxed text-gray-300',
+  facts: '',
+  card: '',
+  limits: 'mt-4 rounded-xl border border-amber-400/25 bg-amber-400/[0.05] px-3 pb-3',
+};
+
 export const STUDIO_GOALS_ATTRS = 'id="studio-goals" class="py-20 px-4 bg-gradient-to-b from-[#05070b] to-[#020205]" aria-labelledby="studio-goals-heading" data-testid="studio-goals-section"';
 
 export function studioGoalsInner(index, goals, tours = {}) {
@@ -18,9 +44,9 @@ export function studioGoalsInner(index, goals, tours = {}) {
         </h2>
         <p class="text-lg text-gray-300 max-w-3xl mx-auto">${total} studios and ${features} features, each with a full guide: what it does, how to use it, inputs, outputs and limits.</p>
       </div>
-      <div class="grid gap-6 lg:grid-cols-2">
+      <div class="grid gap-6 lg:grid-cols-2 lg:items-start">
         ${goals.map((goal) => `
-          <div class="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] p-6">
+          <div class="min-w-0 break-words rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] p-4 sm:p-6">
             <h3 class="text-xl font-bold text-white">${esc(goal.title)}</h3>
             <p class="text-sm text-gray-400 mt-1 mb-5">${esc(goal.promise)}</p>
             <ul class="grid grid-cols-2 gap-2 sm:gap-3">
@@ -36,9 +62,19 @@ export function studioGoalsInner(index, goals, tours = {}) {
                   </span>
                 </a></li>`).join('')}
             </ul>
+            <details class="group/more mt-4 rounded-xl border border-white/10 bg-black/20">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-cyan-300 hover:text-cyan-200 [&::-webkit-details-marker]:hidden">
+                <span>How you get there, what you need and limits</span><span aria-hidden="true" class="text-lg leading-none transition-transform group-open/more:rotate-45">+</span>
+              </summary>
+              <div class="border-t border-white/10 px-4 pb-4">
+                ${outcomeDetailsHtml(goal, bySlug, LANDING_DETAILS)}
+                <p class="mt-4 text-sm"><a href="/outcomes/#${esc(goal.id)}" class="${LANDING_DETAILS.link}">See this outcome on the Outcomes page →</a></p>
+              </div>
+            </details>
           </div>`).join('')}
       </div>
-      <div class="text-center mt-10">
+      <div class="flex flex-wrap items-center justify-center gap-4 mt-10">
+        <a href="/outcomes/" class="inline-flex items-center gap-2 px-8 py-4 border border-cyan-400/40 text-cyan-200 font-bold rounded-lg hover:bg-cyan-400/10 transition-colors">See all outcomes →</a>
         <a href="/studios/" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-cyan-400 to-cyan-300 text-[#020205] font-bold rounded-lg hover:from-cyan-300 hover:to-cyan-200 transition-colors shadow-2xl shadow-cyan-400/30">Browse all ${total} studio guides →</a>
       </div>
     </div>`;

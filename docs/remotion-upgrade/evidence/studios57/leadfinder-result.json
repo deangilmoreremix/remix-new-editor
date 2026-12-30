@@ -1,0 +1,213 @@
+{
+ "studio": "leadfinder",
+ "steps": [
+  {
+   "step": "open modal from studio entry",
+   "ok": true,
+   "ms": 8387,
+   "d": {
+    "title": "Personalize this demo"
+   }
+  },
+  {
+   "step": "Advanced Editing",
+   "ok": true,
+   "ms": 1728
+  },
+  {
+   "step": "Client: find-my-brand (stubbed, long business name)",
+   "ok": true,
+   "ms": 5200
+  },
+  {
+   "step": "Assets tab",
+   "ok": true,
+   "ms": 1070
+  },
+  {
+   "step": "Create > source video upload",
+   "ok": true,
+   "ms": 6910
+  },
+  {
+   "step": "Overlays editor + long name headline fit",
+   "ok": true,
+   "ms": 5194,
+   "d": {
+    "frame": {
+     "w": 617.3,
+     "h": 347.2
+    },
+    "texts": [
+     "Your video@278.4-339",
+     "The International Association of Certifi@13.2-564.2",
+     "Air Conditioning Contractors of Greater @13.2-551.1",
+     "Headline — add your text@13.2-131.8"
+    ],
+    "outOfFrame": []
+   }
+  },
+  {
+   "step": "select Headline -> typography controls",
+   "ok": true,
+   "ms": 1855,
+   "d": {
+    "weightOptions": 8
+   }
+  },
+  {
+   "step": "Shapes panel: add bar-chart, badge",
+   "ok": true,
+   "ms": 3572,
+   "d": {
+    "mask": 1
+   }
+  },
+  {
+   "step": "Layout quality panel",
+   "ok": true,
+   "ms": 70,
+   "d": {
+    "hasApplyAll": 1
+   }
+  },
+  {
+   "step": "Simple Mode -> Step 3/4",
+   "ok": true,
+   "ms": 10661,
+   "d": {
+    "texts": [
+     "The@19.5-57.3",
+     "International@61.5-186",
+     "Association@190.2-306.6",
+     "of@310.8-331",
+     "Certified@335.2-421.6",
+     "Heating,@425.8-509.3",
+     "Ventilation@513.5-619.7",
+     "and@623.9-660.6",
+     "Air@19.5-48.5",
+     "Conditioning@52.7-178.7",
+     "Contractors@182.9-300.1",
+     "of@304.3-324.6",
+     "Greater@328.8-402.4",
+     "Metropolitan@406.6-532.1",
+     "Springfield@536.3-644.6",
+     "Reliable@19.5-105.7",
+     "comfort@110.3-198",
+     "for@202.6-233.9",
+     "every@238.5-301.1",
+     "home@305.6-367.5",
+     "and@372-413.2",
+     "every@417.8-480.4",
+     "season@484.9-564.5",
+     "of@569.1-591.7",
+     "the@596.2-632",
+     "year@636.5-685.5",
+     "NEW@411.9-487.7",
+     "The International Association of Certifi@18.8-823.9",
+     "Air Conditioning Contractors of Greater @18.8-804.8",
+     "Reliable comfort for every home and ever@18.8-753.7"
+    ],
+    "frame": {
+     "w": 900,
+     "h": 506.3
+    }
+   }
+  },
+  {
+   "step": "Step 4 export settings",
+   "ok": true,
+   "ms": 726,
+   "d": {
+    "formats": [
+     "export-format-auto",
+     "export-format-mp4",
+     "export-format-webm",
+     "export-format-gif",
+     "export-format-webp"
+    ],
+    "transparent": 1,
+    "extra": []
+   }
+  },
+  {
+   "step": "approve + render + download",
+   "ok": true,
+   "ms": 24276,
+   "d": {
+    "file": "/tmp/claude-0/s/642985684886/scratchpad/p57/out-leadfinder/final-leadfinder.mp4",
+    "bytes": 2017942,
+    "extra": [
+     "extra-formats:ALSO EXPORT OTHER SHAPES\nVerti",
+     "extra-format-9x16:Vertical 9:16",
+     "extra-format-1x1:Square 1:1",
+     "extra-format-4x5:Portrait 4:5",
+     "extra-format-4x3:Classic 4:3",
+     "extra-format-21x9:Ultra-wide 21:9",
+     "extra-formats-run:DOWNLOAD SHAPES"
+    ]
+   }
+  }
+ ],
+ "seen": {
+  "shape-chart": 2,
+  "shape-badge-controls": 1,
+  "shape-mask-target": 1,
+  "shape-mask-guide": 0,
+  "text-typography": 1,
+  "text-paragraph": 0,
+  "typography-reset": 1,
+  "layout-quality-panel": 0,
+  "layout-quality-bar": 1,
+  "layout-quality-fix-all": 0,
+  "layout-quality-apply-safe": 0,
+  "export-settings": 1,
+  "export-transparent": 1,
+  "extra-formats": 1,
+  "extra-format-9x16": 1,
+  "export-gif-note": 0,
+  "export-gif-unavailable": 0,
+  "export-format-webm": 1,
+  "export-format-gif": 1,
+  "export-format-webp": 1,
+  "fit-text": 1,
+  "personalization-root": 0,
+  "typo-weight": 1,
+  "typo-italic": 1,
+  "typo-paragraph-spacing": 1,
+  "match-widths": 1,
+  "shape-chart-controls": 1,
+  "shapes-panel": 1,
+  "layout-quality-toggle": 1,
+  "pz-export-all-shapes": 1,
+  "extra-format-4x3": 1,
+  "extra-format-21x9": 1,
+  "shape-add-bar-chart": 1,
+  "shape-add-badge": 1,
+  "shape-add-line-chart": 1,
+  "shape-add-donut-chart": 1
+ },
+ "notes": [],
+ "net": {
+  "api": [
+   "GET /api/personalization/leads",
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-leadfinder",
+   "GET /api/personalization/saved-searches",
+   "GET /api/personalization/lead-feedback",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project"
+  ],
+  "ai": [
+   "POST http://127.0.0.1:5571/functions/v1/muapi-proxy"
+  ],
+  "external": [
+   "GET https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
+   "GET https://fonts.googleapis.com/css2?family=Archivo:wght@400;800&text=SmartVid&display=swap",
+   "POST https://www.remotion.pro/api/track/register-usage-point"
+  ],
+  "pageErrors": []
+ }
+}

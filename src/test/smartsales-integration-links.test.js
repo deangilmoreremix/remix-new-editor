@@ -13,6 +13,7 @@ vi.mock('../lib/routeUrl.js', () => ({ goTo: vi.fn() }));
 vi.mock('../features/personalization/lib/apiAuth.ts', () => ({ installPersonalizationApiAuth: vi.fn() }));
 
 import { goTo } from '../lib/routeUrl.js';
+import { peekBriefing, clearBriefing } from '../lib/smartsales/briefing.ts';
 import { practiceTargetFor, leadPracticeParams, videoPracticeParams, videoPracticeProfile } from '../lib/smartsalesLinks.js';
 import { savePitch, peekPitch, takePitch, clearPitch, subscribe, MAX_PITCH_LENGTH } from '../lib/smartsalesHandoff.js';
 
@@ -67,6 +68,30 @@ describe('Lead Finder -> SmartSales AI', () => {
       businessId: 'lead_9',
       businessName: 'Bright Smile Dental',
     });
+    page.remove();
+  });
+
+  it('saves the listing facts as a local briefing (labelled discovered) before navigating, and contacts no one', async () => {
+    clearBriefing();
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ leads: [{ id: 'lead_9', stage: 'New', business: { name: 'Bright Smile Dental', category: 'Dentist', city: 'Leeds', website: 'https://bright.example' } }] }),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { LeadFinderStudio } = await import('../components/LeadFinderStudio.js');
+    const page = LeadFinderStudio();
+    document.body.appendChild(page);
+    await flush();
+    const callsBefore = fetchMock.mock.calls.length;
+    page.querySelector('[data-practice-call]').click();
+    const saved = peekBriefing();
+    expect(saved).toMatchObject({ source: 'leadfinder', businessName: 'Bright Smile Dental', businessId: 'lead_9' });
+    expect(saved.facts.length).toBeGreaterThan(0);
+    expect(saved.facts.every((f) => f.provenance === 'discovered')).toBe(true);
+    expect(goTo).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls.length).toBe(callsBefore);
+    clearBriefing();
     page.remove();
   });
 });

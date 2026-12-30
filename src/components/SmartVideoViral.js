@@ -4,6 +4,10 @@ import { showToast } from '../lib/loading.js';
 import { navigate } from '../lib/router.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { MediaDetailView } from './MediaDetailView.js';
+import { findItem } from '../lib/viral/findItem.js';
+import { getPreviewMedia } from '../lib/viral/previewMedia.js';
+import { openViralViewer, videoThumb } from './viewer/openViralViewer.js';
+import { sourceLink } from '../lib/viral/sourceLink.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { createStudioThumbnailButton } from './studio/studioThumbnailButton.js';
 import { createStudioPromoButton } from './studio/studioPromoButton.js';
@@ -60,6 +64,7 @@ function injectMotionStyles() {
       0% { transform: translateY(100%); }
       100% { transform: translateY(0); }
     }
+    #viral-grid .smart-card { cursor: pointer; }
     .smart-card { opacity: 0; transform: translateY(24px); will-change: transform, opacity; }
     .smart-card.smart-animate { opacity: 1; transform: translateY(0); animation: smart-fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .viral-refresh-spinning .viral-refresh-icon { animation: viral-spin 1s linear infinite; }
@@ -91,7 +96,7 @@ function injectMotionStyles() {
     .smart-card-hover-actions { opacity: 0; transform: translateY(4px); transition: all 0.2s ease; }
     .smart-card:hover .smart-card-hover-actions { opacity: 1; transform: translateY(0); }
     .smart-card-media video { background: black; }
-    .smart-card-media.is-playing .smart-play-toggle { opacity: 0; pointer-events: none; }
+    .smart-card-media.is-playing .smart-play-toggle { opacity: 0; }
     @media (max-width: 1023px) { .viral-scrollspy { display: none; } }
   `;
   document.head.appendChild(style);
@@ -134,14 +139,6 @@ function formatDate(ts) {
     if (days < 90) return `${Math.floor(days / 30)}mo ago`;
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   } catch { return ''; }
-}
-function getPreviewMedia(item) {
-  if (!item.media || item.media.length === 0) return null;
-  const imageMedia = item.media.filter(m => m.type === 'image');
-  if (imageMedia.length > 0) {
-    return imageMedia.find(m => m.role === 'result') || imageMedia[0];
-  }
-  return item.media.find(m => m.role === 'result') || item.media[0];
 }
 function getVideoSource(item) {
   if (!item.media || item.media.length === 0) return '';
@@ -230,6 +227,7 @@ function normalizeSeedanceItem(item) {
         replies: engagement.replies ?? 0,
       },
       publishedAt: source.publishedAt || '',
+      url: source.url || '',
     },
     categories: item.categories || [],
     recommendedModel: item.recommendedModel || 'seedance-2.0',
@@ -266,6 +264,7 @@ function normalizeVpfItem(item) {
         replies: engagement.replies ?? 0,
       },
       publishedAt: source.publishedAt || '',
+      url: source.url || '',
     },
     categories: item.categories || [],
     tags: item.tags || [],
@@ -320,6 +319,7 @@ function normalizeYoumindItem(item) {
         replies: engagement.replies ?? 0,
       },
       publishedAt: source.publishedAt || '',
+      url: source.url || '',
     },
     categories: item.categories || [],
     tags: item.tags || [],
@@ -621,12 +621,27 @@ export function SmartVideoViral() {
     `;
   }
 
+  function openViewer(item) {
+    if (!item) return;
+    if (item.mediaType === 'video') { openVideoModal(item); return; }
+    return openViralViewer(filtered.includes(item) ? filtered : [item, ...filtered], item, {
+      onCreateStyle: openItemInStudio,
+      toast: (m) => showToast(m, 'info', 3000),
+      formatDate,
+      openVideo: openVideoModal,
+    });
+  }
+
   container.addEventListener('click', (e) => {
+    // Anywhere on a card except its own buttons and links opens the viewer.
+    const card = e.target.closest('.smart-card');
+    if (card && !e.target.closest('button, a, [data-rail-item-id]')) openViewer(findItem(prompts, card.getAttribute('data-imglume-id')));
+
     const railItem = e.target.closest('[data-rail-item-id]');
     if (railItem) {
-      const id = parseInt(railItem.getAttribute('data-rail-item-id'), 10);
-      const item = prompts.find(p => p.imglumeId === id);
-      if (item && item.mediaType === 'video') openVideoModal(item);
+      const id = railItem.getAttribute('data-rail-item-id');
+      const item = findItem(prompts, id);
+      openViewer(item);
       const mainCard = document.querySelector(`.smart-card[data-imglume-id="${id}"]`);
       if (mainCard) {
         mainCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -804,7 +819,7 @@ export function SmartVideoViral() {
               <button class="copy-prompt-btn btn-primary-modern" data-id="${item.imglumeId}" title="Copy prompt to clipboard">Copy Prompt</button>
               <button class="personalize-demo-btn btn-secondary-modern" data-id="${item.imglumeId}" title="Personalize this demo for a business" aria-haspopup="dialog">Personalize This Demo</button>
               <button class="create-style-btn btn-secondary-modern" data-id="${item.imglumeId}" title="Create this style in studio">Create This Style</button>
-              <a href="${escapeHtml(item.source?.url || item.curation?.recordUrl || '#')}" target="_blank" rel="noopener noreferrer" class="btn-secondary-modern" title="View source post on X">Source</a>
+              ${sourceLink(item.source?.url || item.curation?.recordUrl)}
             </div>
          </div>
        </div>
@@ -812,7 +827,11 @@ export function SmartVideoViral() {
   }
 
   function setupCardPostRender() {
-    const previewImgs = gridEl.querySelectorAll('img.smart-card-preview');
+    // Each card is wired once: loading more must not wire the earlier ones again.
+    const fresh = [...gridEl.querySelectorAll('.smart-card:not([data-bound])')];
+    fresh.forEach((card) => { card.dataset.bound = 'true'; });
+    const inFresh = (selector) => fresh.flatMap((card) => [...card.querySelectorAll(selector)]);
+    const previewImgs = inFresh('img.smart-card-preview');
     if (previewImgs.length && 'IntersectionObserver' in window) {
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -839,11 +858,19 @@ export function SmartVideoViral() {
           if (fallback) { img.dataset.triedFallback = 'true'; img.src = fallback; return; }
         }
         if (isVideoCard) { img.style.display = 'none'; }
-        else { const parent = img.parentElement; if (parent) parent.innerHTML = fallbackPlaceholder(); }
+        else {
+          const parent = img.parentElement;
+          if (!parent) return;
+          const none = () => { parent.innerHTML = fallbackPlaceholder(); };
+          // The feed labels some videos as pictures: show the first frame of those.
+          const video = videoThumb([img.getAttribute('data-primary'), img.getAttribute('data-fallback')], () => {}, none);
+          video.className = 'w-full h-full object-cover';
+          img.replaceWith(video);
+        }
       });
     });
 
-    const cardVideos = gridEl.querySelectorAll('.smart-card-video');
+    const cardVideos = inFresh('.smart-card-video');
     const videoVisibilityObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         const video = entry.target;
@@ -869,7 +896,7 @@ export function SmartVideoViral() {
       videoVisibilityObserver.observe(video);
     });
 
-    gridEl.querySelectorAll('.smart-play-toggle').forEach(btn => {
+    inFresh('.smart-play-toggle').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -877,15 +904,14 @@ export function SmartVideoViral() {
         if (!videoSrc) { showToast('No video source available', 'error', 2000); return; }
         const card = btn.closest('.smart-card');
         const itemId = card?.getAttribute('data-imglume-id');
-        const item = prompts.find(p => p.imglumeId === parseInt(itemId, 10));
+        const item = findItem(prompts, itemId);
         if (item) openVideoModal(item);
       });
     });
-    gridEl.querySelectorAll('.copy-prompt-btn').forEach(btn => {
+    inFresh('.copy-prompt-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
-        const id = parseInt(btn.getAttribute('data-id'), 10);
-        const item = prompts.find(p => p.imglumeId === id);
+        const item = findItem(prompts, btn.getAttribute('data-id'));
         if (!item) return;
         navigator.clipboard.writeText(item.prompt || '').then(() => {
           showToast('Prompt copied to clipboard!', 'success', 2000);
@@ -901,67 +927,27 @@ export function SmartVideoViral() {
       });
     });
     // "Personalize This Demo" (OpenHiggsBolt GO AI Viral → personalization modal).
-    gridEl.querySelectorAll('.personalize-demo-btn').forEach(btn => {
+    inFresh('.personalize-demo-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        // Compare as strings: Seedance ids are strings ("seedance-1402").
-        const id = btn.getAttribute('data-id');
-        const item = prompts.find(p => String(p.imglumeId) === id);
+        const item = findItem(prompts, btn.getAttribute('data-id'));
         if (!item) return;
         const { openViralPersonalization } = await import('../features/personalization/mount.jsx');
         openViralPersonalization(item, { trigger: btn });
       });
     });
-    gridEl.querySelectorAll('.create-style-btn').forEach(btn => {
+    inFresh('.create-style-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const id = parseInt(btn.getAttribute('data-id'), 10);
-        const item = prompts.find(p => p.imglumeId === id);
+        const item = findItem(prompts, btn.getAttribute('data-id'));
         if (!item) return;
         openItemInStudio(item);
       });
     });
-    gridEl.querySelectorAll('.view-full-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = parseInt(btn.getAttribute('data-id'), 10);
-        const item = prompts.find(p => p.imglumeId === id);
-        if (!item) return;
-        const detailView = new MediaDetailView({
-          mediaUrl: '',
-          mediaType: 'image',
-          title: item.title || 'Untitled',
-          prompt: item.prompt || '',
-          model: item.recommendedModel || '',
-          source: item.recommendedModel || '',
-          author: item.source?.author?.name || item.source?.author?.handle || '',
-          category: item.categories?.[0] || '',
-          date: formatDate(item.provenance?.updatedAt || item.source?.publishedAt),
-          tags: item.categories || [],
-          actions: [
-            {
-              id: 'copy-prompt',
-              label: 'Copy Prompt',
-              onClick: () => {
-                if (item.prompt) {
-                  navigator.clipboard.writeText(item.prompt).then(() => {
-                    showToast('Prompt copied!', 'success', 1500);
-                  }).catch(() => {
-                    showToast('Failed to copy', 'error', 1500);
-                  });
-                }
-              },
-            },
-            {
-              id: 'create-style',
-              label: 'Create This Style',
-              onClick: () => openItemInStudio(item),
-            },
-          ],
-        });
-        detailView.show();
-      });
+    inFresh('.view-full-btn').forEach(btn => {
+      btn.addEventListener('click', () => openViewer(findItem(prompts, btn.getAttribute('data-id')))?.revealPrompt());
     });
   }
 
@@ -1017,6 +1003,7 @@ export function SmartVideoViral() {
       mediaUrl: videoSrc,
       mediaType: 'video',
       title: item.title || 'Video',
+      onToast: (m) => showToast(m, 'info', 3000),
       prompt: item.prompt || '',
       model: item.recommendedModel || '',
       source: item.recommendedModel || '',
@@ -1041,7 +1028,7 @@ export function SmartVideoViral() {
         {
           id: 'create-style',
           label: 'Create This Style',
-          onClick: () => openItemInStudio(item),
+          onClick: () => { detailView.hide(); openItemInStudio(item); },
         },
       ],
     });
@@ -1052,7 +1039,9 @@ export function SmartVideoViral() {
   // KEYBOARD SHORTCUTS
   // =====================
   function setupKeyboardShortcuts() {
-    window.addEventListener('keydown', (e) => {
+    keyHandler = (e) => {
+      // Not after leaving the page, and not behind an open popup.
+      if (!container.isConnected || document.querySelector('.mdv-overlay:not(.mdv-exit)')) return;
       const tag = document.activeElement?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || document.activeElement?.isContentEditable) return;
       if (e.key === '/') { e.preventDefault(); searchInput.focus(); }
@@ -1060,7 +1049,8 @@ export function SmartVideoViral() {
       else if (e.key === 'c' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); langToggle.click(); }
       else if (e.key === 'Escape') { /* MediaDetailView handles its own Escape */ }
       else if (e.key === '?') { showToast('Shortcuts: / search · r refresh · c toggle CN · Esc close modal', 'info', 4000); }
-    });
+    };
+    window.addEventListener('keydown', keyHandler);
   }
   setupKeyboardShortcuts();
 
@@ -1471,7 +1461,10 @@ export function SmartVideoViral() {
   // =====================
   // CLEANUP
   // =====================
-  autoRefreshTimer = setInterval(() => { if (mounted) loadData(); }, REFRESH_INTERVAL_MS);
+  // A refresh redraws the first page only, so it waits while you are further down or looking at an item.
+  autoRefreshTimer = setInterval(() => {
+    if (mounted && currentPage === 0 && !document.querySelector('.mdv-overlay')) loadData();
+  }, REFRESH_INTERVAL_MS);
   loadData();
 
   const stopObserving = observeRemoval(container, () => unmount());
@@ -1483,13 +1476,14 @@ export function SmartVideoViral() {
 }
 
 function observeRemoval(node, onRemove) {
-  if (!node.parentNode) return () => {};
+  // The page is watched before the router attaches it, so wait to see it arrive before watching it leave.
+  let attached = node.isConnected;
   const observer = new MutationObserver(() => {
-    if (!node.parentNode) {
-      observer.disconnect();
-      onRemove();
-    }
+    if (node.isConnected) { attached = true; return; }
+    if (!attached) return;
+    observer.disconnect();
+    onRemove();
   });
-  observer.observe(node.parentNode || document.body, { childList: true, subtree: true });
+  observer.observe(document.body, { childList: true, subtree: true });
   return () => observer.disconnect();
 }

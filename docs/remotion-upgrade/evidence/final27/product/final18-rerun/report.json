@@ -1,0 +1,188 @@
+[
+ {
+  "id": "h-rle",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-lre",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-rlo",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-lro",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-lro-latin",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-rlo-ar",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-lro-nested",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-rlo-digits",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-rli",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-fsi",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-lrm",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-unterminated",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-lone",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-math-ar",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-math-en",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-math-ar2",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-plain-noout",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-rle",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-math-ar",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-caps-bracket",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-caps-bracket",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "studio-caps-bracket",
+  "frame": 20,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-rlo",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "cap-lro-ar",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "studio-rlo",
+  "frame": 20,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "studio-rle",
+  "frame": 20,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "studio-math",
+  "frame": 20,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-wrap-lro",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-wrap-rlo",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-wrap-rlo-ar",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ },
+ {
+  "id": "h-wrap-lro-noout",
+  "frame": 90,
+  "w": 960,
+  "h": 540
+ }
+]

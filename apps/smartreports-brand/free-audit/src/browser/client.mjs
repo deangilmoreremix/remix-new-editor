@@ -57,6 +57,49 @@ export function createBrowserClient({ url = process.env.BROWSER_WORKER_URL, time
     const revive = (side) => (side ? { ...side, shots: side.shots.map(({ b64, ...s }) => ({ ...s, buffer: Buffer.from(b64, 'base64') })) } : undefined);
     return { ...out, desktop: revive(out.desktop), mobile: revive(out.mobile) };
   };
+  // A light speed-and-phone-layout probe of one page (used to compare competitors). It takes its turn in the same queue as the renders, and a short wait: a
+  // probe that cannot get the browser soon is skipped, since the comparison does not need it.
+  render.probe = async (target, { maxWait = 45_000, onStart, signal } = {}) => {
+    const out = await new Promise((resolve, reject) => {
+      let waiting = true;
+      const giveUp = (msg) => { if (waiting) { waiting = false; clearTimeout(timer); signal && signal.removeEventListener('abort', onAbort); reject(new Error(msg)); } };
+      const timer = setTimeout(() => giveUp('The browser was busy with another audit for too long.'), maxWait);
+      timer.unref?.();
+      const onAbort = () => giveUp('The audit was cancelled.');
+      if (signal) { if (signal.aborted) return giveUp('The audit was cancelled.'); signal.addEventListener('abort', onAbort, { once: true }); }
+      inTurn(async () => {
+        clearTimeout(timer);
+        signal && signal.removeEventListener('abort', onAbort);
+        if (!waiting) return null; // gave up while queued (cancelled or waited too long): nothing is sent
+        waiting = false;
+        if (onStart) onStart();
+        return call('POST', '/v1/probe', { url: target });
+      }).then(resolve, reject);
+    });
+    if (!out) throw new Error('The browser was busy with another audit for too long.');
+    return out;
+  };
+  render.probe.queues = true; // it waits its turn behind renders; callers time it from onStart, not from the call
+  // A finished report page printed to PDF by the same browser. It takes its turn in the same queue and waits only briefly: a person is waiting for the file.
+  render.pdf = async (html, { maxWait = 60_000, signal } = {}) => {
+    const out = await new Promise((resolve, reject) => {
+      let waiting = true;
+      const giveUp = (msg) => { if (waiting) { waiting = false; clearTimeout(timer); signal && signal.removeEventListener('abort', onAbort); reject(new Error(msg)); } };
+      const timer = setTimeout(() => giveUp('The browser was busy for too long.'), maxWait);
+      timer.unref?.();
+      const onAbort = () => giveUp('The request was cancelled.');
+      if (signal) { if (signal.aborted) return giveUp('The request was cancelled.'); signal.addEventListener('abort', onAbort, { once: true }); }
+      inTurn(async () => {
+        clearTimeout(timer);
+        signal && signal.removeEventListener('abort', onAbort);
+        if (!waiting) return null;
+        waiting = false;
+        return call('POST', '/v1/pdf', { html: String(html) });
+      }).then(resolve, reject);
+    });
+    if (!out || typeof out.pdf !== 'string') throw new Error('The browser did not return a PDF.');
+    return Buffer.from(out.pdf, 'base64');
+  };
   render.health = () => call('GET', '/health');
   return render;
 }

@@ -1,0 +1,69 @@
+{
+ "steps": [
+  {
+   "name": "open brand-dna",
+   "ok": true
+  },
+  {
+   "name": "open modal",
+   "ok": true
+  },
+  {
+   "name": "1 details",
+   "ok": true
+  },
+  {
+   "name": "continue to step 2",
+   "ok": true,
+   "d": "Brand DNA\nThe International Association of Certified Heating, Ventilation and Air Conditioning Contractors of Greater Metropolitan Springfield\n\nHVAC\n\nNew campaign\nPhoto Studio\nAnimate\nSave\nPersonalize\nBRAND NAME\nINDUSTRY\nTAGLINE\nVALUE PROPOSITION\nTARGET AUDIENCE\nIMAGERY STYLE\nLAYOUT STYLE\nLOGO URL\nTONE OF VOICE\nAdd\nBRAND PERSONALITY\nAdd\nKEY MESSAGES\nAdd\nDETECTED FONTS\nAdd\nCOLORS\nPRIMARY\n+\nSECONDARY\n+\nAsk SmartVideo\n✦\nPersonalize this demo\n\nTurn this demo into a custom version for yourself, your business, or a customer. Personalize the person, branding, products, prompt, offer and CTA.\n\nADVANCE"
+  },
+  {
+   "name": "continue to step 3",
+   "ok": true
+  },
+  {
+   "name": "preview",
+   "ok": true
+  },
+  {
+   "name": "approve",
+   "ok": true
+  },
+  {
+   "name": "render",
+   "ok": true,
+   "d": {
+    "res": "timeout",
+    "sec": 400.094,
+    "d": null,
+    "alerts": [],
+    "tail": " — no AI credits used.\n\nGenerate with AI uses your own key for changes that need new imagery or footage.\n\nALSO EXPORT OTHER SHAPES\nVertical 9:16\nSquare 1:1\nPortrait 4:5\nClassic 4:3\nUltra-wide 21:9\nDOWNLOAD SHAPES\n\nEach shape is rendered here in your browser, one after another. Layers you placed by hand keep their position as a fraction of the frame, so check each shape in the preview first.\n\nEXPORT ALL 4 SHAPES\n\nInput has an unsupported or unrecognizable format.\n\nBACK TO PERSONALIZATION\nAPPROVED"
+   }
+  }
+ ],
+ "dl": [],
+ "ai": [
+  "POST http://127.0.0.1:5358/functions/v1/muapi-proxy"
+ ],
+ "external": [
+  "GET https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
+  "GET https://fonts.googleapis.com/css2?family=Archivo:wght@400;800&text=SmartVid&display=swap",
+  "POST https://www.remotion.pro/api/track/register-usage-point"
+ ],
+ "pageErrors": [
+  "Input has an unsupported or unrecognizable format."
+ ],
+ "consoleErrors": [
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "[MediaPlayer] Failed to recognize format for http://127.0.0.1:5358/__fx/photo1.jpg UnsupportedInputFormatError: Input has an unsupported or unrecognizable format.\n    at http://127.0.0.1:5358/node_mod",
+  "[MediaPlayer] Failed to recognize format for http://127.0.0.1:5358/__fx/photo1.jpg UnsupportedInputFormatError: Input has an unsupported or unrecognizable format.\n    at http://127.0.0.1:5358/node_mod"
+ ],
+ "workarounds": []
+}

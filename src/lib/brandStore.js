@@ -266,8 +266,9 @@ export function saveAsset(asset) {
 }
 
 // ---- Photoshoots ----
+/** One brand's shots, or the shots made with no brand when `brandId` is empty. Newest first. */
 export function listPhotoshoots(brandId) {
-  return safeGet(STORE_KEYS.photoshoots, []).filter(p => p.brandId === brandId);
+  return safeGet(STORE_KEYS.photoshoots, []).filter(p => (p.brandId || null) === (brandId || null));
 }
 
 export function savePhotoshoot(photoshoot) {
@@ -287,6 +288,11 @@ export function savePhotoshoot(photoshoot) {
 // ---- Animations ----
 export function listAnimations(brandId) {
   return safeGet(STORE_KEYS.animations, []).filter(a => a.brandId === brandId);
+}
+
+/** Every animation, whatever the brand, newest first (Animate's "Renders" list). */
+export function listAllAnimations(limit = 24) {
+  return safeGet(STORE_KEYS.animations, []).slice(0, limit);
 }
 
 export function saveAnimation(animation) {

@@ -14,7 +14,7 @@ import { normalizeShapes } from './shapes'
 import { normalizeLottieClips } from './lottie'
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
-import { normalizeAudioDuck, normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
+import { normalizeAudioDuck, normalizeAudioTracks, normalizeDucking, normalizeVideoVolume } from './audioMix'
 import { normalizeFocusTrack } from './focusTrack'
 import { normalizeKeyframes } from './keyframes'
 import { NEW_ANIMATION_IDS, normalizeMotion } from './motionFx'
@@ -959,6 +959,28 @@ export function retimeScenes(settings: PersonalizationPreviewSettings): Personal
   return changed ? { ...settings, layers } : settings
 }
 
+/**
+ * Changing the frame rate must not move anything in time: layer starts, ends, entrance delays and keyframes are
+ * frames, so they are rescaled by the ratio of the rates (the voiceover and music are stored in seconds already).
+ * The length stays the same number of seconds unless the caller sets a new one.
+ */
+export function rescaleForFps(prev: PersonalizationPreviewSettings, next: PersonalizationPreviewSettings): PersonalizationPreviewSettings {
+  const from = prev.fps > 0 ? prev.fps : 0
+  const to = next.fps > 0 ? next.fps : 0
+  if (!from || !to || from === to) return next
+  const r = to / from
+  const scale = (n: number): number => Math.max(0, Math.round(n * r))
+  const layers = next.layers.map((l) => ({
+    ...l,
+    startFrame: scale(l.startFrame),
+    ...(l.endFrame !== undefined ? { endFrame: Math.max(scale(l.startFrame) + 1, scale(l.endFrame)) } : {}),
+    animationDelay: scale(l.animationDelay || 0),
+    ...(l.keyframes ? { keyframes: l.keyframes.map((k) => ({ ...k, frame: scale(k.frame) })) } : {}),
+  }))
+  const keepsOwnLength = next.durationInFrames !== prev.durationInFrames
+  return { ...next, layers, durationInFrames: keepsOwnLength ? next.durationInFrames : Math.max(1, Math.round(prev.durationInFrames * r)) }
+}
+
 /** Supported aspect ratio closest to a video's own width and height. */
 export function closestAspectRatio(width: number, height: number): PreviewAspectRatio | null {
   if (!(width > 0) || !(height > 0)) return null
@@ -1170,7 +1192,7 @@ export function toBox(
   compH: number,
   resolvedText?: string,
   brandFonts?: BrandFonts,
-): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number; lineCount?: number; lines?: string[]; /** Measured width of each drawn line. */ lineWidthsPx?: number[]; lineHeightPx?: number; /** Width of the widest drawn line (the text's own extent, inside the layout box). Measured text only. */ inkWidthPx?: number } {
+): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number; lineCount?: number; lines?: string[]; /** Measured width of each drawn line. */ lineWidthsPx?: number[]; lineHeightPx?: number; /** Paragraph starts (line indexes) and the gap before each, px. */ paragraphStarts?: number[]; paragraphGapPx?: number; /** Width of the widest drawn line (the text's own extent, inside the layout box). Measured text only. */ inkWidthPx?: number } {
   const width = Math.max(1, finiteNumber(compW, 1920))
   const height = Math.max(1, finiteNumber(compH, 1080))
   const scale = Math.min(1, Math.max(0.02, finiteNumber(layer.scale, 0.02)))
@@ -1235,7 +1257,7 @@ export function toBox(
     ? blockTop(y * height, layout.heightPx, drawnSize / 2, anchorV(layer.typography?.anchor) ?? layer.verticalAlign)
     : Math.max(0, Math.round(y * height - fontSizePx / 2))
   return measured
-    ? { leftPx, topPx, widthPx, heightPx: Math.round(layout.heightPx + (isCta ? 2 * CTA_PAD_Y_EM * drawnSize : 0)), fontSizePx: drawnSize, lineCount: layout.lineCount, lines: layout.lines, lineWidthsPx: layout.lineWidthsPx, lineHeightPx: layout.lineHeightPx, inkWidthPx: isCta ? pillW : Math.min(widthPx, Math.ceil(layout.widthPx)) }
+    ? { leftPx, topPx, widthPx, heightPx: Math.round(layout.heightPx + (isCta ? 2 * CTA_PAD_Y_EM * drawnSize : 0)), fontSizePx: drawnSize, lineCount: layout.lineCount, lines: layout.lines, lineWidthsPx: layout.lineWidthsPx, lineHeightPx: layout.lineHeightPx, ...(layout.paragraphStarts.length ? { paragraphStarts: layout.paragraphStarts, paragraphGapPx: layout.paragraphGapPx } : {}), inkWidthPx: isCta ? pillW : Math.min(widthPx, Math.ceil(layout.widthPx)) }
     : { leftPx, topPx, widthPx, fontSizePx }
 }
 
@@ -1264,6 +1286,7 @@ export function layerTextLayout(layer: PreviewLayer, compW: number, compH: numbe
     fontSizePx: fontPx,
     font: { family: fontStackById(typo.fontFamily), weight: typo.fontWeight ?? metrics.fontWeight, style: typo.fontStyle === 'italic' ? 'italic' : 'normal', letterSpacingEm: effectiveLetterSpacingEm(metrics.letterSpacingEm, tg) },
     lineHeight: effectiveLineHeight(metrics.lineHeight, tg),
+    paragraphGapEm: tg?.paragraphSpacing,
     autoFit: tg?.fitText === false ? false : undefined,
     minFontSizePx: options?.minFontSizePx,
     maxLines: layer.maxLines ?? (isCta ? 2 : undefined),
@@ -1526,11 +1549,15 @@ function normalizePreviewSettingsCore(raw: unknown): PersonalizationPreviewSetti
   if (audioTracks) out.audioTracks = audioTracks
   const libraryAnimations = normalizeLibraryAnimations(raw.libraryAnimations)
   if (libraryAnimations) out.libraryAnimations = libraryAnimations
+  const ducking = normalizeDucking(raw.ducking)
+  if (ducking) out.ducking = ducking
   const audioDuck = normalizeAudioDuck(raw.audioDuck)
   if (audioDuck) out.audioDuck = audioDuck
   const videoVolume = normalizeVideoVolume(raw.videoVolume)
   if (videoVolume !== undefined) out.videoVolume = videoVolume
   if (raw.videoMuted === true) out.videoMuted = true
+  const hold = raw.videoHold as { kind?: unknown; fromSec?: unknown } | undefined
+  if (hold && (hold.kind === 'freeze' || hold.kind === 'loop') && typeof hold.fromSec === 'number' && Number.isFinite(hold.fromSec) && hold.fromSec >= 0.1) out.videoHold = { kind: hold.kind, fromSec: Number(hold.fromSec.toFixed(3)) }
   // Footage timing: trim, speed and freeze frame (all optional; absent = plays as it always did).
   if (typeof raw.videoTrimStart === 'number' && Number.isFinite(raw.videoTrimStart) && raw.videoTrimStart > 0) out.videoTrimStart = Math.min(3600, raw.videoTrimStart)
   if (typeof raw.videoRate === 'number' && Number.isFinite(raw.videoRate) && raw.videoRate !== 1) out.videoRate = videoPlaybackRate({ videoRate: raw.videoRate })

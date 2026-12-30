@@ -4,7 +4,7 @@ import type { TrackKind } from '@cinegen/types/timeline';
 interface TimelineBottomBarProps {
   pxPerSecond: number;
   onZoomChange: (pps: number) => void;
-  onAddTrack: (kind: TrackKind | TrackKind[]) => void;
+  onAddTrack: (kind: TrackKind | TrackKind[], name?: string) => void;
   trackHeight: number;
   onTrackHeightChange: (h: number) => void;
   trackCount: number;
@@ -101,6 +101,9 @@ export function TimelineBottomBar({
             <div className="timeline-bottom-bar__add-menu" role="menu">
               <button role="menuitem" onClick={() => { onAddTrack('video'); setAddMenu(false); }}>Video track</button>
               <button role="menuitem" onClick={() => { onAddTrack('audio'); setAddMenu(false); }}>Audio track</button>
+              {/* [remix] TLN-012 / TLN-013: an audio track that is named for what goes on it */}
+              <button role="menuitem" data-testid="add-music-track" onClick={() => { onAddTrack('audio', 'Music'); setAddMenu(false); }}>Music track</button>
+              <button role="menuitem" data-testid="add-sfx-track" onClick={() => { onAddTrack('audio', 'Sound effects'); setAddMenu(false); }}>Sound effects track</button>
             </div>
           )}
         </span>

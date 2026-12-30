@@ -1,0 +1,2353 @@
+{
+ "rows": [
+  {
+   "id": "mg:c6508fa2-0507-45af-b0a4-9859f49fec0d",
+   "kind": "mg",
+   "exportMs": 14584,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518285,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.257,
+     "unionMad": 0.26,
+     "mismatchPx": 3,
+     "mismatchFrac": 0,
+     "mismatchPx0": 3,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 437674,
+     "previewPx": 435914,
+     "previewCoveredByExport": 0.9884564386553311,
+     "exportCoveredByPreview": 0.9874678413613786,
+     "mad": 3.76,
+     "unionMad": 4.26,
+     "mismatchPx": 14019,
+     "mismatchFrac": 0.0316,
+     "mismatchPx0": 14019,
+     "mismatchFrac0": 0.0316,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 434934,
+     "previewPx": 432831,
+     "previewCoveredByExport": 0.9898759562046157,
+     "exportCoveredByPreview": 0.9886051676806136,
+     "mad": 3.787,
+     "unionMad": 4.36,
+     "mismatchPx": 13449,
+     "mismatchFrac": 0.0306,
+     "mismatchPx0": 13449,
+     "mismatchFrac0": 0.0306,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.987,
+   "maxUnionMad": 4.36,
+   "maxMismatchPx": 14019,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 14019 px (3% of the drawn area) after blurring away anti-aliasing",
+   "strictStatus": "WEAK",
+   "note": "WEAK (improved). 0.8 s 4005 px -> 3 px (backdrop picture under a scaled glass card, applyBackdropScaleCompat). 1.6/2.4 s still 14019/13449 px (3.2/3.1 %): Chrome PREVIEW artifact, not an export fault. backdrop-filter:blur(10px) under an ancestor scale(.5) (the harness 960x540 raster of a 1920 composition) draws mirrored/duplicated backdrop fragments at the card edges (standalone probe 10468 px vs the 1x render; zoom:.5 gives 77, an unscaled iframe 0). With the preview rendered at 1920 (FULL=1, dsfcheck.mjs) 1.6 s and 2.4 s are 0 px: the export equals the correct picture. Not emulated.",
+   "group": "target"
+  },
+  {
+   "id": "mg:17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5",
+   "kind": "mg",
+   "exportMs": 53182,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 21495,
+     "previewPx": 21537,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.536,
+     "unionMad": 6.06,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 75907,
+     "previewPx": 74860,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.708,
+     "unionMad": 4.17,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 92917,
+     "previewPx": 92294,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.078,
+     "unionMad": 4.06,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 6.06,
+   "maxMismatchPx": 1,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "FIXED -> PASS. Baseline 1/5605/5142 px (0/7.2/5.4 %). Cause: baseline snapping (Blink snaps a baseline to a whole pixel in the local space of the scaled template root, the renderer does not; 268.5 local px -> 645.6 device in Chrome vs 644.4 in the renderer). applyTextBaselineSnapCompat in renderCompatFinal20.js.",
+   "group": "target"
+  },
+  {
+   "id": "mg:53dd0f34-fa25-4999-b317-5122f11d258c",
+   "kind": "mg",
+   "exportMs": 14911,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 12809,
+     "previewPx": 12978,
+     "previewCoveredByExport": 0.9996917860995531,
+     "exportCoveredByPreview": 0.9956280740104614,
+     "mad": 1.631,
+     "unionMad": 11.66,
+     "mismatchPx": 1313,
+     "mismatchFrac": 0.0931,
+     "mismatchPx0": 1313,
+     "mismatchFrac0": 0.0931,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 69482,
+     "previewPx": 73522,
+     "previewCoveredByExport": 0.9800603900873208,
+     "exportCoveredByPreview": 0.9993091735989177,
+     "mad": 1.897,
+     "unionMad": 4.49,
+     "mismatchPx": 1208,
+     "mismatchFrac": 0.0162,
+     "mismatchPx0": 1208,
+     "mismatchFrac0": 0.0162,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 71521,
+     "previewPx": 76416,
+     "previewCoveredByExport": 0.964483877721943,
+     "exportCoveredByPreview": 0.9991051579256442,
+     "mad": 1.23,
+     "unionMad": 5.4,
+     "mismatchPx": 2052,
+     "mismatchFrac": 0.0264,
+     "mismatchPx0": 2052,
+     "mismatchFrac0": 0.0264,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.964,
+   "maxUnionMad": 11.66,
+   "maxMismatchPx": 2052,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 1313 px (9% of the drawn area) after blurring away anti-aliasing",
+   "strictStatus": "WEAK",
+   "note": "WEAK, environmental. With the offline fallback bold serif (Montserrat cannot load in the sandbox) the renderer draws the text-shadow glow blobby/partly missing; ANIM_PROPS={\"fontFamily\":\"Inter\"} makes the same template PASS (95/781/2398 px, 2.3 %). Exact renderer-side cause not isolated (canvas direct-draw probes could not reproduce it).",
+   "group": "target"
+  },
+  {
+   "id": "mg:aa69b6e7-ef97-4baf-8594-c614d4d12117",
+   "kind": "mg",
+   "exportMs": 8768,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 15215,
+     "previewPx": 15058,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.653,
+     "unionMad": 11.83,
+     "mismatchPx": 83,
+     "mismatchFrac": 0.0053,
+     "mismatchPx0": 83,
+     "mismatchFrac0": 0.0053,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 32379,
+     "previewPx": 32111,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.826,
+     "unionMad": 9.52,
+     "mismatchPx": 116,
+     "mismatchFrac": 0.0035,
+     "mismatchPx0": 116,
+     "mismatchFrac0": 0.0035,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 55688,
+     "previewPx": 55403,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.036,
+     "unionMad": 7.09,
+     "mismatchPx": 44,
+     "mismatchFrac": 0.0008,
+     "mismatchPx0": 44,
+     "mismatchFrac0": 0.0008,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 11.83,
+   "maxMismatchPx": 116,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "FIXED -> PASS. Baseline 82/1181/45 px (3.5 % at 1.6 s). Cause: the renderer fills a mask image into the TRANSFORMED rect inside a local-space layer, so a mask under scale(S) lands S^2 (edge = 0.16*W*S^2; probe S=1.2: 479 vs ref 456; S=2: 952 vs 762). maskCanvasUrl draws the baked PNG into the top-left 1/S of an S-times canvas (S in (1.005,1.5] only; at S=2.13 mg:b30d07d4 is drawn right without it and cut to 1/S with it, so it is limited). Needs two call-site edits in renderCompat.js (not only a one-line hook).",
+   "group": "target"
+  },
+  {
+   "id": "hw-title",
+   "kind": "hf",
+   "exportMs": 14139,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 6222,
+     "previewPx": 6213,
+     "previewCoveredByExport": 0.9961371318203767,
+     "exportCoveredByPreview": 0.9987142397942783,
+     "mad": 1.54,
+     "unionMad": 16.01,
+     "mismatchPx": 699,
+     "mismatchFrac": 0.0982,
+     "mismatchPx0": 699,
+     "mismatchFrac0": 0.0982,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 6473,
+     "previewPx": 6385,
+     "previewCoveredByExport": 0.9971808927173061,
+     "exportCoveredByPreview": 0.9984551212729801,
+     "mad": 1.534,
+     "unionMad": 17.91,
+     "mismatchPx": 750,
+     "mismatchFrac": 0.1022,
+     "mismatchPx0": 750,
+     "mismatchFrac0": 0.1022,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 6763,
+     "previewPx": 6654,
+     "previewCoveredByExport": 0.997595431319507,
+     "exportCoveredByPreview": 1,
+     "mad": 0.79,
+     "unionMad": 35.71,
+     "mismatchPx": 2288,
+     "mismatchFrac": 0.2976,
+     "mismatchPx0": 2288,
+     "mismatchFrac0": 0.2976,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.996,
+   "maxUnionMad": 35.71,
+   "maxMismatchPx": 2288,
+   "status": "WEAK",
+   "reason": "export differs from the preview in 2288 px (30% of the drawn area) after blurring away anti-aliasing",
+   "strictStatus": "WEAK",
+   "note": "WEAK, not fixed. Caveat (handwriting) glyph raster: even at FULL raster 718/799/2302 px; a plain single div \"you are\" in Caveat gives ink ratio 1.034 / 1751 px through the renderer, Inter gives 0 px. Rotation, text-shadow, sweep colours and per-word spans are not needed to reproduce it; per-word rect lefts match the DOM within 0.02 px. Canvas fillText vs DOM raster of this font not isolated.",
+   "group": "target"
+  },
+  {
+   "id": "tpl:free:lower-third-glass-card",
+   "kind": "tpl",
+   "exportMs": 23785,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 347695,
+     "previewPx": 39877,
+     "previewCoveredByExport": 0.9998495373272814,
+     "exportCoveredByPreview": 0.1175656825666173,
+     "mad": 1.109,
+     "unionMad": 0.91,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 495875,
+     "previewPx": 476169,
+     "previewCoveredByExport": 0.999922296495572,
+     "exportCoveredByPreview": 0.9872467859843711,
+     "mad": 1.179,
+     "unionMad": 1.15,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 508277,
+     "previewPx": 510058,
+     "previewCoveredByExport": 0.9962651306322026,
+     "exportCoveredByPreview": 0.9987742903967718,
+     "mad": 1.178,
+     "unionMad": 1.16,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.118,
+   "maxUnionMad": 1.16,
+   "maxMismatchPx": 0,
+   "status": "WEAK",
+   "reason": "preview and export disagree (coverage 0.118)",
+   "strictStatus": "WEAK",
+   "note": "WEAK by metric artifact, no override added. mismatchPx 0/0/0. Parity trips at 0.8 s (preview mask 39877 px vs export 347392): the preview wash sits on the 40-level edge (sum-diff bins: 285824 px in [40,42) in the preview, 307918 px in [42,44) in the export). H.264 round trip of the PREVIEW frame itself (yuvj420p bt709, 1119k/crf23/crf18) gives 321k-322k mask px (parity vs raw preview 0.124, vs export 0.943; blurred mismatch 0): the codec alone moves it. See harness/codec-roundtrip.py.",
+   "group": "target"
+  },
+  {
+   "id": "hw-frame",
+   "kind": "hf",
+   "exportMs": 12265,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 449212,
+     "previewPx": 454392,
+     "previewCoveredByExport": 0.9929422172925579,
+     "exportCoveredByPreview": 0.9962423087539959,
+     "mad": 0.587,
+     "unionMad": 0.56,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 400118,
+     "previewPx": 398620,
+     "previewCoveredByExport": 0.999668857558577,
+     "exportCoveredByPreview": 0.9980805662329613,
+     "mad": 0.679,
+     "unionMad": 0.66,
+     "mismatchPx": 61,
+     "mismatchFrac": 0.0002,
+     "mismatchPx0": 61,
+     "mismatchFrac0": 0.0002,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 404105,
+     "previewPx": 402372,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.9997822348152089,
+     "mad": 0.717,
+     "unionMad": 0.71,
+     "mismatchPx": 68,
+     "mismatchFrac": 0.0002,
+     "mismatchPx0": 68,
+     "mismatchFrac0": 0.0002,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.993,
+   "maxUnionMad": 0.71,
+   "maxMismatchPx": 68,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "logo-outro",
+   "kind": "hf",
+   "exportMs": 11094,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518397,
+     "previewPx": 518390,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.344,
+     "unionMad": 1.34,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518292,
+     "previewPx": 518315,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.84,
+     "unionMad": 1.84,
+     "mismatchPx": 2524,
+     "mismatchFrac": 0.0049,
+     "mismatchPx0": 2870,
+     "mismatchFrac0": 0.0055,
+     "shift": [
+      -1,
+      -1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518242,
+     "previewPx": 518194,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.358,
+     "unionMad": 1.36,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.84,
+   "maxMismatchPx": 2524,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:2995a5a5-7240-4c9a-8528-c167b8dce239",
+   "kind": "mg",
+   "exportMs": 13764,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 181076,
+     "previewPx": 181239,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.823,
+     "unionMad": 2.68,
+     "mismatchPx": 55,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 55,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 182808,
+     "previewPx": 183669,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.945,
+     "unionMad": 3.14,
+     "mismatchPx": 559,
+     "mismatchFrac": 0.003,
+     "mismatchPx0": 559,
+     "mismatchFrac0": 0.003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 182338,
+     "previewPx": 182369,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.432,
+     "unionMad": 3.55,
+     "mismatchPx": 817,
+     "mismatchFrac": 0.0045,
+     "mismatchPx0": 817,
+     "mismatchFrac0": 0.0045,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 3.55,
+   "maxMismatchPx": 817,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:3515f6e1-019d-408d-9396-59cdea42abb1",
+   "kind": "mg",
+   "exportMs": 24006,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 429393,
+     "previewPx": 431364,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.491,
+     "unionMad": 0.26,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 427933,
+     "previewPx": 429934,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.594,
+     "unionMad": 0.38,
+     "mismatchPx": 9,
+     "mismatchFrac": 0,
+     "mismatchPx0": 9,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 428575,
+     "previewPx": 430651,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.573,
+     "unionMad": 0.58,
+     "mismatchPx": 23,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 23,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.58,
+   "maxMismatchPx": 23,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:442ab610-d550-44e7-901a-aa5d23fef8a9",
+   "kind": "mg",
+   "exportMs": 22513,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 332953,
+     "previewPx": 332952,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.822,
+     "unionMad": 0.53,
+     "mismatchPx": 3,
+     "mismatchFrac": 0,
+     "mismatchPx0": 3,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 332789,
+     "previewPx": 332787,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.831,
+     "unionMad": 0.55,
+     "mismatchPx": 3,
+     "mismatchFrac": 0,
+     "mismatchPx0": 3,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 332592,
+     "previewPx": 332739,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.447,
+     "unionMad": 0.57,
+     "mismatchPx": 3,
+     "mismatchFrac": 0,
+     "mismatchPx0": 3,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.57,
+   "maxMismatchPx": 3,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:476fed54-d5de-4a5d-85ce-b9c12dc15abb",
+   "kind": "mg",
+   "exportMs": 8377,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 4343,
+     "previewPx": 4235,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.375,
+     "unionMad": 6.06,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 5647,
+     "previewPx": 5577,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.354,
+     "unionMad": 6.37,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 5641,
+     "previewPx": 5564,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.294,
+     "unionMad": 6.09,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 6.37,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:4792b7a4-126f-48ac-9a0c-7dfcd9a2891b",
+   "kind": "mg",
+   "exportMs": 14625,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 430142,
+     "previewPx": 430144,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.087,
+     "unionMad": 1.03,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 430142,
+     "previewPx": 430144,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.06,
+     "unionMad": 1,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 429177,
+     "previewPx": 429006,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.872,
+     "unionMad": 1,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.03,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:62cceb8b-a33f-45b0-a5ff-2a2be3fe2107",
+   "kind": "mg",
+   "exportMs": 8493,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 54763,
+     "previewPx": 55076,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.468,
+     "unionMad": 2.65,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 69678,
+     "previewPx": 69759,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.661,
+     "unionMad": 4.01,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 69642,
+     "previewPx": 70048,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.723,
+     "unionMad": 3.72,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 4.01,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:630caca9-93c5-459c-bae6-6c0bd0338124",
+   "kind": "mg",
+   "exportMs": 32801,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518399,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 4.069,
+     "unionMad": 4.07,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518341,
+     "previewPx": 518396,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 4.22,
+     "unionMad": 4.22,
+     "mismatchPx": 131,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 131,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518185,
+     "previewPx": 518285,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 4.167,
+     "unionMad": 4.17,
+     "mismatchPx": 167,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 167,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 4.22,
+   "maxMismatchPx": 167,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:64a9ecbd-cf02-434f-8a36-f2567d061b18",
+   "kind": "mg",
+   "exportMs": 19698,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 53361,
+     "previewPx": 53242,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.633,
+     "unionMad": 4.38,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 58636,
+     "previewPx": 58384,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.595,
+     "unionMad": 4.23,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 60088,
+     "previewPx": 59622,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.706,
+     "unionMad": 3.92,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 4.38,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:6d14754c-1e8a-4920-85ff-953203b42afe",
+   "kind": "mg",
+   "exportMs": 17460,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.143,
+     "unionMad": 1.14,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.358,
+     "unionMad": 1.36,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.751,
+     "unionMad": 1.75,
+     "mismatchPx": 2,
+     "mismatchFrac": 0,
+     "mismatchPx0": 2,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.75,
+   "maxMismatchPx": 2,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:6f06cbe0-4bd3-4382-91cd-e8d6c01a155a",
+   "kind": "mg",
+   "exportMs": 15701,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 233820,
+     "previewPx": 233820,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.42,
+     "unionMad": 1.53,
+     "mismatchPx": 8,
+     "mismatchFrac": 0,
+     "mismatchPx0": 8,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 232966,
+     "previewPx": 233097,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.954,
+     "unionMad": 0.55,
+     "mismatchPx": 5,
+     "mismatchFrac": 0,
+     "mismatchPx0": 5,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 232724,
+     "previewPx": 232839,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.522,
+     "unionMad": 0.91,
+     "mismatchPx": 5,
+     "mismatchFrac": 0,
+     "mismatchPx0": 5,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.53,
+   "maxMismatchPx": 8,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:751adbfe-0a1d-4d9d-97d5-21d050c75442",
+   "kind": "mg",
+   "exportMs": 228277,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 67694,
+     "previewPx": 68019,
+     "previewCoveredByExport": 0.9999264911274791,
+     "exportCoveredByPreview": 1,
+     "mad": 1.655,
+     "unionMad": 3.62,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 93479,
+     "previewPx": 90833,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.791,
+     "unionMad": 4.08,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 92060,
+     "previewPx": 89908,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.9999782750380187,
+     "mad": 0.97,
+     "unionMad": 4.03,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 4.08,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:7ec411f4-9c96-49b5-86b1-1685a81b7d82",
+   "kind": "mg",
+   "exportMs": 35967,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.533,
+     "unionMad": 1.53,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518335,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 2.001,
+     "unionMad": 2,
+     "mismatchPx": 145,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 315,
+     "mismatchFrac0": 0.0006,
+     "shift": [
+      0,
+      1
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 517583,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 8.53,
+     "unionMad": 8.53,
+     "mismatchPx": 10864,
+     "mismatchFrac": 0.021,
+     "mismatchPx0": 10864,
+     "mismatchFrac0": 0.021,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 8.53,
+   "maxMismatchPx": 10864,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:9f4d7811-0ee5-4b92-b8cb-35e980edf8ac",
+   "kind": "mg",
+   "exportMs": 73168,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 416644,
+     "previewPx": 414149,
+     "previewCoveredByExport": 0.9999975854100819,
+     "exportCoveredByPreview": 0.9999855992165974,
+     "mad": 1.246,
+     "unionMad": 1.3,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 512604,
+     "previewPx": 512024,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.498,
+     "unionMad": 1.45,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 515604,
+     "previewPx": 515441,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.788,
+     "unionMad": 1.79,
+     "mismatchPx": 2,
+     "mismatchFrac": 0,
+     "mismatchPx0": 2,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.79,
+   "maxMismatchPx": 2,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:a2abdfc4-c794-4224-b89a-07c0f4009129",
+   "kind": "mg",
+   "exportMs": 13827,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518310,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.917,
+     "unionMad": 0.92,
+     "mismatchPx": 23,
+     "mismatchFrac": 0,
+     "mismatchPx0": 23,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 517655,
+     "previewPx": 517878,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.259,
+     "unionMad": 1.26,
+     "mismatchPx": 35,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 35,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517509,
+     "previewPx": 517601,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.246,
+     "unionMad": 1.24,
+     "mismatchPx": 32,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 32,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.26,
+   "maxMismatchPx": 35,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:b30d07d4-30ba-4db6-8970-093b1cfcecf7",
+   "kind": "mg",
+   "exportMs": 8997,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 5407,
+     "previewPx": 5349,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.352,
+     "unionMad": 3.39,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 16427,
+     "previewPx": 16584,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.388,
+     "unionMad": 3.91,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 26090,
+     "previewPx": 26220,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.434,
+     "unionMad": 5.12,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 5.12,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:bf565cad-9797-470c-909a-e91e5f5ba0a8",
+   "kind": "mg",
+   "exportMs": 17835,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 36317,
+     "previewPx": 36014,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.48,
+     "unionMad": 3.43,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 36106,
+     "previewPx": 36059,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.331,
+     "unionMad": 1.8,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 35998,
+     "previewPx": 35989,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.321,
+     "unionMad": 1.61,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 3.43,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:c70deeb4-4dbd-4b99-b755-ef391932da88",
+   "kind": "mg",
+   "exportMs": 11025,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.165,
+     "unionMad": 1.17,
+     "mismatchPx": 1,
+     "mismatchFrac": 0,
+     "mismatchPx0": 1,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 517898,
+     "previewPx": 518035,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.533,
+     "unionMad": 1.53,
+     "mismatchPx": 10,
+     "mismatchFrac": 0,
+     "mismatchPx0": 10,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517764,
+     "previewPx": 517814,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.566,
+     "unionMad": 1.57,
+     "mismatchPx": 4,
+     "mismatchFrac": 0,
+     "mismatchPx0": 4,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.57,
+   "maxMismatchPx": 10,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:ca1b1b60-d036-4dfb-a02c-1b511a45a27f",
+   "kind": "mg",
+   "exportMs": 24088,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.422,
+     "unionMad": 1.42,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518272,
+     "previewPx": 518244,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.671,
+     "unionMad": 1.67,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517222,
+     "previewPx": 517252,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.812,
+     "unionMad": 1.81,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.81,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:d2154a1c-35fa-4685-bbe6-e577adab14bb",
+   "kind": "mg",
+   "exportMs": 12635,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 395099,
+     "previewPx": 391784,
+     "previewCoveredByExport": 0.9947828395238193,
+     "exportCoveredByPreview": 0.9929663198337632,
+     "mad": 1.311,
+     "unionMad": 1.27,
+     "mismatchPx": 101,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 101,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 433554,
+     "previewPx": 429329,
+     "previewCoveredByExport": 0.9978175245557602,
+     "exportCoveredByPreview": 0.9958159767872052,
+     "mad": 1.367,
+     "unionMad": 1.34,
+     "mismatchPx": 113,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 113,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 485791,
+     "previewPx": 483487,
+     "previewCoveredByExport": 0.9990196220374075,
+     "exportCoveredByPreview": 0.9987525499649026,
+     "mad": 1.424,
+     "unionMad": 1.41,
+     "mismatchPx": 113,
+     "mismatchFrac": 0.0002,
+     "mismatchPx0": 113,
+     "mismatchFrac0": 0.0002,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.993,
+   "maxUnionMad": 1.41,
+   "maxMismatchPx": 113,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "mg:e0d468df-601e-4ac6-befe-9870696b4f2c",
+   "kind": "mg",
+   "exportMs": 19375,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 233820,
+     "previewPx": 233820,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.459,
+     "unionMad": 1.61,
+     "mismatchPx": 4,
+     "mismatchFrac": 0,
+     "mismatchPx0": 4,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 233027,
+     "previewPx": 233098,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.894,
+     "unionMad": 0.42,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 232797,
+     "previewPx": 232875,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.544,
+     "unionMad": 0.94,
+     "mismatchPx": 6,
+     "mismatchFrac": 0,
+     "mismatchPx0": 6,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.61,
+   "maxMismatchPx": 6,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "rui:ecosystem-orbit",
+   "kind": "rui",
+   "exportMs": 13145,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 512886,
+     "previewPx": 512600,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.682,
+     "unionMad": 0.67,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 512744,
+     "previewPx": 512616,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.818,
+     "unionMad": 0.81,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517314,
+     "previewPx": 516994,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 3.265,
+     "unionMad": 3.26,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 3.26,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "rui:transition-clock-wipe",
+   "kind": "rui",
+   "exportMs": 9473,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.725,
+     "unionMad": 0.72,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.115,
+     "unionMad": 1.12,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.38,
+     "unionMad": 1.38,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.38,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "rui:v0",
+   "kind": "rui",
+   "exportMs": 12124,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.805,
+     "unionMad": 0.81,
+     "mismatchPx": 75,
+     "mismatchFrac": 0.0001,
+     "mismatchPx0": 75,
+     "mismatchFrac0": 0.0001,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518120,
+     "previewPx": 518158,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.543,
+     "unionMad": 0.54,
+     "mismatchPx": 159,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 159,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 517738,
+     "previewPx": 517896,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.575,
+     "unionMad": 0.57,
+     "mismatchPx": 159,
+     "mismatchFrac": 0.0003,
+     "mismatchPx0": 159,
+     "mismatchFrac0": 0.0003,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 0.81,
+   "maxMismatchPx": 159,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "starfield",
+   "kind": "hf",
+   "exportMs": 57558,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 312,
+     "previewPx": 337,
+     "previewCoveredByExport": 0.9940652818991098,
+     "exportCoveredByPreview": 0.9967948717948718,
+     "mad": 1.335,
+     "unionMad": 9.27,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 287,
+     "previewPx": 290,
+     "previewCoveredByExport": 0.996551724137931,
+     "exportCoveredByPreview": 0.9895470383275261,
+     "mad": 1.302,
+     "unionMad": 9.02,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 264,
+     "previewPx": 266,
+     "previewCoveredByExport": 0.9774436090225563,
+     "exportCoveredByPreview": 0.9734848484848485,
+     "mad": 0.227,
+     "unionMad": 9.17,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.973,
+   "maxUnionMad": 9.27,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "swirl-vortex",
+   "kind": "hf",
+   "exportMs": 20221,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 11962,
+     "previewPx": 17422,
+     "previewCoveredByExport": 0.7480197451498106,
+     "exportCoveredByPreview": 1,
+     "mad": 0.843,
+     "unionMad": 5.35,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 361212,
+     "previewPx": 518400,
+     "previewCoveredByExport": 0.7231288580246914,
+     "exportCoveredByPreview": 1,
+     "mad": 1.034,
+     "unionMad": 1.03,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.036,
+     "unionMad": 1.04,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.723,
+   "maxUnionMad": 5.35,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "tpl:free:community-chat",
+   "kind": "tpl",
+   "exportMs": 39058,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 504910,
+     "previewPx": 504017,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.9993662236834288,
+     "mad": 0.708,
+     "unionMad": 0.72,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 153452,
+     "previewPx": 152203,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.9967612022000365,
+     "mad": 0.754,
+     "unionMad": 1.63,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 500179,
+     "previewPx": 500659,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 0.9999960014314875,
+     "mad": 0.762,
+     "unionMad": 0.77,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 0.997,
+   "maxUnionMad": 1.63,
+   "maxMismatchPx": 0,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "tpl:rve:cinematic-title-intro",
+   "kind": "tpl",
+   "exportMs": 10178,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518389,
+     "previewPx": 518378,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.027,
+     "unionMad": 1.03,
+     "mismatchPx": 8,
+     "mismatchFrac": 0,
+     "mismatchPx0": 8,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518020,
+     "previewPx": 517987,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.919,
+     "unionMad": 0.92,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518149,
+     "previewPx": 518164,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.94,
+     "unionMad": 0.94,
+     "mismatchPx": 0,
+     "mismatchFrac": 0,
+     "mismatchPx0": 0,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.03,
+   "maxMismatchPx": 8,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  },
+  {
+   "id": "yt-circle-pointer",
+   "kind": "hf",
+   "exportMs": 16889,
+   "times": [
+    {
+     "t": 0.8,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 0.707,
+     "unionMad": 0.71,
+     "mismatchPx": 21,
+     "mismatchFrac": 0,
+     "mismatchPx0": 21,
+     "mismatchFrac0": 0,
+     "shift": [
+      0,
+      0
+     ]
+    },
+    {
+     "t": 1.6,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.396,
+     "unionMad": 1.4,
+     "mismatchPx": 3503,
+     "mismatchFrac": 0.0068,
+     "mismatchPx0": 3519,
+     "mismatchFrac0": 0.0068,
+     "shift": [
+      1,
+      0
+     ]
+    },
+    {
+     "t": 2.4,
+     "exportPx": 518400,
+     "previewPx": 518400,
+     "previewCoveredByExport": 1,
+     "exportCoveredByPreview": 1,
+     "mad": 1.396,
+     "unionMad": 1.4,
+     "mismatchPx": 3517,
+     "mismatchFrac": 0.0068,
+     "mismatchPx0": 3526,
+     "mismatchFrac0": 0.0068,
+     "shift": [
+      -1,
+      0
+     ]
+    }
+   ],
+   "parity": 1,
+   "maxUnionMad": 1.4,
+   "maxMismatchPx": 3517,
+   "status": "PASS",
+   "strictStatus": "PASS",
+   "note": "regression check: PASS",
+   "group": "regression"
+  }
+ ],
+ "regression": {
+  "ids": 30,
+  "pass": 30
+ },
+ "regressionNote": "30 currently-PASS ids (seeded random, 8 mask ids + 5 backdrop-filter ids + 8 scaled-root templates + others) re-measured with the final code; none regressed (pre-final run with the mask fix at S>1.5 caught mg:b30d07d4 and that gate was added)."
+}

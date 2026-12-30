@@ -727,7 +727,12 @@
     "features": {
       "page-design": "/guides/video-pages/page-design.webp",
       "customer-personalisation": "/guides/video-pages/customer-personalisation.webp",
-      "lead-form": "/guides/video-pages/lead-form.webp"
+      "lead-form": "/guides/video-pages/lead-form.webp",
+      "website-review-and-approval": "/guides/video-pages/website-review-and-approval.webp",
+      "featured-item-and-video": "/guides/video-pages/featured-item-and-video.webp",
+      "bulk-personalized-pages": "/guides/video-pages/bulk-personalized-pages.webp",
+      "analytics-headline-numbers-and-click-kinds": "/guides/video-pages/analytics-headline-numbers-and-click-kinds.webp",
+      "save-protection": "/guides/video-pages/save-protection.webp"
     },
     "overview": "/guides/video-pages/overview.webp"
   },
@@ -790,5 +795,31 @@
       "timeline": "/guides/smartchat/timeline.webp"
     },
     "overview": "/guides/smartchat/overview.webp"
+  },
+  "smartreports": {
+    "features": {
+      "free-site-audit": "/guides/smartreports/free-site-audit.webp",
+      "run-an-audit": "/guides/smartreports/run-an-audit.webp",
+      "free-audit-exports-and-annotated-screenshots": "/guides/smartreports/free-audit-exports-and-annotated-screenshots.webp",
+      "roi-calculator": "/guides/smartreports/roi-calculator.webp",
+      "search-performance-card": "/guides/smartreports/search-performance-card.webp",
+      "video-report": "/guides/smartreports/video-report.webp",
+      "market-scan": "/guides/smartreports/market-scan.webp",
+      "marketing-package": "/guides/smartreports/marketing-package.webp",
+      "new-business-audit-and-business-profile": "/guides/smartreports/new-business-audit-and-business-profile.webp",
+      "site-analysis-competitor-comparison-and-video-opportunities": "/guides/smartreports/site-analysis-competitor-comparison-and-video-opportunities.webp",
+      "recommendations-and-the-90-day-plan": "/guides/smartreports/recommendations-and-the-90-day-plan.webp",
+      "six-reports-and-downloads": "/guides/smartreports/six-reports-and-downloads.webp",
+      "sales-proposal-and-return-illustration": "/guides/smartreports/sales-proposal-and-return-illustration.webp",
+      "use-this-audit-next-steps": "/guides/smartreports/use-this-audit-next-steps.webp",
+      "competitor-speed-and-phone-layout": "/guides/smartreports/site-analysis-competitor-comparison-and-video-opportunities.webp",
+      "agency-logo-on-the-report-covers": "/guides/smartreports/agency-logo-on-the-report-covers.webp",
+      "eight-sections-and-the-jump-bar": "/guides/smartreports/overview.webp",
+      "market-scan-in-the-reports": "/guides/smartreports/market-scan-in-the-reports.webp",
+      "free-browser-voice": "/guides/smartreports/free-browser-voice.webp",
+      "brand-kit": "/guides/smartreports/brand-kit.webp",
+      "browser-ai-optional": "/guides/smartreports/browser-ai-optional.webp"
+    },
+    "overview": "/guides/smartreports/overview.webp"
   }
 }

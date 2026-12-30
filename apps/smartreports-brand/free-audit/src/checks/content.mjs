@@ -26,7 +26,7 @@ const shingles = (text) => { const w = text.toLowerCase().match(/[a-z0-9']+/g) |
 
 /** Pages that share a title or description, and pairs of pages whose text overlaps by 80% or more (Jaccard similarity of five-word runs). */
 export function duplicates(pages) {
-  const group = (get) => { const m = new Map(); for (const p of pages) { const t = String(get(p) || '').replace(/\s+/g, ' ').trim(); if (t.length > 3) m.set(t, (m.get(t) || 0) + 1); } return [...m].filter(([, n]) => n > 1).map(([text, count]) => ({ text, count })); };
+  const group = (get) => { const m = new Map(); for (const p of pages) { const t = String(get(p) || '').replace(/\s+/g, ' ').trim(); if (t.length > 3) { const e = m.get(t) || { count: 0, url: p.url }; e.count++; m.set(t, e); } } return [...m].filter(([, e]) => e.count > 1).map(([text, e]) => ({ text, count: e.count, url: e.url })); };
   const sets = pages.map((p) => ({ url: p.url, sh: shingles(pageText(p.$)) })).filter((x) => x.sh.size >= 40);
   const near = [];
   for (let i = 0; i < sets.length; i++) for (let j = i + 1; j < sets.length && near.length < 10; j++) {
@@ -45,8 +45,9 @@ export async function content(ctx) {
   const text = pageText($);
   const unreadable = pages.filter((p) => p.html && !readable(p)); // answered with an error (403, 429, 404, ...): their error text is not the site's content
   const counts = pages.filter(readable).map((p) => ({ url: p.url, words: wordsOf(pageText(p.$)).length }));
-  const thin = counts.filter((c) => c.words < 150).length;
-  out.push(thin === 0 ? f('pass', 'Every page checked has a healthy amount of text.') : f(thin > counts.length / 2 ? 'fail' : 'warn', `${thin} of ${counts.length} pages checked have fewer than 150 words.`, 'Expand thin pages with specifics: who it is for, what is included, prices, answers to common questions.', 2));
+  const thinPages = counts.filter((c) => c.words < 150);
+  const thin = thinPages.length;
+  out.push(thin === 0 ? f('pass', 'Every page checked has a healthy amount of text.') : f(thin > counts.length / 2 ? 'fail' : 'warn', `${thin} of ${counts.length} pages checked have fewer than 150 words (for example ${new URL(thinPages[0].url).pathname}, ${thinPages[0].words} words).`, 'Expand thin pages with specifics: who it is for, what is included, prices, answers to common questions.', 2, thinPages[0].url));
 
   if (unreadable.length) out.push(f('info', `${unreadable.length} page${unreadable.length > 1 ? 's' : ''} answered with an error or a refusal, so ${unreadable.length > 1 ? 'their' : 'its'} text was left out of the content measurements.`));
 
@@ -54,9 +55,9 @@ export async function content(ctx) {
   const readablePages = pages.filter(readable);
   const dupes = duplicates(readablePages);
   if (readablePages.length >= 2) {
-    if (dupes.titles.length) out.push(f('warn', `${dupes.titles.length} page title${dupes.titles.length > 1 ? 's are' : ' is'} used on more than one page (“${clip(dupes.titles[0].text, 50)}” on ${dupes.titles[0].count} pages).`, 'Give every page its own title that says what is on that page.'));
-    if (dupes.descriptions.length) out.push(f('warn', `${dupes.descriptions.length} meta description${dupes.descriptions.length > 1 ? 's are' : ' is'} repeated across pages.`, 'Write a short unique description for each page.', 0.5));
-    if (dupes.near.length) out.push(f('warn', `${dupes.near.length} pair${dupes.near.length > 1 ? 's' : ''} of pages have almost identical text (for example ${new URL(dupes.near[0].a).pathname} and ${new URL(dupes.near[0].b).pathname}, ${Math.round(dupes.near[0].similarity * 100)}% the same).`, 'Rewrite or merge near-duplicate pages. Search engines show only one of them, and it may not be the one you want.', 1.5));
+    if (dupes.titles.length) out.push(f('warn', `${dupes.titles.length} page title${dupes.titles.length > 1 ? 's are' : ' is'} used on more than one page (“${clip(dupes.titles[0].text, 50)}” on ${dupes.titles[0].count} pages).`, 'Give every page its own title that says what is on that page.', 1, dupes.titles[0].url));
+    if (dupes.descriptions.length) out.push(f('warn', `${dupes.descriptions.length} meta description${dupes.descriptions.length > 1 ? 's are' : ' is'} repeated across pages.`, 'Write a short unique description for each page.', 0.5, dupes.descriptions[0].url));
+    if (dupes.near.length) out.push(f('warn', `${dupes.near.length} pair${dupes.near.length > 1 ? 's' : ''} of pages have almost identical text (for example ${new URL(dupes.near[0].a).pathname} and ${new URL(dupes.near[0].b).pathname}, ${Math.round(dupes.near[0].similarity * 100)}% the same).`, 'Rewrite or merge near-duplicate pages. Search engines show only one of them, and it may not be the one you want.', 1.5, dupes.near[0].a));
     if (!dupes.titles.length && !dupes.descriptions.length && !dupes.near.length) out.push(f('pass', 'Every page checked has its own title, description and text.'));
   }
 
@@ -76,10 +77,12 @@ export async function content(ctx) {
   let latest = null;
   let posts = 0;
   let cadence = null;
+  let feedRead = false;
   if (feedHref) {
     try {
       const r = await ctx.fetch(abs(feedHref, baseOf(home)), { maxBytes: 600_000, timeoutMs: 8000 });
       if (r.status === 200) {
+        feedRead = true;
         const x = cheerio.load(r.text, { xmlMode: true });
         const dates = feedDates(x);
         posts = x('item, entry').length;
@@ -100,26 +103,28 @@ export async function content(ctx) {
   let files = 0;
   const kinds = new Set();
   let homeVideos = 0;
+  let videoPage = null; // the first page that has a video
   for (const p of readablePages) {
     p.$('iframe[src],iframe[data-src]').each((_, el) => {
       const src = p.$(el).attr('src') || p.$(el).attr('data-src') || '';
       if (!VIDEO_EMBED.test(src)) return;
       embeds++;
+      if (!videoPage) videoPage = p.url;
       if (p === home) homeVideos++;
       const hint = `${p.$(el).attr('title') || ''} ${src} ${p.$(el).parent().text().slice(0, 160)}`;
       for (const [re, kind] of VIDEO_KINDS) if (re.test(hint)) kinds.add(kind);
     });
-    const here = p.$('video').length; files += here; if (p === home) homeVideos += here;
+    const here = p.$('video').length; files += here; if (here && !videoPage) videoPage = p.url; if (p === home) homeVideos += here;
   }
   const hasOgVideo = Boolean($('meta[property="og:video"]').length);
   const videos = embeds + files + (hasOgVideo ? 1 : 0);
   const videoCta = readablePages.some((p) => p.$('a[href],button').toArray().some((e) => /\b(watch|see (it|how)|video|demo|tour|play)\b/i.test(p.$(e).text().trim()) && p.$(e).text().trim().length < 40));
   const missingKinds = ['explainer', 'demo', 'testimonial'].filter((k) => !kinds.has(k));
-  out.push(videos ? f('pass', `The site uses video (${embeds} embedded, ${files} hosted).`, undefined, 2) : f('warn', 'No video anywhere on the pages checked. Pages with video hold visitors longer and convert better.', 'Add a 30 to 60 second intro video to the homepage: who you are, what you do and how to get in touch.', 2));
-  if (videos && !homeVideos) out.push(f('warn', 'Video exists on other pages but the homepage, where most visitors start, has none.', 'Put the best video near the top of the homepage.', 1));
+  out.push(videos ? f('pass', `The site uses video (${embeds} embedded, ${files} hosted).`, undefined, 2, videoPage) : f('warn', 'No video anywhere on the pages checked. Pages with video hold visitors longer and convert better.', 'Add a 30 to 60 second intro video to the homepage: who you are, what you do and how to get in touch.', 2));
+  if (videos && !homeVideos) out.push(f('warn', 'Video exists on other pages but the homepage, where most visitors start, has none.', 'Put the best video near the top of the homepage.', 1, videoPage));
   if (videos && missingKinds.length) out.push(f('info', `Video opportunities: no ${missingKinds.map((k) => ({ explainer: 'explainer (what the business does)', demo: 'product or service demonstration', testimonial: 'customer testimonial' })[k]).join(', no ')} was recognised.`));
   if (!videos) out.push(f('info', 'Video opportunities: an explainer, a demonstration of the main service and short customer testimonials are the three that convert best for local businesses.'));
   if (videos && !videoCta) out.push(f('info', 'No button or link invites visitors to watch a video (for example “Watch how it works”).'));
 
-  return result('content', 'Content and video', out, { pages: counts, readingEase: ease, keywords, blog: { feed: feedHref || null, posts, latest: latest ? new Date(latest).toISOString() : null, cadence }, videos: { embeds, files, home: homeVideos, kinds: [...kinds], cta: videoCta }, videoOpportunity: !videos, duplicates: { titles: dupes.titles.length, descriptions: dupes.descriptions.length, near: dupes.near.slice(0, 5) } });
+  return result('content', 'Content and video', out, { pages: counts, readingEase: ease, keywords, blog: { feed: feedHref || null, feedRead, posts, latest: latest ? new Date(latest).toISOString() : null, cadence }, videos: { embeds, files, home: homeVideos, kinds: [...kinds], cta: videoCta }, videoOpportunity: !videos, duplicates: { titles: dupes.titles.length, descriptions: dupes.descriptions.length, near: dupes.near.slice(0, 5) } });
 }

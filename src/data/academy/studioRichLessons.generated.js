@@ -2836,7 +2836,7 @@ export const LESSONS_STUDIO = [
     "media": {
      "type": "image",
      "src": "/guides/microdrama-studio/overview.webp",
-     "label": "MicroDrama Studio screen"
+     "label": "SmartDrama screen"
     }
    },
    {

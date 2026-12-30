@@ -1,0 +1,16 @@
+{
+  "file": "dub-ja.mp4",
+  "lang": "ja",
+  "durationSec": 10.0078125,
+  "text": "こんにちは、セラようこそ、アクミシメンチェ製造を予約してる アクミリメントンというコーナー。",
+  "chunks": [
+    {
+      "text": "こんにちは、セラようこそ、アクミシメンチェ製造を予約してる アクミリメントンというコーナー。",
+      "startSec": 0,
+      "endSec": 8
+    }
+  ],
+  "whisperLastSegmentEndSec": 8,
+  "lastSoundSec": 6.21144,
+  "firstSoundSec": 0.583438
+}

@@ -1,0 +1,51 @@
+{
+  "row": "Estonian",
+  "language": "et",
+  "provider": "multi",
+  "voice": "M4",
+  "text": "Tere Anna, koosolek algab 3 minuti pärast. Kas oled valmis?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "M4",
+    "language": "et",
+    "mode": "wasm",
+    "at": 1797515836603
+  },
+  "generatedSec": 10.697,
+  "previewDurationSec": 5.383061,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Tere Anna koosolek algab 3 minuti pärast",
+    "Kas oled valmis"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -27.1,
+    "maxDb": -10.1
+  },
+  "whisper": {
+    "heard": "Tere Anna, kousole kalkab kolm minuti perast. Kas olad valmis?",
+    "similarity": 0.9,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "est",
+    "frames": {
+      "frame-0.png": "Your personalized video preview TERE ANNA KOOSOLEK ALGAB 3 MINUTI PARAST",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding KAS OLED VALMIS"
+    },
+    "letterRecall": 1
+  }
+}

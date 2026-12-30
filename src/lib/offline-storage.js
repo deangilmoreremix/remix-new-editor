@@ -197,9 +197,8 @@ export class OfflineStorageService {
    */
   async saveMedia(mediaData, file) {
     await this.ensureInit();
-    const transaction = this.db.transaction([this.stores.media], 'readwrite');
-    const store = transaction.objectStore(this.stores.media);
-
+    // Encode the file BEFORE the transaction opens: an IndexedDB transaction auto-commits while idle, so awaiting between
+    // transaction() and put() made every save fail with "The transaction has finished".
     const mediaEntry = {
       ...mediaData,
       id: mediaData.id || this.generateId(),
@@ -207,6 +206,9 @@ export class OfflineStorageService {
       file: await this.fileToBase64(file),
       synced_at: mediaData.synced_at || null // Track sync status
     };
+
+    const transaction = this.db.transaction([this.stores.media], 'readwrite');
+    const store = transaction.objectStore(this.stores.media);
 
     return new Promise((resolve, reject) => {
       const request = store.put(mediaEntry);

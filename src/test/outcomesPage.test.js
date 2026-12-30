@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import GUIDE_INDEX from '../data/studioGuideIndex.json';
 import GUIDE_VIDEOS from '../data/guideVideos.json';
-import { STUDIO_GOALS } from '../components/landing/studioGoals.js';
+import { NAV_GROUPS } from '../lib/studioRoutes.js';
+import { STUDIO_GOALS, outcomeSlugs } from '../components/landing/studioGoals.js';
 import { renderOutcomesHtml, outcomesHead, topBar } from '../components/guides/renderGuide.js';
 
 const total = GUIDE_INDEX.reduce((n, c) => n + c.guides.length, 0);
@@ -18,7 +19,7 @@ describe('Outcomes page', () => {
   });
 
   it('links every studio of every goal to its guide page', () => {
-    for (const slug of new Set(STUDIO_GOALS.flatMap((g) => g.slugs))) expect(html).toContain(`href="/studios/${slug}/"`);
+    for (const slug of new Set(STUDIO_GOALS.flatMap(outcomeSlugs))) expect(html).toContain(`href="/studios/${slug}/"`);
   });
 
   it('shows the tour length on studios that have a tour', () => {
@@ -30,7 +31,7 @@ describe('Outcomes page', () => {
     expect(h.canonical).toBe('https://smartvid.app/outcomes/');
     expect(h.title).toContain('Pick your outcome');
     const list = h.jsonLd.find((x) => x['@type'] === 'CollectionPage').mainEntity.itemListElement;
-    expect(list.length).toBe(new Set(STUDIO_GOALS.flatMap((g) => g.slugs)).size);
+    expect(list.length).toBe(new Set(STUDIO_GOALS.flatMap(outcomeSlugs)).size);
     expect(h.jsonLd.some((x) => x['@type'] === 'BreadcrumbList')).toBe(true);
   });
 
@@ -47,5 +48,26 @@ describe('Outcomes page', () => {
 
   it('the studio count is taken from the guides, with no count passed in', () => {
     expect(html).toContain(`${total} studios and`);
+  });
+
+  it('every menu studio with a guide is on the page', () => {
+    const hubs = new Set(['explore', 'apps', 'templates', 'library', 'content-library']);
+    const byRoute = new Map(GUIDE_INDEX.flatMap((c) => c.guides).map((g) => [g.route, g.slug]));
+    const missing = NAV_GROUPS.flatMap((g) => g.items)
+      .filter((it) => !hubs.has(it.id) && byRoute.has(it.id))
+      .filter((it) => !html.includes(`class="sg-tile" href="/studios/${byRoute.get(it.id)}/"`))
+      .map((it) => it.id);
+    expect(missing).toEqual([]);
+  });
+
+  it('every outcome has steps, needs, results and limits, with real slugs and at most 4 featured', () => {
+    const slugs = new Set(GUIDE_INDEX.flatMap((c) => c.guides).map((g) => g.slug));
+    for (const g of STUDIO_GOALS) {
+      expect(g.slugs.length, g.id).toBeLessThanOrEqual(4);
+      expect(g.steps?.length, g.id).toBeGreaterThanOrEqual(3);
+      expect(g.steps.length, g.id).toBeLessThanOrEqual(5);
+      for (const key of ['need', 'get', 'limits']) expect(g[key]?.length, `${g.id} ${key}`).toBeGreaterThan(0);
+      for (const slug of outcomeSlugs(g)) expect(slugs.has(slug), `${g.id} ${slug}`).toBe(true);
+    }
   });
 });

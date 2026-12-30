@@ -392,7 +392,7 @@ describe('practice library UI: detail card and practice payload', () => {
   });
 });
 
-describe('SmartSalesPracticeLibrary: the second view, the 40 sales scenarios', () => {
+describe('SmartSalesPracticeLibrary: the second view, the 56 sales scenarios', () => {
   const tab = (root, name) => [...root.querySelectorAll('[role="tab"]')].find((b) => b.textContent.startsWith(name));
 
   it('opens on the 25 industries, and the scenarios view is hidden and has loaded nothing yet', () => {

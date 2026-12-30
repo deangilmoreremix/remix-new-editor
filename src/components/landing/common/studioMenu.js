@@ -34,7 +34,7 @@ export const STUDIO_MENU_GROUPS = [
     hint: 'Make the video, then the sound',
     wide: true,
     sections: [
-      { label: 'Generate', items: ['video', 'cinema', 'animate', 'effects', 'ai-vfx'] },
+      { label: 'Generate', items: ['video', 'cinema', 'animate', 'effects', 'ai-vfx', 'smart-video-studio'] },
       { label: 'Ready-made formats', items: ['templates', 'cinema-template', 'zackd', 'microdrama', 'motion-director', 'video-agent'] },
       { label: 'Performance', items: ['avatar', 'lipsync'] },
       { label: 'Sound', items: ['audio'] },
@@ -62,6 +62,7 @@ export const STUDIO_MENU_GROUPS = [
 
 // Display name and one line under each studio.
 export const STUDIO_MENU_ITEMS = {
+  'smart-video-studio': ['Smart Video Studio', 'A generator for any model in the catalog', 'Bonus'],
   brand: ['Brand Studio', 'Paste a website, get a Brand DNA, build campaigns on it'],
   storyboard: ['Storyboard', 'Plan scenes as frames, then turn them into video'],
   director: ['Director', 'Chat with editing agents to cut an existing video'],
@@ -80,24 +81,24 @@ export const STUDIO_MENU_ITEMS = {
   templates: ['Templates', 'Pick one, add your media, generate'],
   'cinema-template': ['Cinema Templates', 'Ready-made cinematic templates: add your media and generate'],
   zackd: ['Zack D Studio', 'One curiosity question becomes a vertical explainer'],
-  microdrama: ['MicroDrama Studio', 'Turn one story idea into a short drama'],
+  microdrama: ['SmartDrama', 'Turn one story idea into a short drama'],
   'motion-director': ['Motion Director', 'Turn a product into an editable cinematic film'],
   'video-agent': ['Animation Agent', 'Describe an animation, get it rendered as an MP4'],
   avatar: ['Avatar Studio', 'Talking avatars from a photo and a script'],
   lipsync: ['Lip Sync', 'Make a portrait or video speak any audio'],
   audio: ['Audio Studio', 'Music, speech and sound effects'],
   timeline: ['Timeline Editor', 'Multi-track editing and rendering with AI tools'],
-  smartchat: ['SmartChat', 'Edit a video by chatting with an AI agent, with a full timeline editor'],
+  smartchat: ['SmartChat', 'Edit a video by chatting with an AI agent, with a full timeline editor', 'Bonus'],
   workbench: ['Workbench', 'Edit generations with motion cards, sound and AI chat'],
   videotools: ['Video Tools', 'Upscale, extend, translate and clean up videos'],
-  'media-hub': ['SmartDownloader', 'Bring in video you have the right to use from a link'],
+  'media-hub': ['SmartDownloader', 'Bring in video you have the right to use from a link', 'Bonus'],
   library: ['Library', 'Everything you generated and uploaded'],
   'content-library': ['Content', 'Saved generations, uploads, PDFs and stock media'],
   outreach: ['Video Outreach', 'Record once, greet every contact by name', 'Upgrade'],
   smartwarmupai: ['SmartWarmupAI', 'Warm up mailboxes and send cold email sequences', 'Upgrade'],
-  smartreports: ['SmartReports', 'Audit a local business, scan a market, export the report'],
+  smartreports: ['SmartReports', 'Audit a local business, scan a market, export the report', 'Bonus'],
   agentsdr: ['SmartAgentSDR', 'AI sales development: leads, outreach, AI CRM', 'Upgrade'],
-  smartsales: ['SmartSales AI', 'Rehearse sales calls out loud against an AI buyer', 'Upgrade'],
+  smartsales: ['SmartSales AI', 'Rehearse sales calls out loud against an AI buyer', 'Bonus'],
   social: ['SmartSocial', 'Plan, create, approve and publish social content in one workspace'],
   'website-builder': ['Website Builder', 'Build and publish a website from a prompt'],
   viral: ['Smart Video Viral', 'A feed of trending prompts to open in a studio', 'Upgrade'],
@@ -174,7 +175,7 @@ function buildItem(id, { navigate, onPick }) {
     title.appendChild(
       el(
         'span',
-        'flex-shrink-0 whitespace-nowrap rounded-full border border-purple-400/50 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-purple-300',
+        `flex-shrink-0 whitespace-nowrap rounded-full border px-1.5 py-px text-[10px] font-bold uppercase tracking-wide ${badge === 'Bonus' ? 'border-amber-400 bg-amber-400 text-black' : 'border-purple-400/50 text-purple-300'}`,
         badge,
       ),
     );
@@ -218,7 +219,7 @@ export function buildStudioMenu({ navigate }) {
   // Fixed under the sticky 4rem header, so the nav's own overflow never clips it.
   const panel = el(
     'div',
-    'fixed left-1/2 top-[4.5rem] z-50 hidden w-[min(66rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#070707] p-4 shadow-2xl max-h-[calc(100vh-5.5rem)] overflow-y-auto',
+    'fixed left-1/2 top-[4.5rem] z-50 hidden w-[min(66rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#070707] p-4 shadow-2xl max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain',
   );
   panel.setAttribute('role', 'region');
   panel.setAttribute('aria-label', 'All studios, in the order you make a video');

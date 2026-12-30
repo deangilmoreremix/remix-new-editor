@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "language": "en",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.9
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.3,
+      "end": 2.74,
+      "text": "Hello Alex this video was made just",
+      "words": [
+        {
+          "text": "Hello",
+          "start": 0.3,
+          "end": 0.64
+        },
+        {
+          "text": "Alex",
+          "start": 0.64,
+          "end": 1.08
+        },
+        {
+          "text": "this",
+          "start": 1.24,
+          "end": 1.56
+        },
+        {
+          "text": "video",
+          "start": 1.56,
+          "end": 1.86
+        },
+        {
+          "text": "was",
+          "start": 1.86,
+          "end": 2.06
+        },
+        {
+          "text": "made",
+          "start": 2.06,
+          "end": 2.38
+        },
+        {
+          "text": "just",
+          "start": 2.38,
+          "end": 2.74
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 2.74,
+      "end": 4.4,
+      "text": "for you and ABC Roofing",
+      "words": [
+        {
+          "text": "for",
+          "start": 2.74,
+          "end": 2.98
+        },
+        {
+          "text": "you",
+          "start": 2.98,
+          "end": 3.24
+        },
+        {
+          "text": "and",
+          "start": 3.24,
+          "end": 3.62
+        },
+        {
+          "text": "ABC",
+          "start": 3.62,
+          "end": 4.06
+        },
+        {
+          "text": "Roofing",
+          "start": 4.06,
+          "end": 4.4
+        }
+      ]
+    }
+  ]
+}

@@ -65,3 +65,25 @@ describe('presenter window layout', () => {
     expect(Math.abs(full.left + full.size / 2 - WIDTH / 2)).toBeLessThanOrEqual(1);
   });
 });
+
+describe('presenter place is kept per studio (VO-06)', () => {
+  const mem = () => { const m = new Map(); return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
+  it('saving in one studio does not move the window in another', async () => {
+    const { loadPresenter, savePresenter } = await import('../presenterLayout.js');
+    const st = mem();
+    savePresenter({ shape: 'rect', layout: { size: 0.3, left: 0.5, bottom: 0.1 } }, st, 'outreach');
+    expect(loadPresenter(st, 16 / 9, 'outreach').shape).toBe('rect');
+    expect(loadPresenter(st, 16 / 9, 'timeline').shape).toBe('circle');
+    expect(loadPresenter(st, 16 / 9, '').shape).toBe('circle');
+  });
+  it('a studio starts from the older shared value without losing or changing it', async () => {
+    const { loadPresenter, savePresenter } = await import('../presenterLayout.js');
+    const st = mem();
+    savePresenter({ shape: 'rounded', layout: { size: 0.25, left: 0.4, bottom: 0.2 } }, st); // the old shared key
+    const before = st.m.get('recorder-presenter');
+    expect(loadPresenter(st, 16 / 9, 'outreach').shape).toBe('rounded');
+    savePresenter({ shape: 'circle', layout: { size: 0.2, left: 0.03, bottom: 0.05 } }, st, 'outreach');
+    expect(st.m.get('recorder-presenter')).toBe(before); // untouched
+    expect(loadPresenter(st, 16 / 9, 'timeline').shape).toBe('rounded'); // another studio still sees the old value
+  });
+});

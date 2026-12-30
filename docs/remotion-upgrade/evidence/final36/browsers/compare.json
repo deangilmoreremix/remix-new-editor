@@ -1,0 +1,212 @@
+{
+ "16x9": {
+  "chromium": {
+   "audio": {
+    "duration": 5.013,
+    "pip_onset_s": 0.9985,
+    "pip_amp": 0.502,
+    "music_1k_onset_s": 0.2656,
+    "music_amp": 0.401
+   }
+  },
+  "webkit": {
+   "still_text": {
+    "glyphs": [
+     43,
+     43
+    ],
+    "dx_mean": -1.85,
+    "dy_mean": -0.35,
+    "max_px": 4.03,
+    "p95_px": 3.61,
+    "median_px": 1.91
+   },
+   "still_colour": {
+    "mean_signed_rgb": [
+     0.19,
+     0.16,
+     0.22
+    ],
+    "flat_signed_rgb": [
+     0.22,
+     0.17,
+     0.18
+    ],
+    "mean_abs": 1.17,
+    "flat_max_abs": 252,
+    "flat_px": 1592403
+   },
+   "video": "missing"
+  },
+  "firefox": {
+   "still_text": {
+    "glyphs": [
+     43,
+     43
+    ],
+    "dx_mean": 0.03,
+    "dy_mean": 0.59,
+    "max_px": 1.12,
+    "p95_px": 1.06,
+    "median_px": 0.91
+   },
+   "still_colour": {
+    "mean_signed_rgb": [
+     -0.01,
+     -0.03,
+     0.01
+    ],
+    "flat_signed_rgb": [
+     0.04,
+     0.04,
+     0.02
+    ],
+    "mean_abs": 0.59,
+    "flat_max_abs": 233,
+    "flat_px": 1592403
+   },
+   "video_frame_text": {
+    "glyphs": [
+     43,
+     43
+    ],
+    "dx_mean": 0.01,
+    "dy_mean": 0.62,
+    "max_px": 1.09,
+    "p95_px": 1.04,
+    "median_px": 0.9
+   },
+   "video_frame_colour": {
+    "mean_signed_rgb": [
+     -0.01,
+     -2.04,
+     -0.76
+    ],
+    "flat_signed_rgb": [
+     0.37,
+     -2.04,
+     -0.57
+    ],
+    "mean_abs": 5.63,
+    "flat_max_abs": 237,
+    "flat_px": 1399010
+   },
+   "audio": {
+    "duration": 5.013,
+    "pip_onset_s": 0.9985,
+    "pip_amp": 0.502,
+    "music_1k_onset_s": 0.2656,
+    "music_amp": 0.4
+   },
+   "audio_offset_vs_chromium_ms": {
+    "pip_onset_s": 0.0,
+    "music_1k_onset_s": 0.0
+   }
+  }
+ },
+ "9x16": {
+  "chromium": {
+   "audio": {
+    "duration": 5.013,
+    "pip_onset_s": 0.9985,
+    "pip_amp": 0.502,
+    "music_1k_onset_s": 0.2656,
+    "music_amp": 0.401
+   }
+  },
+  "webkit": {
+   "still_text": {
+    "glyphs": [
+     43,
+     43
+    ],
+    "dx_mean": 0.13,
+    "dy_mean": -0.02,
+    "max_px": 2.08,
+    "p95_px": 1.67,
+    "median_px": 1.06
+   },
+   "still_colour": {
+    "mean_signed_rgb": [
+     0.23,
+     0.18,
+     0.2
+    ],
+    "flat_signed_rgb": [
+     0.22,
+     0.17,
+     0.2
+    ],
+    "mean_abs": 1.32,
+    "flat_max_abs": 246,
+    "flat_px": 1766637
+   },
+   "video": "missing"
+  },
+  "firefox": {
+   "still_text": {
+    "glyphs": [
+     43,
+     43
+    ],
+    "dx_mean": 0.03,
+    "dy_mean": 0.39,
+    "max_px": 1.5,
+    "p95_px": 1.32,
+    "median_px": 0.13
+   },
+   "still_colour": {
+    "mean_signed_rgb": [
+     -0.17,
+     -0.11,
+     -0.05
+    ],
+    "flat_signed_rgb": [
+     -0.12,
+     -0.06,
+     -0.02
+    ],
+    "mean_abs": 0.68,
+    "flat_max_abs": 236,
+    "flat_px": 1766637
+   },
+   "video_frame_text": {
+    "glyphs": [
+     43,
+     43
+    ],
+    "dx_mean": 0.04,
+    "dy_mean": 0.4,
+    "max_px": 1.5,
+    "p95_px": 1.29,
+    "median_px": 0.12
+   },
+   "video_frame_colour": {
+    "mean_signed_rgb": [
+     -2.22,
+     -5.34,
+     -1.16
+    ],
+    "flat_signed_rgb": [
+     -2.43,
+     -5.93,
+     -1.13
+    ],
+    "mean_abs": 4.99,
+    "flat_max_abs": 240,
+    "flat_px": 1592964
+   },
+   "audio": {
+    "duration": 5.013,
+    "pip_onset_s": 0.9985,
+    "pip_amp": 0.502,
+    "music_1k_onset_s": 0.2656,
+    "music_amp": 0.4
+   },
+   "audio_offset_vs_chromium_ms": {
+    "pip_onset_s": 0.0,
+    "music_1k_onset_s": 0.0
+   }
+  }
+ }
+}

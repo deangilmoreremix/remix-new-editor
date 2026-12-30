@@ -37,7 +37,7 @@ await page.route('**/__a/**', (route) => {
   return route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': 'audio/wav', 'access-control-allow-origin': '*', 'accept-ranges': 'none' } })
 })
 await page.goto(`http://127.0.0.1:${process.env.PORT ?? 5341}/browsers.html${process.env.PRODUCT ? "?product=1" : ""}`, { waitUntil: 'load' })
-await page.waitForFunction(() => window.__ready === true && window.__probeReady === true)
+await page.waitForFunction(() => window.__ready === true && window.__probeReady === true, null, { timeout: 180000 })
 fs.writeFileSync(`${outDir}/gains.json`, JSON.stringify(await page.evaluate((s) => window.__gains(s), spec)))
 await page.evaluate((s) => window.__mountLive(s), spec)
 await page.evaluate(() => { window.__samples = []; const t0 = performance.now(); window.__iv = setInterval(() => { const st = window.__playerState?.(); if (st) window.__samples.push([Math.round(performance.now() - t0), st.frame, st.playing ? 1 : 0]) }, 50) })
@@ -50,6 +50,8 @@ console.log('play button box', JSON.stringify(box))
 const tClick = Date.now()
 if (box) await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); else await page.locator('#stage').click()
 console.log('clicked, state', JSON.stringify(await page.evaluate(() => window.__playerState())))
+// Diagnostic: STALL_MS=<ms>[@<delay ms after click>] blocks the page's main thread once (a busy machine / a long task), to see what the audio clock lead does to the ramps.
+if (process.env.STALL_MS) { const [ms, at] = process.env.STALL_MS.split('@').map(Number); await page.evaluate(([m, a]) => { setTimeout(() => { const t = performance.now(); while (performance.now() - t < m); }, a || 300) }, [ms, at || 300]) }
 for (let i = 0; i < 150; i++) {
   await new Promise((r) => setTimeout(r, 100))
   const st = await page.evaluate(() => window.__playerState())

@@ -16,7 +16,7 @@ function RealtorNav({ brand, tagline, logo, links, ctaLabel, ctaUrl }) {
   return (
     <nav className="pk-nav rl-nav" aria-label="Site">
       <a className="pk-brand rl-brand" href="#top">
-        {logoUrl ? <img src={logoUrl} alt="" width="36" height="40" /> : null}
+        {logoUrl ? <img loading="lazy" decoding="async" src={logoUrl} alt="" width="36" height="40" /> : null}
         <span><b>{t(brand)}</b>{tagline ? <small>{t(tagline)}</small> : null}</span>
       </a>
       <ul className="pk-nav-links rl-links">

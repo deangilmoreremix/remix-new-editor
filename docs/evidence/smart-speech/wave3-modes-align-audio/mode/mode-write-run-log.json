@@ -1,0 +1,232 @@
+[
+  {
+    "t": "2026-12-17T17:20:47.536Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T17:20:56.141Z",
+    "k": "console.log",
+    "v": "[native-video] renderer playback backend: HTML video"
+  },
+  {
+    "t": "2026-12-17T17:20:59.637Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1797528059633_i9ydx8jc.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: bl"
+  },
+  {
+    "t": "2026-12-17T17:21:01.766Z",
+    "k": "http 404",
+    "v": "http://127.0.0.1:3224/api/timeline-llm"
+  },
+  {
+    "t": "2026-12-17T17:21:08.421Z",
+    "k": "modes in the Timeline Editor",
+    "v": [
+      "add",
+      "replace",
+      "video",
+      "scenes",
+      "speakers",
+      "human",
+      "hybrid",
+      "bookends",
+      "write"
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:10.139Z",
+    "k": "script: marketing",
+    "v": [
+      "Welcome to Acme Dental.",
+      "Acme Dental offers family dentistry.",
+      "It is made for busy parents.",
+      "The main benefit: visits that fit around school hours.",
+      "Here is the offer: a free whitening consultation.",
+      "Book your visit this week."
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:11.120Z",
+    "k": "script: product",
+    "v": [
+      "Acme Dental offers family dentistry.",
+      "First, pick a time online.",
+      "Then, come in for a check up.",
+      "Next, leave with a clear plan.",
+      "The main benefit: visits that fit around school hours.",
+      "Book your visit this week."
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:12.164Z",
+    "k": "script: service",
+    "v": [
+      "Acme Dental offers family dentistry.",
+      "It is made for busy parents.",
+      "The main benefit: visits that fit around school hours.",
+      "Here is the offer: a free whitening consultation.",
+      "Book your visit this week.",
+      "Call 555 0100."
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:13.265Z",
+    "k": "script: outreach",
+    "v": [
+      "Hi {{firstName}}, this short video is for {{companyName}}.",
+      "Acme Dental offers family dentistry.",
+      "The main benefit: visits that fit around school hours.",
+      "Here is the offer: a free whitening consultation.",
+      "Book your visit this week.",
+      "Thank you, {{firstName}}."
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:13.276Z",
+    "k": "outreach fallbacks",
+    "v": [
+      "Hi there, this short video is for you.",
+      "Thank you for watching."
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:14.229Z",
+    "k": "script: vsl",
+    "v": [
+      "Struggling with long waits at the dentist?",
+      "Acme Dental offers family dentistry.",
+      "The main benefit: visits that fit around school hours.",
+      "Here is what Maria says about Acme Dental.",
+      "“They were kind and quick with my kids.”",
+      "Here is the offer: a free whitening consultation.",
+      "Book your visit this week."
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:15.194Z",
+    "k": "script: educational",
+    "v": [
+      "In this video you will learn how a check up works.",
+      "First, pick a time online.",
+      "Then, come in for a check up.",
+      "Next, leave with a clear plan.",
+      "To recap: pick a time online, then come in for a check up, then leave with a clear plan.",
+      "Thanks for watching."
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:16.184Z",
+    "k": "script: testimonial",
+    "v": [
+      "Here is what Maria says about Acme Dental.",
+      "“They were kind and quick with my kids.”"
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:17.028Z",
+    "k": "script: cta",
+    "v": [
+      "Book your visit this week.",
+      "Here is the offer: a free whitening consultation.",
+      "Visit acmedental.example.",
+      "Call 555 0100."
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:17.793Z",
+    "k": "create a script for me",
+    "v": {
+      "note": "Script for you (video sales letter): 7 lines written from what you typed. Check each line, then approve it.",
+      "auto": [
+        "Struggling with long waits at the dentist?",
+        "Acme Dental offers family dentistry.",
+        "The main benefit: visits that fit around school hours.",
+        "Here is what Maria says about Acme Dental.",
+        "“They were kind and quick with my kids.”",
+        "Here is the offer: a free whitening consultation.",
+        "Book your visit this week."
+      ]
+    }
+  },
+  {
+    "t": "2026-12-17T17:21:18.301Z",
+    "k": "call-to-action lines",
+    "v": [
+      "Book your visit this week.",
+      "Here is the offer: a free whitening consultation.",
+      "Visit acmedental.example.",
+      "Call 555 0100."
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:19.366Z",
+    "k": "one sentence written again",
+    "v": {
+      "before": "Acme Dental offers family dentistry.",
+      "after": "With Acme Dental, you get family dentistry."
+    }
+  },
+  {
+    "t": "2026-12-17T17:21:20.394Z",
+    "k": "after Shorten to the scene",
+    "v": {
+      "countBefore": "Line 1: 29 words, room for about 22 in 9.0 s",
+      "wordsBefore": 29,
+      "wordsAfter": 27,
+      "note": "Shortened from 29 to 27 words (removed: very, really); room for 22. Shortened as far as is safe; the line is still longer than the scene. Nothing was cut off. Approve it again.",
+      "text": "Welcome to Acme Dental, where we are happy to help families with simple and friendly dentistry. Book your visit this week and get a free whitening consultation."
+    }
+  },
+  {
+    "t": "2026-12-17T17:21:21.328Z",
+    "k": "after Expand to the scene",
+    "v": {
+      "wordsBefore": 4,
+      "wordsAfter": 21,
+      "note": "Expanded from 4 to 21 words using only what you typed (benefit, offer); room for 22. Approve it again.",
+      "text": "Welcome to Acme Dental. The main benefit: visits that fit around school hours. Here is the offer: a free whitening consultation."
+    }
+  },
+  {
+    "t": "2026-12-17T17:21:22.173Z",
+    "k": "lines to speak",
+    "v": [
+      "Book your visit this week.",
+      "Here is the offer: a free whitening consultation."
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:22.583Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-17T17:21:22.638Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3224/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T17:21:39.575Z",
+    "k": "audio blobs",
+    "v": [
+      "mode-write-audio-0.wav",
+      "mode-write-audio-1.wav",
+      "mode-write-audio-2.wav",
+      "mode-write-audio-3.wav"
+    ]
+  },
+  {
+    "t": "2026-12-17T17:21:44.889Z",
+    "k": "whisper",
+    "v": [
+      {
+        "lang": "w0__en",
+        "similarity": 1,
+        "expected": "Book your visit this week.",
+        "heard": "Book your visit this week.",
+        "id": "w0"
+      }
+    ]
+  }
+]

@@ -157,7 +157,10 @@ export function createRenderGate() {
 
 async function defaultRender(options: WebExportOptions): Promise<WebExportResult> {
   const { exportPersonalizedVideo } = await import('../../webExport')
-  return exportPersonalizedVideo(options)
+  // The Animated GIF / Animated WebP choice of the export settings also applies to the batch (files are named .gif / .webp); MP4 and WebM stay as they were.
+  // Size (720p/1080p), codec and quality of the export settings apply too, the same options a single render gets (`resolveExportOptions`).
+  const { getExportPrefs, resolveExportOptions } = await import('../../exportPrefs')
+  return exportPersonalizedVideo({ ...options, ...resolveExportOptions(getExportPrefs(), options.inputProps.settings) })
 }
 
 /** The queue processor: plug into `new BatchPersonalizationQueue({ processor, concurrency })`. */

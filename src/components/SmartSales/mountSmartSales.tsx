@@ -8,6 +8,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import './smartsales-theme.css';
 import { FreePractice } from './FreePractice';
 import { LocalAI } from './LocalAI';
+import { SmartSalesAcademy, type AcademyPracticeContext } from './SmartSalesAcademy';
 import { SalesScenarioLibrary, type ScenarioPracticeRequest } from './SalesScenarioLibrary';
 import { SmartSalesDashboard } from './SmartSalesDashboard';
 import { SmartSalesPreferencesPanel } from './SmartSalesPreferencesPanel';
@@ -16,10 +17,11 @@ import { useSmartSalesStorage } from './useSmartSalesStorage';
 import { useSmartSalesPreferences } from './usePreferences';
 import { practiceContext, type PracticeContext } from '../../lib/smartsalesContext';
 import { clearBriefing, peekBriefing, type PracticeBriefing } from '../../lib/smartsales/briefing';
+import { importLegacyAcademyProgress } from '../../lib/smartsalesAcademyMigration';
 import { relevantObjectionIds } from '../../lib/smartsales/pitch';
 import { HOSTED_VIEWS, type HostedViewId } from '../../lib/smartsales/hostedRoutes';
 
-export type LocalPanelKind = 'free' | 'local' | 'dashboard' | 'settings' | 'scenarios';
+export type LocalPanelKind = 'free' | 'local' | 'dashboard' | 'settings' | 'scenarios' | 'academy';
 export interface LocalPanelProps {
   customerId: string;
   /** Bumped by the page each time the Progress tab is opened, so it reads the calls saved since it was last shown (the panel stays mounted). */
@@ -28,6 +30,8 @@ export interface LocalPanelProps {
   search?: string;
   /** Context handed over by the Academy / Library / Progress tabs. */
   context?: PracticeContext;
+  /** Academy: opens this module (Progress' "Open module"). `n` changes per request so the same module can be asked for twice. */
+  lessonRequest?: { id: string; n: number } | null;
   onOpenLesson?: (lessonId: string) => void;
   onPractice?: (payload: Record<string, unknown>) => void;
   onOpenLibrary?: () => void;
@@ -113,6 +117,37 @@ function FreeTab({ customerId, search = '', context: external }: LocalPanelProps
   );
 }
 
+/** Local AI: the deep link and the Academy / Library / studio hand-offs fill its pickers, the same way they fill Free Practice. */
+function LocalTab({ customerId, search = '', context: external }: LocalPanelProps) {
+  const link = useMemo(() => readDeepLink(search), [search]);
+  const briefing = useMemo(() => (link ? briefingFor(link.context) : null), [link]);
+  const context = useMemo<PracticeContext>(() => {
+    if (external && Object.keys(external).length) return external;
+    if (!link) return {};
+    const objectionId = link.intent === 'objections' ? link.context.objectionId || (briefing ? relevantObjectionIds(briefing)[0] : undefined) : link.context.objectionId;
+    return practiceContext({ ...link.context, industryId: link.context.industryId || briefing?.industryId, objectionId });
+  }, [link, briefing, external]);
+  return <Wrap><LocalAI customerId={customerId} context={context} briefing={briefing} /></Wrap>;
+}
+
+/** The React Academy (per-customer IndexedDB). Progress the old vanilla Academy kept in this browser is imported once first. */
+function AcademyTab({ customerId, lessonRequest, onPractice }: LocalPanelProps) {
+  const [ready, setReady] = useState(false);
+  const { storage } = useSmartSalesStorage(customerId);
+  useEffect(() => {
+    let cancelled = false;
+    setReady(false);
+    (async () => {
+      // Never block the lessons on the import: a browser that stalls IndexedDB opens the Academy after a moment, and the import is retried next time.
+      try { if (storage) await Promise.race([importLegacyAcademyProgress(storage), new Promise((resolve) => setTimeout(resolve, 3000))]); } catch { /* the Academy still opens; the old key is left as it was */ }
+      if (!cancelled) setReady(true);
+    })();
+    return () => { cancelled = true; };
+  }, [storage]);
+  if (!ready) return <Wrap><p className="p-6 text-sm text-ss-ink2">Loading your lessons…</p></Wrap>;
+  return <Wrap><SmartSalesAcademy customerId={customerId} openLesson={lessonRequest} onPractice={onPractice as ((ctx: AcademyPracticeContext) => void) | undefined} /></Wrap>;
+}
+
 function HistoryTab({ customerId, onOpenLesson, onPractice, shown }: LocalPanelProps) {
   return <Wrap><SmartSalesDashboard key={shown ?? 0} customerId={customerId} onOpenLesson={onOpenLesson} onPractice={onPractice as never} /></Wrap>;
 }
@@ -192,13 +227,14 @@ function Panel({ kind, ...props }: LocalPanelProps & { kind: LocalPanelKind }) {
   const body = useMemo(() => {
     switch (kind) {
       case 'free': return <FreeTab {...props} />;
-      case 'local': return <Wrap><LocalAI customerId={props.customerId} /></Wrap>;
+      case 'local': return <LocalTab {...props} />;
+      case 'academy': return <AcademyTab {...props} />;
       // The Library's second view: lists the 40 sales scenarios and hands one to Free Practice. It starts nothing and makes no request.
       case 'scenarios': return <div className="w-full text-ss-ink" data-smartsales-local><SalesScenarioLibrary onPractice={props.onPractice as ((req: ScenarioPracticeRequest) => void) | undefined} /></div>;
       case 'dashboard': return <HistoryTab {...props} />;
       default: return <SettingsTab {...props} />;
     }
-  }, [kind, props.customerId, props.search, props.context, props.keyState, props.shown]);
+  }, [kind, props.customerId, props.search, props.context, props.keyState, props.shown, props.lessonRequest]);
   return body;
 }
 

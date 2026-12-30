@@ -93,7 +93,8 @@ describe('rve-blinds-transition in export-compat mode', () => {
     expect(preview).not.toContain('data-render-error')
     expect(exp).not.toContain('data-render-error')
     expect((preview.match(/rotateX\(/g) ?? []).length).toBe(8)
-    expect((exp.match(/rotateX\(/g) ?? []).length).toBe(8)
+    // slice final37: the web renderer cannot draw the 3D slats at the design perspective, so the export draws them as flat affine bands (no rotateX); the preview keeps 8 rotateX()
+    expect((exp.match(/rotateX\(/g) ?? []).length + (exp.match(/matrix\(/g) ?? []).length).toBeGreaterThanOrEqual(8)
   })
 })
 
@@ -134,13 +135,59 @@ describe('slice designs2: the 19 designs that differed more than 5% from their p
     }
   })
 
-  it('opacity groups: the faded cards/scenes carry the group marker in the export only (masonry, gallery, carousel, zoom-through, shatter, ink-spread, gradient-text-sweep)', async () => {
-    for (const [id, frame] of [['rve-masonry-gallery', 40], ['rve-gallery-grid', 40], ['rve-image-carousel', 40], ['rve-zoom-through', 20], ['shatter-reveal', 20], ['scene-shatter-reveal', 20], ['ink-spread-transition', 40], ['gradient-text-sweep', 20]] as const) {
+  it('opacity groups: the faded cards/scenes carry the group marker in the export only (masonry, gallery, carousel, zoom-through, ink-spread, gradient-text-sweep)', async () => {
+    for (const [id, frame] of [['rve-masonry-gallery', 40], ['rve-gallery-grid', 40], ['rve-image-carousel', 40], ['rve-zoom-through', 20], ['ink-spread-transition', 40], ['gradient-text-sweep', 20]] as const) {
       const preview = await html(id, frame, false)
       const exp = await html(id, frame, true)
       expect(exp).not.toContain('data-render-error')
       expect(preview).not.toContain('data-export-group-marker')
-      expect(exp).toContain('data-export-group-marker')
+      // masonry: the cards are drawn on one canvas in the export (slice final25), the DOM cards are hidden measuring copies
+      if (id === 'rve-masonry-gallery') expect(exp).toContain('data-export-masonry-canvas')
+      else expect(exp).toContain('data-export-group-marker')
+    }
+  })
+
+  it('rve-masonry-gallery: the export draws the cards on one canvas (hidden, untransformed DOM copies); the preview keeps the scaled, faded DOM cards', async () => {
+    const preview = await html('rve-masonry-gallery', 40, false)
+    const exp = await html('rve-masonry-gallery', 40, true)
+    expect(exp).not.toContain('data-render-error')
+    expect(preview).not.toContain('data-export-masonry-canvas')
+    expect(preview).toMatch(/transform:\s*scale\(/)
+    expect(exp).toContain('data-export-masonry-canvas')
+    const scales = (h: string) => (h.match(/transform:\s*scale\(/g) ?? []).length
+    expect(scales(preview) - scales(exp)).toBe(6) // the six cards
+    expect(exp).toMatch(/opacity:\s*0[;"]/)
+  })
+
+  it('shatter-reveal / scene-shatter-reveal: while the fragments move the export draws them on one canvas (hidden unrotated measuring tile in the DOM), and so are the settled frames (one window, the shadow drawn once by the canvas); the preview keeps the DOM fragments', async () => {
+    for (const id of ['shatter-reveal', 'scene-shatter-reveal']) {
+      const preview = await html(id, 20, false)
+      const moving = await html(id, 20, true)
+      const settled = await html(id, 140, true)
+      expect(moving, id).not.toContain('data-render-error')
+      expect(preview, id).not.toContain('data-export-shatter-canvas')
+      expect(moving, id).toContain('data-export-shatter-canvas')
+      expect(moving, id).toContain('data-shatter-title')
+      // one measuring fragment instead of 36 rotated, clipped, faded ones
+      expect((preview.match(/overflow:\s*hidden/g) ?? []).length - (moving.match(/overflow:\s*hidden/g) ?? []).length, id).toBe(35)
+      expect(settled, id).toContain('data-export-shatter-canvas')
+      expect(settled, id).not.toContain('data-export-text-shadow')
+      expect(((await html(id, 140, false)).match(/data-shatter-title/g) ?? []).length, id).toBe(36)
+      expect((settled.match(/data-shatter-title/g) ?? []).length, id).toBe(1)
+    }
+  })
+
+  it('rve-credits-roll: the two edge fades come after the scrolling list in DOM order (the renderer ignores z-index), in the preview too (same stacking there: z-index 2)', async () => {
+    for (const compat of [false, true]) {
+      const out = await html('rve-credits-roll', 60, compat)
+      expect(out).not.toContain('data-render-error')
+      const list = out.indexOf('translateY(')
+      const fadeTop = out.indexOf('linear-gradient(rgb')
+      const fadeBottom = out.indexOf('linear-gradient(to top')
+      expect(list).toBeGreaterThan(-1)
+      expect(fadeTop).toBeGreaterThan(list)
+      expect(fadeBottom).toBeGreaterThan(fadeTop)
+      expect((out.match(/z-index:\s*2/g) ?? []).length).toBe(2)
     }
   })
 
@@ -210,6 +257,21 @@ describe('slice designs3 export-only variants and headline caps', () => {
     expect(exp).toMatch(/aria-hidden="true"[^>]*style="[^"]*blur\(/)
     expect(preview).toContain('-webkit-text-stroke')
     expect(exp).toContain('-webkit-text-stroke')
+  })
+
+  it('slice final22 rve-title-split: the blurred glow copy is kept on one line in the export when the headline fits (it wrapped a word early on 21:9); the preview has no copy', async () => {
+    const exp = await html('rve-title-split', 60, true)
+    expect(exp).toMatch(/aria-hidden="true"[^>]*style="[^"]*white-space: nowrap/)
+    expect((await html('rve-title-split', 60, false))).not.toContain('white-space: nowrap')
+  })
+
+  it('slice final22 social-reel: the brand-tinted backdrop beside the stage is a sized gradient in the export (21:9 showed the default stage colour, 24% off), the preview keeps the off-centre gradient', async () => {
+    const preview = await html('social-reel', 30, false)
+    const exp = await html('social-reel', 30, true)
+    expect(preview).toMatch(/background: radial-gradient\(120% 120% at 50% 0%[^>]*data-batch3a-backdrop/)
+    expect(exp).toContain('data-batch3a-backdrop')
+    expect(exp).not.toMatch(/background: radial-gradient\(120% 120% at 50% 0%[^>]*data-batch3a-backdrop/)
+    expect(exp).toMatch(/data-batch3a-backdrop="true"><div style="position: absolute; left: -[\d.]+px; top: -[\d.]+px; [^"]*background: radial-gradient\(rgb/)
   })
 
   it('social-reel, gradient-text-sweep, floating-bubble-text and shatter-reveal show a 39-character headline in full', async () => {

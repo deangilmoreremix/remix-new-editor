@@ -2,7 +2,7 @@
 // Owner only: the list comes from landing_page_video_responses (row level security), and a video is opened or
 // downloaded through a signed link made at the moment of the click (it expires after 2 minutes). Delete removes the file too.
 
-import { listVideoReplies, setReplyStatus, signReplyUrl, deleteReply, VR_STATUSES } from '../../lib/landingPages/videoResponse.js';
+import { listVideoReplies, setReplyStatus, signReplyUrl, deleteReply, setReplyReview, VR_STATUSES } from '../../lib/landingPages/videoResponse.js';
 
 const BTN = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-3 py-1.5 text-xs font-bold text-white hover:border-primary/60 hover:text-primary';
 const INPUT = 'rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-sm text-white focus:outline-none focus:border-primary/50';
@@ -57,6 +57,8 @@ export function videoRepliesCard({ page, client, toast, contactName = () => '', 
     top.append(el('span', 'font-bold flex-1', who), el('span', 'text-xs text-secondary', `${fmtDuration(r.duration_s)} · ${fmtSize(r.size_bytes)} · ${r.created_at ? new Date(r.created_at).toLocaleString() : ''}`));
     const badge = el('span', `text-[11px] uppercase tracking-wide rounded-full border px-2 py-0.5 ${r.status === 'new' ? 'border-primary/60 text-primary' : 'border-white/15 text-secondary'}`, STATUS_LABEL[r.status] || r.status); badge.dataset.status = r.status;
     top.appendChild(badge);
+    if (r.review) { const rv = el('span', 'text-[11px] uppercase tracking-wide rounded-full border border-white/15 px-2 py-0.5', r.review === 'approved' ? 'Approved' : 'Rejected'); rv.dataset.review = r.review; top.appendChild(rv); }
+    if (r.attribution && typeof r.attribution === 'object') { const a = [r.attribution.utm_campaign, r.attribution.utm_source].filter(Boolean).join(' / '); if (a) top.appendChild(el('span', 'text-xs text-secondary', a)); }
     const actions = el('div', 'flex flex-wrap gap-2');
     const player = el('div'); player.dataset.player = '1';
     if (players.has(r.id)) player.appendChild(players.get(r.id));
@@ -78,7 +80,9 @@ export function videoRepliesCard({ page, client, toast, contactName = () => '', 
       await deleteReply(client, r.id);
       players.delete(r.id); replies = replies.filter((x) => x.id !== r.id); onLoaded?.(replies); say('Deleted.'); toast?.('Video reply deleted'); draw();
     });
-    actions.append(play, download, seen, arch, del);
+    const approve = btn(r.review === 'approved' ? 'Clear approval' : 'Approve', async () => { const next = r.review === 'approved' ? 'pending' : 'approved'; await setReplyReview(client, r.id, next); r.review = next === 'pending' ? null : next; draw(); });
+    const reject = btn(r.review === 'rejected' ? 'Clear rejection' : 'Reject', async () => { const next = r.review === 'rejected' ? 'pending' : 'rejected'; await setReplyReview(client, r.id, next); r.review = next === 'pending' ? null : next; draw(); });
+    actions.append(play, download, seen, arch, approve, reject, del);
     item.append(top, actions, player);
     return item;
   };

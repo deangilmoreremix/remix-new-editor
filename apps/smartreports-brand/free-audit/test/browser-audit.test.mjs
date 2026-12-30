@@ -54,7 +54,7 @@ describe('audit with a browser', () => {
     assert.ok(!JSON.stringify(r).includes('base64'));
     assert.ok(r.priorityFixes.some((x) => x.category === 'performance'));
     assert.match(r.notes[0], /real browser/);
-    assert.equal(r.version, 3);
+    assert.equal(r.version, 5); // 5: findings carry a source and time, and the report may carry a competitor comparison
   });
 
   it('never reports another page\'s Lighthouse scores as the homepage\'s when the homepage run failed', async () => {
@@ -177,6 +177,10 @@ describe('audit with a browser', () => {
     const r = await runAudit(url(), { ...fakes, browser: fakeBrowser({ desktop: { ...side({ kind: 'desktop' }), axe } }), saveAsset: async () => true });
     const a = r.categories.find((c) => c.id === 'accessibility');
     assert.ok(a.findings.some((f) => f.severity === 'fail' && /Low colour contrast: 6 pieces/.test(f.text) && /2\.3:1/.test(f.text)));
+    // axe sends the needed ratio as the string "4.5:1"; the sentence must not say "4.5:1:1", and one piece of text is "is", not "are".
+    const real = mergeContrast({ findings: [], score: 80, data: {} }, { passes: 30, violations: [{ id: 'color-contrast', impact: 'serious', help: 'x', count: 1, sample: [{ target: 'p', ratio: 1.9, needs: '4.5:1' }] }] });
+    const one = real.findings.find((f) => /Low colour contrast/.test(f.text)).text;
+    assert.ok(/1 piece of text is hard to read/.test(one), one); assert.ok(/1\.9:1 where 4\.5:1 is needed/.test(one) && !/:1:1/.test(one), one);
     assert.ok(!a.findings.some((f) => /not measured by this scan\. They need a real browser/.test(f.text)));
     assert.equal(a.data.contrast.failing, 6);
     const clean = await runAudit(url(), { ...fakes, browser: fakeBrowser({ desktop: { ...side({ kind: 'desktop' }), axe: { passes: 30, violations: [] } } }), saveAsset: async () => true });
@@ -200,7 +204,7 @@ describe('audit with a browser', () => {
     const boom = await runAudit(url(), { ...fakes, browser: async () => { throw new Error('The browser worker is not running.'); } });
     assert.ok(!boom.categories.some((c) => c.id === 'performance' || c.id === 'visual'));
     assert.ok(boom.notes.some((n) => /skipped: The browser worker is not running/.test(n)));
-    assert.equal(boom.categories.length, 15);
+    assert.equal(boom.categories.length, 17);
   });
 
   it('a browser that was refused (403, 429) measures nothing: the audit says so and scores nothing from the refusal page', async () => {

@@ -1,0 +1,164 @@
+[
+  {
+    "t": "2026-12-17T15:46:27.402Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T15:46:29.150Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:46:30.152Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:46:32.154Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:46:34.273Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T15:46:34.332Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T15:46:34.405Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T15:46:34.475Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3224/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T15:46:36.155Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:46:36.357Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:46:38.125Z",
+    "k": "dialog",
+    "v": "The timed voice needs a one-time 92 MB download (Kokoro with timing, Apache-2.0 and MIT) to this browser. The text you type stays on your de"
+  },
+  {
+    "t": "2026-12-17T15:46:38.169Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/fb9f9b8d-e044-46d4-9022-2715bad2d0c6"
+  },
+  {
+    "t": "2026-12-17T15:47:02.301Z",
+    "k": "generated in s",
+    "v": 24.224
+  },
+  {
+    "t": "2026-12-17T15:47:04.891Z",
+    "k": "timing label",
+    "v": {
+      "label": "Timing verified (native, confidence 0.95). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "verified": "true"
+    }
+  },
+  {
+    "t": "2026-12-17T15:47:04.981Z",
+    "k": "word times from the voice",
+    "v": [
+      {
+        "word": "Welcome",
+        "start": 0.36,
+        "end": 0.84
+      },
+      {
+        "word": "to",
+        "start": 0.82,
+        "end": 1.12
+      },
+      {
+        "word": "Acme",
+        "start": 1.1,
+        "end": 1.46
+      },
+      {
+        "word": "Dental.",
+        "start": 1.44,
+        "end": 2.28
+      },
+      {
+        "word": "Book",
+        "start": 2.58,
+        "end": 2.89
+      },
+      {
+        "word": "a",
+        "start": 2.87,
+        "end": 3.06
+      },
+      {
+        "word": "free",
+        "start": 3.04,
+        "end": 3.42
+      },
+      {
+        "word": "whitening",
+        "start": 3.4,
+        "end": 3.86
+      },
+      {
+        "word": "visit",
+        "start": 3.84,
+        "end": 4.17
+      },
+      {
+        "word": "this",
+        "start": 4.15,
+        "end": 4.38
+      },
+      {
+        "word": "week.",
+        "start": 4.36,
+        "end": 5.06
+      }
+    ]
+  },
+  {
+    "t": "2026-12-17T15:47:05.494Z",
+    "k": "sound in the audio (s)",
+    "v": {
+      "first": 0.322834,
+      "last": 4.62286,
+      "total": 5.074966
+    }
+  },
+  {
+    "t": "2026-12-17T15:47:05.554Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-17T15:47:05.599Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/e5b8b387a03c02864c7fa7de7313fa877cc4c5b0/Speech.wav' violates the following Content Security"
+  },
+  {
+    "t": "2026-12-17T15:47:07.138Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:47:08.075Z",
+    "k": "host status after Add",
+    "v": "Added to the audio mix as a voiceover. Fitted: Silence trimmed · 5.0 s of room the whole video. Captions were created from the spoken words. No on-screen business name, headline, offer or call-to-action text was found to sync (layers: logo (no text), serviceImage (no text), headline (no text), tagline (no text)). | Timing: native (the voice reported it), verified."
+  }
+]

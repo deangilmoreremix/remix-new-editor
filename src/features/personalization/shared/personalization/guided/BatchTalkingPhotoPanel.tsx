@@ -1,3 +1,4 @@
+import { underscoreFileStem, uniqueStems } from '../downloadFileName'
 import { useEffect, useRef, useState } from 'react'
 import { Film } from 'lucide-react'
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
@@ -101,9 +102,17 @@ export function BatchTalkingPhotoPanel({ defaultOpen = false }: { defaultOpen?: 
     } catch (err) { setError(err instanceof Error ? err.message : String(err)) } finally { setBusy(null) }
   }
 
+  // `a.download` with a non-ASCII name is saved by Chromium as "download": ASCII stems (accents folded, other scripts hashed), unique across the batch
+  const nameFor = (job: { label: string }) => {
+    const all = (queue.current?.getJobs() ?? []) as Array<{ label: string }>
+    const stems = uniqueStems(all.map((x) => underscoreFileStem(x.label)), '_')
+    const i = all.findIndex((x) => x === job)
+    return i >= 0 ? stems[i] : underscoreFileStem(job.label)
+  }
+
   const save = async (j: BatchJob<VideoJobResult>) => {
     const b = j.result && (await blobs.get(j.result.videoKey)); if (!b) { setError('The video is no longer stored in this browser.'); return }
-    const url = URL.createObjectURL(b); const a = document.createElement('a'); a.href = url; a.download = `${j.label.replace(/[^\w-]+/g, '_')}.webm`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000)
+    const url = URL.createObjectURL(b); const a = document.createElement('a'); a.href = url; a.download = `${nameFor(j)}.webm`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000)
   }
 
   const q = queue.current

@@ -49,6 +49,7 @@ export function ImageStudio() {
 
     // --- State ---
     let syncImageModelExtras = () => {};
+    let syncDynamicControls = () => {}; // rebuilds the Advanced panel for the selected model
     let swapUrl = null; // face image for models with a swapField (e.g. AI Image Face Swap)
     let selectedEffect = null; // effect preset for models with a `name` enum input
     // Remember the last text-to-image model and aspect ratio between visits.
@@ -97,9 +98,6 @@ export function ImageStudio() {
     // New advanced controls
     let customWidth = 0;  // 0 means use default (aspect ratio based)
     let customHeight = 0;
-    let referenceStrength = 50;  // 0-100, for style reference models
-    let selectedLora = '';  // LoRA model ID from Civitai
-    let loraWeight = 1.0;
     
     // Quick tools panel state
     let showToolsPanel = false;
@@ -528,6 +526,9 @@ export function ImageStudio() {
     `, selectedModelName, 'model-btn', 'Select AI generation model');
 
     const updateModelBtnIcon = () => {
+        // Every model switch lands here, so what hangs off the model follows too.
+        syncImageModelExtras();
+        syncDynamicControls();
         // The button may not be in the document yet on first call.
         const iconEl = modelBtn.querySelector('#model-btn-icon') || document.getElementById('model-btn-icon');
         if (!iconEl) return;
@@ -839,8 +840,11 @@ generateBtn.type = 'button';
     advancedControlsContainer.className = 'flex flex-col gap-4';
     advancedCard.appendChild(advancedControlsContainer);
 
+    const currentControlsModel = () => getExtendedModel(
+      (imageMode ? getI2IModelById(selectedModel) : getModelById(selectedModel)) || { id: selectedModel, inputs: {} },
+    );
     const dynamicControls = createAdvancedControls({
-      model: getExtendedModel(getModelById(selectedModel)),
+      model: currentControlsModel(),
       state: { imageMode },
       container: advancedControlsContainer,
       exclude: new Set(['style', 'batch_count']),
@@ -852,17 +856,16 @@ generateBtn.type = 'button';
       onChange: (key, value) => {
         if (key === 'style') selectedStyle = value;
         if (key === 'batch_count') batchCount = value;
-        if (key === 'reference_strength') referenceStrength = value;
         if (key === 'negative_prompt') negativePrompt = value;
         if (key === 'guidance_scale') guidanceScale = value;
         if (key === 'steps') steps = value;
         if (key === 'seed') seed = value;
         if (key === 'width') customWidth = value;
         if (key === 'height') customHeight = value;
-        if (key === 'lora') selectedLora = value;
-        if (key === 'lora_weight') loraWeight = value;
       }
     });
+    syncDynamicControls = () => dynamicControls.update(currentControlsModel());
+    syncDynamicControls(); // a template may have changed the model meanwhile
     container.appendChild(advancedPanel);
 
     // Advanced panel toggle logic
@@ -1015,11 +1018,6 @@ generateBtn.type = 'button';
             picker.setMaxImages(getMaxImagesForI2IModel(modelId));
         }
         updateModelBtnIcon();
-        if (dynamicControls) {
-            const resolved = isImageMode ? getI2IModelById(modelId) : getModelById(modelId);
-            dynamicControls.update(getExtendedModel(resolved));
-        }
-        syncImageModelExtras();
         saveSettings();
     };
 
@@ -1510,6 +1508,7 @@ generateBtn.type = 'button';
             const qualityLabel = document.getElementById('quality-btn-label')?.textContent;
             // Collect dynamic control values. Studio-specific fields (style, batch_count)
             // are excluded from the payload and handled manually below.
+            syncDynamicControls();
             const dynamicPayload = dynamicControls.getPayload({});
             if (imageMode) {
                 const genParams = {
@@ -1526,9 +1525,6 @@ generateBtn.type = 'button';
                 if (selectedEffect) genParams.name = selectedEffect;
                 if (prompt) genParams.prompt = prompt;
                 if (batchCount > 1) genParams.batch_count = batchCount;
-                if (selectedLora) genParams.lora = selectedLora;
-                if (loraWeight !== 1.0) genParams.lora_weight = loraWeight;
-                if (referenceStrength !== 50) genParams.reference_strength = referenceStrength;
                 const qualityField = getCurrentQualityField(selectedModel);
                 if (qualityField && qualityLabel) genParams[qualityField] = qualityLabel;
                 res = await muapi.generateI2I(genParams);
@@ -1554,8 +1550,6 @@ generateBtn.type = 'button';
                 if (customThumbnailUrl) genParams.thumbnail_url = customThumbnailUrl;
                 if (selectedEffect) genParams.name = selectedEffect;
                 if (batchCount > 1) genParams.batch_count = batchCount;
-                if (selectedLora) genParams.lora = selectedLora;
-                if (loraWeight !== 1.0) genParams.lora_weight = loraWeight;
                 const qualityField = getCurrentQualityField(selectedModel);
                 if (qualityField && qualityLabel) genParams[qualityField] = qualityLabel;
                 res = await muapi.generateImage(genParams);

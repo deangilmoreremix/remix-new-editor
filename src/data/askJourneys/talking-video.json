@@ -127,7 +127,7 @@
     "How long the audio or the finished video can be is not confirmed beyond the in-app tip to keep audio under 60 seconds; Lip Sync Studio shows no hard duration limit.",
     "Which lip sync or avatar model gives the best likeness or mouth match is not confirmed.",
     "No one-click hand-off between Image Studio, Character Studio, Audio Studio and Lip Sync Studio or Avatar Studio was confirmed in code (the Library 'Use in studio' list only offers Image, Edit, Upscale, Effects, Cinema, Storyboard, Video Tools and Audio studios), so those steps use download and upload.",
-    "Which Audio Studio speech models offer which voices is not confirmed beyond the MiniMax voice list (Female 1, Male Qingse)."
+    "Which Audio Studio speech models offer which voices is not confirmed beyond the MiniMax voice list (system voices such as Friendly Person)."
   ],
   "sourceFiles": [
     "src/data/askKb/lipsync.json",

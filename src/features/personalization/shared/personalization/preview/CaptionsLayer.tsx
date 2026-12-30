@@ -3,16 +3,19 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig, useDelayRender } from 'r
 import { activeCue, captionWords, cueEntrance, type CaptionSettings } from './captions'
 import { TEXT_SHADOW } from './textStyle'
 import { fontStackById } from './presets'
-import { invalidateTextLayoutCache } from './textLayout'
+import { hasUnspacedScript, invalidateTextLayoutCache } from './textLayout'
 import { loadDesignFonts } from '../templates/typography'
 import { hexWithAlpha } from './effects'
 import { ACTIVE_WORD, visibleWordRange } from './capite/activeWord'
-import { scriptFor, withScriptFonts } from '../captions/scripts'
-import { clampOffsetToFrame, fitCaptionLine, nominalCaptionTop } from '../captions/captionFit'
+import { displayScale, scriptFor, withScriptFonts } from '../captions/scripts'
+import { captionLineStarts, clampOffsetToFrame, fitCaptionLine, nominalCaptionTop } from '../captions/captionFit'
 import { captionFontByName, captionFontStack } from '../captions/capiteFonts'
 import { StudioCaptionLine } from './StudioCaptionLine'
+import { activePageAt } from '../captions/studioLayout'
+import { bilingualLine } from '../captions/captionExport'
 import { CaptionFontGate } from '../captions/capiteFontLoader'
 import { resolveCasing, resolveWeight, textTransformOf } from '../captions/captionCustom'
+import { analyzeRuns, pieceStarts, realRuns } from './OutlineStrokeUnderlay'
 import { patchCaptionStyle, patchStudioStyle, type ViewerCaptionOverride } from './viewerOverride'
 
 /**
@@ -31,6 +34,20 @@ export const CaptionsLayer: React.FC<LayerProps> = (props) => {
       {gated ? <CaptionFontGate name={st?.fontFamily} weight={resolveWeight(st?.weight, st?.bold ?? true)} italic={st?.italic} /> : null}
       <CaptionsLayerLine {...props} />
     </>
+  )
+}
+
+/**
+ * The second language of a bilingual caption: a smaller plain line centred on `centreY` (fraction of the frame height), with the script's own fonts and
+ * right-to-left direction. Drawn by the same layer in the preview and in the export.
+ */
+const SecondLanguageLine: React.FC<{ text: string; language: string | undefined; compH: number; sizePx: number; color: string; fontStack: string; centreY?: number; outline?: { size: number; color: string } }> = ({ text, language, compH, sizePx, color, fontStack, centreY, outline }) => {
+  const script = scriptFor(language, text)
+  const fontSize = Math.max(10, Math.round(sizePx * displayScale(language, text)))
+  return (
+    <div data-testid="caption-line-second" dir={script.rtl ? 'rtl' : 'ltr'} lang={language} style={{ ...(centreY === undefined ? { maxWidth: '100%', marginTop: '0.25em' } : { position: 'absolute' as const, left: '5%', right: '5%', top: `${(centreY * 100).toFixed(2)}%`, transform: 'translateY(-50%)' }), textAlign: 'center', fontFamily: withScriptFonts(fontStack, script), fontSize, fontWeight: 600, lineHeight: 1.2, color, textShadow: TEXT_SHADOW, ...(outline ? { WebkitTextStroke: `${(outline.size * 2).toFixed(3)}em ${outline.color}`, paintOrder: 'stroke fill' as React.CSSProperties['paintOrder'] } : {}), ...(script.rtl ? { direction: 'rtl' as const, unicodeBidi: 'plaintext' as const } : {}) }}>
+      {text}
+    </div>
   )
 }
 
@@ -61,6 +78,27 @@ function useFitFonts(active: boolean): void {
   }, [active])
 }
 
+/**
+ * Captions sit above every overlay layer and its scrim (final52). Text layers stack up to z 6599 (`layerZIndex`) and carry a darkening scrim at their own z, so a
+ * caption at z 900 was darkened by the scrim of a headline above it in the PREVIEW (first Japanese caption line at 74 % white) while the export, which paints in
+ * document order with the captions after the layers, drew it white (68 to 79 hot px). The end card (z 10000) stays on top.
+ */
+export const CAPTION_Z = 9000
+
+/** A word written as its pieces, with a line break wherever the layout starts a new line inside it. */
+function cutAtBreaks(text: string, offset: number, breaks: ReadonlySet<number>, draw: (piece: string, before: number) => React.ReactNode): React.ReactNode {
+  const chars = [...text]
+  const out: React.ReactNode[] = []
+  let from = 0
+  let at = offset
+  chars.forEach((ch, k) => {
+    if (k > 0 && breaks.has(at)) { out.push(<React.Fragment key={out.length}>{draw(chars.slice(from, k).join(''), from)}<br /></React.Fragment>); from = k }
+    at += ch.length
+  })
+  out.push(<React.Fragment key={out.length}>{draw(chars.slice(from).join(''), from)}</React.Fragment>)
+  return out.length === 1 ? out[0] : out
+}
+
 const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, viewerCaptions }) => {
   useFitFonts(Boolean(captions?.enabled && !captions.studio && typeof captions.style.maxLines === 'number'))
   const frame = useCurrentFrame()
@@ -69,15 +107,28 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
   // Captions designed in the Caption Studio carry their own pages and style: drawn by the same layout the Studio uses.
   if (captions?.enabled && captions.studio) {
     const viewerStudio = viewerCaptions ? { ...captions.studio, style: patchStudioStyle(captions.studio.style, viewerCaptions) } : captions.studio
-    const studioLine = <StudioCaptionLine studio={viewerStudio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={900} />
+    const studioLine = <StudioCaptionLine studio={viewerStudio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={CAPTION_Z} />
     // A viewer's size, colour, box and position go onto a copy of the Studio style, which the Studio then lays out as usual.
+    const ms = (frame / fps) * 1000
+    const page = captions.bilingual ? activePageAt(viewerStudio.pages, ms) : null
+    const second = page ? bilingualLine(captions, viewerStudio.pages.indexOf(page)) : null
+    const st0 = viewerStudio.style as unknown as { fontSize: number; positionY?: number; position?: string; color?: string }
+    const baseY = Number.isFinite(st0.positionY) ? (st0.positionY as number) : ({ top: 0.08, middle: 0.5, bottom: 0.82 } as Record<string, number>)[st0.position ?? 'bottom'] ?? 0.82
+    const mainPx = (Math.max(1, st0.fontSize) / 100) * compH
+    const both = (
+      <>
+        {studioLine}
+        {second ? <SecondLanguageLine text={second.text} language={second.language} compH={compH} sizePx={mainPx * 0.72} color={st0.color || '#ffffff'} fontStack={fontStackById(fontFamily)} centreY={Math.min(0.97, baseY + (mainPx * 1.45) / compH)} /> : null}
+      </>
+    )
     return typeof viewerCaptions?.opacity === 'number' && viewerCaptions.opacity < 1
-      ? <AbsoluteFill style={{ opacity: Math.max(0, viewerCaptions.opacity), pointerEvents: 'none' }}>{studioLine}</AbsoluteFill>
-      : studioLine
+      ? <AbsoluteFill style={{ opacity: Math.max(0, viewerCaptions.opacity), pointerEvents: 'none' }}>{both}</AbsoluteFill>
+      : both
   }
   if (!captions?.enabled || captions.cues.length === 0) return null
-  const cue = activeCue(captions.cues, frame, fps)
-  if (!cue) return null
+  const rawCue = activeCue(captions.cues, frame, fps)
+  if (!rawCue) return null
+  const cue = rawCue
   const st = patchCaptionStyle(captions.style, viewerCaptions)
   // Other writing systems: its fonts after the look's own, a smaller size for wide letters, and right-to-left for Arabic and Hebrew.
   // The language is the saved one, or read from the letters when there is none.
@@ -86,8 +137,18 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
   const fit = fitCaptionLine(cue.text, st, captions.language, width, compH, fontFamily)
   const fontSize = fit.fontPx
   const words = captionWords(cue, frame, fps, st.highlight)
+  const second = captions.bilingual ? bilingualLine(captions, captions.cues.indexOf(cue)) : null
   const activeIdx = words.findIndex((w) => w.active)
   const [from, to] = st.windowed ? visibleWordRange(words.length, activeIdx) : [0, words.length]
+  // What the exporter draws differently in a right-to-left line (mirrored brackets, letter-spacing on numbers, see `realRuns`), decided once for the whole cue.
+  const runAnalysis = analyzeRuns(words.map((w) => w.text).join(' '), script.rtl)
+  const wordStarts = pieceStarts(words.map((w) => w.text))
+  // A script written without spaces (Japanese, Chinese, Thai, Korean): drawn in the shared layout's lines (explicit breaks), not wrapped by the browser, which breaks between any two
+  // syllables or ideographs; the exporter then drew a word split over two lines as one block (final43).
+  const lineStarts = !script.rtl && hasUnspacedScript(cue.text) && fit.layout.source === 'measured' && fit.layout.lines.length > 1 ? captionLineStarts(words.map((w) => w.text), fit.layout.lines) : null
+  const wordOffsets: number[] = []
+  words.reduce((n, w) => { wordOffsets.push(n); return n + w.text.length + 1 }, 0)
+  const breakSet = lineStarts ? new Set(lineStarts) : null
   const shown = words.map((w, i) => ({ w, i })).slice(from, to)
   const { opacity, rise } = cueEntrance(cue, frame, fps)
   const edge = Math.round(compH * 0.07)
@@ -101,13 +162,14 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
       ? { top: `${(st.positionY * 100).toFixed(2)}%`, transform: 'translateY(-50%)' } // a dragged height: the captions are centred on it
       : st.position === 'top' ? { top: edge } : st.position === 'middle' ? { top: '50%', marginTop: -fontSize } : { bottom: edge }
   return (
-    <AbsoluteFill style={{ zIndex: 900, pointerEvents: 'none', opacity: typeof viewerCaptions?.opacity === 'number' ? opacity * Math.max(0, Math.min(1, viewerCaptions.opacity)) : opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
-      <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', justifyContent: 'center', ...place }}>
+    <AbsoluteFill style={{ zIndex: CAPTION_Z, pointerEvents: 'none', opacity: typeof viewerCaptions?.opacity === 'number' ? opacity * Math.max(0, Math.min(1, viewerCaptions.opacity)) : opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
+      <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', flexDirection: 'column', alignItems: 'center', ...place }}>
         <div
           data-testid="caption-line"
           style={{
             maxWidth: '100%',
             textAlign: 'center',
+            ...(breakSet ? { whiteSpace: 'nowrap' as const } : {}),
             ...(offsetPx ? { transform: `translateY(${offsetPx}px)` } : {}),
             fontFamily: withScriptFonts(captionFontStack(st.fontFamily, fontStackById(fontFamily)), script),
             ...(script.rtl ? { direction: 'rtl' as const } : {}),
@@ -136,7 +198,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
             const pct = Math.round((w.progress ?? 0) * 100)
             return (
               <React.Fragment key={i}>
-                {n > 0 ? ' ' : null}
+                {n > 0 ? (breakSet?.has(wordOffsets[i] ?? -1) ? <br /> : ' ') : null}
                 <span
                   data-testid="caption-word"
                   data-active={w.active ? '1' : '0'}
@@ -149,12 +211,13 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
                     ...(karaoke ? { background: `linear-gradient(90deg, ${st.highlightColor} ${pct}%, ${st.color} ${pct}%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' } : {}),
                   }}
                 >
-                  {w.text}
+                  {breakSet ? cutAtBreaks(w.text, wordOffsets[i] ?? 0, breakSet, (piece, before) => realRuns(piece, (wordStarts[i] ?? 0) + before, runAnalysis)) : realRuns(w.text, wordStarts[i] ?? 0, runAnalysis)}
                 </span>
               </React.Fragment>
             )
           })}
         </div>
+        {second ? <SecondLanguageLine text={second.text} language={second.language} compH={compH} sizePx={fontSize * 0.72 / Math.max(0.01, displayScale(captions.language, cue.text))} color={st.color} fontStack={captionFontStack(st.fontFamily, fontStackById(fontFamily))} outline={st.outline} /> : null}
       </div>
     </AbsoluteFill>
   )

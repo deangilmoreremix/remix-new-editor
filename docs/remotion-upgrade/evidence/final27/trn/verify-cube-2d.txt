@@ -1,0 +1,7 @@
+cube-2d mp4 1280 x 720 frames 240 introLen 90 transition frames 15
+  before frame  87 whole-frame hot=0.000%  regions left-third=0.00% centre=0.00% right-third=0.00%  picture edges preview=None mp4=None dev=0px  colour dev% logo=0.0 text=0.0 stripe=0.0  OK
+  q1     frame  94 whole-frame hot=0.000%  regions left-third=0.00% centre=0.00% right-third=0.00%  picture edges preview=(734, 861) mp4=(735, 861) dev=1px  colour dev% logo=0.0 text=0.0 stripe=9.9  OK
+  mid    frame  98 whole-frame hot=0.013%  regions left-third=0.00% centre=0.00% right-third=0.04%  picture edges preview=(398, 861) mp4=(398, 861) dev=0px  colour dev% logo=0.0 text=0.0 stripe=0.0  OK
+  q3     frame 101 whole-frame hot=0.148%  regions left-third=0.03% centre=0.02% right-third=0.39%  picture edges preview=(151, 861) mp4=(150, 861) dev=1px  colour dev% logo=2.8 text=6.0 stripe=3.4  OK
+  after  frame 111 whole-frame hot=0.443%  regions left-third=0.81% centre=0.00% right-third=0.51%  picture edges preview=(24, 861) mp4=(24, 861) dev=0px  colour dev% logo=0.8 text=1.2 stripe=1.7  OK
+RESULT cube-2d PASS

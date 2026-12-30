@@ -74,16 +74,23 @@ describe('form delivery settings', () => {
 });
 
 describe('client calls', () => {
-  it('sends heat samples through the public RPC with a valid session only', async () => {
-    const fetchImpl = vi.fn(async () => ({ ok: true }));
+  it('sends heat samples through the server function first; only when it is unreachable falls back to the RPC, with a valid session only', async () => {
+    const fetchImpl = vi.fn(async (u) => { if (String(u).includes('landing-pages-server')) throw new Error('offline'); return { ok: true }; });
     const env = { url: 'https://p.supabase.co', key: 'k', fetchImpl };
     await recordPageHeat('page1234', { session: 'abcdefgh12', events: [{ t: 'click', x: 1, y: 2 }], contactId: 'c1' }, env);
-    expect(fetchImpl).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchImpl.mock.calls[0]; expect(url).toBe('https://p.supabase.co/rest/v1/rpc/record_page_heat');
-    expect(JSON.parse(init.body)).toEqual({ p_page_id: 'page1234', p_session: 'abcdefgh12', p_events: [{ t: 'click', x: 1, y: 2 }], p_contact_id: 'c1' });
+    const rpc = fetchImpl.mock.calls.filter(([u]) => String(u).includes('/rest/v1/rpc/record_page_heat'));
+    expect(fetchImpl.mock.calls.some(([u]) => String(u).includes('landing-pages-server'))).toBe(true);
+    expect(rpc).toHaveLength(1);
+    expect(JSON.parse(rpc[0][1].body)).toEqual({ p_page_id: 'page1234', p_session: 'abcdefgh12', p_events: [{ t: 'click', x: 1, y: 2 }], p_contact_id: 'c1' });
+    const n = fetchImpl.mock.calls.length;
     await recordPageHeat('page1234', { session: 'x', events: [{ t: 'click', x: 1, y: 2 }] }, env);
     await recordPageHeat('page1234', { session: 'abcdefgh12', events: [] }, env);
-    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(fetchImpl.mock.calls.length).toBe(n);
+  });
+  it('a reachable server function takes the samples: no direct database call', async () => {
+    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ ok: true, accepted: 1, stored: true }) }));
+    await recordPageHeat('page1234', { session: 'abcdefgh12', events: [{ t: 'click', x: 1, y: 2 }] }, { url: 'https://p.supabase.co', key: 'k', fetchImpl });
+    expect(fetchImpl.mock.calls.some(([u]) => String(u).includes('/rest/v1/rpc/'))).toBe(false);
   });
   it('loads heat rows and maps the per-contact rows', async () => {
     const calls = [];

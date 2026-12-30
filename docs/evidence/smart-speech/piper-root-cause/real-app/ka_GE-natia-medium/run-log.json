@@ -1,0 +1,159 @@
+[
+  {
+    "t": "2026-12-16T19:36:16.117Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T19:36:17.254Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:36:18.256Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:36:20.256Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:36:22.093Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T19:36:22.201Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T19:36:22.242Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3209/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T19:36:22.505Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T19:36:24.257Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:36:26.724Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:36:28.611Z",
+    "k": "dialog",
+    "v": "The Piper voice ka_GE-natia-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text yo"
+  },
+  {
+    "t": "2026-12-16T19:36:28.628Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3209/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T19:36:34.659Z",
+    "k": "preview dispatched",
+    "v": {
+      "genSeconds": 6.075,
+      "prev": [
+        {
+          "provider": "piper",
+          "voice": "ka_GE-natia-medium",
+          "language": "ka",
+          "mode": "wasm",
+          "at": 1797449788609
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T19:36:35.089Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-16T19:36:35.127Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3209/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T19:37:10.073Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-16T19:37:10.529Z",
+    "k": "add dispatched (empty = reused the preview audio)",
+    "v": []
+  },
+  {
+    "t": "2026-12-16T19:37:12.504Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:37:12.565Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-16T19:37:12.969Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! Voiceover: Word timing is measured. Source: transcribed, confidence 0.40. Listen to the line and correct the timing by hand. OPEN AUDIO MIX I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-16T19:37:13.268Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T19:37:13.524Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3209/83777914-9c39-4e0f-9185-279e0190c009"
+  },
+  {
+    "t": "2026-12-16T19:37:13.826Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3209/7cd5b70f-f1ff-4f70-a178-25b35371f709"
+  },
+  {
+    "t": "2026-12-16T19:37:15.383Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:37:22.208Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3209/7cd5b70f-f1ff-4f70-a178-25b35371f709"
+  },
+  {
+    "t": "2026-12-16T19:37:22.327Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3209/83777914-9c39-4e0f-9185-279e0190c009"
+  },
+  {
+    "t": "2026-12-16T19:37:22.391Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 413155,
+      "renderSeconds": 9.123
+    }
+  },
+  {
+    "t": "2026-12-16T19:37:51.315Z",
+    "k": "whisper heard the MP4",
+    "v": {
+      "lang": "v__ka",
+      "similarity": 0.86,
+      "expected": "გამარჯობა ალექს, ეს ვიდეო მხოლოდ შენთვის არის გაკეთებული.",
+      "heard": "Gamar Joba Alex, ևs videon ḍkholot shentwi saris kakete buli.",
+      "id": "v"
+    }
+  }
+]

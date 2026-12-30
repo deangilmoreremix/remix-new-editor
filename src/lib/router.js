@@ -1,4 +1,5 @@
 import { buildUrl } from './routeUrl.js';
+import { smartDramaUrl } from './smartDramaUrl.js';
 import { applyStudioFocus } from './studioFocus.js';
 import { claimSavedItemsIfSignedIn } from './savedClaim.js';
 import { isStaleChunkError, loadWithRetry } from './staleVersion.js';
@@ -34,7 +35,7 @@ const ROUTE_MAP = {
   'Video Agent Studio': 'video-agent-studio',
   'SmartChat': 'smartchat',
   'Zack D Studio': 'zackd',
-  'MicroDrama Studio': 'microdrama',
+  'SmartDrama': 'microdrama',
   'SmartWarmupAI': 'smartwarmupai',
   'SmartReports': 'smartreports',
   'SmartAgentSDR': 'agentsdr',
@@ -85,6 +86,7 @@ const pageLoaders = {
   image: () => import('../components/ImageStudio.js').then(m => m.ImageStudio()),
   'thumbnail-demo': () => import('../components/ThumbnailDemoPage.js').then(m => m.ThumbnailDemoPage()),
   'smartsocial-demo': () => import('../components/SmartSocialDemoPage.js').then(m => m.SmartSocialDemoPage()),
+  'smartchat-demo': () => import('../components/SmartChatDemoPage.js').then(m => m.SmartChatDemoPage()),
   video: () => import('../components/VideoStudio.js').then(m => m.VideoStudio()),
   cinema: () => import('../components/CinemaStudio.js').then(m => m.CinemaStudio()),
   'cinema-template': () => import('../components/CinemaTemplateStudio.js').then(m => m.CinemaTemplateStudio()),
@@ -274,6 +276,13 @@ export async function navigate(page, params = {}, opts = {}) {
 
   if (RETIRED_ROUTES[page]) page = RETIRED_ROUTES[page];
   claimSavedItemsIfSignedIn();
+
+  // A full page load, not an in-app page. Direct visits and Back/Forward replace, so Back still leaves.
+  const external = smartDramaUrl(page);
+  if (external) {
+    window.location[(opts.history || 'push') === 'push' ? 'assign' : 'replace'](external);
+    return;
+  }
 
   isNavigating = true;
   currentPage = page;

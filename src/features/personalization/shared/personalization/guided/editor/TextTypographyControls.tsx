@@ -83,6 +83,17 @@ export function TextTypographyControls({
 
       {slider('letter-spacing', 'Letter spacing', t.letterSpacing ?? 0, -0.1, 0.5, 0.005, (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`, (v) => set({ letterSpacing: v === 0 ? null : v }))}
       {slider('line-spacing', 'Line spacing', t.lineHeight ?? 0, 0, 2.5, 0.01, (v) => (v === 0 ? 'Auto' : v.toFixed(2)), (v) => set({ lineHeight: v < 0.7 ? null : v }))}
+      {slider('paragraph-spacing', 'Paragraph spacing (space after each line break)', t.paragraphSpacing ?? 0, 0, 1.5, 0.01, (v) => (v === 0 ? 'None' : `${Math.round(v * 100)}%`), (v) => set({ paragraphSpacing: v <= 0 ? null : v }))}
+      <div className="grid grid-cols-2" style={{ gap: 8, alignItems: 'end' }}>
+        <div>
+          <label style={labelStyle} htmlFor={id('weight')}>Font weight</label>
+          <select id={id('weight')} data-testid={id('weight')} aria-label="Font weight" value={t.fontWeight ?? ''} onChange={(e) => set({ fontWeight: e.target.value ? Number(e.target.value) : null })} style={{ ...inputStyle, minHeight: 34 }}>
+            <option value="">Automatic</option>
+            {[300, 400, 500, 600, 700, 800, 900].map((w) => <option key={w} value={w}>{w === 400 ? 'Regular (400)' : w === 700 ? 'Bold (700)' : String(w)}</option>)}
+          </select>
+        </div>
+        {toggle('italic', 'Italic', t.italic === true, (on) => set({ italic: on ? true : null }))}
+      </div>
       {slider('text-opacity', 'Text opacity', t.textOpacity ?? 1, 0.05, 1, 0.01, pct, (v) => set({ textOpacity: v >= 1 ? null : v }))}
 
       {!isCta && (

@@ -11,6 +11,7 @@ import { AuthModal } from './AuthModal.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { createLoadingOverlay, showToast } from '../lib/loading.js';
 import { navigate, isIframeMode } from '../lib/brandNavigation.js';
+import { spaLink } from '../lib/brandLinks.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 export function BrandStudio() {
@@ -93,7 +94,7 @@ export function BrandStudio() {
   input.value = state.url;
   input.setAttribute('aria-label', 'Website URL');
   input.setAttribute('aria-describedby', 'url-error');
-  input.className = 'flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors';
+  input.className = 'min-w-0 flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors';
   input.oninput = () => { state.url = input.value; };
 
   const submitBtn = document.createElement('button');
@@ -110,7 +111,16 @@ export function BrandStudio() {
 
   const errorEl = document.createElement('div');
   errorEl.className = 'mt-3 hidden';
-  container.appendChild(errorEl);
+  errorEl.setAttribute('role', 'alert');
+  errorEl.dataset.brandError = '';
+  form.appendChild(errorEl);
+
+  // Upstream's two footer links: straight to the product and animation tools.
+  const quickLinks = document.createElement('div');
+  quickLinks.className = 'mt-3 flex gap-4 text-xs text-secondary';
+  quickLinks.appendChild(spaLink('photo-studio', {}, { className: 'hover:text-white transition-colors', text: 'Photo Studio →' }));
+  quickLinks.appendChild(spaLink('animate', {}, { className: 'hover:text-white transition-colors', text: 'Animate →' }));
+  form.appendChild(quickLinks);
 
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -134,6 +144,7 @@ export function BrandStudio() {
 
     state.loading = true;
     state.error = null;
+    input.disabled = true;
     submitBtn.disabled = true;
     submitBtn.textContent = 'Extracting…';
     errorEl.classList.add('hidden');
@@ -158,7 +169,8 @@ export function BrandStudio() {
       }
     } finally {
       state.loading = false;
-      submitBtn.disabled = false;
+      input.disabled = false;
+      submitBtn.disabled = !state.url;
       submitBtn.textContent = 'Analyze';
     }
   };

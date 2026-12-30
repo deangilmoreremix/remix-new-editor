@@ -18,6 +18,7 @@ export async function templateDraft(task, { contact = {}, research = null, lines
   const fromTemplate = () => buildText(SCRIPT_TEMPLATES[scriptId]?.text || SCRIPT_TEMPLATES.intro.text, contact, research, { now }).text;
   switch (task) {
     case 'script':
+    case 'promo':
     case 'teleprompter':
       return { text: `[pause]\n${fromTemplate().replace(/^Hi [^,]+,\s*/i, '').split(/(?<=[.!?])\s+/).join('\n')}\nIf it sounds useful, pick a time on the page and we will talk.`, chapters: null };
     case 'intro': return { text: fromTemplate(), chapters: null };

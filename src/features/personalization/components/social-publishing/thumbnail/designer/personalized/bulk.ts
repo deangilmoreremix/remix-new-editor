@@ -8,6 +8,7 @@
  * sender's own font and the branding choice (their brand, my brand or both, with the sender's logo and colours), never another contact's logo or website picture.
  */
 import { TOKEN_DEFS } from '../../../../../../../components/personalize/tokenSchema.js'
+import { fixPersonName, fixBusinessName } from '../../../../../../../lib/nameCase.js'
 import { domainOf, pickWording, safeImageUrl, toThumbData, type ThumbData } from './data'
 import { applyBranding } from './branding'
 
@@ -139,10 +140,12 @@ export function contactData(c: BulkContact, base: ThumbData | null, wording: Bul
   const v = c.values
   const warnings: string[] = []
   const errors: string[] = []
-  const split = (v.name ?? '').split(/\s+/).filter(Boolean)
-  const firstName = v.firstName || split[0] || ''
-  const lastName = v.lastName || (split.length > 1 ? split.slice(1).join(' ') : '')
-  const fullName = v.name || [firstName, lastName].filter(Boolean).join(' ')
+  // The full name is normalised once and the missing parts are taken from it as they are, so {{firstName}} {{lastName}} and {{fullName}} always agree.
+  const nameFull = fixPersonName(v.name ?? '')
+  const split = nameFull.split(/\s+/).filter(Boolean)
+  const firstName = v.firstName ? fixPersonName(v.firstName) : split[0] || ''
+  const lastName = v.lastName ? fixPersonName(v.lastName) : (split.length > 1 ? split.slice(1).join(' ') : '')
+  const fullName = nameFull || [firstName, lastName].filter(Boolean).join(' ')
   const pic = (id: BulkFieldId, raw: string | undefined): string => {
     if (!raw) return ''
     const label = BULK_FIELDS.find((f) => f.id === id)?.label.replace(/ \(.*/, '') ?? id
@@ -161,7 +164,7 @@ export function contactData(c: BulkContact, base: ThumbData | null, wording: Bul
   const website = v.website ?? ''
   const data = toThumbData(null, {
     firstName, lastName, fullName,
-    businessName: v.business ?? '',
+    businessName: fixBusinessName(v.business ?? ''),
     website, domain: domainOf(website),
     industry: v.industry ?? '', location: v.location ?? '',
     headline: v.headline || base?.headline || '', subtitle: v.subtitle || base?.subtitle || '',
@@ -205,7 +208,7 @@ export function findDuplicates(contacts: BulkContact[]): Record<string, number> 
   return dup
 }
 
-export interface ManifestRow { line: number; name: string; business: string; file: string; status: string; note: string; width?: number; height?: number; bytes?: number; landing?: string }
+export interface ManifestRow { line: number; name: string; business: string; file: string; status: string; note: string; width?: number; height?: number; bytes?: number; landing?: string; /** The layout or your own template the picture was made from. */ template?: string }
 
 const cell = (s: unknown): string => {
   let t = String(s ?? '')
@@ -215,8 +218,8 @@ const cell = (s: unknown): string => {
 }
 
 export function manifestCsv(rows: ManifestRow[]): string {
-  const head = ['row', 'contact', 'business', 'file', 'status', 'note', 'width', 'height', 'bytes', 'landing_page']
-  const lines = rows.map((r) => [r.line, r.name, r.business, r.file, r.status, r.note, r.width ?? '', r.height ?? '', r.bytes ?? '', r.landing ?? ''].map(cell).join(','))
+  const head = ['row', 'contact', 'business', 'file', 'status', 'note', 'width', 'height', 'bytes', 'landing_page', 'template']
+  const lines = rows.map((r) => [r.line, r.name, r.business, r.file, r.status, r.note, r.width ?? '', r.height ?? '', r.bytes ?? '', r.landing ?? '', r.template ?? ''].map(cell).join(','))
   return [head.join(','), ...lines].join('\r\n') + '\r\n'
 }
 

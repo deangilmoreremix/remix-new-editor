@@ -1,0 +1,164 @@
+{
+  "entries": [
+    "Nguyen → win (this recipient) ✕"
+  ],
+  "transcript": {
+    "model": "onnx-community/whisper-small",
+    "rows": [
+      {
+        "lang": "en",
+        "similarity": 1,
+        "expected": "Welcome to win Dental. Book your visit today.",
+        "heard": "Welcome to Windental. Book your visit today."
+      }
+    ]
+  },
+  "paid": [],
+  "log": [
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3223/api/personalization/business-profiles"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3223/api/personalization/project?list=true&sourceId=remix-image"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3223/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+    },
+    {
+      "k": "modal open"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3223/api/personalization/project"
+    },
+    {
+      "k": "console.error",
+      "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+    },
+    {
+      "k": "recipients offered",
+      "v": [
+        "None",
+        "Nguyen Dental"
+      ]
+    },
+    {
+      "k": "entries",
+      "v": [
+        "Nguyen → win (this recipient) ✕"
+      ]
+    },
+    {
+      "k": "dialog",
+      "v": "The Piper voice en_US-ryan-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you"
+    },
+    {
+      "k": "worker",
+      "v": "http://127.0.0.1:3223/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+    },
+    {
+      "k": "dialog",
+      "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+    },
+    {
+      "k": "added to the audio mix"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3223/api/personalization/project"
+    },
+    {
+      "k": "approved"
+    },
+    {
+      "k": "pre-render check",
+      "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+    },
+    {
+      "k": "render started"
+    },
+    {
+      "k": "worker",
+      "v": "blob:http://127.0.0.1:3223/23ce7372-8763-4f60-ac2e-ea569bbd3c6a"
+    },
+    {
+      "k": "worker",
+      "v": "blob:http://127.0.0.1:3223/7fee0144-d245-4766-bcbf-d51c7ae5e861"
+    },
+    {
+      "k": "http 500",
+      "v": "http://127.0.0.1:3223/api/personalization/project"
+    },
+    {
+      "k": "worker closed",
+      "v": "blob:http://127.0.0.1:3223/7fee0144-d245-4766-bcbf-d51c7ae5e861"
+    },
+    {
+      "k": "worker closed",
+      "v": "blob:http://127.0.0.1:3223/23ce7372-8763-4f60-ac2e-ea569bbd3c6a"
+    },
+    {
+      "k": "console.log",
+      "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3223/src/features/personalizati"
+    },
+    {
+      "k": "downloaded",
+      "v": {
+        "bytes": 328461,
+        "renderSeconds": 11.469
+      }
+    },
+    {
+      "k": "probe",
+      "v": {
+        "video": "h264 1080x1080",
+        "audio": "aac",
+        "duration": "8.000000"
+      }
+    },
+    {
+      "k": "audio level",
+      "v": {
+        "mean": -25,
+        "max": -4.5
+      }
+    },
+    {
+      "k": "whisper",
+      "v": {
+        "model": "onnx-community/whisper-small",
+        "rows": [
+          {
+            "lang": "en",
+            "similarity": 1,
+            "expected": "Welcome to win Dental. Book your visit today.",
+            "heard": "Welcome to Windental. Book your visit today."
+          }
+        ]
+      }
+    },
+    {
+      "k": "transcript",
+      "v": "{\"model\":\"onnx-community/whisper-small\",\"rows\":[{\"lang\":\"en\",\"similarity\":1,\"expected\":\"welcome to win dental. book your visit today.\",\"heard\":\"welcome to windental. book your visit today.\"}]}"
+    }
+  ]
+}

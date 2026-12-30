@@ -84,6 +84,10 @@ export function buildContacts(rows, mapping, { existing = new Set(), limit = MAX
   rows.forEach((row, idx) => {
     const line = idx + 2; // +1 header, +1 for 1-based
     if (contacts.length >= limit) { if (!skipped.some((s) => s.reason === 'over limit')) skipped.push({ line, reason: 'over limit' }); return; }
+    // The Lead Finder export ends with a row holding only the OpenStreetMap credit (ODbL): a note, not a contact.
+    // Only that exact shape is skipped; a real row that happens to mention the credit in some column is imported.
+    const filled = row.filter((c) => String(c ?? '').trim());
+    if (filled.length === 1 && /^©\s*OpenStreetMap contributors/i.test(String(filled[0]).trim())) { skipped.push({ line, reason: 'attribution note' }); return; }
     const fields = {};
     columns.forEach(([f, i]) => {
       const v = String(row[i] ?? '').trim().slice(0, 200);
@@ -103,7 +107,7 @@ export function buildContacts(rows, mapping, { existing = new Set(), limit = MAX
 }
 
 /** Neutralize spreadsheet formulas: a cell starting with = + - @ (or tab/CR) is prefixed with '. */
-function cell(value) {
+export function cell(value) {
   let s = String(value ?? '');
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;

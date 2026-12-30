@@ -102,11 +102,15 @@ export function brandRoleTypography(brandFonts: BrandFonts | undefined, role: Br
 }
 
 /** A layer's font family plus the brand weight and style, when the layer takes the brand font. A layer with its own font keeps it and gets nothing. */
-export function effectiveLayerTypography(layer: { kind: string; fontFamily?: string }, brandFonts: BrandFonts | undefined, defaultWeight: number): { fontFamily?: string } & BrandTypography {
+export function effectiveLayerTypography(layer: { kind: string; fontFamily?: string; typography?: { fontWeight?: number; italic?: boolean } }, brandFonts: BrandFonts | undefined, defaultWeight: number): { fontFamily?: string } & BrandTypography {
   const fontFamily = effectiveLayerFont(layer, brandFonts)
-  if (layer.fontFamily) return { fontFamily }
   const role: BrandRole | null = layer.kind === 'tagline' ? 'body' : HEADING_KINDS.has(layer.kind) ? 'heading' : null
-  return role ? { fontFamily, ...brandRoleTypography(brandFonts, role, defaultWeight) } : { fontFamily }
+  const base: { fontFamily?: string } & BrandTypography = layer.fontFamily ? { fontFamily } : role ? { fontFamily, ...brandRoleTypography(brandFonts, role, defaultWeight) } : { fontFamily }
+  // The layer's own weight / italic (Advanced typography) win over the role's and the brand's.
+  const own = layer.typography
+  if (own?.fontWeight !== undefined) base.fontWeight = own.fontWeight
+  if (own?.italic) base.fontStyle = 'italic'
+  return base
 }
 
 /**

@@ -101,7 +101,7 @@ describe('LocalVoiceEngine', () => {
     expect(m.install).not.toHaveBeenCalled()
     await e.prepare()
     expect(m.grantConsent).toHaveBeenCalledWith('kokoro-82m-q8')
-    expect(m.install).toHaveBeenCalledWith('kokoro-82m-q8')
+    expect(m.install).toHaveBeenCalledWith('kokoro-82m-q8', {})
   })
 
   it('cancelAll cancels running jobs', async () => {

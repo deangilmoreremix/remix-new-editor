@@ -47,9 +47,10 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
       #ask-smartvideo-root .ask-body code{background:rgba(255,255,255,.08);padding:0 4px;border-radius:4px}
     </style>
     <button type="button" data-ask="launcher" aria-label="Ask SmartVideo" aria-expanded="false"
-      class="fixed bottom-5 right-5 z-[60] flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-black shadow-lg hover:bg-primary-hover transition-colors">
+      class="group fixed bottom-5 right-5 max-sm:bottom-1/2 max-sm:right-0 max-sm:rounded-r-none max-sm:p-2 z-[60] flex items-center rounded-full bg-primary p-3 text-sm font-semibold text-black shadow-lg hover:bg-primary-hover transition-colors">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-      <span>Ask SmartVideo</span>
+      <!-- Icon only until hovered or focused: the full label covered studio buttons. -->
+      <span class="max-w-0 overflow-hidden whitespace-nowrap transition-all duration-200 group-hover:ml-2 group-hover:max-w-[9rem] group-focus-visible:ml-2 group-focus-visible:max-w-[9rem]">Ask SmartVideo</span>
     </button>
     <section data-ask="panel" role="dialog" aria-label="Ask SmartVideo" hidden
       class="fixed inset-0 sm:inset-auto sm:right-5 z-[70] flex flex-col bg-panel-bg border border-white/10 sm:rounded-2xl shadow-2xl sm:w-[400px] sm:h-[600px]">

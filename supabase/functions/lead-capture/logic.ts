@@ -86,6 +86,8 @@ export function sanitizeSource(raw: unknown): Record<string, unknown> {
   if (src.variant === "A" || src.variant === "B") out.variant = src.variant; // which version of an A/B-tested form the viewer saw
   // The viewer's analytics session (only sent when analytics is on), so the owner can see how much of the video the lead watched.
   if (typeof src.session === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(src.session)) out.session = src.session;
+  // One id per press of Send (kept by the browser across retries), so a retry after a timeout is stored once even when the answers were edited.
+  if (typeof src.submissionId === "string" && /^[A-Za-z0-9_-]{8,40}$/.test(src.submissionId)) out.submissionId = src.submissionId;
   return out;
 }
 
@@ -403,6 +405,17 @@ export function emailProblem(data: Record<string, string>, opts: { blockDisposab
   return "";
 }
 
+/**
+ * Page lead route (/p/<slug>): the format of any filled-in field whose name looks like an email. A blank optional field is fine (the
+ * form's own required check is in the browser); a non-blank value that is not an address is refused. Not used for call-attempt.
+ */
+export function pageEmailProblem(data: Record<string, string>, kind?: unknown): string {
+  if (kind === "call-attempt") return "";
+  const filled: Record<string, string> = {};
+  for (const [k, v] of Object.entries(data)) if (/e-?mail/i.test(k) && String(v ?? "").trim() !== "") filled[k] = v;
+  return emailProblem(filled);
+}
+
 /** The owner of a published page or video is a guest (a visitor with no account). Guests may not have leads relayed to webhooks. */
 export function isGuestOwner(ownerId: unknown): boolean {
   return String(ownerId ?? "").startsWith("guest_");
@@ -420,6 +433,39 @@ export function needsHumanCheck(kind: unknown): boolean {
 /** Extra throwaway domains an operator can add without a code change (comma-separated, e.g. env LEAD_EXTRA_DISPOSABLE_DOMAINS). */
 export function parseExtraDomains(raw: string | undefined | null): string[] {
   return String(raw ?? "").split(",").map((d) => d.trim().toLowerCase().replace(/^@/, "")).filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d));
+}
+
+/** An identical resend by the same visitor within this window is one inquiry, not two (VP-078, ported from OpenHiggsBolt leadStore). */
+export const RESEND_WINDOW_MS = 10 * 60_000;
+/** Answers that change on every press of Send (a timestamp), so they do not make a resend look different. */
+const VOLATILE_ANSWERS = new Set(["ACKNOWLEDGED AT"]);
+const comparable = (d: Record<string, unknown>): Record<string, string> =>
+  Object.fromEntries(Object.entries(d ?? {}).filter(([k]) => !VOLATILE_ANSWERS.has(k)).map(([k, v]) => [k, String(v ?? "").trim().toLowerCase()]));
+/**
+ * Whether this submission repeats one stored in the last RESEND_WINDOW_MS: the same kind, the same answers (case-insensitive, a timestamp
+ * answer ignored), from the same personal link and browser. A lead with an email is already handled by the email_key unique index, so this
+ * covers the leads that have none (a proposal acknowledgment, a name-only form): a double click or a retry stores one row, not two.
+ * A different answer, a different person (link or browser) or the same one after the window is never a resend. Best effort: no rows -> false.
+ */
+export function isQuickResend(
+  recent: { data?: Record<string, unknown> | null; kind?: string | null; source?: Record<string, unknown> | null; created_at?: string | null }[] | null | undefined,
+  submission: { data: Record<string, string>; kind: string; contactId: string | null; userAgent: string | null; submissionId?: string | null },
+  now: number = Date.now(),
+): boolean {
+  if (submission.submissionId && (recent ?? []).some((r) => (r?.source as Record<string, unknown> | null | undefined)?.submissionId === submission.submissionId)) return true;
+  const mine = comparable(submission.data);
+  const keys = Object.keys(mine).sort();
+  if (!keys.length) return false;
+  return (recent ?? []).some((r) => {
+    const at = Date.parse(String(r?.created_at ?? ""));
+    if (!Number.isFinite(at) || now - at > RESEND_WINDOW_MS || at > now + 60_000) return false;
+    if ((r.kind || submission.kind) !== submission.kind) return false;
+    const src = (r.source ?? {}) as Record<string, unknown>;
+    if ((src.contactId ?? null) !== submission.contactId || (src.userAgent ?? null) !== submission.userAgent) return false;
+    const theirs = comparable((r.data ?? {}) as Record<string, unknown>);
+    const tk = Object.keys(theirs).sort();
+    return tk.length === keys.length && tk.every((k, i) => k === keys[i] && theirs[k] === mine[k]);
+  });
 }
 
 /** The email lead (first valid email answer) as a case-insensitive key, or "" when the lead gave none. */
@@ -715,3 +761,70 @@ export function leadConfigFor(project: Json, kind: string, clipId: string | null
   return { config: null, listBuilder: false };
 }
 
+
+/**
+ * Does a landing page's saved config take lead submissions? The old template pages can switch their one form off
+ * (`config.form.enabled === false`). An editable-design page keeps its forms inside the design (`config.editor`), but its saved config
+ * still carries the base `form` block with `enabled: false` (templates.js defaultConfig), so that flag must not refuse its forms.
+ */
+export function pageTakesLeads(config: Json | null | undefined): boolean {
+  const form = (config?.form ?? null) as Json | null;
+  if (!form || form.enabled !== false) return true;
+  const editor = config?.editor as Json | null | undefined;
+  return !!(editor && typeof editor === "object" && Array.isArray((editor as Json).content));
+}
+
+
+/**
+ * A page that shows a consent notice takes a lead only when the visitor ticked it. Backward compatible: the check refuses only an explicit
+ * `consent: false`; a submission with no `consent` at all (an older cached client, a non-form sender) is still accepted. Returns a message or "".
+ */
+export function pageConsentProblem(config: Json | null | undefined, consent: unknown): string {
+  if (consent !== false) return "";
+  const notice = String(((config?.consent ?? null) as Json | null)?.notice ?? "").trim();
+  return notice ? "Please accept the consent notice to continue." : "";
+}
+
+/**
+ * Server-side "required" check for the page's own lead form (the browser checks too, but a script can skip the browser). The editable pages keep their
+ * forms inside the design (props.formFields: { key, label, required, showIf }); an answer is keyed by its label upper-cased (see leadFieldTokens).
+ * The submission is matched to the form it shares most answers with; that form's unconditional required boxes must all be filled in. A submission
+ * that matches no form on the page (a question answer, a sign-up button, a proposal acknowledgment) is not judged here. Returns a message or "".
+ */
+export function pageRequiredProblem(data: Record<string, string>, config: Json | null | undefined, kind?: unknown): string {
+  if (kind === "call-attempt") return "";
+  const editor = (config?.editor ?? null) as Json | null;
+  if (!editor || typeof editor !== "object") return "";
+  const comps: Json[] = [];
+  const take = (list: unknown) => { if (Array.isArray(list)) for (const c of list) if (c && typeof c === "object") comps.push(c as Json); };
+  take(editor.content);
+  if (editor.zones && typeof editor.zones === "object") for (const z of Object.values(editor.zones as Json)) take(z);
+  const have = new Map(Object.entries(data).map(([k, v]) => [k.trim().toUpperCase(), String(v ?? "").trim()]));
+  let best: { overlap: number; missing: string[] } | null = null;
+  for (const c of comps) {
+    const props = (c.props ?? null) as Json | null;
+    const fields = props && Array.isArray(props.formFields) ? (props.formFields as Json[]) : null;
+    if (!fields || !fields.length || props?.showForm === "no") continue;
+    const seen = new Map<string, number>();
+    let overlap = 0;
+    const missing: string[] = [];
+    for (const f of fields) {
+      const label = String(f?.label || f?.key || "FIELD").trim();
+      const base = label.toUpperCase() || "FIELD";
+      const n = (seen.get(base) ?? 0) + 1;
+      seen.set(base, n);
+      const token = n === 1 ? base : `${base}_${n}`;
+      // An answer is matched by its label token, or (a sender that uses the field's key, e.g. NAME / EMAIL) by the key, so that a form-style
+      // post with the wrong labels is judged by the same required boxes instead of slipping past them.
+      const keyToken = String(f?.key ?? "").trim().toUpperCase();
+      const via = have.has(token) ? token : (n === 1 && keyToken && have.has(keyToken) ? keyToken : "");
+      const filled = via !== "" && (have.get(via) ?? "") !== "";
+      if (via) overlap++;
+      const conditional = f?.showIf && typeof f.showIf === "object" && (f.showIf as Json).key;
+      if (f?.required === true && !conditional && !filled) missing.push(label.replace(/^your\s+/i, "") || "this field");
+    }
+    if (overlap > 0 && (!best || overlap > best.overlap)) best = { overlap, missing };
+  }
+  if (!best || !best.missing.length) return "";
+  return `Please fill in: ${best.missing.slice(0, 5).join(", ")}.`;
+}

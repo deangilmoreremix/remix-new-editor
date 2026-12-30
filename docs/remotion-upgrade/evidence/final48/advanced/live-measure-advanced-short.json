@@ -1,0 +1,108 @@
+{
+ "moved": null,
+ "final": {
+  "frame": {
+   "w": 900,
+   "h": 506.3
+  },
+  "aspect": "1920 / 1080",
+  "compScale": 2.1333,
+  "texts": [
+   {
+    "text": "Acme",
+    "left": 19.5,
+    "right": 97.2,
+    "top": 351.4,
+    "bottom": 384.6,
+    "dir": "ltr"
+   },
+   {
+    "text": "Plumbing",
+    "left": 103,
+    "right": 230,
+    "top": 351.4,
+    "bottom": 384.6,
+    "dir": "ltr"
+   },
+   {
+    "text": "Fast,",
+    "left": 45,
+    "right": 99.2,
+    "top": 294.2,
+    "bottom": 321.8,
+    "dir": "ltr"
+   },
+   {
+    "text": "friendly",
+    "left": 103.7,
+    "right": 189.4,
+    "top": 294.2,
+    "bottom": 321.8,
+    "dir": "ltr"
+   },
+   {
+    "text": "repairs",
+    "left": 193.9,
+    "right": 270.9,
+    "top": 294.2,
+    "bottom": 321.8,
+    "dir": "ltr"
+   },
+   {
+    "text": "Acme Plumbing",
+    "left": 18.8,
+    "right": 229.5,
+    "top": 339,
+    "bottom": 373,
+    "dir": "ltr"
+   },
+   {
+    "text": "Fast, friendly repairs",
+    "left": 47.4,
+    "right": 295.6,
+    "top": 282.9,
+    "bottom": 312.9,
+    "dir": "ltr"
+   }
+  ],
+  "images": [
+   {
+    "src": "0.0.1:5504/__fx/logo.png",
+    "left": 34.3,
+    "right": 201.8,
+    "top": 81.9,
+    "bottom": 137.7
+   }
+  ],
+  "handles": [
+   {
+    "label": "Move Logo",
+    "left": 18.8,
+    "right": 216.1,
+    "top": 11.3,
+    "bottom": 208.6
+   },
+   {
+    "label": "Move Business name",
+    "left": 18.8,
+    "right": 232,
+    "top": 341,
+    "bottom": 371.9
+   },
+   {
+    "label": "Move Headline",
+    "left": 18.8,
+    "right": 324.2,
+    "top": 284.9,
+    "bottom": 312.2
+   },
+   {
+    "label": "Move Design",
+    "left": 1,
+    "right": 899,
+    "top": 1,
+    "bottom": 506.1
+   }
+  ]
+ }
+}

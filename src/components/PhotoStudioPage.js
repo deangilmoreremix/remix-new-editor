@@ -5,18 +5,23 @@ import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js
 
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
-import { listBrands, savePhotoshoot, resolveBrandId } from '../lib/brandStore.js';
+import { listBrands, savePhotoshoot, listPhotoshoots, resolveBrandId, generateId } from '../lib/brandStore.js';
+import { runPool, shortError } from '../lib/brandUiHelpers.js';
+import { animateLink } from '../lib/brandLinks.js';
 import { navigate } from '../lib/brandNavigation.js';
 import { PHOTO_CATEGORIES, findStyle, generateProductPhoto } from '../lib/photoStudio.js';
 import { createUploadPicker } from './UploadPicker.js';
 import { createSafeImage } from '../lib/security.js';
 import { showToast, createLoadingOverlay } from '../lib/loading.js';
 import { muapi } from '../lib/muapi.js';
+import { videoSettings } from '../lib/videoSettings.js';
 import { saveGeneration } from '../lib/generationHistory.js';
 import { i2iModels, v2vModels } from '../lib/models.js';
 
 const CONCURRENCY = 2;
-const RESOLUTIONS = ['1k', '2k', '4k'];
+export const RESOLUTIONS = ['1k', '2k', '4k'];
+export const DIRECTION_PLACEHOLDER = "Optional direction (e.g. 'autumn tones, single product, no humans')";
+export const RESULTS_LIMIT = 24;
 
 export function PhotoStudioPage() {
   const container = document.createElement('div');
@@ -33,6 +38,8 @@ export function PhotoStudioPage() {
     logoUrl: selectedBrand?.logoUrl || null,
     // Preset keys as 'categoryId/styleId' (6 categories × 5 styles = 30 presets).
     selectedPresets: [],
+    category: PHOTO_CATEGORIES[0].id,
+    cards: [], // Results: temporary "rendering…" cards first, then saved shots (newest first)
     resolution: '2k',
     direction: '',
     negativePrompt: '',
@@ -46,8 +53,6 @@ export function PhotoStudioPage() {
     strength: undefined,
     thumbnailUrl: null,
     loading: false,
-    results: [],
-    errors: [],
     muapiMode: false,
     selectedMuapiModel: null,
   };
@@ -56,7 +61,17 @@ export function PhotoStudioPage() {
   root.className = 'w-full max-w-3xl mx-auto px-4 py-8 animate-fade-in-up';
 
   // ---- Header ----
-  root.appendChild(createStudioHeader('photo-studio', 'Photo Studio', 'AI product photography with brand-aware styling.', 'mb-6'));
+  root.appendChild(createStudioHeader('photo-studio', 'Photo Studio', 'Product photography', 'mb-2'));
+
+  const brandContext = document.createElement('p');
+  brandContext.dataset.brandContext = '';
+  brandContext.className = 'text-xs text-secondary mb-6';
+  const paintBrandContext = () => {
+    brandContext.textContent = selectedBrand ? `Brand context: ${selectedBrand.brandName || selectedBrand.url || 'Untitled Brand'}` : '';
+    brandContext.hidden = !selectedBrand;
+  };
+  paintBrandContext();
+  root.appendChild(brandContext);
 
   // ---- Upload + Brand Selector ----
   const uploadRow = document.createElement('div');
@@ -67,11 +82,11 @@ export function PhotoStudioPage() {
     acceptVideo: false,
     onSelect: ({ url }) => {
       state.productImageUrl = url;
-      render();
+      paintGenerate();
     },
     onClear: () => {
       state.productImageUrl = null;
-      render();
+      paintGenerate();
     },
   });
   uploadRow.appendChild(picker.trigger);
@@ -81,14 +96,23 @@ export function PhotoStudioPage() {
     const brandSelect = document.createElement('select');
     brandSelect.className = 'bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs focus:outline-none appearance-none cursor-pointer';
     brandSelect.dataset.help = 'photo brand';
-    brandSelect.innerHTML = `
-      <option value="">No brand logo</option>
-      ${brands.map(b => `<option value="${b.id}" ${b.id === selectedBrand?.id ? 'selected' : ''}>${b.brandName}</option>`).join('')}
-    `;
+    const none = document.createElement('option');
+    none.value = '';
+    none.textContent = 'No brand logo';
+    brandSelect.appendChild(none);
+    brands.forEach((b) => {
+      const o = document.createElement('option');
+      o.value = b.id;
+      o.textContent = b.brandName; // scraped text: set as text, not markup
+      o.selected = b.id === selectedBrand?.id;
+      brandSelect.appendChild(o);
+    });
     brandSelect.onchange = () => {
       const b = brands.find(x => x.id === brandSelect.value);
       selectedBrand = b || null; // generation and saved photoshoots follow the dropdown
       state.logoUrl = b?.logoUrl || null;
+      paintBrandContext();
+      loadSavedShots(); // Results follow the brand (or the shots made with none)
     };
     uploadRow.appendChild(brandSelect);
   }
@@ -100,10 +124,10 @@ export function PhotoStudioPage() {
   directionRow.className = 'mb-6';
   const directionLabel = document.createElement('label');
   directionLabel.className = 'text-xs font-bold text-secondary uppercase tracking-wider block mb-2';
-  directionLabel.textContent = 'Direction (optional)';
+  directionLabel.textContent = 'Direction';
   directionRow.appendChild(directionLabel);
   const directionInput = document.createElement('textarea');
-  directionInput.placeholder = 'Describe the look, mood, or specific details...';
+  directionInput.placeholder = DIRECTION_PLACEHOLDER;
   directionInput.value = state.direction;
   directionInput.rows = 2;
   directionInput.className = 'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors resize-none';
@@ -118,12 +142,25 @@ export function PhotoStudioPage() {
   resolutionLabel.className = 'text-xs font-bold text-secondary uppercase tracking-wider block mb-2';
   resolutionLabel.textContent = 'Resolution';
   resolutionRow.appendChild(resolutionLabel);
-  const resolutionSelect = document.createElement('select');
-  resolutionSelect.className = 'bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs focus:outline-none appearance-none cursor-pointer';
-  RESOLUTIONS.map(r => `<option value="${r}" ${r === '2k' ? 'selected' : ''}>${r}</option>`).join('');
-  resolutionSelect.innerHTML = RESOLUTIONS.map(r => `<option value="${r}" ${r === '2k' ? 'selected' : ''}>${r}</option>`).join('');
-  resolutionSelect.onchange = () => { state.resolution = resolutionSelect.value; };
-  resolutionRow.appendChild(resolutionSelect);
+  const resolutionBtns = document.createElement('div');
+  resolutionBtns.className = 'flex gap-2';
+  const paintResolution = () => {
+    resolutionBtns.querySelectorAll('button').forEach((btn) => {
+      const on = btn.dataset.resolution === state.resolution;
+      btn.className = `px-4 py-2 rounded-xl text-xs font-bold transition-all border ${on ? 'bg-primary text-black border-primary' : 'bg-white/5 text-white border-white/10 hover:bg-white/10'}`;
+      btn.setAttribute('aria-pressed', String(on));
+    });
+  };
+  RESOLUTIONS.forEach((r) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.resolution = r;
+    btn.textContent = r;
+    btn.onclick = () => { state.resolution = r; paintResolution(); };
+    resolutionBtns.appendChild(btn);
+  });
+  paintResolution();
+  resolutionRow.appendChild(resolutionBtns);
   root.appendChild(resolutionRow);
 
   // ---- MuAPI Mode + Model Selector ----
@@ -164,6 +201,10 @@ export function PhotoStudioPage() {
   advancedMuapiRow.id = 'photo-advanced-muapi';
   muapiRow.appendChild(advancedMuapiRow);
 
+  // What the picked model declares: only those advanced settings are offered and sent.
+  const muapiInputs = () => [...i2iModels, ...v2vModels].find((m) => m.id === state.selectedMuapiModel)?.inputs || {};
+  const declaredSetting = (key, value) => (key in muapiInputs() && value !== '' ? value : undefined);
+
   function renderAdvancedMuapiControls() {
     advancedMuapiRow.innerHTML = '';
     if (!state.muapiMode) {
@@ -195,14 +236,14 @@ export function PhotoStudioPage() {
       card.appendChild(row);
     };
 
-    addField('Negative Prompt', 'text', state.negativePrompt, (v) => { state.negativePrompt = v; }, 'Things to avoid...');
-    addField('Seed', 'number', state.seed, (v) => { state.seed = v; }, '-1 for random');
-    addField('Steps', 'number', state.steps, (v) => { state.steps = v; }, '20');
-    addField('Guidance Scale', 'number', state.guidanceScale, (v) => { state.guidanceScale = v; }, '7.5');
-    addField('Denoise Strength', 'number', state.denoiseStrength, (v) => { state.denoiseStrength = v; }, '0.7');
-    addField('CFG Scale', 'number', state.cfgScale, (v) => { state.cfgScale = v; }, '0.5');
-    addField('Style', 'text', state.style, (v) => { state.style = v; }, 'e.g. photorealistic');
-    addField('Strength', 'number', state.strength, (v) => { state.strength = v; }, '0.6');
+    if ('negative_prompt' in muapiInputs()) addField('Negative Prompt', 'text', state.negativePrompt, (v) => { state.negativePrompt = v; }, 'Things to avoid...');
+    if ('seed' in muapiInputs()) addField('Seed', 'number', state.seed, (v) => { state.seed = v; }, '-1 for random');
+    if ('steps' in muapiInputs()) addField('Steps', 'number', state.steps, (v) => { state.steps = v; }, '20');
+    if ('guidance_scale' in muapiInputs()) addField('Guidance Scale', 'number', state.guidanceScale, (v) => { state.guidanceScale = v; }, '7.5');
+    if ('denoise_strength' in muapiInputs()) addField('Denoise Strength', 'number', state.denoiseStrength, (v) => { state.denoiseStrength = v; }, '0.7');
+    if ('cfg_scale' in muapiInputs()) addField('CFG Scale', 'number', state.cfgScale, (v) => { state.cfgScale = v; }, '0.5');
+    if ('style' in muapiInputs()) addField('Style', 'text', state.style, (v) => { state.style = v; }, 'e.g. photorealistic');
+    if ('strength' in muapiInputs()) addField('Strength', 'number', state.strength, (v) => { state.strength = v; }, '0.6');
 
     const extendRow = document.createElement('div');
     extendRow.className = 'flex items-center gap-2';
@@ -216,7 +257,7 @@ export function PhotoStudioPage() {
     extendCheckbox.onchange = (e) => { state.promptExtend = e.target.checked; };
     extendRow.appendChild(extendLabel);
     extendRow.appendChild(extendCheckbox);
-    card.appendChild(extendRow);
+    if ('prompt_extend' in muapiInputs()) card.appendChild(extendRow);
 
     advancedMuapiRow.appendChild(card);
   }
@@ -259,306 +300,314 @@ export function PhotoStudioPage() {
       editModels
         .map(m => `<option value="${m.id}" ${m.id === state.selectedMuapiModel ? 'selected' : ''}>${m.name}</option>`)
         .join('');
-    select.onchange = () => { state.selectedMuapiModel = select.value || null; };
+    select.onchange = () => { state.selectedMuapiModel = select.value || null; renderAdvancedMuapiControls(); };
     muapiModelWrapper.appendChild(select);
   }
 
-  // ---- Preset picker: 6 categories, each with its own 5 styles ----
+  // ---- Style picker: category tabs, then multi-select cards. Selection is keyed "<category>/<styleId>" and
+  // survives switching tabs. Nothing is preselected. ----
   const selectorRow = document.createElement('div');
-  selectorRow.className = 'flex flex-col gap-4 mb-6';
+  selectorRow.className = 'flex flex-col gap-3 mb-6';
+  selectorRow.dataset.stylePicker = '';
 
-  const createPresetPicker = () => {
-    const wrapper = document.createElement('div');
-    wrapper.className = 'flex flex-col gap-4';
+  function renderSelectors() {
+    selectorRow.innerHTML = '';
+    const tabs = document.createElement('div');
+    tabs.className = 'flex flex-wrap gap-2';
     PHOTO_CATEGORIES.forEach((category) => {
-      const keys = category.styles.map((st) => `${category.id}/${st.id}`);
-      const allOn = keys.every((k) => state.selectedPresets.includes(k));
-      const group = document.createElement('div');
-      group.dataset.photoCategory = category.id;
-
-      const head = document.createElement('div');
-      head.className = 'flex items-center justify-between mb-2';
-      const title = document.createElement('div');
-      title.innerHTML = `<div class="text-xs font-bold text-secondary uppercase tracking-wider">${category.label}</div><div class="text-[10px] text-muted">${category.description}</div>`;
-      const all = document.createElement('button');
-      all.type = 'button';
-      all.className = 'text-[10px] font-bold text-primary hover:underline';
-      all.textContent = allOn ? 'Clear' : 'Select all';
-      all.dataset.help = 'photo select all';
-      all.onclick = () => {
-        state.selectedPresets = allOn
-          ? state.selectedPresets.filter((k) => !keys.includes(k))
-          : [...new Set([...state.selectedPresets, ...keys])];
-        renderSelectors();
-      };
-      head.appendChild(title);
-      head.appendChild(all);
-      group.appendChild(head);
-
-      const grid = document.createElement('div');
-      grid.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2';
-      category.styles.forEach((st) => {
-        const key = `${category.id}/${st.id}`;
-        const on = state.selectedPresets.includes(key);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.dataset.photoPreset = key;
-        btn.title = st.prompt;
-        btn.dataset.helpName = st.label; btn.dataset.helpText = st.prompt; // the style's own prompt is its tooltip
-        btn.className = `px-3 py-2 rounded-xl text-xs font-bold transition-all border ${on ? 'bg-primary text-black border-primary' : 'bg-white/5 text-white border-white/10 hover:bg-white/10'}`;
-        btn.textContent = `${st.label} · ${st.aspect}`;
-        btn.onclick = () => {
-          state.selectedPresets = on ? state.selectedPresets.filter((k) => k !== key) : [...state.selectedPresets, key];
-          renderSelectors();
-        };
-        grid.appendChild(btn);
-      });
-      group.appendChild(grid);
-      wrapper.appendChild(group);
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.dataset.photoCategory = category.id;
+      const on = category.id === state.category;
+      tab.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${on ? 'bg-primary text-black border-primary' : 'bg-white/5 text-white border-white/10 hover:bg-white/10'}`;
+      tab.setAttribute('aria-pressed', String(on));
+      tab.textContent = category.label;
+      tab.onclick = () => { state.category = category.id; renderSelectors(); };
+      tabs.appendChild(tab);
     });
-    return wrapper;
-  };
+    selectorRow.appendChild(tabs);
 
-  selectorRow.appendChild(createPresetPicker());
+    const category = PHOTO_CATEGORIES.find((c) => c.id === state.category) || PHOTO_CATEGORIES[0];
+    const keys = category.styles.map((st) => `${category.id}/${st.id}`);
+    const allOn = keys.every((k) => state.selectedPresets.includes(k));
+    const descRow = document.createElement('div');
+    descRow.className = 'flex items-center justify-between';
+    const desc = document.createElement('p');
+    desc.className = 'text-xs text-muted';
+    desc.textContent = category.description;
+    const all = document.createElement('button');
+    all.type = 'button';
+    all.className = 'text-[10px] font-bold text-primary hover:underline';
+    all.textContent = allOn ? 'Clear' : 'Select all';
+    all.dataset.help = 'photo select all';
+    all.onclick = () => {
+      state.selectedPresets = allOn
+        ? state.selectedPresets.filter((k) => !keys.includes(k))
+        : [...new Set([...state.selectedPresets, ...keys])];
+      renderSelectors();
+    };
+    descRow.append(desc, all);
+    selectorRow.appendChild(descRow);
+
+    const grid = document.createElement('div');
+    grid.className = 'grid grid-cols-2 md:grid-cols-3 gap-2';
+    category.styles.forEach((st) => {
+      const key = `${category.id}/${st.id}`;
+      const on = state.selectedPresets.includes(key);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.photoPreset = key;
+      btn.setAttribute('aria-pressed', String(on));
+      btn.dataset.helpName = st.label; btn.dataset.helpText = st.prompt; // the style's own prompt is its tooltip
+      btn.className = `text-left rounded-xl border p-3 transition-all flex flex-col gap-1 ${on ? 'bg-primary/15 border-primary' : 'bg-white/5 border-white/10 hover:bg-white/10'}`;
+      const label = document.createElement('span');
+      label.className = 'text-xs font-bold text-white';
+      label.textContent = st.label;
+      const prompt = document.createElement('span');
+      prompt.className = 'text-[10px] text-muted';
+      prompt.style.cssText = 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;';
+      prompt.textContent = st.prompt;
+      const aspect = document.createElement('span');
+      aspect.className = 'text-[10px] text-secondary uppercase';
+      aspect.textContent = st.aspect;
+      btn.append(label, prompt, aspect);
+      btn.onclick = () => {
+        state.selectedPresets = on ? state.selectedPresets.filter((k) => k !== key) : [...state.selectedPresets, key];
+        renderSelectors();
+        paintGenerate();
+      };
+      grid.appendChild(btn);
+    });
+    selectorRow.appendChild(grid);
+    paintGenerate();
+  }
   root.appendChild(selectorRow);
 
   // ---- Generate Button ----
   const generateBtn = document.createElement('button');
   generateBtn.className = 'btn-primary-modern w-full mb-6';
-  generateBtn.textContent = 'Generate Product Photos';
+  generateBtn.dataset.action = 'generate-shots';
+  root.appendChild(generateBtn);
+
+  function paintGenerate() {
+    const n = state.selectedPresets.length;
+    if (state.loading) generateBtn.textContent = 'Generating…';
+    else if (!state.productImageUrl) generateBtn.textContent = 'Upload a product first';
+    else generateBtn.textContent = n > 0 ? `Generate ${n} shot${n === 1 ? '' : 's'}` : 'Generate shots';
+    generateBtn.disabled = state.loading || !state.productImageUrl || n === 0;
+  }
+
   generateBtn.onclick = async () => {
-    if (!state.productImageUrl) {
-      showToast('Please upload a product image first', 'error');
-      return;
-    }
-    if (state.selectedPresets.length === 0) {
-      showToast('Please select at least one photo style', 'error');
-      return;
-    }
-
+    if (state.loading || !state.productImageUrl || state.selectedPresets.length === 0) return;
     state.loading = true;
-    state.error = null;
-    state.results = [];
-    state.errors = [];
-    generateBtn.disabled = true;
-    generateBtn.textContent = 'Generating…';
+    paintGenerate();
 
-    const overlay = createLoadingOverlay('Generating product photos...');
-    container.appendChild(overlay);
-
-    const selectedPairs = state.selectedPresets
+    const brandAtStart = selectedBrand;
+    const pairs = state.selectedPresets
       .map((key) => key.split('/'))
       .filter(([cat, style]) => findStyle(cat, style))
-      .map(([category, style]) => ({ category, style }));
+      .map(([category, style]) => ({ category, style, tmpId: `tmp-${generateId()}` }));
 
-    try {
-      const queue = [...selectedPairs];
-      while (queue.length > 0) {
-        const batch = queue.splice(0, CONCURRENCY);
-        const batchResults = await Promise.allSettled(
-          batch.map(async ({ category, style }) => {
-            const { category: categoryMeta, style: styleMeta } = findStyle(category, style);
+    // A temporary "rendering…" card for each shot, newest first.
+    pairs.forEach(({ category, style, tmpId }) => {
+      const { category: categoryMeta, style: styleMeta } = findStyle(category, style);
+      state.cards.unshift({ id: tmpId, status: 'running', styleLabel: styleMeta.label, category: categoryMeta.id, aspect: styleMeta.aspect });
+    });
+    renderResults();
 
-            if (state.muapiMode && state.selectedMuapiModel) {
-              const result = await muapi.generateI2I({
-                model: state.selectedMuapiModel,
-                image_url: state.productImageUrl,
-                prompt: state.direction || undefined,
-                negative_prompt: state.negativePrompt || undefined,
-                seed: state.seed !== undefined ? state.seed : undefined,
-                steps: state.steps !== undefined ? state.steps : undefined,
-                guidance_scale: state.guidanceScale !== undefined ? state.guidanceScale : undefined,
-                denoise_strength: state.denoiseStrength !== undefined ? state.denoiseStrength : undefined,
-                cfg_scale: state.cfgScale !== undefined ? state.cfgScale : undefined,
-                prompt_extend: state.promptExtend || undefined,
-                style: state.style || undefined,
-                strength: state.strength !== undefined ? state.strength : undefined,
-                resolution: state.resolution,
-                thumbnail_url: state.thumbnailUrl || undefined,
-                studioType: 'image',
-              });
-
-              return {
-                ...result,
-                imageUrl: result.url,
-                styleLabel: styleMeta.label,
-                category: categoryMeta.label,
-                styleId: style,
-                categoryId: category,
-                direction: state.direction,
-                resolution: state.resolution,
-                aspect: '1:1',
-                format: 'png',
-              };
-            }
-
-            // Open-Pomelli's photo studio (nano-banana-2-edit), client-side.
-            const result = await generateProductPhoto({
-              productImageUrl: state.productImageUrl,
-              logoUrl: state.logoUrl || null,
-              brand: selectedBrand,
-              category,
-              style,
-              direction: state.direction || '',
-              resolution: state.resolution,
-            });
-
-            if (state.direction) {
-              result.direction = state.direction;
-            }
-            result.styleLabel = result.styleLabel || styleMeta.label;
-            result.category = result.category || categoryMeta.label;
-
-            return result;
-          })
-        );
-
-        for (const r of batchResults) {
-          if (r.status === 'fulfilled') {
-            const result = r.value;
-            state.results.push(result);
-            if (selectedBrand && result.imageUrl) {
-              savePhotoshoot({
-                ...result,
-                brandId: selectedBrand.id,
-              });
-            }
-            if (result.imageUrl) {
-              saveGeneration({
-                studio: 'image',
-                type: 'image',
-                url: result.imageUrl,
-                prompt: state.direction || result.direction || '',
-                model: state.muapiMode ? state.selectedMuapiModel : 'brandApi/photo-studio',
-                parameters: {
-                  category: result.category,
-                  styleId: result.styleId,
-                  resolution: state.resolution,
-                  muapiMode: state.muapiMode,
-                },
-              });
-            }
-          } else {
-            state.errors.push(String(r.reason));
-          }
+    await runPool(pairs, CONCURRENCY, async ({ category, style, tmpId }) => {
+      const { category: categoryMeta, style: styleMeta } = findStyle(category, style);
+      const replace = (card) => {
+        const i = state.cards.findIndex((c) => c.id === tmpId);
+        if (i >= 0) state.cards[i] = card;
+        renderResults();
+      };
+      try {
+        let result;
+        if (state.muapiMode && state.selectedMuapiModel) {
+          const r = await muapi.generateI2I({
+            model: state.selectedMuapiModel,
+            image_url: state.productImageUrl,
+            prompt: state.direction.trim() || undefined,
+            negative_prompt: declaredSetting('negative_prompt', state.negativePrompt),
+            seed: declaredSetting('seed', state.seed),
+            steps: declaredSetting('steps', state.steps),
+            guidance_scale: declaredSetting('guidance_scale', state.guidanceScale),
+            denoise_strength: declaredSetting('denoise_strength', state.denoiseStrength),
+            cfg_scale: declaredSetting('cfg_scale', state.cfgScale),
+            prompt_extend: declaredSetting('prompt_extend', state.promptExtend || undefined),
+            style: declaredSetting('style', state.style),
+            strength: declaredSetting('strength', state.strength),
+            // Spelled the way the model lists it (2K, not 2k); left out if it has none.
+            resolution: videoSettings({ inputs: muapiInputs() }, { resolution: state.resolution }).resolution,
+            thumbnail_url: state.thumbnailUrl || undefined,
+            studioType: 'image',
+          });
+          result = {
+            ...r,
+            id: generateId(),
+            imageUrl: r.url,
+            productImageUrl: state.productImageUrl,
+            styleLabel: styleMeta.label,
+            category: categoryMeta.id,
+            styleId: style,
+            aspect: styleMeta.aspect,
+            resolution: state.resolution,
+          };
+        } else {
+          // Open-Pomelli's photo studio (nano-banana-2-edit), client-side.
+          result = await generateProductPhoto({
+            productImageUrl: state.productImageUrl,
+            logoUrl: brandAtStart?.logoUrl || null,
+            brand: brandAtStart,
+            category,
+            style,
+            direction: state.direction.trim(),
+            resolution: state.resolution,
+          });
+          result.styleLabel = result.styleLabel || styleMeta.label;
         }
+        if (!result.imageUrl) throw new Error('No image returned');
+        result.categoryLabel = categoryMeta.label;
+        result.category = categoryMeta.id; // the raw category id, like upstream
+        result.direction = state.direction.trim() || null;
+        const saved = savePhotoshoot({ ...result, brandId: brandAtStart?.id || null });
+        saveGeneration({
+          studio: 'image',
+          type: 'image',
+          url: saved.imageUrl,
+          prompt: result.direction || '',
+          model: state.muapiMode ? state.selectedMuapiModel : 'brandApi/photo-studio',
+          parameters: { category: categoryMeta.label, styleId: style, resolution: state.resolution, muapiMode: state.muapiMode },
+        });
+        // A brand switch mid-batch must not put another scope's shot into the gallery.
+        if ((selectedBrand?.id || null) === (brandAtStart?.id || null)) replace(saved);
+        else {
+          state.cards = state.cards.filter((c) => c.id !== tmpId);
+          renderResults();
+        }
+      } catch (err) {
+        replace({ id: tmpId, status: 'error', styleLabel: styleMeta.label, category: categoryMeta.id, aspect: styleMeta.aspect, error: shortError(err, 100) });
       }
+    });
 
-      renderResults();
-      if (state.results.length > 0) {
-        showToast(`Generated ${state.results.length} photos`, 'success');
-      }
-      if (state.errors.length > 0) {
-        showToast(`${state.errors.length} photo(s) failed`, 'error');
-      }
-    } catch (err) {
-      state.error = String(err);
-      showToast(state.error, 'error');
-    } finally {
-      state.loading = false;
-      generateBtn.disabled = false;
-      generateBtn.textContent = 'Generate Product Photos';
-      overlay.remove();
-    }
+    state.selectedPresets = []; // the batch is done: start the next one clean
+    state.loading = false;
+    renderSelectors();
+    renderResults();
   };
-  root.appendChild(generateBtn);
+
   const pagesRow = document.createElement('div');
   pagesRow.className = 'mb-6 flex';
-  pagesRow.appendChild(createStudioVideoPagesButton({ studioId: 'photo-studio', getResult: () => state.results.at(-1)?.imageUrl || '', getAsset: () => ({ type: 'image' }) }));
+  pagesRow.appendChild(createStudioVideoPagesButton({ studioId: 'photo-studio', getResult: () => state.cards.find((c) => c.imageUrl)?.imageUrl || '', getAsset: () => ({ type: 'image' }) }));
   root.appendChild(pagesRow);
 
-  // ---- Results ----
+  // ---- Results (this brand's shots, or the shots made with no brand) ----
   const resultSection = document.createElement('div');
   resultSection.className = 'mb-8';
   resultSection.id = 'photo-result';
+  resultSection.dataset.photoHistory = '';
   root.appendChild(resultSection);
 
   container.appendChild(root);
 
-  function renderSelectors() {
-    selectorRow.innerHTML = '';
-    selectorRow.appendChild(createPresetPicker());
+  function loadSavedShots() {
+    const saved = listPhotoshoots(selectedBrand?.id || null).filter((p) => p.imageUrl).slice(0, RESULTS_LIMIT);
+    state.cards = [...state.cards.filter((c) => c.status === 'running'), ...saved];
+    renderResults();
   }
 
   function renderResults() {
     resultSection.innerHTML = '';
+    const label = document.createElement('div');
+    label.className = 'text-xs font-bold text-secondary uppercase tracking-wider mb-3';
+    label.textContent = 'Results';
+    resultSection.appendChild(label);
 
-    state.results.forEach((result, idx) => {
+    if (state.cards.length === 0) {
+      const empty = document.createElement('p');
+      empty.dataset.photoEmpty = '';
+      empty.className = 'text-sm text-muted';
+      empty.textContent = 'No shots yet. Upload a product and pick a style.';
+      resultSection.appendChild(empty);
+      return;
+    }
+    const grid = document.createElement('div');
+    grid.className = 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3';
+    state.cards.forEach((shot) => {
       const card = document.createElement('div');
-      card.className = 'bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-4';
-
-      if (result.imageUrl) {
-        const img = createSafeImage(result.imageUrl, 'Generated product photo', 'w-full h-64 md:h-80 object-cover');
-        card.appendChild(img);
+      card.dataset.photoshootId = shot.id;
+      card.className = 'bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-xl overflow-hidden';
+      if (shot.status === 'running' || shot.status === 'error') {
+        const box = document.createElement('div');
+        box.className = `aspect-square flex items-center justify-center text-[10px] ${shot.status === 'error' ? 'text-red-400' : 'text-yellow-400'}`;
+        box.textContent = shot.status === 'error' ? 'error' : 'rendering…';
+        card.appendChild(box);
+      } else {
+        const open = document.createElement('a');
+        open.href = shot.imageUrl;
+        open.target = '_blank';
+        open.rel = 'noreferrer noopener';
+        open.dataset.photoOpen = '';
+        open.appendChild(createSafeImage(shot.imageUrl, shot.styleLabel || 'Product photo', 'w-full aspect-square object-cover'));
+        card.appendChild(open);
       }
-
       const meta = document.createElement('div');
-      meta.className = 'p-4 flex items-center justify-between';
-      meta.innerHTML = `
-        <div>
-          <div class="text-xs font-bold text-white">${result.styleLabel || result.styleId} · ${result.category}</div>
-          <div class="text-[10px] text-muted uppercase tracking-wider">${result.aspect} · ${result.resolution || state.resolution}</div>
-        </div>
-        <div class="flex gap-2">
-          <a href="${result.imageUrl}" download class="btn-secondary-modern text-xs">Download</a>
-          <button type="button" data-photo-personalize class="btn-secondary-modern text-xs" aria-haspopup="dialog">Personalize</button>
-          <button type="button" data-photo-animate class="btn-primary-modern text-xs">Animate →</button>
-        </div>
-      `;
-      // Animate: hand the photo to Animate Studio (it reads this key on load and clears it).
-      // A plain /animate href would reload the SPA at the root and never reach #/animate.
-      const animateBtn = meta.querySelector('[data-photo-animate]');
-      if (animateBtn) {
-        animateBtn.addEventListener('click', () => {
-          if (!result.imageUrl) return;
-          try { sessionStorage.setItem('storyboard_animate_frame', JSON.stringify({ imageUrl: result.imageUrl })); } catch { /* storage unavailable */ }
-          navigate('animate');
-        });
-      }
-      // Personalize (OpenHiggsBolt photo-studio page): this photo, 1:1.
-      const personalizeBtn = meta.querySelector('[data-photo-personalize]');
-      if (personalizeBtn && result.imageUrl) {
-        personalizeBtn.addEventListener('click', async () => {
+      meta.className = 'p-2 flex flex-col gap-1';
+      const name = document.createElement('div');
+      name.className = 'text-[11px] font-bold text-white truncate';
+      name.textContent = shot.styleLabel || shot.styleId || 'Photo';
+      const cat = document.createElement('div');
+      cat.className = 'text-[10px] text-muted';
+      cat.textContent = shot.categoryId || shot.category || '';
+      meta.append(name, cat);
+      if (shot.status === 'error') {
+        const err = document.createElement('div');
+        err.className = 'text-[10px] text-red-400 break-words';
+        err.textContent = shot.error || '';
+        meta.appendChild(err);
+      } else if (shot.imageUrl) {
+        const actions = document.createElement('div');
+        actions.className = 'flex flex-wrap items-center gap-2 pt-1';
+        actions.appendChild(animateLink(
+          { image: shot.imageUrl, sourceType: 'photoshoot', sourceId: shot.id, brandId: selectedBrand?.id },
+          { className: 'text-[10px] font-bold text-primary hover:underline', text: 'Animate →' },
+        ));
+        const dl = document.createElement('a');
+        dl.href = shot.imageUrl;
+        dl.download = '';
+        dl.className = 'text-[10px] text-secondary hover:text-white';
+        dl.textContent = 'Download';
+        const personalize = document.createElement('button');
+        personalize.type = 'button';
+        personalize.dataset.photoPersonalize = '';
+        personalize.setAttribute('aria-haspopup', 'dialog');
+        personalize.className = 'text-[10px] text-secondary hover:text-white';
+        personalize.textContent = 'Personalize';
+        personalize.addEventListener('click', async () => {
           const { openPersonalization } = await import('../features/personalization/mount.jsx');
           openPersonalization({
             studioId: 'photo-studio',
             studioName: 'Photo Studio',
-            mediaUrl: result.imageUrl,
+            mediaUrl: shot.imageUrl,
             mediaType: 'image',
-            aspectRatio: result.aspect || '1:1',
-            prompt: result.direction || state.direction || '',
-            title: result.styleLabel || 'Product photo',
-            trigger: personalizeBtn,
+            aspectRatio: shot.aspect || '1:1',
+            prompt: shot.direction || state.direction || '',
+            title: shot.styleLabel || 'Product photo',
+            trigger: personalize,
           });
         });
-      } else if (personalizeBtn) {
-        personalizeBtn.remove();
+        actions.append(dl, personalize);
+        meta.appendChild(actions);
       }
       card.appendChild(meta);
-      resultSection.appendChild(card);
+      grid.appendChild(card);
     });
-
-    state.errors.forEach((err, idx) => {
-      const errorCard = document.createElement('div');
-      errorCard.className = 'bg-red-900/20 border border-red-500/30 rounded-xl p-4 mb-4';
-      errorCard.innerHTML = `
-        <div class="text-xs font-bold text-red-400 mb-1">Error generating photo ${idx + 1}</div>
-        <div class="text-xs text-red-300">${escapeHtml(err)}</div>
-      `;
-      resultSection.appendChild(errorCard);
-    });
+    resultSection.appendChild(grid);
   }
 
-  function render() {
-    // No-op for now; state changes trigger direct updates
-  }
+  renderSelectors();
+  loadSavedShots();
 
   return container;
-}
-
-function escapeHtml(text) {
-  if (text == null) return '';
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
 }

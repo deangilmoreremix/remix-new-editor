@@ -1,0 +1,95 @@
+[
+  {
+    "prov": "piper",
+    "seconds": 9.494,
+    "duration": 2.345215,
+    "mean": -20.3,
+    "max": -4.2,
+    "evidence": [
+      "worker http://127.0.0.1:3204/src/lib/editor/ml/piper.worker.js?worker_file&type=module",
+      "request http://127.0.0.1:3204/@fs/home/user/remix-new-editor/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?import&url",
+      "request https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+      "request https://huggingface.co/api/resolve-cache/models/diffusionstudio/piper-voices/840e38a7e26d813bd6221b78cfbaefa3585b3f71/en%2Fen_US%2Flessac%2Fmedium%2Fen_US-lessa",
+      "request https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm",
+      "request https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/6687a6528ddbdb7b45f5f1be/514e1d7ed3038a07eec8f59c3f78739fb15eb7831cd295f44f36f3ba96b26183?response-content-disposition=in",
+      "request http://127.0.0.1:3204/@fs/home/user/remix-new-editor/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm"
+    ],
+    "heard": "Hi Sarah, welcome to Acme Dental.",
+    "similarity": 1
+  },
+  {
+    "prov": "head",
+    "seconds": 13.782,
+    "duration": 2.974989,
+    "mean": -23.7,
+    "max": -3.3,
+    "evidence": [
+      "worker blob:http://127.0.0.1:3204/fc8b6330-e81c-4128-9774-846f45fb8c2f",
+      "request https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.min.js",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/config.json",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/tokenizer_config.json",
+      "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/config.json?%2Fonnx-com",
+      "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/tokenizer_config.json?%",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/tokenizer.json",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/onnx/model_quantized.onnx",
+      "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/tokenizer.json?%2Fonnx-",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/67b8d8c0357c2729ac5d9c49/e79f467839fe98c3cf1583a8c910b0b653336770b242fca537850b9a8f2e22e6?X-Xet-Cas-Uid=public&xip=7p4NBK",
+      "request https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.wasm",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/af_heart.bin",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/478bbd0d587a03135a4899153eac4a80a046d65a32d924b25ea059319b055df8?X-Xet-Cas-Uid=public&response-c"
+    ],
+    "heard": "Hi Sarah, welcome to ACME Dental.",
+    "similarity": 1
+  },
+  {
+    "prov": "multi",
+    "seconds": 12.161,
+    "duration": 2.447029,
+    "mean": -26.6,
+    "max": -8.4,
+    "evidence": [
+      "worker http://127.0.0.1:3204/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module",
+      "request http://127.0.0.1:3204/@fs/home/user/remix-new-editor/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?import&url",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/duration_predictor.onnx",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/69fba89c79ec6f48e7593cd0/3f5f4dec9c9b3d9074a8d13141f3acc852dd6e97a07e156e9dc669fe98506b0a?response-content-disposition=in",
+      "request http://127.0.0.1:3204/@fs/home/user/remix-new-editor/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/text_encoder.onnx",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/69fba89c79ec6f48e7593cd0/9303c918c4da455b341b200d061a82c6ac3b8ed1d678cda6d412e72acfdb936b?X-Xet-Cas-Uid=public&response-c",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/vector_estimator.onnx",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/69fba89c79ec6f48e7593cd0/c39cede05082f67b544b19a3b0c0fc273a71d0d8d38a9e06f2512789e3bad7fe?X-Xet-Cas-Uid=public&response-c",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/vocoder.onnx",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/69fba89c79ec6f48e7593cd0/752c10c00131361ee3ff7de734566150cb26ae821a1245d177a7f682ed0cad4d?X-Xet-Cas-Uid=public&user_id=pu",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/tts.json",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/unicode_indexer.json",
+      "request https://huggingface.co/api/resolve-cache/models/Supertone/supertonic-3/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx%2Ftts.json?%2FSupertone%2Fsupertonic-3%2Fre",
+      "request https://huggingface.co/api/resolve-cache/models/Supertone/supertonic-3/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx%2Funicode_indexer.json?%2FSupertone%2Fsuper",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/F1.json",
+      "request https://huggingface.co/api/resolve-cache/models/Supertone/supertonic-3/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles%2FF1.json?%2FSupertone%2Fsupertonic"
+    ],
+    "heard": "Hi Sarah, welcome to ACNDental.",
+    "similarity": 0.92
+  },
+  {
+    "prov": "local",
+    "seconds": 12.042,
+    "duration": 3.145,
+    "mean": -23.7,
+    "max": -4.1,
+    "evidence": [
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/config.json",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/tokenizer_config.json",
+      "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer_config.json?%2Fonnx-commu",
+      "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/config.json?%2Fonnx-community%2FKok",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/tokenizer.json",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx",
+      "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer.json?%2Fonnx-community%2F",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/72db5d760d8920a2fbd09b5a5b109b29c71c5e525956e6166025d1146c851e15?X-Xet-Cas-Uid=public&response-c",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/72db5d760d8920a2fbd09b5a5b109b29c71c5e525956e6166025d1146c851e15?response-content-disposition=in",
+      "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/af_heart.bin",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/478bbd0d587a03135a4899153eac4a80a046d65a32d924b25ea059319b055df8?response-content-type=applicati"
+    ],
+    "heard": "Hi Sarah, welcome to Acme Dental.",
+    "similarity": 1
+  }
+]

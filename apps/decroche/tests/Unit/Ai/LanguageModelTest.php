@@ -52,6 +52,15 @@ final class LanguageModelTest extends TestCase
         self::assertCount(2, $this->calls, 'A second round once the tool answered.');
     }
 
+    public function testGpt5GetsNoTemperatureAndNoReasoningEffortNextToTools(): void
+    {
+        $model = $this->model(static fn (): StreamResult => new StreamResult((static fn (): \Generator => yield new TextDelta('Hi.'))()), persona: 'gpt-5.4-mini', personaReasoning: 'low');
+        iterator_to_array($model->stream('You play a client.', [['role' => 'user', 'content' => 'Hello?']]), false);
+
+        self::assertArrayNotHasKey('temperature', $this->calls[0]['options'], 'gpt-5 only accepts the default temperature.');
+        self::assertSame('none', $this->calls[0]['options']['reasoning_effort'], 'Chat Completions refuses a reasoning effort next to function tools.');
+    }
+
     public function testAnAgentInvestigatesThenAnswersInShape(): void
     {
         $sheet = ['name' => 'Acme', 'offer' => 'Dedicated teams.', 'sectors' => ['retail']];

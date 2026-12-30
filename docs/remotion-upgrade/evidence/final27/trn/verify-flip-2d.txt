@@ -1,0 +1,7 @@
+flip-2d mp4 1280 x 720 frames 240 introLen 90 transition frames 15
+  before frame  87 whole-frame hot=0.000%  regions left-third=0.00% centre=0.00% right-third=0.00%  picture edges preview=None mp4=None dev=0px  colour dev% logo=0.0 text=0.0 stripe=0.0  OK
+  q1     frame  94 whole-frame hot=0.000%  regions left-third=0.00% centre=0.00% right-third=0.00%  picture edges preview=None mp4=None dev=0px  colour dev% logo=0.0 text=0.0 stripe=0.0  OK
+  mid    frame  98 whole-frame hot=0.000%  regions left-third=0.00% centre=0.00% right-third=0.00%  picture edges preview=(437, 448) mp4=(437, 448) dev=0px  colour dev% logo=0.0 text=0.0 stripe=0.0  OK
+  q3     frame 101 whole-frame hot=0.003%  regions left-third=0.00% centre=0.01% right-third=0.00%  picture edges preview=(241, 645) mp4=(240, 645) dev=1px  colour dev% logo=0.8 text=5.3 stripe=1.4  OK
+  after  frame 111 whole-frame hot=0.439%  regions left-third=0.82% centre=0.00% right-third=0.50%  picture edges preview=(24, 861) mp4=(24, 861) dev=0px  colour dev% logo=0.7 text=0.3 stripe=1.0  OK
+RESULT flip-2d PASS

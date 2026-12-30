@@ -30,6 +30,15 @@ export function createMarketStore({
     score: j.report && j.report.opportunity ? j.report.opportunity.score : null, label: j.report && j.report.opportunity ? j.report.opportunity.label : null,
   });
 
+  const normPlace = (v) => String(v || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  /** Every job of this person that is still held, from disk and memory. */
+  function ownedJobs(sub) {
+    const owner = ownerOf(sub); const seen = new Map();
+    if (dir) { try { for (const n of readdirSync(dir)) if (/^[a-f0-9]{32}\.json$/.test(n)) { const j = load(n.slice(0, 32)); if (j && j.owner === owner) seen.set(j.id, j); } } catch { /* memory only */ } }
+    for (const j of jobs.values()) if (j.owner === owner) seen.set(j.id, j);
+    return [...seen.values()];
+  }
+
   function persist(j) {
     if (!dir) return;
     try { writeFileSync(file(j.id), JSON.stringify(j), { mode: 0o600 }); prune(); } catch { /* the job still lives in memory */ }
@@ -90,10 +99,15 @@ export function createMarketStore({
     },
     get(sub, id) { const j = ID.test(id) ? load(id) : null; return j && j.owner === ownerOf(sub) ? j : null; },
     list(sub) {
-      const owner = ownerOf(sub); const seen = new Map();
-      if (dir) { try { for (const n of readdirSync(dir)) if (/^[a-f0-9]{32}\.json$/.test(n)) { const j = load(n.slice(0, 32)); if (j && j.owner === owner) seen.set(j.id, j); } } catch { /* memory only */ } }
-      for (const j of jobs.values()) if (j.owner === owner) seen.set(j.id, j);
-      return [...seen.values()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 25).map(summary);
+      return ownedJobs(sub).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 25).map(summary);
+    },
+    /** The person's newest finished scan of the same town and industry as an audit, or null. Matching is by the town they typed and the industry they chose, never a guess. */
+    matchFor(sub, hint) {
+      const tag = hint && hint.industry; const want = normPlace(hint && hint.place);
+      if (!tag || !want) return null;
+      const hit = ownedJobs(sub).filter((j) => j.status === 'done' && j.report && j.input && j.input.industry && j.input.industry.tag === tag && normPlace(j.input.place) === want)
+        .sort((a, b) => (String(b.finishedAt || b.createdAt) < String(a.finishedAt || a.createdAt) ? -1 : 1))[0];
+      return hit ? { id: hit.id, place: hit.input.place, industry: hit.input.industry.plural, radiusKm: hit.input.radiusKm, finishedAt: hit.finishedAt || null, report: hit.report } : null;
     },
     remove(sub, id) {
       const j = this.get(sub, id);

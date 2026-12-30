@@ -1,8 +1,11 @@
 // [remix] Port I1: what this browser can run. Pure over an injectable environment so it is unit-testable; `detectCapabilities()` probes the real one.
-import type { Backend } from './catalog';
+import type { Backend, ModelEntry } from './catalog';
+import { needsShaderF16 } from './backend-rules.js';
 
 export interface EnvProbe {
   hasWebGpu: boolean;
+  /** the WebGPU adapter offers `shader-f16` (the fp16 ONNX kernels, e.g. SmolLM2's q4f16 file, need it; without it they run but return empty output). Absent in older probes. */
+  hasShaderF16?: boolean;
   /** WebAssembly present */
   hasWasm: boolean;
   /** WASM SIMD validates (onnxruntime-web picks the simd build) */
@@ -28,16 +31,16 @@ export interface Capabilities extends EnvProbe {
 const SIMD_PROBE = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
 
 export async function probeEnvironment(g: typeof globalThis = globalThis): Promise<EnvProbe> {
-  const nav = (g as { navigator?: Navigator & { gpu?: { requestAdapter?: () => Promise<unknown> } } }).navigator;
-  let hasWebGpu = false;
-  try { hasWebGpu = !!(nav?.gpu && await nav.gpu.requestAdapter?.()); } catch { hasWebGpu = false; }
+  const nav = (g as { navigator?: Navigator & { gpu?: { requestAdapter?: () => Promise<{ features?: { has?: (f: string) => boolean } } | null> } } }).navigator;
+  let hasWebGpu = false; let hasShaderF16 = false;
+  try { const adapter = nav?.gpu ? await nav.gpu.requestAdapter?.() : null; hasWebGpu = !!adapter; hasShaderF16 = !!adapter?.features?.has?.('shader-f16'); } catch { hasWebGpu = false; hasShaderF16 = false; }
   const wa = (g as { WebAssembly?: typeof WebAssembly }).WebAssembly;
   let hasSimd = false;
   try { hasSimd = !!wa && wa.validate(SIMD_PROBE); } catch { hasSimd = false; }
   let storage: EnvProbe['storage'];
   try { storage = await nav?.storage?.estimate?.(); } catch { storage = undefined; }
   return {
-    hasWebGpu, hasWasm: !!wa, hasSimd,
+    hasWebGpu, hasShaderF16, hasWasm: !!wa, hasSimd,
     crossOriginIsolated: !!(g as { crossOriginIsolated?: boolean }).crossOriginIsolated,
     hasSharedArrayBuffer: typeof (g as { SharedArrayBuffer?: unknown }).SharedArrayBuffer !== 'undefined',
     hasIndexedDb: typeof (g as { indexedDB?: unknown }).indexedDB !== 'undefined',
@@ -66,6 +69,20 @@ export async function detectCapabilities(): Promise<Capabilities> { return descr
 export function pickBackend(c: Pick<Capabilities, 'backends'>, prefer?: Backend): Backend | null {
   if (prefer && c.backends.includes(prefer)) return prefer;
   return c.backends[0] ?? null;
+}
+
+/** Whether `m` on its WebGPU path needs the adapter's `shader-f16` feature (only the text model's q4f16 file does). Same rule the worker applies. */
+export function modelNeedsShaderF16(m: Pick<ModelEntry, 'kind' | 'dtype'>): boolean { return m.kind === 'text' && needsShaderF16(m.dtype?.webgpu); }
+
+/**
+ * The backend the worker will really use for `m` on this device. ONE rule shared by the panel (size shown), the manager (storage check, marker) and,
+ * through backend-rules.js, the worker: WebGPU only when an adapter exists AND, for fp16 models, the adapter offers `shader-f16`; otherwise WASM.
+ * A model that does not need fp16 keeps WebGPU on an adapter without it. `preferred` is honoured when usable. null = nothing can run it.
+ */
+export function resolveBackend(m: Pick<ModelEntry, 'kind' | 'dtype'>, c: Pick<Capabilities, 'backends' | 'hasShaderF16'>, preferred?: Backend): Backend | null {
+  const usable = (b: Backend) => (b === 'webgpu' ? c.backends.includes('webgpu') && (!modelNeedsShaderF16(m) || c.hasShaderF16 === true) : c.backends.includes('wasm'));
+  if (preferred && usable(preferred)) return preferred;
+  return (['webgpu', 'wasm'] as const).find(usable) ?? null;
 }
 
 export interface QuotaCheck { ok: boolean; needBytes: number; freeBytes: number | null; message?: string }

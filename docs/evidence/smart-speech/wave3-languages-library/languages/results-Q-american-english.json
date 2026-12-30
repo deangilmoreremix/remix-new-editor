@@ -1,0 +1,51 @@
+{
+  "row": "American English",
+  "language": "en",
+  "provider": "piper",
+  "voice": "en_US-danny-low",
+  "text": "Hello Alex, this video was made just for you and ABC Roofing.",
+  "dispatched": {
+    "provider": "piper",
+    "voice": "en_US-danny-low",
+    "language": "en",
+    "mode": "wasm",
+    "at": 1797504964257
+  },
+  "generatedSec": 7.694,
+  "previewDurationSec": 3.936,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Hello Alex this video was made just",
+    "for you and ABC Roofing"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -28.7,
+    "maxDb": -7.2
+  },
+  "whisper": {
+    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
+    "similarity": 1,
+    "matrixSimilarity": 1
+  },
+  "ocr": {
+    "lang": "eng",
+    "frames": {
+      "frame-0.png": "Your personalized video preview HELLO ALEX THIS VIDEO WAS MADE JUST",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding FOR YOU AND ABC ROOFING"
+    },
+    "letterRecall": 1
+  }
+}

@@ -67,6 +67,16 @@ export interface BeamDiscoveryResponse {
   duration_ms: number
   cache_hit: boolean
   error?: string
+  /** Additive; absent on a worker that has not been redeployed. */
+  usage?: BeamJobUsage
+  blocked_reason?: string | null
+}
+
+export interface BeamJobUsage {
+  pages_crawled?: number
+  bytes_fetched?: number
+  duration_ms?: number
+  pages_blocked?: number
 }
 
 export interface BeamJobStatus {

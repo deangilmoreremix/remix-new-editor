@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { parseLicense, licenseTerms, usableCommercially, attributionText, stripHtml } from '../_shared/mediaLicense.js';
 import { handler as openverse, normalizeOpenverse, openverseUrl } from '../openverse.js';
-import { handler as wikimedia, normalizeCommons } from '../wikimedia.js';
+import { handler as wikimedia, normalizeCommons, normalizeCommonsAudio } from '../wikimedia.js';
 
 const ev = (path, query = {}) => ({ httpMethod: 'GET', path, queryStringParameters: query, headers: {} });
 const ok = (body) => ({ ok: true, json: async () => body, text: async () => JSON.stringify(body) });
@@ -92,5 +92,47 @@ describe('Wikimedia Commons', () => {
     expect(u.searchParams.get('gsrnamespace')).toBe('6');
     expect(u.searchParams.get('gsroffset')).toBe('20');
     expect(init.headers['User-Agent']).toMatch(/SmartVideoGO/);
+  });
+});
+
+describe('Wikimedia Commons audio (response shape from the MediaWiki imageinfo docs, not a recorded live response)', () => {
+  const audio = (o = {}, info = {}, meta = {}) => ({ pageid: 21, index: 1, title: 'File:Gymnopédie_No._1.ogg', imageinfo: [{ url: 'https://upload.wikimedia.org/x/Gymnop.ogg', descriptionurl: 'https://commons.wikimedia.org/wiki/File:Gymnop.ogg', mime: 'application/ogg', mediatype: 'AUDIO', duration: 187.456, extmetadata: { LicenseShortName: { value: 'Public domain' }, Artist: { value: '<a href="//x">Kevin MacLeod</a>' }, ...meta }, ...info }], ...o });
+  it('turns an audio file into a credited item with its length', () => {
+    expect(normalizeCommonsAudio(audio())).toMatchObject({ id: 'wikimedia-21', source: 'wikimedia', kind: 'audio', name: 'Gymnopédie No. 1', src: 'https://upload.wikimedia.org/x/Gymnop.ogg', duration: 187.5, filetype: 'ogg', user: 'Kevin MacLeod', license: { code: 'pdm', attributionRequired: false } });
+  });
+  it('keeps the licence rule and refuses formats the editor cannot mix', () => {
+    expect(normalizeCommonsAudio(audio({}, {}, { LicenseShortName: { value: 'CC BY-NC-SA 3.0' } }))).toBeNull();
+    expect(normalizeCommonsAudio(audio({}, {}, { NonFree: { value: 'true' } }))).toBeNull();
+    expect(normalizeCommonsAudio(audio({}, { mime: 'audio/midi' }))).toBeNull();
+    expect(normalizeCommonsAudio(audio({}, { mime: 'image/jpeg' }))).toBeNull();
+    expect(normalizeCommonsAudio(audio({}, { url: 'http://upload.wikimedia.org/a.ogg' }))).toBeNull();
+    expect(normalizeCommonsAudio(audio({}, { duration: undefined })).duration).toBe(0);
+  });
+  it('searches for audio files only and reports how many the licence rule hid', async () => {
+    const f = vi.fn().mockResolvedValue(ok({ query: { pages: [audio(), audio({ pageid: 22, index: 2 }, {}, { LicenseShortName: { value: 'CC BY-NC 4.0' } })] } }));
+    vi.stubGlobal('fetch', f);
+    const res = await wikimedia(ev('/api/wikimedia/audio/search', { query: 'piano', per_page: '10' }));
+    const body = JSON.parse(res.body);
+    expect(res.statusCode).toBe(200);
+    expect(body.results.map((r) => r.id)).toEqual(['wikimedia-21']);
+    expect(body.hiddenByLicense).toBe(1);
+    const url = new URL(f.mock.calls[0][0]);
+    expect(url.hostname).toBe('commons.wikimedia.org');
+    expect(url.searchParams.get('gsrsearch')).toBe('piano filetype:audio');
+    expect(url.searchParams.get('gsrlimit')).toBe('10');
+    vi.unstubAllGlobals();
+  });
+  it('accepts AAC / M4A audio, and a format it cannot mix is not counted as hidden by licence', async () => {
+    for (const mime of ['audio/mp4', 'audio/aac', 'audio/x-m4a']) expect(normalizeCommonsAudio(audio({}, { mime })), mime).not.toBeNull();
+    const f = vi.fn().mockResolvedValue(ok({ query: { pages: [audio(), audio({ pageid: 23, index: 2 }, { mime: 'audio/midi' }), audio({ pageid: 24, index: 3 }, {}, { LicenseShortName: { value: 'CC BY-NC 4.0' } })] } }));
+    vi.stubGlobal('fetch', f);
+    const body = JSON.parse((await wikimedia(ev('/api/wikimedia/audio/search', { query: 'piano' }))).body);
+    expect(body.hiddenByLicense).toBe(1);
+    expect(body.unsupported).toBe(1);
+    vi.unstubAllGlobals();
+  });
+  it('needs a query', async () => {
+    const res = await wikimedia(ev('/api/wikimedia/audio/search', {}));
+    expect(res.statusCode).toBe(400);
   });
 });

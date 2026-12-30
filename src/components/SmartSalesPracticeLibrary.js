@@ -672,7 +672,7 @@ export function SmartSalesPracticeLibrary({ onPractice = null, mountScenarios = 
     renderDetail();
   }
 
-  // Two views: the 25 industries (above) and the 40 sales scenarios (the shared React view, mounted the first time it is opened).
+  // Two views: the 25 industries (above) and the 56 sales scenarios (the shared React view, mounted the first time it is opened).
   const industriesView = el('div', 'ssl-view');
   industriesView.dataset.sslView = 'industries';
   industriesView.append(filters, count, status, grid, empty, detail);
@@ -690,7 +690,7 @@ export function SmartSalesPracticeLibrary({ onPractice = null, mountScenarios = 
     return b;
   };
   const tabIndustries = makeTab('industries', 'Industries (25)');
-  const tabScenarios = makeTab('scenarios', 'Sales scenarios (40)');
+  const tabScenarios = makeTab('scenarios', 'Sales scenarios (56)');
   tabs.append(tabIndustries, tabScenarios);
   let scenariosMounted = false;
   function setView(view) {

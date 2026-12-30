@@ -15,6 +15,8 @@
 // motion tokens, and layout constants are all inlined below.
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, Easing } from "remotion";
+// slice final52: one unit per grapheme cluster (emoji / ZWJ / combining marks are not split)
+import { splitGraphemes } from "../../../preview/textUnits";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 150;
@@ -95,7 +97,7 @@ const Scramble: React.FC<ScrambleProps> = ({
     extrapolateRight: "clamp",
   });
 
-  const chars = text.split("");
+  const chars = splitGraphemes(text);
   const resolvedCount = Math.floor(progress * chars.length);
 
   const displayChars = chars.map((ch, i) => {

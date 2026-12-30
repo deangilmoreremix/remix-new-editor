@@ -62,7 +62,7 @@ export function openDemoReelModal(trigger, options = {}) {
           <video data-reel-video class="absolute inset-0 h-full w-full" controls playsinline preload="none"
             poster="${escapeHtml(source.poster)}" crossorigin="anonymous">
             <source src="${escapeHtml(source.src)}" type="video/mp4">
-            <track kind="captions" srclang="en" label="English" src="${escapeHtml(source.captions)}" default>
+            ${source.captions ? `<track kind="captions" srclang="en" label="English" src="${escapeHtml(source.captions)}" default>` : ''}
           </video>
         </div>
       </div>

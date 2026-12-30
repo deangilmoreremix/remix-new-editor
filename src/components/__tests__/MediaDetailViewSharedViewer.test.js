@@ -104,3 +104,86 @@ describe('layout scoping classes', () => {
     expect(q('.mdv-media-badge')).not.toBeNull();
   });
 });
+
+describe('MediaDetailView action bar and more videos', () => {
+  const bar = () => { const d = document.createElement('div'); d.id = 'bar'; d.textContent = 'Get link'; return d; };
+  it('puts the action bar in the actions and drops the second Download button', () => {
+    open({ actionsElement: bar() });
+    expect(q('.mdv-actions > #bar')).not.toBeNull();
+    expect(q('.mdv-actions [data-action="download"]')).toBeNull();
+  });
+  it('keeps the built-in Download when there is no action bar', () => {
+    open();
+    expect(q('.mdv-actions [data-action="download"]')).not.toBeNull();
+  });
+  it('keeps the action bar when the prompt is filled in later', () => {
+    const view = open({ actionsElement: bar() });
+    view.setPrompt('loaded later');
+    expect(q('.mdv-actions > #bar')).not.toBeNull();
+  });
+  it('shows other videos with a video frame and opens the one picked', () => {
+    const onRelatedClick = vi.fn();
+    open({ relatedTitle: 'More of your videos', relatedItems: [{ url: 'https://cdn.example.com/b.mp4', type: 'video', title: 'B' }], onRelatedClick });
+    expect(q('.mdv-related-title').textContent).toBe('More of your videos');
+    expect(q('.mdv-related-item video').getAttribute('src')).toBe('https://cdn.example.com/b.mp4#t=0.1');
+    q('.mdv-related-item').click();
+    expect(onRelatedClick).toHaveBeenCalledWith(0);
+  });
+});
+
+describe('MediaDetailView "Edit video"', () => {
+  it('keeps the editors hidden until the button is pressed', () => {
+    const onEdit = vi.fn();
+    const view = new MediaDetailView({
+      mediaUrl: 'https://cdn.example.com/a.mp4',
+      mediaType: 'video',
+      title: 'Clip',
+      editGroups: [{ title: 'Change with AI', editors: [{ id: 'video', label: 'Video Studio' }] }],
+      onEdit,
+    });
+    view.show();
+    const menu = document.querySelector('.mdv-edit-menu');
+    expect(menu.hidden).toBe(true);
+    document.querySelector('.mdv-edit-toggle').click();
+    expect(menu.hidden).toBe(false);
+    menu.querySelector('[data-editor="video"]').click();
+    expect(onEdit).toHaveBeenCalledWith('video');
+    view.hide();
+    document.body.innerHTML = '';
+  });
+});
+
+describe('MediaDetailView image tools', () => {
+  it('shows a plain picture unless imageTools is asked for', () => {
+    open({ mediaType: 'image', mediaUrl: 'https://cdn.example.com/a.jpg' });
+    expect(q('.ims')).toBeNull();
+    expect(q('img.mdv-media-element')).not.toBeNull();
+  });
+  it('mounts the image stage, and Esc leaves full screen before closing', () => {
+    const view = open({ mediaType: 'image', mediaUrl: 'https://cdn.example.com/a.jpg', imageTools: true });
+    expect(q('.ims')).not.toBeNull();
+    expect(q('[data-action="create-landing-page"]')).toBeNull();
+    q('[data-tool="fullscreen"]').click();
+    const press = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    press();
+    expect(q('.ims.is-fullscreen')).toBeNull();
+    expect(view.isOpen).toBe(true);
+    press();
+    vi.runAllTimers();
+    expect(view.isOpen).toBe(false);
+  });
+});
+
+describe('MediaDetailView with a window open over it', () => {
+  it('leaves the keys to that window', () => {
+    const onNavigate = vi.fn();
+    const view = open({ mediaType: 'image', mediaUrl: 'https://cdn.example.com/a.jpg', imageTools: true, onNavigate });
+    const editor = document.body.appendChild(document.createElement('div'));
+    document.elementFromPoint = () => editor;
+    for (const key of ['Escape', 'ArrowRight']) document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    vi.runAllTimers();
+    expect(onNavigate).not.toHaveBeenCalled();
+    expect(view.isOpen).toBe(true);
+    delete document.elementFromPoint;
+  });
+});

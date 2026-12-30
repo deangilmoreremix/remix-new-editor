@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "generatedBy": "timeline-editor export",
+  "fps": 30,
+  "durationSec": 8,
+  "items": [
+    {
+      "id": "b68ee419-3f96-4448-8c77-2d96ca1c695c",
+      "name": "source-video.mp4",
+      "track": "V1",
+      "start": 0,
+      "end": 8,
+      "speed": 1
+    },
+    {
+      "id": "e707a4e7-9eee-4455-9cd2-4dd069a5bff3",
+      "name": "source-video.mp4 (audio)",
+      "track": "A1",
+      "start": 0,
+      "end": 8,
+      "speed": 1
+    },
+    {
+      "id": "0ef0198d-58a9-434d-90fe-ffaac0a39fba",
+      "kind": "speech",
+      "name": "Speech: Hi Sarah, welcome to Acme Dental. Schedu…",
+      "track": "A2",
+      "start": 0,
+      "end": 4.365,
+      "speed": 1,
+      "text": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today.",
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "timingSource": "estimated",
+      "timingVerified": false,
+      "timingConfidence": 0.4,
+      "wordCount": 10
+    }
+  ]
+}

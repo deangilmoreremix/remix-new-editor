@@ -1,5 +1,6 @@
 import { goTo } from '../lib/routeUrl.js';
 import { peekPitch, takePitch } from '../lib/smartsalesHandoff.js';
+import { practiceFromStudio } from '../lib/smartsalesStudioPractice.js';
 // src/components/OutreachStudio.js
 //
 // Video Outreach studio (route: #/outreach), a standalone studio: record one
@@ -27,8 +28,11 @@ import { detectCapabilities, summarizeCapabilities, compatWarnings } from '../li
 import { withRetry } from '../lib/outreach/retry.js';
 import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
-import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/campaignStats.js';
+import { summarizeLoaded, combineMeasured, measuredText, NOT_MEASURED, QUARTILES } from '../lib/outreach/campaignStats.js';
 import { createEngagementReport } from './outreach/EngagementReport.js';
+import { campaignsForReport } from '../lib/outreach/engagementReport.js';
+import { createEyeCheck } from './outreach/EyeContactReport.js';
+import { buildAdviceOptions } from '../lib/outreach/mouthCheck.js'; // VO-09 C
 import { CARD_THEMES } from '../lib/outreach/profileCard.js';
 import { finishWanted, finishedDuration, finishSegments, stepTime, frameReadout, cleanFps } from '../lib/outreach/finishFilters.js';
 import { shiftLines, shiftWords } from '../lib/outreach/captionTiming.js';
@@ -37,17 +41,25 @@ import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/pref
 import { chosenModel, chooseModel, modelStates, clearSpeechModel, storageSummary } from '../lib/outreach/modelManager.js';
 import { createExportRetry, webmFallbackNote } from '../lib/outreach/exportRecovery.js';
 import { checkRoom } from '../lib/outreach/storageGuard.js';
+import { createEditHistory } from '../lib/outreach/editHistory.js';
+import { savedClip } from '../lib/outreach/savedClip.js';
+import { normalizeOutput, isDefaultOutput, detectExportSupport, pickFormat, estimateOutput, exportWarnings, readEnvironment, createJobGuard, exportFileName, saveExport, frameFor } from '../lib/outreach/exportPlan.js';
 import { downloadTracker, interruptedDownloads, forgetDownload, checkRoomForModel, describeDownloadError } from '../lib/outreach/modelRecovery.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
-import { createOutreachExtras } from './outreach/OutreachExtras.js';
 import { createSpeechCoachPanel } from './outreach/SpeechCoachPanel.js';
 import { createLocalVoicePanel } from './outreach/LocalVoicePanel.js';
+import { createNameClipPanel } from './outreach/NameClipPanel.js'; // VO-09 B
+import { createGreetingCoverPanel } from './outreach/GreetingCoverPanel.js'; // VO-09 A
+import { greetingsStamp, publishedVideo } from '../lib/outreach/mouthGreetings.js';
+import { hasUsableClip, usableClips, ineligibleClips, silentWav, nameLine } from '../lib/outreach/nameClips.js';
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
+import { researchRefs } from '../lib/outreach/research/state.js';
 import { createCloudSync } from '../lib/outreach/research/cloudSync.js';
 import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
-import { planAddContacts } from '../lib/outreach/campaignReview.js';
+import { createPageReviewPanel } from './outreach/PageReviewPanel.js'; // VO-10 slice C: draft personal pages, Publish and sharing
+import { planAddContacts, buildReview } from '../lib/outreach/campaignReview.js';
 import { createPresenterCheck, arrowGlyph } from './outreach/PresenterCheck.js';
 import { cleanTrack } from '../lib/outreach/reframe.js';
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
@@ -58,7 +70,7 @@ import { createStudioPromoButton } from './studio/studioPromoButton.js';
 const TRANSLATE_LANGS = [['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese'], ['vi', 'Vietnamese'], ['id', 'Indonesian'], ['sv', 'Swedish'], ['en', 'English']];
 import {
   STEPS, SETUP_STEPS, STOCK_VOICES, FIRST_NAME_FALLBACKS, CONTACT_FIELDS, CSV_TEMPLATE, MAX_CONTACTS,
-  loadDraft, saveDraft, contactPickerSupported, contactsFromPicker, liveCampaigns, stepErrors, fillTemplate, speakRequest, tokensIn,
+  loadDraft, saveDraft, voiceSummary, contactPickerSupported, contactsFromPicker, liveCampaigns, stepErrors, fillTemplate, speakRequest, tokensIn,
   parseCsv, guessMapping, contactsFromRows, contactsFromLeads, makeContact, mergeContacts, contactProfile, contactValues,
   buildCampaignProject, campaignLinks, siteKey, sitesToCapture, calendarEmbedUrl,
   SITE_ERROR, siteErrorFor, MISSING_MODES, onMissingOf, siteStatus, backgroundProblems,
@@ -66,7 +78,11 @@ import {
   saveToLibrary, listLibrary, libraryDraft, newDynamicVideo, cleanPage, DYNAMIC_KINDS, voiceFromCache, cachedVoice,
   BUBBLE_CORNERS, bubbleOf, cardSide, cardTheme,
 } from '../lib/outreach/draft.js';
-import { failedProspects, retryPlan, mergeRetriedLinks, retryCostMessage } from '../lib/outreach/prospectRetry.js';
+import { failedProspects, retryPlan, regeneratePlan, mergeRetriedLinks, retryCostMessage } from '../lib/outreach/prospectRetry.js';
+import {
+  generationScope, summarizeReasons, newBatch, restartItems, setStep as batchSetStep, setState as batchSetState, rowState, rowText, batchCounts, pendingIds, scopeIds, isResumable, interrupted,
+  saveBatch, loadBatch, clearBatch, voiceEach, carryVariants, publishedVariantsOf, needsSpeechRequest, createDoneFlusher, scopeContacts, subsetNeedsSnapshot, composedFailed, droppedClips, windowChanged,
+} from '../lib/outreach/batchRun.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -147,6 +163,8 @@ function card(title, sub, n) {
 
 const fmtTime = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.round(s || 0) % 60).padStart(2, '0')}`;
 const userId = () => globalThis.window?.Clerk?.user?.id || null;
+// VO-09 / VO-10 A: the prospects whose greeting is voiced: everyone, except (without lip-sync) those whose own recorded name clip plays.
+const voicedContactsOf = (d) => (d.contacts || []).filter((c) => d.voice?.lipsync || !hasUsableClip(d, c));
 
 // An upload that survives a dropped connection: up to 3 tries with a growing pause. A refusal (sign-in, a 4xx
 // other than 429) or a cancel is never retried. `onRetry` lets the studio say so.
@@ -242,6 +260,42 @@ export function OutreachStudio() {
   const resumeStep = () => { for (let s = 1; s <= SETUP_STEPS + 1; s++) if (stepErrors(draft, s).length) return s; return SETUP_STEPS + 1; };
   // Generation progress per prospect: { total, done, phase }.
   let progress = null;
+  // VO-10 A: the run record (one row per prospect: ids and step states only, kept in this browser so a reload can offer Resume) and Pause.
+  let batch = null;
+  let pauseReq = false; // Pause was pressed: the run holds before its next prospect
+  let resumeWaiters = [];
+  let progressTimer = null;
+  const batchKeyId = () => draft.campaign?.id || draft.reviewKey || 'draft';
+  const batchSave = () => { if (batch) saveBatch(globalThis.localStorage, userId(), { ...batch, campaignId: batchKeyId() }); };
+  // Live updates repaint only the progress card (not the whole step), at most about ten times a second.
+  const refreshProgress = () => {
+    if (progressTimer) return;
+    progressTimer = setTimeout(() => {
+      progressTimer = null;
+      const old = container.querySelector('[data-outreach-progress]');
+      if (old && batch) old.replaceWith(renderProgress());
+    }, 100);
+  };
+  const batchUpdate = (fn) => { if (!batch) return; batch = fn(batch); batchSave(); refreshProgress(); };
+  const stepOf = (id, step, status, error) => batchUpdate((b) => batchSetStep(b, id, step, status, error));
+  // Pause: the run finishes the prospect it is on, then holds here until Resume (or Stop).
+  async function holdIfPaused(signal = abort?.signal) {
+    if (!pauseReq) return;
+    if (signal?.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+    batchUpdate((b) => batchSetState(b, 'paused'));
+    const c = batch ? batchCounts(batch) : null;
+    setBusy(`Paused${c ? `: ${c.ready + c.cached} of ${c.total - c.skipped} ready` : ''}. Resume when you are ready.`);
+    await new Promise((resolve, reject) => {
+      const stop = () => reject(Object.assign(new Error('Stopped'), { name: 'AbortError' }));
+      signal?.addEventListener?.('abort', stop, { once: true });
+      resumeWaiters.push(() => { signal?.removeEventListener?.('abort', stop); resolve(); });
+    });
+  }
+  function pauseRun() { if (!busy || pauseReq) return; pauseReq = true; notice = 'Pausing after the prospect it is on\u2026'; render(); }
+  function resumeWaitingRun() { pauseReq = false; notice = ''; batchUpdate((b) => batchSetState(b, 'running')); const w = resumeWaiters; resumeWaiters = []; w.forEach((f) => f()); render(); }
+  // A run saved by an earlier visit (paused, or cut short by a reload): shown with a Resume button, never restarted by itself.
+  const reloadBatch = () => { const saved = loadBatch(globalThis.localStorage, userId(), batchKeyId()); batch = saved ? interrupted(saved) : null; };
+  reloadBatch();
   let localVoiceNotice = ''; // set when some prospects could not be voiced with the free local voice
   // CSV waiting for its columns to be matched, the running generation, and the campaigns list.
   let pendingCsv = null;
@@ -250,7 +304,7 @@ export function OutreachStudio() {
   // Who opened, watched and clicked, per contact, for the links list: { id, loading, byContact }.
   let linkStats = { id: null, loading: false, byContact: null };
   let abort = null;
-  const campaigns = { loaded: false, loading: false, rows: [], error: '', openId: null, stats: {} };
+  const campaigns = { loaded: false, loading: false, rows: [], error: '', openId: null, stats: Object.create(null) };
 
   const stepper = el('div', 'flex flex-wrap gap-2 px-4 md:px-8 pt-5');
   // Video Pages sits in the step bar, after the steps (renderStepper re-adds it on every render).
@@ -279,11 +333,13 @@ export function OutreachStudio() {
   // The edit recipe (src/lib/outreach/editTools.js) is saved with the draft; clips added before/after are local files,
   // kept for this session only.
   const persist = () => {
-    if (!guard.active()) return; // another tab is editing this campaign: don't overwrite its work
-    draft.edit = { ...edit, before: null, after: null }; saveDraft(draft); if (draft.campaign) saveToLibrary(draft);
+    if (!guard.active()) return false; // another tab is editing this campaign: don't overwrite its work
+    // savedClip is a static import, so uploaded clips are kept even before the editor tools (loaded lazily) are there.
+    draft.edit = { ...edit, before: savedClip(edit.before), after: savedClip(edit.after) }; const saved = saveDraft(draft); if (draft.campaign) saveToLibrary(draft);
     guard.saved();
     backupSoon();
     syncSoon();
+    return saved !== false; // false: nothing reached storage (full or blocked), so a caller that records progress must not
   };
   // A second copy of the draft in this browser's IndexedDB (src/lib/outreach/draftBackup.js), local to this device.
   let backupTimer = null;
@@ -331,7 +387,7 @@ export function OutreachStudio() {
   const adoptDraft = (fresh) => {
     for (const k of Object.keys(draft)) delete draft[k];
     Object.assign(draft, fresh);
-    edit = startEdit(draft.edit); stopPreview(); pendingCsv = null; pendingLeads = null;
+    edit = startEdit(draft.edit); editHistory?.clear?.(); dropExport(); stopPreview(); pendingCsv = null; pendingLeads = null;
   };
   const reloadDraft = () => adoptDraft(loadDraft());
   // One tab edits at a time (src/lib/outreach/tabGuard.js). The other shows a banner and follows the
@@ -359,13 +415,9 @@ export function OutreachStudio() {
       const hit = outLines([{ startMs: ms, endMs: ms + 1, text: '.' }])[0];
       const v = container.querySelector('[data-editor-video] video');
       if (hit && v) { v.currentTime = hit.startMs / 1000; v.play?.().catch(() => {}); }
+      return !!(hit && v);
     },
     rerender: () => render(), ui: { el, button },
-  });
-  // Email kit and Free AI sections (built once; opening one loads its panel).
-  const outreachExtras = createOutreachExtras({
-    getContacts: () => (draft.campaign?.links || []).map((l) => ({ ...contactOf(l), link: linkOf(l), thumbnailUrl: l.thumbnailUrl || '' })),
-    getText: () => String(draft.email?.body || ''),
   });
   // Free local voice (Voice step): Kokoro in the browser, with respellings, a batch that can be stopped and retried, and segment replacement.
   let openingPause; // seconds of silence at the start of the recording, measured once for the placement note
@@ -386,7 +438,24 @@ export function OutreachStudio() {
     videoSeconds: () => Number(draft.video?.duration) || 0,
     speechStartSec: () => openingPause,
   });
-  const researchStore = createResearchStore();
+  // VO-09 A: name card and greeting cover (Voice step, under "Lip sync"). It only edits draft.greetingCover; the clips are made when the campaign is generated.
+  const greetingCoverPanel = createGreetingCoverPanel({ getDraft: () => draft, persist, rerender: () => render(), ui: { el, toggle: (...a) => toggle(...a) } });
+  // VO-09 B: "Record the name yourself": a short "Hi name," clip per prospect, recorded with the existing recorder. src/lib/outreach/nameClips.js
+  const nameClipPanel = createNameClipPanel({
+    getDraft: () => draft, persist, rerender: () => render(), ui: { el, button },
+    openRecorder: async ({ contact, line, note, onComplete }) => {
+      if (!(await gate('Video Outreach'))) return;
+      const { RecorderModal } = await import('./modals/RecorderModal.jsx');
+      const modal = new RecorderModal({ script: line, prospects: [contact], notes: note ? [note] : [], fallbacks: draft.fallbacks, studio: 'outreach', onComplete });
+      modal.recordingType = 'camera';
+      modal.open();
+    },
+    upload: (file) => uploadToStorage(file),
+    publish: () => generateCampaign({ confirmed: true }),
+    openingPause: () => openingPause,
+  });
+  // The browser keeps up to 500 business profiles; the ones this campaign points at are dropped last, so a prospect of the open campaign is never left without its profile.
+  const researchStore = createResearchStore(undefined, { protect: () => researchRefs(draft?.research) });
   const cloud = createCloudSync({ getClient: ownerClient, getUserId: () => globalThis.window?.Clerk?.user?.id || '' });
   // Campaign tiers (Prospects step) and the campaign-wide review (Generate step). Decisions are saved inside each prospect's research record, so they reach the account through the same sync.
   let overflowContacts = []; // contacts an import did not have room for: kept aside, never dropped (campaignReview.planAddContacts)
@@ -417,8 +486,12 @@ export function OutreachStudio() {
       finally { busy = before; render(); }
     },
   });
+  // Draft personal pages: review, Publish and share (VO-10 slice C). Reads the approvals the Research card keeps; the app never sends anything.
+  // Shares the Studio's operation lock (no campaign can be opened while Publish or Make drafts runs) and its campaign epoch (raised each time the open draft is refilled by another campaign).
+  let pagesEpoch = 0;
+  const pageReview = createPageReviewPanel({ getDraft: () => draft, persist, rerender: () => render(), ui: { card }, ownerClient, lock: { isBusy: () => !!busy, set: (label) => { busy = label; }, epoch: () => pagesEpoch }, profileOf: (rec) => research.runner.profileOf(rec), download: downloadText });
   // Run when the studio is left (src/lib/router.js calls container.cleanup).
-  const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => clearTimeout(syncTimer), () => pushCardHandle?.destroy?.(), () => outreachExtras.cleanup?.()];
+  const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => clearTimeout(syncTimer), () => pushCardHandle?.destroy?.()];
   container.cleanup = () => { while (cleanups.length) { try { cleanups.pop()(); } catch { /* keep going */ } } };
   setTimeout(() => syncNow({ pull: true }), 0); // bring the account's saved research onto this device (does nothing when signed out)
 
@@ -456,7 +529,7 @@ export function OutreachStudio() {
     if (list.length) hostLine = createHostLine({ campaigns: list, hostName: String(draft.sender?.name || '').trim().split(/\s+/)[0], onUpdate: onHostUpdate, onCallLog: saveLiveCall });
   }
   cleanups.push(() => { hostKey = ''; hostLine?.destroy(); hostLine = null; ringBox?.close(); ringBox = null; callWin?.destroy(); callWin = null; });
-  const replaceDraft = (next) => { for (const k of Object.keys(draft)) delete draft[k]; Object.assign(draft, next); edit = startEdit(draft.edit); stopPreview(); linkStats = { id: null, loading: false, byContact: null }; pendingCsv = null; pendingLeads = null; persist(); };
+  const replaceDraft = (next) => { pagesEpoch += 1; for (const k of Object.keys(draft)) delete draft[k]; Object.assign(draft, next); edit = startEdit(draft.edit); editHistory?.clear?.(); dropExport(); stopPreview(); linkStats = { id: null, loading: false, byContact: null }; pendingCsv = null; pendingLeads = null; if (!busy) reloadBatch(); persist(); };
   const setBusy = (label) => { busy = label; render(); };
   const fail = (err) => { busy = ''; notice = err?.message || String(err); render(); };
   // Everyone can look around Video Outreach; recording, generating and sharing need SmartVideo full access.
@@ -494,6 +567,7 @@ export function OutreachStudio() {
       // trims and cuts belonged to the old recording.
       draft.captions = null; draft.chapters = []; draft.speechWords = []; speechCoach.reset();
       edit = { ...edit, trimStart: 0, trimEnd: null, cuts: [] };
+      editHistory.clear(); lastRemember = 0; dropExport(); // the old recording's undo steps and finished export do not belong to the new one
       waveCache = null;
       draft.voice = { ...draft.voice, fallbackUrl: '', fallbackDuration: 0 };
       persist();
@@ -511,6 +585,10 @@ export function OutreachStudio() {
       script: draft.script || '',
       onScriptChange: (script) => { draft.script = script; persist(); },
       notes: research.recordingNotesFor(),
+      // The script's {{firstname}} and {{company}} are filled in with the chosen prospect while you read (the recording is the same for all).
+      prospects: draft.contacts || [],
+      fallbacks: draft.fallbacks, // the campaign's own fallback words, so {{firstname}} reads the same as in the campaign
+      studio: 'outreach', // the presenter window's place is remembered per studio
       recovery: true, // every piece is also kept in IndexedDB, so an interrupted take can be recovered (recordingRecovery.js)
       onComplete: async (result) => {
         const saved = result?.type === 'audio'
@@ -537,8 +615,32 @@ export function OutreachStudio() {
   // ---- Edit: trim, cut, add a clip before/after (src/lib/outreach/videoEdit.jsx) -------------
   let tools = null; // src/lib/outreach/editTools.js, loaded with the editor
   let toolsUi = null; // src/components/outreach/EditorTools.js
-  const startEdit = (saved) => (tools ? tools.normalizeEdit(saved || {}) : { ...{ trimStart: 0, trimEnd: null, cuts: [], before: null, after: null }, ...(saved || {}), before: null, after: null });
+  // An intro or outro clip comes back after a reload only if it was uploaded (https); a local file (blob:) is session-only.
+  const uploadedClip = (c) => (c && /^https:\/\/[^\s/]+/i.test(String(c.src || '')) ? c : null);
+  const startEdit = (saved) => (tools ? { ...tools.normalizeEdit(saved || {}), before: uploadedClip(saved?.before), after: uploadedClip(saved?.after) } : { ...{ trimStart: 0, trimEnd: null, cuts: [], before: null, after: null }, ...(saved || {}), before: uploadedClip(saved?.before), after: uploadedClip(saved?.after) });
   let edit = startEdit(draft.edit);
+  // Undo / redo of the recipe (src/lib/outreach/editHistory.js). A slider drag is one step: the state before the drag is remembered once.
+  const editHistory = createEditHistory();
+  // remember(soft): call BEFORE changing `edit`. Slider drags (soft) within 0.7 s of each other are one step.
+  let lastRemember = 0;
+  const remember = (soft = false) => { const t = Date.now(); if (!soft || t - lastRemember > 700) editHistory.push(edit); lastRemember = soft ? t : 0; };
+  const restoreEdit = (snap) => {
+    if (!snap) return;
+    edit = { ...tools.normalizeEdit(snap), before: edit.before, after: edit.after };
+    persist(); render();
+  };
+  const editHistoryApi = { canUndo: () => editHistory.canUndo(), canRedo: () => editHistory.canRedo(), undo: () => restoreEdit(editHistory.undo(edit)), redo: () => restoreEdit(editHistory.redo(edit)) };
+  const exportGuard = createJobGuard(); // one render at a time
+  // Stop: aborts the running work AND releases the render guard, so Retry works even if the stopped render takes a moment to unwind (or never reports back).
+  const stopWork = () => { exportGuard.cancel(); abort?.abort(); };
+  // The finished edit, kept in memory (until the next render or "Back to the original") so it can be downloaded. It belongs to ONE campaign and
+  // ONE source recording (exportOwner): opening another campaign or draft, or replacing the recording, drops it (dropExport) and a download is
+  // only offered while the owner still matches, so campaign B can never download campaign A's video.
+  let lastExport = null; // { blob, name, owner }
+  let draftEpoch = 0;
+  const exportOwner = () => `${draftEpoch}|${draft.campaign?.id || ''}|${draft.syncId || ''}|${(draft.sourceVideo || draft.video)?.url || ''}`;
+  const currentExport = () => (lastExport && lastExport.owner === exportOwner() ? lastExport : null);
+  function dropExport() { const rendering = !!exportGuard.active; draftEpoch += 1; lastExport = null; if (rendering) busy = ''; exportGuard.cancel(); abort?.abort?.(); exportRetry?.succeed?.(); }
   // Drafts from before editing kept the original: their video is the original.
   if (draft.video?.url && !draft.sourceVideo?.url) draft.sourceVideo = { ...draft.video };
   const source = () => draft.sourceVideo || draft.video;
@@ -577,8 +679,8 @@ export function OutreachStudio() {
     };
     const seekPreview = (t) => { if (preview?.engine) { persist(); refreshPreview(); return; } const v = container.querySelector('[data-editor-video] video'); if (v) v.currentTime = t; };
     box.append(
-      slider('Start at', edit.trimStart, (t) => { edit.trimStart = Math.min(t, (edit.trimEnd ?? dur) - 0.5); seekPreview(t); }, 'data-edit-start'),
-      slider('End at', end, (t) => { edit.trimEnd = Math.max(t, edit.trimStart + 0.5); seekPreview(t); }, 'data-edit-end'),
+      slider('Start at', edit.trimStart, (t) => { remember(true); edit.trimStart = Math.min(t, (edit.trimEnd ?? dur) - 0.5); seekPreview(t); }, 'data-edit-start'),
+      slider('End at', end, (t) => { remember(true); edit.trimEnd = Math.max(t, edit.trimStart + 0.5); seekPreview(t); }, 'data-edit-end'),
     );
     // Cuts from the middle.
     const cutRow = el('div', 'flex flex-wrap items-center gap-2 text-xs');
@@ -590,7 +692,7 @@ export function OutreachStudio() {
     addCut.addEventListener('click', () => {
       const a = Number(from.value); const b = Number(to.value);
       if (!(b > a)) { notice = 'Set where the cut starts and ends (seconds).'; render(); return; }
-      edit.cuts = [...edit.cuts, [a, Math.min(b, dur)]]; persist(); render();
+      remember(); edit.cuts = [...edit.cuts, [a, Math.min(b, dur)]]; persist(); render();
     });
     cutRow.append(el('span', 'w-24 text-secondary', 'Cut a section'), from, to, addCut);
     box.appendChild(cutRow);
@@ -607,7 +709,7 @@ export function OutreachStudio() {
         r.appendChild(go);
         if (m.kind === 'edit') {
           const cut = button('Cut the next 3 seconds', { small: true }); cut.setAttribute('data-mark-cut', String(m.t));
-          cut.addEventListener('click', () => { edit.cuts = [...edit.cuts, [m.t, Math.min(m.t + 3, dur)]]; persist(); render(); });
+          cut.addEventListener('click', () => { remember(); edit.cuts = [...edit.cuts, [m.t, Math.min(m.t + 3, dur)]]; persist(); render(); });
           r.appendChild(cut);
         }
         list.appendChild(r);
@@ -617,7 +719,7 @@ export function OutreachStudio() {
     edit.cuts.forEach(([a, b], i) => {
       const r = el('div', 'flex items-center gap-2 text-xs text-white/70');
       const rm = button('Undo', { small: true });
-      rm.addEventListener('click', () => { edit.cuts = edit.cuts.filter((_, j) => j !== i); persist(); render(); });
+      rm.addEventListener('click', () => { remember(); edit.cuts = edit.cuts.filter((_, j) => j !== i); persist(); render(); });
       r.append(el('span', '', `Cut ${fmtS(a)} – ${fmtS(b)}`), rm);
       box.appendChild(r);
     });
@@ -629,13 +731,19 @@ export function OutreachStudio() {
       f.addEventListener('change', async () => {
         const file = f.files?.[0]; f.value = '';
         if (!file) return;
-        const src = URL.createObjectURL(file);
-        edit[where] = { src, duration: await videoDuration(src), name: file.name };
+        const local = URL.createObjectURL(file);
+        const duration = await videoDuration(local);
+        // Upload it with the same uploader as the recording so the clip is still there after a reload (and a render does not depend on a local file).
+        // If the upload cannot be made, the local file is used for this session and the user is told it will not be saved.
+        try { setBusy(`Uploading ${file.name}…`); const url = await uploadWithRetry(file); URL.revokeObjectURL(local); edit[where] = { src: url, duration, name: file.name }; busy = ''; persist(); } catch (err) {
+          busy = ''; edit[where] = { src: local, duration, name: file.name };
+          notice = `${file.name} could not be uploaded (${err?.message || 'upload failed'}). It is used for this session only and will not be saved with the project.`;
+        }
         render();
       });
       const b = button(edit[where] ? `${where === 'before' ? 'Before' : 'After'}: ${edit[where].name.slice(0, 18)} ✕` : `Add a clip ${where}`, { small: true });
       b.setAttribute(`data-edit-${where}`, '');
-      b.addEventListener('click', () => { if (edit[where]) { URL.revokeObjectURL(edit[where].src); edit[where] = null; render(); } else f.click(); });
+      b.addEventListener('click', () => { if (edit[where]) { if (String(edit[where].src).startsWith('blob:')) URL.revokeObjectURL(edit[where].src); edit[where] = null; persist(); render(); } else f.click(); });
       clipRow.append(b, f);
     }
     box.appendChild(clipRow);
@@ -651,7 +759,20 @@ export function OutreachStudio() {
     apply.setAttribute('data-edit-apply', '');
     apply.disabled = !total.changed || !!busy;
     apply.addEventListener('click', () => applyEdits());
+    if (busy && abort) {
+      // The editor covers the page, so its own Stop is here: it cancels the render and frees the job guard, then Retry works.
+      const stopRender = button('Stop', { small: true });
+      stopRender.setAttribute('data-edit-stop', '');
+      stopRender.addEventListener('click', stopWork);
+      row.append(stopRender);
+    }
     const personal = tools ? edit.overlays.filter(tools.isPersonal).length + edit.broll.filter(tools.isPersonal).length : 0;
+    if (currentExport() && !busy) {
+      const dl = button('Download edited video', { small: true });
+      dl.setAttribute('data-edit-download', '');
+      dl.addEventListener('click', downloadEdit);
+      row.append(dl);
+    }
     if (exportRetry.pending) {
       // A failed or cancelled render: the settings are kept, so Retry repeats it (as WebM when this browser cannot make MP4).
       const retry = button(exportRetry.pending.info.kind === 'codec' ? 'Retry as WebM' : 'Retry export', { primary: true, small: true });
@@ -711,7 +832,8 @@ export function OutreachStudio() {
   const onlyCuts = () => {
     const b = tools.blankEdit();
     return JSON.stringify([edit.look, edit.audio, edit.captions.burn, edit.transition, edit.quality, finishWanted(edit.finish)]) === JSON.stringify([b.look, b.audio, false, 'none', 'standard', false])
-      && !edit.overlays.some((o) => !tools.isPersonal(o)) && !edit.broll.some((o) => !tools.isPersonal(o));
+      && !edit.overlays.some((o) => !tools.isPersonal(o)) && !edit.broll.some((o) => !tools.isPersonal(o))
+      && isDefaultOutput(edit.output); // a non-default format, size or frame rate needs the full renderer
   };
   const busyText = (t) => { busy = t; const b = container.querySelector('[data-outreach-busy]'); if (b) b.textContent = busy; };
   const uploadWithRetry = (file) => uploadToStorage(file, {
@@ -724,11 +846,16 @@ export function OutreachStudio() {
   // captions and graphics stay sharp.
   // The last failed or cancelled render (src/lib/outreach/exportRecovery.js): what was asked and why it stopped, for Retry.
   const exportRetry = createExportRetry();
-  async function applyEdits({ container: wanted = 'mp4' } = {}) {
+  async function applyEdits({ container: wanted } = {}) {
     if (!editModule || !tools) return;
-    abort = new AbortController();
+    // One render at a time: a second click cannot start another; Stop cancels this one.
+    const job = exportGuard.start('apply edits');
+    if (!job) { notice = 'Your edits are already being applied. Wait for it to finish, or press Stop.'; render(); return; }
+    abort = job.controller;
+    const startedFor = draftEpoch; // another campaign or recording opened meanwhile: this render's end must not touch the new one
     stopPreview();
-    const container = wanted === 'webm' ? 'webm' : 'mp4';
+    const out = normalizeOutput(edit.output);
+    let container = wanted === 'webm' ? 'webm' : wanted === 'mp4' ? 'mp4' : out.format; // an explicit choice is a retry; otherwise the Export tab's format
     try {
       // Rendering needs room for the video before it is saved: say so now instead of failing at the end.
       const room = await checkRoom({ needBytes: Math.max(50e6, (source().duration || 0) * 4e6) });
@@ -754,7 +881,7 @@ export function OutreachStudio() {
       const segs = editModule.buildSegments({ main, edits: edit, before: edit.before, after: edit.after });
       const { frameForAspect } = await import('../lib/editor/remotion/timelineToComposition.js');
       let blob; let duration;
-      const size = frameForAspect('1080p', tools.resolveAspect(edit.look.aspect, original));
+      const size = frameForAspect(out.resolution, tools.resolveAspect(edit.look.aspect, original));
       if (onlyCuts() && editModule.segmentsDuration(segs) > 0) {
         const out = await editModule.renderSegments(segs, { ...size, signal: abort.signal, onProgress: (p) => busyText(`Applying edits… ${Math.round(p * 100)}%`) });
         ({ blob, duration } = out);
@@ -764,31 +891,59 @@ export function OutreachStudio() {
           import('../lib/editor/remotion/exportClient.js'),
           import('../lib/outreach/mediaTools.js'),
         ]);
-        const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [] });
-        const model = timelineToComposition(project, { quality: '1080p', aspect });
-        blob = await exportModel(model, { container, signal: abort.signal, onProgress: (p) => busyText(`Rendering your edits… ${Math.round((p || 0) * 100)}%`) });
+        // Voiceovers sit on the FINISHED timeline. When parts are re-ordered or a freeze frame is added the finishing pass cuts the render up,
+        // so they are mixed in after it (finishVideo) instead of being cut along with the pictures.
+        const lateVoiceovers = tools.voiceoversAfterFinish(edit);
+        const speech = await speechFor(main, abort.signal);
+        if (duckNote) finishNote = `${duckNote}${finishNote ? ` ${finishNote}` : ''}`;
+        const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [], speech, voiceovers: !lateVoiceovers });
+        // Ask this browser what it can encode at the chosen size and frame rate; a format it cannot make is replaced by the other one, and said so.
+        if (!wanted) {
+          const support = await detectExportSupport({ width: size.width, height: size.height, fps: out.fps });
+          const picked = pickFormat(out, support);
+          if (!picked.format) throw new Error(support.formats[out.format]?.reason || 'This browser cannot encode video. Use Chrome or Edge.');
+          if (picked.changed) finishNote = `${out.format.toUpperCase()} is not available in this browser at ${out.resolution}, ${out.fps} fps, so a ${picked.format.toUpperCase()} was made instead.`;
+          container = picked.format;
+        }
+        const blocker = exportWarnings({ seconds, ...size, fps: out.fps, bytes: estimateOutput({ seconds, ...size, fps: out.fps, quality: edit.quality, format: container }).bytes }, await readEnvironment()).find((w) => w.severity === 'blocker');
+        if (blocker) throw Object.assign(new Error(blocker.message), { name: 'StorageLowError' });
+        const model = timelineToComposition(project, { quality: out.resolution, aspect, fps: out.fps });
+        blob = await exportModel(model, { container, quality: out.resolution, signal: abort.signal, onProgress: (p) => busyText(`Rendering your edits… ${Math.round((p || 0) * 100)}%`) });
         if (media.needsFinish({ louder: edit.audio.louder, quality: edit.quality, finish: edit.finish })) {
           busyText('Finishing with FFmpeg…');
-          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false, signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`), onNotice: (m) => { finishNote = m; } });
+          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false || (!lateVoiceovers && ((edit.audio.voiceovers || []).length > 0 || (edit.audio.sfx || []).length > 0)), voiceovers: lateVoiceovers ? tools.deferredMix(edit) : [], signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`), onNotice: (m) => { finishNote = m; } });
         }
         duration = finishedDuration(edit.finish, seconds) || seconds; // parts, a freeze frame and speed make the finished video shorter or longer
       }
       // Captions and chapters stay on the original's timeline; these segments map them onto the new video (through the finishing pass too).
       const videoSegs = finishSegments(segs.map((x) => ({ ...x, src: x.src === main.src ? 'source' : 'clip' })), edit.finish, editModule.segmentsDuration(segs));
+      if (job.signal.aborted) throw Object.assign(new Error('The export was cancelled.'), { name: 'AbortError' }); // Stop (or opening another campaign) came while it finished: nothing is applied
       await setEditedVideo(blob, { key, duration, videoSegs, size });
       exportRetry.succeed();
       if (container === 'webm' && wanted === 'webm') { notice = `${webmFallbackNote} ${notice}`; render(); }
     } catch (err) {
-      abort = null;
+      if (abort === job.controller) abort = null;
+      if (startedFor !== draftEpoch) return;
+      if (job.signal.aborted && exportGuard.active) return; // Stop released the guard and a newer render has already started: it owns the screen now
       if (err?.name === 'StorageLowError') { busy = ''; notice = err.message; render(); return; }
       const info = exportRetry.fail(err, { container });
       busy = ''; notice = info.kind === 'cancelled' ? `Stopped. ${info.message}` : info.message; render();
-    }
+    } finally { job.done(); }
+  }
+
+  // Save the finished edit on this device (File System Access picker where there is one, else a download).
+  async function downloadEdit() {
+    const ready = currentExport();
+    if (!ready) return;
+    const r = await saveExport(ready.blob, ready.name).catch((e) => ({ via: 'error', message: e?.message }));
+    notice = r.via === 'picker' ? 'Saved.' : r.via === 'download' ? 'Downloading…' : r.via === 'cancelled' ? '' : `Could not save the file: ${r.message || 'unknown error'}`;
+    render();
   }
 
   // The campaign video becomes the rendered edit (or the original again when blob is null).
   async function setEditedVideo(blob, { key, duration = 0, videoSegs = null, size = null }) {
     const original = source();
+    lastExport = blob ? { blob, name: exportFileName(draft.name, edit.output).replace(/\.(mp4|webm)$/, `.${/webm/.test(blob.type) ? 'webm' : 'mp4'}`), owner: exportOwner() } : null;
     if (blob) {
       const name = `edited.${/webm/.test(blob.type) ? 'webm' : 'mp4'}`;
       const url = await uploadWithRetry(new File([blob], name, { type: blob.type || 'video/mp4' }));
@@ -845,10 +1000,26 @@ export function OutreachStudio() {
   // The sample prospect the preview shows personal text for: your first prospect, else the fallbacks.
   const previewProfile = () => contactProfile(draft.contacts[0] || { id: 'preview', firstName: draft.fallbacks.firstname || 'there', company: draft.fallbacks.company || '' }, draft.siteShots || {});
 
+  // Where the recording is spoken, for ducking the music: the caption lines, else the pauses found once per recording (the same answer for the preview and the export).
+  // A scan that fails is not remembered (ducking would stay off for good) and is said out loud, never turned into "no speech".
+  let duckNote = '';
+  let speechScan = null; // made when the editor tools are loaded
+  async function speechFor(main, signal) {
+    const norm = tools.normalizeEdit(edit);
+    const lines = draft.captions?.lines || [];
+    const wantDuck = !!(norm.audio.music && norm.audio.duck.on);
+    speechScan = speechScan || tools.createSpeechScan({ detect: (u) => import('../lib/outreach/mediaTools.js').then((m) => m.detectSilencesIn(u)) });
+    const r = await speechScan.get({ src: main.src, duration: main.duration, lines, wantDuck, signal });
+    duckNote = r.failed ? 'Ducking is unavailable: the pauses in your voice could not be read, so the music stays at full level. Make captions, or try again.' : '';
+    return r.speech;
+  }
+
   async function previewModel() {
     const { timelineToComposition } = await import('../lib/editor/remotion/timelineToComposition.js');
     const main = editBase();
-    const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [] });
+    const speech = await speechFor(main);
+    if (duckNote) notice = duckNote;
+    const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [], speech });
     // Personal additions preview for the first prospect.
     project.tracks.push(...tools.personalTracks(edit, seconds, { fallbackShot: Object.values(draft.siteShots || {})[0] || '' }));
     return timelineToComposition(project, { quality: '720p', aspect, profile: previewProfile() });
@@ -874,6 +1045,7 @@ export function OutreachStudio() {
   }
 
   const editUpdate = (fn, { soft = false } = {}) => {
+    remember(soft);
     fn(edit);
     if (tools) edit = { ...tools.normalizeEdit(edit), before: edit.before, after: edit.after };
     persist();
@@ -886,6 +1058,24 @@ export function OutreachStudio() {
 
   const SILENCE = { light: { thresholdDb: -45, minSec: 1.5 }, normal: { thresholdDb: -40, minSec: 0.7 }, tight: { thresholdDb: -36, minSec: 0.4 } };
   const editActions = {
+    // Edit > Audio > Voiceovers: speak a line with the free local voice (Kokoro, in the browser) and keep it as an uploaded clip.
+    speakVoiceover: async (text) => {
+      try {
+        setBusy('Speaking the line (free voice on this device)…');
+        const lv = await import('../lib/outreach/localVoiceover.js');
+        const r = await lv.speakLocal({ text, voice: draft.voice?.localVoice, speed: draft.voice?.speed });
+        const url = await uploadWithRetry(new File([r.blob], 'voiceover.wav', { type: 'audio/wav' }));
+        busy = ''; render();
+        return { src: url, duration: r.durationSec };
+      } catch (err) { if (err?.name === 'AbortError') { busy = ''; render(); return null; } fail(err); return null; }
+    },
+    // Edit > Cut > Video details: MediaInfo (WebAssembly, in the browser) on the recording or imported video the edit starts from.
+    mediaDetails: async () => {
+      const { readMediaDetails, detailRows } = await import('../lib/outreach/mediaDetails.js');
+      const src = source().url; // captured before the wait: if another video is chosen meanwhile, the result still names the video it was read from
+      const meta = await readMediaDetails(src);
+      return { src, meta, rows: detailRows(meta) };
+    },
     upload: uploadPicked,
     mediaDuration: (file) => videoDuration(URL.createObjectURL(file)).catch(() => 0),
     picture: async (file, opts = {}) => {
@@ -931,7 +1121,7 @@ export function OutreachStudio() {
         // The greeting plays in the opening pause: keep it.
         const keepStart = draft.kind === 'same' ? 0 : speechStart(silences);
         const cuts = tools.silencesToCuts(silences, { minSec: opt.minSec, keepStart, duration: source().duration });
-        edit.cuts = editModule.normalizeCuts([...edit.cuts, ...cuts], source().duration);
+        remember(); edit.cuts = editModule.normalizeCuts([...edit.cuts, ...cuts], source().duration);
         abort = null; busy = '';
         const how = method === 'voice' ? ' Found by listening for your voice.' : ` Found by sound level (${why}).`;
         notice = cuts.length ? `Cut ${cuts.length} pause${cuts.length === 1 ? '' : 's'} (${fmtS(cuts.reduce((n, [a, b]) => n + b - a, 0))}). Undo any of them in the list.${how}` : `No long pauses found.${how}`;
@@ -1001,6 +1191,23 @@ export function OutreachStudio() {
     },
   };
 
+  // What the Export tab shows: what this browser can make at the chosen size, the estimated file size and any memory or storage warning.
+  let exportProbe = ''; let exportSupport = null; let exportEnv = {};
+  function exportInfo() {
+    const out = normalizeOutput(edit.output);
+    const aspect = tools.resolveAspect(edit.look.aspect, sourceMain());
+    const size = frameFor(out.resolution, aspect);
+    const key = `${out.resolution}/${out.fps}/${aspect}`;
+    if (exportProbe !== key) {
+      exportProbe = key; exportSupport = null;
+      Promise.all([detectExportSupport({ ...size, fps: out.fps }), readEnvironment()]).then(([sup, e]) => { if (exportProbe === key) { exportSupport = sup; exportEnv = e; if (editTab === 'export') render(); } }).catch(() => {});
+    }
+    const seconds = editSegmentsInfo().seconds || source().duration || 0;
+    const format = pickFormat(out, exportSupport).format || out.format;
+    const est = estimateOutput({ seconds, ...size, fps: out.fps, quality: edit.quality, format });
+    return { output: out, size, seconds, support: exportSupport, format, estimate: est, warnings: exportWarnings({ seconds, ...size, fps: out.fps, bytes: est.bytes }, exportEnv) };
+  }
+
   function renderTools() {
     const wrap = el('div', 'flex flex-col gap-3');
     if (!tools || !toolsUi) { editSegmentsInfo(); wrap.appendChild(el('p', 'text-xs text-white/50', 'Loading the editor…')); return wrap; }
@@ -1009,7 +1216,7 @@ export function OutreachStudio() {
       edit, update: editUpdate, now: previewTime, fps: clipFps(), seconds: editSegmentsInfo().seconds || source().duration,
       sender: draft.sender || {},
       lines: draft.captions?.lines || [], chapters: draft.chapters || [], setChapters: (list) => { draft.chapters = list; persist(); render(); },
-      actions: editActions, cutPanel: renderEditPanel(),
+      actions: editActions, cutPanel: renderEditPanel(), history: editHistoryApi, sourceUrl: source().url, exportInfo: editTab === 'export' ? exportInfo : null,
     }));
     wrap.appendChild(renderApplyBar());
     return wrap;
@@ -1225,8 +1432,10 @@ export function OutreachStudio() {
     getDraft: () => draft,
     rerender: () => render(),
     ui: { el, button, field },
+    // A drafted script can be heard with the free local voice (Kokoro) before it is used; the existing speakLocal asks before its one-time download.
+    speak: async (text, { signal } = {}) => { const m = await import('../lib/outreach/localVoiceover.js'); return (await m.speakLocal({ text, voice: draft.voice.localVoice, speed: draft.voice.speed }, { signal })).blob; },
     applyDraft: (task, text, chapters) => {
-      if (task === 'script' || task === 'teleprompter') draft.script = text;
+      if (task === 'script' || task === 'teleprompter' || task === 'promo') draft.script = text;
       else if (task === 'intro') draft.greeting = text.slice(0, 70);
       else if (task === 'headline' || task === 'landing') draft.header = text;
       else if (task === 'description') draft.message = text;
@@ -1268,7 +1477,16 @@ export function OutreachStudio() {
     const toggle = button(writer.open ? 'Close AI writer' : 'Write with AI', { small: true });
     toggle.setAttribute('data-outreach-ai-writer', '');
     toggle.addEventListener('click', () => { writer.open = !writer.open; render(); });
-    box.append(ta, toggle, localWriter.render());
+    // Practice Sales Call: rehearse this script in SmartSales AI. The business is handed over only when the campaign has exactly one
+    // prospect with a company name; the script is saved as a draft (simulated). Nothing is sent to anyone.
+    const practice = button('Practice Sales Call', { small: true });
+    practice.setAttribute('data-practice-call', '');
+    practice.title = 'Rehearse a sales call in SmartSales AI (nothing is sent to your prospects)';
+    practice.addEventListener('click', () => {
+      const only = (draft.contacts || []).length === 1 ? draft.contacts[0] : null;
+      practiceFromStudio({ businessName: only?.company, website: only?.website, businessId: only?.id, script: draft.script, videoTitle: draft.name });
+    });
+    box.append(ta, toggle, practice, localWriter.render());
     if (!writer.open) return box;
 
     const w = el('div', 'flex flex-col gap-2.5 rounded-xl border border-primary/30 bg-primary/5 p-3');
@@ -1387,26 +1605,60 @@ export function OutreachStudio() {
   const card_ = (...a) => card(...a);
 
   // What did not work in a generation, and a way to run it again. Nothing paid runs without the usual confirmation.
-  // One entry per prospect (a prospect with a website problem and a lip-sync problem is one row).
+  // One entry per prospect (a prospect with a website problem and a lip-sync problem is one row). A greeting that could not be voiced is listed too.
   function attentionList() {
     return failedProspects(draft).map((f) => ({ contactId: f.contactId, name: f.name, reason: f.reasons.join('; '), kinds: f.kinds }));
   }
 
-  // Try ONE prospect again, on its own: their website is captured again (free) and/or their lip-sync is made again (one paid
-  // request, asked first). Every other prospect's link, thumbnail and result stays exactly as it was; only their thumbnail is remade.
+  // What a single-prospect run would cost, in plain words (null when it is free): the greeting is only paid for when it is not already voiced
+  // (and the voice is not the free local one), the lip-sync only when its clip is not already saved. The same caches the full run uses decide this.
+  async function singleRunCost(plan, verb) {
+    const c = draft.contacts.find((x) => String(x.id) === plan.contactId);
+    let voiceCached = true; let lipsyncCached = false;
+    // Any speech request this run could make for the prospect, whatever failed before (a website-only retry with an unsaved greeting still voices it).
+    if (c && draft.kind !== 'same' && tokensIn(draft.greeting).length > 0) {
+      const { resolveLineFor } = await import('../lib/editor/personalize/perContact.js');
+      const line = resolveLineFor(draft.greeting, contactProfile(c));
+      const clipFree = voicedContactsOf(draft).some((o) => String(o.id) === plan.contactId);
+      voiceCached = !needsSpeechRequest({ draft, contact: c, line, cached: cachedVoice, clipFree }) || draft.voice.mode === 'local';
+      if (plan.lipsync && voiceCached) {
+        const { isLipsyncCached } = await import('../lib/outreach/lipsync.js');
+        // The same text generation voices: the local voice speaks the line with this prospect's pronunciation overrides, so that is the cache key.
+        const lv = draft.voice.mode === 'local' ? await import('../lib/outreach/localVoiceover.js') : null;
+        const variants = {};
+        for (const o of voicedContactsOf(draft)) { const ln = resolveLineFor(draft.greeting, contactProfile(o)); const v = cachedVoice(draft, lv ? lv.spokenText(ln, lv.respellingsFor(draft, String(o.id))) : ln); if (v) variants[String(o.id)] = v; }
+        lipsyncCached = isLipsyncCached(draft, variants, plan.contactId, draft.lipsyncCache || {});
+      }
+    }
+    return retryCostMessage(plan, { voiceCached, lipsyncCached, localVoice: draft.voice.mode === 'local', verb });
+  }
+
+  // Try ONE prospect again, on its own: their website is captured again (free), their greeting voiced again and/or their lip-sync made again
+  // (paid ones asked first). Every other prospect's link, thumbnail and result stays exactly as it was; only their thumbnail is remade.
   async function retryProspect(contactId) {
     if (busy) return;
     const plan = retryPlan(draft, contactId);
     if (!plan) { notice = 'There is nothing to try again for this prospect.'; render(); return; }
-    const c = draft.contacts.find((x) => String(x.id) === plan.contactId);
-    let voiceCached = true;
-    if (c && draft.kind !== 'same' && tokensIn(draft.greeting).length > 0) {
-      const { resolveLineFor } = await import('../lib/editor/personalize/perContact.js');
-      voiceCached = !!cachedVoice(draft, resolveLineFor(draft.greeting, contactProfile(c)));
-    }
-    const ask = retryCostMessage(plan, { voiceCached });
+    const ask = await singleRunCost(plan, 'Try');
     if (ask && !window.confirm(ask)) return;
     await generateCampaign({ confirmed: true, only: plan.only, payLipsync: plan.lipsync });
+  }
+
+  // Generate ONE prospect again although nothing failed (their details, the script or the look changed). Saved greetings, lip-sync clips and
+  // website pictures are reused, so it costs only what is new, and a paid request is asked first. Nobody else is touched.
+  async function regenerateProspect(contactId) {
+    if (busy) return;
+    const plan = regeneratePlan(draft, contactId);
+    if (!plan) { notice = 'That prospect is not in this campaign any more.'; render(); return; }
+    const ask = await singleRunCost(plan, 'Regenerate');
+    if (ask && !window.confirm(ask)) return;
+    await generateCampaign({ confirmed: true, only: plan.only, payLipsync: plan.lipsync });
+  }
+
+  // Continue a run that was paused or interrupted by a reload: finished work is reused, only what is left is made.
+  async function resumeSavedRun() {
+    if (busy || !batch || !isResumable(batch)) return;
+    await generateCampaign({ only: batch.mode === 'all' ? null : scopeIds(batch), payLipsync: !!batch.flags?.lipsync, resume: true });
   }
 
   function renderAttention() {
@@ -1422,7 +1674,7 @@ export function OutreachStudio() {
       const one = button('Try again', { small: true });
       one.setAttribute('data-outreach-retry-prospect', f.contactId);
       one.disabled = !!busy || !plan;
-      one.title = !plan ? 'Nothing to redo here: turn lip-sync back on, or fix the website address on Prospects.' : plan.lipsync ? `Makes ${f.name}\u2019s lip-sync again (one paid request, asked first). Nobody else changes.` : `Captures ${f.name}\u2019s website again (free). Nobody else changes.`;
+      one.title = !plan ? 'Nothing to redo here: turn lip-sync back on, or fix the website address on Prospects.' : plan.lipsync ? `Makes ${f.name}\u2019s lip-sync again (one paid request unless it is already saved, asked first). Nobody else changes.` : plan.voice ? `Voices ${f.name}\u2019s greeting again. Nobody else changes.` : `Captures ${f.name}\u2019s website again (free). Nobody else changes.`;
       one.addEventListener('click', () => retryProspect(f.contactId));
       row.appendChild(one);
       ul.appendChild(row);
@@ -1432,8 +1684,8 @@ export function OutreachStudio() {
     const again = button('Try all the failed ones again', { small: true, primary: true });
     again.setAttribute('data-outreach-retry-failed', '');
     again.disabled = !!busy;
-    again.addEventListener('click', () => generateCampaign());
-    card.append(again, el('p', 'text-[11px] text-white/45', 'Try again on a row redoes only that prospect (a website capture is free; lip-sync is one paid request, asked first) and leaves everyone else as they are. The button below runs the whole campaign again: greetings, website pictures and lip-sync clips that already finished are reused, and you are asked before any paid step.'));
+    again.addEventListener('click', () => generateCampaign({ only: null }));
+    card.append(again, el('p', 'text-[11px] text-white/45', 'Try again on a row redoes only that prospect (a website capture is free; a greeting or a lip-sync is one paid request, asked first) and leaves everyone else as they are. The button below runs the whole campaign again: greetings, website pictures and lip-sync clips that already finished are reused, and you are asked before any paid step.'));
     return card;
   }
 
@@ -1473,22 +1725,45 @@ export function OutreachStudio() {
       if (changed && container.isConnected && !busy && (step === STEPS.length || step === 1)) render();
     } catch { /* no IndexedDB: nothing to recover */ }
   }
+  // Recover and Discard both go through withRecoveryClaim (recordingRecovery.js): one window at a time acts on a take, and a take another
+  // window already recovered or deleted is not acted on again.
+  const claimNotice = (r, group) => {
+    busy = '';
+    if (r.status === 'busy') notice = 'Another window is recovering or deleting this recording. Wait for it to finish.';
+    else { recoveries = recoveries.filter((g) => g.startedAt !== group.startedAt); notice = 'This recording was already recovered or deleted in another window.'; }
+    render();
+  };
   async function recoverTake(group) {
     setBusy('Recovering your recording…');
     try {
       const m = await import('../lib/outreach/recordingRecovery.js');
-      const got = await m.recoverRecording(group);
-      let blob = got.blob;
-      try { blob = await (await import('../lib/recorder/webmDuration.js')).withWebmDuration(blob, group.durationMs); } catch { /* the file plays without it */ }
-      const hasAudio = /opus|vorbis|mp4a|aac/i.test(got.blob.type) || group.kind === 'audio';
-      const ok = group.kind === 'audio'
-        ? await voiceSampleFrom(blob)
-        : await addVideo(blob, { duration: Math.max(1, Math.round(group.durationMs / 1000)), hasAudio, type: group.kind, name: `recovered.${/mp4/.test(got.blob.type) ? 'mp4' : 'webm'}` });
-      if (!ok) return; // the save failed and said why; the pieces stay, so Recover can be tried again
-      await m.discardGroup(group);
+      const r = await m.withRecoveryClaim(group, async () => {
+        // A Screen + Camera take comes back as the combined video (the same renderer a live take uses); otherwise the main file.
+        const compose = group.kind === 'both'
+          ? async ({ screen, camera, seconds }) => {
+            const [{ composeBoth }, { loadPresenter }] = await Promise.all([import('../lib/recorder/composeBoth.jsx'), import('../lib/recorder/presenterLayout.js')]);
+            const look = loadPresenter(undefined, undefined, 'outreach');
+            return composeBoth({ screen, camera, shape: look.shape, layout: look.layout, spotlights: [], seconds });
+          }
+          : undefined;
+        const got = await m.recoverCombined(group, { compose });
+        if (got.note) notice = got.note;
+        let blob = got.blob;
+        try { blob = await (await import('../lib/recorder/webmDuration.js')).withWebmDuration(blob, group.durationMs); } catch { /* the file plays without it */ }
+        const hasAudio = got.combined ? got.hasAudio !== false : /opus|vorbis|mp4a|aac/i.test(got.blob.type) || group.kind === 'audio';
+        const ok = group.kind === 'audio'
+          ? await voiceSampleFrom(blob)
+          : await addVideo(blob, { duration: Math.max(1, Math.round(group.durationMs / 1000)), hasAudio, type: got.combined ? 'both' : group.kind === 'both' ? 'camera' : group.kind, name: `recovered.${/mp4/.test(got.blob.type) ? 'mp4' : 'webm'}` });
+        if (!ok) return null; // the save failed and said why; the pieces stay, so Recover can be tried again
+        await m.discardGroup(group);
+        return got;
+      });
+      if (r.status !== 'done') { claimNotice(r, group); return; }
+      const got = r.value;
+      if (!got) return;
       recoveries = recoveries.filter((g) => g.startedAt !== group.startedAt);
       busy = '';
-      notice = got.truncated ? `Recovered the first part of your recording (${got.chunks} of ${got.expected} pieces could be read). The rest was not saved.` : 'Your unfinished recording was recovered.';
+      notice = got.note ? got.note : got.truncated ? `Recovered the first part of your recording (${got.chunks} of ${got.expected} pieces could be read). The rest was not saved.` : 'Your unfinished recording was recovered.';
       render();
     } catch (err) { fail(err); }
   }
@@ -1509,7 +1784,9 @@ export function OutreachStudio() {
         const { askConfirm } = await import('./outreach/AskDialog.js');
         const sure = await askConfirm({ title: 'Discard this recording?', message: 'The unfinished recording will be deleted from this browser. This cannot be undone.', details: [g.text], confirmLabel: 'Discard it', cancelLabel: 'Keep it' });
         if (!sure) return;
-        await (await import('../lib/outreach/recordingRecovery.js')).discardGroup(g);
+        const m = await import('../lib/outreach/recordingRecovery.js');
+        const r = await m.withRecoveryClaim(g, () => m.discardGroup(g)).catch(() => ({ status: 'busy' }));
+        if (r.status !== 'done') { claimNotice(r, g); return; }
         recoveries = recoveries.filter((x) => x.startedAt !== g.startedAt);
         notice = 'The unfinished recording was discarded.'; render();
       });
@@ -1663,43 +1940,48 @@ export function OutreachStudio() {
     return box;
   }
 
-  // An eye-contact check of the recording you have: a handful of frames looked at in this browser (nothing is uploaded).
-  let eyeCheck = null; // { state:'working'|'done'|'error', url, result?, message? }
-  function renderEyeCheck() {
-    const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3');
-    box.setAttribute('data-outreach-eye-check', '');
-    box.appendChild(el('div', 'text-sm font-bold', 'Eye contact in your recording'));
-    const status = el('div', 'flex flex-col gap-1 text-xs'); status.setAttribute('role', 'status');
-    const has = !!draft.video?.url;
-    eyeCheck = soundCheckFor(eyeCheck, source()?.url); // a result belongs to the recording it was measured on
-    const run = button(eyeCheck?.state === 'working' ? 'Checking…' : eyeCheck?.state === 'done' ? 'Check again' : 'Check eye contact', { small: true });
-    run.setAttribute('data-eye-check-run', '');
-    run.disabled = !has || eyeCheck?.state === 'working';
-    run.addEventListener('click', async () => {
-      const checked = source().url;
-      eyeCheck = { state: 'working', url: checked }; render();
-      try {
-        const { analyseFaces } = await import('../lib/outreach/faceFrame.js');
-        const { eye } = await analyseFaces(checked, { duration: source().duration });
-        if (!soundCheckFor({ url: checked }, source()?.url)) return; // the recording changed while this was running: ignore the answer
-        eyeCheck = { state: 'done', url: checked, result: eye };
-      } catch (err) { if (!soundCheckFor({ url: checked }, source()?.url)) return; eyeCheck = { state: 'error', url: checked, message: err?.message || 'The eye contact could not be checked.' }; }
-      render();
-    });
-    if (!has) status.appendChild(el('p', 'text-white/50', 'Record or add a video first.'));
-    else if (!eyeCheck) status.appendChild(el('p', 'text-white/50', 'Looks at a few frames in this browser to see how often you look toward the camera. The first time downloads a face model of about 4 MB, which your browser then keeps. Nothing is uploaded.'));
-    if (eyeCheck?.state === 'working') status.appendChild(el('p', 'text-white/70', 'Looking at your recording…'));
-    if (eyeCheck?.state === 'error') status.appendChild(el('p', 'text-amber-300', eyeCheck.message));
-    if (eyeCheck?.state === 'done') {
-      const r = eyeCheck.result;
-      const tone = r.state === 'good' ? 'text-emerald-300' : r.state === 'unsure' ? 'text-white/70' : r.state === 'ok' ? 'text-amber-300' : 'text-red-300';
-      const head = r.state === 'unsure' ? 'Not sure' : `${r.percent}% toward the camera · ${r.state === 'good' ? 'Good' : r.state === 'ok' ? 'Could be better' : 'Needs work'}`;
-      status.appendChild(el('p', `text-sm font-bold ${tone}`, head));
-      r.notes.forEach((n) => status.appendChild(el('p', 'text-white/70', n)));
-    }
-    box.append(run, status);
-    return box;
-  }
+  // VO-09: the advice buttons of the "Greeting vs mouth" check open cards on the AI intro step: go there, then scroll to and focus the control.
+  const revealAdvice = (cardSel, focusSel, before) => {
+    if (step !== 2) goStep(2, '');
+    before?.();
+    const card = container.querySelector(cardSel);
+    card?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    const target = container.querySelector(focusSel) || card;
+    if (target) { if (!target.hasAttribute('tabindex') && !/^(BUTTON|SELECT|INPUT|A)$/.test(target.tagName)) target.setAttribute('tabindex', '-1'); target.focus?.({ preventScroll: true }); }
+  };
+  // An eye-contact check of the recording you have: the recording is read a few times a second in this browser (nothing is uploaded),
+  // then an estimated report with a timeline, ranges that jump the preview, and teleprompter advice. See outreach/EyeContactReport.js.
+  const eyeCheck = createEyeCheck({
+    el, button,
+    getUrl: () => source()?.url,
+    getDuration: () => source()?.duration,
+    scan: async (url, o) => (await import('../lib/outreach/vision/scan.js')).scanVideo(url, o),
+    ask: async (o) => (await import('./outreach/AskDialog.js')).askConfirm({ ...o, confirmLabel: 'Download', cancelLabel: 'Not now' }),
+    rerender: () => render(),
+    seek: (t) => editActions.seekMs(t * 1000),
+    // VO-09: does the greeting play over a moving mouth? (information only; never touches the paid lip-sync). See lib/outreach/mouthCheck.js.
+    mouth: {
+      getGreeting: () => (draft.voice?.fallbackUrl && Number(draft.voice.fallbackDuration) > 0 ? { url: draft.voice.fallbackUrl, seconds: Number(draft.voice.fallbackDuration) } : null),
+      // Each prospect's own greeting (already voiced: read from draft.voiceCache, no request), deduped, at most 12 different; the single greeting above is the fallback.
+      getGreetings: async () => (await import('../lib/outreach/mouthGreetings.js')).draftGreetings(draft),
+      hasGreetings: () => Object.keys(draft.voiceCache || {}).length > 0,
+      stamp: () => greetingsStamp(draft),
+      // The check reads the video the campaign PUBLISHES (the finished edit in draft.video when one was applied, else the original), with that video's length,
+      // so a trim, a reordered opening or a prepended clip is what gets checked. The effective url + length are in the stamp, so an edit drops an older result.
+      getUrl: () => publishedVideo(draft, source())?.url,
+      getVideoSeconds: () => publishedVideo(draft, source())?.duration,
+      scan: async (url, o) => (await import('../lib/recorder/mouthScan.js')).scanMouthWindow(url, o),
+      loadGreeting: async (url, o) => (await import('../lib/recorder/mouthScan.js')).greetingEnvelope(url, o),
+      // ADVICE BUTTONS (contract: ADVICE CONTRACT in lib/outreach/mouthCheck.js). They live on the "AI intro" step, so each one moves there first.
+      // They only change the settings of those cards (never the video by itself); the paid lip-sync is information only and has no button.
+      options: buildAdviceOptions({
+        'name-card': () => { greetingCoverPanel.enableNameCard(); revealAdvice('[data-outreach-greeting-cover]', '[data-greeting-name-card] [role="switch"], [data-greeting-name-card] button'); },
+        cover: () => { greetingCoverPanel.chooseCover(); revealAdvice('[data-outreach-greeting-cover]', '[data-greeting-cover-mode]'); },
+        'rerecord-name': (ctx) => { revealAdvice('[data-name-clips]', '[data-name-clip-next]', () => nameClipPanel.highlight(ctx?.affectedIds || [])); },
+      }),
+    },
+  });
+  const renderEyeCheck = () => eyeCheck.render();
 
   // How you look on camera: face, hands and posture from one pass over the recording, in this browser (nothing is uploaded).
   const presenter = createPresenterCheck({
@@ -2305,13 +2587,14 @@ export function OutreachStudio() {
       sel.addEventListener('change', () => { draft.voice = { ...draft.voice, stockVoice: sel.value, fallbackUrl: '', fallbackDuration: 0 }; persist(); render(); });
       voice.appendChild(sel);
     }
+    // The recording's opening pause is measured once for EVERY voice source (the name-clip slot replaces the recording's first seconds whatever voice speaks the greeting).
+    if (openingPause === undefined && draft.video?.url && !draft.video.url.startsWith('blob:')) {
+      openingPause = null;
+      Promise.all([import('../lib/editor/ml/localAI.js'), import('../lib/outreach/lipsync.js')])
+        .then(async ([{ detectSilences }, { speechStart }]) => { openingPause = speechStart(await detectSilences(draft.video.url, { toSec: 8, minSec: 0.2 })); render(); })
+        .catch(() => { openingPause = null; }); // unknown (no audio, or not readable): no warning, and not scanned again on every render
+    }
     if (draft.voice.mode === 'local') {
-      if (openingPause === undefined && draft.video?.url && !draft.video.url.startsWith('blob:')) {
-        openingPause = null;
-        Promise.all([import('../lib/editor/ml/localAI.js'), import('../lib/outreach/lipsync.js')])
-          .then(async ([{ detectSilences }, { speechStart }]) => { openingPause = speechStart(await detectSilences(draft.video.url, { toSec: 8, minSec: 0.2 })); render(); })
-          .catch(() => { openingPause = undefined; });
-      }
       voice.appendChild(localVoicePanel.render());
     }
     const lipRow = el('div', 'flex items-center gap-3 text-[15px]');
@@ -2320,6 +2603,8 @@ export function OutreachStudio() {
     lipRow.append(el('span', 'flex-1', 'Lip sync'), lipSw);
     voice.appendChild(lipRow);
     if (draft.voice.lipsync) voice.appendChild(el('p', 'text-[11px] text-white/45', 'Your mouth says each prospect\u2019s name: one paid MuAPI lip-sync request per different greeting (about $0.05). Leave a pause at the start of your recording.'));
+    voice.appendChild(greetingCoverPanel.render()); // VO-09 A: name card and greeting cover (no lip-sync)
+    voice.appendChild(nameClipPanel.render()); // VO-09 B: record the name yourself
     const langRow = el('div', 'flex flex-wrap items-center gap-2 text-[15px]');
     langRow.appendChild(el('span', 'flex-1', 'Language'));
     const lang = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-sm text-white');
@@ -2916,7 +3201,7 @@ export function OutreachStudio() {
     if (busy && abort && /^Capturing in your browser/.test(busy)) {
       const stop = button('Stop capturing', { small: true });
       stop.setAttribute('data-outreach-browser-stop', '');
-      stop.addEventListener('click', () => abort?.abort());
+      stop.addEventListener('click', stopWork);
       wrap.append(el('p', 'text-[11px] text-primary', busy), stop);
     }
     wrap.append(renderBrowserCapture(), renderErrorHandling());
@@ -3081,6 +3366,9 @@ export function OutreachStudio() {
     const failed = [];
     for (let i = 0; i < todo.length; i++) {
       if (abort?.signal.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+      await holdIfPaused();
+      const sharing = (draft.contacts || []).filter((c) => (c.website && siteKey(c.website) === todo[i]) || (c.backgroundPage && `page:${c.backgroundPage}` === todo[i]));
+      sharing.forEach((c) => stepOf(c.id, 'site', 'work'));
       onProgress(i / todo.length);
       setBusy(`Capturing websites: ${i + 1} of ${todo.length} (${todo[i].replace(/^page:/, '').replace(/^https?:\/\//, '').replace(/\/$/, '')})…`);
       try {
@@ -3130,11 +3418,12 @@ export function OutreachStudio() {
   }
 
   // Profile-card backgrounds: one card per prospect (and one for the fallbacks), drawn in the browser and stored.
-  async function captureProfiles() {
+  // `ids` (a Set of contact ids): a subset run prepares only its own prospects' cards (the shared fallback card is always kept).
+  async function captureProfiles(ids = null) {
     const { cardDetails, cardKey, renderProfileCard } = await import('../lib/outreach/profileCard.js');
     const side = cardSide(draft);
     const theme = cardTheme(draft);
-    const people = [...draft.contacts, {}];
+    const people = [...scopeContacts(draft.contacts, ids), {}];
     const todo = [];
     const seen = new Set();
     for (const c of people) {
@@ -3148,10 +3437,14 @@ export function OutreachStudio() {
       setBusy(`Drawing profile cards: ${i + 1} of ${todo.length}…`);
       const { c, d, k } = todo[i];
       const logoUrl = c.website ? draft.siteLogos?.[siteKey(c.website)] || '' : '';
-      const blob = await renderProfileCard(d, { logoUrl, side, theme });
-      const url = await uploadWithRetry(new File([blob], 'profile-card.jpg', { type: 'image/jpeg' }));
-      draft.profileShots = { ...(draft.profileShots || {}), [k]: url };
-      persist();
+      // One card that cannot be drawn or uploaded is skipped (that prospect gets the shared fallback card): it never stops the run. The cards are made one at a time.
+      try {
+        await holdIfPaused(abort?.signal);
+        const blob = await renderProfileCard(d, { logoUrl, side, theme });
+        const url = await uploadWithRetry(new File([blob], 'profile-card.jpg', { type: 'image/jpeg' }));
+        draft.profileShots = { ...(draft.profileShots || {}), [k]: url };
+        persist();
+      } catch (err) { if (err?.name === 'AbortError' || abort?.signal.aborted) throw err; }
     }
   }
 
@@ -3161,12 +3454,19 @@ export function OutreachStudio() {
   // page), 'done'. On failure the reason is in `notice`.
   // `only`: contact ids to try again (retryProspect). Then only their website is captured, only their greeting may be
   // voiced or lip-synced, every other prospect's saved link, thumbnail and result is kept, and only their thumbnail is remade.
-  async function generateCampaign({ confirmed = false, onStage = () => {}, only = null, payLipsync = false } = {}) {
+  async function generateCampaign({ confirmed = false, onStage = () => {}, only, payLipsync = false, resume = false } = {}) {
     if (!(await gate('Video Outreach campaigns'))) return false;
-    const onlyIds = only?.length ? only.map(String) : null;
-    const isTarget = (c) => !onlyIds || onlyIds.includes(String(c.id));
+    // VO-10 A: WHO is generated. `only` (an array of contact ids) = just those (try one again, regenerate one): their website, greeting and lip-sync are made or
+    // reused, every other prospect keeps the link, thumbnail and result they had, and only their thumbnail is remade. `only` null = everyone. Left out (the Generate
+    // button): when the campaign has approved prospects, only those; otherwise everyone (batchRun.generationScope, with the reason shown on screen).
+    // `payLipsync` lets a single-prospect run pay for its lip-sync (the caller confirmed it). `resume` continues the saved run record (Pause, or a closed tab).
+    const scope = generationScope({ contacts: draft.contacts, review: draft.campaign ? buildReview(draft) : null, only });
+    if (!scope.ids.length) { notice = 'There is nothing to generate: no prospect is in this run.'; render(); return false; }
+    const onlyIds = scope.mode === 'all' ? null : new Set(scope.ids);
+    const isTarget = (c) => !onlyIds || onlyIds.has(String(c.id));
+    const targets = draft.contacts.filter(isTarget);
     const personal = draft.kind !== 'same' && tokensIn(draft.greeting).length > 0;
-    const n = draft.contacts.length;
+    const n = targets.length;
     const wantSync = personal && !!draft.voice.lipsync;
     // Lip-sync is cut from the uploaded video: edits not applied yet would not be in the lips.
     if (wantSync && editModule && tools && editSegmentsInfo().changed) {
@@ -3174,40 +3474,63 @@ export function OutreachStudio() {
       render();
       return false;
     }
-    const names = new Set(draft.contacts.map((c) => fillTemplate(draft.greeting, contactValues(c), draft.fallbacks).trim().toLowerCase())).size;
+    const names = new Set(targets.map((c) => fillTemplate(draft.greeting, contactValues(c), draft.fallbacks).trim().toLowerCase())).size;
     const localVoice = draft.voice.mode === 'local';
-    if (personal && !confirmed && !onlyIds && localVoice && !window.confirm(`This voices the greeting for ${n} contact${n === 1 ? '' : 's'} (${names} different greeting${names === 1 ? '' : 's'}; repeated names are voiced once) with the free local voice on this computer. No credits are used; a prospect that failed can be retried without redoing the others. You can stop at any time.${wantSync ? ' Lip-sync is on: that part is still paid.' : ''} Continue?`)) return false;
-    if (personal && !confirmed && !onlyIds && !localVoice && !window.confirm(`This voices the greeting for ${n} contact${n === 1 ? '' : 's'} (${names} different greeting${names === 1 ? '' : 's'}; repeated names are voiced once). Each one is a paid speech request on your MuAPI key.${wantSync ? ` Lip-sync is on: each different greeting is also a paid lip-sync video request (up to ${names}; ones made before are reused for free), which costs more and takes about a minute each, 3 at a time.` : ''} Continue?`)) return false;
+    if (personal && !confirmed && localVoice && !window.confirm(`This voices the greeting for ${n} contact${n === 1 ? '' : 's'} (${names} different greeting${names === 1 ? '' : 's'}; repeated names are voiced once) with the free local voice on this computer. No credits are used; a prospect that failed can be retried without redoing the others. You can stop at any time.${wantSync ? ' Lip-sync is on: that part is still paid.' : ''} Continue?`)) return false;
+    if (personal && !confirmed && !localVoice && !window.confirm(`This voices the greeting for ${n} contact${n === 1 ? '' : 's'} (${names} different greeting${names === 1 ? '' : 's'}; repeated names are voiced once). Each one is a paid speech request on your MuAPI key.${wantSync ? ` Lip-sync is on: each different greeting is also a paid lip-sync video request (up to ${names}; ones made before are reused for free), which costs more and takes about a minute each, 3 at a time.` : ''} Continue?`)) return false;
     notice = '';
     localVoiceNotice = '';
     abort = new AbortController();
+    // The run record: a fresh one, one prospect started over inside the existing one, or the saved one carried on (Resume).
+    const flags = { site: draft.background.mode === 'website', voice: personal, lipsync: wantSync };
+    if (resume && batch && isResumable(batch)) batch = { ...batchSetState(batch, 'running'), resumed: true };
+    else if (scope.mode === 'only' && batch && scope.ids.every((id) => batch.items.some((i) => i.id === id))) batch = restartItems(batch, scope.ids, flags);
+    else batch = newBatch({ id: `run-${Date.now().toString(36)}`, campaignId: batchKeyId(), scope, contacts: draft.contacts, flags });
+    pauseReq = false; resumeWaiters = [];
+    batchSave();
+    const settle = (id, step, status) => { const it = batch?.items.find((i) => i.id === String(id)); if (it && ['wait', 'work'].includes(it.steps?.[step])) stepOf(id, step, status); };
+    const alreadyPublished = !!(resume && batch.published && draft.campaign?.id);
     try {
       onStage('site');
-      if (draft.background.mode === 'website') {
-        await captureSites({ onProgress: (part) => onStage('site', part), ...(onlyIds ? { only: draft.contacts.filter(isTarget).map((c) => siteKey(c.website)).filter(Boolean), requireFallback: false } : {}) });
-      }
+      const shotsBefore = new Set(Object.keys(draft.siteShots || {}));
+      if (flags.site && !alreadyPublished) await captureSites({ onProgress: (part) => onStage('site', part), ...(onlyIds ? { only: sitesToCapture(draft, onlyIds), requireFallback: false } : {}) });
+      if (flags.site) targets.forEach((c) => { const k = c.website ? siteKey(c.website) : ''; if (k && draft.siteErrors?.[k]) stepOf(c.id, 'site', 'failed', draft.siteErrors[k]); else settle(c.id, 'site', !k || shotsBefore.has(k) ? 'cached' : 'done'); });
       // Error handling "show an error": nothing is made (or paid for) until every prospect has a working website.
       const problems = backgroundProblems(draft).filter(isTarget);
       if (problems.length) {
         busy = ''; progress = null;
+        batchUpdate((b) => batchSetState(b, 'failed'));
         notice = `${problems.length} prospect${problems.length === 1 ? ' has' : 's have'} no working website: ${problems.slice(0, 5).map((c) => [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email).join(', ')}${problems.length > 5 ? '…' : ''}. Fix or remove them on Prospects, or set Error handling to use the fallback. Nothing was generated.`;
         render();
         return false;
       }
       if (draft.background.mode === 'map') await captureMaps();
-      if (draft.background.mode === 'profile') await captureProfiles();
+      if (draft.background.mode === 'profile') await captureProfiles(onlyIds);
       let variants = {};
+      let lipsync = null;
+      if (!alreadyPublished) {
       if (personal) {
         const [{ voiceForContacts, resolveLineFor }, audio] = await Promise.all([
           import('../lib/editor/personalize/perContact.js'),
           import('../lib/editor/agent/audioGen.js'),
         ]);
-        // Trying one prospect again: they are voiced (their saved greeting is reused for free); everyone else only if their
-        // greeting is already saved, so nobody else is ever charged for here.
-        const voicing = draft.contacts.filter((c) => !onlyIds || isTarget(c) || cachedVoice(draft, resolveLineFor(draft.greeting, contactProfile(c))));
+        // VO-09: a prospect whose own recorded name clip is used does not need the AI greeting voiced (nothing is requested or paid for them). Not with lip-sync.
+        // VO-10 A: a subset run voices its own prospects (their saved greeting is reused for free) and every other prospect only if their greeting is already saved, so nobody else is ever charged for here.
+        const clipFree = new Set(voicedContactsOf(draft).map((c) => String(c.id)));
+        const voicing = draft.contacts.filter((c) => clipFree.has(String(c.id)) && (isTarget(c) || cachedVoice(draft, resolveLineFor(draft.greeting, contactProfile(c)))));
+        const voicingTargets = voicing.filter(isTarget);
+        // A campaign published before greetings were recorded cannot restore another prospect's greeting the cache no longer holds: stop before anything is spent.
+        const lost = subsetNeedsSnapshot({ contacts: draft.contacts, onlyIds, previous: draft.publishedVariants, links: draft.campaign?.links, cachedFor: (c) => !!cachedVoice(draft, resolveLineFor(draft.greeting, contactProfile(c))) });
+        if (lost.length) {
+          busy = ''; progress = null; batchUpdate((b) => batchSetState(b, 'stopped'));
+          notice = `Nothing was changed or paid for. ${lost.length} other prospect${lost.length === 1 ? '' : 's'} would lose ${lost.length === 1 ? 'its' : 'their'} published greeting, because this campaign was published before greetings were kept and the script or voice has changed since. Regenerate the whole campaign once, then single prospects can be redone safely.`;
+          render(); return false;
+        }
+        targets.filter((c) => !clipFree.has(String(c.id))).forEach((c) => settle(c.id, 'voice', 'cached')); // their own recorded clip plays: nothing to voice
         onStage('voice');
         progress = { total: voicing.length, done: 0, phase: 'Voicing' };
         setBusy(`Voicing greetings: 0 of ${voicing.length}…`);
+        let voiceFailed = []; let wholeFailure = '';
         if (localVoice) {
           const lv = await import('../lib/outreach/localVoiceover.js');
           const profiles = voicing.map((c) => contactProfile(c));
@@ -3215,37 +3538,76 @@ export function OutreachStudio() {
             draft, text: draft.greeting, profiles, resolve: resolveLineFor, signal: abort.signal,
             onProgress: ({ done, total, name }) => { progress = { total, done, phase: 'Voicing' }; onStage('voice', total ? done / total : 1); setBusy(`Voicing greetings: ${done} of ${total} (${name})…`); },
             // Same (text, voice, speed) as an earlier run: reused for free, so a retry only makes what failed.
-            generate: async (spoken) => {
+            generate: async (spoken, meta) => {
+              await holdIfPaused();
+              if (meta?.contactId) stepOf(meta.contactId, 'voice', 'work');
               const made = await voiceFromCache(draft, spoken, async () => {
                 const r = await lv.speakLocal({ text: spoken, voice: draft.voice.localVoice, speed: draft.voice.speed }, { signal: abort.signal });
                 const url = await audio.persistAudio(URL.createObjectURL(r.blob), { upload: uploadToStorage, name: 'greeting' });
+                // persistAudio keeps the browser-only blob: address when the upload fails; a published campaign cannot play that, so this prospect is retried instead of silently getting a dead link.
+                if (url.startsWith('blob:')) throw new Error('The greeting could not be saved. Check your connection and sign-in, then generate again to retry this prospect.');
                 return { url, duration: r.durationSec };
               });
               persist();
+              if (meta?.contactId) stepOf(meta.contactId, 'voice', made.reused ? 'cached' : 'done');
               return { url: made.url, duration: made.duration, reused: made.reused };
             },
           });
           variants = out.variants;
-          if (out.failed.length) localVoiceNotice = `${out.failed.length} prospect${out.failed.length === 1 ? '' : 's'} could not be voiced (${out.failed.slice(0, 3).map((f) => f.name || f.id).join(', ')}${out.failed.length > 3 ? '…' : ''}: ${out.failed[0].error}). They will hear the fallback greeting. Generate again to retry only those: everything already voiced is reused.`;
-        } else ({ variants } = await voiceForContacts({
-          text: draft.greeting,
-          contacts: voicing.map((c) => contactProfile(c)),
-          signal: abort.signal,
-          onProgress: ({ done, total, name }) => { progress = { total, done, phase: 'Voicing' }; onStage('voice', total ? done / total : 1); setBusy(`Voicing greetings: ${done} of ${total} (${name})…`); },
+          voiceFailed = out.failed;
+          lv.releaseLocalVoice().catch(() => {}); // the batch is done: free the model's memory (its files stay downloaded)
+          if (out.failed.length) localVoiceNotice = `${out.failed.length} prospect${out.failed.length === 1 ? '' : 's'} could not be voiced (${out.failed.slice(0, 3).map((f) => f.name || f.id).join(', ')}${out.failed.length > 3 ? '…' : ''}: ${out.failed[0].error}). They will hear the fallback greeting. Try them again to redo only those: everything already voiced is reused.`;
+        } else {
+          let lastReused = true;
           // A greeting voiced in an earlier run is reused (same voice, language and words), so a retry only
           // pays for what is new or failed, and the lip-sync cache (keyed by the audio's URL) still hits.
-          generate: async (line) => {
+          const generate = async (line) => {
             const out = await voiceFromCache(draft, line, async () => {
               const remote = await audio.generateAudio('tts', speakRequest(draft, line), { signal: abort.signal });
               const url = await audio.persistAudio(remote, { upload: uploadToStorage, name: 'greeting' });
               return { url, duration: (await audio.probeDuration(url)) || 2 };
             });
+            lastReused = !!out.reused;
             persist();
             return { url: out.url, duration: out.duration };
-          },
-        }));
+          };
+          let doneCount = 0;
+          const out = await voiceEach({
+            text: draft.greeting, contacts: voicing.map((c) => contactProfile(c)), generate, voiceFor: voiceForContacts, signal: abort.signal,
+            before: () => holdIfPaused(),
+            onContact: ({ id, status, error }) => {
+              if (status === 'work') { lastReused = true; stepOf(id, 'voice', 'work'); return; }
+              doneCount += 1; progress = { total: voicing.length, done: doneCount, phase: 'Voicing' }; onStage('voice', voicing.length ? doneCount / voicing.length : 1);
+              stepOf(id, 'voice', status === 'done' ? (lastReused ? 'cached' : 'done') : 'failed', error);
+              setBusy(`Voicing greetings: ${doneCount} of ${voicing.length}…`);
+            },
+          });
+          variants = out.variants;
+          voiceFailed = out.failed;
+          // Nothing could be voiced for a whole run (a wrong key, no connection): that is a failed run, not a campaign of fallback greetings.
+          if (out.failed.length && !Object.keys(variants).length && !onlyIds) wholeFailure = out.failed[0].error;
+          if (out.failed.length) localVoiceNotice = `${out.failed.length} prospect${out.failed.length === 1 ? '' : 's'} could not be voiced (${out.failed.slice(0, 3).map((f) => f.name || f.id).join(', ')}${out.failed.length > 3 ? '…' : ''}: ${out.failed[0].error}). They will hear the fallback greeting. Try them again to redo only those: everything already voiced is reused.`;
+        }
+        // Remember who could not be voiced (they appear under Needs attention with a Try again button) and forget those who now can.
+        const errs = { ...(draft.voiceErrors || {}) };
+        targets.forEach((c) => { delete errs[String(c.id)]; }); // a target that is voiced now, or plays its own clip, has no voice problem any more
+        voiceFailed.filter((f) => voicingTargets.some((c) => String(c.id) === String(f.id))).forEach((f) => { errs[String(f.id)] = f.error; });
+        if (Object.keys(errs).length) draft.voiceErrors = errs; else delete draft.voiceErrors;
+        voiceFailed.forEach((f) => stepOf(f.id, 'voice', 'failed', f.error));
+        targets.forEach((c) => { if (variants[String(c.id)]) settle(c.id, 'voice', 'cached'); });
+        persist();
+        if (wholeFailure) throw new Error(wholeFailure); // the errors above are saved first, so each prospect can be tried again on its own
+        // One prospect tried again that still cannot be voiced: nothing changed, so nothing is published again.
+        if (scope.mode === 'only' && voicingTargets.length && voicingTargets.every((c) => voiceFailed.some((f) => String(f.id) === String(c.id)))) {
+          busy = ''; progress = null;
+          batchUpdate((b) => batchSetState(b, 'complete'));
+          notice = `${voiceFailed[0].name || 'The prospect'} could not be voiced (${voiceFailed[0].error}). Nothing was changed or published again.`;
+          render();
+          return false;
+        }
       }
-      let lipsync = null;
+      // A subset run keeps every other prospect's published greeting, whatever the current settings would find in the cache.
+      if (personal) variants = carryVariants({ contacts: draft.contacts, onlyIds, variants, previous: draft.publishedVariants });
       if (wantSync && Object.keys(variants).length) {
         const [{ lipsyncContacts, LIPSYNC_MODEL, introSeconds, speechStart, pauseWarning, paidJobCount }, { muapi }] = await Promise.all([
           import('../lib/outreach/lipsync.js'),
@@ -3257,17 +3619,26 @@ export function OutreachStudio() {
           const { detectSilences } = await import('../lib/editor/ml/localAI.js');
           warn = pauseWarning(introSeconds(draft, variants), speechStart(await detectSilences(draft.video.url, { toSec: 8, minSec: 0.2, signal: abort.signal })));
         } catch { /* no audio or not decodable: go on */ }
+        // One prospect longer than the rest changes the lip-sync window every prospect shares: the others' published clips would no longer fit, so stop before paying.
+        if (onlyIds && windowChanged(draft.publishedLipsyncSeconds, introSeconds(draft, variants))) {
+          busy = ''; progress = null; batchUpdate((b) => batchSetState(b, 'stopped'));
+          notice = 'Nothing was published or paid for. This greeting is a different length from the others, which changes the lip-sync window every prospect shares, so their published lip-sync would no longer fit. Regenerate the whole campaign to apply it.';
+          render(); return false;
+        }
         const jobs = paidJobCount(draft, variants, draft.lipsyncCache || {});
         if (warn && !confirmed && !window.confirm(`${warn}\n\nLip-sync ${jobs} greeting${jobs === 1 ? '' : 's'} anyway?`)) {
-          notice = warn; progress = null; busy = ''; render(); return false;
+          notice = warn; progress = null; busy = ''; batchUpdate((b) => batchSetState(b, 'paused')); render(); return false;
         }
+        await holdIfPaused();
         setBusy('Lip-syncing greetings: preparing your video…');
         if (!draft.lipsyncCache || typeof draft.lipsyncCache !== 'object') draft.lipsyncCache = {};
         lipsync = await lipsyncContacts({
           draft, variants, upload: uploadToStorage, signal: abort.signal, cache: draft.lipsyncCache,
           lipSync: ({ video_url, audio_url, signal }) => muapi.processLipSync({ model: LIPSYNC_MODEL, video_url, audio_url }, signal),
-          // Trying one prospect again pays for a lip-sync request only when that was asked (and confirmed); otherwise it only reuses saved clips.
-          only: onlyIds ? (payLipsync ? onlyIds : []) : null,
+          // A subset run pays for lip-sync only for its own prospects (a single-prospect run only when asked and confirmed); everyone else only reuses saved clips.
+          only: onlyIds ? (scope.mode === 'only' && !payLipsync ? [] : scope.ids) : null,
+          beforeJob: () => holdIfPaused(),
+          onContact: ({ contactIds, status, error }) => { if (status === 'done') persist(); contactIds.forEach((id) => stepOf(id, 'lipsync', status, error)); }, // a paid clip is saved with the draft the moment it exists, before it is recorded as done
           deps: {
             // When the quick cut can't read the recording (e.g. WebM in Safari): render the window as MP4.
             renderIntro: async (src, seconds) => {
@@ -3277,8 +3648,16 @@ export function OutreachStudio() {
           },
           onProgress: ({ done, total }) => { progress = { total, done, phase: 'Lip-syncing' }; setBusy(`Lip-syncing greetings: ${done} of ${total}…`); },
         });
+        targets.forEach((c) => { const id = String(c.id); if (lipsync.clips?.[id]) settle(id, 'lipsync', 'cached'); else if (lipsync.errors?.[id]) stepOf(id, 'lipsync', 'failed', lipsync.errors[id]); });
         persist(); // keep what was paid for, even if a later step fails
+        const lostClips = droppedClips({ contacts: draft.contacts, onlyIds, links: draft.campaign?.links, clips: lipsync.clips });
+        if (lostClips.length) {
+          busy = ''; progress = null; batchUpdate((b) => batchSetState(b, 'stopped'));
+          notice = `Nothing was published. ${lostClips.length} other prospect${lostClips.length === 1 ? '' : 's'} would lose the lip-sync clip published for ${lostClips.length === 1 ? 'them' : 'them'}. What was made is saved; regenerate the whole campaign to apply this change.`;
+          render(); return false;
+        }
       }
+      await holdIfPaused();
       onStage('render');
       setBusy('Publishing the campaign…');
       const [{ preparePublishProject, publishVideo, makeSlug, watchUrl }, { personalLink }] = await Promise.all([
@@ -3292,7 +3671,24 @@ export function OutreachStudio() {
       // The transcript and chapters as they fall in the edited video (they are kept on the original's timeline).
       if (draft.video?.url && !draft.video.width) { const m = await videoMeta(draft.video.url); if (m.width) draft.video = { ...draft.video, width: m.width, height: m.height }; }
       const aspect = draft.video?.width ? t.resolveAspect('auto', draft.video) : '';
-      const built = buildCampaignProject({ ...draft, captions: outputCaptions(), chapters: outputChapters() }, { variants, lipsync, extraTracks, aspect });
+      // VO-09: the still of the presenter and where their first words start, for the name card and the greeting cover (nothing changes without a choice).
+      if (draft.greetingCover) {
+        const { prepareGreetingCover } = await import('../lib/outreach/greetingCoverRun.js');
+        draft.greetingCover = await prepareGreetingCover({ draft, upload: (f) => uploadToStorage(f, { signal: abort.signal }), signal: abort.signal, ask: async (q) => (await import('./outreach/AskDialog.js')).askConfirm({ ...q, confirmLabel: 'Download', cancelLabel: 'Not now' }) });
+        persist();
+      }
+      // The silent greeting entry for prospects whose own clip plays (saved once, reused).
+      let nameSilenceUrl = '';
+      if (!draft.voice.lipsync && draft.kind !== 'same' && Object.keys(usableClips(draft)).length) {
+        if (!/^https:\/\//.test(draft.nameSilence || '')) {
+          const { persistAudio } = await import('../lib/editor/agent/audioGen.js');
+          draft.nameSilence = await persistAudio(URL.createObjectURL(silentWav()), { upload: uploadToStorage, name: 'greeting-silence' });
+          persist();
+        }
+        nameSilenceUrl = /^https:\/\//.test(draft.nameSilence) ? draft.nameSilence : '';
+        if (!nameSilenceUrl) throw new Error('The silent greeting that keeps the AI voice off your name clips could not be saved. Check your connection and generate again.');
+      }
+      const built = buildCampaignProject({ ...draft, captions: outputCaptions(), chapters: outputChapters() }, { variants, lipsync, extraTracks, aspect, nameSilenceUrl });
       const project = preparePublishProject(built, { title: built.title });
       const id = draft.campaign?.id || makeSlug();
       await publishVideo(await ownerClient(), { id, project });
@@ -3309,59 +3705,125 @@ export function OutreachStudio() {
         ...(lipsync?.errors?.[l.contactId] ? { lipsyncError: lipsync.errors[l.contactId] } : {}),
         ...(page ? { pageLink: (() => { const ct = draft.contacts.find((c) => c.id === l.contactId) || {}; return landingLink(page.url, l.link, ct, research.landingTokensFor(ct)); })() } : {}),
       }));
+      // Which clip each prospect had when this went out (the queue says "not published yet" for a newer one).
+      draft.nameClipsPublished = draft.voice.lipsync ? {} : Object.fromEntries(Object.entries(usableClips(draft)).map(([cid, c]) => [cid, c.url]));
+      if (personal) draft.publishedVariants = publishedVariantsOf(variants);
+      if (lipsync?.seconds) draft.publishedLipsyncSeconds = lipsync.seconds; else if (!onlyIds) delete draft.publishedLipsyncSeconds;
       draft.campaign = {
         id, url, publishedAt: new Date().toISOString(), ...(page ? { page } : {}),
-        // "followed up" marks survive a retry; trying one prospect again leaves every other prospect's link exactly as it was
-        links: carryFollowUps(draft.campaign?.links, onlyIds ? mergeRetriedLinks(draft.campaign?.links, rebuilt, onlyIds) : rebuilt),
+        // "followed up" marks survive a retry. A subset run (one prospect again, or the approved ones) leaves every other prospect's link exactly as it was.
+        links: carryFollowUps(draft.campaign?.links, onlyIds ? mergeRetriedLinks(draft.campaign?.links, rebuilt, [...onlyIds]) : rebuilt),
       };
       persist();
       campaigns.loaded = false; // refresh the Campaigns list next time it opens
+      // The campaign now has its own id: the run record moves to it (so a reload finds it), and a resume will not publish again.
+      clearBatch(globalThis.localStorage, userId(), batch.campaignId);
+      batch = { ...batch, campaignId: draft.campaign.id, published: true };
+      batchSave();
+      }
       const done = `${draft.campaign.links.length} personal video${draft.campaign.links.length === 1 ? '' : 's'} ready.${lipsync?.error ? ` ${lipsync.error}` : lipsync?.failed?.length ? ` Lip-sync failed for ${lipsync.failed.length} contact${lipsync.failed.length === 1 ? '' : 's'}; they hear their greeting without it.` : ''}`;
       // Like Sendspark, one Generate also makes the page and every prospect's thumbnail.
       notice = '';
       progress = null;
       onStage('render', 0.4);
-      await makeThumbnails({ onProgress: (part) => onStage('render', 0.4 + 0.6 * part), ...(onlyIds ? { only: onlyIds } : {}) });
-      const thumbs = /^Thumbnails ready/.test(notice) ? ' Thumbnails made.' : notice ? ` Thumbnails: ${notice}` : '';
-      notice = '';
-      onStage('page');
-      if (!(await publishCampaignPage({ quiet: true }))) return false; // the page failed: its message stays
-      busy = '';
-      notice = `Campaign published: ${done}${draft.campaign.page ? ' Their page is live.' : ''}${thumbs} Share each link below.${localVoiceNotice ? ` ${localVoiceNotice}` : ''}`;
-      if (onlyIds) {
-        // Trying one prospect again: say what happened to them, not the whole campaign.
-        const left = failedProspects(draft).filter((f) => onlyIds.includes(f.contactId));
-        const who = draft.contacts.filter(isTarget).map((c) => [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email).join(', ') || 'The prospect';
-        notice = left.length ? `${who} still did not finish: ${left.map((f) => f.reasons.join('; ')).join('; ')}. Everyone else was left as it was.` : `${who} is fixed.${thumbs} Everyone else was left as it was.`;
+      // A subset run remakes only its own thumbnails; a resumed run only the ones the record says are not made yet.
+      const thumbIds = targets.map((c) => String(c.id)).filter((id) => !resume || !['done', 'cached'].includes(batch.items.find((i) => i.id === id)?.steps?.thumb));
+      let thumbs = '';
+      if (thumbIds.length) {
+        await makeThumbnails({ onProgress: (part) => onStage('render', 0.4 + 0.6 * part), ...(onlyIds || thumbIds.length < draft.contacts.length ? { only: thumbIds } : {}), onItem: ({ contactId, status }) => stepOf(contactId, 'thumb', status) });
+        if (/^Stopped/.test(notice)) { batchUpdate((b) => batchSetState(b, 'stopped')); return false; } // Stop pressed while the thumbnails were made: its own message stays
+        thumbs = /^Thumbnails ready/.test(notice) ? ' Thumbnails made.' : notice ? ` Thumbnails: ${notice}` : '';
       }
+      notice = '';
+      // The steps this campaign did not need to do for a prospect are finished, not waiting.
+      targets.forEach((c) => { ['site', 'voice', 'lipsync'].forEach((k) => settle(c.id, k, 'cached')); });
+      await holdIfPaused(abort?.signal); onStage('page');
+      if (!(await publishCampaignPage({ quiet: true }))) { batchUpdate((b) => batchSetState(b, 'complete')); return false; } // the page failed: its message stays
+      busy = '';
+      // VO-09: a recorded name clip that does not fit the shared recording is not used; that prospect was voiced and hears the AI greeting. Say so, never silently.
+      const tooLong = ineligibleClips(draft);
+      const clipNotice = tooLong.length ? ` ${tooLong.length} recorded name clip${tooLong.length === 1 ? ' does' : 's do'} not fit in your shared recording (${tooLong.slice(0, 3).map((b) => b.name).join(', ')}${tooLong.length > 3 ? '…' : ''}), so ${tooLong.length === 1 ? 'that prospect hears' : 'those prospects hear'} the AI greeting instead. Shorten or replace the clip on the Voice step, or keep the AI greeting.` : '';
+      notice = `Campaign published: ${done}${draft.campaign.page ? ' Their page is live.' : ''}${thumbs} Share each link below.${localVoiceNotice ? ` ${localVoiceNotice}` : ''}${clipNotice}`;
+      if (scope.mode === 'only') {
+        // One prospect again: say what happened to them, not the whole campaign.
+        const left = failedProspects(draft).filter((f) => onlyIds.has(f.contactId));
+        const who = targets.map((c) => [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email).join(', ') || 'The prospect';
+        notice = left.length ? `${who} is still not done: ${left.map((f) => f.reasons.join('; ')).join('; ')}. Nobody else was changed.` : `${who} is done.${thumbs} Nobody else was changed. Check the video, then share the link when you are happy with it.`;
+      } else if (scope.skipped.length) {
+        notice += ` ${scope.skipped.length} prospect${scope.skipped.length === 1 ? ' was' : 's were'} skipped (${summarizeReasons(scope.skipped)}); they keep the link they had.`;
+      }
+      batchUpdate((b) => batchSetState(b, 'complete'));
       onStage('done');
       render();
       return true;
     } catch (err) {
-      if (err?.name === 'AbortError') { busy = ''; notice = 'Stopped. Nothing was published.'; render(); return false; }
+      if (err?.name === 'AbortError') { busy = ''; batchUpdate((b) => batchSetState(b, 'stopped')); notice = batch?.published ? 'Stopped. The campaign was already published; use Make thumbnails for any thumbnail still missing.' : 'Stopped. Nothing was published.'; render(); return false; }
+      batchUpdate((b) => batchSetState(b, 'failed'));
       fail(err);
       return false;
     } finally {
       abort = null;
       progress = null;
+      pauseReq = false; resumeWaiters = [];
     }
   }
 
-  // Each prospect's state while the campaign is generated (Sendspark-style list).
+  // Each prospect's state while the campaign is generated, and after it (VO-10 A): one row per prospect from the run record, with the step it is
+  // on (website background, greeting voice, lip-sync if on, thumbnail) and whether it is ready, reused, failed or skipped. Rows 'Try again' / 'Regenerate' one prospect.
+  function renderResumeBanner() {
+    const left = pendingIds(batch).length;
+    const bar = el('div', 'flex flex-wrap items-center gap-3 rounded-2xl border border-primary/25 bg-primary/[0.06] px-4 py-3 text-sm');
+    bar.setAttribute('data-outreach-resume-banner', '');
+    const go = button('Resume', { primary: true, small: true });
+    go.setAttribute('data-outreach-resume-run', '');
+    go.addEventListener('click', resumeSavedRun);
+    const drop = button('Discard', { small: true });
+    drop.setAttribute('data-outreach-discard-run', '');
+    drop.addEventListener('click', () => { clearBatch(globalThis.localStorage, userId(), batch.campaignId); batch = null; render(); });
+    bar.append(el('span', 'flex-1 text-white/85', `A generation was ${batch.state === 'paused' ? 'paused' : 'interrupted'} with ${left} prospect${left === 1 ? '' : 's'} left. Resume continues with those: everything already made is reused, nothing is made twice.`), go, drop);
+    return bar;
+  }
+
   function renderProgress() {
-    const box = card('Generating your videos', 'Each prospect\u2019s intro is made in turn. Keep this tab open.');
+    const live = !!busy;
+    const box = card(live ? 'Generating your videos' : 'Last generation', live ? 'Each prospect\u2019s intro is made in turn. Pause holds after the prospect it is on; Stop ends the run. Keep this tab open.' : 'What happened to each prospect. Try one again or regenerate it without touching the others.');
     box.setAttribute('data-outreach-progress', '');
-    const { total, done, phase } = progress;
+    const c = batchCounts(batch);
+    const inRun = c.total - c.skipped;
+    const finished = c.ready + c.cached + c.failed;
     const bar = el('div', 'h-2 w-full overflow-hidden rounded-full bg-white/10');
     const fill = el('div', 'h-full rounded-full bg-primary transition-all');
-    fill.style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
+    fill.style.width = `${inRun ? Math.round((finished / inRun) * 100) : 0}%`;
     bar.appendChild(fill);
-    box.append(bar, el('p', 'text-xs text-secondary', `${phase}: ${done} of ${total}`));
-    const rows = el('div', 'flex flex-col divide-y divide-white/5 text-sm');
-    draft.contacts.slice(0, 200).forEach((c, i) => {
-      const row = el('div', 'flex items-center gap-3 py-2');
-      const state = i < done ? ['text-emerald-300', '\u2713 Ready'] : i === done ? ['text-primary', '\u25cf Generating\u2026'] : ['text-white/40', '\u25cb Waiting'];
-      row.append(el('span', 'flex-1 truncate', [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email), el('span', 'truncate text-xs text-white/50', c.company || ''), el('span', `w-32 text-right text-xs ${state[0]}`, state[1]));
+    const state = batch.state === 'paused' ? ' Paused.' : batch.state === 'stopped' ? ' Stopped.' : '';
+    const sum = el('p', 'text-xs text-secondary', `${c.ready + c.cached} ready${c.cached ? ` (${c.cached} reused)` : ''}, ${c.failed} failed, ${c.working + c.waiting} waiting, ${c.skipped} skipped, of ${c.total}.${state}${live && progress ? ` ${progress.phase}: ${progress.done} of ${progress.total}.` : ''}`);
+    sum.setAttribute('data-outreach-progress-summary', '');
+    box.append(bar, sum);
+    const people = new Map(draft.contacts.map((p) => [String(p.id), p]));
+    const rows = el('div', 'flex max-h-96 flex-col divide-y divide-white/5 overflow-y-auto text-sm');
+    batch.items.slice(0, 500).forEach((item) => {
+      const p = people.get(item.id);
+      if (!p) return;
+      const st = rowState(item);
+      const row = el('div', 'flex flex-wrap items-center gap-3 py-2');
+      row.setAttribute('data-outreach-progress-row', item.id);
+      row.setAttribute('data-state', st);
+      const tone = { ready: 'text-emerald-300', cached: 'text-emerald-300', failed: 'text-red-300', working: 'text-primary', waiting: 'text-white/40', skipped: 'text-white/40' }[st];
+      const mark = { ready: '\u2713', cached: '\u2713', failed: '\u2717', working: '\u25cf', waiting: '\u25cb', skipped: '\u2013' }[st];
+      row.append(el('span', 'w-40 truncate', [p.firstName, p.lastName].filter(Boolean).join(' ') || p.email), el('span', 'hidden w-32 truncate text-xs text-white/50 md:block', p.company || ''), el('span', `min-w-0 flex-1 truncate text-xs ${tone}`, `${mark} ${rowText(item)}`));
+      if (!live) {
+        if (st === 'failed' && retryPlan(draft, item.id)) {
+          const again = button('Try again', { small: true });
+          again.setAttribute('data-outreach-retry-prospect', item.id);
+          again.addEventListener('click', () => retryProspect(item.id));
+          row.appendChild(again);
+        }
+        const redo = button(st === 'skipped' ? 'Generate' : 'Regenerate', { small: true });
+        redo.setAttribute('data-outreach-regenerate', item.id);
+        redo.title = 'Makes this prospect again, reusing everything already made. Nobody else changes. Nothing is sent.';
+        redo.addEventListener('click', () => regenerateProspect(item.id));
+        row.appendChild(redo);
+      }
       rows.appendChild(row);
     });
     box.appendChild(rows);
@@ -3380,7 +3842,7 @@ export function OutreachStudio() {
     for (const [label, value] of [
       ['Contacts', draft.contacts.length],
       ['Greeted by name', personal ? named : 0],
-      ['Voice', draft.voice.mode === 'clone' ? 'Your cloned voice' : (draft.voice.stockVoice || '').replace(/_/g, ' ')],
+      ['Voice', voiceSummary(draft.voice)],
       ['Booking button', draft.cta.enabled ? draft.cta.label : 'Off'],
     ]) {
       const f = el('div', 'rounded-xl border border-white/10 bg-white/[0.03] p-3');
@@ -3399,16 +3861,45 @@ export function OutreachStudio() {
       syncRow.append(syncOn, txt);
       top.appendChild(syncRow);
     }
+    // Who the next Generate covers (VO-10 A): the approved prospects when there are any, else everyone, said in words before anything runs.
+    const scope = !busy && draft.contacts.length ? generationScope({ contacts: draft.contacts, review: draft.campaign ? buildReview(draft) : null }) : null;
+    if (scope?.note) {
+      const note = el('p', 'rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/70', scope.note);
+      note.setAttribute('data-outreach-scope-note', scope.mode);
+      top.appendChild(note);
+    }
     const actions = el('div', 'flex flex-wrap gap-2');
     if (busy && abort) {
+      if (pauseReq && batch?.state === 'paused') {
+        const resume = button('Resume', { primary: true });
+        resume.setAttribute('data-outreach-resume', '');
+        resume.addEventListener('click', resumeWaitingRun);
+        actions.appendChild(resume);
+      } else if (batch) {
+        const pause = button(pauseReq ? 'Pausing\u2026' : 'Pause');
+        pause.setAttribute('data-outreach-pause', '');
+        pause.disabled = pauseReq;
+        pause.title = 'Finishes the prospect it is on, then holds. Resume continues; nothing finished is lost.';
+        pause.addEventListener('click', pauseRun);
+        actions.appendChild(pause);
+      }
       const stop = button('Stop');
-      stop.addEventListener('click', () => abort?.abort());
+      stop.setAttribute('data-outreach-stop', '');
+      stop.addEventListener('click', stopWork);
       actions.appendChild(stop);
     } else {
-      const gen = button(draft.campaign ? 'Regenerate and republish' : 'Generate campaign', { primary: !draft.campaign });
+      const gen = button(draft.campaign ? (scope?.mode === 'approved' ? `Regenerate ${scope.ids.length} approved and republish` : 'Regenerate and republish') : 'Generate campaign', { primary: !draft.campaign });
+      gen.setAttribute('data-outreach-generate', '');
       gen.disabled = !!busy || [1, 2, 3, 4].some((s) => stepErrors(draft, s).length);
       gen.addEventListener('click', () => generateCampaign());
       actions.appendChild(gen);
+      if (scope?.mode === 'approved') {
+        const everyone = button('Generate everyone instead');
+        everyone.setAttribute('data-outreach-generate-everyone', '');
+        everyone.disabled = gen.disabled;
+        everyone.addEventListener('click', () => generateCampaign({ only: null }));
+        actions.appendChild(everyone);
+      }
     }
     if (draft.campaign) {
       const csv = button('Download .csv of links');
@@ -3435,7 +3926,10 @@ export function OutreachStudio() {
     wrap.appendChild(top);
     if (attentionList().length) wrap.appendChild(renderAttention());
     if (!draft.campaign && draft.contacts.length) wrap.appendChild(renderMergeQa());
-    if (busy && progress) wrap.appendChild(renderProgress());
+    if (batch && batch.campaignId === batchKeyId() && !draft.contacts.every((p) => !batch.items.some((i) => i.id === String(p.id)))) {
+      if (!busy && isResumable(batch)) wrap.appendChild(renderResumeBanner());
+      wrap.appendChild(renderProgress());
+    }
 
     if (draft.campaign) {
       if (linkStats.id !== draft.campaign.id && !linkStats.loading) setTimeout(loadLinkStats, 0);
@@ -3443,7 +3937,7 @@ export function OutreachStudio() {
       const list = card('Generated videos', 'Each prospect\u2019s own video, thumbnail and page. Share or send it from their row; you\u2019ll see who watched and how much.', 2);
       list.setAttribute('data-outreach-prospects', '');
       const contactOfLink = (l) => draft.contacts.find((c) => c.id === l.contactId) || {};
-      const links = draft.campaign.links.map((l) => ({ ...l, heard: l.voiced ? fillTemplate(draft.greeting, contactValues(contactOfLink(l)), draft.fallbacks).trim() : '' }));
+      const links = draft.campaign.links.map((l) => ({ ...l, heard: draft.nameClipsPublished?.[l.contactId] ? `${nameLine(contactOfLink(l))} (your own recorded clip)` : l.voiced ? fillTemplate(draft.greeting, contactValues(contactOfLink(l)), draft.fallbacks).trim() : '' }));
       list.appendChild(renderProspectTable({
         links, contacts: draft.contacts, total: draft.contacts.length,
         stats: linkStats.byContact, filter: prospectFilter,
@@ -3467,6 +3961,7 @@ export function OutreachStudio() {
               sent();
             } },
             { label: 'Download MP4', attr: 'data-outreach-mp4', disabled: !!busy, onClick: () => downloadContactVideo(l) },
+            { label: 'Regenerate this video', attr: 'data-outreach-regenerate', disabled: !!busy, onClick: () => regenerateProspect(l.contactId) },
           ];
         },
       }));
@@ -3476,6 +3971,7 @@ export function OutreachStudio() {
       wrap.appendChild(renderFollowUp());
       wrap.appendChild(renderPushCard());
       wrap.appendChild(renderLandingCard());
+      wrap.appendChild(pageReview.renderCard());
       wrap.appendChild(renderEmailCard());
       wrap.appendChild(renderAlertsCard());
       if (draft.cta?.live) wrap.appendChild(renderLiveCallsCard());
@@ -3522,7 +4018,7 @@ export function OutreachStudio() {
     try {
       const { fetchVideoStats } = await import('../lib/editor/publish/publishClient.js');
       const rows = await fetchVideoStats(await ownerClient(), id);
-      linkStats = { id, loading: false, byContact: Object.fromEntries(rows.filter((r) => r.contactId).map((r) => [r.contactId, r])) };
+      linkStats = { id, loading: false, byContact: Object.assign(Object.create(null), Object.fromEntries(rows.filter((r) => r.contactId).map((r) => [r.contactId, r]))) }; // prototype-free: a contact id is data
       if (step === 5 && !busy) render();
     } catch {
       linkStats = { id, loading: false, byContact: null }; // stats are optional here
@@ -3819,12 +4315,14 @@ export function OutreachStudio() {
 
   // `only`: contact ids to make a thumbnail for (everyone else keeps theirs).
   let failedThumbs = [];
-  async function makeThumbnails({ onProgress = () => {}, only = null, missingOnly = false } = {}) {
+  async function makeThumbnails({ onProgress = () => {}, only = null, missingOnly = false, onItem = null } = {}) {
     const T = await import('../lib/outreach/thumbnail.js');
     const settings = T.thumbSettings(draft.email.thumb);
     abort = new AbortController();
     const signal = abort.signal;
     failedThumbs = only ? failedThumbs.filter((id) => !only.includes(id)) : [];
+    // A prospect is recorded 'done' in the run record only after their thumbnail address is saved with the draft (persist), so a reload never finds one without the other.
+    const doneFlush = createDoneFlusher({ persist, record: (contactId) => onItem?.({ contactId, status: 'done' }) });
     try {
       // Logos come from capturing each contact's website (the same capture as website backgrounds).
       // (Trying one prospect again: only their site, so no other prospect's website is tried again.)
@@ -3843,6 +4341,8 @@ export function OutreachStudio() {
         if (signal.aborted) throw Object.assign(new Error('stopped'), { name: 'AbortError' });
         if (only && !only.includes(String(links[i].contactId))) continue;
         if (missingOnly && links[i].thumbnailUrl) continue;
+        await holdIfPaused(signal);
+        onItem?.({ contactId: String(links[i].contactId), status: 'work' });
         onProgress(0.15 + (0.85 * i) / links.length);
         const c = contactOf(links[i]);
         try {
@@ -3875,20 +4375,23 @@ export function OutreachStudio() {
           made.set(key, { mainUrl, stillUrl });
         }
         links[i] = { ...links[i], thumbnailUrl: made.get(key).mainUrl, stillUrl: made.get(key).stillUrl, thumbVariant: variantId, thumbLook: look || '' };
+        doneFlush.add(String(links[i].contactId));
         } catch (err) {
           // One prospect's picture failing must not lose the others: carry on and offer a retry for just these.
           if (err?.name === 'AbortError' || signal.aborted) throw err;
           failedThumbs.push(String(links[i].contactId));
+          onItem?.({ contactId: String(links[i].contactId), status: 'failed' });
         }
       }
       persist();
+      doneFlush.flush();
       await syncPagePosters();
       busy = ''; abort = null;
       notice = `Thumbnails ready: ${made.size} ${still ? 'image' : 'GIF'}${made.size === 1 ? '' : 's'} for ${links.length - failedThumbs.length} of ${links.length} contact${links.length === 1 ? '' : 's'}.${failedThumbs.length ? ` ${failedThumbs.length} could not be made: use Retry failed.` : ''}`;
       render();
     } catch (err) {
       abort = null;
-      if (err?.name === 'AbortError') { busy = ''; persist(); notice = 'Stopped. Contacts done so far keep their thumbnails.'; render(); return; }
+      if (err?.name === 'AbortError') { busy = ''; persist(); doneFlush.flush(); notice = 'Stopped. Contacts done so far keep their thumbnails.'; render(); return; }
       fail(/tainted|SecurityError/i.test(String(err?.message || err?.name)) ? new Error('The browser could not read your video to make thumbnails. Upload the video again and retry.') : err);
     }
   }
@@ -4242,7 +4745,7 @@ export function OutreachStudio() {
     const actions = el('div', 'flex flex-wrap gap-2');
     if (busy && abort) {
       const stop = button('Stop');
-      stop.addEventListener('click', () => abort?.abort());
+      stop.addEventListener('click', stopWork);
       actions.appendChild(stop);
     } else {
       const has = draft.campaign.links.some((l) => l.thumbnailUrl);
@@ -4280,7 +4783,6 @@ export function OutreachStudio() {
     });
     actions.appendChild(merge);
     box.append(actions, el('p', 'text-[11px] text-white/45', 'Copy email puts the finished email (with the thumbnail) on your clipboard to paste into Gmail or Outlook. Share opens each prospect\u2019s Link, GIF (Copy GIF, Download GIF, Outlook still) and Embed code for email tools. GIFs play in Gmail, Apple Mail and Outlook on the web and Mac; Outlook on Windows shows the first frame, so for Outlook-heavy lists use Still image or the .csv\u2019s Outlook still URL. The .csv works with mail-merge tools.'));
-    box.appendChild(outreachExtras);
     return box;
   }
 
@@ -4298,7 +4800,7 @@ export function OutreachStudio() {
       campaigns.rows = data || [];
       const { fetchVideoStats } = await import('../lib/editor/publish/publishClient.js');
       const stats = await Promise.all(campaigns.rows.map((r) => fetchVideoStats(client, r.id).catch(() => null)));
-      campaigns.stats = Object.fromEntries(campaigns.rows.map((r, i) => [r.id, stats[i]]));
+      campaigns.stats = Object.assign(Object.create(null), Object.fromEntries(campaigns.rows.map((r, i) => [r.id, stats[i]]))); // prototype-free: a campaign id is data
       campaigns.loaded = true;
     } catch (err) {
       campaigns.error = err?.message || 'Could not load your campaigns.';
@@ -4308,12 +4810,12 @@ export function OutreachStudio() {
     }
   }
 
-  const summarize = (rows) => summarizeCampaign(rows);
+  const summarize = (rows) => summarizeLoaded(rows); // null when the stats did not load: "Not measured", never zeros
 
   // Engagement report card (date range, filters, thumbnail and campaign comparison, CSV). Reads only.
   const engagementReport = createEngagementReport({
     ui: { el, button, card },
-    getCampaigns: () => campaigns.rows.map((r) => ({ id: r.id, name: r.campaign?.name || r.title || r.id, contacts: Number(r.campaign?.contacts) || 0, summary: summarize(campaigns.stats[r.id]) })),
+    getCampaigns: () => campaignsForReport(campaigns.rows, campaigns.stats, summarize), // a campaign whose stats are not loaded is "not measured", not zeros
     getPeople: (id) => {
       const links = draft.campaign?.id === id ? draft.campaign.links : []; // names exist only for the campaign open in this browser
       return { links: links.length ? links : (campaigns.stats[id] || []).filter((x) => x.contactId).map((x) => ({ contactId: x.contactId, name: '' })), contacts: Object.fromEntries(draft.contacts.map((c) => [c.id, c])) };
@@ -4347,7 +4849,8 @@ export function OutreachStudio() {
   let libraryQuery = '';
   function renderLibrary() {
     const statsFor = (id) => summarize(campaigns.stats[id]);
-    const lib = [...listLibrary()].sort((a, b) => (librarySort === 'name' ? String(a.name).localeCompare(String(b.name)) : librarySort === 'watched' ? statsFor(b.id).watched - statsFor(a.id).watched : new Date(b.savedAt) - new Date(a.savedAt)));
+    const lib = [...listLibrary()].sort((a, b) => (librarySort === 'name' ? String(a.name).localeCompare(String(b.name)) : librarySort === 'watched' ? (statsFor(b.id)?.watched ?? -1) - (statsFor(a.id)?.watched ?? -1) : // not measured sorts last, below a measured 0
+       new Date(b.savedAt) - new Date(a.savedAt)));
     const box = el('div', 'flex flex-col gap-4');
     box.setAttribute('data-outreach-library', '');
     // Work added since the offer was made takes the offer away (the backup is never allowed to replace it).
@@ -4414,7 +4917,8 @@ export function OutreachStudio() {
       if (draft.campaign?.id === e.id) media.appendChild(el('span', 'absolute bottom-2 right-2 rounded-full border border-primary/40 bg-black/70 px-2 py-0.5 text-[10px] font-bold text-primary', 'Open now'));
       const body = el('div', 'flex flex-1 flex-col gap-2 p-4');
       const st = statsOf(e.id);
-      body.append(el('div', 'truncate font-extrabold', e.name), el('div', 'text-xs text-secondary', `${new Date(e.savedAt).toLocaleDateString()} \u00b7 ${e.contacts} prospect${e.contacts === 1 ? '' : 's'} \u00b7 ${st.watched} watched \u00b7 ${st.clicks} click${st.clicks === 1 ? '' : 's'}`));
+      body.append(el('div', 'truncate font-extrabold', e.name), el('div', 'text-xs text-secondary', `${new Date(e.savedAt).toLocaleDateString()} \u00b7 ${e.contacts} prospect${e.contacts === 1 ? '' : 's'} \u00b7 ${st ? `${st.watched} watched \u00b7 ${st.clicks} click${st.clicks === 1 ? '' : 's'}` : `Watched and clicks: ${NOT_MEASURED}`}`));
+      body.lastChild.setAttribute('data-library-stats', st ? 'measured' : 'not-measured');
       const row = el('div', 'mt-auto flex flex-wrap gap-2 pt-1');
       const open = button('Open', { small: true, primary: true });
       open.disabled = !!busy;
@@ -4447,6 +4951,8 @@ export function OutreachStudio() {
     const card2 = el('div', 'rounded-2xl border border-white/10 bg-panel-bg p-4 flex flex-col gap-3');
     card2.setAttribute('data-outreach-reach', '');
     card2.appendChild(el('div', 'text-sm font-bold', 'How far prospects watched'));
+    // No campaign has loaded numbers: this is "not measured", not "nobody opened their link".
+    if (!t.measuredCampaigns) { card2.appendChild(el('p', 'text-xs text-white/55', `${NOT_MEASURED}: the numbers for ${t.totalCampaigns ? 'your campaigns have' : 'a campaign have'} not loaded.`)); return card2; }
     if (!t.opened && !t.watched) { card2.appendChild(el('p', 'text-xs text-white/55', 'Appears once prospects open their links.')); return card2; }
     if (!t.hasProgress) { card2.appendChild(el('p', 'text-xs text-white/55', 'How far each prospect watched is not available for this account yet.')); }
     else {
@@ -4463,6 +4969,7 @@ export function OutreachStudio() {
       card2.appendChild(el('p', 'text-[11px] text-white/45', `Average ${t.avgProgress}% of the video among ${t.watched} prospect${t.watched === 1 ? '' : 's'} who pressed play.`));
     }
     card2.appendChild(el('p', 'text-xs text-white/70', `${t.opened} opened their link \u00b7 ${t.leads} form lead${t.leads === 1 ? '' : 's'} \u00b7 ${t.clicks} button click${t.clicks === 1 ? '' : 's'}`));
+    if (t.measuredCampaigns < t.totalCampaigns) card2.appendChild(el('p', 'text-[11px] text-amber-300', `Counts only the ${t.measuredCampaigns} of ${t.totalCampaigns} campaigns whose numbers loaded; the rest are ${NOT_MEASURED}, not zero.`));
     return card2;
   }
 
@@ -4471,19 +4978,23 @@ export function OutreachStudio() {
     const wrap = el('div', 'flex flex-col gap-5');
     wrap.appendChild(renderLibrary());
     const all = campaigns.rows.map((r) => ({ r, s: summarize(campaigns.stats[r.id]) }));
+    const combined = combineMeasured(all.map((x) => x.s));
     const totals = el('div', 'grid grid-cols-2 md:grid-cols-4 gap-3');
     for (const [label, value] of [
       ['Campaigns', all.length],
       ['Contacts', all.reduce((n, x) => n + (Number(x.r.campaign?.contacts) || 0), 0)],
-      ['Watched', all.reduce((n, x) => n + x.s.watched, 0)],
-      ['Button clicks', all.reduce((n, x) => n + x.s.clicks, 0)],
+      ['Watched', combined.watched],
+      ['Button clicks', combined.clicks],
     ]) {
+      // Watched and clicks sum only the campaigns whose numbers loaded; an unloaded one is never counted as 0.
+      const partial = label === 'Watched' || label === 'Button clicks';
       const f = el('div', 'rounded-2xl border border-white/10 bg-panel-bg p-4');
-      f.append(el('div', 'text-2xl font-black', String(value)), el('div', 'text-xs text-secondary', label));
+      f.setAttribute('data-outreach-total', label);
+      f.append(el('div', 'text-2xl font-black', measuredText(value)), el('div', 'text-xs text-secondary', partial && all.length && combined.measuredCampaigns < all.length ? `${label} (${combined.measuredCampaigns} of ${all.length} campaigns measured)` : label));
       totals.appendChild(f);
     }
     wrap.appendChild(totals);
-    wrap.appendChild(renderReach(combineSummaries(all.map((x) => x.s))));
+    wrap.appendChild(renderReach(combined));
     wrap.appendChild(engagementReport.render());
 
     const table = card('Results');
@@ -4505,17 +5016,19 @@ export function OutreachStudio() {
         grid.append(nameBtn,
           el('div', 'py-2 text-white/60', new Date(r.updated_at).toLocaleDateString()),
           el('div', 'py-2 tabular-nums', String(Number(r.campaign?.contacts) || 0)),
-          el('div', 'py-2 tabular-nums', String(s.watched)),
-          el('div', 'py-2 tabular-nums', String(s.clicks)));
+          el('div', 'py-2 tabular-nums', measuredText(s?.watched)),
+          el('div', 'py-2 tabular-nums', measuredText(s?.clicks)));
         if (campaigns.openId === r.id) {
           const detail = el('div', 'col-span-5 mb-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm');
           const names = Object.fromEntries((draft.campaign?.id === r.id ? draft.campaign.links : []).map((l) => [l.contactId, l.name]));
-          const rows = (campaigns.stats[r.id] || []).filter((x) => x.contactId);
-          if (!rows.length) detail.appendChild(el('p', 'text-secondary', 'Nobody has opened a personal link yet.'));
+          const loadedRows = Array.isArray(campaigns.stats[r.id]) ? campaigns.stats[r.id] : null;
+          const rows = (loadedRows || []).filter((x) => x.contactId);
+          if (!loadedRows) detail.appendChild(el('p', 'text-secondary', `${NOT_MEASURED}: this campaign's numbers did not load. Use Refresh to try again.`));
+          else if (!rows.length) detail.appendChild(el('p', 'text-secondary', 'Nobody has opened a personal link yet.'));
           rows.forEach((x) => {
             const line = el('div', 'flex gap-3 py-1');
             line.append(el('span', 'flex-1 truncate', names[x.contactId] || `Contact ${x.contactId}`),
-              el('span', 'text-white/60', `${x.views} view${x.views === 1 ? '' : 's'} · ${x.plays} play${x.plays === 1 ? '' : 's'} · ${x.ctaClicks} click${x.ctaClicks === 1 ? '' : 's'}`));
+              el('span', 'text-white/60', `Views: ${measuredText(x.views)} · Plays: ${measuredText(x.plays)} · Clicks: ${measuredText(x.ctaClicks)}`));
             detail.appendChild(line);
           });
           const link = el('a', 'mt-2 inline-block text-xs text-primary underline', 'Open the video page');

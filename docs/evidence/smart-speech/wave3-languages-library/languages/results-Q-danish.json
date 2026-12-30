@@ -1,0 +1,51 @@
+{
+  "row": "Danish",
+  "language": "da",
+  "provider": "multi",
+  "voice": "M3",
+  "text": "Hej Anna, mødet begynder om 3 minutter. Er du klar?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "M3",
+    "language": "da",
+    "mode": "wasm",
+    "at": 1797505842681
+  },
+  "generatedSec": 9.12,
+  "previewDurationSec": 3.714104,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Hej Anna mødet begynder om 3 minutter",
+    "Er du klar"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -29.6,
+    "maxDb": -7.5
+  },
+  "whisper": {
+    "heard": "Hej Anna, mødebegynd om 3 minutter. Er du klar?",
+    "similarity": 0.92,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "dan",
+    "frames": {
+      "frame-0.png": "Your personalized video preview HEJ ANNA MØDET BEGYNDER OM 3 MINUTTER",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding ER DU KLAR"
+    },
+    "letterRecall": 1
+  }
+}
