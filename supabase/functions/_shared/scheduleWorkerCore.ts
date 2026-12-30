@@ -499,3 +499,48 @@ export async function runWorkerPass(db: WorkerDb, d: PassDeps): Promise<PassSumm
   }
   return summary;
 }
+
+// ---------------------------------------------------------------- run record
+// One row per worker run goes into public.scheduler_runs (via record_scheduler_run) so the admin page can show when the worker last
+// ran, how long it took and whether it failed. Numbers only, plus a short sanitized error: never a key, a caption or a media address.
+export interface RunRecord {
+  started_at: string;
+  duration_ms: number;
+  ok: boolean;
+  paused: boolean;
+  claimed: number;
+  recovered_unknown: number;
+  recovered_released: number;
+  released: number;
+  keys_deleted: number;
+  media_deleted: number;
+  stopped_early: boolean;
+  outcomes: Record<string, number>;
+  error: string | null;
+}
+
+export function runRecord(
+  startedMs: number,
+  endedMs: number,
+  result: { summary: PassSummary } | { error: unknown },
+  secrets: Array<string | null | undefined> = [],
+): RunRecord {
+  const base = {
+    started_at: new Date(startedMs).toISOString(),
+    duration_ms: Math.max(0, Math.round(endedMs - startedMs)),
+  };
+  if ("summary" in result) {
+    const s = result.summary;
+    return {
+      ...base, ok: true, paused: s.paused, claimed: s.claimed,
+      recovered_unknown: s.recovered.outcome_unknown, recovered_released: s.recovered.released,
+      released: s.released, keys_deleted: s.keysDeleted, media_deleted: s.mediaDeleted, stopped_early: s.stoppedEarly,
+      outcomes: s.outcomes, error: null,
+    };
+  }
+  const message = redact(clip((result.error as { message?: unknown } | null)?.message ?? result.error, 200), ...secrets).trim();
+  return {
+    ...base, ok: false, paused: false, claimed: 0, recovered_unknown: 0, recovered_released: 0, released: 0, keys_deleted: 0,
+    media_deleted: 0, stopped_early: false, outcomes: {}, error: message || "run_failed",
+  };
+}

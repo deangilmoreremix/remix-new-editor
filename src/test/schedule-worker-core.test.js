@@ -7,6 +7,7 @@ import {
   notificationFor,
   processTarget,
   retryDelaySeconds,
+  runRecord,
   runWorkerPass,
 } from '../../supabase/functions/_shared/scheduleWorkerCore.ts';
 
@@ -520,5 +521,53 @@ describe('runWorkerPass', () => {
     const s = await runWorkerPass(f.db, d);
     expect(s.outcomes.failed).toBe(1);
     expect(muapi).not.toHaveBeenCalled();
+  });
+});
+
+describe('run record', () => {
+  const summary = (o = {}) => ({
+    paused: false, recovered: { outcome_unknown: 1, released: 2 }, claimed: 5, outcomes: { published: 4, failed: 1 }, released: 3,
+    keysDeleted: 1, mediaDeleted: 2, stoppedEarly: true, ...o,
+  });
+
+  test('a finished run is recorded with its numbers and no error', () => {
+    const r = runRecord(T0, T0 + 1234, { summary: summary() });
+    expect(r).toEqual({
+      started_at: '2026-12-11T12:00:00.000Z', duration_ms: 1234, ok: true, paused: false, claimed: 5, recovered_unknown: 1,
+      recovered_released: 2, released: 3, keys_deleted: 1, media_deleted: 2, stopped_early: true, outcomes: { published: 4, failed: 1 }, error: null,
+    });
+  });
+
+  test('a post that failed inside a finished run does not make the run itself a failure', () => {
+    expect(runRecord(T0, T0 + 10, { summary: summary({ outcomes: { failed: 5 } }) }).ok).toBe(true);
+  });
+
+  test('a run that threw is recorded as failed with a short message', () => {
+    const r = runRecord(T0, T0 + 50, { error: new Error('connection refused') });
+    expect(r).toMatchObject({ ok: false, error: 'connection refused', claimed: 0, duration_ms: 50 });
+  });
+
+  test('the error is cut, and a customer key in it is redacted', () => {
+    const r = runRecord(T0, T0 + 5, { error: new Error(`failed with ${KEY} ${'x'.repeat(500)}`) }, [KEY]);
+    expect(r.error).not.toContain(KEY);
+    expect(r.error).toContain('[redacted]');
+    expect(r.error.length).toBeLessThanOrEqual(200);
+  });
+
+  test('an error with no message is still recorded as a failure', () => {
+    expect(runRecord(T0, T0 + 5, { error: undefined }).error).toBe('run_failed');
+    expect(runRecord(T0, T0 + 5, { error: new Error('') }).ok).toBe(false);
+  });
+
+  test('a clock that went backwards never gives a negative duration', () => {
+    expect(runRecord(T0, T0 - 500, { summary: summary() }).duration_ms).toBe(0);
+  });
+
+  test('the record carries only numbers and a short error: no field a caption, address or key could be in', () => {
+    const r = runRecord(T0, T0 + 5, { summary: summary() });
+    expect(Object.keys(r).sort()).toEqual([
+      'claimed', 'duration_ms', 'error', 'keys_deleted', 'media_deleted', 'ok', 'outcomes', 'paused', 'recovered_released',
+      'recovered_unknown', 'released', 'started_at', 'stopped_early',
+    ]);
   });
 });

@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { constantTimeEqual, MEDIA_BUCKET } from "../_shared/scheduledPosts.ts";
 import {
+  runRecord,
   runWorkerPass,
   type MuapiCall,
   type OwnerNotification,
@@ -137,6 +138,16 @@ Deno.serve(async (req: Request) => {
   const provided = req.headers.get("x-cron-secret") || "";
   if (!constantTimeEqual(provided, CRON_SECRET)) return json({ error: "Unauthorized" }, 401);
 
+  const startedMs = Date.now();
+  // Best effort: the run record feeds the admin page and must never fail or slow a run.
+  const record = async (result: Parameters<typeof runRecord>[2]) => {
+    try {
+      await supabase.rpc("record_scheduler_run", { p: runRecord(startedMs, Date.now(), result) });
+    } catch (e) {
+      console.error("[social-schedule-worker] could not record the run:", (e as Error)?.message ?? e);
+    }
+  };
+
   try {
     const summary = await runWorkerPass(makeDb(supabase), {
       workerId: `w-${crypto.randomUUID()}`,
@@ -148,10 +159,12 @@ Deno.serve(async (req: Request) => {
       spacingMs: 250,
     });
     console.log("[social-schedule-worker]", JSON.stringify(summary));
+    await record({ summary });
     return json({ ok: true, ...summary });
   } catch (err) {
     // The message can mention the database or MuAPI, never a customer key (keys are redacted inside the core).
     console.error("[social-schedule-worker] run failed:", (err as Error)?.message ?? err);
+    await record({ error: err });
     return json({ ok: false, error: "run_failed" }, 500);
   }
 });

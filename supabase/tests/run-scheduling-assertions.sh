@@ -12,6 +12,7 @@ Q="psql -q -v ON_ERROR_STOP=1"
 CHAIN="20260730_create_distributed_rate_limiter 20261104120000_create_video_leads 20261105120000_create_published_videos 20261105160000_published_video_events 20261112000000_create_timeline_projects 20261112010000_publish_hardening_slugs 20261112020000_video_analytics 20261112030000_retargeting_notifications"
 OLD="20261125120000_scheduled_posts 20261126120000_scheduled_publishing"
 NEW="20261211120000_social_scheduling_consolidation 20261211130000_scheduled_media_durable 20261211140000_scheduler_queue_actions"
+ADMIN="20261230120000_scheduler_admin_monitoring"
 DBS=""
 cleanup() { for d in $DBS; do dropdb --if-exists "$d" >/dev/null 2>&1 || true; done; rm -rf "${WORK:-}"; }
 trap cleanup EXIT
@@ -36,6 +37,10 @@ echo "--- re-push: old migrations and the new one applied AGAIN, nothing may cha
 for m in $OLD $NEW $NEW; do apply "$P" "$m"; done
 run "$P" supabase/tests/76_social_scheduling_legacy_migration_assertions.sql
 run "$P" supabase/tests/76b_legacy_import_rerun_assertions.sql
+
+echo "--- admin monitoring migration on the production-shaped database: applied twice, the report still builds"
+for m in $ADMIN $ADMIN; do apply "$P" "$m"; done
+$Q -At -d "$P" -c "select jsonb_typeof(public.scheduler_admin_overview() -> 'queue') = 'object'" | grep -qx t && echo "ok - the admin overview builds on the production-shaped database"
 
 echo "=== 3. concurrency (parallel sessions)"
 C="schedconc_$$"; base_db "$C"; for m in $OLD $NEW; do apply "$C" "$m"; done
@@ -94,4 +99,9 @@ echo "processing/moved/other/both = $RES"
 PROC2=${RES%%/*}; REST2=${RES#*/}; MOVED=${REST2%%/*}; REST3=${REST2#*/}; OTHER2=${REST3%%/*}; BOTH2=${REST3#*/}
 [ $((PROC2 + MOVED)) -eq 100 ] && [ "$OTHER2" -eq 0 ] && [ "$BOTH2" -eq 0 ] || { echo "ASSERTION FAILED: a destination was both claimed and moved, or lost"; exit 1; }
 echo "ok - every destination was EITHER sent to the worker OR moved, never both ($PROC2 claimed, $MOVED moved)"
+echo "=== 4. admin monitoring (fresh database with a known queue)"
+A="schedadmin_$$"; base_db "$A"; for m in $OLD $NEW $ADMIN; do apply "$A" "$m"; done
+for m in $ADMIN; do apply "$A" "$m"; done  # re-applying changes nothing
+run "$A" supabase/tests/81_scheduler_admin_assertions.sql
+
 echo "ALL SCHEDULING CHECKS PASSED"
