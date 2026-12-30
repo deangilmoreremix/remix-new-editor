@@ -1,0 +1,5 @@
+speech packages checked: 33, all exact: true
+voice file sources: 1 (1 pinned to a commit), CDN scripts: 2 (2 versioned)
+moving model sources (information only): onnx-community/Kokoro-82M-v1.0-ONNX-timestamped@main, enconvo/avatar-lipsync-1-onnx@main
+Speech dependency pinning OK.
+exit=0

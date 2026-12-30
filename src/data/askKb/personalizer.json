@@ -234,7 +234,7 @@
     },
     {
       "feature": "Translation memory, glossary and local formats (Smart Speech)",
-      "explanation": "Under Translate this line: Detect language, a glossary box (one line per term: Free estimate = Presupuesto gratis), a tick box to write dates and prices the local way, and Save my wording to memory after you edit a translation. A line translated before is reused without the model. Names, links and {{details}} are still protected and checked.",
+      "explanation": "Under Translate this line: Detect language, a glossary box (one line per term: Free estimate = Presupuesto gratis), a tick box to write dates, prices and numbers the local way (12,500 becomes 12.500 and 3.5 becomes 3,5 in Spanish), a tick box to translate scene by scene (a blank line starts a new scene; each scene is translated on its own and the scene count and blank lines stay as they were), and Save my wording to memory after you edit a translation. A line translated before is reused without the model. Names, links and {{details}} are still protected and checked.",
       "whyToUse": "Keeps wording the same across videos and saves time.",
       "inputs": "A line, a target language, optional glossary lines."
     },
