@@ -80,3 +80,14 @@ describe('matching recogniser words with surrounding spaces', () => {
     expect(matchWords(['Hi', 'Sarah', 'welcome'], heard, 0, 3).matched).toBe(3)
   })
 })
+
+
+describe('captionCues with a voice\'s own overlapping word times', () => {
+  it('never lets one caption run into the next (16 ms word overlaps from the Timed voice)', () => {
+    const w = (word: string, startSec: number, endSec: number) => ({ word, startSec, endSec })
+    const cues = captionCues([w('The', 1.6, 1.76), w('Plan', 1.75, 3.039), w('costs.', 3.03, 3.2), w('A', 3.023, 3.09), w('month.', 3.074, 3.5)])
+    expect(cues.map((c) => c.text)).toEqual(['The Plan costs.', 'A month.'])
+    expect(cues[0].endSec).toBeLessThanOrEqual(cues[1].startSec)
+    expect(cues[0].endSec).toBeCloseTo(3.023, 3)
+  })
+})

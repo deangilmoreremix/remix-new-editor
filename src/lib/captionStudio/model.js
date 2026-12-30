@@ -118,7 +118,8 @@ export function captionsToSrt(captions, { combineMs } = {}) {
 }
 
 function groupLines(sorted, combineMs) {
-  const { pages } = createTikTokStyleCaptions({ captions: sorted, combineTokensWithinMilliseconds: combineMs });
+  // the same pages the picture shows (an imported sentence keeps its own cue)
+  const pages = captionPages(sorted, { combineMs });
   return pages.map((p) => [{ text: p.text.trim(), startMs: p.startMs, endMs: p.startMs + p.durationMs, timestampMs: null, confidence: null }]);
 }
 
@@ -171,13 +172,17 @@ export function shiftCaptions(captions, deltaMs) {
 
 // ------------------------------------------------------------------ rendering helpers
 
+const UNSPACED_SCRIPT = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff]/;
+
 export function captionPages(captions, style = {}) {
   const sorted = sortCaptions(captions);
   if (!sorted.length) return [];
   // Word-level captions are grouped into pages; sentence-level ones (from
   // SRT/VTT or typed in) are one page each.
   const prepared = sorted.map((c, i) => {
-    const sentence = /\S\s+\S/.test(c.text.trim());
+    // A cue with spaces is a sentence; so is a long cue in a script written without spaces (Chinese, Japanese, Thai...), which would otherwise be merged with its neighbours as if it were one word.
+    const t = c.text.trim();
+    const sentence = /\S\s+\S/.test(t) || (UNSPACED_SCRIPT.test(t) && Array.from(t).length > 6);
     const text = i === 0 ? c.text : (c.text.startsWith(' ') ? c.text : ` ${c.text}`);
     return sentence ? { ...c, text, pageBreakAfter: true } : { ...c, text };
   });

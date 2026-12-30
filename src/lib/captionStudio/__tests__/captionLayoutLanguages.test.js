@@ -75,3 +75,32 @@ describe('platform safe zones (CAP-019)', () => {
     }
   });
 });
+
+describe('captionPages with imported lines in languages written without spaces', () => {
+  it('keeps a Chinese, a Japanese and a Thai subtitle line on their own pages instead of merging them', async () => {
+    const { captionPages } = await import('../model.js');
+    const cue = (text, startMs) => ({ text, startMs, endMs: startMs + 800, timestampMs: startMs, confidence: null });
+    const pages = captionPages([
+      cue('欢迎来到我们的牙科诊所今天预约即可免费检查', 200),
+      cue('ようこそ私たちの歯科医院へ今日ご予約いただくと無料', 1200),
+      cue('ยินดีต้อนรับสู่คลินิกทันตกรรมของเรานัดหมายวันนี้', 2200),
+    ], { combineMs: 1000 });
+    expect(pages).toHaveLength(3);
+  });
+  it('still groups single Chinese characters spoken one after another (word-level captions)', async () => {
+    const { captionPages } = await import('../model.js');
+    const cue = (text, startMs) => ({ text, startMs, endMs: startMs + 200, timestampMs: startMs, confidence: null });
+    const pages = captionPages(['你', '好', '世', '界'].map((t, i) => cue(t, i * 200)), { combineMs: 1000 });
+    expect(pages).toHaveLength(1);
+  });
+});
+
+describe('subtitle file cues follow the pages that are drawn', () => {
+  it('writes one WebVTT and one SRT cue per imported sentence', async () => {
+    const { captionsToVtt, captionsToSrt } = await import('../model.js');
+    const cue = (text, startMs) => ({ text, startMs, endMs: startMs + 800, timestampMs: startMs, confidence: null });
+    const caps = [cue('Hello there friend', 200), cue('欢迎来到我们的牙科诊所今天预约', 1200), cue('Hola amigos buenos días', 2200)];
+    expect(captionsToVtt(caps, { combineMs: 1000 }).match(/-->/g)).toHaveLength(3);
+    expect(captionsToSrt(caps, { combineMs: 1000 }).trim().split(/\n\n/)).toHaveLength(3);
+  });
+});

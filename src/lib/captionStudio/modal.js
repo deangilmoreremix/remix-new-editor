@@ -735,6 +735,9 @@ export class CaptionStudioModal extends ModalShell {
       <label class="csm-row"><span>Position</span><select data-style="position">${CAPTION_POSITIONS.map((q) => `<option value="${q}" ${q === s.position && !Number.isFinite(s.positionY) ? 'selected' : ''}>${q[0].toUpperCase() + q.slice(1)}</option>`).join('')}${Number.isFinite(s.positionY) ? '<option value="custom" selected>Custom (dragged)</option>' : ''}</select></label>
       <label class="csm-row"><span>Height</span><input type="range" min="4" max="96" step="1" value="${Math.round(this.effectiveY() * 100)}" data-style="positionY" data-kind="pct" title="Or drag the ⇕ handle on the video" /></label>
       <label class="csm-row"><span>Safe zone</span><select data-style="safeZone" data-testid="csm-safe-zone" title="Keeps the captions out of the area a platform covers with its own buttons and text (estimates)"><option value="">Whole frame</option>${Object.keys(SAFE_ZONES).map((k) => `<option value="${k}" ${k === s.safeZone ? 'selected' : ''}>${esc(SAFE_ZONE_LABELS[k] || k)}</option>`).join('')}</select></label>
+      <label class="csm-row"><span>Shadow</span><select data-shadow="mode" data-testid="csm-shadow-mode"><option value="" ${s.shadow === undefined ? 'selected' : ''}>Look default</option><option value="off" ${s.shadow === false ? 'selected' : ''}>None</option><option value="on" ${s.shadow && typeof s.shadow === 'object' ? 'selected' : ''}>Custom</option></select></label>
+      ${s.shadow && typeof s.shadow === 'object' ? `<label class="csm-row"><span>Shadow colour</span><input type="color" value="${toHex(s.shadow.color || '#000000')}" data-shadow="color" data-testid="csm-shadow-color" /></label>
+      <label class="csm-row"><span>Shadow distance</span><input type="range" min="0" max="0.3" step="0.01" value="${esc(s.shadow.distance ?? 0.06)}" data-shadow="distance" /></label>` : ''}
       <label class="csm-row"><span>Text colour</span><input type="color" value="${toHex(s.color)}" data-style="color" /></label>
       <label class="csm-row"><span>Highlight</span><input type="color" value="${toHex(s.highlightColor)}" data-style="highlightColor" /></label>
       <label class="csm-row"><span>Outline</span><input type="color" value="${toHex(s.strokeColor || '#000000')}" data-style="strokeColor" /></label>
@@ -944,6 +947,13 @@ export class CaptionStudioModal extends ModalShell {
     if (t.dataset.set) { this[t.dataset.set] = t.value; return; }
     if (t.dataset.speed !== undefined) { this.speed = Number(t.value); this.video.playbackRate = this.speed; return; }
     if (t.dataset.fr) { this.fr[t.dataset.fr] = t.type === 'checkbox' ? t.checked : t.value; return; }
+    if (t.dataset.shadow) {
+      const k = t.dataset.shadow;
+      if (k === 'mode') { if (t.value === 'on') this.style = { ...this.style, shadow: { color: '#000000', blur: 0.04, distance: 0.1 } }; else if (t.value === 'off') this.style = { ...this.style, shadow: false }; else { const { shadow: _drop, ...rest } = this.style; this.style = rest; } this.refresh(); }
+      else if (this.style.shadow && typeof this.style.shadow === 'object') this.style = { ...this.style, shadow: { ...this.style.shadow, [k]: k === 'color' ? t.value : Number(t.value) } };
+      this.queueSave();
+      return;
+    }
     if (t.dataset.style) {
       const k = t.dataset.style; const kind = t.dataset.kind;
       if (k === 'position' && t.value === 'custom') return;
