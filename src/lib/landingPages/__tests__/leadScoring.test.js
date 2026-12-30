@@ -49,4 +49,12 @@ describe('scoreLead', () => {
   it('never calls the score a prediction', () => {
     expect(SCORE_LABEL).toBe('Score from your rules');
   });
+  it('matches upper-cased stored keys ("YOUR NAME") with differently-cased rule fields, and does not rewrite the answers', () => {
+    const r = [{ id: 'n', type: 'field_filled', field: 'name', points: 30 }, { id: 'e', type: 'answer_contains', field: 'EMAIL', value: '@acme.com', points: 40 }];
+    const stored = { 'YOUR NAME': 'Maya', 'YOUR EMAIL': 'maya@acme.com' };
+    const copy = { ...stored };
+    expect(scoreLead(stored, r).score).toBe(70);
+    expect(scoreLead(stored, r).reasons).toHaveLength(2);
+    expect(stored).toEqual(copy);
+  });
 });
