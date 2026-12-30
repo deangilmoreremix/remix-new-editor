@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 const why = (r) => r.rejected.filter((x) => x.reason !== 'Not approved.');
-import { planBusinessCues, cuePatches, assetFacts, CUE_LAYER } from '../speechBusinessCues.js';
+import { planBusinessCues, cuePatches, assetFacts, pictureChoices, CUE_LAYER } from '../speechBusinessCues.js';
 import { factsFromProfile } from '../../../../features/personalization/shared/personalization/scraplingFacts';
 import { speechCacheKey, memorySpeechKv } from '../../../../features/personalization/shared/personalization/localAI/batch/speechIsolationCache';
 
@@ -115,5 +115,36 @@ describe('recipient isolation: one recipient\'s audio and cues never appear in a
     planA.cues[0].apply.imageUrl = 'https://changed.example/x.jpg'; planA.cues.length = 0;
     expect(planB.cues[0].apply.imageUrl).toBe('https://acme.example/img/whitening.jpg');
     expect(run(people.B, [key('product')])).toEqual(planB); // deterministic: the same inputs give the same plan
+  });
+});
+
+describe('replacing a recommended picture (SCR-033)', () => {
+  const prod = () => key('product');
+  const svc = () => key('service');
+  it('offers only the other verified pictures of the same website, never the fact\'s own', () => {
+    const c = pictureChoices(prod(), facts);
+    expect(c.map((x) => x.imageUrl)).toEqual(['https://acme.example/img/rc.jpg']);
+    expect(c[0]).toMatchObject({ key: svc(), kind: 'service', sourceUrl: 'https://acme.example/rc' });
+    expect(pictureChoices(prod(), [{ ...facts.find((f) => f.key === svc()), sourceUrl: undefined }, facts.find((f) => f.key === prod())])).toEqual([]);
+  });
+  it('shows the chosen picture on the fact\'s own layer and records both sources', () => {
+    const r = planBusinessCues({ ...base, approved: [prod()], replace: { [prod()]: svc() } });
+    const cue = r.cues.find((c) => c.kind === 'product');
+    expect(cue).toMatchObject({ layerId: 'productImage', apply: { imageUrl: 'https://acme.example/img/rc.jpg' } });
+    expect(cue.provenance).toMatchObject({ sourceUrl: 'https://acme.example/rc', method: 'replaced-by-user', factKey: prod(), pictureFactKey: svc(), replaced: { imageUrl: 'https://acme.example/img/whitening.jpg', sourceUrl: 'https://acme.example/whitening' } });
+    expect(cuePatches(r)[0].patch.imageUrl).toBe('https://acme.example/img/rc.jpg');
+    // still timed at the words of the ORIGINAL fact
+    expect(cue.phrase).toBe('Teeth Whitening');
+  });
+  it('an unknown or unverified replacement is refused and the recommended picture is kept', () => {
+    const r = planBusinessCues({ ...base, approved: [prod()], replace: { [prod()]: 'product:made-up' } });
+    expect(r.cues[0].apply.imageUrl).toBe('https://acme.example/img/whitening.jpg');
+    expect(r.rejected.some((x) => /not a verified picture/.test(x.reason))).toBe(true);
+    const bad = facts.map((f) => (f.key === svc() ? { ...f, sourceUrl: 'javascript:alert(1)' } : f));
+    expect(planBusinessCues({ ...base, facts: bad, approved: [prod()], replace: { [prod()]: svc() } }).cues[0].apply.imageUrl).toBe('https://acme.example/img/whitening.jpg');
+  });
+  it('without a replacement nothing changes', () => {
+    const a = planBusinessCues({ ...base, approved: [prod()] });
+    expect(a.cues[0].provenance.method).not.toBe('replaced-by-user');
   });
 });
