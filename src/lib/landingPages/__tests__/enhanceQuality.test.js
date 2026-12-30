@@ -22,6 +22,19 @@ describe('checkPage (VP-044, VP-134)', () => {
     expect(r.warnings.map((i) => i.rule)).toContain('unknown-token');
     expect(checkPage({ puck: mk({ title: 'Hi {{firstname}}' }), page }).issues.map((i) => i.rule)).toContain('token-no-fallback');
   });
+  it('does not read the "}}" closing a nested cue object in the cues JSON text as a broken {{token}}', () => {
+    const cues = JSON.stringify([{ id: 'c1', type: 'cta', start: 2, label: 'Book', action: { type: 'link', url: 'https://ok.example/x' } }, { id: 'c2', type: 'chapter', start: 0, label: 'Intro' }]);
+    expect(cues).toContain('}}');
+    const r = checkPage({ puck: mk({ headline: 'Plain headline', cues }), page });
+    expect(r.critical).toEqual([]);
+    expect(r.issues.map((i) => i.rule)).not.toContain('broken-token');
+  });
+  it('still flags a real broken token inside cue text and in plain text next to cues', () => {
+    const cues = JSON.stringify([{ id: 'c1', type: 'cta', start: 2, label: 'Hi {{firstname', action: { type: 'link', url: 'https://ok.example/x' } }]);
+    expect(checkPage({ puck: mk({ headline: 'Plain', cues }), page }).critical.map((i) => i.rule)).toEqual(['broken-token']);
+    expect(checkPage({ puck: mk({ headline: 'Hi {{firstname', cues: '[{"a":{"b":1}}]' }), page }).critical.map((i) => i.rule)).toEqual(['broken-token']);
+    expect(checkPage({ puck: mk({ title: 'Stray }} braces' }), page }).critical.map((i) => i.rule)).toEqual(['broken-token']);
+  });
   it('blocks dangerous links, warns on dead ones, allows tokens and anchors', () => {
     expect(checkPage({ puck: mk({ url: 'javascript:alert(1)' }, 'CtaBar'), page }).critical[0].rule).toBe('dangerous-link');
     expect(checkPage({ puck: mk({ url: 'data:text/html,x' }, 'CtaBar'), page }).critical).toHaveLength(1);
