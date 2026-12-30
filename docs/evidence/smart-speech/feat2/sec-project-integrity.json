@@ -1,0 +1,19 @@
+{
+  "key": "projects/bccbfd05-a5bf-4b01-8cc4-b0b19b8277df/project.json",
+  "checksum": "4150e13307403c3658443f471a99d34028134ee7fb093dac07dabb235fd9ba3a",
+  "independentSha256": "4150e13307403c3658443f471a99d34028134ee7fb093dac07dabb235fd9ba3a",
+  "matches": true,
+  "untouchedReopened": true,
+  "tampered": {
+    "stillOpenedTamperedProject": false,
+    "screenSaysIntegrity": true
+  },
+  "bodyStart": "Timeline Editor Edit, caption, personalise and export your video TIMELINE STUDIO EDITOR ELEMENTS SPACES DIRECTOR EDIT LLM EXPORT PUBLISH ANALYTICS Video Pages Demos Retarget Project couldn’t load This saved project failed its integrity check (its stored data no longer matches the checksum written when it was saved), so it was not opened. Restore it from a backup or delete it. Try again Back to projects Ask SmartVideo",
+  "hosts": [
+    "",
+    "127.0.0.1:3471",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "wise-yeti-37.clerk.accounts.dev"
+  ]
+}

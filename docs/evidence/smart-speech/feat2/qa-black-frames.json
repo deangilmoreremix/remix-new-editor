@@ -1,0 +1,164 @@
+{
+  "method": "export quality check of the exported file (frames decoded in the browser) and ffmpeg signalstats YAVG of the same file",
+  "good": {
+    "kind": "good",
+    "row": {
+      "id": "export-qa-pass-blackFrames",
+      "status": "pass",
+      "text": "No black frames. Start, middle and end have picture (brightness 105 / 104 / 215)."
+    },
+    "exportOk": "true",
+    "rows": [
+      {
+        "id": "export-qa-summary",
+        "status": "other",
+        "text": "10 passed"
+      },
+      {
+        "id": "export-qa-passed",
+        "status": "other",
+        "text": "10 passedFile can be opened. WebM read back, 4.01 s.Video stream present. vp9, 4.00 s.Audio stream present. opus, 4.01 s.Length matches the plan. 4.01 s vs 4.00 s.Same length as the preview. Preview 4.00 s, file 4.01 s.Audio and video stay in step. 0.013 s apart.No black frames. Start, middle and en"
+      },
+      {
+        "id": "export-qa-pass-container",
+        "status": "pass",
+        "text": "File can be opened. WebM read back, 4.01 s."
+      },
+      {
+        "id": "export-qa-pass-videoStream",
+        "status": "pass",
+        "text": "Video stream present. vp9, 4.00 s."
+      },
+      {
+        "id": "export-qa-pass-audioStream",
+        "status": "pass",
+        "text": "Audio stream present. opus, 4.01 s."
+      },
+      {
+        "id": "export-qa-pass-duration",
+        "status": "pass",
+        "text": "Length matches the plan. 4.01 s vs 4.00 s."
+      },
+      {
+        "id": "export-qa-pass-previewDuration",
+        "status": "pass",
+        "text": "Same length as the preview. Preview 4.00 s, file 4.01 s."
+      },
+      {
+        "id": "export-qa-pass-drift",
+        "status": "pass",
+        "text": "Audio and video stay in step. 0.013 s apart."
+      },
+      {
+        "id": "export-qa-pass-blackFrames",
+        "status": "pass",
+        "text": "No black frames. Start, middle and end have picture (brightness 105 / 104 / 215)."
+      },
+      {
+        "id": "export-qa-pass-playable",
+        "status": "pass",
+        "text": "Plays back. Decoded 3 pictures and the sound from the file."
+      },
+      {
+        "id": "export-qa-pass-exportSilent",
+        "status": "pass",
+        "text": "Audio is not silent. No sound was planned for this video, and the file is silent as planned."
+      },
+      {
+        "id": "export-qa-pass-exportClip",
+        "status": "pass",
+        "text": "Audio is not clipped. Peak 0.00."
+      }
+    ],
+    "codec": "vp9",
+    "duration": 4.02,
+    "ffmpegLumaStartMiddleEnd": [
+      105.118,
+      104.304,
+      214.909
+    ]
+  },
+  "black": {
+    "kind": "black",
+    "row": {
+      "id": "export-qa-blackFrames",
+      "status": "warn",
+      "text": "!No black frames. The start, middle of the video are black.If this is not a deliberate fade, trim the video or check the opening and closing scenes.Open scenes"
+    },
+    "exportOk": "true",
+    "rows": [
+      {
+        "id": "export-qa-summary",
+        "status": "other",
+        "text": "9 passed · 1 to look at"
+      },
+      {
+        "id": "export-qa-blackFrames",
+        "status": "warn",
+        "text": "!No black frames. The start, middle of the video are black.If this is not a deliberate fade, trim the video or check the opening and closing scenes.Open scenes"
+      },
+      {
+        "id": "export-qa-action-blackFrames",
+        "status": "other",
+        "text": "Open scenes"
+      },
+      {
+        "id": "export-qa-passed",
+        "status": "other",
+        "text": "9 passedFile can be opened. WebM read back, 4.01 s.Video stream present. vp9, 4.00 s.Audio stream present. opus, 4.01 s.Length matches the plan. 4.01 s vs 4.00 s.Same length as the preview. Preview 4.00 s, file 4.01 s.Audio and video stay in step. 0.013 s apart.Plays back. Decoded 3 pictures and the"
+      },
+      {
+        "id": "export-qa-pass-container",
+        "status": "pass",
+        "text": "File can be opened. WebM read back, 4.01 s."
+      },
+      {
+        "id": "export-qa-pass-videoStream",
+        "status": "pass",
+        "text": "Video stream present. vp9, 4.00 s."
+      },
+      {
+        "id": "export-qa-pass-audioStream",
+        "status": "pass",
+        "text": "Audio stream present. opus, 4.01 s."
+      },
+      {
+        "id": "export-qa-pass-duration",
+        "status": "pass",
+        "text": "Length matches the plan. 4.01 s vs 4.00 s."
+      },
+      {
+        "id": "export-qa-pass-previewDuration",
+        "status": "pass",
+        "text": "Same length as the preview. Preview 4.00 s, file 4.01 s."
+      },
+      {
+        "id": "export-qa-pass-drift",
+        "status": "pass",
+        "text": "Audio and video stay in step. 0.013 s apart."
+      },
+      {
+        "id": "export-qa-pass-playable",
+        "status": "pass",
+        "text": "Plays back. Decoded 3 pictures and the sound from the file."
+      },
+      {
+        "id": "export-qa-pass-exportSilent",
+        "status": "pass",
+        "text": "Audio is not silent. No sound was planned for this video, and the file is silent as planned."
+      },
+      {
+        "id": "export-qa-pass-exportClip",
+        "status": "pass",
+        "text": "Audio is not clipped. Peak 0.00."
+      }
+    ],
+    "codec": "vp9",
+    "duration": 4.02,
+    "ffmpegLumaStartMiddleEnd": [
+      0.000100309,
+      0.000100309,
+      214.913
+    ]
+  }
+}

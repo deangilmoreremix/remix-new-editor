@@ -35,11 +35,44 @@ async function kv<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRe
   } finally { db.close(); }
 }
 const kvDelete = (key: string) => kv('readwrite', (s) => s.delete(key)).then(() => undefined);
+
+// Saved projects carry a SHA-256 of the exact JSON text next to it ("<key>.sha256"), written in the SAME transaction, and the text is checked
+// on every read. A project whose stored text no longer matches (edited by hand, a partial write, a damaged store) is refused with a clear error
+// instead of being opened, so a damaged project can never be silently loaded or saved over. A project saved before this existed has no
+// checksum yet: it opens, and the checksum is added the next time it is saved.
+const isProjectKey = (key: string) => /^projects\/[^/]+\/project\.json$/.test(key);
+const sumKey = (key: string) => `${key}.sha256`;
+export async function sha256Hex(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 async function readJson<T>(key: string, fallback: T): Promise<T> {
   const raw = await kv<string | undefined>('readonly', (s) => s.get(key) as IDBRequest<string | undefined>);
-  return raw === undefined ? fallback : JSON.parse(raw);
+  if (raw === undefined) return fallback;
+  if (isProjectKey(key)) {
+    const sum = await kv<string | undefined>('readonly', (s) => s.get(sumKey(key)) as IDBRequest<string | undefined>);
+    if (sum !== undefined && sum !== (await sha256Hex(raw))) {
+      throw new StoreError(422, 'This saved project failed its integrity check (its stored data no longer matches the checksum written when it was saved), so it was not opened. Restore it from a backup or delete it.', 'PROJECT_INTEGRITY');
+    }
+  }
+  try { return JSON.parse(raw); } catch { throw new StoreError(422, 'This saved project is damaged and could not be read, so it was not opened.', 'PROJECT_INTEGRITY'); }
 }
-async function writeJsonAtomic(key: string, value: unknown) { await kv('readwrite', (s) => s.put(JSON.stringify(value), key)); }
+async function writeJsonAtomic(key: string, value: unknown) {
+  const text = JSON.stringify(value);
+  const sum = isProjectKey(key) ? await sha256Hex(text) : null;
+  const db = await openDb();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      const st = tx.objectStore(STORE);
+      st.put(text, key);
+      if (sum) st.put(sum, sumKey(key));
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally { db.close(); }
+}
 
 function timestamp() { return new Date().toISOString(); }
 function assertId(value: unknown, label = 'id') {
@@ -241,6 +274,7 @@ export class ProjectStore {
   async delete(id) {
     assertId(id, 'project id');
     await kvDelete(this.projectPath(id));
+    await kvDelete(sumKey(this.projectPath(id)));
     const index = await this.readIndex();
     index.projects = index.projects.filter((entry) => entry.id !== id);
     await this.writeIndex(index);

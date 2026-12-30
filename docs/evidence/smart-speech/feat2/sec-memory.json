@@ -1,0 +1,136 @@
+{
+  "method": "sum of VmRSS of every process of this Chromium (SystemInfo.getProcessInfo + /proc), MB",
+  "results": {
+    "piper": {
+      "beforeMB": 893,
+      "loadedMB": 1381,
+      "releasedMB": 1010,
+      "deltaLoadedMB": 488,
+      "stillHeldMB": 117,
+      "freedMB": 371,
+      "freedShare": 0.76,
+      "gateLoaded": {
+        "states": [
+          {
+            "name": "piper",
+            "loaded": true
+          }
+        ],
+        "tail": [
+          "start:piper"
+        ]
+      },
+      "gateReleased": {
+        "states": [
+          {
+            "name": "piper",
+            "loaded": false
+          }
+        ],
+        "tail": [
+          "start:piper",
+          "start:piper",
+          "released-after-job:piper"
+        ]
+      }
+    },
+    "multi": {
+      "beforeMB": 1010,
+      "loadedMB": 2067,
+      "releasedMB": 1347,
+      "deltaLoadedMB": 1057,
+      "stillHeldMB": 337,
+      "freedMB": 720,
+      "freedShare": 0.68,
+      "gateLoaded": {
+        "states": [
+          {
+            "name": "piper",
+            "loaded": false
+          },
+          {
+            "name": "supertonic",
+            "loaded": true
+          }
+        ],
+        "tail": [
+          "start:piper",
+          "start:piper",
+          "released-after-job:piper",
+          "start:supertonic"
+        ]
+      },
+      "gateReleased": {
+        "states": [
+          {
+            "name": "piper",
+            "loaded": false
+          },
+          {
+            "name": "supertonic",
+            "loaded": false
+          }
+        ],
+        "tail": [
+          "released-after-job:piper",
+          "start:supertonic",
+          "start:supertonic",
+          "released-after-job:supertonic"
+        ]
+      }
+    },
+    "local": {
+      "beforeMB": 1347,
+      "loadedMB": 1885,
+      "releasedMB": 1878,
+      "deltaLoadedMB": 538,
+      "stillHeldMB": 531,
+      "freedMB": 7,
+      "freedShare": 0.01,
+      "gateLoaded": {
+        "states": [
+          {
+            "name": "piper",
+            "loaded": false
+          },
+          {
+            "name": "supertonic",
+            "loaded": false
+          },
+          {
+            "name": "kokoro",
+            "loaded": true
+          }
+        ],
+        "tail": [
+          "start:supertonic",
+          "start:supertonic",
+          "released-after-job:supertonic",
+          "start:kokoro"
+        ]
+      },
+      "gateReleased": {
+        "states": [
+          {
+            "name": "piper",
+            "loaded": false
+          },
+          {
+            "name": "supertonic",
+            "loaded": false
+          },
+          {
+            "name": "kokoro",
+            "loaded": false
+          }
+        ],
+        "tail": [
+          "start:supertonic",
+          "released-after-job:supertonic",
+          "start:kokoro",
+          "start:kokoro"
+        ]
+      }
+    }
+  }
+}

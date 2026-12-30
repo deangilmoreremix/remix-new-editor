@@ -120,6 +120,14 @@ describe('speech isolation cache key', () => {
     expect((await cache.get(parts({ recipientId: 'b' }))).hit).toBeNull()
     expect(cache.snapshot().hitRate).toBeCloseTo(1 / 3, 5)
   })
+  it('purges the lines spoken for the recipients of a cleared batch and keeps everyone else\'s', async () => {
+    const cache = new SpeechCache(memorySpeechKv())
+    for (const id of ['a', 'b', 'c']) { const g = await cache.get(parts({ recipientId: id })); await cache.put(g.key, { wav: new Blob([`${id}-audio`]), durationSec: 1, parts: parts({ recipientId: id }) }) }
+    expect(await cache.purgeRecipients(new Set(['a', 'b']))).toBe(2)
+    expect((await cache.get(parts({ recipientId: 'a' }))).hit).toBeNull()
+    expect((await cache.get(parts({ recipientId: 'b' }))).hit).toBeNull()
+    expect((await cache.get(parts({ recipientId: 'c' }))).hit).not.toBeNull()
+  })
 })
 
 describe('zip writer', () => {

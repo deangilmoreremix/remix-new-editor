@@ -1,0 +1,37 @@
+{
+  "videoSec": 5,
+  "untrimmedFirstSoundSec": 0.3,
+  "audioSec": 5.445,
+  "room": "Fit to the scene 5.0 s of room the whole video",
+  "before": "Fitted: Sped up 1.09× · 5.0 s of room the whole video.",
+  "after": "Fitted: Silence trimmed · 5.0 s of room the whole video.",
+  "steps": "5.0 s of room the whole video | Stretching uses SoundTouch (open source, LGPL-2.1, replaceable): licence. | Removed 0.45s of silence. | Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything. | Fits the exact script to the audio with English letter model (wav2vec2 base, 8-bit) (about 91 MB, Apache-2.0, downloaded once, asked first). Gives a confidence for every word.",
+  "firstWordStartMeasured": 0.5,
+  "lastWordEndMeasured": 5.1,
+  "hostNote": "Added to the audio mix as a voiceover. Fitted: Silence trimmed · 5.0 s of room the whole video. Captions were created from the spoken words. No on-screen business name, headline, offer or call-to-action text was found to sync (layers: logo (no text), serviceImage (no text), headline (no text), tagline (no text)). | Timing: transcribed (heard by Whisper), verified.",
+  "exportProbe": {
+    "video": "h264",
+    "audio": "aac",
+    "duration": 5.013333
+  },
+  "firstSoundInExportSec": 0.0528125,
+  "whisper": [
+    {
+      "heard": "Hi there, welcome to Acme Dental. We have cared for local families for years.",
+      "similarity": 1
+    }
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3471",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev",
+    "www.remotion.pro"
+  ]
+}
