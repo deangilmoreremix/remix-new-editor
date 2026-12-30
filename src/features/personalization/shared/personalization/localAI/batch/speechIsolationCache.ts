@@ -25,7 +25,7 @@ export interface SpeechKeyParts {
 export function modelRevisionFor(provider: string): string {
   switch (provider) {
     case 'multi': return `supertonic-3@${SUPERTONIC_REVISION}`
-    case 'piper': return 'piper-voices@main(unpinned)+vits-web@vendored'
+    case 'piper': return 'piper-voices@840e38a7e26d813bd6221b78cfbaefa3585b3f71+vits-web@vendored'
     case 'head': return 'headtts-kokoro-q8@package'
     case 'local': return 'kokoro-82m-q8@package'
     default: return `${provider}@unknown`

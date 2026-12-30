@@ -1,0 +1,12 @@
+speech packages checked: 33, all exact: false
+voice file sources: 1 (0 pinned to a commit), CDN scripts: 2 (2 versioned)
+moving model sources (information only): onnx-community/Kokoro-82M-v1.0-ONNX-timestamped@main, enconvo/avatar-lipsync-1-onnx@main
+
+Speech dependency pinning failed:
+ - @ffmpeg/ffmpeg: "^0.12.10" is not an exact version
+ - @ffmpeg/util: "^0.12.1" is not an exact version
+ - idb-keyval: "^6.2.6" is not an exact version
+ - kokoro-js: "^1.2.1" is not an exact version
+ - wavesurfer.js: "^7.12.7" is not an exact version
+ - src/lib/editor/ml/vendor/piper/vits-web.js: diffusionstudio/piper-voices is fetched from the moving revision "main"
+exit=1

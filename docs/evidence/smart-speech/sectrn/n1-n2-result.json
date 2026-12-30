@@ -1,0 +1,106 @@
+{
+  "input": "Hi Sarah, welcome to Acme Dental at https://acmedental.example.\n\nWe served 12,500 clients and our rating is 3.5 stars. A full year costs 1,234.50 dollars in total.\n\nBook your appointment today.",
+  "output": "Hola Sarah, bienvenida a Acme Dental en https://acmedental.example.\n\nServimos a 12.500 clientes y nuestra calificación es 3,5 estrellas. Un año completo cuesta 1.234,50 dólares en total.\n\nReserva tu cita hoy.",
+  "sceneCountIn": 3,
+  "sceneCountOut": 3,
+  "scenesSeenInWindow": [
+    "Scene 1 of 3",
+    "Scene 2 of 3"
+  ],
+  "seconds": 101,
+  "errors": [],
+  "asked": [
+    "Translating on this device needs a one-time 120 MB download (OPUS-MT (small, one language pair)). Your text stays on your device. Download now?",
+    "The Piper voice es_ES-carlfm-x_low needs a one-time 28 MB download (MIT runtime; the voice has its own licence) to this browser. The text you type stays on your device. Download now?",
+    "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically."
+  ],
+  "note": "Translated scene by scene: 3 scenes in, 3 scenes out. Written the local way: 3.5 to 3,5.",
+  "numbers": {
+    "en 12,500": true,
+    "en 3.5": true,
+    "en 1,234.50": true,
+    "stillEnglishGrouping": false
+  },
+  "kept": {
+    "Sarah": true,
+    "Acme Dental": true,
+    "url": true
+  },
+  "leaks": {
+    "requests": [
+      "POST http://127.0.0.1:3340/functions/v1/muapi-proxy"
+    ],
+    "console": [],
+    "textBox": false,
+    "pageText": false,
+    "indexedDb": [],
+    "localStorageKeysHolding": [
+      "remix.smartSpeech.worker"
+    ],
+    "sessionStorageKeysHolding": [
+      "muapi_key"
+    ]
+  },
+  "piper": {
+    "previewAudioReady": true,
+    "requests": [
+      {
+        "url": "https://huggingface.co/diffusionstudio/piper-voices/resolve/840e38a7e26d813bd6221b78cfbaefa3585b3f71/es/es_ES/carlfm/x_low/es_ES-carlfm-x_low.onnx.json",
+        "status": 307
+      },
+      {
+        "url": "https://huggingface.co/api/resolve-cache/models/diffusionstudio/piper-voices/840e38a7e26d813bd6221b78cfbaefa3585b3f71/es%2Fes_ES%2Fcarlfm%2Fx_low%2Fes_ES-carlfm-x_low.onnx.json",
+        "status": 200
+      },
+      {
+        "url": "https://huggingface.co/diffusionstudio/piper-voices/resolve/840e38a7e26d813bd6221b78cfbaefa3585b3f71/es/es_ES/carlfm/x_low/es_ES-carlfm-x_low.onnx",
+        "status": 302
+      }
+    ],
+    "count": 3,
+    "allPinnedAndOk": true
+  },
+  "requestsScanned": 2289,
+  "consoleLinesScanned": 68,
+  "keyCarryingRequests": [
+    {
+      "method": "POST",
+      "own": true,
+      "path": "/functions/v1/muapi-proxy",
+      "secondsAfterTranslateClicked": -10,
+      "carriedIn": [
+        "header x-api-key"
+      ],
+      "bodyMasked": "{\"endpoint\":\"account/balance\",\"params\":{},\"generationType\":\"list\",\"studioType\":\"image\"}"
+    }
+  ],
+  "externalWrites": [
+    "POST wise-yeti-37.clerk.accounts.dev",
+    "POST wise-yeti-37.clerk.accounts.dev"
+  ],
+  "externalWriteDetail": [
+    {
+      "method": "POST",
+      "url": "https://wise-yeti-37.clerk.accounts.dev/v1/dev_browser",
+      "bodyBytes": 0
+    },
+    {
+      "method": "POST",
+      "url": "https://wise-yeti-37.clerk.accounts.dev/v1/environment",
+      "bodyBytes": 0
+    }
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3340",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev"
+  ],
+  "paid": []
+}

@@ -122,6 +122,64 @@ export function localizeFormats(text, language) {
   return { text: out, changes };
 }
 
+
+// ---- plain numbers in a translated line (TRN-029) ---------------------------------------------------------------------------------
+
+const separatorsOf = (language) => {
+  try {
+    const parts = new Intl.NumberFormat(localeFor(language)).formatToParts(12345.6);
+    return { group: parts.find((x) => x.type === 'group')?.value || '', decimal: parts.find((x) => x.type === 'decimal')?.value || '.' };
+  } catch { return { group: ',', decimal: '.' }; }
+};
+const norm = (c) => (c === '\u00a0' || c === '\u202f' ? ' ' : c);
+
+/**
+ * A number written the way `from` writes it ("12,500" and "3.5" in English), read exactly: the value and how many decimals it has.
+ * Null when the token is not a clean number in that convention (so "1,5,0" or "12.500" read as English decimals are never guessed).
+ */
+function readNumber(token, from) {
+  const { group, decimal } = separatorsOf(from);
+  const g = norm(group), d = decimal;
+  const t = [...token].map(norm).join('');
+  const re = new RegExp(`^(\\d{1,3}(?:${g ? g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '(?!)'}\\d{3})+|\\d+)(?:${d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\d+))?$`);
+  const m = t.match(re);
+  if (!m) return null;
+  const whole = m[1].split(g).join('');
+  return { value: Number(`${whole}${m[2] ? `.${m[2]}` : ''}`), decimals: m[2] ? m[2].length : 0 };
+}
+
+/**
+ * Rewrites the plain numbers of a translated line the way `to` writes them. A number is found in the SOURCE line in the source language's
+ * own convention, then the same characters are looked up in the translated line and replaced; so "12,500" and "3.5" in an English line
+ * become "12.500" and "3,5" in the Spanish one. Nothing is guessed: a number whose digits would change, or that the translation did not
+ * keep as written, stays as it is. Dates and amounts with a currency symbol are handled by `localizeFormats`.
+ * @returns {{ text: string, changes: Array<{ kind: 'number', from: string, to: string }> }}
+ */
+export function localizeNumbers(translated, source, from, to) {
+  const out = String(translated ?? '');
+  const changes = [];
+  if (langOf(from) === langOf(to)) return { text: out, changes };
+  const seen = new Set();
+  let text = out;
+  const re = /(?<![\d.,\u00a0\u202f-])\d[\d.,\u00a0\u202f]*\d(?!\d|[.,]\d)/g;
+  for (const m of String(source ?? '').matchAll(re)) {
+    const tok = m[0];
+    if (seen.has(tok) || !/[.,\u00a0\u202f]/.test(tok)) continue;
+    seen.add(tok);
+    const n = readNumber(tok, from);
+    if (!n) continue;
+    let f;
+    try { f = new Intl.NumberFormat(localeFor(to), { useGrouping: true, minimumFractionDigits: n.decimals, maximumFractionDigits: n.decimals }).format(n.value); } catch { continue; }
+    if (f === tok || localeDigits(f) !== localeDigits(tok)) continue;
+    const esc = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const find = new RegExp(`(?<![\\d.,])${esc}(?![\\d]|[.,]\\d)`, 'g');
+    if (!find.test(text)) continue;
+    text = text.replace(new RegExp(`(?<![\\d.,])${esc}(?![\\d]|[.,]\\d)`, 'g'), f);
+    changes.push({ kind: 'number', from: tok, to: f });
+  }
+  return { text, changes };
+}
+
 // ---- recipient values (VAR-018) ---------------------------------------------------------------------------------------------------
 
 /** How many digits each group of a phone number has, by language (the way it is read aloud or written). Digits are never changed. */

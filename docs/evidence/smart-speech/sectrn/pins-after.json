@@ -1,0 +1,238 @@
+{
+  "checkedPackages": 33,
+  "packages": [
+    {
+      "name": "@echogarden/espeak-ng-emscripten",
+      "declared": "0.3.5",
+      "installed": "0.3.5",
+      "exact": true
+    },
+    {
+      "name": "@ffmpeg/ffmpeg",
+      "declared": "0.12.15",
+      "installed": "0.12.15",
+      "exact": true
+    },
+    {
+      "name": "@ffmpeg/util",
+      "declared": "0.12.2",
+      "installed": "0.12.2",
+      "exact": true
+    },
+    {
+      "name": "@huggingface/transformers",
+      "declared": "4.3.1",
+      "installed": "4.3.1",
+      "exact": true
+    },
+    {
+      "name": "@mediabunny/aac-encoder",
+      "declared": "1.64.0",
+      "installed": "1.64.0",
+      "exact": true
+    },
+    {
+      "name": "@met4citizen/headtts",
+      "declared": "1.4.0",
+      "installed": "1.4.0",
+      "exact": true
+    },
+    {
+      "name": "@remotion/animation-utils",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/captions",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/effects",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/fonts",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/google-fonts",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/install-whisper-cpp",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/layout-utils",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/light-leaks",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/lottie",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/media",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/media-utils",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/motion-blur",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/paths",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/player",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/rounded-text-box",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/shapes",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/transitions",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/web-renderer",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/whisper-web",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/whisper-webgpu",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "@remotion/zod-types",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "idb-keyval",
+      "declared": "6.3.0",
+      "installed": "6.3.0",
+      "exact": true
+    },
+    {
+      "name": "kokoro-js",
+      "declared": "1.2.1",
+      "installed": "1.2.1",
+      "exact": true
+    },
+    {
+      "name": "mediabunny",
+      "declared": "1.64.0",
+      "installed": "1.64.0",
+      "exact": true
+    },
+    {
+      "name": "onnxruntime-web",
+      "declared": "1.31.0-dev.20260914-8d85527a0",
+      "installed": "1.31.0-dev.20260914-8d85527a0",
+      "exact": true
+    },
+    {
+      "name": "remotion",
+      "declared": "4.0.540",
+      "installed": "4.0.540",
+      "exact": true
+    },
+    {
+      "name": "wavesurfer.js",
+      "declared": "7.12.12",
+      "installed": "7.12.12",
+      "exact": true
+    }
+  ],
+  "voiceFiles": [
+    {
+      "file": "src/lib/editor/ml/vendor/piper/vits-web.js",
+      "repo": "diffusionstudio/piper-voices",
+      "rev": "840e38a7e26d813bd6221b78cfbaefa3585b3f71",
+      "pinned": true
+    }
+  ],
+  "cdn": [
+    {
+      "file": "src/lib/editor/ml/vendor/piper/vits-web.js",
+      "url": "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/",
+      "versioned": true
+    },
+    {
+      "file": "src/lib/editor/ml/vendor/piper/vits-web.js",
+      "url": "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize",
+      "versioned": true
+    }
+  ],
+  "movingModelSources": [
+    {
+      "file": "src/lib/editor/agent/headRuntime.js",
+      "repo": "onnx-community/Kokoro-82M-v1.0-ONNX-timestamped",
+      "rev": "main",
+      "pinned": false
+    },
+    {
+      "file": "src/features/personalization/shared/personalization/localAI/face/AudioToFaceEngine.ts",
+      "repo": "enconvo/avatar-lipsync-1-onnx",
+      "rev": "main",
+      "pinned": false
+    }
+  ],
+  "problems": []
+}
