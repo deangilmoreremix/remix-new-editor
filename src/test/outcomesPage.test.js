@@ -22,6 +22,14 @@ describe('Outcomes page', () => {
     for (const slug of new Set(STUDIO_GOALS.flatMap(outcomeSlugs))) expect(html).toContain(`href="/studios/${slug}/"`);
   });
 
+  it('gives a step a watch button to its tour, only when that studio has one', () => {
+    for (const s of STUDIO_GOALS.flatMap((g) => g.steps)) {
+      const link = `href="/studios/${s.slug}/#tour" class="sg-watch"`;
+      expect(html.includes(link)).toBe(Boolean(GUIDE_VIDEOS.studios[s.slug]?.seconds));
+    }
+    expect(renderOutcomesHtml(STUDIO_GOALS, GUIDE_INDEX, {})).not.toContain('data-watch');
+  });
+
   it('shows the tour length on studios that have a tour', () => {
     expect(html).toMatch(/Watch tour · \d+:\d\d/);
   });

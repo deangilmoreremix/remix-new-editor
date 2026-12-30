@@ -1,0 +1,14 @@
+{
+  "slug": "smartsales",
+  "name": "SmartSales AI",
+  "intro": "SmartSales AI is where you rehearse sales calls against an AI buyer, take lessons and follow your scores.",
+  "features": {
+    "free-practice": "Free Practice gives you scripted AI customers with browser voices. Calls and scoring run in your browser.",
+    "local-ai": "Local AI puts an AI customer on your own device, after you download a model once.",
+    "advanced-ai-call": "Advanced AI is the hosted practice workspace, with a live customer built from your own offer and a graded debrief afterwards.",
+    "academy-and-library": "The Academy holds twenty-two lessons, so you can study a skill before you practise it.",
+    "the-56-sales-scenarios": "The Library has fifty-six sales situations, from prospecting and discovery to handling objections. Pick one and rehearse it.",
+    "progress": "Progress shows your history, score trend, personal best and the skill to work on next."
+  },
+  "outro": "That's SmartSales AI. Rehearse the hard moments first, then walk into the real call better prepared."
+}

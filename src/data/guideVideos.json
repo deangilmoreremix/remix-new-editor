@@ -402,6 +402,8 @@
       "base": "/guides"
     },
     "smartsales": {
+      "seconds": 70,
+      "base": "/guides",
       "reel": {
         "src": "/guide-reels/smartsales.mp4",
         "poster": "/guide-reels/smartsales.poster.webp",
@@ -426,6 +428,10 @@
     },
     "smartsocial": {
       "seconds": 60,
+      "base": "/guides"
+    },
+    "smartdrama": {
+      "seconds": 69,
       "base": "/guides"
     }
   }
