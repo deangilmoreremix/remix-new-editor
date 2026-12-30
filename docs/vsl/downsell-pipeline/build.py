@@ -14,6 +14,9 @@ def cut(spec,dur,out,st,dim):
     if w/h<1.5: f="[0:v]split[a][b];[a]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,boxblur=34,eq=brightness=-0.32[bg];[b]scale=760:1040:force_original_aspect_ratio=decrease:flags=lanczos[fg];[bg][fg]overlay=W-w-100:(H-h)/2"
     else: f="[0:v]scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080"
     if dim: f+=",eq=brightness=-0.3:saturation=0.6"
+    if kind=='M':
+        L=float(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=duration','-of','csv=p=0',p]).decode().strip().strip(',').split(',')[0])
+        st=st%max(L-min(dur,L*0.8),0.5)
     pre=['-loop','1','-framerate','30'] if kind=='I' else ['-ss',str(st)]
     subprocess.run(['ffmpeg','-v','error','-y',*pre,'-i',p,'-filter_complex',f+',fps=30,format=yuv420p,tpad=stop_mode=clone:stop_duration=6','-an','-t',str(dur),'-c:v','libx264','-preset','veryfast','-crf','18','-g','15',out],check=True)
 def say(text,speed):
@@ -56,7 +59,9 @@ CSS='''html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:
 .pc h3{font-size:58px;margin:50px 0 0}.pc b{display:block;font-size:150px;color:#d9ff3f;line-height:1.2}.pc p{font-size:46px;line-height:1.6;font-weight:700}
 .cap{left:0;bottom:36px;width:1920px;text-align:center;font-size:52px;font-weight:800;z-index:9}.cap span{background:rgba(0,0,0,.85);padding:8px 24px;border-radius:10px}'''
 def section(d,name,pp,overs,speed,dim,first):
-    dd=f'{d}-{name}'; os.makedirs(dd+'/media',exist_ok=True); subprocess.run(['cp','media/gsap.min.js',dd+'/media/'],check=True)
+    dd=f'{d}-{name}'
+    if os.path.exists(dd+'.mp4') and os.path.exists(dd+'/t.json'): return max(1,round(json.load(open(dd+'/t.json'))['dur']/3.4))
+    os.makedirs(dd+'/media',exist_ok=True); subprocess.run(['cp','media/gsap.min.js',dd+'/media/'],check=True)
     t=0.15 if name=='open' else 0.5; audio=[]; caps=[]; spans=[]
     for i,para in enumerate(pp):
         start=t if i else 0
