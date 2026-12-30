@@ -88,9 +88,19 @@ describe('AdminSchedulerPage', () => {
     expect(text).toContain('insufficient_credits');
     expect(q('[data-problem="p1"]').textContent).toContain('outcome unknown');
     expect(q('[data-problem="p1"]').textContent).toContain('user_alp…');
+    expect(q('[data-problem="p1"]').textContent).not.toContain('Publishing was interrupted.');
     expect(text).toContain('900 (at most 43,200 a month');
     expect(text).toContain('4 files, 5 MB');
     expect(text).toContain('3 active, 1 revoked');
+  });
+
+  test('a failure message is never shown, even if the server sent one', async () => {
+    const r = report();
+    r.problems = [{ id: 'p9', platform: 'youtube', status: 'failed', error_code: 'rejected', attempts: 1, updated_at: ago(30), owner: 'user_alp…', message: 'Rejected caption "Grand opening Saturday" for https://cdn.example.com/a.mp4' }];
+    await mount({ status: 200, body: r });
+    expect(q('[data-problem="p9"]').textContent).toContain('rejected');
+    expect(page.textContent).not.toContain('Grand opening');
+    expect(page.textContent).not.toContain('cdn.example.com');
   });
 
   test('lists the alerts the server worked out', async () => {
@@ -217,6 +227,7 @@ describe('AdminSchedulerPage', () => {
       await settle();
       expect(q('[data-role="notice"]').textContent).toContain('still enabled');
       expect(q('[data-role="notice"]').textContent).not.toContain('Could not refresh');
+      expect(q('[data-role="refresh-warning"]').textContent).toContain('may be out of date');
     });
 
     test('a confirmed pause is shown even when the reload after it fails', async () => {
@@ -233,6 +244,7 @@ describe('AdminSchedulerPage', () => {
       expect(q('[data-role="state"]').textContent).toContain('MuAPI outage');
       expect(q('button[data-action="resume"]')).toBeTruthy();
       expect(q('[data-role="notice"]').textContent).toBe('Scheduled publishing is paused.');
+      expect(q('[data-role="refresh-warning"]').textContent).toContain('may be out of date');
     });
 
     test('a confirmed resume is shown even when the reload after it fails', async () => {
@@ -244,6 +256,22 @@ describe('AdminSchedulerPage', () => {
       await settle();
       expect(q('[data-role="state"]').textContent).toContain('Running');
       expect(q('button[data-action="pause-open"]')).toBeTruthy();
+      expect(q('[data-role="notice"]').textContent).toBe('Scheduled publishing is running.');
+    });
+
+    test('the stale-counts warning goes away once a reload works, and the action result stays', async () => {
+      let reloadWorks = false;
+      await mount((init) => {
+        if (init.method === 'POST') return { status: 200, body: { ok: true, scheduler: { paused: false, paused_reason: null, paused_at: null } } };
+        return calls.length > 1 && !reloadWorks ? { status: 500, body: null } : { status: 200, body: withScheduler({ paused: true, paused_by: 'user_admin', paused_reason: 'x' }) };
+      });
+      q('button[data-action="resume"]').click();
+      await settle();
+      expect(q('[data-role="refresh-warning"]')).toBeTruthy();
+      reloadWorks = true;
+      q('button[data-action="refresh"]').click();
+      await settle();
+      expect(q('[data-role="refresh-warning"]')).toBeNull();
       expect(q('[data-role="notice"]').textContent).toBe('Scheduled publishing is running.');
     });
 

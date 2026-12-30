@@ -52,6 +52,7 @@ export function AdminSchedulerPage({
   let seq = 0;
   let data = null;
   let notice = null; // { kind: 'ok' | 'error', text }
+  let refreshWarning = false; // the last reload failed while a pause or resume result is on screen
   let busy = false;
   let pausing = false; // the reason form is open
   let reason = '';
@@ -85,12 +86,14 @@ export function AdminSchedulerPage({
     if (res.status === 200 && res.body?.ok === true && res.body.overview) {
       data = res.body;
       if (notice?.refresh) notice = null; // a refresh that now works clears only its own warning, never a pause or resume result
+      refreshWarning = false;
       draw();
       return;
     }
     if (data && res.status !== 401 && res.status !== 403) {
       // After a pause or resume, the result of that change is the more useful message: do not replace it with a refresh error.
-      if (!keepNotice || !notice) notice = { kind: 'error', text: 'Could not refresh. Showing the last report.', refresh: true };
+      if (keepNotice && notice) refreshWarning = true; // keep the action's result AND say the counts may be stale
+      else notice = { kind: 'error', text: 'Could not refresh. Showing the last report.', refresh: true };
       draw();
       return;
     }
@@ -101,6 +104,7 @@ export function AdminSchedulerPage({
     if (busy) return;
     busy = true;
     notice = null;
+    refreshWarning = false;
     draw();
     const res = await request('POST', action === 'pause' ? { action, reason: reason.trim() } : { action });
     busy = false;
@@ -222,6 +226,11 @@ export function AdminSchedulerPage({
       n.dataset.role = 'notice';
       inner.appendChild(n);
     }
+    if (refreshWarning) {
+      const w = el('div', 'mt-2 rounded-lg border border-amber-400/40 px-3 py-2 text-sm text-amber-200', 'Could not refresh. The counts below may be out of date.');
+      w.dataset.role = 'refresh-warning';
+      inner.appendChild(w);
+    }
 
     // ---- alerts
     const alertBox = el('div', 'mt-6 flex flex-col gap-2');
@@ -277,7 +286,6 @@ export function AdminSchedulerPage({
       row.appendChild(el('span', 'text-white/50', String(p.owner || '')));
       row.appendChild(el('span', 'text-white/50', `${count(p.attempts)} attempt${Number(p.attempts) === 1 ? '' : 's'}`));
       row.appendChild(el('span', 'text-white/50', formatAge(p.updated_at, at)));
-      if (p.message) row.appendChild(el('div', 'basis-full text-xs text-white/60', String(p.message)));
       list.appendChild(row);
     });
     inner.appendChild(section('Failed and waiting posts', list));
