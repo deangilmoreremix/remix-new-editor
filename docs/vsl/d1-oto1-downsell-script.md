@@ -27,7 +27,7 @@ Think about who needs that. The candle maker with one good photo. The salon with
 
 Then there's Cinema Studio, for when a flat picture won't do. Describe the scene and choose a camera, a lens, a movement and a film look. The studio writes those choices into your request, so you can direct a shot in words without knowing how to hold a camera.
 
-Picture the pitch. A café sends you a phone photo of a new drink. You send back a clean product shot, three styled versions and a slow cinematic push-in on the cup. Same drink. It just looks like somebody cared.
+Picture the pitch. The café sends you a phone photo of a new drink. You send back a clean product shot, three styled versions and a slow cinematic push-in on the cup. Same drink. It just looks like somebody cared.
 
 Now try it for a shop that sells online. They have forty products and forty plain photos. Pick the best seller first. Make the clean shot, then three styles: one bright, one dark, one seasonal. Show them side by side and ask which feels like the shop. Once they choose, you know what the rest of the range should look like, and the next conversation is about the other thirty-nine.
 
@@ -47,7 +47,7 @@ That next studio is Avatar Studio. Give it a photo or a clip and an audio file, 
 
 Need the audio? Audio Studio makes music, speech and sound effects from a written description. A bed of music under the offer. A voice reading the menu. The sound of the coffee machine at the start.
 
-Here's the chain. Write two lines for a café. Turn them into speech. Put them in a presenter's mouth. Add a little music. You now have a spokesperson video and nobody had to stand in front of a camera.
+Here's the chain. Write two lines for the café. Turn them into speech. Put them in a presenter's mouth. Add a little music. You now have a spokesperson video and nobody had to stand in front of a camera.
 
 And one rule that matters: use faces and voices you have the right to use. Your own, your client's with their permission, or a character you designed.
 
@@ -68,7 +68,7 @@ This is where a quiet post becomes the one somebody watches twice. Steam rises o
 
 Not every result will be a keeper. Watch each one before you use it, and run it again when it isn't right. That's still a lot quicker than animating it by hand.
 
-Say a café wants something for Friday. You already have the product shot. Animate it for five seconds. Add an effect if it suits the brand, or leave it clean. Put the offer on top. Three versions of the same drink take a fraction of the effort of filming it once, and you can see which one the owner likes before anything goes out.
+Say the café wants something for Friday. You already have the product shot. Animate it for five seconds. Add an effect if it suits the brand, or leave it clean. Put the offer on top. Three versions of the same drink take a fraction of the effort of filming it once, and you can see which one the owner likes before anything goes out.
 
 Screen: `T/video`, `T/animate`, `T/ai-vfx`, `T/effects`, `R/video`; `M` 89, 156, 187, 190.
 Cards: "Video Studio" · "3-12 second motion" · "≈200 effect presets" · feature lists
