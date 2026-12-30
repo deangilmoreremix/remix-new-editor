@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStartPayload, buildVideoRows, inferVideoFieldMap, videoModeAvailability, videoStartBlockers } from '../src/videoOptions';
+import { buildStartPayload, buildVideoRows, inferVideoFieldMap, spendRefusedMessage, videoModeAvailability, videoStartBlockers } from '../src/videoOptions';
 import { validatePayload, type CapabilitiesPayload } from '../src/protocol';
 
 const caps = (over: Partial<CapabilitiesPayload> = {}): CapabilitiesPayload => ({
@@ -45,6 +45,20 @@ describe('mode availability and start blockers', () => {
     const ok = videoModeAvailability(caps({ modes: { free: true, hybrid: true, full: false }, spendAuthorization: { approved: true, maxJobs: 3, maxSpendUsd: 2 } }));
     expect(ok.hybrid.enabled).toBe(true);
     expect(ok.full).toMatchObject({ enabled: false, reason: expect.stringMatching(/not available/i) });
+  });
+
+  it('explains a reached spend cap in plain words, without any amount (0148)', () => {
+    const modes = { free: true, hybrid: true, full: true } as const;
+    const daily = videoModeAvailability(caps({ modes, spendRefused: 'daily_cap' }));
+    expect(daily.hybrid).toEqual({ enabled: false, reason: 'Daily spend limit reached. Try again tomorrow or contact support.' });
+    expect(daily.full.reason).toBe(daily.hybrid.reason);
+    expect(videoModeAvailability(caps({ modes, spendRefused: 'monthly_cap' })).hybrid.reason).toMatch(/^Monthly spend limit reached/);
+    expect(videoModeAvailability(caps({ modes, spendRefused: 'ledger_unavailable' })).hybrid.reason).toBe('AI is temporarily unavailable. Try again later.');
+    for (const code of ['daily_cap', 'monthly_cap', 'ledger_unavailable'] as const) expect(spendRefusedMessage(code)).not.toMatch(/\d|\$|USD/);
+    // No code: the old wording. An authorization that is valid wins over a stale code.
+    expect(videoModeAvailability(caps({ modes })).hybrid.reason).toMatch(/spend authorization/i);
+    expect(spendRefusedMessage(undefined)).toBeNull();
+    expect(videoModeAvailability(caps({ modes, spendRefused: 'daily_cap', spendAuthorization: { approved: true, maxJobs: 3, maxSpendUsd: 2 } })).hybrid.enabled).toBe(true);
   });
 
   it('lists why Start is disabled', () => {

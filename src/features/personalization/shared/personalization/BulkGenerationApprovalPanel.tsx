@@ -7,8 +7,9 @@
  */
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import { GENERATION_TARGETS, type ApprovedGeneration, type GenerationKind, type ModelCatalogLike } from './bulkGeneration'
-import { bulkGenerationApprovals, checkApprovalDraft, type ApprovalStore } from './bulkGenerationApproval'
+import { bulkGenerationApprovals, checkApprovalDraft, type ApprovalStore, type ApprovedBulkGeneration } from './bulkGenerationApproval'
 import type { FieldTarget } from './bulkVideoFactory'
+import { spendRefusedMessage } from '../../../../../services/postmill/bridge/src/videoOptions'
 
 export interface BulkGenerationApprovalPanelProps {
   catalog: ModelCatalogLike
@@ -19,6 +20,33 @@ export interface BulkGenerationApprovalPanelProps {
 
 const usd = (n: number | null) => (n === null ? 'unknown' : `$${n.toFixed(2)}`)
 const box = { display: 'grid', gap: 6, marginTop: 8, padding: 10, border: '1px solid #3f3f46', borderRadius: 8, fontSize: 12.5 } as const
+
+/**
+ * The limits for the batch. What counts is what the SERVER approved (the token's spend claim): it lowers a request that is above its
+ * ceilings, or refuses it when a spend cap is reached. Until Bulk Create has asked for a token only the request is known, and it says so.
+ */
+function ApprovedLimits({ approved }: { approved: ApprovedBulkGeneration }) {
+  const { spend: asked, granted, refused } = approved
+  const askedText = `${asked.maxJobs} jobs and ${usd(asked.maxSpendUsd)}`
+  if (granted) {
+    const lowered = granted.maxJobs !== asked.maxJobs || granted.maxSpendUsd !== asked.maxSpendUsd
+    return (
+      <>
+        <span data-testid="bulk-generation-granted">Approved by SmartVideo: up to {granted.maxJobs} jobs and {usd(granted.maxSpendUsd)}.</span>
+        {lowered && <span data-testid="bulk-generation-lowered">You asked for up to {askedText}; SmartVideo's own limits for one batch applied instead.</span>}
+      </>
+    )
+  }
+  if (refused) {
+    return (
+      <>
+        <span data-testid="bulk-generation-refused" role="alert" style={{ color: '#fbbf24' }}>{spendRefusedMessage(refused)} Nothing was approved for this batch, so Hybrid and Full stay off.</span>
+        <span>You asked for up to {askedText}.</span>
+      </>
+    )
+  }
+  return <span data-testid="bulk-generation-requested">You asked for up to {askedText}. SmartVideo shows the amounts it actually approves once Bulk Create opens, and they can be lower.</span>
+}
 
 export function BulkGenerationApprovalPanel({ catalog, modelIds, store = bulkGenerationApprovals }: BulkGenerationApprovalPanelProps) {
   const approved = useSyncExternalStore(store.subscribe, store.get, store.get)
@@ -38,7 +66,8 @@ export function BulkGenerationApprovalPanel({ catalog, modelIds, store = bulkGen
       <div data-testid="bulk-generation-approved" style={box}>
         <strong>AI generation approved for one Bulk Create batch</strong>
         <span>{approved.request.kind} · {approved.request.model} · fills {approved.request.target} · {usd(approved.request.unitCostUsd)} per asset</span>
-        <span>Up to {approved.spend.maxJobs} jobs and {usd(approved.spend.maxSpendUsd)}. Reopen Bulk Create in SmartSocial so it picks this up. Reloading this page clears it.</span>
+        <ApprovedLimits approved={approved} />
+        <span>Reopen Bulk Create in SmartSocial so it picks this up. Reloading this page clears it.</span>
         <button type="button" onClick={() => store.set(null)}>Withdraw approval</button>
       </div>
     )

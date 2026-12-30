@@ -21,6 +21,19 @@ describe('handshake', () => {
     expect(caps[0].payload.fields.find((f) => f.target === 'businessName')?.required).toBe(true);
   });
 
+  it('passes the reason a spend cap stopped the authorization (0148), and only when there is no authorization', async () => {
+    const capped = await makeRig({ spendRefused: 'daily_cap', generate: async () => ({ ok: false, error: 'x' }) });
+    await hello(capped);
+    expect(capped.of('capabilities')[0].payload).toMatchObject({ modes: { hybrid: false, full: false }, spendRefused: 'daily_cap' });
+    expect(capped.of('capabilities')[0].payload.spendAuthorization).toBeUndefined();
+    const both = await makeRig({ spend: true, spendRefused: 'daily_cap', generate: async () => ({ ok: false, error: 'x' }) });
+    await hello(both);
+    expect(both.of('capabilities')[0].payload.spendRefused).toBeUndefined();
+    const plain = await makeRig();
+    await hello(plain);
+    expect(plain.of('capabilities')[0].payload.spendRefused).toBeUndefined();
+  });
+
   it('offers paid modes only with a spend authorization and a generate hook', async () => {
     const withBoth = await makeRig({ spend: true, generate: async () => ({ ok: false, error: 'x' }) });
     await hello(withBoth);

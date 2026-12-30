@@ -4,7 +4,7 @@
  */
 import {
   type BridgeField, type CapabilitiesPayload, type FactoryModeId, type RowDelivery, type StartBatchPayload, type VideoAspect, type VideoFieldTarget,
-  VIDEO_FIELDS, isSpendAuthorization,
+  VIDEO_FIELDS, isSpendAuthorization, type SpendRefusedCode,
 } from './protocol';
 
 /** Header guesses; mirrors `inferFieldTarget` in bulkVideoFactory.ts so the person sees the same suggestions in both places. */
@@ -50,13 +50,24 @@ export function buildVideoRows(
   };
 }
 
+/**
+ * The plain sentence for a spend cap that stopped the authorization (patch 0148), or null when the host gave no known reason. The dialog shows it
+ * next to the disabled Hybrid and Full (translated by its own catalog keys; this English text is their fallback). It never contains an amount.
+ */
+export function spendRefusedMessage(code: SpendRefusedCode | undefined): string | null {
+  if (code === 'daily_cap') return 'Daily spend limit reached. Try again tomorrow or contact support.';
+  if (code === 'monthly_cap') return 'Monthly spend limit reached. Try again next month or contact support.';
+  if (code === 'ledger_unavailable') return 'AI is temporarily unavailable. Try again later.';
+  return null;
+}
+
 export interface ModeAvailability { enabled: boolean; reason?: string }
 /** Free is always on. Hybrid and Full stay off until the host supplies a valid spend authorization (and offers paid generation). */
-export function videoModeAvailability(caps: Pick<CapabilitiesPayload, 'modes' | 'spendAuthorization'> | null): Record<FactoryModeId, ModeAvailability> {
+export function videoModeAvailability(caps: Pick<CapabilitiesPayload, 'modes' | 'spendAuthorization'> & Partial<Pick<CapabilitiesPayload, 'spendRefused'>> | null): Record<FactoryModeId, ModeAvailability> {
   const authorized = !!caps && isSpendAuthorization(caps.spendAuthorization);
   const off = (mode: 'hybrid' | 'full'): ModeAvailability => {
     if (!caps) return { enabled: false, reason: 'Connect to SmartVideo first.' };
-    if (!authorized) return { enabled: false, reason: 'Needs a spend authorization from SmartVideo.' };
+    if (!authorized) return { enabled: false, reason: spendRefusedMessage(caps.spendRefused) ?? 'Needs a spend authorization from SmartVideo.' };
     if (!caps.modes[mode]) return { enabled: false, reason: 'Paid generation is not available in this workspace.' };
     return { enabled: true };
   };

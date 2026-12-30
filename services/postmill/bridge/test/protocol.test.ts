@@ -206,6 +206,14 @@ describe('dialog gaps: status, retry-all, features, downloadUrl', () => {
     for (const bad of [{ all: false }, { all: 'yes' }, { all: true, rowIndex: 1 }, {}, { rowIndex: -1 }]) expect(validatePayload('retry-row', bad)).not.toBeNull();
   });
 
+  it('capabilities may carry a known spendRefused code (0148); any other value is refused', () => {
+    const caps = (spendRefused: unknown) => ({
+      token: 't', tokenExpiresAt: 1, aspectRatios: ['16:9'], modes: { free: true, hybrid: false, full: false }, fields: [], masters: [{ id: 'm', label: 'M' }], maxRows: 10, spendRefused,
+    });
+    for (const ok of ['daily_cap', 'monthly_cap', 'ledger_unavailable', undefined]) expect(validatePayload('capabilities', caps(ok))).toBeNull();
+    for (const bad of ['ledger_not_configured', 'daily', 5, null, { code: 'daily_cap' }, 'Daily cap of $500 reached']) expect(validatePayload('capabilities', caps(bad))).toBe('bad spendRefused');
+  });
+
   it('capabilities may list features (additive); junk is refused', () => {
     const caps = (features: unknown) => ({
       token: 't', tokenExpiresAt: 1, aspectRatios: ['16:9'], modes: { free: true, hybrid: false, full: false }, fields: [], masters: [{ id: 'm', label: 'M' }], maxRows: 10, features,

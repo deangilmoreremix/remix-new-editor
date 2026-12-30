@@ -54,7 +54,7 @@ export interface ProjectLike<P> {
 }
 export interface BuildResultLike<P> { projects: Array<ProjectLike<P>>; counts: { rows: number; ready: number; invalid: number; duplicates: number } }
 
-export interface IssuedToken { token: string; /** ms epoch */ expiresAt: number; spend?: PayloadByType['capabilities']['spendAuthorization'] }
+export interface IssuedToken { token: string; /** ms epoch */ expiresAt: number; spend?: PayloadByType['capabilities']['spendAuthorization']; /** Why `spend` is missing when the person did ask for paid generation (patch 0148). */ spendRefused?: PayloadByType['capabilities']['spendRefused'] }
 export interface GenerateContext { mode: 'hybrid' | 'full'; rows: Array<Record<string, string>>; fieldMap: Record<string, VideoFieldTarget | null>; spend: NonNullable<IssuedToken['spend']>; signal: AbortSignal }
 /** `usage` is the generation ledger's own account of the run (calls, reuse, estimated spend); it is passed to `buildProjects` untouched, never sent to Postmill. */
 export type GenerateResult = { ok: true; rows: Array<Record<string, string>>; fieldMap: Record<string, VideoFieldTarget | null>; usage?: unknown } | { ok: false; error: string };
@@ -283,7 +283,7 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
       token: issued.token, tokenExpiresAt: issued.expiresAt,
       aspectRatios: [...VIDEO_ASPECTS], modes: { free: true, hybrid: paid, full: paid },
       fields: [...VIDEO_FIELDS], masters: rt.masters, maxRows, features: HOST_FEATURES.filter((f) => f !== 'projects' || !!rt.saveProjects),
-      ...(issued.spend ? { spendAuthorization: issued.spend } : {}),
+      ...(issued.spend ? { spendAuthorization: issued.spend } : issued.spendRefused ? { spendRefused: issued.spendRefused } : {}),
     });
   };
 

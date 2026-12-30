@@ -82,6 +82,14 @@ export const VIDEO_FIELDS: readonly BridgeField[] = [
 const FIELD_TARGETS = new Set<string>(VIDEO_FIELDS.map((f) => f.target));
 export const isVideoFieldTarget = (v: unknown): v is VideoFieldTarget => typeof v === 'string' && FIELD_TARGETS.has(v);
 
+/**
+ * Why the host could not sign a spend authorization although the person approved paid generation (patch 0148). Only a short code, never an
+ * amount: the dialog turns it into a plain sentence next to the disabled Hybrid and Full. Unknown codes are dropped by the host adapter.
+ */
+export const SPEND_REFUSED_CODES = ['daily_cap', 'monthly_cap', 'ledger_unavailable'] as const;
+export type SpendRefusedCode = (typeof SPEND_REFUSED_CODES)[number];
+export const isSpendRefusedCode = (v: unknown): v is SpendRefusedCode => typeof v === 'string' && (SPEND_REFUSED_CODES as readonly string[]).includes(v);
+
 /** Proof that the person approved paid generation. Without one, Hybrid and Full stay disabled (UI) and refused (host). */
 export interface SpendAuthorization { approved: true; maxJobs: number; maxSpendUsd: number; authorizationId?: string }
 export function isSpendAuthorization(v: unknown): v is SpendAuthorization {
@@ -105,6 +113,8 @@ export interface CapabilitiesPayload {
   masters: Array<{ id: string; label: string }>;
   maxRows: number;
   spendAuthorization?: SpendAuthorization;
+  /** Set only when no `spendAuthorization` could be issued for a known reason (a spend cap was reached). Explains the disabled paid modes. */
+  spendRefused?: SpendRefusedCode;
   /**
    * Optional protocol extensions this host understands (additive; an older host omits it and the dialog then does not use them):
    * `status` (answers a `status` request with the batch's progress or `unknown-batch`), `retry-all` (`retry-row {all:true}`),
@@ -560,6 +570,7 @@ export function validatePayload(type: BridgeMessageType, p: unknown): string | n
       if (!Array.isArray(p.masters) || p.masters.length > 50 || !p.masters.every((m) => isRecord(m) && str(m.id, 128) && str(m.label, 120))) return 'bad masters';
       if (!Number.isInteger(p.maxRows) || (p.maxRows as number) < 1 || (p.maxRows as number) > MAX_BRIDGE_ROWS) return 'bad maxRows';
       if (p.spendAuthorization !== undefined && !isSpendAuthorization(p.spendAuthorization)) return 'bad spendAuthorization';
+      if (p.spendRefused !== undefined && !isSpendRefusedCode(p.spendRefused)) return 'bad spendRefused';
       if (p.features !== undefined && !(Array.isArray(p.features) && p.features.length <= 16 && p.features.every((f) => str(f, 32)))) return 'bad features';
       return null;
     }

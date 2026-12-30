@@ -67,6 +67,46 @@ describe('PostmillBulkBridgeHost: paid generation is opt-in', () => {
     expect(JSON.parse(((fetchImpl.mock.calls[1] as unknown as [string, RequestInit])[1]).body as string).spend).toEqual({ maxJobs: 3, maxSpendUsd: 1 })
   })
 
+  // Patch 0148: the panel used to keep showing what the person ASKED for after the server lowered it.
+  it('the panel shows the amounts the server approved, not the larger amounts that were requested', async () => {
+    const start = vi.fn(() => () => {})
+    const grant = { approved: true, maxJobs: 6, maxSpendUsd: 2, authorizationId: 'a1' }
+    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ token: 't', expiresAt: 1, spend: grant }) }) as never)
+    const store = createApprovalStore()
+    const el = await mount({ config, loadCatalog: async () => catalogOf(), startBridge: start as never, getApiKey: () => 'k', fetchImpl, generation: { catalog: models, provider: null, store } })
+    act(() => { store.set({ request: hybrid, spend: { maxJobs: 40, maxSpendUsd: 50 }, approvedAt: 1 }) })
+    // Before Bulk Create asks for a token, only the request is known and the panel says so.
+    expect(el.querySelector('[data-testid="bulk-generation-requested"]')!.textContent).toMatch(/You asked for up to 40 jobs and \$50\.00.*can be lower/)
+    expect(el.querySelector('[data-testid="bulk-generation-granted"]')).toBeNull()
+    const issue = (start.mock.calls[0] as unknown as [{ issueToken: (r: unknown) => Promise<unknown> }])[0].issueToken
+    await act(async () => { await issue({ appId: 'smartvid', origin: POSTMILL, batchId: 'batch_0123456789' }) })
+    expect(el.querySelector('[data-testid="bulk-generation-granted"]')!.textContent).toBe('Approved by SmartVideo: up to 6 jobs and $2.00.')
+    expect(el.querySelector('[data-testid="bulk-generation-lowered"]')!.textContent).toMatch(/You asked for up to 40 jobs and \$50\.00/)
+    expect(el.textContent).not.toMatch(/Up to 40 jobs/)
+    // The request that is sent to the server is still the original one; only the display changed.
+    expect(JSON.parse(((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1]).body as string).spend).toEqual({ maxJobs: 40, maxSpendUsd: 50 })
+    expect(store.get()!.spend).toEqual({ maxJobs: 40, maxSpendUsd: 50 })
+  })
+
+  it('the panel says why nothing was approved when a spend cap was reached, and a granted equal amount shows no "lowered" line', async () => {
+    const start = vi.fn(() => () => {})
+    let answer: Record<string, unknown> = { token: 't', expiresAt: 1, spendRefused: 'daily_cap' }
+    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200, json: async () => answer }) as never)
+    const store = createApprovalStore()
+    const el = await mount({ config, loadCatalog: async () => catalogOf(), startBridge: start as never, getApiKey: () => 'k', fetchImpl, generation: { catalog: models, provider: null, store } })
+    act(() => { store.set({ request: hybrid, spend: { maxJobs: 3, maxSpendUsd: 1 }, approvedAt: 1 }) })
+    const issue = (start.mock.calls[0] as unknown as [{ issueToken: (r: unknown) => Promise<unknown> }])[0].issueToken
+    await act(async () => { await issue({ appId: 'smartvid', origin: POSTMILL, batchId: 'batch_0123456789' }) })
+    const refused = el.querySelector('[data-testid="bulk-generation-refused"]')!.textContent!
+    expect(refused).toMatch(/^Daily spend limit reached\. Try again tomorrow or contact support\./)
+    expect(el.querySelector('[data-testid="bulk-generation-granted"]')).toBeNull()
+    answer = { token: 't', expiresAt: 1, spend: { approved: true, maxJobs: 3, maxSpendUsd: 1 } }
+    await act(async () => { await issue({ appId: 'smartvid', origin: POSTMILL, batchId: 'batch_0123456789' }) })
+    expect(el.querySelector('[data-testid="bulk-generation-refused"]')).toBeNull()
+    expect(el.querySelector('[data-testid="bulk-generation-granted"]')!.textContent).toBe('Approved by SmartVideo: up to 3 jobs and $1.00.')
+    expect(el.querySelector('[data-testid="bulk-generation-lowered"]')).toBeNull()
+  })
+
   it('the panel only approves a valid request and shows the estimate; approving fills the store, withdrawing clears it', async () => {
     const store = createApprovalStore()
     const el = await mount({ config, loadCatalog: async () => catalogOf(), startBridge: (() => () => {}) as never, getApiKey: () => 'k', generation: { catalog: models, provider: null, store } })
@@ -91,9 +131,9 @@ describe('PostmillBulkBridgeHost: paid generation is opt-in', () => {
 })
 
 describe('handshake: the real token endpoint (paid generation on) -> capabilities -> a Hybrid batch', () => {
-  const run = async (opts: { env: Record<string, string>; spend: { maxJobs: number; maxSpendUsd: number } | null }) => {
+  const run = async (opts: { env: Record<string, string>; spend: { maxJobs: number; maxSpendUsd: number } | null; ledgerCaps?: { dailyUsd: number; monthlyUsd: number } }) => {
     Object.assign(process.env, { CLERK_SECRET_KEY: 'sk', POSTMILL_BRIDGE_PRIVATE_KEY: PRIV, POSTMILL_URL: POSTMILL, POSTMILL_BRIDGE_PAID_GENERATION: '', POSTMILL_BRIDGE_MAX_JOBS: '', POSTMILL_BRIDGE_MAX_SPEND_USD: '', ...opts.env })
-    const handler = createTokenHandler({ now: () => Date.now(), getLedger: () => createSpendLedger({ store: createInMemoryLedgerStore(), caps: { dailyUsd: 50, monthlyUsd: 100 }, now: Date.now }) })
+    const handler = createTokenHandler({ now: () => Date.now(), getLedger: () => createSpendLedger({ store: createInMemoryLedgerStore(), caps: opts.ledgerCaps ?? { dailyUsd: 50, monthlyUsd: 100 }, now: Date.now }) })
     const fetchImpl = (async (_u: string, init: RequestInit) => {
       const r = await handler({ httpMethod: 'POST', body: init.body as string, auth: { userId: 'user_1', claims: { fea: 'u:smartvideo_full_access' } } })
       return { ok: r.statusCode === 200, status: r.statusCode, json: async () => JSON.parse(r.body) }
@@ -135,6 +175,25 @@ describe('handshake: the real token endpoint (paid generation on) -> capabilitie
       await r.send('hybrid')
       expect(r.calls).toEqual([])
       expect(r.posted.filter((m) => m.type === 'error').map((m) => m.payload.code)).toEqual(['spend-not-authorized'])
+    }
+  })
+
+  // Patch 0148: a spend cap that stops the authorization is explained next to the disabled Hybrid and Full (no amounts, only a short code).
+  it('a reached daily cap leaves the paid modes off and tells the dialog why (spendRefused daily_cap, no amount)', async () => {
+    const r = await run({ env: ENV, spend: { maxJobs: 5, maxSpendUsd: 2 }, ledgerCaps: { dailyUsd: 1, monthlyUsd: 100 } })
+    expect(r.caps.payload.modes).toMatchObject({ free: true, hybrid: false, full: false })
+    expect(r.caps.payload.spendAuthorization).toBeUndefined()
+    expect(r.caps.payload.spendRefused).toBe('daily_cap')
+    expect(JSON.stringify(r.caps.payload)).not.toMatch(/dailyUsd|\bcap\b/i)
+    await r.send('hybrid')
+    expect(r.calls).toEqual([])
+    expect(r.posted.filter((m) => m.type === 'error').map((m) => m.payload.code)).toEqual(['spend-not-authorized'])
+  })
+
+  it('a reached monthly cap says monthly_cap; no request, a granted request and the flag off say nothing about a cap', async () => {
+    expect((await run({ env: ENV, spend: { maxJobs: 5, maxSpendUsd: 2 }, ledgerCaps: { dailyUsd: 50, monthlyUsd: 1 } })).caps.payload.spendRefused).toBe('monthly_cap')
+    for (const r of [await run({ env: ENV, spend: null }), await run({ env: ENV, spend: { maxJobs: 5, maxSpendUsd: 2 } }), await run({ env: {}, spend: { maxJobs: 5, maxSpendUsd: 2 } })]) {
+      expect(r.caps.payload.spendRefused).toBeUndefined()
     }
   })
 

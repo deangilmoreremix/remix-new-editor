@@ -142,7 +142,7 @@ export interface Rig {
 }
 
 export async function makeRig(o: {
-  upload?: boolean | 'fail' | ((n: number) => { url: string; downloadUrl?: string }); spend?: boolean; generate?: HostRuntime<FakeProps>['generate']; onBuild?: (meta: unknown) => void; exporter?: ReturnType<typeof fakeExporter>;
+  upload?: boolean | 'fail' | ((n: number) => { url: string; downloadUrl?: string }); spend?: boolean; spendRefused?: 'daily_cap' | 'monthly_cap' | 'ledger_unavailable'; generate?: HostRuntime<FakeProps>['generate']; onBuild?: (meta: unknown) => void; exporter?: ReturnType<typeof fakeExporter>;
   saveProjects?: HostRuntime<FakeProps>['saveProjects']; keys?: Keys; clock?: Clock; maxRows?: number; apps?: HostVerifierConfig['apps']; queueOptions?: HostRuntime<FakeProps>['queueOptions'];
 } = {}): Promise<Rig> {
   const keys = o.keys ?? await edKeys();
@@ -164,7 +164,7 @@ export async function makeRig(o: {
       issued.push(req);
       const spend = o.spend ? { approved: true as const, maxJobs: 10, maxSpendUsd: 5 } : undefined;
       const t = await signBridgeToken(keys.sign, claims({ iss: req.appId, origin: req.origin, batchId: req.batchId, scope: spend ? ['render', 'generate'] : ['render'], ...(spend ? { spend } : {}) }, clock.t));
-      return { token: t, expiresAt: clock.t + 300_000, spend };
+      return { token: t, expiresAt: clock.t + 300_000, spend, ...(o.spendRefused ? { spendRefused: o.spendRefused } : {}) };
     },
     masters: [{ id: 'master-1', label: 'Master one' }],
     resolveMaster: async (id) => (id === 'master-1' ? { master: id, fields: {} } : null),

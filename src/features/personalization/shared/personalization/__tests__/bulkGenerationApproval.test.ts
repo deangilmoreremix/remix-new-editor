@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { checkApprovalDraft, createApprovalStore, MAX_APPROVABLE_JOBS } from '../bulkGenerationApproval'
+import { checkApprovalDraft, createApprovalStore, MAX_APPROVABLE_JOBS, recordServerAnswer } from '../bulkGenerationApproval'
 import type { ApprovedGeneration, ModelCatalogLike } from '../bulkGeneration'
 
 const catalog: ModelCatalogLike = { find: (id, kind) => (kind === 'image' && id === 'img' ? { id, inputs: { prompt: {} } } : null) }
@@ -18,6 +18,41 @@ describe('approval store', () => {
     expect(seen).toHaveBeenCalledTimes(2)
     off(); store.set(null)
     expect(seen).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('recordServerAnswer (0148): what the server answered, kept next to what was asked', () => {
+  const asked = { maxJobs: 40, maxSpendUsd: 50 }
+  it('keeps the request, records the clamped grant, and notifies once per change', () => {
+    const store = createApprovalStore()
+    const fn = vi.fn(); store.subscribe(fn)
+    recordServerAnswer(store, { spend: { maxJobs: 6, maxSpendUsd: 2 } })
+    expect(store.get()).toBeNull()
+    expect(fn).not.toHaveBeenCalled()
+    store.set({ request: req(), spend: asked, approvedAt: 1 }); fn.mockClear()
+    recordServerAnswer(store, { spend: { maxJobs: 6, maxSpendUsd: 2 } })
+    expect(store.get()).toMatchObject({ spend: asked, granted: { maxJobs: 6, maxSpendUsd: 2 } })
+    expect(store.get()!.refused).toBeUndefined()
+    recordServerAnswer(store, { spend: { maxJobs: 6, maxSpendUsd: 2 } })
+    expect(fn).toHaveBeenCalledTimes(1)
+  })
+  it('records a refusal and clears the grant, and the next answer replaces it', () => {
+    const store = createApprovalStore()
+    store.set({ request: req(), spend: asked, approvedAt: 1 })
+    recordServerAnswer(store, { spend: { maxJobs: 6, maxSpendUsd: 2 } })
+    recordServerAnswer(store, { spendRefused: 'daily_cap' })
+    expect(store.get()!.granted).toBeUndefined()
+    expect(store.get()!.refused).toBe('daily_cap')
+    recordServerAnswer(store, { spend: { maxJobs: 6, maxSpendUsd: 2 } })
+    expect(store.get()!.refused).toBeUndefined()
+    expect(store.get()!.granted).toEqual({ maxJobs: 6, maxSpendUsd: 2 })
+  })
+  it('a fresh approval starts without any server answer', () => {
+    const store = createApprovalStore()
+    store.set({ request: req(), spend: asked, approvedAt: 1 })
+    recordServerAnswer(store, { spend: { maxJobs: 6, maxSpendUsd: 2 } })
+    store.set({ request: req(), spend: { maxJobs: 3, maxSpendUsd: 1 }, approvedAt: 2 })
+    expect(store.get()!.granted).toBeUndefined()
   })
 })
 

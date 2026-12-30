@@ -10,7 +10,7 @@
  * It renders one small status line and nothing else. It never starts when the build has no bridge key / origins.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { isSpendAuthorization, type ActionApprovalPayload, type ActionRequestPayload, type BridgeAppId, type PublishApprovalPayload, type PublishRequestPayload, type SpendAuthorization } from '../../../../../services/postmill/bridge/src/protocol'
+import { isSpendAuthorization, isSpendRefusedCode, type ActionApprovalPayload, type ActionRequestPayload, type BridgeAppId, type PublishApprovalPayload, type PublishRequestPayload, type SpendAuthorization, type SpendRefusedCode } from '../../../../../services/postmill/bridge/src/protocol'
 import { packNativeActionApproval, unpackNativeActionRequest, type WireActionKind } from '../../../../../services/postmill/muapi/src/publish/nativeActionWire'
 import PostmillApprovalDialog from '../../../../../components/modals/PostmillApprovalDialog.jsx'
 import type { HostVerifierConfig } from '../../../../../services/postmill/bridge/src/verifier'
@@ -21,7 +21,7 @@ import { publishMuapiNative, type MuapiNativeDeps } from '../../../../lib/postmi
 import { loadMasterCatalog, type PostmillMasterCatalog } from './postmillMasters'
 import { POSTMILL_BRIDGE_APP_ID, POSTMILL_BRIDGE_TOKEN_ENDPOINT, bridgeConfigFromEnv, paidGenerationFromEnv } from './postmillBridgeConfig'
 import { createBulkGenerate, createStorageGenerationCache, type GenerationKind, type GenerationProvider, type ModelCatalogLike } from './bulkGeneration'
-import { bulkGenerationApprovals, type ApprovalStore } from './bulkGenerationApproval'
+import { bulkGenerationApprovals, recordServerAnswer, type ApprovalStore } from './bulkGenerationApproval'
 import { BulkGenerationApprovalPanel } from './BulkGenerationApprovalPanel'
 import type { DurableBridgeOptions } from './postmillDurableBridge'
 import { createDefaultBatchStore, type BatchStore } from './bulkBatchStore'
@@ -33,7 +33,7 @@ export type PostmillBridgeStatus = 'starting' | 'ready' | 'no-masters' | 'not-co
 /** localStorage, or null where it is blocked (private mode, sandboxed frame). */
 const safeStorage = (): Storage | null => { try { return window.localStorage } catch { return null } }
 
-export interface IssuedBridgeToken { token: string; expiresAt: number; spend?: SpendAuthorization }
+export interface IssuedBridgeToken { token: string; expiresAt: number; spend?: SpendAuthorization; spendRefused?: SpendRefusedCode }
 export interface TokenRequest { appId: BridgeAppId; origin: string; batchId: string }
 
 /** `issueToken` for the bridge: asks this app's backend, authenticated as the signed-in customer. Only token + expiry come back. */
@@ -43,6 +43,8 @@ export function createTokenIssuer(o: {
   fetchImpl?: typeof fetch
   /** Hybrid / Full: the limits the person approved for the next batch. Only a REQUEST: the server clamps it, or refuses, and signs the result. */
   getSpend?: () => { maxJobs: number; maxSpendUsd: number } | null
+  /** Called after a token request that carried a spend request, with what the server answered (signed amounts, or why it signed none). Display only. */
+  onSpendAnswer?: (answer: { spend?: SpendAuthorization; spendRefused?: SpendRefusedCode }) => void
 }): (req: TokenRequest) => Promise<IssuedBridgeToken> {
   return async (req) => {
     const session = await o.getSessionToken?.()
@@ -55,10 +57,14 @@ export function createTokenIssuer(o: {
       body: JSON.stringify({ appId: req.appId, origin: req.origin, batchId: req.batchId, ...(spend ? { spend } : {}) }),
     })
     if (!res.ok) throw new Error(`token endpoint answered ${res.status}`)
-    const body = await res.json().catch(() => null) as { token?: unknown; expiresAt?: unknown; spend?: unknown } | null
+    const body = await res.json().catch(() => null) as { token?: unknown; expiresAt?: unknown; spend?: unknown; spendRefused?: unknown } | null
     if (!body || typeof body.token !== 'string' || typeof body.expiresAt !== 'number') throw new Error('token endpoint answered with an unexpected body')
     // The spend authorization is what the SERVER signed into the token (it echoes it so the dialog can show the limits); a malformed one is dropped.
-    return { token: body.token, expiresAt: body.expiresAt, ...(isSpendAuthorization(body.spend) ? { spend: body.spend } : {}) }
+    const spendOut = isSpendAuthorization(body.spend) ? body.spend : undefined
+    // `spendRefused` is only the reason code for "no authorization" (a spend cap was reached); an unknown code is dropped.
+    const refusedOut = !spendOut && isSpendRefusedCode(body.spendRefused) ? body.spendRefused : undefined
+    if (spend) o.onSpendAnswer?.({ ...(spendOut ? { spend: spendOut } : {}), ...(refusedOut ? { spendRefused: refusedOut } : {}) })
+    return { token: body.token, expiresAt: body.expiresAt, ...(spendOut ? { spend: spendOut } : {}), ...(refusedOut ? { spendRefused: refusedOut } : {}) }
   }
 }
 
@@ -259,6 +265,7 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
             getSessionToken: () => (latest.current.getSessionToken ? latest.current.getSessionToken() : Promise.resolve(null)),
             fetchImpl: p.fetchImpl,
             getSpend: generation ? () => generation.store.get()?.spend ?? null : undefined,
+            onSpendAnswer: generation ? (answer) => recordServerAnswer(generation.store, answer) : undefined,
           }),
           // Hybrid / Full: the ledger-backed hook. It runs only for a batch whose verified token carries a spend authorization.
           generate: generation ? createBulkGenerate({ getApproved: () => generation.store.get()?.request ?? null, catalog: generation.catalog, provider: generation.provider, cache: createStorageGenerationCache(typeof window !== 'undefined' ? safeStorage() : null) }) : undefined,

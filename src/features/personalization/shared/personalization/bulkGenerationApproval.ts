@@ -6,9 +6,19 @@
  * Identical in remix-new-editor and OpenHiggsBolt.
  */
 import { MAX_PROMPT_CHARS, estimateBulkGeneration, validateApproved, type ApprovedGeneration, type GenerationEstimate, type ModelCatalogLike } from './bulkGeneration'
+import type { SpendRefusedCode } from '../../../../../services/postmill/bridge/src/protocol'
 
 export interface BatchSpendRequest { maxJobs: number; maxSpendUsd: number }
-export interface ApprovedBulkGeneration { request: ApprovedGeneration; spend: BatchSpendRequest; approvedAt: number }
+export interface ApprovedBulkGeneration {
+  request: ApprovedGeneration
+  /** What the person ASKED for. The server clamps it (or refuses); `granted` / `refused` hold its answer. */
+  spend: BatchSpendRequest
+  approvedAt: number
+  /** The amounts the server actually signed for the latest Bulk Create session (patch 0148). Absent until Bulk Create has asked for a token. */
+  granted?: BatchSpendRequest
+  /** Why the server signed no spend authorization (a spend cap was reached). Mutually exclusive with `granted`. */
+  refused?: SpendRefusedCode
+}
 
 /** Hard ceiling in the UI. The server clamps (and may refuse) independently. */
 export const MAX_APPROVABLE_JOBS = 500
@@ -27,6 +37,20 @@ export function createApprovalStore(): ApprovalStore {
     set(value) { current = value; for (const fn of [...subs]) fn() },
     subscribe(fn) { subs.add(fn); return () => { subs.delete(fn) } },
   }
+}
+
+/**
+ * Record what the token endpoint answered for the current approval: the amounts it signed (maybe lower than the request) or the reason it
+ * signed none. Display only: the limits that count are the ones inside the signed token. No-op when nothing is approved (withdrawn meanwhile).
+ */
+export function recordServerAnswer(store: ApprovalStore, answer: { spend?: BatchSpendRequest | null; spendRefused?: SpendRefusedCode }): void {
+  const cur = store.get()
+  if (!cur) return
+  const granted = answer.spend ? { maxJobs: answer.spend.maxJobs, maxSpendUsd: answer.spend.maxSpendUsd } : undefined
+  const refused = granted ? undefined : answer.spendRefused
+  if (cur.granted?.maxJobs === granted?.maxJobs && cur.granted?.maxSpendUsd === granted?.maxSpendUsd && cur.refused === refused) return
+  const { granted: _g, refused: _r, ...rest } = cur
+  store.set({ ...rest, ...(granted ? { granted } : {}), ...(refused ? { refused } : {}) })
 }
 
 /** The store the Bulk Create host and its approval panel share. */
