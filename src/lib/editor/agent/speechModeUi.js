@@ -37,6 +37,9 @@ export function createModeController(api) {
   ui.speakerVoices = ui.speakerVoices || {};
   ui.approvedFacts = ui.approvedFacts || new Set();
   ui.replacePicture = ui.replacePicture || {};
+  ui.semanticPhrase = ui.semanticPhrase || {};
+  ui.pic = ui.pic || {};
+  ui.footage = ui.footage || {};
   ui.hybridVolume = ui.hybridVolume ?? 0.25;
   ui.human = ui.human || null;
   ui.note = ui.note || '';
@@ -76,6 +79,12 @@ export function createModeController(api) {
     else if (id === 'speakers') ui.segs = [makeSegment({ speaker: 'Speaker 1' }), makeSegment({ speaker: 'Speaker 2' })];
     else if (id === 'bookends') ui.segs = bookendSegments();
     else if (id === 'website') loadFacts();
+    else if (id === 'words') {
+      // hand over to the Personalize window's transcript editor (it rebuilds the video's own soundtrack with the changed words)
+      const ok = services.personalizeWords?.();
+      if (ok !== false) { api.close?.(); return; }
+      ui.segs = []; ui.note = 'The word editor is not open in this window.';
+    }
     else if (id === 'dub' || id === 'multilingual') {
       ui.segs = [];
       const ok = id === 'dub' ? services.openDub?.() : services.openBatch?.();
@@ -192,6 +201,7 @@ export function createModeController(api) {
         ${s.cue?.imageUrl ? `<span>Shows a picture of “${esc(s.cue.phrase)}” when it is spoken${s.cue.imageFrom ? '' : ''}</span>` : ''}
         ${prov.length ? `<span>Source: ${prov.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\//, '').slice(0, 48))}</a>`).join(', ')}</span>` : s.provenance?.some((p) => p.kind === 'typed') ? '<span>Source: what you typed</span>' : ''}
       </div>
+      ${meaningHtml(s)}
       <div class="speech-seg__actions">
         ${s.origin === 'generated' || s.approved ? `<label><input type="checkbox" data-seg-approve="${s.id}" ${s.approved ? 'checked' : ''}/> Approve</label>` : ''}
         ${canRegenerate(s) ? `<button type="button" class="speech-modal__ghost" data-act="seg-regen" data-id="${s.id}">↻ Write again</button>` : ''}
@@ -230,16 +240,88 @@ export function createModeController(api) {
     return `<div class="speech-facts__swap"><label>Picture shown <select data-replace-picture="${esc(f.key)}"><option value="">Recommended: this fact’s own picture</option>${choices.map((c) => `<option value="${esc(c.key)}"${c.key === cur ? ' selected' : ''}>Use the picture of: ${esc(c.label)} (${esc(c.kind)})</option>`).join('')}</select></label>${shown ? `<small data-replaced-from>Replaced by a picture read from <a href="${esc(safeHttp(shown.sourceUrl))}" target="_blank" rel="noopener noreferrer">${esc(shown.sourceUrl.replace(/^https?:\/\//, '').slice(0, 40))}</a></small>` : ''}</div>`;
   }
 
+
+  // ---- meaning, not exact words: which picture and which scene fit a line ---------------------------------------------------------------
+
+  const factKeyOf = (s) => (s.provenance || []).find((p) => (p.kind === 'product' || p.kind === 'service') && p.key)?.key;
+  const sceneNo = (id) => String(id).replace(/^scene-/, '');
+  /** The pictures a product or service line can show: its own and the other verified pictures of the same website. */
+  function pictureItems(fk) {
+    const own = (ui.facts || []).find((f) => f.key === fk);
+    if (!own) return [];
+    return [{ id: fk, label: `${sanitizeUntrusted(own.name || own.kind, 60)}${own.text ? ` ${sanitizeUntrusted(own.text, 80)}` : ''}`, imageUrl: own.imageUrl },
+      ...pictureChoices(fk, ui.facts || []).map((c) => ({ id: c.key, label: c.label, imageUrl: c.imageUrl }))].filter((i) => i.imageUrl);
+  }
+  const nameOf = (items, id) => String(items.find((i) => i.id === id)?.label || id).split(' ').slice(0, 4).join(' ');
+  function meaningHtml(s) {
+    const parts = [];
+    const fk = factKeyOf(s);
+    if (ui.mode === 'website' && services.rankPictures && fk && s.cue?.imageUrl && ui.approvedFacts.has(fk)) {
+      const p = ui.pic[s.id];
+      const items = pictureItems(fk);
+      const cur = ui.semanticPhrase[fk] ? (ui.replacePicture[fk] || fk) : null;
+      let res = '';
+      if (p?.result) {
+        const r = p.result;
+        res = `<div data-picture-match="${s.id}" data-method="${r.method}"><p class="speech-modal__note" data-picture-summary>${r.best ? `The picture that fits this sentence best: ${esc(nameOf(items, r.best.id))} (${esc(r.best.band)} fit, ${esc(String(r.best.score))}, compared by ${r.best.method === 'picture' ? 'what the pictures show' : 'their names'}).` : esc(r.reason || 'No picture fits this sentence.')}${r.best && r.reason ? ` ${esc(r.reason)}` : ''}</p>
+          <ol class="speech-seg__fits">${r.rows.map((x) => `<li data-pic-row="${esc(x.id)}" data-rank="${x.rank}" data-band="${x.band}" data-method="${x.method}">${esc(nameOf(items, x.id))} · ${esc(x.band)} fit (${esc(String(x.score))}) · by ${x.method === 'picture' ? 'picture' : 'name'}${x.id === cur ? ' · shown from the start of this sentence' : ` <button type="button" class="speech-modal__ghost" data-act="use-picture" data-id="${s.id}" data-pick="${esc(x.id)}">Show this picture when the sentence starts</button>`}</li>`).join('')}</ol></div>`;
+      }
+      parts.push(`<div class="speech-seg__meaning"><button type="button" class="speech-modal__ghost" data-act="match-picture" data-id="${s.id}"${p?.busy ? ' disabled' : ''}>${p?.busy ? 'Comparing…' : 'Which picture fits this sentence?'}</button>${res}</div>`);
+    }
+    const fo = footageHtml(s.id);
+    if (fo) parts.push(fo);
+    return parts.join('');
+  }
+  /** Which scene of the video the person analysed fits a line (advice: the line is not moved). */
+  function footageHtml(id) {
+    if (!services.recommendFootage) return '';
+    const f = ui.footage[id];
+    let res = '';
+    if (f?.result) {
+      const r = f.result;
+      const scn = (sid) => r.scenes?.find((x) => x.id === sid);
+      const when = (sid) => { const x = scn(sid); return x ? `${Number(x.startSec).toFixed(1)}–${Number(x.endSec).toFixed(1)} s` : ''; };
+      res = `<div data-footage-result="${id}" data-method="${r.method}"><p class="speech-modal__note" data-footage-summary>${r.best ? `Footage that fits this line best: scene ${esc(sceneNo(r.best.id))} (${esc(when(r.best.id))}), ${esc(r.best.band)} fit, compared by ${r.best.method === 'picture' ? 'what the scene shows' : 'what the scene is about'}.` : esc(r.reason || 'No scene fits this line.')}${r.best && r.reason ? ` ${esc(r.reason)}` : ''} <small>From ${esc(r.source || 'the analysed video')}. Advice only: nothing was moved.</small></p>
+        <ol class="speech-seg__fits">${r.rows.map((x) => `<li data-scene="${esc(x.id)}" data-rank="${x.rank}" data-band="${x.band}" data-method="${x.method}">Scene ${esc(sceneNo(x.id))} · ${esc(when(x.id))} · ${esc(x.band)} fit (${esc(String(x.score))}) · by ${x.method === 'picture' ? 'picture' : 'words'}</li>`).join('')}</ol></div>`;
+    }
+    return `<div class="speech-seg__footage" data-footage="${id}"><button type="button" class="speech-modal__ghost" data-act="footage" data-id="${id}"${f?.busy ? ' disabled' : ''}>${f?.busy ? 'Looking…' : 'Which scene of the video fits this line?'}</button>${res}</div>`;
+  }
+  async function matchPicture(id) {
+    const s = seg(id); const fk = s && factKeyOf(s);
+    if (!s || !fk || ui.pic[id]?.busy) return;
+    ui.pic[id] = { busy: true }; draw();
+    try { ui.pic[id] = { result: await services.rankPictures(s.text, pictureItems(fk)) }; }
+    catch (e) { ui.pic[id] = { result: { method: 'none', rows: [], best: null, reason: `The pictures could not be compared: ${e instanceof Error ? e.message : String(e)}` } }; }
+    draw();
+  }
+  function pickPicture(id, pick) {
+    const s = seg(id); const fk = s && factKeyOf(s);
+    if (!s || !fk) return;
+    if (pick === fk) delete ui.replacePicture[fk]; else ui.replacePicture[fk] = pick;
+    // the picture appears when this sentence starts: its first words are what the plan waits for
+    ui.semanticPhrase[fk] = s.text;
+    draw();
+  }
+  async function recommendFootage(id) {
+    const text = id === 'main' ? d.text : seg(id)?.text;
+    if (!text || ui.footage[id]?.busy) return;
+    ui.footage[id] = { busy: true }; draw();
+    try { ui.footage[id] = { result: await services.recommendFootage(text) }; }
+    catch (e) { ui.footage[id] = { result: { method: 'none', rows: [], best: null, reason: `The scenes could not be compared: ${e instanceof Error ? e.message : String(e)}`, scenes: [] } }; }
+    draw();
+  }
+
   function factsHtml() {
     const facts = ui.facts || [];
     const shotBtn = services.siteShot && ui.typed?.website && !facts.some((f) => f.kind === 'screenshot') ? `<div class="speech-modal__row"><button type="button" class="speech-modal__ghost" data-act="site-shot"${ui.shotBusy ? ' disabled' : ''}>${ui.shotBusy ? 'Taking the screenshot…' : 'Take a screenshot of the website'}</button>${ui.shotError ? `<span class="speech-modal__note" data-shot-error>${esc(ui.shotError)}</span>` : ''}</div>` : '';
     if (!facts.length) return `${shotBtn}<p class="speech-modal__empty">No website facts yet. Find a business in the Personalize window; what the website published (products, services, offers, reviews) appears here to approve.</p>`;
-    const kinds = [['logo', 'Logo'], ['screenshot', 'Website screenshot'], ['product', 'Products'], ['service', 'Services'], ['offer', 'Offers'], ['testimonial', 'Reviews'], ['cta', 'Calls to action']];
+    const kinds = [['logo', 'Logo'], ['screenshot', 'Website screenshot'], ['product', 'Products'], ['service', 'Services'], ['offer', 'Offers'], ['testimonial', 'Reviews'], ['owner', 'Owner named on the website'], ['cta', 'Calls to action']];
     return `<div class="speech-facts" data-facts>${shotBtn}<p class="speech-modal__hint">Tick what may be said. Nothing is used until you tick it, and only facts with a page address. The website’s words are shown as plain text and are never treated as instructions.</p>
       ${kinds.map(([k, title]) => { const list = facts.filter((f) => f.kind === k); return list.length ? `<fieldset class="speech-facts__group"><legend>${title}</legend>${list.map((f) => {
         const problem = factProblem(f); const url = safeHttp(f.sourceUrl);
         const shown = sanitizeUntrusted(f.name || f.text, 120);
-        return `<label class="speech-facts__row${problem ? ' is-blocked' : ''}"><input type="checkbox" data-fact="${esc(f.key)}" ${ui.approvedFacts.has(f.key) ? 'checked' : ''} ${problem ? 'disabled' : ''}/> <span>${esc(shown)}${f.author ? ` — ${esc(sanitizeUntrusted(f.author, 40))}` : ''}</span>
+        const personNote = f.kind === 'owner' ? '<small data-owner-note>A person the website names. Tick only if they agree to be named in this video: nothing is said about them until you do.</small>' : '';
+        return `${personNote}<label class="speech-facts__row${problem ? ' is-blocked' : ''}"><input type="checkbox" data-fact="${esc(f.key)}" ${ui.approvedFacts.has(f.key) ? 'checked' : ''} ${problem ? 'disabled' : ''}/> <span>${esc(shown)}${f.author ? ` — ${esc(sanitizeUntrusted(f.author, 40))}` : ''}</span>
           <small>${problem ? esc(problem) : url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url.replace(/^https?:\/\//, '').slice(0, 40))}</a>` : ''}${f.imageUrl ? ` · picture ${f.imageFrom === 'discovered-photo' ? 'matched by name' : 'from the page'}` : ''}</small></label>${swapHtml(f, problem)}`; }).join('')}</fieldset>` : ''; }).join('')}
       ${ui.skipped?.length ? `<p class="speech-modal__note">Left out: ${ui.skipped.map((s) => esc(`${s.key} (${s.reason})`)).join('; ')}.</p>` : ''}</div>`;
   }
@@ -360,7 +442,7 @@ export function createModeController(api) {
     draw();
   }
   /** Extras that sit under the Text box in the text modes. */
-  function textExtraHtml() { return ui.mode === 'hybrid' ? hybridHtml() : ''; }
+  function textExtraHtml() { return (ui.mode === 'hybrid' ? hybridHtml() : '') + (services.recommendFootage ? footageHtml('main') : ''); }
 
   const showsTextBox = () => isText();
   const showsVoiceSettings = () => ui.mode !== 'human';
@@ -561,7 +643,7 @@ export function createModeController(api) {
       if (ui.mode === 'website' && services.cueLayers) {
         const keys = new Set((seg.provenance || []).map((p) => p.key).filter(Boolean));
         const cl = services.cueLayers();
-        const plan = planBusinessCues({ facts: (ui.facts || []).filter((f) => keys.has(f.key)), approved: [...keys].filter((k) => ui.approvedFacts.has(k)), replace: ui.replacePicture, pool: ui.facts || [], typed: ui.typed || {}, layers: cl.layers, takenLayers, timing, language: language(), fps: cl.fps, trackStartSec: startSec, totalFrames: 0 })  // the video length is checked once every line is added (the timeline may grow to hold them): see addCues;
+        const plan = planBusinessCues({ facts: (ui.facts || []).filter((f) => keys.has(f.key)), approved: [...keys].filter((k) => ui.approvedFacts.has(k)), replace: ui.replacePicture, phraseFor: ui.semanticPhrase, pool: ui.facts || [], typed: ui.typed || {}, layers: cl.layers, takenLayers, timing, language: language(), fps: cl.fps, trackStartSec: startSec, totalFrames: 0 })  // the video length is checked once every line is added (the timeline may grow to hold them): see addCues;
         for (const c of plan.cues) takenLayers.push(c.layerId);
         for (const c of plan.cues) cueRows.push({ planned: true, kind: c.kind, layerId: c.layerId, apply: c.apply, startFrame: c.startFrame, endFrame: c.endFrame, startSec: c.startSec, endSec: c.endSec, source: c.timingSource, provenance: c.provenance, alt: c.phrase });
         if (plan.skipped) warnings.push(plan.skipped);
@@ -779,6 +861,9 @@ export function createModeController(api) {
       case 'seg-remove': ui.segs = ui.segs.filter((s) => s.id !== id); draw(); return true;
       case 'seg-add': ui.segs.push(makeSegment({ speaker: ui.segs.at(-1)?.speaker || 'Speaker 1' })); draw(); return true;
       case 'site-shot': siteShot(); return true;
+      case 'match-picture': matchPicture(id); return true;
+      case 'use-picture': pickPicture(id, t.closest('[data-pick]')?.dataset.pick); return true;
+      case 'footage': recommendFootage(id); return true;
       case 'hear-name': hearName(t.closest('[data-name-token]')?.dataset.nameToken); return true;
       case 'llm-write': llmWrite(); return true;
       case 'llm-stop': ui.llm?.ctl?.abort(); return true;

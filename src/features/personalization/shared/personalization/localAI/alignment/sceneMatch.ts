@@ -44,7 +44,19 @@ export function sentenceTimes(info: Pick<SpeechTrackInfo, 'words' | 'script'>): 
   {
     let n = 0
     for (const part of info.script.split(/(?<=[.!?。！？])\s*/u).map((p) => p.trim()).filter(Boolean)) { n += wordsOf(part).length; scriptEnds.add(n) }
-    if (n !== info.words.length) scriptEnds.clear()
+    if (n !== info.words.length) {
+      // the recogniser split some tokens differently (a phone number, "$50"): end each sentence on the next timed word that is the sentence's last word
+      scriptEnds.clear()
+      const key = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
+      let cursor = 0
+      for (const part of info.script.split(/(?<=[.!?。！？])\s*/u).map((p) => p.trim()).filter(Boolean)) {
+        const last = key(part.split(/\s+/).filter((t) => key(t)).pop() ?? '')
+        if (!last) continue
+        let at = -1
+        for (let i = cursor; i < info.words.length; i++) { if (key(info.words[i].word) === last) { at = i; break } }
+        if (at >= 0) { scriptEnds.add(at + 1); cursor = at + 1 }
+      }
+    }
   }
   info.words.forEach((w, i) => { if (END.test(w.word) || scriptEnds.has(i + 1)) flush(i + 1) })
   flush(info.words.length)

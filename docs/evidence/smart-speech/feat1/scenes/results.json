@@ -1,0 +1,161 @@
+{
+  "result": {
+    "cachedAnalysis": true,
+    "scenes": [
+      "Scene 1 · 0:00.0–0:03.8 · 3.8s · title · silent Cut confidence: High (100%) On screen: “DENTAL CHAIR” (headline, read at 96%) Service settings (suggestion): den",
+      "Scene 2 · 0:03.8–0:07.8 · 4.0s · title · silent Cut confidence: High (100%) On screen: “TEETH WHITENING” (headline, read at 96%) Service settings (suggestion): ",
+      "Scene 3 · 0:07.8–0:12.0 · 4.3s · text · silent Cut confidence: High (100%) On screen: “CONTACT US” (cta, read at 95%) Activities (suggestion): person talking on"
+    ],
+    "summary": "640×360, 12.0s · 3 scenes · no sound · reused from this browser’s saved analysis",
+    "footage": {
+      "method": "picture",
+      "summary": "Footage that fits this line best: scene 2 (3.8–7.8 s), strong fit, compared by what the scene shows. From the analysed video (3 scenes). Advice only: nothing was moved.",
+      "rows": [
+        {
+          "scene": "scene-2",
+          "rank": 1,
+          "band": "strong",
+          "method": "picture",
+          "text": "Scene 2 · 3.8–7.8 s · strong fit (0.274) · by picture"
+        },
+        {
+          "scene": "scene-3",
+          "rank": 2,
+          "band": "possible",
+          "method": "picture",
+          "text": "Scene 3 · 7.8–12.0 s · possible fit (0.255) · by picture"
+        },
+        {
+          "scene": "scene-1",
+          "rank": 3,
+          "band": "possible",
+          "method": "picture",
+          "text": "Scene 1 · 0.0–3.8 s · possible fit (0.247) · by picture"
+        }
+      ]
+    },
+    "footageOther": [
+      {
+        "text": "whiten your smile",
+        "summary": "Footage that fits this line best: scene 2 (3.8–7.8 s), possible fit, compared by what the scene shows. From the analysed video (3 scenes). Advice only: nothing was moved.",
+        "top": "scene-2"
+      },
+      {
+        "text": "get in touch with us",
+        "summary": "Footage that fits this line best: scene 3 (7.8–12.0 s), possible fit, compared by what the scene shows. From the analysed video (3 scenes). Advice only: nothing was moved.",
+        "top": "scene-3"
+      }
+    ],
+    "timingLabel": "Timing verified (transcribed, confidence 0.73). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+    "dialogs": [
+      "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+    ],
+    "status": "Added to the audio mix as a voiceover. Fitted: Sped up 1.03×, Stretched 1.01× (pitch kept) · 5.0 s of room the whole video. Warning: The recogniser only matched 8 of 12 script words. \"Align to script\" fits the known script to the audio and is more reliable for this language. Scenes: sentence 1 in scene 1, sentence 2 in scene 1 (runs across scene 1 and scene 2), sentence 3 in scene 2; “Acme Dental” in scene 1. Captions were created from the spoken words. 2 on-screen items now appear when spoken: logo at 0.73 s, businessName at 0.73 s.",
+    "addPlan": {
+      "id": "speech",
+      "startSec": 0,
+      "scenes": [
+        {
+          "id": "scene-1",
+          "startFrame": 0,
+          "endFrame": 113,
+          "words": 9,
+          "captions": 2,
+          "cues": 2
+        },
+        {
+          "id": "scene-2",
+          "startFrame": 113,
+          "endFrame": 233,
+          "words": 3,
+          "captions": 1,
+          "cues": 0
+        },
+        {
+          "id": "scene-3",
+          "startFrame": 233,
+          "endFrame": 360,
+          "words": 0,
+          "captions": 0,
+          "cues": 0
+        }
+      ],
+      "words": 12,
+      "first": {
+        "w": "Welcome",
+        "s": 0.335,
+        "e": 0.67
+      },
+      "last": {
+        "w": "today",
+        "s": 4.791,
+        "e": 4.968
+      }
+    },
+    "sync": {
+      "sentences": [
+        {
+          "sentence": 0,
+          "scene": "scene-1",
+          "straddles": "false",
+          "text": "Sentence 1 (“Welcome to Acme Dental”, 0.34 s to 1.81 s) is heard in scene 1."
+        },
+        {
+          "sentence": 1,
+          "scene": "scene-1",
+          "straddles": "true",
+          "text": "Sentence 2 (“Teeth whitening for fifty dollars”, 1.81 s to 3.96 s) is heard in scene 1; it runs across scene 1 and scene 2."
+        },
+        {
+          "sentence": 2,
+          "scene": "scene-2",
+          "straddles": "false",
+          "text": "Sentence 3 (“Contact us today”, 3.96 s to 4.97 s) is heard in scene 2."
+        }
+      ],
+      "phrases": [
+        "“Acme Dental” is spoken at 0.83 s in scene 1, sentence 1"
+      ]
+    },
+    "syncPlan": {
+      "scenes": [
+        {
+          "id": "scene-1",
+          "startFrame": 0,
+          "endFrame": 113,
+          "words": 9,
+          "captions": 2,
+          "cues": 1
+        },
+        {
+          "id": "scene-2",
+          "startFrame": 113,
+          "endFrame": 233,
+          "words": 3,
+          "captions": 1,
+          "cues": 0
+        },
+        {
+          "id": "scene-3",
+          "startFrame": 233,
+          "endFrame": 360,
+          "words": 0,
+          "captions": 0,
+          "cues": 0
+        }
+      ],
+      "cues": 1
+    }
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3481",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "placeholder.supabase.co",
+    "wise-yeti-37.clerk.accounts.dev"
+  ],
+  "paid": []
+}

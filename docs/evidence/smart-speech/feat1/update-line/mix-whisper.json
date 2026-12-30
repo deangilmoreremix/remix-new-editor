@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 0.82,
+      "expected": "Welcome to Acme Dental. Teeth whitening for 75 dollars. Call us today.",
+      "heard": "Welcome to Aki Dental, Teeth whitening for $75. Call us today."
+    }
+  ]
+}

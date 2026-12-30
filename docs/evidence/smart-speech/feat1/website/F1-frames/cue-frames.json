@@ -1,0 +1,292 @@
+{
+  "video": "F1.mp4",
+  "transcript": " Welcome to Acadental in 12 Main Street Springfield. Heal an infected tooth, ask about our root canal treatment. Meet Maria Whitfield, the owner and lead dentist of Acadental. Visit Acadental.test. Call 1-5550-2020.",
+  "words": [
+    {
+      "word": "Welcome",
+      "startSec": 0.36,
+      "endSec": 0.76
+    },
+    {
+      "word": "to",
+      "startSec": 0.76,
+      "endSec": 0.94
+    },
+    {
+      "word": "Acadental",
+      "startSec": 0.94,
+      "endSec": 1.68
+    },
+    {
+      "word": "in",
+      "startSec": 1.68,
+      "endSec": 1.98
+    },
+    {
+      "word": "12",
+      "startSec": 1.98,
+      "endSec": 2.38
+    },
+    {
+      "word": "Main",
+      "startSec": 2.38,
+      "endSec": 2.82
+    },
+    {
+      "word": "Street",
+      "startSec": 2.82,
+      "endSec": 3.32
+    },
+    {
+      "word": "Springfield.",
+      "startSec": 3.32,
+      "endSec": 4.24
+    },
+    {
+      "word": "Heal",
+      "startSec": 4.42,
+      "endSec": 4.8
+    },
+    {
+      "word": "an",
+      "startSec": 4.8,
+      "endSec": 5.3
+    },
+    {
+      "word": "infected",
+      "startSec": 5.3,
+      "endSec": 5.6
+    },
+    {
+      "word": "tooth,",
+      "startSec": 5.6,
+      "endSec": 5.96
+    },
+    {
+      "word": "ask",
+      "startSec": 6.16,
+      "endSec": 6.44
+    },
+    {
+      "word": "about",
+      "startSec": 6.44,
+      "endSec": 6.78
+    },
+    {
+      "word": "our",
+      "startSec": 6.78,
+      "endSec": 7.1
+    },
+    {
+      "word": "root",
+      "startSec": 7.1,
+      "endSec": 7.44
+    },
+    {
+      "word": "canal",
+      "startSec": 7.44,
+      "endSec": 8.02
+    },
+    {
+      "word": "treatment.",
+      "startSec": 8.02,
+      "endSec": 8.08
+    },
+    {
+      "word": "Meet",
+      "startSec": 9.28,
+      "endSec": 9.74
+    },
+    {
+      "word": "Maria",
+      "startSec": 9.74,
+      "endSec": 9.94
+    },
+    {
+      "word": "Whitfield,",
+      "startSec": 9.94,
+      "endSec": 10.58
+    },
+    {
+      "word": "the",
+      "startSec": 10.66,
+      "endSec": 10.94
+    },
+    {
+      "word": "owner",
+      "startSec": 10.94,
+      "endSec": 11.2
+    },
+    {
+      "word": "and",
+      "startSec": 11.2,
+      "endSec": 11.42
+    },
+    {
+      "word": "lead",
+      "startSec": 11.42,
+      "endSec": 11.88
+    },
+    {
+      "word": "dentist",
+      "startSec": 11.88,
+      "endSec": 12.16
+    },
+    {
+      "word": "of",
+      "startSec": 12.16,
+      "endSec": 12.44
+    },
+    {
+      "word": "Acadental.",
+      "startSec": 12.44,
+      "endSec": 13.36
+    },
+    {
+      "word": "Visit",
+      "startSec": 13.66,
+      "endSec": 14.04
+    },
+    {
+      "word": "Acadental",
+      "startSec": 14.04,
+      "endSec": 14.62
+    },
+    {
+      "word": ".test.",
+      "startSec": 14.62,
+      "endSec": 15.2
+    },
+    {
+      "word": "Call",
+      "startSec": 15.5,
+      "endSec": 15.8
+    },
+    {
+      "word": "1",
+      "startSec": 15.8,
+      "endSec": 16.08
+    },
+    {
+      "word": "-5550",
+      "startSec": 16.08,
+      "endSec": 18.8
+    },
+    {
+      "word": "-2020.",
+      "startSec": 18.8,
+      "endSec": 20.32
+    }
+  ],
+  "cues": [
+    {
+      "kind": "service",
+      "spoken": [
+        "Heal",
+        "Heel",
+        "Hill",
+        "Healing"
+      ],
+      "show": [
+        "ROOTCANAL"
+      ],
+      "region": [
+        0.25,
+        0.54,
+        0.75,
+        0.85
+      ],
+      "startSec": 4.33,
+      "heardAt": {
+        "word": "Heal",
+        "startSec": 4.42,
+        "endSec": 4.8
+      },
+      "offsetSec": -0.09,
+      "appearsAt": 4.53,
+      "appearsAfterCueSec": 0.2,
+      "stableBefore": true,
+      "before": {
+        "file": "cue0-service-before.png",
+        "text": "ASoARR 6d WISTS) PLAIREICA fe SARIN So WINEY FASRAE BINA NIRAT"
+      },
+      "after": {
+        "file": "cue0-service-after.png",
+        "text": "ROOTCANAL"
+      },
+      "afterT": 5.53,
+      "shownAfter": [
+        "ROOTCANAL"
+      ],
+      "shownBefore": [],
+      "pixelChange": 73.3,
+      "curve": [
+        {
+          "t": 3.73,
+          "diff": 0
+        },
+        {
+          "t": 3.93,
+          "diff": 0
+        },
+        {
+          "t": 4.13,
+          "diff": 0
+        },
+        {
+          "t": 4.33,
+          "diff": 0
+        },
+        {
+          "t": 4.53,
+          "diff": 73.3
+        },
+        {
+          "t": 4.73,
+          "diff": 73.15
+        },
+        {
+          "t": 4.93,
+          "diff": 73.16
+        },
+        {
+          "t": 5.13,
+          "diff": 73.05
+        },
+        {
+          "t": 5.33,
+          "diff": 73.05
+        },
+        {
+          "t": 5.53,
+          "diff": 73.05
+        },
+        {
+          "t": 5.73,
+          "diff": 73.05
+        },
+        {
+          "t": 5.93,
+          "diff": 73.05
+        },
+        {
+          "t": 6.13,
+          "diff": 73.05
+        },
+        {
+          "t": 6.33,
+          "diff": 73.05
+        },
+        {
+          "t": 6.53,
+          "diff": 73.05
+        },
+        {
+          "t": 6.73,
+          "diff": 73.05
+        }
+      ],
+      "verdict": "PASS"
+    }
+  ]
+}

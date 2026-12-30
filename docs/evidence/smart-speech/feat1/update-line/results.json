@@ -1,0 +1,247 @@
+{
+  "result": {
+    "tracksBefore": 1,
+    "before": [
+      {
+        "id": "qa-pass-stale-audio_myals0dx_3fge1",
+        "status": "pass",
+        "text": ""
+      }
+    ],
+    "stale": {
+      "id": "qa-stale-audio_myals0dx_3fge1",
+      "status": "warn",
+      "text": "! Voiceover: says the current details. Changed since this line was made: “$50” is now “$75”; “Teeth whitening for $50” is now “Teeth whitening for $75”. The voice still says the old ones. Open Smart Speech with the line updated, then press Preview and Add. UPDATE THE SPOKEN LINE"
+    },
+    "buttonLabel": "UPDATE THE SPOKEN LINE",
+    "windowText": "Welcome to Acme Dental. Teeth whitening for $75. Call us today.",
+    "actionResult": "Opened Smart Speech with 1 sentence updated ($50 → $75, Teeth whitening for $50 → Teeth whitening for $75).",
+    "tracksAfter": 1,
+    "after": [
+      {
+        "id": "qa-pass-stale-audio_myalt304_884rp",
+        "status": "pass",
+        "text": ""
+      }
+    ],
+    "whisper": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 0.82,
+          "expected": "Welcome to Acme Dental. Teeth whitening for 75 dollars. Call us today.",
+          "heard": "Welcome to Aki Dental, Teeth whitening for $75. Call us today."
+        }
+      ]
+    }
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3481",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "placeholder.supabase.co",
+    "wise-yeti-37.clerk.accounts.dev"
+  ],
+  "paid": [],
+  "log": [
+    {
+      "t": "2026-12-30T20:43:24.476Z",
+      "k": "console.error",
+      "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+    },
+    {
+      "t": "2026-12-30T20:43:24.761Z",
+      "k": "http 403",
+      "v": "http://127.0.0.1:3481/functions/v1/muapi-proxy"
+    },
+    {
+      "t": "2026-12-30T20:43:25.705Z",
+      "k": "worker",
+      "v": "blob:http://127.0.0.1:3481/f378538e-7430-46e4-91f9-4e7e09efe7a8"
+    },
+    {
+      "t": "2026-12-30T20:43:25.851Z",
+      "k": "requestfailed",
+      "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-30T20:43:26.104Z",
+      "k": "worker",
+      "v": "blob:http://127.0.0.1:3481/01e10b32-3d5a-4f7a-956b-8a34b4f6bf1f"
+    },
+    {
+      "t": "2026-12-30T20:43:26.859Z",
+      "k": "requestfailed",
+      "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-30T20:43:28.927Z",
+      "k": "requestfailed",
+      "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-30T20:43:30.567Z",
+      "k": "http 500",
+      "v": "http://127.0.0.1:3481/api/personalization/business-profiles"
+    },
+    {
+      "t": "2026-12-30T20:43:30.708Z",
+      "k": "http 500",
+      "v": "http://127.0.0.1:3481/api/personalization/project?list=true&sourceId=remix-image"
+    },
+    {
+      "t": "2026-12-30T20:43:30.751Z",
+      "k": "modal open"
+    },
+    {
+      "t": "2026-12-30T20:43:30.772Z",
+      "k": "worker",
+      "v": "http://127.0.0.1:3481/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+    },
+    {
+      "t": "2026-12-30T20:43:32.688Z",
+      "k": "http 500",
+      "v": "http://127.0.0.1:3481/api/personalization/project"
+    },
+    {
+      "t": "2026-12-30T20:43:33.189Z",
+      "k": "requestfailed",
+      "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-30T20:43:34.397Z",
+      "k": "worker",
+      "v": "http://127.0.0.1:3481/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+    },
+    {
+      "t": "2026-12-30T20:43:35.424Z",
+      "k": "http 500",
+      "v": "http://127.0.0.1:3481/api/personalization/project"
+    },
+    {
+      "t": "2026-12-30T20:43:37.707Z",
+      "k": "worker",
+      "v": "http://127.0.0.1:3481/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+    },
+    {
+      "t": "2026-12-30T20:43:38.098Z",
+      "k": "console.warning",
+      "v": "Failed to cache ort-wasm-simd-threaded.asyncify.wasm: NetworkError: Failed to execute 'put' on 'Cache': Cache.put() encountered a network error"
+    },
+    {
+      "t": "2026-12-30T20:44:10.093Z",
+      "k": "dialog",
+      "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+    },
+    {
+      "t": "2026-12-30T20:44:11.655Z",
+      "k": "http 500",
+      "v": "http://127.0.0.1:3481/api/personalization/project"
+    },
+    {
+      "t": "2026-12-30T20:44:15.713Z",
+      "k": "stale rows before the change",
+      "v": [
+        {
+          "id": "qa-pass-stale-audio_myals0dx_3fge1",
+          "status": "pass",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "t": "2026-12-30T20:44:18.736Z",
+      "k": "http 500",
+      "v": "http://127.0.0.1:3481/api/personalization/project"
+    },
+    {
+      "t": "2026-12-30T20:44:19.699Z",
+      "k": "stale row",
+      "v": {
+        "id": "qa-stale-audio_myals0dx_3fge1",
+        "status": "warn",
+        "text": "! Voiceover: says the current details. Changed since this line was made: “$50” is now “$75”; “Teeth whitening for $50” is now “Teeth whitening for $75”. The voice still says the old ones. Open Smart Speech with the line updated, then press Preview and Add. UPDATE THE SPOKEN LINE"
+      }
+    },
+    {
+      "t": "2026-12-30T20:44:19.868Z",
+      "k": "window text",
+      "v": "Welcome to Acme Dental. Teeth whitening for $75. Call us today."
+    },
+    {
+      "t": "2026-12-30T20:45:00.138Z",
+      "k": "dialog",
+      "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+    },
+    {
+      "t": "2026-12-30T20:45:00.740Z",
+      "k": "requestfailed",
+      "v": "https://placeholder.supabase.co/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd2eq/4d3985b269e6f6a8e4c08680189f net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "t": "2026-12-30T20:45:00.817Z",
+      "k": "requestfailed",
+      "v": "blob:http://127.0.0.1:3481/af717abc-3db9-4f9b-bc3a-b8dc3d418d5a net::ERR_FILE_NOT_FOUND"
+    },
+    {
+      "t": "2026-12-30T20:45:00.817Z",
+      "k": "requestfailed",
+      "v": "blob:http://127.0.0.1:3481/af717abc-3db9-4f9b-bc3a-b8dc3d418d5a net::ERR_FILE_NOT_FOUND"
+    },
+    {
+      "t": "2026-12-30T20:45:00.853Z",
+      "k": "requestfailed",
+      "v": "blob:http://127.0.0.1:3481/af717abc-3db9-4f9b-bc3a-b8dc3d418d5a net::ERR_FILE_NOT_FOUND"
+    },
+    {
+      "t": "2026-12-30T20:45:00.854Z",
+      "k": "requestfailed",
+      "v": "blob:http://127.0.0.1:3481/af717abc-3db9-4f9b-bc3a-b8dc3d418d5a net::ERR_FILE_NOT_FOUND"
+    },
+    {
+      "t": "2026-12-30T20:45:00.855Z",
+      "k": "requestfailed",
+      "v": "blob:http://127.0.0.1:3481/af717abc-3db9-4f9b-bc3a-b8dc3d418d5a net::ERR_FILE_NOT_FOUND"
+    },
+    {
+      "t": "2026-12-30T20:45:00.862Z",
+      "k": "requestfailed",
+      "v": "blob:http://127.0.0.1:3481/af717abc-3db9-4f9b-bc3a-b8dc3d418d5a net::ERR_FILE_NOT_FOUND"
+    },
+    {
+      "t": "2026-12-30T20:45:02.318Z",
+      "k": "http 500",
+      "v": "http://127.0.0.1:3481/api/personalization/project"
+    },
+    {
+      "t": "2026-12-30T20:45:05.610Z",
+      "k": "stale rows after",
+      "v": [
+        {
+          "id": "qa-pass-stale-audio_myalt304_884rp",
+          "status": "pass",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "t": "2026-12-30T20:45:09.854Z",
+      "k": "whisper",
+      "v": {
+        "model": "onnx-community/whisper-small",
+        "rows": [
+          {
+            "lang": "en",
+            "similarity": 0.82,
+            "expected": "Welcome to Acme Dental. Teeth whitening for 75 dollars. Call us today.",
+            "heard": "Welcome to Aki Dental, Teeth whitening for $75. Call us today."
+          }
+        ]
+      }
+    }
+  ]
+}

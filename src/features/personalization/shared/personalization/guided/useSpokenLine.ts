@@ -10,7 +10,9 @@ import { planVisualSync, speechCaptionCues } from '../localAI/speech/applySpeech
 import { itemPatchesFor, planSpokenCues } from '../localAI/speech/spokenCues'
 import { narrationForScenes } from '../localAI/analysis/sceneScript'
 import { makeSceneRewriter } from '../localAI/analysis/narrationLlmRun'
-import { currentVideoIndex } from '../localAI/analysis/videoIndexBridge'
+import { currentSceneBounds, currentVideoIndex, sceneLabel } from '../localAI/analysis/videoIndexBridge'
+import { isModelCached, modelInfo, scoreImagesAgainstText } from '../localAI/engine'
+import { loadFrameFromUrl, rankByMeaning, type MeaningItem } from '../localAI/alignment/semanticAssets'
 import { factsFromProfile } from '../scraplingFacts'
 import { buildPreviewInput } from './buildPreviewInput'
 import { openSpokenPanel, personalizeWordsAvailable, requestWordEditor, spokenPanelAvailable } from './spokenWordsBridge'
@@ -52,9 +54,16 @@ function voiceEndSec(t: { start: number; length?: number; fileDuration?: number;
   return w?.length ? t.start + w[w.length - 1].endSec + 0.25 : t.start
 }
 
+/** The picture-and-text model (CLIP) is only downloaded after a yes; without it, pictures are compared by their names. */
+async function allowPictureModel(): Promise<boolean> {
+  if (await isModelCached('clip').catch(() => false)) return true
+  const info = await modelInfo('clip').catch(() => null)
+  return !!globalThis.confirm?.(`To match pictures to the sentence by what they show, a picture-and-text model (${info?.label ?? 'CLIP'}, about ${info?.sizeMB ?? 90} MB) is downloaded once to this browser. The pictures stay on this device. Download it now? If not, pictures are compared by their names.`)
+}
+
 export function useSpokenLine() {
   const demo = useDemoPersonalize()
-  const { clientForm = {}, discoveredProfile = null, discoveredAssets = [], addAudioTrack, previewSettings, previewVideo, updatePreviewComposition, updatePreviewLayer } = demo
+  const { clientForm = {}, discoveredProfile = null, discoveredAssets = [], addAudioTrack, removeAudioTrack, previewSettings, previewVideo, updatePreviewComposition, updatePreviewLayer } = demo
   const demoRef = useRef(demo)
   demoRef.current = demo
   const expectedNow = useExpectedSpoken()
@@ -67,8 +76,10 @@ export function useSpokenLine() {
   const live = useRef({ previewSettings, updatePreviewComposition, updatePreviewLayer })
   live.current = { previewSettings, updatePreviewComposition, updatePreviewLayer }
 
-  const openSpeech = useCallback((initialText?: string) => {
+  const openSpeech = useCallback((initialText?: string, opts: { replaceTrackId?: string } = {}) => {
     setStatus(null)
+    // a line that replaces an earlier voiceover (the quality check's "Update the spoken line"): that track is not in the way, and it goes once the new one is added
+    const replaceId = opts.replaceTrackId
     let confirmedSave = false // one question per window, not one per line when several lines are added
     const typed = () => {
       const c = demoRef.current.clientForm as { businessName?: string; location?: string; website?: string; phone?: string }
@@ -91,6 +102,17 @@ export function useSpokenLine() {
         if (!res.ok) throw new Error(data.error || data.message || `The screenshot could not be taken (HTTP ${res.status}).`)
         return { imageUrl: data.imageUrl, pageUrl: /^https?:/i.test(website) ? website : `https://${website}` }
       },
+      // Meaning, not exact words: which website picture fits a sentence, and which scene of the analysed video fits a line. CLIP (on this device,
+      // downloaded once after a yes) when the pictures can be read; otherwise what each is called. The result says which method it used.
+      rankPictures: async (line: string, items: MeaningItem[]) => rankByMeaning(line, items, { pictures: await allowPictureModel(), deps: { loadFrame: loadFrameFromUrl, score: (frames, text) => scoreImagesAgainstText(frames, text) } }),
+      ...(currentVideoIndex() ? { recommendFootage: async (line: string) => {
+        const index = currentVideoIndex()
+        if (!index) return { method: 'none', rows: [], best: null, reason: 'Analyze the video first.', unreadable: [], scenes: [] }
+        const label = (sc: (typeof index.scenes)[number]) => [sc.summary, sc.description, sc.narrationHint, ...(sc.labels ?? []).map((l) => l.label), ...(sc.onScreenText ?? []).map((t) => t.text), ...(['objects', 'products', 'services', 'activities'] as const).flatMap((g) => (sc.visual?.[g] ?? []).map((t) => t.label))].filter(Boolean).join(' ')
+        const items: MeaningItem[] = index.scenes.map((sc, i) => ({ id: `scene-${i + 1}`, label: label(sc) || `Scene ${i + 1}`, ...(sc.thumbnailUrl ? { imageUrl: sc.thumbnailUrl } : {}) }))
+        const r = await rankByMeaning(line, items, { pictures: items.some((i) => i.imageUrl) && await allowPictureModel(), deps: { loadFrame: loadFrameFromUrl, score: (frames, text) => scoreImagesAgainstText(frames, text) } })
+        return { ...r, scenes: index.scenes.map((sc, i) => ({ id: `scene-${i + 1}`, number: i + 1, startSec: sc.startSec, endSec: sc.endSec })), source: `the analysed video (${index.scenes.length} scenes)` }
+      } } : {}),
       transcribeSource: () => {
         try { const input = buildPreviewInput(demoRef.current as never); const url = input?.videoUrl && !input.isImageSource ? input.videoUrl : null; return url ? { url, name: demoRef.current.previewVideo?.title } : { reason: 'Choose a video first.' } } catch { return { reason: 'Choose a video first.' } }
       },
@@ -137,14 +159,15 @@ export function useSpokenLine() {
         const ps = live.current.previewSettings
         const fps = ps.fps > 0 ? ps.fps : 30
         const total = ps.durationInFrames / fps
-        const voice = (ps.audioTracks ?? []).filter((t) => t.kind === 'voiceover' && voiceEndSec(t) > t.start)
+        const voice = (ps.audioTracks ?? []).filter((t) => t.kind === 'voiceover' && voiceEndSec(t) > t.start && t.id !== replaceId)
+        const replaced = replaceId ? (ps.audioTracks ?? []).find((t) => t.id === replaceId) : undefined
         const pick = readSpeechSelection()
         const layer = pick.layerId ? ps.layers.find((l) => l.id === pick.layerId && l.visible && l.kind !== 'endCard') : undefined
         const selection = layer && (layer.endFrame !== undefined || layer.startFrame > 0)
           ? { startSec: layer.startFrame / fps, endSec: (layer.endFrame ?? ps.durationInFrames) / fps, label: `layer ${layer.kind}` }
           : null
         return resolveSpeechTarget({
-          videoSec: total, playheadSec: pick.playheadFrame > 0 ? pick.playheadFrame / fps : null, selection,
+          videoSec: total, playheadSec: replaced ? replaced.start : pick.playheadFrame > 0 ? pick.playheadFrame / fps : null, selection,
           voiceovers: voice.map((t) => ({ startSec: t.start, endSec: voiceEndSec(t) })),
         })
       },
@@ -173,7 +196,7 @@ export function useSpokenLine() {
         const existing = live.current.previewSettings.audioTracks ?? []
         const separate = previewVideo?.audioUrl
         const needsSoundtrackTrack = !!separate && existing.length === 0
-        if (existing.length + (needsSoundtrackTrack ? 1 : 0) >= MAX_AUDIO_TRACKS) { setStatus(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks). Remove one in the Audio mix first.`); return }
+        if (existing.length - (replaceId && existing.some((t) => t.id === replaceId) ? 1 : 0) + (needsSoundtrackTrack ? 1 : 0) >= MAX_AUDIO_TRACKS) { setStatus(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks). Remove one in the Audio mix first.`); return }
         if (!confirmedSave && !globalThis.confirm?.('Adding this speech to the video saves a copy of the audio to this project\'s storage. Continue?')) { setStatus('Not added: the speech was kept in this browser only.'); return }
         confirmedSave = true
         try {
@@ -190,7 +213,7 @@ export function useSpokenLine() {
           const wanted = Number.isFinite(at) ? Math.max(0, at as number) : tts?.variants ? 0 : Math.max(0, roomTarget?.startSec ?? (existing.filter((t) => t.kind === 'voiceover' && voiceEndSec(t) > t.start).reduce((end, t) => Math.max(end, voiceEndSec(t)), 0)))
           // automatic placement: where the line was asked to start, unless that would talk over a voiceover that is already there; then the first free place
           const lineSecForPlacing = Number.isFinite(measuredSec) && (measuredSec as number) > 0 ? (measuredSec as number) : fit?.lengthSec ?? 0
-          const windowsNow = existing.filter((t) => t.kind === 'voiceover' && !t.muted && voiceEndSec(t) > t.start).map((t) => ({ startSec: t.start, endSec: voiceEndSec(t) }))
+          const windowsNow = existing.filter((t) => t.kind === 'voiceover' && !t.muted && voiceEndSec(t) > t.start && t.id !== replaceId).map((t) => ({ startSec: t.start, endSec: voiceEndSec(t) }))
           const placed = lineSecForPlacing > 0 && windowsNow.length ? placeNarration({ speechSec: lineSecForPlacing, videoSec: target.durationInFrames / fps, windows: windowsNow, preferredStartSec: wanted }) : null
           const startSec = placed && windowsNow.some((w) => w.startSec < wanted + lineSecForPlacing - 0.01 && w.endSec > wanted + 0.01) ? placed.startSec : wanted
           const timing = tts?.variants?.[CURRENT_BUSINESS_ID] ? undefined : tts?.timing // a per-business variant was spoken from other words than the fallback line
@@ -207,6 +230,8 @@ export function useSpokenLine() {
             ...(speech ? { speech } : {}),
           })
           const notes: string[] = ['Added to the audio mix as a voiceover.']
+          // the earlier voiceover this line replaces goes now that the new one is in the mix (its sentences that changed are the ones that were rewritten)
+          if (replaceId && live.current.previewSettings.audioTracks?.some((t) => t.id === replaceId)) { removeAudioTrack?.(replaceId); notes.push('The earlier voiceover it replaces was removed from the audio mix.') }
           if (startSec !== wanted && placed) notes.push(`It was placed at ${startSec.toFixed(2)} s instead of ${wanted.toFixed(2)} s so it does not talk over the voiceover that is already there. ${placed.reason}`)
           if (fit?.extendSec) {
             const hold = (fit as { hold?: 'freeze' | 'loop' }).hold
@@ -246,8 +271,14 @@ export function useSpokenLine() {
             // captions from the spoken words, and each brand layer appears when its words are spoken: the one plan the preview, the export and the quality check read
             const textOf = (kind: string) => target.layers.find((l) => l.kind === kind && l.visible)?.text
             const totalFrames = target.durationInFrames + (fit?.extendSec ? Math.ceil(fit.extendSec * fps) : 0)
-            const timingPlan = buildTrackTimingPlan({ info: speech, layers: target.layers, brand: { businessName: textOf('businessName') || businessName || undefined, headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }, startSec, fps, videoSec: totalFrames / fps, cueSec, totalFrames })
+            const timingPlan = buildTrackTimingPlan({ info: speech, layers: target.layers, brand: { businessName: textOf('businessName') || businessName || undefined, headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }, startSec, fps, videoSec: totalFrames / fps, cueSec, totalFrames, scenes: currentSceneBounds() })
             publishTrackPlan(timingPlan, 'add')
+            // the scene each sentence and each brand phrase is heard in (the scenes of the analysed video)
+            if (timingPlan.plan.scenes.length > 1 || (timingPlan.plan.scenes[0] && timingPlan.plan.scenes[0].sceneId !== 'video')) {
+              const heardIn = timingPlan.sentences.map((st) => `sentence ${st.index + 1} in ${st.sceneId ? sceneLabel(st.sceneId) : 'no scene'}${st.straddles ? ` (runs across ${st.overlaps.filter((o) => o.sec >= 0.15).map((o) => sceneLabel(o.sceneId)).join(' and ')})` : ''}`)
+              const said = timingPlan.phrases.filter((p) => p.found).map((p) => `“${p.phrase}” in ${p.sceneId ? sceneLabel(p.sceneId) : 'no scene'}`)
+              notes.push(`Scenes: ${heardIn.join(', ')}${said.length ? `; ${said.join(', ')}` : ''}.`)
+            }
             if (!(target.captions?.cues?.length)) {
               live.current.updatePreviewComposition({ captions: { enabled: true, cues: timingPlan.captions, style: target.captions?.style ?? DEFAULT_CAPTION_STYLE, language: speech.language } })
               notes.push('Captions were created from the spoken words.')
@@ -277,7 +308,7 @@ export function useSpokenLine() {
         }
       },
     })
-  }, [addAudioTrack, businessName, previewSettings?.audioTracks, previewVideo?.audioUrl, profile])
+  }, [addAudioTrack, removeAudioTrack, businessName, previewSettings?.audioTracks, previewVideo?.audioUrl, profile])
 
   return { openSpeech, status }
 }

@@ -366,3 +366,60 @@ describe('analyze the uploaded video (Timeline Editor)', () => {
   });
 });
 
+
+describe('owner, picture meaning, footage and word hand-off (feat1)', () => {
+  const tick = (el, key) => { const n = el.querySelector(`[data-fact="${key}"]`); n.checked = true; n.dispatchEvent(new Event('change', { bubbles: true })); };
+  it('an owner the website names is offered unticked with a consent note, spoken only after the tick, and never drawn', () => {
+    const facts = [
+      { key: 'owner:maria', kind: 'owner', name: 'Maria Whitfield', text: 'Owner and lead dentist', sourceUrl: 'https://acme.example/' },
+      { key: 'product:w', kind: 'product', name: 'Teeth whitening', imageUrl: 'https://acme.example/w.jpg', sourceUrl: 'https://acme.example/w' },
+    ];
+    const { el } = kit({ profileFacts: () => ({ facts, typed: { businessName: 'Acme Dental' } }) });
+    click(el, '[data-mode="website"]');
+    expect(el.querySelector('[data-fact="owner:maria"]').checked).toBe(false);
+    expect(el.querySelector('[data-owner-note]').textContent).toMatch(/agree to be named/);
+    expect([...el.querySelectorAll('[data-seg-text]')].map((n) => n.value).join(' ')).not.toMatch(/Maria/);
+    tick(el, 'owner:maria');
+    expect([...el.querySelectorAll('[data-seg-text]')].map((n) => n.value).join(' ')).toMatch(/Maria Whitfield, the owner and lead dentist of Acme Dental/i);
+    expect(el.querySelector('[data-replace-picture]')).toBeNull(); // a person's picture is never offered
+  });
+  it('Personalize words hands over to the word editor and closes the window', () => {
+    const personalizeWords = vi.fn();
+    const { m, el } = kit({ personalizeWords, transcribeSource: () => ({ url: 'u' }), persistAudio: async (b) => b, setOriginalVolume: () => {} });
+    click(el, '[data-mode="words"]');
+    expect(personalizeWords).toHaveBeenCalledTimes(1);
+    expect(m.el.isConnected && document.body.contains(m.el)).toBeFalsy();
+  });
+  it('a picture is chosen by the meaning of the sentence and shown when that sentence starts', async () => {
+    const facts = [
+      { key: 'product:w', kind: 'product', name: 'Teeth whitening', imageUrl: 'https://acme.example/w.jpg', sourceUrl: 'https://acme.example/w' },
+      { key: 'service:r', kind: 'service', name: 'Root canal', imageUrl: 'https://acme.example/r.jpg', sourceUrl: 'https://acme.example/r' },
+    ];
+    const rankPictures = vi.fn(async (line, items) => ({ method: 'picture', unreadable: [], rows: [{ id: items[1].id, label: 'x', rank: 1, score: 0.3, relevance: 0.8, band: 'strong', method: 'picture' }, { id: items[0].id, label: 'y', rank: 2, score: 0.2, relevance: 0.3, band: 'weak', method: 'picture' }], best: { id: items[1].id, label: 'x', rank: 1, score: 0.3, relevance: 0.8, band: 'strong', method: 'picture' } }));
+    const addCues = vi.fn(async () => ({}));
+    const cueLayers = () => ({ layers: [{ id: 'productImage', kind: 'productImage', visible: true }, { id: 'serviceImage', kind: 'serviceImage', visible: true }], fps: 30, totalFrames: 300 });
+    const { el } = kit({ profileFacts: () => ({ facts, typed: { businessName: 'Acme Dental' } }), rankPictures, addCues, cueLayers });
+    click(el, '[data-mode="website"]');
+    tick(el, 'product:w'); tick(el, 'service:r');
+    const seg = el.querySelectorAll('[data-seg]')[1].dataset.seg;
+    const ta = el.querySelector(`[data-seg-text="${seg}"]`); ta.value = 'Fix the pain of a bad tooth'; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    click(el, `[data-act="match-picture"][data-id="${seg}"]`);
+    await vi.waitFor(() => expect(el.querySelector('[data-picture-summary]')).toBeTruthy());
+    expect(rankPictures.mock.calls[0][0]).toBe('Fix the pain of a bad tooth');
+    expect(el.querySelectorAll('[data-pic-row]')).toHaveLength(2);
+    expect(el.querySelector('[data-pic-row][data-rank="1"]').dataset.band).toBe('strong');
+    click(el, `[data-act="use-picture"][data-id="${seg}"][data-pick="service:r"]`);
+    expect(el.querySelector(`[data-pic-row="service:r"]`).textContent).toMatch(/shown from the start of this sentence/);
+  });
+  it('footage: ranks the scenes of the analysed video for a line and moves nothing', async () => {
+    const recommendFootage = vi.fn(async () => ({ method: 'words', unreadable: [], source: 'the analysed video (2 scenes)', scenes: [{ id: 'scene-1', number: 1, startSec: 0, endSec: 3 }, { id: 'scene-2', number: 2, startSec: 3, endSec: 6 }], rows: [{ id: 'scene-2', label: '', rank: 1, score: 0.5, relevance: 0.8, band: 'strong', method: 'words' }, { id: 'scene-1', label: '', rank: 2, score: 0.05, relevance: 0.1, band: 'weak', method: 'words' }], best: { id: 'scene-2', label: '', rank: 1, score: 0.5, relevance: 0.8, band: 'strong', method: 'words' } }));
+    const { el } = kit({ recommendFootage });
+    type(el, '[data-k="text"]', 'Book your appointment');
+    click(el, '[data-act="footage"]');
+    await vi.waitFor(() => expect(el.querySelector('[data-footage-summary]')).toBeTruthy());
+    expect(recommendFootage).toHaveBeenCalledWith('Book your appointment');
+    expect(el.querySelector('[data-footage-summary]').textContent).toMatch(/scene 2 \(3\.0–6\.0 s\)/);
+    expect(el.querySelector('[data-footage-summary]').textContent).toMatch(/Advice only/);
+    expect([...el.querySelectorAll('[data-scene]')].map((n) => n.dataset.scene)).toEqual(['scene-2', 'scene-1']);
+  });
+});

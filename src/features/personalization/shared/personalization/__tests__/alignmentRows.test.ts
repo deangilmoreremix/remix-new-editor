@@ -201,3 +201,13 @@ describe('the one timing plan (ALN-010, ALN-011)', () => {
     expect(e.captions).toEqual([]); expect(e.visual.patches).toEqual([]); expect(e.visual.skipped).toMatch(/estimated/); expect(e.warnings.map((x) => x.code)).toContain('estimated')
   })
 })
+
+describe('sentenceTimes with a recogniser that splits tokens differently (feat1)', () => {
+  it('still ends each sentence on its last word when the word counts differ', () => {
+    const w = (word: string, i: number) => ({ word, startSec: i * 0.3, endSec: i * 0.3 + 0.25, confidence: 0.9 })
+    // the script has "$50" (one token) but the recogniser heard "50 dollars" (two); no word carries a closing mark
+    const words = ['Welcome', 'to', 'Acme', 'Teeth', 'whitening', 'for', '50', 'dollars', 'Call', 'us', 'today'].map(w)
+    const out = sentenceTimes({ words, script: 'Welcome to Acme. Teeth whitening for $50 dollars. Call us today.' } as never)
+    expect(out.map((s) => s.text)).toEqual(['Welcome to Acme', 'Teeth whitening for 50 dollars', 'Call us today'])
+  })
+})
