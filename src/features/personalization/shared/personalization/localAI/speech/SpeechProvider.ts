@@ -51,7 +51,7 @@ export interface ProviderModelInfo {
   sourceUrl: string
 }
 
-export interface WordTiming { word: string; startSec: number; endSec: number }
+export interface WordTiming { word: string; startSec: number; endSec: number; /** 0..1 how sure the timing of this word is; a word the recogniser did not hear gets a low one. */ confidence?: number }
 export interface PhonemeTiming { phoneme: string; startSec: number; endSec: number }
 export interface VisemeTiming { viseme: string; startSec: number; endSec: number }
 

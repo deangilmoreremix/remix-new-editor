@@ -1,0 +1,350 @@
+{
+ "note": "Hand-labelled sample written for this check: each sentence is paired with the one picture (by its name) that a person would put on screen, or null when none of the pictures fits. Four businesses, six pictures each.",
+ "sets": {
+  "dental": {
+   "teeth-whitening": "Teeth whitening treatment kit",
+   "exam-room": "Dental chair in a bright exam room",
+   "team": "Our dentists and hygienists smiling",
+   "storefront": "Clinic building exterior on Main Street",
+   "price-list": "Price list for check-ups and cleanings",
+   "map": "Map with directions and parking"
+  },
+  "plumbing": {
+   "pipe-repair": "Plumber repairing a leaking pipe",
+   "water-heater": "New water heater installation",
+   "drain": "Clearing a blocked drain with a camera",
+   "van": "Company van with the logo",
+   "emergency": "Emergency call out available at night",
+   "bathroom": "Renovated bathroom with new taps"
+  },
+  "bakery": {
+   "sourdough": "Fresh sourdough bread loaves",
+   "wedding-cake": "Three tier wedding cake with flowers",
+   "pastries": "Croissants and pastries in the window",
+   "coffee": "Espresso coffee and latte",
+   "delivery": "Bike delivery of orders to your door",
+   "bakers": "Bakers shaping dough at dawn"
+  },
+  "gym": {
+   "weights": "Free weights and strength training area",
+   "yoga": "Yoga class in the studio",
+   "trainer": "Personal trainer coaching a member",
+   "pool": "Swimming pool and sauna",
+   "membership": "Membership plans and monthly pricing",
+   "kids": "Children classes and junior programs"
+  }
+ },
+ "cases": [
+  {
+   "set": "dental",
+   "text": "Brighten your smile with our whitening treatments.",
+   "expect": "teeth-whitening"
+  },
+  {
+   "set": "dental",
+   "text": "Come in and sit in our comfortable exam room.",
+   "expect": "exam-room"
+  },
+  {
+   "set": "dental",
+   "text": "Meet the friendly dentists who will look after you.",
+   "expect": "team"
+  },
+  {
+   "set": "dental",
+   "text": "We are on Main Street, right next to the bank.",
+   "expect": "storefront"
+  },
+  {
+   "set": "dental",
+   "text": "Cleanings and check-ups start at a very fair price.",
+   "expect": "price-list"
+  },
+  {
+   "set": "dental",
+   "text": "There is free parking and we are easy to find.",
+   "expect": "map"
+  },
+  {
+   "set": "dental",
+   "text": "Teeth whitening for fifty dollars this month.",
+   "expect": "teeth-whitening"
+  },
+  {
+   "set": "dental",
+   "text": "Our hygienists make every cleaning gentle.",
+   "expect": "team"
+  },
+  {
+   "set": "dental",
+   "text": "Book a table for the big game on Saturday.",
+   "expect": null
+  },
+  {
+   "set": "dental",
+   "text": "Thank you for watching.",
+   "expect": null
+  },
+  {
+   "set": "plumbing",
+   "text": "A leaking pipe can ruin your floors, we fix it fast.",
+   "expect": "pipe-repair"
+  },
+  {
+   "set": "plumbing",
+   "text": "We install a new water heater in one day.",
+   "expect": "water-heater"
+  },
+  {
+   "set": "plumbing",
+   "text": "Blocked drains cleared, with a camera to find the cause.",
+   "expect": "drain"
+  },
+  {
+   "set": "plumbing",
+   "text": "Look for our van with the logo on the side.",
+   "expect": "van"
+  },
+  {
+   "set": "plumbing",
+   "text": "Call us at midnight, we answer emergencies.",
+   "expect": "emergency"
+  },
+  {
+   "set": "plumbing",
+   "text": "Dreaming of a new bathroom with modern taps?",
+   "expect": "bathroom"
+  },
+  {
+   "set": "plumbing",
+   "text": "Repairing pipes is what we do best.",
+   "expect": "pipe-repair"
+  },
+  {
+   "set": "plumbing",
+   "text": "Our heaters are installed by licensed engineers.",
+   "expect": "water-heater"
+  },
+  {
+   "set": "plumbing",
+   "text": "Happy holidays from all of us.",
+   "expect": null
+  },
+  {
+   "set": "bakery",
+   "text": "Every morning we bake fresh bread from natural sourdough.",
+   "expect": "sourdough"
+  },
+  {
+   "set": "bakery",
+   "text": "Let us make the cake for your wedding.",
+   "expect": "wedding-cake"
+  },
+  {
+   "set": "bakery",
+   "text": "Warm croissants and pastries wait in the window.",
+   "expect": "pastries"
+  },
+  {
+   "set": "bakery",
+   "text": "Stop by for an espresso or a latte.",
+   "expect": "coffee"
+  },
+  {
+   "set": "bakery",
+   "text": "We deliver your order to your door by bike.",
+   "expect": "delivery"
+  },
+  {
+   "set": "bakery",
+   "text": "Our bakers start shaping the dough before sunrise.",
+   "expect": "bakers"
+  },
+  {
+   "set": "bakery",
+   "text": "Order a loaf of bread for the weekend.",
+   "expect": "sourdough"
+  },
+  {
+   "set": "bakery",
+   "text": "Free shipping on all furniture.",
+   "expect": null
+  },
+  {
+   "set": "gym",
+   "text": "Build strength with free weights and machines.",
+   "expect": "weights"
+  },
+  {
+   "set": "gym",
+   "text": "Relax and stretch in our yoga classes.",
+   "expect": "yoga"
+  },
+  {
+   "set": "gym",
+   "text": "A personal trainer will coach you to your goal.",
+   "expect": "trainer"
+  },
+  {
+   "set": "gym",
+   "text": "Swim a few laps and finish in the sauna.",
+   "expect": "pool"
+  },
+  {
+   "set": "gym",
+   "text": "Choose a monthly membership that fits your budget.",
+   "expect": "membership"
+  },
+  {
+   "set": "gym",
+   "text": "Programs for children and juniors every Saturday.",
+   "expect": "kids"
+  },
+  {
+   "set": "gym",
+   "text": "Strength training with a coach.",
+   "expect": "weights"
+  },
+  {
+   "set": "gym",
+   "text": "Join us for the pricing on monthly plans.",
+   "expect": "membership"
+  },
+  {
+   "set": "gym",
+   "text": "The quarterly tax report is due on Friday.",
+   "expect": null
+  },
+  {
+   "set": "bakery",
+   "text": "Coffee is on the house with any pastry.",
+   "expect": "coffee"
+  },
+  {
+   "set": "plumbing",
+   "text": "Our technicians arrive on time.",
+   "expect": null
+  }
+ ],
+ "heldOutNote": "Written after the thresholds were fixed (min 0.15, margin 0.05) from the first sample; not used to choose them. Two businesses the first sample did not contain.",
+ "heldOutSets": {
+  "salon": {
+   "cut": "Stylist cutting and styling hair",
+   "colour": "Hair colour and highlights before and after",
+   "nails": "Manicure and nail art",
+   "spa": "Relaxing facial and massage room",
+   "products": "Shampoo and conditioner products on the shelf",
+   "booking": "Book online appointment calendar"
+  },
+  "autorepair": {
+   "brakes": "Mechanic replacing brake pads",
+   "oil": "Oil change and engine service",
+   "tyres": "New tyres fitted and wheels balanced",
+   "diagnostics": "Computer diagnostics for the check engine light",
+   "tow": "Tow truck for breakdowns",
+   "waiting": "Comfortable waiting room with coffee"
+  }
+ },
+ "heldOutCases": [
+  {
+   "set": "salon",
+   "text": "Our stylists will cut your hair exactly how you like it.",
+   "expect": "cut"
+  },
+  {
+   "set": "salon",
+   "text": "Try bold highlights or a brand new colour.",
+   "expect": "colour"
+  },
+  {
+   "set": "salon",
+   "text": "Treat yourself to a manicure with nail art.",
+   "expect": "nails"
+  },
+  {
+   "set": "salon",
+   "text": "Unwind with a facial and a massage.",
+   "expect": "spa"
+  },
+  {
+   "set": "salon",
+   "text": "Take home the same shampoo we use in the salon.",
+   "expect": "products"
+  },
+  {
+   "set": "salon",
+   "text": "Pick a time that suits you and book your appointment online.",
+   "expect": "booking"
+  },
+  {
+   "set": "salon",
+   "text": "The team will be closed on Monday for stock take.",
+   "expect": null
+  },
+  {
+   "set": "salon",
+   "text": "Wedding hair styling for the whole bridal party.",
+   "expect": "cut"
+  },
+  {
+   "set": "autorepair",
+   "text": "Squealing brakes? We replace the pads the same day.",
+   "expect": "brakes"
+  },
+  {
+   "set": "autorepair",
+   "text": "Keep your engine healthy with a regular oil change.",
+   "expect": "oil"
+  },
+  {
+   "set": "autorepair",
+   "text": "We fit new tyres and balance the wheels.",
+   "expect": "tyres"
+  },
+  {
+   "set": "autorepair",
+   "text": "The check engine light is on? We run a full computer diagnostic.",
+   "expect": "diagnostics"
+  },
+  {
+   "set": "autorepair",
+   "text": "Broken down on the highway? Our tow truck is on its way.",
+   "expect": "tow"
+  },
+  {
+   "set": "autorepair",
+   "text": "Wait in comfort with a free coffee.",
+   "expect": "waiting"
+  },
+  {
+   "set": "autorepair",
+   "text": "Subscribe to our newsletter for recipes.",
+   "expect": null
+  },
+  {
+   "set": "autorepair",
+   "text": "Honest prices and friendly service.",
+   "expect": null
+  },
+  {
+   "set": "autorepair",
+   "text": "Our mechanics service every make of car.",
+   "expect": "oil"
+  },
+  {
+   "set": "salon",
+   "text": "Colour that lasts, with a free consultation.",
+   "expect": "colour"
+  },
+  {
+   "set": "autorepair",
+   "text": "Free coffee while you wait for your tyres.",
+   "expect": "tyres"
+  },
+  {
+   "set": "salon",
+   "text": "Visit us downtown on Elm Street.",
+   "expect": null
+  }
+ ]
+}

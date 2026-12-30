@@ -9,7 +9,7 @@ import type { PreviewLayer } from '../../preview/types'
 import { findUnresolvedTokens } from '../../intelligence/textIntel'
 import { detectScript, isRtl, languageName } from '../../captions/scripts'
 import { checkTranslation, pairNote } from '../translation/quality'
-import { planVisualSync } from '../speech/applySpeech'
+import { buildTrackTimingPlan } from '../speech/trackTimingPlan'
 import { refreshScript } from '../speech/refreshScript'
 import { runSpeechQa, type QaAction, type QaCheck } from './speechQa'
 import type { PaidReport } from './paidHosts'
@@ -221,7 +221,7 @@ export function runProjectQa(i: ProjectQaInput): QaCheck[] {
         }
       }
       const brand = (kind: string) => visibleLayers.find((l) => l.kind === kind)?.text
-      const plan = planVisualSync(sp, i.layers, { businessName: brand('businessName') ?? i.recipient?.business?.trim() ?? undefined, headline: brand('headline'), offer: brand('offer'), cta: brand('cta') }, t.start, fps)
+      const plan = buildTrackTimingPlan({ info: sp, layers: i.layers, brand: { businessName: brand('businessName') ?? i.recipient?.business?.trim() ?? undefined, headline: brand('headline'), offer: brand('offer'), cta: brand('cta') }, startSec: t.start, fps, videoSec, trackId: t.id }).visual
       const late = plan.patches.filter((p) => { const l = i.layers.find((x) => x.id === p.layerId); return l && Math.abs(l.startFrame + (l.animationDelay || 0) - p.startFrame) / fps > 0.3 })
       if (plan.patches.length) add(late.length ? { id: `cues-${t.id}`, label: `${nameOf(t)}: on-screen items appear when spoken`, status: 'warn', detail: `${late.length} of ${plan.patches.length} items appear more than 0.3 s away from their words.`, fix: 'Re-sync them to the speech.', action: act({ kind: 'fix', op: 'resyncLayers', label: 'Sync items to the speech', target: t.id }) } : { id: `cues-${t.id}`, label: `${nameOf(t)}: on-screen items appear when spoken`, status: 'pass', detail: `${plan.patches.length} items are within 0.3 s of their words.` })
     }

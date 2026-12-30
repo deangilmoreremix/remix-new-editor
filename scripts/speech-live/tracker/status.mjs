@@ -1026,3 +1026,27 @@ set('FIT', 'Timeline ripple updates', IV, { src: 'agent/speechRipple.js planRipp
   set('ALN', 'Audio-video drift detection', IV, { src: 'localAI/qa/projectQa.ts (cues-<track>), localAI/qa/speechQa.ts', tests: T2 + ', localAI/qa/__tests__/speechQa.test.ts, __tests__/projectQa.test.ts', ev: `${E2}/drift-warning.png, ${E2}/drift-tried.json (the quality check passes, then warns "1 of 3 items appear more than 0.3 s away from their words" after the logo layer is moved 1.2 s later in the Personalization Modal; exported audio 12.011 s vs video 12.000 s)`, rem: 'A defect was found and fixed: a logo or business-name layer with no text of its own was never checked (the business name came only from layer text).' });
 }
 set('ALN', 'Manual timing correction', IV, { src: 'agent/ctcAlignCore.js editWordTiming, agent/smartSpeechModal.js word-times table', ui: 'Timeline Editor > Smart Speech > Verify timing > Word times > edit a start or end > Add', tests: 'tests/e2e/wave8-word-edit-persist.spec.js, agent/__tests__/ctc-align.test.js', ev: 'docs/evidence/smart-speech/wave8-word-edit-persist/results.json (the word "Sarah" moved from 0.58-0.90 s to 0.98-1.30 s in the table: "1 word adjusted by hand"; the saved project holds 0.98/1.30 with edited:true before and after a page reload and reopen)', rem: 'If the fit speaks the line again faster, a hand correction belongs to the earlier audio and is dropped; the window now says so.' });
+
+// Alignment rows (agent align). Logic, unit tests and real-audio measurements exist; the real-browser specs were not run, so only ALN-020 is verified.
+{
+  const AP = 'localAI/alignment/sceneMatch.ts, localAI/alignment/timingAdjust.ts, localAI/speech/trackTimingPlan.ts', AT = '__tests__/alignmentRows.test.ts, __tests__/alignmentRealAudio.test.ts';
+  const AE = 'docs/evidence/smart-speech/align/real-audio-results.json, semantic-precision.json';
+  const cn = (l, o) => set('ALN', l, CN, { src: AP, tests: AT, ...o });
+  cn('Canonical SpeechTimingPlan', { ui: 'useSpokenLine, qaActions, projectQa and the batch build captions and cues from buildTrackTimingPlan', rem: 'Not yet shown in one real export; compare plan times with an exported MP4 in the browser.' });
+  cn('Plan consumed by preview and export', { rem: 'Preview and batch read the plan in code; the one real export proof was not run.' });
+  cn('Sentence-to-scene matching', { rem: 'Unit-tested only; no scene model in the Personalization Modal to show it in the UI.' });
+  cn('Phrase-to-scene matching', { rem: 'Unit-tested only; no UI proof.' });
+  set('ALN', 'Semantic speech-to-image matching', NC, { src: 'localAI/alignment/sceneMatch.ts matchSemantic (stems, trigrams, TF-IDF)', tests: AT, ev: 'docs/evidence/smart-speech/align/semantic-precision.json: tuning sample 38 cases precision 1.00 recall 0.97; held-out 20 cases precision 0.875 recall 0.875', rem: 'Not called from any screen.' });
+  cn('Automatic narration placement', { ui: 'useSpokenLine.add places a new voiceover after an overlapping one', rem: 'Not driven in a real browser.' });
+  cn('Natural pause insertion', { ui: 'Sync preview > Add natural pauses', ev: AE + ' (pauses: +0.84 s in 3 places, silencedetect gaps 0.25/0.25/0.6 s)', rem: 'Audio step measured on real Piper audio; the button was not clicked in a browser.' });
+  set('ALN', 'Silence trimming', IV, { src: AP + ', agent/speechFit.js silenceBounds', tests: AT, ev: AE + ' (silenceBounds vs ffmpeg first/last sound within 0.01 s; 2.95 s trimmed from a padded real Piper file; Whisper heard the same words before and after)' });
+  cn('Speech offset correction', { ui: 'Sync preview > Measure offset / Correct', ev: AE + ' (0.40 s delay measured as 0.40 s on 13 of 13 words, residual 0.02 s)', rem: 'Not driven in a browser.' });
+  cn('Timestamp recalculation', { ev: AE, rem: 'Predicted word times after pauses were within 0.22 s of Whisper; browser not run.' });
+  cn('Low-confidence detection', { ui: 'Sync preview warnings (guessed-words, low-confidence)', rem: 'Unit-tested; browser not run.' });
+  cn('Locked scene boundaries', { rem: 'crosses-locked warning unit-tested; the app has no scene model in the modal, so the lock was not shown in the UI.' });
+  cn('Preserve approved timing', { ui: 'Sync preview > Approve timing; Verify timing keeps it (retime)', rem: 'Unit-tested; browser not run.' });
+  for (const l of ['Realign after script edit', 'Realign after voice change', 'Realign after language change', 'Realign after speed change']) cn(l, { rem: 'The timing key (text, provider, voice, language, speed) drops stale timing; not re-proved with regenerated audio in a browser here.' });
+  cn('Per-recipient alignment', { ui: 'Batch builds each recipient plan with buildTrackTimingPlan', rem: '3-recipient browser batch not run.' });
+  cn('Synchronization warnings', { ui: 'Sync preview warning list', rem: 'Browser not run.' });
+  cn('Synchronization preview', { ui: 'Audio panel > Sync preview strip', rem: 'Browser not run.' });
+}

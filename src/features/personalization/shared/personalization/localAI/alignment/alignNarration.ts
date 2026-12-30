@@ -50,13 +50,13 @@ export function matchWords(scriptTokens: string[], heard: WordTiming[], start: n
   while (i < n && j < m) {
     if (a[i] && a[i] === b[j]) { hit[i] = heard[j]; matched++; i++; j++ } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++
   }
-  const words: WordTiming[] = scriptTokens.map((word, k) => ({ word, startSec: hit[k]?.startSec ?? NaN, endSec: hit[k]?.endSec ?? NaN }))
+  const words: WordTiming[] = scriptTokens.map((word, k) => ({ word, startSec: hit[k]?.startSec ?? NaN, endSec: hit[k]?.endSec ?? NaN, confidence: hit[k] ? 0.9 : 0.25 }))
   for (let k = 0; k < n; k++) {
     if (!Number.isNaN(words[k].startSec)) continue
     let r = k; while (r < n && Number.isNaN(words[r].startSec)) r++
     const from = k > 0 ? words[k - 1].endSec : start, to = r < n ? words[r].startSec : end
     const part = estimate(scriptTokens.slice(k, r), from, Math.max(from, to))
-    for (let q = k; q < r; q++) words[q] = part[q - k]
+    for (let q = k; q < r; q++) words[q] = { ...part[q - k], confidence: 0.25 }
     k = r - 1
   }
   return { words, matched }

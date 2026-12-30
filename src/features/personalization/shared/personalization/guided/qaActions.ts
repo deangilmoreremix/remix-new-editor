@@ -1,6 +1,7 @@
 import { useCallback, useRef } from 'react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
-import { speechCaptionCues, planVisualSync } from '../localAI/speech/applySpeech'
+import { buildTrackTimingPlan, publishTrackPlan } from '../localAI/speech/trackTimingPlan'
+import { retime } from '../localAI/alignment/timingAdjust'
 import { voiceWindow } from '../localAI/qa/projectQa'
 import type { QaCheck } from '../localAI/qa/speechQa'
 import type { AssetProbe } from '../localAI/qa/projectQa'
@@ -79,14 +80,18 @@ export function useQaActions(deps: { probes: Readonly<Record<string, AssetProbe>
         const t = trackOf(a.target)
         if (!t?.speech) return ''
         if (!t.speech.verified) return 'The timing of this line is estimated. Verify it first, then make the captions.'
-        updatePreviewComposition({ captions: { enabled: true, cues: speechCaptionCues(t.speech, t.start), style: ps.captions?.style ?? DEFAULT_CAPTION_STYLE, language: t.speech.language } })
+        const tp = buildTrackTimingPlan({ info: t.speech, layers: ps.layers, brand: {}, startSec: t.start, fps, videoSec: ps.durationInFrames / fps, trackId: t.id })
+        publishTrackPlan(tp, 'retimeCaptions')
+        updatePreviewComposition({ captions: { enabled: true, cues: tp.captions, style: ps.captions?.style ?? DEFAULT_CAPTION_STYLE, language: t.speech.language } })
         return 'Made the captions from the spoken words.'
       }
       case 'resyncLayers': {
         const t = trackOf(a.target)
         if (!t?.speech) return ''
         const text = (k: string) => ps.layers.find((l) => l.kind === k && l.visible)?.text
-        const plan = planVisualSync(t.speech, ps.layers, { businessName: text('businessName'), headline: text('headline'), offer: text('offer'), cta: text('cta') }, t.start, fps)
+        const tp = buildTrackTimingPlan({ info: t.speech, layers: ps.layers, brand: { businessName: text('businessName'), headline: text('headline'), offer: text('offer'), cta: text('cta') }, startSec: t.start, fps, videoSec: ps.durationInFrames / fps, trackId: t.id })
+        publishTrackPlan(tp, 'resyncLayers')
+        const plan = tp.visual
         plan.patches.forEach((p) => updatePreviewLayer(p.layerId, { startFrame: p.startFrame, animationDelay: p.animationDelay }))
         return `${plan.patches.length} on-screen item${plan.patches.length === 1 ? '' : 's'} now appear when spoken.`
       }
@@ -114,7 +119,10 @@ export function useQaActions(deps: { probes: Readonly<Record<string, AssetProbe>
         const timing = await buildTtsTiming({ url: t.url, script: t.speech.script, language: t.speech.language, confirmDownload: async () => true })
         deps.refreshTiming?.()
         if (!timing?.words?.length || !timing.verified) return 'The timing could not be measured (the recogniser did not load or heard nothing). The line stays estimated.'
-        const speech = { ...t.speech, source: timing.source, verified: true, confidence: timing.confidence, words: timing.words }
+        // approved timing, or words the person moved, belong to this same audio and are not replaced by a new measurement of it
+        const decision = retime(t.speech, { source: timing.source, verified: true, confidence: timing.confidence, words: timing.words }, { audioChanged: false })
+        if (decision.kept) return decision.note
+        const speech = decision.info
         const next = tracks.map((x) => (x.id === t.id ? { ...x, speech } : x))
         updatePreviewComposition({ audioTracks: next })
         return `Timing measured (${timing.source}, confidence ${Number(timing.confidence).toFixed(2)}). Use "Make captions from the speech" and "Sync items to the speech" if they were not already in step.`
