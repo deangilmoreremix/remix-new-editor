@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 1,
+      "expected": "We are open all week.",
+      "heard": "We are open all week."
+    }
+  ]
+}

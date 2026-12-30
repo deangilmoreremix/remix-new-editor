@@ -73,7 +73,10 @@ export function describeFit(fit, { audioSec, target, protectedProblems = [], man
   const chips = [];
   if (fit.rate > 1.001) chips.push(`${manualRate ? 'Sped up (your setting)' : 'Sped up'} ${fit.rate.toFixed(2)}×`);
   else if (manualRate && manualRate < 0.999) chips.push(`Slowed ${manualRate.toFixed(2)}×`);
-  if (fit.stretchRate > 1.001) chips.push(`Stretched ${fit.stretchRate.toFixed(2)}× (pitch kept)`);
+  if (fit.fixedSpeech?.reachable) chips.push(`Speech made exactly ${fit.fixedSpeech.targetSec.toFixed(1)} s`);
+  else if (fit.stretchRate > 1.001) chips.push(`Stretched ${fit.stretchRate.toFixed(2)}× (pitch kept)`);
+  if (fit.transitionTrimSec > 0.01) chips.push(`Closing transition shortened ${fit.transitionTrimSec.toFixed(2)} s`);
+  if (fit.hold === 'imagery') chips.push('Approved picture shown for the extra time');
   if (fit.extendSec > 0.01) chips.push(`Scene extended ${fit.extendSec.toFixed(1)} s`);
   if (fit.trimStartSec) chips.push('Silence trimmed');
   const review = [];

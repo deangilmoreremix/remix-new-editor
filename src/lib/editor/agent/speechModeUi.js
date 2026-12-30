@@ -523,7 +523,7 @@ export function createModeController(api) {
       if (personal && contacts.length) {
         variants = {};
         for (const c of contacts) {
-          const line = resolveLineFor(seg.text, c);
+          const line = resolveLineFor(seg.text, c, seg.language || d.language);
           if (!line) continue;
           const key = String(c.id);
           const spoken = assertNoTokens(toSpoken(line, { pronunciations: pairs(), language: language() }), 'This line');

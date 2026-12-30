@@ -1,0 +1,30 @@
+{
+  "line": "Welcome to Acme Dental. We have cared for local families for more than twenty years, and we would love to see you this week for a free whitening consultation.",
+  "scenarios": {
+    "S5": {
+      "sceneEnd": 14.5,
+      "playheadSec": 5.4,
+      "roomSec": 9.1,
+      "label": "from the playhead (5.4 s) to the end of the video",
+      "panel": "Fit to the scene 9.1 s of room from the playhead (5.4 s) to the end of the video Video length Fixed: the video keeps its length Flexible: the last scene may grow to fit the line Lock this scene's length (never extend it) Fastest natural speech speed Never speed up 1.10× 1.25× (natural, default) 1.40"
+    }
+  },
+  "naturalSec": 9.296,
+  "network": {
+    "total": 4124,
+    "hosts": [
+      "127.0.0.1:3421",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "huggingface.co",
+      "placeholder.supabase.co",
+      "wise-yeti-37.clerk.accounts.dev"
+    ],
+    "paid": [],
+    "unknownHosts": [
+      "wise-yeti-37.clerk.accounts.dev",
+      "placeholder.supabase.co"
+    ],
+    "ok": false
+  }
+}

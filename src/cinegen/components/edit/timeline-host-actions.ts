@@ -16,6 +16,8 @@ import { persistLocalMedia } from '@cinegen/adapters/local-media-restore';
 import { resolveSpeechTarget } from '../../../lib/editor/agent/speechTarget.js';
 // @ts-expect-error plain JS
 import { planRipple } from '../../../lib/editor/agent/speechRipple.js';
+// @ts-expect-error plain JS fit planner
+import { fitAfterInsert } from '../../../lib/editor/agent/speechFit.js';
 import { planHold, loopClips, freezeClip, retargetTransitionsToHeldEnd, lastLoopPictureId, applyRippleToTimeline, type HoldKind } from '@cinegen/lib/occ/speech-hold';
 import { captureFrame } from '@cinegen/lib/occ/freeze-frame';
 import { QA_AFTER_ADD_EVENT } from './timeline-qa-dialog';
@@ -145,6 +147,8 @@ export function useHostTimelineActions(d: HostActionDeps) {
     openSmartSpeech({
       clips: () => timelineRef.current.clips,
       holdPicture: true,
+      // Pictures the person already has in the media pool; one is shown for the extra seconds only if they pick it in the Fit panel (picking is the approval)
+      approvedImagery: () => assetsRef.current.filter((a) => a.type === 'image' && a.url && !/\(last frame\)$/.test(a.name ?? '')).map((a) => ({ id: a.id, name: a.name ?? 'Picture', url: a.url })),
       target: () => ({ startSec: currentTimeRef.current, videoSec: Math.max(0, ...timelineRef.current.clips.map((c) => clipEndTime(c))) }),
       scenes: () => {
         const tl = timelineRef.current;
@@ -178,7 +182,11 @@ export function useHostTimelineActions(d: HostActionDeps) {
       },
       setOriginalVolume: (volume) => {
         const tl = timelineRef.current;
-        setTimeline({ ...tl, clips: tl.clips.map((c) => (tl.tracks.find((t) => t.id === c.trackId)?.kind === 'video' ? { ...c, volume } : c)) });
+        // the video's own sound: the picture clips, and the sound clips that came with them (a video dropped on the timeline brings a linked "(audio)" clip on an audio track)
+        const kindOf = (c: Clip) => tl.tracks.find((t) => t.id === c.trackId)?.kind;
+        const videoIds = new Set(tl.clips.filter((c) => kindOf(c) === 'video').map((c) => c.id));
+        const isOriginalSound = (c: Clip) => kindOf(c) === 'audio' && !(c as { tts?: unknown }).tts && ((c.linkedClipIds ?? []).some((id) => videoIds.has(id)) || tl.clips.some((v) => videoIds.has(v.id) && (v.linkedClipIds ?? []).includes(c.id)));
+        setTimeline({ ...tl, clips: tl.clips.map((c) => (kindOf(c) === 'video' || isOriginalSound(c) ? { ...c, volume } : c)) });
       },
       addImages: (images) => {
         const tl = timelineRef.current;
@@ -207,7 +215,11 @@ export function useHostTimelineActions(d: HostActionDeps) {
         // TLN-030: a locked scene is never lengthened (the window opens with "Lock this scene's length" ticked)
         const ph = currentTimeRef.current;
         const sceneLocked = tl.clips.some((c) => c.sceneLocked && (sel.some((x) => x.id === c.id) || (ph >= c.startTime && ph < clipEndTime(c))));
-        return { ...resolveSpeechTarget({ videoSec, playheadSec: currentTimeRef.current, selection, voiceovers, canRipple: stillScene }), canTrim: false, rippleClipId: stillScene ? pics[0].id : undefined, ...(sceneLocked ? { locked: true } : {}) };
+        // the closing fade of the selected scene: the line may be asked to end before it starts, and the fade shortened when that makes the line fit (never removed)
+        const fades = stillScene ? (tl.transitions ?? []).filter((t) => t.clipAId === pics[0].id && t.type === 'fadeToBlack' && t.duration > 0.2) : [];
+        const clipFadeSec = stillScene ? Number(pics[0].fadeOut) || 0 : 0; // the Fade > Out box of the clip inspector
+        const transitionOutSec = Math.max(clipFadeSec > 0.2 ? clipFadeSec : 0, fades.reduce((m, t) => Math.max(m, t.duration), 0));
+        return { ...resolveSpeechTarget({ videoSec, playheadSec: currentTimeRef.current, selection, voiceovers, canRipple: stillScene }), canTrim: false, rippleClipId: stillScene ? pics[0].id : undefined, ...(transitionOutSec > 0 ? { transitionOutSec, transitionKind: 'fade out', transitionIds: fades.map((t) => t.id), ...(clipFadeSec > 0.2 ? { fadeClipId: pics[0].id } : {}) } : {}), ...(sceneLocked ? { locked: true } : {}) };
       },
       add: async ({ url, duration, tts, name, startSec, target, fit, volume }) => {
         // where the line goes: an explicit start (modes), else where the window fitted it, else the playhead
@@ -230,12 +242,17 @@ export function useHostTimelineActions(d: HostActionDeps) {
         let tl = timelineRef.current;
         const rippleClip = tl.clips.find((c) => c.id === (target as RippleTarget | undefined)?.rippleClipId);
         const rippleAsset = rippleClip && assetsRef.current.find((a) => a.id === rippleClip.assetId);
-        const holdKind: HoldKind | null = rippleAsset?.type === 'video' && Number(fit?.extendSec) > 0 ? ((fit as { hold?: HoldKind } | undefined)?.hold ?? 'freeze') : null;
+        const imageryPick = (fit as { hold?: string; imagery?: { id: string; name?: string } | null } | undefined)?.hold === 'imagery' ? (fit as { imagery?: { id: string; name?: string } | null }).imagery ?? null : null;
+        const holdKind: HoldKind | 'imagery' | null = imageryPick && Number(fit?.extendSec) > 0 ? 'imagery' : rippleAsset?.type === 'video' && Number(fit?.extendSec) > 0 ? ((fit as { hold?: HoldKind } | undefined)?.hold ?? 'freeze') : null;
         const rippled = rippleTimeline(tl, target as RippleTarget | undefined, fit?.extendSec, !!holdKind);
         if (rippled) {
           tl = rippled.timeline;
-          const holdPlan = holdKind && rippleClip ? planHold(rippleClip, rippled.extendSec, holdKind) : null;
-          if (holdPlan && rippleClip) {
+          const holdPlan = holdKind && rippleClip ? planHold(rippleClip, rippled.extendSec, holdKind === 'imagery' ? 'freeze' : holdKind) : null;
+          if (holdPlan && rippleClip && holdKind === 'imagery' && imageryPick) {
+            // an approved picture the person chose covers the extra seconds after the scene (FIT-009)
+            const held = { ...freezeClip(rippleClip, holdPlan, imageryPick.id, generateId), name: `${imageryPick.name ?? 'Picture'} (approved picture)` };
+            tl = { ...tl, clips: [...tl.clips, held], transitions: retargetTransitionsToHeldEnd(tl.transitions ?? [], rippleClip.id, held.id) };
+          } else if (holdPlan && rippleClip) {
             if (holdKind === 'loop') {
               const linked = (rippleClip.linkedClipIds ?? []).map((id) => tl.clips.find((c) => c.id === id)).filter((c): c is Clip => !!c);
               const copies = loopClips(rippleClip, holdPlan, generateId, linked);
@@ -252,6 +269,12 @@ export function useHostTimelineActions(d: HostActionDeps) {
           }
           for (const u of rippled.overlayUpdates) dispatch({ type: 'UPDATE_OVERLAY', overlayId: u.id, updates: { start: u.startSec, ...(u.endSec !== undefined ? { end: u.endSec } : {}) } } as never);
         }
+        // FIT-010: the closing fade was shortened so the line ends before it starts (the fade stays, only shorter)
+        const newFadeSec = Number((fit as { transitionNewSec?: number } | undefined)?.transitionNewSec);
+        const fadeIds = new Set(((target as { transitionIds?: string[] } | undefined)?.transitionIds) ?? []);
+        const fadeClipId = (target as { fadeClipId?: string } | undefined)?.fadeClipId;
+        if (Number.isFinite(newFadeSec) && newFadeSec > 0 && fadeClipId) tl = { ...tl, clips: tl.clips.map((c) => (c.id === fadeClipId ? { ...c, fadeOut: Math.min(c.fadeOut ?? newFadeSec, newFadeSec) } : c)) };
+        if (Number.isFinite(newFadeSec) && newFadeSec > 0 && fadeIds.size) tl = { ...tl, transitions: (tl.transitions ?? []).map((t) => (fadeIds.has(t.id) ? { ...t, duration: Math.min(t.duration, newFadeSec) } : t)) };
         // TLN-010: narration lives on its own "Smart Speech" track (one that is free at the playhead, else a new one), never on top of the footage's own audio
         const dur = asset.duration ?? 3;
         const free = (t: { id: string; kind: string; locked?: boolean }) => t.kind === 'audio' && !t.locked && !tl.clips.some((c) => c.trackId === t.id && c.startTime < at + dur && clipEndTime(c) > at);
@@ -262,7 +285,9 @@ export function useHostTimelineActions(d: HostActionDeps) {
         const added = next.clips.find((c) => c.assetId === asset.id);
         setTimeline({ ...next, clips: next.clips.map((c) => (c === added ? { ...c, tts, ...(Number.isFinite(volume) && (volume as number) < 1 ? { volume: Math.max(0, volume as number) } : {}) } : c)) });
         // the fit line the window showed before Add is an estimate; this one is what was really placed: the length of the audio file itself
-        tlStatus('added', `Added ${dur.toFixed(2)} s of narration (measured from the audio)${rippled && rippled.extendSec > 0 ? `; the scene is ${rippled.extendSec.toFixed(2)} s longer, later clips moved by the same amount` : ''}.`, { done: true, durationSec: dur, extendSec: rippled?.extendSec ?? 0 });
+        const placedTarget = target as { endSec?: number } | undefined;
+        const afterFit = placedTarget && Number.isFinite(placedTarget.endSec) ? fitAfterInsert({ startSec: at, audioSec: dur, sceneEndSec: (placedTarget.endSec as number) + (rippled?.extendSec ?? 0), reserveSec: Number.isFinite(newFadeSec) && (fadeIds.size || fadeClipId) ? newFadeSec : 0 }) : null;
+        tlStatus('added', `Added ${dur.toFixed(2)} s of narration (measured from the audio)${rippled && rippled.extendSec > 0 ? `; the scene is ${rippled.extendSec.toFixed(2)} s longer, later clips moved by the same amount` : ''}.${afterFit ? ` ${afterFit.message}` : ''}`, { done: true, durationSec: dur, extendSec: rippled?.extendSec ?? 0, ...(afterFit ? { fitAfter: afterFit } : {}) });
         // the quality check runs on what was just added; it opens only when something needs attention (see timeline-qa-dialog.tsx)
         window.dispatchEvent(new CustomEvent(QA_AFTER_ADD_EVENT));
       },

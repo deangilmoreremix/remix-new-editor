@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 0.33,
+      "expected": "Hi Ana, this video is for Maple Dental.",
+      "heard": "Hi there, thanks for watching."
+    }
+  ]
+}
