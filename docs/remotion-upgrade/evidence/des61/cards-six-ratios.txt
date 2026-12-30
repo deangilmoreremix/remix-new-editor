@@ -1,0 +1,24 @@
+q33-masonry-cardbs 1:1 ov=0  WORST f21 0.71% fallbacks=[] | 21:0.71 30:0.49 60:0.12
+q33-masonry-cardbs 4:5 ov=0  WORST f21 0.44% fallbacks=[] | 21:0.44 30:0.28 60:0.01
+q33-masonry-cardbs 4:3 ov=0  WORST f21 0.61% fallbacks=[] | 21:0.61 30:0.55 60:0.12
+q33-masonry-cardbs 16:9 ov=0  WORST f30 0.58% fallbacks=[] | 21:0.55 30:0.58 60:0.12
+q33-masonry-cardbs 9:16 ov=0  WORST f21 0.36% fallbacks=[] | 21:0.36 30:0.35 60:0.14
+q33-masonry-cardbs 21:9 ov=0  WORST f21 0.63% fallbacks=[] | 21:0.63 30:0.49 60:0.11
+q33-masonry-dash 1:1 ov=0  WORST f21 0.48% fallbacks=[] | 21:0.48 30:0.43 60:0.08
+q33-masonry-dash 4:5 ov=0  WORST f21 0.44% fallbacks=[] | 21:0.44 30:0.12 60:0.02
+q33-masonry-dash 4:3 ov=0  WORST f21 0.44% fallbacks=[] | 21:0.44 30:0.41 60:0.07
+q33-masonry-dash 16:9 ov=0  WORST f30 0.39% fallbacks=[] | 21:0.38 30:0.39 60:0.07
+q33-masonry-dash 9:16 ov=0  WORST f21 0.23% fallbacks=[] | 21:0.23 30:0.11 60:0.02
+q33-masonry-dash 21:9 ov=0  WORST f21 0.41% fallbacks=[] | 21:0.41 30:0.37 60:0.07
+q33-masonry-cardblend 1:1 ov=0  WORST f21 0.63% fallbacks=["mix-blend-mode screen on the card itself","mix-blend-mode screen on the card itself","mix-blend-mode screen on the card itself"] | 21:0.63 30:0.5 60:0.37
+q33-masonry-cardblend 4:5 ov=0  WORST f21 0.85% fallbacks=["mix-blend-mode screen on the card itself","mix-blend-mode screen on the card itself","mix-blend-mode screen on the card itself"] | 21:0.85 30:0.82 60:0.66
+q33-masonry-cardblend 4:3 ov=0  WORST f21 0.6% fallbacks=["mix-blend-mode screen on the card itself","mix-blend-mode screen on the card itself","mix-blend-mode screen on the card itself"] | 21:0.6 30:0.48 60:0.37
+q33-masonry-cardblend 16:9 ov=0  WORST f21 0.29% fallbacks=["mix-blend-mode screen on the card itself","mix-blend-mode screen on the card itself","mix-blend-mode screen on the card itself"] | 21:0.29 30:0.27 60:0.16
+q33-masonry-cardblend 9:16 ov=0  WORST f21 0.37% fallbacks=["mix-blend-mode screen on the card itself","mix-blend-mode screen on the card itself","mix-blend-mode screen on the card itself"] | 21:0.37 30:0.33 60:0.24
+q33-masonry-cardblend 21:9 ov=0  WORST f21 0.28% fallbacks=["mix-blend-mode screen on the card itself","mix-blend-mode screen on the card itself","mix-blend-mode screen on the card itself"] | 21:0.28 30:0.23 60:0.17
+q33-masonry-urlbg 1:1 ov=0  WORST f21 1.43% fallbacks=[] | 21:1.43 30:1.26 60:0.82
+q33-masonry-urlbg 4:5 ov=0  WORST f21 0.58% fallbacks=[] | 21:0.58 30:0.55 60:0.22
+q33-masonry-urlbg 4:3 ov=0  WORST f21 1.31% fallbacks=[] | 21:1.31 30:1.27 60:0.83
+q33-masonry-urlbg 16:9 ov=0  WORST f30 0.55% fallbacks=[] | 21:0.54 30:0.55 60:0.15
+q33-masonry-urlbg 9:16 ov=0  WORST f30 0.45% fallbacks=[] | 21:0.39 30:0.45 60:0.04
+q33-masonry-urlbg 21:9 ov=0  WORST f21 0.42% fallbacks=[] | 21:0.42 30:0.34 60:0.12
