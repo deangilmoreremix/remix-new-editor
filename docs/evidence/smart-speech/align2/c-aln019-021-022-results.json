@@ -1,0 +1,55 @@
+{
+  "pauses": {
+    "panel": "Added 0.69 s of silence in 2 places (2 sentence ends, 0 commas). The words moved with the audio; the voiceover is that much longer.",
+    "addedSecReported": 0.69,
+    "places": 2,
+    "before": {
+      "total": 6.016,
+      "gaps": [
+        0.14,
+        0.221,
+        0.101
+      ]
+    },
+    "after": {
+      "total": 6.706,
+      "gaps": [
+        0.14,
+        0.35,
+        0.221,
+        0.345,
+        0.101
+      ]
+    },
+    "gapSumBefore": 0.4618900000000006,
+    "gapSumAfter": 1.1569599999999995
+  },
+  "recalc": {
+    "afterRecalc": {
+      "matched": 12,
+      "of": 16,
+      "medianStartDiff": 0.010000000000000675,
+      "maxStartDiff": 1.0099999999999998
+    },
+    "ifTheOldTimesWereKept": {
+      "matched": 12,
+      "of": 16,
+      "medianStartDiff": 0.3600000000000003,
+      "maxStartDiff": 0.7199999999999998
+    },
+    "lastWordMovedBy": 0.6899999999999995
+  },
+  "shift": {
+    "firstWordBefore": 0.38,
+    "firstWordAfterShift": 0.78
+  },
+  "measure": {
+    "panel": "Measured on 12 of 16 words: the words are 0.41 s later than the audio (largest difference after that 0.36 s).",
+    "offsetSec": -0.41
+  },
+  "correct": {
+    "panel": "Corrected: every word moved earlier by 0.41 s. Use \"Make captions from the speech\" to move the captions with them.",
+    "firstWordAfterCorrect": 0.37,
+    "residualVsBefore": 0.010000000000000009
+  }
+}

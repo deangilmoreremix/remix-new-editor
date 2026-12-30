@@ -1,0 +1,249 @@
+[
+  {
+    "t": "2026-12-30T08:01:19.293Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-30T08:01:19.650Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3424/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-30T08:01:20.743Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/a406245f-fd30-42ac-9ce0-3acdc88cc746"
+  },
+  {
+    "t": "2026-12-30T08:01:20.867Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:01:21.159Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/d5fd3523-4a35-4612-a528-d2bb64494b1b"
+  },
+  {
+    "t": "2026-12-30T08:01:21.878Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:01:23.932Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:01:26.400Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-30T08:01:26.469Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-30T08:01:26.543Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-30T08:01:26.615Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-30T08:01:28.197Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:01:28.519Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:01:33.939Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:01:35.777Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T08:01:36.635Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:01:40.561Z",
+    "k": "generated",
+    "v": {
+      "s": 4.581,
+      "wav": "d-verified.wav",
+      "first": 0,
+      "last": 4.288,
+      "total": 4.288,
+      "gaps": [
+        {
+          "start": 1.67081,
+          "end": 1.88769,
+          "len": 0.21688000000000018
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:01:40.765Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T08:01:48.152Z",
+    "k": "verified",
+    "v": {
+      "label": "Timing verified (transcribed, confidence 0.76). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "words": 11
+    }
+  },
+  {
+    "t": "2026-12-30T08:01:48.246Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-30T08:01:49.829Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:01:54.741Z",
+    "k": "verified track",
+    "v": {
+      "warnings": [
+        {
+          "code": "guessed-words",
+          "severity": "warning",
+          "text": "3 words (\"Acme\", \"Dental\", \"a\") could not be heard clearly, so their times are a guess. Check the words in the word-time table and correct them by hand."
+        }
+      ],
+      "ok": 0,
+      "cues": [
+        "logo appears at 0.79 s (the words “Acme Dental” are spoken, transcribed timing)"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:01:54.872Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:01:56.558Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:01:56.937Z",
+    "k": "voiceover moved 2.5 s later",
+    "v": {
+      "warnings": [
+        {
+          "code": "guessed-words",
+          "severity": "warning",
+          "text": "3 words (\"Acme\", \"Dental\", \"a\") could not be heard clearly, so their times are a guess. Check the words in the word-time table and correct them by hand."
+        },
+        {
+          "code": "cue-off",
+          "severity": "warning",
+          "text": "logo appears at 0.79 s but its words are spoken at 3.29 s (-2.50 s). Sync the on-screen items to the speech."
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:02:00.027Z",
+    "k": "dialog",
+    "v": "To measure how far the timing is from the audio, the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. The au"
+  },
+  {
+    "t": "2026-12-30T08:02:00.127Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:02:06.116Z",
+    "k": "measured",
+    "v": "Measured on 8 of 11 words: the words are 1.20 s later than the audio (largest difference after that 0.00 s)."
+  },
+  {
+    "t": "2026-12-30T08:02:08.822Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:02:16.665Z",
+    "k": "generated",
+    "v": {
+      "s": 5.256,
+      "wav": "d-gibberish.wav",
+      "first": 0,
+      "last": 2.848,
+      "total": 2.848,
+      "gaps": []
+    }
+  },
+  {
+    "t": "2026-12-30T08:02:22.579Z",
+    "k": "verified",
+    "v": {
+      "label": "Timing verified (transcribed, confidence 0.40). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "words": 4
+    }
+  },
+  {
+    "t": "2026-12-30T08:02:22.685Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-30T08:02:24.307Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:02:29.611Z",
+    "k": "made-up words",
+    "v": {
+      "verified": true,
+      "window": "Timing verified (transcribed, confidence 0.40). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "warnings": [
+        {
+          "code": "low-confidence",
+          "severity": "warning",
+          "text": "The timing was measured with low confidence (0.40). Listen to the line and correct the timing by hand."
+        },
+        {
+          "code": "guessed-words",
+          "severity": "warning",
+          "text": "4 words (\"Zyxqor\", \"blimptastic\", \"glorphnax\", \"wuzzlebump\") could not be heard clearly, so their times are a guess. Check the words in the word-time table and correct them by hand."
+        },
+        {
+          "code": "phrase-missing",
+          "severity": "info",
+          "text": "\"logo\" is never spoken, so its on-screen item was left where it was. Add the words to the line, or place the item by hand."
+        }
+      ],
+      "lowWords": 4,
+      "summary": "transcribed, confidence 0.40"
+    }
+  },
+  {
+    "t": "2026-12-30T08:02:29.753Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  }
+]

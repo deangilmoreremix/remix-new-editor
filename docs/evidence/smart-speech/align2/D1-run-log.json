@@ -1,0 +1,144 @@
+[
+  {
+    "t": "2026-12-30T08:42:40.307Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-30T08:42:40.592Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3424/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-30T08:42:42.051Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/32ea76b6-8009-4be9-aa9c-f1918dae1ad9"
+  },
+  {
+    "t": "2026-12-30T08:42:42.159Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:42:42.200Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/06e576cf-d869-42c0-8b58-b5299190b2b2"
+  },
+  {
+    "t": "2026-12-30T08:42:43.174Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:42:45.215Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:42:47.645Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-30T08:42:47.793Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-30T08:42:47.876Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-30T08:42:48.049Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-30T08:42:49.477Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:42:49.973Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:42:55.610Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:42:57.340Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T08:42:58.310Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:43:02.026Z",
+    "k": "generated",
+    "v": {
+      "s": 4.58,
+      "wav": "d-estimated.wav",
+      "first": 0,
+      "last": 4.256,
+      "total": 4.256,
+      "gaps": [
+        {
+          "start": 1.67006,
+          "end": 1.85381,
+          "len": 0.18374999999999986
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:43:02.030Z",
+    "k": "recogniser cache and consent cleared",
+    "v": {
+      "caches": [
+        "transformers-cache"
+      ],
+      "keys": [
+        "remix-whisper-consent:onnx-community/whisper-base_timestamped"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:43:02.095Z",
+    "k": "dialog (answered)",
+    "v": "No: To time the words exactly (so captions and on-screen text appear as they are spoken), the "
+  },
+  {
+    "t": "2026-12-30T08:43:02.120Z",
+    "k": "dialog (answered)",
+    "v": "Yes: Adding this speech to the video saves a copy of the audio to this project's storage. Conti"
+  },
+  {
+    "t": "2026-12-30T08:43:03.671Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:43:08.051Z",
+    "k": "estimated track",
+    "v": {
+      "status": "Added to the audio mix as a voiceover. Fits as is (4.3 s line) in 8.0 s of room the whole video. Warning: Word timing is estimated: the speech recogniser (Whisper base, about 80 MB) was not used. Use \"Verify timing\" to measure it. Warning: The word timing is an estimate, so it is not shown as verified. The word timing is estimated, so captions and on-screen text were not moved. Add the voiceover again and allow the timing download to sync them.",
+      "source": "estimated",
+      "verified": "false",
+      "warnings": [
+        {
+          "code": "estimated",
+          "severity": "warning",
+          "text": "The word timing is estimated, so captions and on-screen items are not placed by the speech. Verify the timing (downloads a speech recogniser)."
+        }
+      ],
+      "captions": 0,
+      "summary": "estimated"
+    }
+  }
+]

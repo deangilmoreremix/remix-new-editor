@@ -1,0 +1,300 @@
+[
+  {
+    "t": "2026-12-30T08:38:53.832Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-30T08:38:54.162Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3424/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-30T08:38:54.995Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/697f607e-f525-42e0-967a-5888d35b6f37"
+  },
+  {
+    "t": "2026-12-30T08:38:55.606Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/e6832a3d-d2cb-4a64-bab9-62eb60416ea7"
+  },
+  {
+    "t": "2026-12-30T08:38:56.269Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:38:57.279Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:38:59.325Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:39:01.356Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-30T08:39:01.503Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-30T08:39:01.575Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-30T08:39:01.756Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-30T08:39:03.542Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:39:03.583Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:39:09.124Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:39:11.158Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T08:39:11.860Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:39:17.287Z",
+    "k": "generated",
+    "v": {
+      "s": 6.105,
+      "wav": "a-voice.wav",
+      "first": 0,
+      "last": 5.47175,
+      "total": 5.68,
+      "gaps": [
+        {
+          "start": 2.3885,
+          "end": 2.52969,
+          "len": 0.14118999999999993
+        },
+        {
+          "start": 4.41463,
+          "end": 4.54569,
+          "len": 0.13105999999999973
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T08:39:17.510Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T08:39:24.907Z",
+    "k": "verified",
+    "v": {
+      "label": "Timing verified (transcribed, confidence 0.82). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "words": 13
+    }
+  },
+  {
+    "t": "2026-12-30T08:39:50.006Z",
+    "k": "window still open after Add",
+    "v": "\"50 dollars\" was not found in the timed words, so it could not be confirmed. Nothing was changed. Press Add again to add the line anyway. | Fits as is (5.7 s line) in 8.0 s of room the whole video."
+  },
+  {
+    "t": "2026-12-30T08:39:50.059Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-30T08:39:51.635Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:39:52.578Z",
+    "k": "host status",
+    "v": "Added to the audio mix as a voiceover. Needs review: \"50 dollars\" was not found in the timed words, so it could not be confirmed. This line needs your review (see above). Captions were created from the spoken words. 1 on-screen item now appear when spoken: logo at 1.58 s. | Timing: transcribed (heard by Whisper), verified."
+  },
+  {
+    "t": "2026-12-30T08:39:57.045Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:39:57.204Z",
+    "k": "sync preview shows",
+    "v": {
+      "captions": [
+        "Hi Sarah welcome to Acme Dental 0.24 s-2.72 s",
+        "Teeth whitening for 50 2.72 s-4.54 s",
+        "Call us today 4.68 s-5.44 s"
+      ],
+      "cues": [
+        "logo appears at 1.58 s (the words “Acme Dental” are spoken, transcribed timing)"
+      ],
+      "phrases": [
+        "“Acme Dental” is spoken at 1.68 s in video, sentence 1"
+      ],
+      "warnings": "guessed-words",
+      "nCaptions": 3,
+      "nCues": 1,
+      "summary": "transcribed, confidence 0.82"
+    }
+  },
+  {
+    "t": "2026-12-30T08:39:57.364Z",
+    "k": "plans published",
+    "v": [
+      "add:3c/1q/13w",
+      "sync-preview:3c/1q/13w",
+      "sync-preview:3c/1q/13w",
+      "sync-preview:3c/1q/13w",
+      "sync-preview:3c/1q/13w",
+      "sync-preview:3c/1q/13w",
+      "sync-preview:3c/1q/13w",
+      "sync-preview:3c/1q/13w"
+    ]
+  },
+  {
+    "t": "2026-12-30T08:39:57.736Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:39:57.737Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-30T08:39:58.313Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-30T08:39:58.884Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-30T08:39:59.062Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/678cf5e4-9ccc-495c-8c79-71363acca82f"
+  },
+  {
+    "t": "2026-12-30T08:40:01.041Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:40:18.301Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3424/678cf5e4-9ccc-495c-8c79-71363acca82f"
+  },
+  {
+    "t": "2026-12-30T08:40:18.529Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3424/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-30T08:40:18.694Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 723031,
+      "renderSeconds": 19.81
+    }
+  },
+  {
+    "t": "2026-12-30T08:40:18.763Z",
+    "k": "export ffprobe",
+    "v": {
+      "v": "vp9",
+      "a": "opus",
+      "duration": 8.02,
+      "w": 1080,
+      "h": 1080
+    }
+  },
+  {
+    "t": "2026-12-30T08:40:19.020Z",
+    "k": "export audio",
+    "v": {
+      "firstSound": 0,
+      "planFirstWord": 0.24,
+      "lastSound": 5.47506,
+      "planLastWord": 5.44
+    }
+  },
+  {
+    "t": "2026-12-30T08:40:19.397Z",
+    "k": "captions in the exported picture vs the plan",
+    "v": {
+      "peak": 0.04087936046511628,
+      "agree": 117,
+      "total": 117,
+      "share": 1,
+      "edges": [
+        {
+          "t": 0.333,
+          "kind": "appears",
+          "nearestPlanBoundary": 0.093
+        },
+        {
+          "t": 2.75,
+          "kind": "disappears",
+          "nearestPlanBoundary": 0.03
+        },
+        {
+          "t": 2.833,
+          "kind": "appears",
+          "nearestPlanBoundary": 0.113
+        },
+        {
+          "t": 4.542,
+          "kind": "disappears",
+          "nearestPlanBoundary": 0.002
+        },
+        {
+          "t": 4.792,
+          "kind": "appears",
+          "nearestPlanBoundary": 0.112
+        },
+        {
+          "t": 5.458,
+          "kind": "disappears",
+          "nearestPlanBoundary": 0.018
+        }
+      ],
+      "plan": [
+        [
+          0.24,
+          2.72
+        ],
+        [
+          2.72,
+          4.54
+        ],
+        [
+          4.68,
+          5.44
+        ]
+      ]
+    }
+  }
+]

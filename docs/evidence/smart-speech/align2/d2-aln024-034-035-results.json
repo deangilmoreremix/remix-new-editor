@@ -1,0 +1,68 @@
+{
+  "clean": {
+    "warnings": [
+      {
+        "code": "guessed-words",
+        "severity": "warning",
+        "text": "3 words (\"Acme\", \"Dental\", \"a\") could not be heard clearly, so their times are a guess. Check the words in the word-time table and correct them by hand."
+      }
+    ],
+    "ok": 0,
+    "cues": [
+      "logo appears at 0.79 s (the words “Acme Dental” are spoken, transcribed timing)"
+    ]
+  },
+  "movedLate": {
+    "warnings": [
+      {
+        "code": "guessed-words",
+        "severity": "warning",
+        "text": "3 words (\"Acme\", \"Dental\", \"a\") could not be heard clearly, so their times are a guess. Check the words in the word-time table and correct them by hand."
+      },
+      {
+        "code": "cue-off",
+        "severity": "warning",
+        "text": "logo appears at 0.79 s but its words are spoken at 3.29 s (-2.50 s). Sync the on-screen items to the speech."
+      }
+    ]
+  },
+  "shiftedWords": {
+    "warnings": [
+      {
+        "code": "guessed-words",
+        "severity": "warning",
+        "text": "3 words (\"Acme\", \"Dental\", \"a\") could not be heard clearly, so their times are a guess. Check the words in the word-time table and correct them by hand."
+      },
+      {
+        "code": "cue-off",
+        "severity": "warning",
+        "text": "logo appears at 0.79 s but its words are spoken at 2.00 s (-1.21 s). Sync the on-screen items to the speech."
+      }
+    ],
+    "note": "Moved every word later by 1.20 s. Captions and on-screen items were not moved: use \"Make captions from the speech\"."
+  },
+  "measured": "Measured on 8 of 11 words: the words are 1.20 s later than the audio (largest difference after that 0.00 s).",
+  "gibberish": {
+    "verified": true,
+    "window": "Timing verified (transcribed, confidence 0.40). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+    "warnings": [
+      {
+        "code": "low-confidence",
+        "severity": "warning",
+        "text": "The timing was measured with low confidence (0.40). Listen to the line and correct the timing by hand."
+      },
+      {
+        "code": "guessed-words",
+        "severity": "warning",
+        "text": "4 words (\"Zyxqor\", \"blimptastic\", \"glorphnax\", \"wuzzlebump\") could not be heard clearly, so their times are a guess. Check the words in the word-time table and correct them by hand."
+      },
+      {
+        "code": "phrase-missing",
+        "severity": "info",
+        "text": "\"logo\" is never spoken, so its on-screen item was left where it was. Add the words to the line, or place the item by hand."
+      }
+    ],
+    "lowWords": 4,
+    "summary": "transcribed, confidence 0.40"
+  }
+}

@@ -428,34 +428,6 @@ test('C ALN-019/021/022: Add natural pauses, Measure offset and Correct, on real
 });
 
 // ------------------------------------------------------------------------------------------------------------------------------------------
-test('D1 ALN-034/037: timing that was never measured is shown as estimated, with a warning, and no caption is made from the guess', async ({ browser }) => {
-  const s = await session(browser, 'D1', { fresh: true });
-  const { page, root, note } = s;
-  const res = {};
-  const warningsOf = (sp) => sp.evaluate((el) => [...el.querySelectorAll('[data-testid^="sync-warning-"]')].map((e) => ({ code: e.getAttribute('data-testid').replace('sync-warning-', ''), severity: e.getAttribute('data-severity'), text: e.textContent.replace(/\s+/g, ' ').trim() })));
-  // ---- (1) timing never measured: estimated -> warning (ALN-034) and no caption is made from a guess
-  {
-    const LINE = 'Welcome to Acme Dental. Book a free whitening visit this week.';
-    const modal = await openWindow(page, root, LINE);
-    await generate(page, modal, path.join(OUT, 'd-estimated.wav'), note);
-    // the person declines the recogniser download when Add asks for it: the line stays on estimated timing
-    page.removeAllListeners('dialog');
-    page.on('dialog', (d) => { note('dialog (answered)', `${/speech recogniser|Whisper/i.test(d.message()) ? 'No' : 'Yes'}: ${d.message().slice(0, 90)}`); if (/speech recogniser|Whisper/i.test(d.message())) d.dismiss().catch(() => {}); else d.accept().catch(() => {}); });
-    const status = await addToVideo(page, root, modal, note);
-    page.removeAllListeners('dialog'); page.on('dialog', (d) => { d.accept().catch(() => {}); });
-    await toStep4(page, root, note);
-    const sp = await openSync(root); await page.waitForTimeout(1200);
-    res.estimated = { status, source: await sp.getAttribute('data-source'), verified: await sp.getAttribute('data-verified'), warnings: await warningsOf(sp), captions: Number(await sp.getAttribute('data-captions')), summary: await sp.locator('[data-testid="sync-summary"]').innerText() };
-    note('estimated track', res.estimated);
-    await page.screenshot({ path: path.join(OUT, 'd-estimated-panel.png') });
-    expect(res.estimated.warnings.map((w) => w.code), 'the panel warns the timing is estimated').toContain('estimated');
-    expect(res.estimated.captions, 'no caption is drawn from guessed timing').toBe(0);
-  }
-  write('d1-aln034-037-results.json', res);
-  expectNoPaid(s.net);
-  s.flush(); await s.close();
-});
-
 test('D2 ALN-024/034/035: a mis-timed voiceover shows low-confidence words, synchronization warnings and the Sync preview in the real panel', async ({ browser }) => {
   const s = await session(browser, 'D2');
   const { page, root, note } = s;
@@ -548,3 +520,37 @@ test('G ALN-018: a second narration is placed after the first one, not on top of
   expect(spans[1].firstWord, 'the second narration starts after the first one has finished speaking').toBeGreaterThanOrEqual(spans[0].lastWordEnd - 0.05);
   s.flush(); await s.close();
 });
+
+// ------------------------------------------------------------------------------------------------------------------------------------------
+// last on purpose: it clears the recogniser's cached model so Add has to ask (later runs download it again)
+test('D1 ALN-034/037: timing that was never measured is shown as estimated, with a warning, and no caption is made from the guess', async ({ browser }) => {
+  const s = await session(browser, 'D1');
+  const { page, root, note } = s;
+  const res = {};
+  const warningsOf = (sp) => sp.evaluate((el) => [...el.querySelectorAll('[data-testid^="sync-warning-"]')].map((e) => ({ code: e.getAttribute('data-testid').replace('sync-warning-', ''), severity: e.getAttribute('data-severity'), text: e.textContent.replace(/\s+/g, ' ').trim() })));
+  // ---- (1) timing never measured: estimated -> warning (ALN-034) and no caption is made from a guess
+  {
+    const LINE = 'Welcome to Acme Dental. Book a free whitening visit this week.';
+    const modal = await openWindow(page, root, LINE);
+    await generate(page, modal, path.join(OUT, 'd-estimated.wav'), note);
+    // this browser has used the recogniser before: forget that (its cached model and the consent), as on a first visit, so Add has to ask
+    const cleared = await page.evaluate(async () => { const names = (await caches.keys()).filter((k) => /transformers|whisper/i.test(k)); for (const k of names) await caches.delete(k); const keys = Object.keys(localStorage).filter((k) => /whisper/i.test(k)); keys.forEach((k) => localStorage.removeItem(k)); return { caches: names, keys }; });
+    note('recogniser cache and consent cleared', cleared);
+    // the person declines the recogniser download when Add asks for it: the line stays on estimated timing
+    page.removeAllListeners('dialog');
+    page.on('dialog', (d) => { note('dialog (answered)', `${/speech recogniser|Whisper/i.test(d.message()) ? 'No' : 'Yes'}: ${d.message().slice(0, 90)}`); if (/speech recogniser|Whisper/i.test(d.message())) d.dismiss().catch(() => {}); else d.accept().catch(() => {}); });
+    const status = await addToVideo(page, root, modal, note);
+    page.removeAllListeners('dialog'); page.on('dialog', (d) => { d.accept().catch(() => {}); });
+    await toStep4(page, root, note);
+    const sp = await openSync(root); await page.waitForTimeout(1200);
+    res.estimated = { status, source: await sp.getAttribute('data-source'), verified: await sp.getAttribute('data-verified'), warnings: await warningsOf(sp), captions: Number(await sp.getAttribute('data-captions')), summary: await sp.locator('[data-testid="sync-summary"]').innerText() };
+    note('estimated track', res.estimated);
+    await page.screenshot({ path: path.join(OUT, 'd-estimated-panel.png') });
+    expect(res.estimated.warnings.map((w) => w.code), 'the panel warns the timing is estimated').toContain('estimated');
+    expect(res.estimated.captions, 'no caption is drawn from guessed timing').toBe(0);
+  }
+  write('d1-aln034-037-results.json', res);
+  expectNoPaid(s.net);
+  s.flush(); await s.close();
+});
+
