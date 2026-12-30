@@ -22,7 +22,11 @@ const makeCanvas = (w, h) => {
 };
 
 /** Fast path. Throws `{ code: 'unsupported' }` when this browser/file can't do it so the caller can fall back. */
-export async function burnWithWebCodecs({ src, captions, style, onProgress, signal, maxLongEdge = 1920, quality = 'high' }) {
+/**
+ * `subtitles` (optional): `{ vtt, language }` adds the captions as a selectable WebVTT subtitle track next to the burned-in picture. mediabunny's MP4 and WebM
+ * muxers write WebVTT only (MP4 sample entry `wvtt`); the 3GPP `mov_text` (tx3g) track that `ffmpeg -c:s mov_text` makes is not available to the web muxer.
+ */
+export async function burnWithWebCodecs({ src, captions, style, onProgress, signal, maxLongEdge = 1920, quality = 'high', subtitles }) {
   const unsupported = (msg) => Object.assign(new Error(msg), { code: 'unsupported' });
   if (typeof VideoEncoder !== 'function' || typeof VideoDecoder !== 'function') throw unsupported('WebCodecs is not available in this browser.');
   const mb = await import('mediabunny');
@@ -52,6 +56,9 @@ export async function burnWithWebCodecs({ src, captions, style, onProgress, sign
     const codec = await mb.getFirstEncodableVideoCodec(format.getSupportedVideoCodecs(), { width: W, height: H });
     if (!codec) continue;
     const output = new mb.Output({ format, target: new mb.BufferTarget() });
+    const wantTrack = !!subtitles?.vtt && format.getSupportedSubtitleCodecs().includes('webvtt');
+    const subSource = wantTrack ? new mb.TextSubtitleSource('webvtt') : null;
+    if (subSource) output.addSubtitleTrack(subSource, { languageCode: /^[a-z]{3}$/.test(subtitles.language || '') ? subtitles.language : 'und' });
     try {
       const conversion = await mb.Conversion.init({
         input, output,
@@ -65,17 +72,21 @@ export async function burnWithWebCodecs({ src, captions, style, onProgress, sign
           },
           processedWidth: W, processedHeight: H,
         },
+        // with a subtitle track this code starts and finalizes the output itself, so the text can be written between the picture and the end
+        ...(subSource ? { composable: true } : {}),
       });
       if (!conversion.isValid) throw unsupported('This video cannot be processed in the browser.');
       conversion.onProgress = (p) => onProgress?.({ stage: 'render', progress: p });
       const onAbort = () => { conversion.cancel().catch(() => {}); };
       signal?.addEventListener('abort', onAbort);
-      try { await conversion.execute(); } finally { signal?.removeEventListener('abort', onAbort); }
+      try {
+        if (subSource) { await output.start(); await conversion.execute(); await subSource.add(subtitles.vtt); subSource.close(); await output.finalize(); } else await conversion.execute();
+      } finally { signal?.removeEventListener('abort', onAbort); }
       if (signal?.aborted) throw abortError();
       const buffer = output.target.buffer;
       if (!buffer) throw new Error('The render produced no output.');
       const out = new Blob([buffer], { type: f.mime });
-      return { blob: out, url: URL.createObjectURL(out), mime: f.mime, ext: f.ext, durationSec: total, engine: 'webcodecs' };
+      return { blob: out, url: URL.createObjectURL(out), mime: f.mime, ext: f.ext, durationSec: total, engine: 'webcodecs', subtitleTrack: !!subSource };
     } catch (err) {
       if (err?.name === 'AbortError' || signal?.aborted) throw abortError();
       lastError = err;
