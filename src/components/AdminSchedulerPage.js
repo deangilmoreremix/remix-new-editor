@@ -82,10 +82,15 @@ export function AdminSchedulerPage({
     if (!quiet && !data) inner.replaceChildren(el('p', 'py-24 text-center text-sm text-white/50', 'Loading...'));
     const res = await request('GET');
     if (mine !== seq) return;
-    if (res.status === 200 && res.body?.ok === true && res.body.overview) { data = res.body; draw(); return; }
+    if (res.status === 200 && res.body?.ok === true && res.body.overview) {
+      data = res.body;
+      if (notice?.refresh) notice = null; // a refresh that now works clears only its own warning, never a pause or resume result
+      draw();
+      return;
+    }
     if (data && res.status !== 401 && res.status !== 403) {
       // After a pause or resume, the result of that change is the more useful message: do not replace it with a refresh error.
-      if (!keepNotice || !notice) notice = { kind: 'error', text: 'Could not refresh. Showing the last report.' };
+      if (!keepNotice || !notice) notice = { kind: 'error', text: 'Could not refresh. Showing the last report.', refresh: true };
       draw();
       return;
     }
@@ -103,6 +108,18 @@ export function AdminSchedulerPage({
       notice = { kind: 'ok', text: action === 'pause' ? 'Scheduled publishing is paused.' : 'Scheduled publishing is running.' };
       pausing = false;
       reason = '';
+      // The server confirmed the new state: show it now, so a failed reload below cannot leave the page saying the opposite.
+      const s = res.body.scheduler;
+      if (data && s && typeof s === 'object' && typeof s.paused === 'boolean') {
+        data = { ...data, overview: { ...data.overview, scheduler: {
+          ...data.overview.scheduler,
+          paused: s.paused,
+          paused_reason: s.paused ? s.paused_reason ?? null : null,
+          paused_at: s.paused ? s.paused_at ?? null : null,
+          paused_by: s.paused ? data.overview.scheduler?.paused_by ?? null : null,
+          ...(typeof s.legacy_netlify_worker_enabled === 'boolean' ? { legacy_netlify_worker_enabled: s.legacy_netlify_worker_enabled } : {}),
+        } } };
+      }
     } else if (res.status === 409 || res.status === 400) {
       notice = { kind: 'error', text: String(res.body?.message || 'The change was refused.').slice(0, 300) };
     } else {

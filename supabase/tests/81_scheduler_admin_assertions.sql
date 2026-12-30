@@ -150,6 +150,14 @@ select t.ok('only failed, reconnect and unknown outcomes are listed',
   (select bool_and(e ->> 'status' in ('failed', 'authorization_required', 'outcome_unknown')) from jsonb_array_elements(public.scheduler_admin_recent_problems(50)) e));
 select t.eq('limit is respected', (select jsonb_array_length(public.scheduler_admin_recent_problems(2))), 2);
 select t.eq('a limit of zero or less still returns one', (select jsonb_array_length(public.scheduler_admin_recent_problems(0))), 1);
+-- A platform's own reason can echo what was sent: web addresses are removed and the text is cut before an admin sees it.
+update public.scheduled_post_targets set last_error = 'Rejected https://cdn.example.com/private/a.mp4?token=abc and http://other.test/x ' || repeat('y', 400)
+ where error_code = 'insufficient_credits';
+select t.ok('a web address in a stored reason never reaches the problems list',
+  (select p::text not like '%cdn.example.com%' and p::text not like '%other.test%' and p::text not like '%token=abc%' and p::text like '%[link]%'
+     from (select public.scheduler_admin_recent_problems(50) as p) q));
+select t.ok('a stored reason is cut to 160 characters',
+  (select max(char_length(e ->> 'message')) <= 160 from jsonb_array_elements(public.scheduler_admin_recent_problems(50)) e));
 select t.ok('newest first', (select (e -> 0 ->> 'updated_at')::timestamptz >= (e -> 1 ->> 'updated_at')::timestamptz from (select public.scheduler_admin_recent_problems(5) e) x));
 select t.ok('owners are masked and nothing sensitive is returned',
   (select p::text not like '%user_alpha_1234%' and p::text like '%user_alp%' and p::text not like '%cdn.example.com%' and p::text not like '%mu_SECRETKEY%'

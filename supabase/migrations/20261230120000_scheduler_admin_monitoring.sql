@@ -164,13 +164,14 @@ begin
 end $$;
 
 -- The newest destinations that need a person: failed, waiting for the owner to reconnect, or with an unknown outcome.
--- The owner id is masked and the message is the sanitized one the worker saved. This is read only: there is no admin action on these.
+-- The owner id is masked. The message is the one the worker saved (a platform's own reason can echo what was sent), shown here with any
+-- web address removed and cut to 160 characters. This is read only: there is no admin action on these.
 create or replace function public.scheduler_admin_recent_problems(p_limit integer default 25)
 returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(row_data order by updated desc), '[]'::jsonb) from (
     select updated_at as updated, jsonb_build_object(
       'id', id, 'platform', platform, 'status', status, 'error_code', error_code, 'attempts', attempts,
-      'run_at', run_at, 'updated_at', updated_at, 'owner', left(clerk_user_id, 8) || '…', 'message', left(coalesce(last_error, ''), 200)) as row_data
+      'run_at', run_at, 'updated_at', updated_at, 'owner', left(clerk_user_id, 8) || '…', 'message', left(regexp_replace(coalesce(last_error, ''), '(https?|ftp)://[^[:space:]]+', '[link]', 'gi'), 160)) as row_data
       from public.scheduled_post_targets
      where status in ('failed', 'authorization_required', 'outcome_unknown')
      order by updated_at desc

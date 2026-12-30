@@ -40,7 +40,9 @@ run "$P" supabase/tests/76b_legacy_import_rerun_assertions.sql
 
 echo "--- admin monitoring migration on the production-shaped database: applied twice, the report still builds"
 for m in $ADMIN $ADMIN; do apply "$P" "$m"; done
-$Q -At -d "$P" -c "select jsonb_typeof(public.scheduler_admin_overview() -> 'queue') = 'object'" | grep -qx t && echo "ok - the admin overview builds on the production-shaped database"
+built="$($Q -At -d "$P" -c "select jsonb_typeof(public.scheduler_admin_overview() -> 'queue') = 'object'")"
+if [ "$built" != "t" ]; then echo "FAILED - the admin overview does not build on the production-shaped database (got: '$built')"; exit 1; fi
+echo "ok - the admin overview builds on the production-shaped database"
 
 echo "=== 3. concurrency (parallel sessions)"
 C="schedconc_$$"; base_db "$C"; for m in $OLD $NEW; do apply "$C" "$m"; done

@@ -219,6 +219,34 @@ describe('AdminSchedulerPage', () => {
       expect(q('[data-role="notice"]').textContent).not.toContain('Could not refresh');
     });
 
+    test('a confirmed pause is shown even when the reload after it fails', async () => {
+      await mount((init) => {
+        if (init.method === 'POST') return { status: 200, body: { ok: true, scheduler: { paused: true, paused_reason: 'MuAPI outage', paused_at: ago(0), legacy_netlify_worker_enabled: false } } };
+        return calls.length > 1 ? { status: 500, body: null } : { status: 200, body: report() };
+      });
+      q('button[data-action="pause-open"]').click();
+      const input = q('input[data-field="pause-reason"]');
+      input.value = 'MuAPI outage'; input.dispatchEvent(new Event('input'));
+      q('button[data-action="pause-confirm"]').click();
+      await settle();
+      expect(q('[data-role="state"]').textContent).toContain('Paused');
+      expect(q('[data-role="state"]').textContent).toContain('MuAPI outage');
+      expect(q('button[data-action="resume"]')).toBeTruthy();
+      expect(q('[data-role="notice"]').textContent).toBe('Scheduled publishing is paused.');
+    });
+
+    test('a confirmed resume is shown even when the reload after it fails', async () => {
+      await mount((init) => {
+        if (init.method === 'POST') return { status: 200, body: { ok: true, scheduler: { paused: false, paused_reason: null, paused_at: null } } };
+        return calls.length > 1 ? { status: 500, body: null } : { status: 200, body: withScheduler({ paused: true, paused_by: 'user_admin', paused_reason: 'x' }) };
+      });
+      q('button[data-action="resume"]').click();
+      await settle();
+      expect(q('[data-role="state"]').textContent).toContain('Running');
+      expect(q('button[data-action="pause-open"]')).toBeTruthy();
+      expect(q('[data-role="notice"]').textContent).toBe('Scheduled publishing is running.');
+    });
+
     test('the reason box has an accessible name', async () => {
       await mount({ status: 200, body: report() });
       q('button[data-action="pause-open"]').click();
@@ -253,6 +281,19 @@ describe('AdminSchedulerPage', () => {
       await settle();
       expect(page.textContent).toContain('Scheduler health');
       expect(q('[data-role="notice"]').textContent).toContain('Showing the last report');
+    });
+
+    test('a refresh that works again clears the refresh warning, but never a pause or resume result', async () => {
+      let fail = false;
+      await mount(() => (fail ? { status: 500, body: null } : { status: 200, body: report() }));
+      fail = true;
+      q('button[data-action="refresh"]').click();
+      await settle();
+      expect(q('[data-role="notice"]').textContent).toContain('Showing the last report');
+      fail = false;
+      q('button[data-action="refresh"]').click();
+      await settle();
+      expect(q('[data-role="notice"]')).toBeNull();
     });
 
     test('a later 403 replaces the page with the plain line', async () => {

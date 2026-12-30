@@ -129,6 +129,8 @@ function makeDb(client: NonNullable<typeof supabase>): WorkerDb {
   };
 }
 
+const RECORD_TIMEOUT_MS = 5_000;
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (!supabase || !CRON_SECRET) {
@@ -142,7 +144,10 @@ Deno.serve(async (req: Request) => {
   // Best effort: the run record feeds the admin page and must never fail or slow a run.
   const record = async (result: Parameters<typeof runRecord>[2]) => {
     try {
-      await supabase.rpc("record_scheduler_run", { p: runRecord(startedMs, Date.now(), result) });
+      // supabase-js resolves with { error } instead of throwing, so read it; and never let this call hold the response open.
+      const { error } = await supabase.rpc("record_scheduler_run", { p: runRecord(startedMs, Date.now(), result) })
+        .abortSignal(AbortSignal.timeout(RECORD_TIMEOUT_MS));
+      if (error) console.error("[social-schedule-worker] could not record the run:", redact(String(error.message ?? error).slice(0, 200)));
     } catch (e) {
       console.error("[social-schedule-worker] could not record the run:", (e as Error)?.message ?? e);
     }
