@@ -1,31 +1,66 @@
-# Bulk Create fixes in OpenHiggsBolt ("SmartVideo GO AI"): what was and was not proven (2026-12-30)
+# Bulk Create reload auto-resume and batch-history controls in OpenHiggsBolt ("SmartVideo GO AI"): browser run on a local rig (2026-12-30)
 
-The same fixes as in remix-new-editor (see that repo's `docs/postmill/evidence/bulk-fix-remix/README.md` for the real-browser run) were ported to this
-repo. **Nothing here was run in a real browser.** This repo's Postmill stack was not built for this pass, so the original dialog was not driven here.
+Everything here ran locally in headless Chromium with fake credentials on loopback. **Nothing is live**: no Supabase, Netlify, Clerk, MuAPI, OpenAI, Beam
+or social site was contacted (see `network-audit.txt`). The earlier pass for this repo (`ec6f6c419`) was unit-tested only; this pass changes the host
+layer and runs it.
 
-## What is shared byte for byte (and therefore covered by the remix browser run)
+## What changed in the host layer
 
-* Patch `services/postmill/patches/0147-smartvideo-bulk-create-projects-and-approval.patch` (the dialog: projects, `Rendering` choice, `Create N projects`,
-  counts, `Open project`, `Render next N`, video-mode intro wording) and the bridge `client.ts`, `protocol.ts`, `runner.ts`, `verifier.ts`, `videoOptions.ts`.
-* `services/postmill/host-agent-tools/src/factoryProjectRow.ts` (the saved row opens on step 4 and carries its logo and product pictures).
-* The editor hand-off in `DemoPersonalizeProvider.tsx` (`resume`, business details restored) and `supabaseProjectPersistence.ts` (business details in the
-  existing `client` column), and the queue cancel rule in `bulkRenderQueue.ts`.
+* `/social` (`SocialBridge`) now mounts `PostmillBulkBridgeHost` with `durable`. The bridge is the **shared durable engine** that remix-new-editor
+  already uses (`postmillHostEngine.ts` + `postmillDurableBridge.ts`, same code, only import paths differ): the batch is keyed by the bridge's own batch
+  id and its record stores which Postmill origin and shapes opened it, so a reloaded page re-attaches (headless, no dialog) and resumes the **approved,
+  unfinished** rows one at a time through the existing `webExport.ts` renderer and its busy status. Finished rows are never rendered or uploaded again;
+  cancelled and failed rows wait for Retry; rows that only have a project wait for Render.
+* The batch history panel (`BulkBatchPanel`) now gets the live engine, so Open project, Open video, Retry, Render and Cancel all work, also for a batch
+  that was started before a reload (the engine adopts the stored batch).
+* `bulkBatchStore.ts` gains the optional `bridge` field (byte-identical to remix's file); no schema change, no migration.
+* **Old batch keys.** Batches written by the earlier hash-keyed bridge (`postmillBatchBridge.ts`, ids `pm-<hash>`, no `bridge` meta) are read through a
+  view that fills in the missing origin and shapes in memory, so they resume like any other batch. Nothing is migrated up front and nothing is deleted;
+  a stored record is rewritten only when that batch is actually resumed. This path is **unit-tested only** (`postmillHostEngine.test.ts`), not run in the browser.
+  `postmillBatchBridge.ts` is no longer imported by the app (the PM-17/PM-18/scale QA harnesses still drive it).
+* Free mode stays free: no MuAPI, OpenAI or Beam request in any run; no fallback to cloud rendering exists in this path.
+* The bridge (`services/postmill/bridge`) and the dialog patch (0147, no new patch) are unchanged and byte-identical with remix-new-editor.
 
-## What is specific to this repo and only unit-tested
+## What ran (real headless Chromium, patched Postmill = vendor + patches 0001..0147 applied with `apply-patches.sh`, zero offset/fuzz/rejects)
 
-| Piece | File | Specs |
+The real pieces: this repo's `SocialBridge` (own `DemoPersonalizeProvider`), `PostmillBulkBridgeHost`, `postmillHostEngine`, `BulkBatchPanel`,
+`bulkProjects`, `webExport.ts` renderer, `bridgeToken.ts` route logic, `netlify/functions/postmill-session.mjs` handler, the patched Postmill dialog,
+backend and frontend (Postgres 16 with migrations 0001-0006, Redis, the broker).
+
+| Stand-in (disclosed) | What it replaces |
+| --- | --- |
+| `host-ohb.mjs` fake host page on `https://go.smartvid.test:8603` with a cookie session | Next.js app + Clerk (the full app cannot run here: root layout wraps `ClerkProvider`, which talks to Clerk's own hosts, and `packages/Open-Poe-AI` is an empty submodule) |
+| vite dev server with aliases and an entry that mounts the real `SocialBridge` | Next.js build; `next/navigation` is a stand-in (no router) |
+| JSON-file route at `/api/personalization/project` (same URL, query shapes and JSON) | the Supabase-backed route handler |
+| `assetUploadService` replaced by a PUT to the local `/sink/` | live storage upload |
+| throwaway Ed25519 bridge key, `*.test` names resolved to loopback, DNS-only shim (no public provider name resolves) | production keys and DNS |
+| synthetic master video, logos and product pictures | customer media |
+
+`next dev` was not tried on the real page for the reason in the first row.
+
+## Results
+
+| Run | Numbers | Evidence |
 | --- | --- | --- |
-| Project saver (`bulkProjects.ts`), batch panel (`BulkBatchPanel.tsx`) | `src/shared/personalization/` | `bulkProjects.test.ts` (6), `BulkBatchPanel.test.tsx` (5) |
-| Persistent bridge: projects saved before rendering, approval per row, delivery link and saved project id kept in the batch record, no second save on a re-start | `postmillBatchBridge.ts` | `postmillBatchBridge.test.ts` (3 new) |
-| Strip wording (no MuAPI key sentence in Free mode), batch panel, project saver on the host | `PostmillBulkBridgeHost.tsx` | `PostmillBulkBridgeHost.test.tsx` |
-| `/social` page: editor hand-off and `?openBulkProject=<id>` | `app/social/page.tsx`, `SocialBridge.tsx` | `tests/social-page-locked.vitest.test.tsx` (the bridge is mocked) |
+| **Reload in the middle of "render all"** (10-row CSV, 10 projects) | 3 uploaded before the reload; history right after the reload: `10 projects created · 3 videos rendered · 7 rendering or waiting` with 10 rows; resumed by itself, one at a time (gaps between uploads 9, 9, 13, 8, 8, 8, 7, 8, 8 s); **10 of 10, exactly 10 uploads, rows 1..10 once each**; a first run gave the same (10 uploads, gaps 11, 9, 12, 8, 7, 8, 8, 8, 8 s) | `01`, `02`, `s3-reload-midbatch.log`, `contact-sheet-s3-reload-10-rows.jpg` |
+| **Render 3 now, reload, finish from the panel** | `3 videos rendered · 7 not rendered yet` before and after the reload, 3 uploads (nothing renders by itself for unapproved rows); panel "Render next 7": 10 rendered, **10 uploads, rows 1..10 once each**; Open video link answers 200 `video/mp4`; Open project on row 1 fetches that saved row (`GET ?id=` of the "Bright Smile Dental" project) and opens the real editor on step 4 | `03`, `04`, `05`, `s3b-render3-reload-render7.log`, `contact-sheet-s3b-render3-reload-render7.jpg` |
+| **Bad logo, retry one row, cancel mid-batch, reload, panel Retry** | render next 5: 4 rendered, row 2 failed (missing logo file), 4 uploads; after the file exists, Retry on row 2 only: exactly 1 new upload; render next 5 then Cancel at 7 rendered: settled in about 16 s, 7 uploads at settle and 7 uploads 15 s later; reload: `7 videos rendered · 3 cancelled`, rows 8-10 Cancelled with Retry; 25 s after the reload still 7 uploads (cancelled rows do not resume by themselves); panel "Retry failed or cancelled (3)": 10 rendered, **10 uploads, rows 1..10 once each**; Open video 200 `video/mp4` (1,843,653 bytes); Open project opens the editor | `06`-`10`, `s6-cancel-retry-open.log`, `contact-sheet-s6-cancel-retry.jpg` |
 
-## Not ported, and why
+Every final MP4 (40 files over the four runs, kept in the scratch folder and not committed; the committed sheets and JSON cover 30 of them): `ffprobe` h264 1920x1080 30 fps + aac 48 kHz stereo, 5.013 s,
+`ffmpeg -xerror` decodes clean, mean volume -21.1 dB, and the colour of the product tile and the accent corner within 4/255 of that row's CSV colours
+(`ffprobe-*.json`). The contact sheets (two frames per file, labelled) were looked at: on every row the business name, logo initials, brand colour,
+headline, offer, CTA, phone and website match that row and no other, and no two rows share a logo or colour.
 
-* **Automatic resume of a running batch after a reload (P1).** remix-new-editor has a durable engine that records which dialog opened a batch and
-  re-attaches to it headlessly. This repo's `postmillBatchBridge.ts` is a different, older design: it keys the batch record by a hash of the rows, and the
-  recovery is "start the same batch again; finished rows are served from the store and never rendered twice" (browser-proven earlier in
-  `docs/postmill/evidence/pm17-ohb/`). That recovery is unchanged. What was added here is the batch history (the panel reads the store), so a reload shows
-  the rows, `Open project` and `Open video`. The panel has no Render / Retry buttons without a live engine; the dialog's own controls work while it is open.
-* The static (PNG) Bulk Create path was not touched.
-* No browser run of the OHB dialog, editor hand-off or panel; no real saved-project route (`app/api/personalization/project`) call.
+## Network audit (`network-audit.txt`)
+
+Browser requests per run: 2390 / 2774 / 2796, of which about 70 % are the dev server's module loads of local files. Requests to MuAPI, OpenAI, Beam,
+Anthropic or ElevenLabs hosts or API paths: **0** in all three. Other hosts seen: the rig itself, `www.remotion.pro` (36-44 attempts per run, the
+renderer's usage ping, which cannot resolve offline; it is the same in remix-new-editor's run), and three Postmill-frame fetches (`js.stripe.com`,
+`www.gravatar.com`, Google Fonts) that cannot resolve offline.
+
+## Not proven
+
+* The real Next.js page, Clerk, the Netlify/Next route handlers, the Supabase table and storage: not exercised (stand-ins above). The first row's reason is why `next dev` was not run.
+* The `pm-<hash>` legacy-batch resume: unit test only.
+* Hybrid / Full (paid) modes were not run; the engine is the same one remix tests with a fake provider (`postmillHostEngine.test.ts`).
+* The static (PNG) Bulk Create path, and 100-row batches, were not re-run here (remix evidence covers the shared dialog).

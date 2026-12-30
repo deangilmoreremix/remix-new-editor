@@ -1,0 +1,9 @@
+s3: 2390 browser requests (1648 are vite dev-server module loads of local source files, e.g. muapi*.ts, not network calls to MuAPI); requests to MuAPI/OpenAI/Beam/anthropic/elevenlabs hosts or API paths: 0
+   hosts: {'go.smartvid.test:8603': 1728, 'social.smartvid.test:8601': 594, 'js.stripe.com': 3, 'www.gravatar.com': 3, 'fonts.googleapis.com': 1, 'fonts.gstatic.com': 3, '(data/blob)': 22, 'www.remotion.pro': 36}
+   paid endpoints hit: []
+s3b: 2774 browser requests (2002 are vite dev-server module loads of local source files, e.g. muapi*.ts, not network calls to MuAPI); requests to MuAPI/OpenAI/Beam/anthropic/elevenlabs hosts or API paths: 0
+   hosts: {'go.smartvid.test:8603': 2111, 'social.smartvid.test:8601': 595, 'js.stripe.com': 3, 'www.gravatar.com': 3, 'fonts.googleapis.com': 1, 'fonts.gstatic.com': 3, '(data/blob)': 20, 'www.remotion.pro': 38}
+   paid endpoints hit: []
+s6: 2796 browser requests (2002 are vite dev-server module loads of local source files, e.g. muapi*.ts, not network calls to MuAPI); requests to MuAPI/OpenAI/Beam/anthropic/elevenlabs hosts or API paths: 0
+   hosts: {'go.smartvid.test:8603': 2121, 'social.smartvid.test:8601': 598, 'js.stripe.com': 3, 'www.gravatar.com': 3, 'fonts.googleapis.com': 1, 'fonts.gstatic.com': 3, '(data/blob)': 23, 'www.remotion.pro': 44}
+   paid endpoints hit: []

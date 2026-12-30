@@ -575,12 +575,17 @@
         ]
       },
       "ohb": {
-        "status": "unit-tested",
-        "note": "Editable projects per row, per-row approval, delivery link kept, batch history panel and truthful strip wording are unit-tested here (patch 0147 shared with remix, where they were browser-verified on a local rig). Automatic resume of a running batch after a reload was not ported; this repo keeps its start-again recovery.",
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium on a local rig (stand-in saved-project route, upload sink and fake host page; this repo's real SocialBridge, PostmillBulkBridgeHost, durable host engine, batch panel and webExport renderer around the patched Postmill dialog): 10-row CSV, 10 projects, render 3 then reload (history keeps 3 rendered and 7 waiting), panel Render next 7 to 10 of 10 with exactly 10 uploads; render all then reload at 3 done: the 7 approved rows resume by themselves one at a time, 10 uploads, no duplicate; bad-logo row failed then retried alone; Cancel mid-batch; reload keeps cancelled rows waiting; panel Retry finishes them; Open project and Open video work; 40 real MP4s h264+aac decode clean; 0 MuAPI/OpenAI/Beam requests",
+        "note": "Mounted by SocialBridge with the shared durable engine (postmillHostEngine.ts, same design as remix-new-editor) and the batch history panel with live controls. Batches written by the earlier hash-keyed bridge are read and resumed too (unit-tested only). The real Next.js page, Clerk and Supabase were not run (stand-ins listed in the evidence README). Not live.",
         "targets": [
           {
             "file": "src/shared/personalization/PostmillBulkBridgeHost.tsx",
             "symbol": "BulkBatchPanel"
+          },
+          {
+            "file": "src/shared/personalization/postmillHostEngine.ts",
+            "symbol": "resumeUnfinished"
           },
           {
             "file": "services/postmill/bridge/src/hostAdapters.ts",
@@ -589,10 +594,13 @@
         ],
         "tests": [
           "src/shared/personalization/__tests__/PostmillBulkBridgeHost.test.tsx",
-          "src/shared/personalization/__tests__/postmillBatchBridge.test.ts"
+          "src/shared/personalization/__tests__/postmillHostEngine.test.ts",
+          "src/shared/personalization/__tests__/SocialBridge.test.tsx"
         ],
         "evidence": [
-          "docs/postmill/evidence/bulk-fix-ohb/README.md"
+          "docs/postmill/evidence/bulk-fix-ohb/README.md",
+          "docs/postmill/evidence/bulk-fix-ohb/01-history-after-reload-midbatch-3-done-7-resuming.jpg",
+          "docs/postmill/evidence/bulk-fix-ohb/contact-sheet-s3-reload-10-rows.jpg"
         ]
       }
     },
@@ -657,7 +665,7 @@
       "shared": {
         "status": "browser-verified",
         "verifiedWith": "real headless Chromium, original patched Bulk Create dialog (patch 0147) mounted by the real PostmillBulkBridgeHost; 100-row CSV -> exactly 100 saved projects and 0 renders; 10-row CSV -> project opened in the real editor, text layer edited, saved and persisted across a reload",
-        "note": "Remix host layer: browser-verified on a local rig (real headless Chromium, stand-in saved-project route and upload sink; evidence docs/postmill/evidence/bulk-fix-remix). OpenHiggsBolt host layer: unit-tested only (docs/postmill/evidence/bulk-fix-ohb). The real Netlify function and Supabase table were not exercised.",
+        "note": "Remix host layer: browser-verified on a local rig (real headless Chromium, stand-in saved-project route and upload sink; evidence docs/postmill/evidence/bulk-fix-remix). OpenHiggsBolt host layer: 10 rows run in a real browser on the same kind of rig (docs/postmill/evidence/bulk-fix-ohb); the 100-row run was not repeated there. The real Netlify function and Supabase table were not exercised.",
         "targets": [
           {
             "file": "services/postmill/bridge/src/runner.ts",
@@ -701,20 +709,20 @@
       },
       "ohb": {
         "status": "unit-tested",
-        "note": "Unit and integration specs only; no browser run of this repository's host (see the evidence README).",
+        "note": "10 rows through the original dialog in a real browser on a local rig: 10 saved projects, 0 renders until asked, Open project opens the saved project in the real editor (evidence README). The 100-row case was not run in this repository, so the status stays unit-tested. Not live.",
         "targets": [
           {
             "file": "src/shared/personalization/bulkProjects.ts",
             "symbol": "createSaveBulkProjects"
           },
           {
-            "file": "src/shared/personalization/postmillBatchBridge.ts",
+            "file": "src/shared/personalization/postmillHostEngine.ts",
             "symbol": "saveProjects"
           }
         ],
         "tests": [
           "src/shared/personalization/__tests__/bulkProjects.test.ts",
-          "src/shared/personalization/__tests__/postmillBatchBridge.test.ts"
+          "src/shared/personalization/__tests__/postmillHostEngine.test.ts"
         ],
         "evidence": [
           "docs/postmill/evidence/bulk-fix-ohb/README.md"
