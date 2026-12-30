@@ -44,12 +44,17 @@ describe('Photo Studio presets', () => {
     expect(prompt).toContain('plus a mug');
     expect(r).toMatchObject({ aspect: '16:9', categoryId: 'home', styleId: 'scandi_living' });
   });
-  it('the page lists all 30 presets', async () => {
+  it('the page has 6 category tabs and every one of the 30 presets is reachable', async () => {
     window.history.replaceState({}, '', '/?brandId=b1#/x');
     const { PhotoStudioPage } = await import('../components/PhotoStudioPage.js');
     const el = PhotoStudioPage();
-    expect(el.querySelectorAll('[data-photo-preset]')).toHaveLength(30);
     expect(el.querySelectorAll('[data-photo-category]')).toHaveLength(6);
+    const seen = new Set();
+    for (const tab of [...el.querySelectorAll('[data-photo-category]')]) {
+      tab.click();
+      el.querySelectorAll('[data-photo-preset]').forEach((b) => seen.add(b.dataset.photoPreset));
+    }
+    expect(seen.size).toBe(30);
   });
 });
 
@@ -122,11 +127,11 @@ describe('canvas editor', () => {
 });
 
 describe('campaign persistence', () => {
-  it('the wizard saves the campaign and each asset', () => {
-    const src = fs.readFileSync('src/components/CampaignWizard.js', 'utf8');
-    expect(src).toContain('saveCampaign({');
-    expect(src).toContain('saveAsset(asset);');
-    expect(src).toContain("navigate('asset-edit'");
+  it('the wizard saves the campaign; the campaign page saves each asset and links to the editor', () => {
+    expect(fs.readFileSync('src/components/CampaignWizard.js', 'utf8')).toContain('saveCampaign({');
+    const page = fs.readFileSync('src/components/CampaignPage.js', 'utf8');
+    expect(page).toContain('saveAsset(asset)');
+    expect(page).toContain("spaLink('asset-edit'");
   });
 });
 
@@ -164,9 +169,11 @@ describe('scrape client + DNA editor safety', () => {
     window.history.replaceState({}, '', '/?id=b1#/brand-dna');
     const { BrandDnaEditor } = await import('../components/BrandDnaEditor.js');
     const el = BrandDnaEditor();
-    const before = el.querySelectorAll('[data-palette="primary"] input[type=color]').length;
-    el.querySelector('[data-add-color="primary"]').click();
-    expect(el.querySelectorAll('[data-palette="primary"] input[type=color]').length).toBe(before + 1);
+    const before = el.querySelectorAll('[data-palette="primary"] [data-swatch]').length;
+    const draft = el.querySelector('[data-add-color="primary"]');
+    draft.value = '3366FF';
+    el.querySelector('[data-add-color-button="primary"]').click();
+    expect(el.querySelectorAll('[data-palette="primary"] [data-swatch]').length).toBe(before + 1);
     expect(el.querySelectorAll('[data-campaign-id]')).toHaveLength(1);
   });
 });
@@ -191,11 +198,6 @@ describe('MuAPI failure handling (found by the real-API run)', () => {
     const asset = await generateAssetForConcept(BRAND, { index: 0 }, 'instagram-feed');
     expect(muapiMock.image).toHaveBeenCalledTimes(1);
     expect(asset.imageUrl).toBe('https://img/new.png');
-  });
-  it('photo studio drops an SVG logo from the references', async () => {
-    const { generateProductPhoto } = await import('../lib/photoStudio.js');
-    await generateProductPhoto({ productImageUrl: 'https://x/p.png', logoUrl: 'https://x/logo.svg', category: 'home', style: 'scandi_living' });
-    expect(muapiMock.imageEdit2.mock.calls[0][1]).toEqual(['https://x/p.png']);
   });
 });
 

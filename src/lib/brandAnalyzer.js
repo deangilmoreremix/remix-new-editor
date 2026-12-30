@@ -3,6 +3,7 @@
 // Uses the repo's existing MuapiClient (proxied through Supabase edge functions).
 
 import { muapi } from './muapi.js';
+import { BRAND_TEXT_MODEL } from './brandModels.js';
 import { generateId } from './brandStore.js';
 import { pickPalette } from './colors.js';
 
@@ -152,7 +153,7 @@ export async function analyzeBrand(url) {
     .replace('{{body}}', site.bodyText);
 
   const [textRaw, visionRaw] = await Promise.all([
-    muapi.text(textPrompt),
+    muapi.text(textPrompt, BRAND_TEXT_MODEL),
     screenshotUrl ? muapi.vision(VISION_PROMPT, screenshotUrl) : Promise.resolve('{}'),
   ]);
 
@@ -160,8 +161,9 @@ export async function analyzeBrand(url) {
   const vision = parseJSON(visionRaw);
 
   const sitePalette = pickPalette(site.rawColors);
-  const primaryColors = dedupHex(sitePalette.primary, asStringArray(vision.primary_colors)).slice(0, 5);
-  const secondaryColors = dedupHex(sitePalette.secondary, asStringArray(vision.secondary_colors)).slice(0, 5);
+  // Same order as Open-Pomelli: the model's reading of the screenshot first, then the colours found in the site's CSS.
+  const primaryColors = dedupHex(asStringArray(vision.primary_colors), sitePalette.primary).slice(0, 5);
+  const secondaryColors = dedupHex(asStringArray(vision.secondary_colors), sitePalette.secondary).slice(0, 5);
 
   const logoUrl = site.logoCandidates[0] || site.ogImage || site.favicon;
 
