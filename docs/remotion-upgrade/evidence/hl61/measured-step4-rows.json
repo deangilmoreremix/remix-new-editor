@@ -1,0 +1,92 @@
+{
+ "baseline": {
+  "step4_rows_comp_px": [
+   {
+    "text": "Fast,",
+    "l": 41.6,
+    "r": 136,
+    "t": 943.4,
+    "b": 992.2,
+    "fs": 40
+   },
+   {
+    "text": "Call",
+    "l": 41.6,
+    "r": 114.1,
+    "t": 986.4,
+    "b": 1035.2,
+    "fs": 40
+   },
+   {
+    "text": "Book",
+    "l": 41.6,
+    "r": 137.9,
+    "t": 1029.4,
+    "b": 1078.2,
+    "fs": 40
+   }
+  ],
+  "gate_first_issue": "ADJUST / Text runs past the edge of the video. / Part of the layer is cut off by the edge ",
+  "gate_stopped_render": true
+ },
+ "typography": {
+  "step4_rows_comp_px": [
+   {
+    "text": "Fast,",
+    "l": 41.6,
+    "r": 106.9,
+    "t": 945.5,
+    "b": 978.4,
+    "fs": 26.95
+   },
+   {
+    "text": "Call",
+    "l": 41.6,
+    "r": 91.4,
+    "t": 996,
+    "b": 1028.8,
+    "fs": 26.95
+   },
+   {
+    "text": "Book",
+    "l": 41.6,
+    "r": 107.2,
+    "t": 1046.4,
+    "b": 1079.3,
+    "fs": 26.95
+   }
+  ],
+  "gate_first_issue": "ADJUST / Text runs past the edge of the video. / Part of the layer is cut off by the edge ",
+  "gate_stopped_render": true
+ },
+ "typography-moved-up": {
+  "step4_rows_comp_px": [
+   {
+    "text": "Fast,",
+    "l": 681.6,
+    "r": 788.2,
+    "t": 840.6,
+    "b": 894.4,
+    "fs": 44
+   },
+   {
+    "text": "Call",
+    "l": 766.7,
+    "r": 848,
+    "t": 923,
+    "b": 976.8,
+    "fs": 44
+   },
+   {
+    "text": "Book",
+    "l": 743,
+    "r": 850.1,
+    "t": 1005.4,
+    "b": 1059.1,
+    "fs": 44
+   }
+  ],
+  "gate_first_issue": "ADJUST / Text is hard to read at 3.3 s (contrast 2.6:1). / Light text on light footage (or",
+  "gate_stopped_render": true
+ }
+}

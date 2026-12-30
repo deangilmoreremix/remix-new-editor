@@ -87,8 +87,11 @@ export function evaluateLayoutQuality(input: PlacementInput): QualityReport {
 
     // ── adjustments ─────────────────────────────────────────────────────
     if (contract.clampToSafeArea && outsideSafeArea(box, width, height)) {
+      // The check is against the 2% safe margin. A layer that is still fully inside the frame is not cut off (headline-fit check: ink 29 px
+      // inside the bottom edge was reported as "runs past the edge"), so say which of the two it is.
+      const insideFrame = box.left >= 0 && box.top >= 0 && box.left + box.width <= width && box.top + box.height <= height
       issues.push({ code: 'off-frame', severity: 'adjust', layerId: l.layer.id, ...dur(l), fixable: movable(l),
-        message: `${contract.label} runs past the edge of the video.` })
+        message: insideFrame ? `${contract.label} is closer to the edge of the video than the safe margin.` : `${contract.label} runs past the edge of the video.` })
     }
     if (!contract.mayCoverSubject) {
       for (const z of input.zones) {
