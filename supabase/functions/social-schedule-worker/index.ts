@@ -1,7 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { constantTimeEqual, MEDIA_BUCKET } from "../_shared/scheduledPosts.ts";
+import { constantTimeEqual, MEDIA_BUCKET, redact } from "../_shared/scheduledPosts.ts";
 import {
+  runRecord,
   runWorkerPass,
   type MuapiCall,
   type OwnerNotification,
@@ -128,6 +129,8 @@ function makeDb(client: NonNullable<typeof supabase>): WorkerDb {
   };
 }
 
+const RECORD_TIMEOUT_MS = 5_000;
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (!supabase || !CRON_SECRET) {
@@ -136,6 +139,19 @@ Deno.serve(async (req: Request) => {
   }
   const provided = req.headers.get("x-cron-secret") || "";
   if (!constantTimeEqual(provided, CRON_SECRET)) return json({ error: "Unauthorized" }, 401);
+
+  const startedMs = Date.now();
+  // Best effort: the run record feeds the admin page and must never fail or slow a run.
+  const record = async (result: Parameters<typeof runRecord>[2]) => {
+    try {
+      // supabase-js resolves with { error } instead of throwing, so read it; and never let this call hold the response open.
+      const { error } = await supabase.rpc("record_scheduler_run", { p: runRecord(startedMs, Date.now(), result) })
+        .abortSignal(AbortSignal.timeout(RECORD_TIMEOUT_MS));
+      if (error) console.error("[social-schedule-worker] could not record the run:", redact(String(error.message ?? error).slice(0, 200)));
+    } catch (e) {
+      console.error("[social-schedule-worker] could not record the run:", (e as Error)?.message ?? e);
+    }
+  };
 
   try {
     const summary = await runWorkerPass(makeDb(supabase), {
@@ -148,10 +164,12 @@ Deno.serve(async (req: Request) => {
       spacingMs: 250,
     });
     console.log("[social-schedule-worker]", JSON.stringify(summary));
+    await record({ summary });
     return json({ ok: true, ...summary });
   } catch (err) {
-    // The message can mention the database or MuAPI, never a customer key (keys are redacted inside the core).
-    console.error("[social-schedule-worker] run failed:", (err as Error)?.message ?? err);
+    // The detail stays in the function log, redacted and cut; the stored run record only ever gets the fixed code "run_failed".
+    console.error("[social-schedule-worker] run failed:", redact(String((err as Error)?.message ?? err).slice(0, 300)));
+    await record({ error: err });
     return json({ ok: false, error: "run_failed" }, 500);
   }
 });
