@@ -1,0 +1,212 @@
+{
+  "scenarios": {
+    "T1": {
+      "clips": [
+        {
+          "name": "Speech: Welcome to Acme Dental. Book your visit … 0:03 ×",
+          "start": 7.5,
+          "end": 10.716,
+          "tts": true
+        }
+      ],
+      "whisper": {
+        "model": "onnx-community/whisper-small",
+        "rows": [
+          {
+            "lang": "en",
+            "similarity": 0.95,
+            "expected": "Welcome to Acme Dental. Book your visit today.",
+            "heard": "Welcome to Accudental, book your visit today."
+          }
+        ]
+      }
+    },
+    "T2": {
+      "sceneCount": 2,
+      "templateLines": [
+        "Welcome to our friendly clinic.",
+        "Book your visit online."
+      ],
+      "badges": [
+        "Written for you: check, then approve",
+        "Written for you: check, then approve"
+      ],
+      "heads": [
+        "Scene 1 · 0.5s–6.5sWritten for you: check, then approve",
+        "Scene 2 · 7.0s–13.0sWritten for you: check, then approve"
+      ],
+      "errorBeforeApproval": "Approve the 2 lines written for you (tick Approve, or Approve all) before they are voiced.",
+      "approvedKept": {
+        "before": "Welcome to our friendly clinic.",
+        "after": "Welcome to our friendly clinic.",
+        "otherBefore": "Book your visit online.",
+        "otherAfter": "Take a look: Book your visit online."
+      },
+      "sceneRegen": {
+        "before": "Take a look: Book your visit online.",
+        "after": "Here it is: Book your visit online.",
+        "sceneZeroStill": true
+      },
+      "versions": [
+        "1. Before Add narration",
+        "2. Script from the clips and titles on your timeline",
+        "3. Before writing again",
+        "4. Written again",
+        "5. Written again"
+      ],
+      "diffHtml": "Welcome to our <del>friendly</del> clinic. <ins>We would love to meet you.</ins> Here it is: Book your visit online.",
+      "resolvedPreview": [
+        "Spoken: Welcome to our clinic. We would love to meet you.\nOn screen: Welcome to our clinic. We would love to meet you.",
+        "Spoken: Here it is: Book your visit online.\nOn screen: Here it is: Book your visit online."
+      ],
+      "afterRestore": [
+        "Welcome to our friendly clinic.",
+        "Here it is: Book your visit online."
+      ],
+      "clipsAfter": [
+        {
+          "name": "Speech: Welcome to Acme Dental. Book your visit … 0:03 ×",
+          "start": 7.5,
+          "end": 10.716,
+          "tts": true
+        },
+        {
+          "name": "Welcome to our friendly clinic. 0:02 ×",
+          "start": 0.5,
+          "end": 2.5,
+          "tts": true
+        },
+        {
+          "name": "Here it is: Book your visit online. 0:02 ×",
+          "start": 7,
+          "end": 9.368,
+          "tts": true
+        }
+      ],
+      "wavFiles": [
+        "t2-0.wav",
+        "t2-1.wav"
+      ]
+    },
+    "T3": {
+      "sentences": 3,
+      "statusBefore": "Voiced · 1.74 s",
+      "statusAfter": "Voiced · 1.74 s",
+      "newAudioFiles": [
+        {
+          "f": "t3-redo-0.wav",
+          "sec": 1.744
+        },
+        {
+          "f": "t3-redo-1.wav",
+          "sec": 1.743991
+        }
+      ],
+      "whisper": {
+        "model": "onnx-community/whisper-small",
+        "rows": [
+          {
+            "lang": "en",
+            "similarity": 1,
+            "expected": "We are open all week.",
+            "heard": "We are open all week."
+          }
+        ]
+      }
+    },
+    "T4": {
+      "contactLinePerLanguage": {
+        "en": "Ana Lopez\n“Hi Ana, Maple Dental offers a full checkup for $1,299.50, with 12,500 points. Call 555 010 0199.”",
+        "de": "Ana Lopez\n“Hi Ana, Maple Dental offers a full checkup for 1.299,50 $, with 12.500 points. Call 555 010 0199.”",
+        "fr": "Ana Lopez\n“Hi Ana, Maple Dental offers a full checkup for 1 299,50 $US, with 12 500 points. Call 55 50 10 01 99.”"
+      },
+      "voicedFiles": [
+        {
+          "f": "t4-de-0.wav",
+          "sec": 2.976
+        },
+        {
+          "f": "t4-de-1.wav",
+          "sec": 14.128
+        }
+      ],
+      "whisperDe": {
+        "model": "onnx-community/whisper-small",
+        "rows": [
+          {
+            "lang": "de",
+            "similarity": 0.32,
+            "expected": "Hallo Ana, Maple Dental bietet a full checkup fuer 1.299,50 Dollar",
+            "heard": "Hallo, wir waren speziell auf der For you."
+          }
+        ]
+      }
+    }
+  },
+  "timelineAfterUpload": [
+    {
+      "name": "scene-a.mp4 0:06 ×",
+      "start": 0.5,
+      "end": 6.5,
+      "tts": false
+    },
+    {
+      "name": "scene-b.mp4 0:06 ×",
+      "start": 7,
+      "end": 13,
+      "tts": false
+    },
+    {
+      "name": "scene-a.mp4 (audio) 0:06 ×",
+      "start": 0.5,
+      "end": 6.5,
+      "tts": false
+    },
+    {
+      "name": "scene-b.mp4 (audio) 0:06 ×",
+      "start": 7,
+      "end": 13,
+      "tts": false
+    }
+  ],
+  "titles": [
+    {
+      "type": "overlay-text",
+      "s": 1,
+      "e": 6
+    },
+    {
+      "type": "overlay-text",
+      "s": 7.5,
+      "e": 12.5
+    }
+  ],
+  "modesOffered": [
+    "add",
+    "replace",
+    "video",
+    "scenes",
+    "speakers",
+    "human",
+    "hybrid",
+    "bookends",
+    "write"
+  ],
+  "network": {
+    "total": 3521,
+    "hosts": [
+      "127.0.0.1:3421",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "huggingface.co",
+      "placeholder.supabase.co",
+      "wise-yeti-37.clerk.accounts.dev"
+    ],
+    "paid": [],
+    "unknownHosts": [
+      "wise-yeti-37.clerk.accounts.dev",
+      "placeholder.supabase.co"
+    ],
+    "ok": false
+  }
+}

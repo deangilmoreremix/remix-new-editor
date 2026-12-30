@@ -13,6 +13,7 @@
  *     the tokens the video uses.
  */
 import { resolveOverlayText } from '../addons/overlayRender.js';
+import { localizeVariableValue } from '../agent/speechLocale.js';
 import { TOKEN_PATTERN, resolveToken, canonicalTokenKey } from '../../../components/personalize/tokenSchema.js';
 import { isImageTokenKey, shareableImageValue } from '../../personalization/imageReadiness.js';
 import { assetForUrl } from '../../personalization/imageStyle.js';
@@ -41,8 +42,15 @@ export function listContactProfiles(store) {
 }
 
 /** A line with this contact's details, or null when one of its tokens has no value. */
-export function resolveLineFor(text, profile) {
-  const out = resolveOverlayText(String(text || ''), profile);
+export function resolveLineFor(text, profile, language = null) {
+  // VAR-018: with a language, each recipient value (price, date, phone, number) is written the way that language writes it, one token at a time
+  const src = language ? String(text || '').replace(TOKEN_PATTERN, (m, body) => {
+    const r = resolveOverlayText(m, profile);
+    if (/\{\{[^}]*\}\}/.test(r)) return m;
+    const key = canonicalTokenKey(String(body).trim().replace(/\s+(["']).*\1$/, '').replace(/^(?:d|up)\s+(?=\S)/, '')) || '';
+    return localizeVariableValue(r, language, key).value;
+  }) : String(text || '');
+  const out = resolveOverlayText(src, profile);
   return /\{\{[^}]*\}\}/.test(out) ? null : out.replace(/\s{2,}/g, ' ').trim();
 }
 

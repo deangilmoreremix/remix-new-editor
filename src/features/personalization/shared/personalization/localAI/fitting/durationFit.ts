@@ -3,7 +3,7 @@
  * that makes it fit. Required content (names, prices, URLs, CTA) is never cut: if the only way to fit is to cut it, the scene is
  * flagged for a person instead.
  */
-export type FitStrategy = 'shorten' | 'trim-silence' | 'speed-up' | 'stretch' | 'extend-scene' | 'freeze-frame' | 'loop-broll' | 'flag'
+export type FitStrategy = 'shorten' | 'trim-silence' | 'speed-up' | 'stretch' | 'extend-scene' | 'freeze-frame' | 'loop-broll' | 'adjust-transitions' | 'insert-imagery' | 'flag'
 
 /**
  * The configured priority chain, each step used only if the previous ones could not fit the line:
@@ -33,6 +33,13 @@ export interface FitInput {
   /** Can the visual be frozen / held on its last frame (false for talking-head). */
   canFreeze: boolean
   canLoopBroll: boolean
+  /**
+   * Seconds the closing transition (a fade out or a dissolve) could be shortened by without removing it. The line has to end before that transition
+   * starts, so shortening it gives the line that much more room. Only the step 'adjust-transitions' uses it; it never changes the scene length.
+   */
+  transitionSlackSec?: number
+  /** An approved business picture (logo, product shot, screenshot) the person chose may be shown for the extra seconds. */
+  canInsertImagery?: boolean
   /** Pluggable pitch-preserving stretch of the finished audio (stretch.ts). Absent or `available: false`: the step is skipped and says so. */
   stretch?: { available: boolean; maxRate: number }
   /** A shorter script exists that keeps every protected token. */
@@ -54,6 +61,10 @@ export interface FitResult {
   /** Use the shorter script. */
   useShorterScript: boolean
   silenceTrimmedSec: number
+  /** How much shorter the closing transition was made (0 = left alone). */
+  transitionTrimSec: number
+  /** Seconds an approved picture is shown after the scene (0 = none). */
+  imagerySec: number
   /** Steps that were in the order but could not run, with why (for example the stretcher is not installed). */
   skipped: FitStep[]
   /** What a person can do about an unresolved overflow; empty when it fits. */
@@ -66,7 +77,7 @@ export function fitNarration(i: FitInput): FitResult {
   const order = i.order ?? DEFAULT_FIT_ORDER
   let speech = i.speechSec
   let scene = i.sceneSec
-  const r: FitResult = { fits: speech <= scene + EPS, playbackRate: 1, stretchRate: 1, sceneSec: scene, extendSec: 0, steps: [], useShorterScript: false, silenceTrimmedSec: 0, skipped: [], advice: [] }
+  const r: FitResult = { fits: speech <= scene + EPS, playbackRate: 1, stretchRate: 1, sceneSec: scene, extendSec: 0, steps: [], useShorterScript: false, silenceTrimmedSec: 0, transitionTrimSec: 0, imagerySec: 0, skipped: [], advice: [] }
   if (r.fits) return r
 
   for (const s of order) {
@@ -94,6 +105,14 @@ export function fitNarration(i: FitInput): FitResult {
         r.stretchRate = rate; speech = speech / rate
         r.steps.push({ strategy: s, detail: `Stretched ${rate.toFixed(2)}x with the pitch kept (limit ${lim}x).` })
       }
+    } else if (s === 'adjust-transitions' && (i.transitionSlackSec ?? 0) > EPS) {
+      const gain = Math.min(i.transitionSlackSec as number, speech - scene)
+      scene += gain; r.transitionTrimSec = gain
+      r.steps.push({ strategy: s, detail: `Closing transition shortened by ${gain.toFixed(2)}s.` })
+    } else if (s === 'insert-imagery' && !i.sceneLocked && i.canInsertImagery) {
+      const add = speech - scene
+      scene += add; r.extendSec += add; r.imagerySec = add
+      r.steps.push({ strategy: s, detail: `Approved picture shown for ${add.toFixed(2)}s.` })
     } else if (s === 'extend-scene' && !i.sceneLocked && i.maxExtendSec > 0) {
       const add = Math.min(i.maxExtendSec, speech - scene)
       scene += add; r.extendSec += add

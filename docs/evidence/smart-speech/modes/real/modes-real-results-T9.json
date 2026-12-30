@@ -1,0 +1,106 @@
+{
+  "scenarios": {
+    "T9": {
+      "heads": [
+        "Introduction · at the start",
+        "Closing · at the end"
+      ],
+      "contactLines": "Ben Carter\n“Hi Ben, this video is for Harbor Vet. Thank you, Ben.”\nAna Lopez\n“Hi Ana, this video is for Maple Dental. Thank you, Ana.”",
+      "voiced": [
+        {
+          "f": "t9-0.wav",
+          "sec": 2.192
+        },
+        {
+          "f": "t9-1.wav",
+          "sec": 3.024
+        },
+        {
+          "f": "t9-2.wav",
+          "sec": 2.912
+        },
+        {
+          "f": "t9-3.wav",
+          "sec": 1.472
+        },
+        {
+          "f": "t9-4.wav",
+          "sec": 1.12
+        },
+        {
+          "f": "t9-5.wav",
+          "sec": 1.312
+        }
+      ],
+      "heardEach": [
+        {
+          "file": "t9-0.wav",
+          "heard": "Hi there, thanks for watching."
+        },
+        {
+          "file": "t9-1.wav",
+          "heard": "Hi Ben, this video is for Harbor Vet."
+        },
+        {
+          "file": "t9-2.wav",
+          "heard": "High Honor, this video is for Maple Dental."
+        },
+        {
+          "file": "t9-3.wav",
+          "heard": "Thank you for watching."
+        },
+        {
+          "file": "t9-4.wav",
+          "heard": "Thank you, Ben."
+        },
+        {
+          "file": "t9-5.wav",
+          "heard": "Thank you, honor."
+        }
+      ]
+    }
+  },
+  "timelineAfterUpload": [
+    {
+      "name": "scene-a.mp4 0:06 ×",
+      "start": 0.5,
+      "end": 6.5,
+      "tts": false
+    },
+    {
+      "name": "scene-b.mp4 0:06 ×",
+      "start": 7,
+      "end": 13,
+      "tts": false
+    },
+    {
+      "name": "scene-a.mp4 (audio) 0:06 ×",
+      "start": 0.5,
+      "end": 6.5,
+      "tts": false
+    },
+    {
+      "name": "scene-b.mp4 (audio) 0:06 ×",
+      "start": 7,
+      "end": 13,
+      "tts": false
+    }
+  ],
+  "network": {
+    "total": 2069,
+    "hosts": [
+      "127.0.0.1:3421",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "huggingface.co",
+      "placeholder.supabase.co",
+      "wise-yeti-37.clerk.accounts.dev"
+    ],
+    "paid": [],
+    "unknownHosts": [
+      "wise-yeti-37.clerk.accounts.dev",
+      "placeholder.supabase.co"
+    ],
+    "ok": false
+  }
+}

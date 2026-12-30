@@ -1,0 +1,83 @@
+{
+  "scenarios": {
+    "T7": {
+      "picked": "animation-hw-path-text",
+      "laneBefore": 0,
+      "laneAfter": 1,
+      "overlays": [
+        {
+          "id": "overlay-card-hf-my9va9xg-unqd",
+          "type": "hyperframes",
+          "s": 0,
+          "e": 6
+        }
+      ],
+      "frames": {
+        "baseline": null,
+        "inside": [
+          {
+            "t": 0.5,
+            "yavg": null
+          },
+          {
+            "t": 1,
+            "yavg": null
+          },
+          {
+            "t": 3,
+            "yavg": null
+          }
+        ],
+        "overlayWindow": [
+          0,
+          6
+        ]
+      },
+      "exportShowsAnimation": false
+    }
+  },
+  "timelineAfterUpload": [
+    {
+      "name": "scene-a.mp4 0:06 ×",
+      "start": 0.5,
+      "end": 6.5,
+      "tts": false
+    },
+    {
+      "name": "scene-b.mp4 0:06 ×",
+      "start": 7,
+      "end": 13,
+      "tts": false
+    },
+    {
+      "name": "scene-a.mp4 (audio) 0:06 ×",
+      "start": 0.5,
+      "end": 6.5,
+      "tts": false
+    },
+    {
+      "name": "scene-b.mp4 (audio) 0:06 ×",
+      "start": 7,
+      "end": 13,
+      "tts": false
+    }
+  ],
+  "network": {
+    "total": 4963,
+    "hosts": [
+      "127.0.0.1:3421",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "placeholder.supabase.co",
+      "wise-yeti-37.clerk.accounts.dev",
+      "www.remotion.pro"
+    ],
+    "paid": [],
+    "unknownHosts": [
+      "wise-yeti-37.clerk.accounts.dev",
+      "placeholder.supabase.co",
+      "www.remotion.pro"
+    ],
+    "ok": false
+  }
+}
