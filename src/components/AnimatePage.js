@@ -5,7 +5,7 @@
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { listBrands, getBrand, saveAnimation, listAllAnimations, listCampaigns, listAssets, resolveBrandId, generateId } from '../lib/brandStore.js';
-import { shortError } from '../lib/brandUiHelpers.js';
+import { shortError, friendlyApiError } from '../lib/brandUiHelpers.js';
 import { createUploadPicker } from './UploadPicker.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { showToast } from '../lib/loading.js';
@@ -294,7 +294,7 @@ export function AnimatePage() {
       renderUpload();
     } catch (e) {
       state.uploading = false;
-      state.error = String(e?.message || e);
+      state.error = friendlyApiError(e);
       paintFrame();
       renderResult();
     }
@@ -650,7 +650,7 @@ export function AnimatePage() {
       renderRenders();
       showToast('Animation complete', 'success');
     } catch (err) {
-      state.error = String(err);
+      state.error = friendlyApiError(err);
       Object.assign(tmp, { status: 'error', error: shortError(err, 100) });
       showToast(state.error, 'error');
       renderResult();

@@ -51,9 +51,24 @@ export async function runPool(items, limit, worker) {
   return results;
 }
 
-/** The first `max` characters of an error, without the "Error: " prefix. */
+/**
+ * A plain-language reason for the failures people actually hit: a MuAPI key that was rejected (401/403) and an empty
+ * balance (402). Anything else is returned as the error's own text, without the "Error: " prefix.
+ */
+export function friendlyApiError(err) {
+  const text = String(err?.message ?? err ?? '').replace(/^Error:\s*/, '');
+  if (/\b(401|403)\b|not authorized|missing or invalid|invalid api key|unauthori[sz]ed/i.test(text)) {
+    return 'Your MuAPI key was rejected. Check it under Settings → API keys.';
+  }
+  if (/\b402\b|insufficient credit|INSUFFICIENT_CREDITS/i.test(text)) {
+    return 'Your MuAPI balance is empty. Top up at muapi.ai/topup, then try again.';
+  }
+  return text;
+}
+
+/** The first `max` characters of an error (friendly wording for key and credit problems), without the "Error: " prefix. */
 export function shortError(err, max = 100) {
-  return String(err?.message ?? err ?? '').replace(/^Error:\s*/, '').slice(0, max);
+  return friendlyApiError(err).slice(0, max);
 }
 
 /** Assets grouped by the concept that made them (variants.conceptIndex; missing or invalid means concept 0). */
