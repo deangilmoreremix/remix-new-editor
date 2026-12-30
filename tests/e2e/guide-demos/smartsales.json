@@ -1,0 +1,38 @@
+{
+  "free-practice": {
+    "selector": "#ssai-tab-free",
+    "click": true
+  },
+  "local-ai": {
+    "selector": "#ssai-tab-local",
+    "click": false,
+    "steps": [
+      {
+        "selector": "#ssai-tab-local",
+        "wait": 2000
+      }
+    ]
+  },
+  "advanced-ai-call": {
+    "selector": "#ssai-tab-practice",
+    "click": false
+  },
+  "academy-and-library": {
+    "selector": "#ssai-tab-academy",
+    "click": false,
+    "steps": [
+      {
+        "selector": "#ssai-tab-academy",
+        "wait": 2000
+      }
+    ]
+  },
+  "the-56-sales-scenarios": {
+    "selector": "#ssai-tab-library",
+    "click": true
+  },
+  "progress": {
+    "selector": "#ssai-tab-dashboard",
+    "click": true
+  }
+}

@@ -345,6 +345,13 @@ for (const guide of GUIDES) {
         return route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify(/\/landing_pages/.test(route.request().url()) ? [sample] : []) });
       });
     }
+    // SmartSales AI shows only a sign-in card to visitors: record it with a stand-in account, and switch its help popup off.
+    if (guide.slug === 'smartsales') {
+      await page.addInitScript(() => {
+        window.Clerk = { user: { id: 'user_tour_demo' }, session: { getToken: async () => 'tour.fake.token' } };
+        new MutationObserver(() => document.querySelector('[data-tour-off]')?.click()).observe(document, { childList: true, subtree: true });
+      });
+    }
     // A placeholder key keeps the "set up your API keys" modal from interrupting the tour. It is never valid, so nothing can be billed.
     await page.addInitScript(() => { try { const v = btoa('muapi_2024_tour-placeholder-key'); for (const k of ['muapi_key', 'openai_key', 'pexels_key', 'pixabay_key', 'videodb_key']) if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch {} }); // the app stores keys obfuscated (apiKeyManager.js), so a raw value reads as no key
     // Second layer: if the API-key modal is ever mounted (page or studio iframe), remove it the moment it appears,

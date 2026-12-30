@@ -1,0 +1,23 @@
+{
+  "make-my-drama-the-whole-drama-in-one-click": {
+    "selector": "#md-prompt-textarea",
+    "click": true,
+    "type": "A lighthouse keeper receives a letter from the future"
+  },
+  "idea-to-video-or-script-to-video-five-visual-styles": {
+    "selector": "#md-mode-btn",
+    "click": true
+  },
+  "step-by-step-settings-script-assets-storyboard-video-voice-export": {
+    "selector": "button[aria-label^=\"Settings,\"]",
+    "click": false
+  },
+  "reusable-characters-locations-and-props-with-reference-images": {
+    "selector": "button[aria-label^=\"Assets,\"]",
+    "click": false
+  },
+  "export-one-mp4-with-an-srt-subtitle-file": {
+    "selector": "button[aria-label^=\"Export,\"]",
+    "click": false
+  }
+}
