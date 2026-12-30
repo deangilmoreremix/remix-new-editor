@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 /* global createTracker, cleanBrowserEvent, normalizeVideo, withEmbedProviders, withPageTracking -- used only by skipped cases: those pieces are not ported to this repo */
 // VP-007: embedded business videos (YouTube, Vimeo, Wistia) inside the page's video player.
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+// the player keeps which events it already sent in sessionStorage (once per visit): every test starts a new visit
+beforeEach(() => { try { window.sessionStorage.clear(); } catch { /* none */ } });
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -177,7 +179,7 @@ describe('the player shows a facade and loads nothing before play', () => {
     const p = made[0];
     await act(async () => { p.playVideo(); });
     expect(onPlay).toHaveBeenCalledTimes(1); expect(onPlay).toHaveBeenCalledWith({ provider: 'youtube' });
-    for (const t of [10, 31, 61, 91]) { p.t = t; await act(async () => { p.opts.events.onStateChange({ data: 1 }); }); }
+    for (let t = 10; t <= 91; t += 2) { p.t = t; await act(async () => { p.opts.events.onStateChange({ data: 1 }); }); }
     expect(onPlay).toHaveBeenCalledTimes(1);   // once
     expect(onProgress.mock.calls.map((c) => c[0])).toEqual(['progress_25', 'progress_50', 'progress_75']);
     expect(onProgress.mock.calls.every((c) => c[1]?.provider === 'youtube')).toBe(true);

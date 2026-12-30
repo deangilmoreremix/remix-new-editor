@@ -1,0 +1,169 @@
+{
+  "video": "logo-recipient.mp4",
+  "durations": {
+    "videoSec": 12,
+    "audioSec": 12.010667,
+    "formatSec": 12.010667,
+    "fps": "24/1"
+  },
+  "transcript": " Hi Sarah, welcome to BrightsideDental, Smile Brighter today. Enjoy a free whitening kit, book online today.",
+  "heard": [
+    {
+      "word": "Hi",
+      "startSec": 0.16,
+      "endSec": 0.44
+    },
+    {
+      "word": "Sarah,",
+      "startSec": 0.44,
+      "endSec": 0.66
+    },
+    {
+      "word": "welcome",
+      "startSec": 0.84,
+      "endSec": 1.06
+    },
+    {
+      "word": "to",
+      "startSec": 1.06,
+      "endSec": 1.22
+    },
+    {
+      "word": "BrightsideDental,",
+      "startSec": 1.22,
+      "endSec": 1.9
+    },
+    {
+      "word": "Smile",
+      "startSec": 2.12,
+      "endSec": 2.4
+    },
+    {
+      "word": "Brighter",
+      "startSec": 2.4,
+      "endSec": 2.74
+    },
+    {
+      "word": "today.",
+      "startSec": 2.74,
+      "endSec": 2.88
+    },
+    {
+      "word": "Enjoy",
+      "startSec": 3.18,
+      "endSec": 3.34
+    },
+    {
+      "word": "a",
+      "startSec": 3.34,
+      "endSec": 3.5
+    },
+    {
+      "word": "free",
+      "startSec": 3.5,
+      "endSec": 3.76
+    },
+    {
+      "word": "whitening",
+      "startSec": 3.76,
+      "endSec": 4.14
+    },
+    {
+      "word": "kit,",
+      "startSec": 4.14,
+      "endSec": 4.38
+    },
+    {
+      "word": "book",
+      "startSec": 4.48,
+      "endSec": 4.72
+    },
+    {
+      "word": "online",
+      "startSec": 4.72,
+      "endSec": 5.1
+    },
+    {
+      "word": "today.",
+      "startSec": 5.1,
+      "endSec": 5.28
+    }
+  ],
+  "items": [
+    {
+      "label": "logo",
+      "word": "Brightside",
+      "expectedText": "ZEBRAMARK",
+      "plannedSec": 1.13,
+      "heardSec": null,
+      "firstVisibleSec": null
+    },
+    {
+      "label": "headline",
+      "word": "Smile",
+      "expectedText": "Smile brighter today",
+      "plannedSec": 2.07,
+      "heardSec": 2.12,
+      "firstVisibleSec": 2.2,
+      "ocrAfter": "Brightside Dental Brightside Dental Smile SMILE BRIGHTER TODAY",
+      "ocrBefore": "Brightside Dental Brightside Dental",
+      "notThereBefore": true,
+      "offsetSec": 0.08,
+      "shownAfter": true,
+      "plannedVsFirstVisibleSec": 0.13
+    }
+  ],
+  "sweepOcr": [
+    {
+      "t": 0.5,
+      "text": "Brightside Dental HI SARAH WELCOME TO BRIGHTSIDE DENTAL"
+    },
+    {
+      "t": 1.5,
+      "text": "Brightside Dental Brightside Dental HI SARAH WELCOME TO BRIGHTSIDE DENTAL"
+    },
+    {
+      "t": 2.5,
+      "text": "Brightside Dental Brightside Dental Smile brighter today SMILE BRIGHTER TODAY"
+    },
+    {
+      "t": 3.5,
+      "text": "Brightside Dental Brightside Dental Smile brighter today —ENJOY A FREE WHITENING KIT"
+    },
+    {
+      "t": 4.5,
+      "text": "Brightside Dental Brightside Dental Smile brighter today BOOK ONLINE TODAY"
+    },
+    {
+      "t": 5.5,
+      "text": "Brightside Dental Select a video or image to preview your branding"
+    },
+    {
+      "t": 6.5,
+      "text": "Brightside Dental Select a video or image to preview your branding"
+    },
+    {
+      "t": 7.5,
+      "text": "Brightside Dental Select a video or image to preview your branding"
+    },
+    {
+      "t": 8.5,
+      "text": "Brightside Dental Select a video or image to preview your branding"
+    },
+    {
+      "t": 9.5,
+      "text": "Brightside Dental Select a video or image to preview your branding"
+    },
+    {
+      "t": 10.5,
+      "text": "Brightside Dental"
+    },
+    {
+      "t": 11.5,
+      "text": "Brightside Dental"
+    }
+  ],
+  "leaks": [],
+  "missingSpoken": [],
+  "avDriftSec": 0.011
+}

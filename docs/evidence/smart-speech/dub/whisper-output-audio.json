@@ -1,0 +1,82 @@
+{
+ "model": "onnx-community/whisper-small",
+ "note": "transcripts of the audio extracted from the exported MP4s; timestamps are Whisper segment-level, approximate",
+ "src-16k": {
+  "text": "Welcome to Acme Dental, we are happy to see you today. Our friendly team offers free checkups for new patients this month. Call us now to book your appointment.",
+  "chunks": [
+   {
+    "t": [
+     0,
+     5.86
+    ],
+    "text": "Welcome to Acme Dental, we are happy to see you today."
+   },
+   {
+    "t": [
+     5.86,
+     10.68
+    ],
+    "text": "Our friendly team offers free checkups for new patients this month."
+   },
+   {
+    "t": [
+     10.68,
+     12.12
+    ],
+    "text": "Call us now to book your appointment."
+   }
+  ]
+ },
+ "dub-es-16k": {
+  "text": "Bienvenidos a Acmedental, estamos encantados de verte hoy. Nuestro equipo amigable ofrece chequeos gratuitos para nuevos pacientes este mes. Llámanos ahora para reservar tu cita.",
+  "chunks": [
+   {
+    "t": [
+     0,
+     5.8
+    ],
+    "text": "Bienvenidos a Acmedental, estamos encantados de verte hoy."
+   },
+   {
+    "t": [
+     5.8,
+     10.52
+    ],
+    "text": "Nuestro equipo amigable ofrece chequeos gratuitos para nuevos pacientes este mes."
+   },
+   {
+    "t": [
+     10.52,
+     12.44
+    ],
+    "text": "Llámanos ahora para reservar tu cita."
+   }
+  ]
+ },
+ "dub-fr-16k": {
+  "text": "Bienvenue à ACME Dental, nous sommes heureux de vous voir aujourd'hui. Notre équipe amicale offre des chez QPS gratuit pour les nouveaux patients ce mois-ci. Appelez-nous pour prendre rendez-vous!",
+  "chunks": [
+   {
+    "t": [
+     0,
+     4.6
+    ],
+    "text": "Bienvenue à ACME Dental, nous sommes heureux de vous voir aujourd'hui."
+   },
+   {
+    "t": [
+     4.6,
+     9.64
+    ],
+    "text": "Notre équipe amicale offre des chez QPS gratuit pour les nouveaux patients ce mois-ci."
+   },
+   {
+    "t": [
+     9.64,
+     12.08
+    ],
+    "text": "Appelez-nous pour prendre rendez-vous!"
+   }
+  ]
+ }
+}

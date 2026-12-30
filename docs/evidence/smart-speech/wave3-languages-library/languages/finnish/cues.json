@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "language": "fi",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.68
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.15,
+      "end": 3.49,
+      "text": "Hei Anna kokous alkaa 3 minuutin kuluttua",
+      "words": [
+        {
+          "text": "Hei",
+          "start": 0.15,
+          "end": 0.57
+        },
+        {
+          "text": "Anna",
+          "start": 0.57,
+          "end": 1.19
+        },
+        {
+          "text": "kokous",
+          "start": 1.19,
+          "end": 1.674
+        },
+        {
+          "text": "alkaa",
+          "start": 1.674,
+          "end": 2.089
+        },
+        {
+          "text": "3",
+          "start": 2.089,
+          "end": 2.227
+        },
+        {
+          "text": "minuutin",
+          "start": 2.227,
+          "end": 2.85
+        },
+        {
+          "text": "kuluttua",
+          "start": 2.85,
+          "end": 3.49
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3.77,
+      "end": 4.83,
+      "text": "Oletko valmis",
+      "words": [
+        {
+          "text": "Oletko",
+          "start": 3.77,
+          "end": 4.15
+        },
+        {
+          "text": "valmis",
+          "start": 4.15,
+          "end": 4.83
+        }
+      ]
+    }
+  ]
+}

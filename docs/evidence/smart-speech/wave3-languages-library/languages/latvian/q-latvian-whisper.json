@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "lv__lv",
+      "similarity": 0.9,
+      "expected": "Sveika, Anna, sapulce sākas pēc 3 minūtēm. Vai esi gatava?",
+      "heard": "Sveika, Anna sapulca sākas pēc trīs minūtēm. Vai esi gatava?"
+    }
+  ]
+}

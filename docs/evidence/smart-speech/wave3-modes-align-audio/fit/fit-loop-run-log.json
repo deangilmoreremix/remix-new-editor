@@ -1,0 +1,216 @@
+[
+  {
+    "t": "2026-12-17T15:48:32.580Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T15:48:34.346Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:48:35.348Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:48:37.349Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:48:39.831Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T15:48:39.962Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T15:48:40.037Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3224/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T15:48:40.113Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T15:48:42.679Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T15:48:44.449Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:48:46.946Z",
+    "k": "uploaded video",
+    "v": "moving.webm"
+  },
+  {
+    "t": "2026-12-17T15:48:48.596Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:48:50.254Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-17T15:48:50.356Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3224/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T15:48:59.874Z",
+    "k": "room",
+    "v": "Fit to the scene 5.0 s of room the whole video"
+  },
+  {
+    "t": "2026-12-17T15:49:00.023Z",
+    "k": "fixed length status",
+    "v": "Needs review: Narration is 7.77s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 7.8s longer (the length is fixed now). Or shorten the line by about 61% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene."
+  },
+  {
+    "t": "2026-12-17T15:49:00.798Z",
+    "k": "flexible status",
+    "v": {
+      "mode": "loop",
+      "status": "Fitted: Scene extended 7.8 s · 5.0 s of room the whole video."
+    }
+  },
+  {
+    "t": "2026-12-17T15:49:01.297Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-17T15:49:01.404Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3224/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-17T15:49:27.789Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-17T15:49:29.371Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:49:29.560Z",
+    "k": "host status after Add",
+    "v": "Added to the audio mix as a voiceover. The video plays again from the start for 7.6 s. Fitted: Scene extended 7.6 s · 5.0 s of room the whole video. Captions were created from the spoken words. No on-screen business name, headline, offer or call-to-action text was found to sync (layers: logo (no text), serviceImage (no text), headline (no text), tagline (no text)). | Timing: transcribed (heard by Whisper), verified."
+  },
+  {
+    "t": "2026-12-17T15:49:29.564Z",
+    "k": "render plan",
+    "v": {
+      "roomSec": 5,
+      "extra": 7.6,
+      "renderSeconds": 14
+    }
+  },
+  {
+    "t": "2026-12-17T15:49:31.664Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:49:34.813Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:49:34.829Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-17T15:49:35.979Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-17T15:49:36.830Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-17T15:49:37.282Z",
+    "k": "console.warning",
+    "v": "Audio from blob:http://127.0.0.1:3224/e61e705f-fd8b-44e7-b5f1-9ba6e50b5ec3 will need to be read from the beginning. https://www.remotion.dev/docs/media/support#"
+  },
+  {
+    "t": "2026-12-17T15:49:37.288Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/4f3a670d-d60d-4f1a-aee9-c282a740906b"
+  },
+  {
+    "t": "2026-12-17T15:49:37.702Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3224/da79dc9f-6217-4da4-8141-1a8d5d520047"
+  },
+  {
+    "t": "2026-12-17T15:49:39.628Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3224/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T15:50:27.759Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/da79dc9f-6217-4da4-8141-1a8d5d520047"
+  },
+  {
+    "t": "2026-12-17T15:50:27.805Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3224/4f3a670d-d60d-4f1a-aee9-c282a740906b"
+  },
+  {
+    "t": "2026-12-17T15:50:28.014Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 3057502,
+      "renderSeconds": 51.183
+    }
+  },
+  {
+    "t": "2026-12-17T15:50:28.090Z",
+    "k": "probe",
+    "v": {
+      "v": "h264",
+      "a": "aac",
+      "dur": 14.016
+    }
+  },
+  {
+    "t": "2026-12-17T15:50:29.135Z",
+    "k": "frame differences (0 = identical)",
+    "v": {
+      "beforeEndMotion": 11.4362,
+      "afterEndA": 1.55592,
+      "afterEndVsLast": 1.27037,
+      "afterEndVsStart": 0.143027
+    }
+  },
+  {
+    "t": "2026-12-17T15:50:37.151Z",
+    "k": "whisper",
+    "v": [
+      {
+        "lang": "loop__en",
+        "similarity": 0.94,
+        "expected": "Hi there, welcome to Acme Dental. We have cared for local families for more than twenty years. Book a visit this week and get a free whitening consultation. Call us or visit our website today.",
+        "heard": "Hi there, welcome to Aki Dental. We have cared for local families for more than 20 years. Book a visit this week and get a free whitening consultation. Call us or visit our website today.",
+        "id": "loop"
+      }
+    ]
+  }
+]

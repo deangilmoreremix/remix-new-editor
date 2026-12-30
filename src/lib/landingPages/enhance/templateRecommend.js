@@ -20,9 +20,11 @@ import { matchTemplates, availableMedia, GENERAL_DESIGNS, detectIndustry } from 
 import { pickPalette } from './brand.js';
 import { offerIsLive } from './factUtils.js';
 import { contrastRatio } from '../templates.js';
+import { objectiveOf, objectiveGoal } from './objectives.js';
 
 const HEX6 = /^#[0-9a-f]{6}$/i;
-const OBJECTIVE_LABEL = Object.freeze({ leads: 'capture leads', bookings: 'get bookings', awareness: 'introduce the business', sales: 'sell products' });
+const OBJECTIVE_LABEL = new Proxy({}, { get: (_t, k) => objectiveGoal(k) });
+const GOAL_CAP_WORDS = Object.freeze({ videoFirst: 'video first', form: 'a contact form', cards: 'service or product cards', quotes: 'customer quotes', gallery: 'picture sections', faq: 'an FAQ', offerBanner: 'an offer banner', countdown: 'a countdown', booking: 'booking buttons', location: 'a contact and hours section' });
 
 const walk = (data) => { const out = []; const rec = (l) => (Array.isArray(l) ? l : []).forEach((c) => { if (!c?.type) return; out.push(c); Object.values(c.props || {}).forEach((v) => { if (Array.isArray(v) && v[0]?.type && v[0]?.props) rec(v); }); }); rec(data?.content); return out; };
 
@@ -112,6 +114,12 @@ export function recommendDesigns(profile, templates, { objective = 'leads', tone
     if (f.images <= 2) { if (cap.gallery === 0) add(1, 'Text-led, so it looks complete with few pictures'); else if (cap.gallery >= 2) { score -= 1; if (!missing.includes('pictures')) missing.push('more approved pictures'); } }
     else if (f.images >= 6 && cap.gallery >= 1) add(2, `Has picture sections for your ${f.images} approved pictures`);
     if (!f.products && !f.services && objective === 'sales') missing.push('approved products');
+    // The goal: what the design can SHOW for it (deterministic weights from objectives.js). Video goals count only when there is a video to show.
+    const shown = [];
+    Object.entries(objectiveOf(objective).prefer).forEach(([k, w]) => { if (!cap[k]) return; if (k === 'videoFirst' && !f.videos) return; score += w; shown.push(k); });
+    if (shown.length) reasons.push(`Suits the goal "${objectiveGoal(objective)}": ${shown.map((k) => GOAL_CAP_WORDS[k] || k).join(', ')}`);
+    else if (objective !== 'leads') warnings.push(`Not built for the goal "${objectiveGoal(objective)}".`);
+    if ((objective === 'video_outreach' || objective === 'demo') && !f.videos) missing.push('a video (pick or add one in the next step)');
 
     // Brand colour fit: readable on this design's own background, and close to the design's own accent.
     if (f.colours.length) {

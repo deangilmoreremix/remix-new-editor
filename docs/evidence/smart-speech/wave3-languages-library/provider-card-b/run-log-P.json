@@ -1,0 +1,195 @@
+[
+  {
+    "t": "2026-12-17T18:16:36.841Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T18:16:38.327Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:16:39.332Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:16:41.330Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:16:43.898Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T18:16:44.106Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T18:16:44.139Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T18:16:44.172Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T18:16:45.331Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:16:46.078Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T18:16:48.256Z",
+    "k": "dialog",
+    "v": "The timed voice needs a one-time 92 MB download (Kokoro with timing, Apache-2.0 and MIT) to this browser. The text you type stays on your de"
+  },
+  {
+    "t": "2026-12-17T18:16:48.307Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3222/e404fb6c-d1bd-466e-9b25-7c036f6dbaa2"
+  },
+  {
+    "t": "2026-12-17T18:17:07.435Z",
+    "k": "head native timing",
+    "v": {
+      "words": 6,
+      "phonemes": 23,
+      "visemes": 23,
+      "source": "native",
+      "keys": [
+        "source",
+        "verified",
+        "confidence",
+        "speechStartSec",
+        "speechEndSec",
+        "words",
+        "visemes",
+        "phonemes"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-17T18:17:07.452Z",
+    "k": "head run",
+    "v": {
+      "native": {
+        "words": 6,
+        "phonemes": 23,
+        "visemes": 23,
+        "source": "native",
+        "keys": [
+          "source",
+          "verified",
+          "confidence",
+          "speechStartSec",
+          "speechEndSec",
+          "words",
+          "visemes",
+          "phonemes"
+        ]
+      },
+      "shown": {
+        "engine": "Timed · af_heart · English · WASM",
+        "duration": "2.97 s measured",
+        "sampleRate": "44100 Hz",
+        "format": "WAV PCM 16-bit mono",
+        "took": "made in 18.6 s",
+        "progress": "progress shown: timer"
+      },
+      "ffprobe": {
+        "sampleRate": 44100,
+        "duration": 2.974989,
+        "codec": "pcm_s16le",
+        "channels": 1
+      },
+      "seconds": 18.986,
+      "downloadProgressPercentsSeen": [],
+      "busyTexts": [
+        "Generating voice…",
+        "Generating voice… Ns"
+      ],
+      "dispatched": [
+        {
+          "provider": "head",
+          "voice": "af_heart",
+          "mode": "wasm",
+          "at": 1797531408238
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-17T18:23:12.367Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalizat"
+  },
+  {
+    "t": "2026-12-17T18:23:12.368Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3222/e404fb6c-d1bd-466e-9b25-7c036f6dbaa2"
+  },
+  {
+    "t": "2026-12-17T18:23:13.405Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-17T18:23:15.657Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:23:16.659Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:23:18.662Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:23:21.405Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-17T18:23:21.545Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-17T18:23:21.616Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3222/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-17T18:23:21.869Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-17T18:23:22.662Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-17T18:23:23.498Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3222/api/personalization/project"
+  },
+  {
+    "t": "2026-12-17T18:23:25.488Z",
+    "k": "low memory pick",
+    "v": "Chose Multilingual (Multilingual speaks Korean; needs a one-time 398 MB download; runs on WASM; this device reports 2 GB of memory, so models over 200 MB are ranked last (still the only one that can do this))."
+  }
+]

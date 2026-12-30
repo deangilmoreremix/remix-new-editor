@@ -1,0 +1,294 @@
+{
+  "execOptions": [
+    {
+      "value": "auto",
+      "disabled": false,
+      "text": "Automatic"
+    },
+    {
+      "value": "webgpu",
+      "disabled": true,
+      "text": "WebGPU (GPU) (not available in this browser)"
+    },
+    {
+      "value": "wasm",
+      "disabled": false,
+      "text": "WASM (CPU)"
+    }
+  ],
+  "modelStatus": {
+    "local": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 93 MB download to this browser, then offline · not downloaded yet",
+      "state": "not-downloaded",
+      "exec": "wasm"
+    },
+    "head": {
+      "text": "HeadTTS (Kokoro with timing): one-time 92 MB download to this browser, then offline · not downloaded yet",
+      "state": "not-downloaded",
+      "exec": "wasm"
+    },
+    "piper": {
+      "text": "Piper voice (one download per voice): one-time 63 MB download to this browser, then offline · not downloaded yet",
+      "state": "not-downloaded",
+      "exec": "wasm"
+    },
+    "multi": {
+      "text": "Supertonic 3 (OpenRAIL-M): one-time 398 MB download to this browser, then offline · not downloaded yet",
+      "state": "not-downloaded",
+      "exec": "wasm"
+    }
+  },
+  "switching": [
+    {
+      "prov": "head",
+      "voice": "af_heart",
+      "seconds": 13.687,
+      "duration": 2.974989,
+      "mean": -23.7,
+      "max": -3.3,
+      "dispatched": [
+        {
+          "provider": "head",
+          "voice": "af_heart",
+          "mode": "wasm",
+          "at": 1797422102478
+        }
+      ],
+      "workers": [
+        "worker blob:http://127.0.0.1:3205/a8134a28-131c-4e8d-b19e-702d1857323d",
+        "request https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.min.js",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/config.json",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/tokenizer_config.json",
+        "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/con",
+        "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/tok",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/tokenizer.json",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/onnx/model_quantized.onnx",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/67b8d8c0357c2729ac5d9c49/e79f467839fe98c3cf1583a8c910b0b653336770b242fca537850b9a8f2e22e6?user_id=pub",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/af_heart.bin",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/478bbd0d587a03135a4899153eac4a80a046d65a32d924b25ea059319b055df8?response-co"
+      ]
+    },
+    {
+      "prov": "piper",
+      "voice": "en_GB-alan-low",
+      "seconds": 4.645,
+      "duration": 2.64,
+      "mean": -17.7,
+      "max": -2,
+      "dispatched": [
+        {
+          "provider": "piper",
+          "voice": "en_GB-alan-low",
+          "language": "en",
+          "mode": "wasm",
+          "at": 1797422116925
+        }
+      ],
+      "workers": [
+        "request http://127.0.0.1:3205/src/lib/editor/ml/piper.worker.js?worker_file&type=module",
+        "worker http://127.0.0.1:3205/src/lib/editor/ml/piper.worker.js?worker_file&type=module",
+        "request http://127.0.0.1:3205/src/lib/editor/ml/vendor/piper/vits-web.js",
+        "request http://127.0.0.1:3205/src/lib/editor/ml/vendor/piper/piper-DeOu3H9E.js",
+        "request https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_GB/alan/low/en_GB-alan-low.onnx.json",
+        "request https://huggingface.co/api/resolve-cache/models/diffusionstudio/piper-voices/840e38a7e26d813bd6221b78cfbaefa3585b3f71/en%2Fen_GB%2Falan%2Flo",
+        "request https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.data",
+        "request https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm",
+        "request https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_GB/alan/low/en_GB-alan-low.onnx",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/6687a6528ddbdb7b45f5f1be/fb1ec545db994817c6ef03e1435039966d88fce4fff25f2d5440c97b92a52c2c?user_id=pub"
+      ]
+    }
+  ],
+  "library": {
+    "keys": [
+      "head:af_heart",
+      "head:af_alloy",
+      "head:af_aoede"
+    ],
+    "total": 20,
+    "narrowed": 2,
+    "abCalls": [
+      {
+        "provider": "head",
+        "voice": "af_heart",
+        "mode": "wasm",
+        "at": 1797422122216
+      },
+      {
+        "provider": "head",
+        "voice": "af_alloy",
+        "mode": "wasm",
+        "at": 1797422128538
+      }
+    ],
+    "chosen": "head:af_alloy"
+  },
+  "final": {
+    "provider": "head",
+    "voice": "af_alloy",
+    "previewCalls": [
+      {
+        "provider": "head",
+        "voice": "af_alloy",
+        "mode": "wasm",
+        "at": 1797422130327
+      }
+    ],
+    "addCalls": [],
+    "mp4": {
+      "probe": {
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+            "profile": "High",
+            "codec_type": "video",
+            "codec_tag_string": "avc1",
+            "codec_tag": "0x31637661",
+            "width": 1080,
+            "height": 1080,
+            "coded_width": 1080,
+            "coded_height": 1080,
+            "closed_captions": 0,
+            "film_grain": 0,
+            "has_b_frames": 0,
+            "pix_fmt": "yuvj420p",
+            "level": 32,
+            "color_range": "pc",
+            "color_space": "bt709",
+            "color_transfer": "iec61966-2-1",
+            "color_primaries": "bt709",
+            "chroma_location": "left",
+            "field_order": "progressive",
+            "refs": 1,
+            "is_avc": "true",
+            "nal_length_size": "4",
+            "id": "0x1",
+            "r_frame_rate": "24/1",
+            "avg_frame_rate": "24/1",
+            "time_base": "1/24",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 192,
+            "duration": "8.000000",
+            "bit_rate": "311582",
+            "bits_per_raw_sample": "8",
+            "nb_frames": "192",
+            "extradata_size": 39,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0
+            },
+            "tags": {
+              "creation_time": "2026-12-16T11:55:45.000000Z",
+              "language": "und",
+              "handler_name": "MediabunnyVideoHandler",
+              "vendor_id": "[0][0][0][0]",
+              "encoder": "Mediabunny v1.64.0"
+            }
+          },
+          {
+            "index": 1,
+            "codec_name": "aac",
+            "codec_long_name": "AAC (Advanced Audio Coding)",
+            "profile": "LC",
+            "codec_type": "audio",
+            "codec_tag_string": "mp4a",
+            "codec_tag": "0x6134706d",
+            "sample_fmt": "fltp",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "bits_per_sample": 0,
+            "initial_padding": 0,
+            "id": "0x2",
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 384000,
+            "duration": "8.000000",
+            "bit_rate": "49091",
+            "nb_frames": "376",
+            "extradata_size": 5,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0
+            },
+            "tags": {
+              "creation_time": "2026-12-16T11:55:45.000000Z",
+              "language": "und",
+              "handler_name": "MediabunnySoundHandler",
+              "vendor_id": "[0][0][0][0]"
+            }
+          }
+        ],
+        "format": {
+          "filename": "/home/user/remix-new-editor/.claude/worktrees/agent-acf0c4904b6df2e26/docs/evidence/smart-speech/provider-registry-voice-library/final.mp4",
+          "nb_streams": 2,
+          "nb_programs": 0,
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "format_long_name": "QuickTime / MOV",
+          "start_time": "0.000000",
+          "duration": "8.000000",
+          "size": "411927",
+          "bit_rate": "411927",
+          "probe_score": 100,
+          "tags": {
+            "major_brand": "isom",
+            "minor_version": "512",
+            "compatible_brands": "isomavc1mp41",
+            "creation_time": "2026-12-16T11:55:45.000000Z",
+            "comment": "Made with Remotion 4.0.540"
+          }
+        }
+      },
+      "mean": -25.7,
+      "max": -2.7,
+      "whisper": {
+        "model": "onnx-community/whisper-small",
+        "rows": [
+          {
+            "lang": "en",
+            "similarity": 1,
+            "expected": "Hi Sarah, welcome to Acme Dental.",
+            "heard": "Hi Sarah, welcome to Acme Dental."
+          }
+        ]
+      }
+    }
+  }
+}

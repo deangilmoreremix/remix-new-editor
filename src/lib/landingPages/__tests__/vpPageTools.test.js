@@ -43,7 +43,8 @@ describe('brand kit (VP-031)', () => {
     expect(setConfig).toHaveBeenCalledTimes(1);
     const [applied, opts] = setConfig.mock.calls[0];
     expect(opts).toEqual({ remount: true });
-    expect(applied.editor.root.props.accent).toBe('#b02a37');
+    expect(applied.editor.root.props.accent).toMatch(/^#[0-9a-f]{6}$/);   // #b02a37, lightened just enough to read as text (4.5:1) on this design
+    expect(applied.editor.root.props.accent).not.toBe('#2563eb');
     expect(applied.brandKit.name).toBe('Luna');
     click(p.querySelector('[data-delete-kit]'));
     expect(createKitStore(storage, 'user_A').read()).toEqual([]);

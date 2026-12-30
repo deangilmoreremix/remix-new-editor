@@ -52,7 +52,7 @@ export function serverToClient(row: ServerBusinessProfile): ClientProfile {
     callToAction: text(c.callToAction), phone: text(c.phone), website: text(c.website), brandDescription: text(c.brandDescription),
     createdAt: row.clientUpdatedAt, updatedAt: row.clientUpdatedAt,
   }
-  for (const k of ['email', 'facebook', 'instagram', 'linkedin', 'youtube', 'tiktok'] as const) {
+  for (const k of ['tagline', 'email', 'facebook', 'instagram', 'linkedin', 'youtube', 'tiktok'] as const) {
     const v = text(c[k])
     if (v) base[k] = v
   }

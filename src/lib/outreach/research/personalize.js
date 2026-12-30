@@ -9,14 +9,26 @@
 import { fillTemplate, contactValues, tokensIn } from '../draft.js';
 import { TTL_MS } from './profile.js';
 import { itemValues, ITEM_TOKEN_LABELS } from './selectedItem.js';
+import { varValues, VAR_TOKEN_LABELS } from './approvedVars.js';
 
 /** Facts a script can use, and the {{token}} that carries each one. */
 /** The longest customer quote a script will carry. Longer quotes are not used (never cut short). */
 export const TESTIMONIAL_MAX = 200;
-export const RESEARCH_TOKENS = Object.freeze({ businessname: 'the business’s name', product: 'a product', service: 'a service', city: 'the location’s city', location: 'the location', offer: 'their published offer', industry: 'the industry', testimonial: 'a customer quote you have permission to use', ...ITEM_TOKEN_LABELS });
+export const RESEARCH_TOKENS = Object.freeze({ businessname: 'the business’s name', product: 'a product', service: 'a service', city: 'the location’s city', location: 'the location', offer: 'their published offer', industry: 'the industry', testimonial: 'a customer quote you have permission to use', ...ITEM_TOKEN_LABELS, ...VAR_TOKEN_LABELS });
 const CONTACT_TOKENS = Object.freeze({ firstname: 'first name', lastname: 'last name', company: 'company', website: 'website', jobtitle: 'job title', email: 'email' });
 
 const text = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
+
+/**
+ * The offer end the owner typed, as the ISO instant that is stored. THE RULE (one for the whole chain: Research input, variant builder, page and public contact answer):
+ * a bare date (`2026-12-30`, what the field asks for) means the offer lasts through that whole UTC day, so it is stored as 23:59:59.999Z of that day; a full timestamp
+ * with a time (`2026-12-30T12:00:00Z`) ends at exactly that instant. '' when it is not a readable date.
+ */
+export function offerEndFromInput(value) {
+  const x = String(value ?? '').trim();
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(x) ? Date.parse(`${x}T23:59:59.999Z`) : Date.parse(x);
+  return Number.isFinite(t) ? new Date(t).toISOString() : '';
+}
 
 /** A published offer is usable only when approved AND still in date (a future end date, or the user re-confirmed it within a day). */
 export function offerUsable(rec, now = Date.now()) {
@@ -54,6 +66,10 @@ export function researchValues(rec, { now = Date.now() } = {}) {
   else left.push({ token: 'offer', reason: ended ? 'the offer has ended' : offerUsable(rec, now).reason || 'no offer' });
   // The chosen product / service (VO-05): its description, price and links, only after the user chose the item.
   const it = itemValues(rec, { now }); Object.assign(values, it.values); left.push(...it.left);
+  // Approved business variables (VO-10): price, headline, call-to-action text, booking and purchase links, phone, email, address, brand colour. An explicitly approved
+  // link beats the chosen item's own link of the same token (it was approved for exactly this); nothing unapproved is ever added.
+  const av = varValues(rec, { now }); Object.assign(values, av.values);
+  for (const l of av.left) { if (!(l.token in values) && !left.some((x) => x.token === l.token)) left.push(l); }
   return { values, left };
 }
 

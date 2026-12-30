@@ -96,7 +96,7 @@
     "A Video Page for one prospect: from the Research card, make a draft page from what was found about them and the pictures you chose, with their own video. Publish it in Video Pages, press Check, and their personal link replaces the campaign link for them.",
     "Video Pages button in the step bar: opens the full Video Pages window (all designs, the visual editor, My pages) with this campaign's own recording on the page and the campaign's contacts listed first under Personalize for. Closing the window returns you to the campaign as you left it. It no longer opens with your newest creation from the history.",
     "Research saved to your account: business profiles and each prospect’s approvals are kept in your account as well as this browser, with a status line on the Research card. If another device saved a prospect first, that version is kept and you are told.",
-    "Long lists and a campaign review: a quick read can take up to 50 new websites in one run (a longer list runs in several rounds, because the browser keeps 60 research profiles) (deep and complete-profile reads stay at 30), and Campaign review shows who is ready, who is missing something and who failed, with a CSV of the exceptions to work through.",
+    "Long lists and a campaign review: a quick read can take up to 50 new websites in one run (a longer list runs in several rounds, because the browser keeps up to 500 research profiles) (deep and complete-profile reads stay at 30), and Campaign review shows who is ready, who is missing something and who failed, with a CSV of the exceptions to work through.",
     "Speech coach: after captions are made, open Speech coach to see your pace, how much of the recording is speech, and every \"um\", repeated word and long pause marked on a timeline. Tick the ones to cut, press Cut, and they go into the same cut list as Cut and tidy, with Undo.",
     "Browser storage readout: the speech-model panel shows how much of your browser's storage the site is using, so you know before downloading a model.",
     "Sound check goes further: it also says how steady your voice is and marks any stretch that is much quieter than the rest, and you can download your original recording or just the sound as a .wav, all made in your browser.",
@@ -117,7 +117,13 @@
     "Recorder microphone gain (-12 to +12 dB) with a limiter, and a Test my microphone that plays your original sound next to the cleaned-up one",
     "Teleprompter script position (top, middle, bottom) and {{firstname}} / {{company}} filled in from a chosen prospect while you read; the presenter's shape, place, zoom and brightness are remembered",
     "Only one recording at a time across tabs; an interrupted take is saved at once when the page is hidden, frozen or closed; Download uses the Save dialog where the browser has one",
-    "Editor: Undo and Redo, voiceovers (from a file or typed text spoken by the free local voice), a free sound library for background music and sound effects (Openverse and Wikimedia Commons search with licence filtering and credits, plus sounds generated in your browser), video details (MediaInfo) and an Export tab with format, size and frame rate, a size estimate, storage warnings and a Download edited video button"
+    "Editor: Undo and Redo, voiceovers (from a file or typed text spoken by the free local voice), a free sound library for background music and sound effects (Openverse and Wikimedia Commons search with licence filtering and credits, plus sounds generated in your browser), video details (MediaInfo) and an Export tab with format, size and frame rate, a size estimate, storage warnings and a Download edited video button",
+    "Name card and greeting cover (Voice step, no lip-sync, off by default): show each prospect's first name on a lower-third strap while the AI greeting plays, and optionally cover the presenter for those seconds with a held still of the recording (the best frame of the first 2.5 seconds when you agree to the face model) or the prospect's own picture on a plain dark card (the picture cover shows a picture, not the name: the name appears only if the Name card is also on), plus an optional 'AI-personalized greeting' caption. With a website background the picture cover also covers the camera bubble for those seconds. A prospect without a first name gets no card.",
+    "Record the name yourself (Voice step): a short 'Hi Jane,' clip per prospect in your own voice and on camera, up to 8 seconds, using the studio's recorder. It plays at the start of that prospect's video instead of the AI voice; nothing is generated or lip-synced.",
+    "Greeting vs mouth check (Record step > Checks, inside the eye-contact card): on request it reads only the opening of your recording and estimates whether the greeting would play over a moving mouth, with safe options (name card, cover, record the name yourself; the paid lip-sync is information only).",
+    "Approved details for pages and messages (Research card, per prospect): price, headline, button text, booking link, purchase link, phone, email, address and brand colour. Each is used only after you approve it from their website or type it; the page it was read from and when stays with it, every decision is kept in a short approval history, and a researched price expires after a day. Anything you do not approve is left out of scripts (the sentence is dropped) and out of a page, never guessed.",
+    "Batch reliability (Generate step): when some prospects are approved in the campaign review, Generate covers only those and says who was skipped and why, with 'Generate everyone instead' as the way out. Each prospect has a progress row (website, voice, lip-sync, thumbnail), Pause holds after the prospect it is on and Resume continues, a closed tab offers Resume with finished work reused, and Try again or Regenerate redoes one prospect without touching anyone else.",
+    "Personal pages card: draft page per prospect with the prospect's own thumbnail and approved details, a tick table, a confirmed Publish that revokes every unticked link, and CSV, copy links, QR and email text for the pages you ticked (nothing is sent)"
   ],
   "featureExplanations": [
     {
@@ -566,7 +572,7 @@
     },
     {
       "feature": "Campaign size and tiers",
-      "explanation": "On the Prospects step, the Campaign size card shows which tier your list is in: up to 30, 100, 250 or 500 contacts (500 is the most one campaign holds).\n\nUnder it is a short plan, each line naming where its number comes from. It shows how many websites research reads per run (50 quick, 30 deep, 3 at a time) and how many business profiles this browser keeps (60). It shows how many paid voice and lip-sync requests the greetings need (3 lip-syncs at a time) and the largest animated thumbnail (1.5 MB). It also shows how big your saved draft is and would be, how much free space this site has and what your device reports.\n\nWhen your browser does not say, the card says unknown. If an import has more contacts than fit, the first ones fill the campaign and the rest are held aside (never dropped): Download the ones that did not fit gives them back as a CSV for the next campaign. Held-aside contacts are kept only until you leave the page.\n\nWhat was run: lists up to 300 contacts have been generated in a real browser with stand-in services; 500 is the limit in the code and has not been run end to end."
+      "explanation": "On the Prospects step, the Campaign size card shows which tier your list is in: up to 30, 100, 250 or 500 contacts (500 is the most one campaign holds).\n\nUnder it is a short plan, each line naming where its number comes from. It shows how many websites research reads per run (50 quick, 30 deep, 3 at a time) and how many business profiles this browser keeps (up to 500). It shows how many paid voice and lip-sync requests the greetings need (3 lip-syncs at a time) and the largest animated thumbnail (1.5 MB). It also shows how big your saved draft is and would be, how much free space this site has and what your device reports.\n\nWhen your browser does not say, the card says unknown. If an import has more contacts than fit, the first ones fill the campaign and the rest are held aside (never dropped): Download the ones that did not fit gives them back as a CSV for the next campaign. Held-aside contacts are kept only until you leave the page.\n\nWhat was run: lists up to 300 contacts have been generated in a real browser with stand-in services; 500 is the limit in the code and has not been run end to end."
     },
     {
       "feature": "Campaign review",
@@ -585,7 +591,7 @@
     },
     {
       "feature": "Engagement report",
-      "explanation": "On the Campaigns step, choose a campaign and a range (7, 30 or 90 days, or all time), then Show report. Each prospect shows sessions, unique viewers, plays, pauses, replays, how far they got, thumbnail clicks, button clicks and form leads. The score is the follow-up score (form, button click, finishing, 75% watched, play, view, activity in the last day) and lists why. Type in the filter to narrow by prospect or business, then Export CSV saves exactly the rows shown. A thumbnail comparison and a campaign comparison sit below.",
+      "explanation": "On the Campaigns step, choose a campaign and a range (7, 30 or 90 days, or all time), then Show report. Each prospect shows sessions, unique viewers, plays, pauses, replays, how far they got, thumbnail clicks, button clicks and form leads. The score is the follow-up score (form, button click, finishing, 75% watched, play, view, activity in the last day) and lists why. Type in the filter to narrow by prospect or business, then Export CSV saves exactly the rows shown. A thumbnail comparison and a campaign comparison sit below.\n\nMissing is not zero: a number the report could not read (not recorded, not loaded, or the database function is not installed) shows a dash or 'not measured'; a real 0 shows 0. Rates show what they divide, for example '50% (1 of 2)', and a rate with nothing to divide by shows '— (0 of 0)', never 0%. A Watch time column shows each prospect's watched seconds; a play with no recorded seconds shows 'not measured', and the CSV leaves it blank. Button clicks are labelled 'not bookings'. In Compare campaigns, a campaign whose numbers have not loaded (or failed to load) shows 'not measured' in every column and 'Numbers not loaded', not a row of zeros. A legend under the table lists what is not tracked here: form starts, video replies and landing-page A/B results.",
       "whyToUse": "To see who is engaging, whether pausing or replaying signals interest, and which thumbnail design gets people to press play.",
       "inputRequired": "A generated campaign whose links have been opened.",
       "restrictions": "It reads what the page recorded. Unique viewers count a random id kept in the viewer's own browser, only when they allow analytics, so it is an estimate and never a person. Viewers who opt out (Do Not Track, Global Privacy Control, consent off) are not counted. Thumbnail clicks need emails or embeds made after this feature; older links carry no design tag. Form contents are never recorded. The database update for the report must be applied; until then the card says so."
@@ -598,6 +604,39 @@
       "feature": "Recording and editing extras",
       "explanation": "In the recorder's Settings, Microphone gain turns a quiet microphone up (a limiter stops loud moments clipping). Test my microphone records you twice at once and plays the original next to the version with your switches on. In the Script panel choose where the script sits and, if it uses {{firstname}} or {{company}}, pick which prospect fills it in while you read.\n\nOnly one recording runs at a time across your tabs. This needs a browser with Web Locks, such as Chrome or Edge; without it each tab can record. If the page is hidden or closed mid-take, what is recorded so far is saved for recovery. A Screen + Camera take that was interrupted is recovered as the combined recording, and only one window can recover or discard a given unfinished take.\n\nThe presenter window's shape and place are remembered per studio.\n\nIn the editor, Undo and Redo step through your edits (the recording is never changed). Audio > Voiceovers places a recorded file or a typed line spoken by the free local voice at the playhead. When parts are re-ordered or a freeze frame is added, the voiceover is mixed in after that step so it plays in one piece. Cut > Video details shows the codec, size and frame rate. The Export tab sets format (MP4 or WebM), 720p or 1080p and 24, 30 or 60 frames a second, with a size estimate and storage warnings.\n\nDownload edited video saves the result to your device.",
       "whyToUse": "Get a clean, correctly-sized video without leaving the browser or paying for AI credits."
+    },
+    {
+      "feature": "Name card and greeting cover",
+      "explanation": "Voice step, under Lip sync. Name card: turn it on to show {{firstname}} (and optionally the company) on a lower-third while the greeting plays; pick the style and position. While the greeting plays: Nothing, Hold a still of the presenter, or Show their picture (logo, product, service or location from the research card). Optional caption 'AI-personalized greeting'. The picture cover shows the dark card and the approved picture only (a prospect without an approved picture sees just the dark card); to show the name as well, turn the Name card on.\n\nThe cover and the card last as long as that prospect's own greeting, never past the recording or past the moment you start talking. For 'hold a still', the still is the best frame of the first 2.5 seconds (a face, closed mouth, open eyes) if you agree to the face model download (the same one question as the eye-contact check; it runs on this computer); otherwise the frame at 0.1 seconds. Your recording is never changed: the cover and the card are extra clips, so the preview, the export and the Video Page show the same. With a website background the presenter is the camera bubble; the picture cover is drawn above it, so the bubble is hidden for the whole window.\n\nWith the paid lip-sync on, the cover is not used (the card still is). A prospect whose own recorded name clip plays gets no cover and no caption.",
+      "whenToUse": "When the AI voice says each prospect's name over your moving mouth and you would rather hide the mouth for those seconds than lip-sync it.",
+      "inputRequired": "A recording, a greeting with a name in it and a voice (Voice step). Pictures only if you choose the picture cover.",
+      "restrictions": "It covers; it does not match the mouth. Not used with the paid lip-sync. A held still needs the recording to fill the frame (not with a website background; use the picture cover there)."
+    },
+    {
+      "feature": "Record the name yourself",
+      "explanation": "Voice step > Record the name yourself. The list shows every prospect with a first name (one without is skipped, never guessed): the line to read, its state (not recorded, recorded, failed, needs a new recording), a pronunciation note, and Record, Re-record, Play and Remove. A clip that is too long for your shared recording (its length plus half a second must fit) is shown as not used with a warning: that prospect keeps the AI greeting, so nobody is left without one. Record a shorter clip, use a longer shared recording, or keep the AI greeting. Removing or replacing a clip that is already published is a pending change: the published video keeps playing the old clip, and Publish again stays visible, until you publish again. If publishing again fails, the published video is unchanged. It uses the studio's normal recorder with the teleprompter and moves to the next prospect by itself (can be turned off). After recording, Generate again to publish the clips into the shared links.\n\nThe clip replaces the first seconds of the shared recording for that prospect (as long as your longest clip), so every video is the same length. A clip belongs to one prospect and the exact name it was recorded for: if the name changes it is marked out of date and not used until you record it again. Not used when the paid lip-sync is on.",
+      "whenToUse": "When you want the name in your own voice and face, for a few high-value prospects.",
+      "inputRequired": "A camera and microphone, a first name per prospect.",
+      "restrictions": "8 seconds at most per clip. Nothing is synthesised or lip-synced. The studio warns if your recording speaks during the replaced opening."
+    },
+    {
+      "feature": "Greeting vs mouth check",
+      "explanation": "Record step > Checks > Eye contact in your recording > Greeting vs mouth. Press Check greeting vs mouth (needs a recording and a greeting). It reads only the first few seconds (as long as the greeting, at most 10 seconds, about 10 frames a second) in this browser with the same face model as the eye-contact check, compares your mouth movement with each prospect's greeting loudness, and says Looks fine, May look out of sync or Not sure (estimated), with a timeline. It can be cancelled. Prospects whose own recorded name clip plays are not checked (the card says how many).\n\nWhen it is risky it lists safe options with an Open button: turn on the name card, hold a still or show their picture over the opening, or record the name yourself. The existing paid lip-sync is mentioned as information only and never has a button.",
+      "whenToUse": "Before sharing, to see whether the AI greeting might play over a talking mouth.",
+      "inputRequired": "A recording and a made greeting.",
+      "restrictions": "An estimate from the face model's mouth scores; a beard, glasses, a turned head or a hand near the mouth can fool it. It does not change the video or lip-sync."
+    },
+    {
+      "feature": "Approved details for pages and messages",
+      "explanation": "Prospects step > Research > a prospect's Details > 'Details for pages and messages'. Nine details (price, headline, call-to-action text, booking link, purchase link, phone, email, address, brand colour). Pick a value found on their website, or type one, then Approve or Reject; 'Take back' withdraws an approval. Approved values fill the matching {{price}}, {{headline}}, {{ctaText}}, {{bookingLink}}, {{purchaseLink}}, {{businessPhone}}, {{businessEmail}}, {{businessAddress}} and {{brandColor}} tokens; a line that needs one you have not approved is left out for that prospect. Links must be https and carry no secret, a phone or email is validated, a colour is #rrggbb. A researched price is used for one day after it was read; a typed one does not expire. If a newer scan no longer shows an approved value you are warned and the approval stays until you decide. A booking or purchase link on the business's own site is used in scripts but only a supported calendar or hosted-checkout link can ever replace a button on a personal page. Each detail keeps an approval history (when, approved, rejected or taken back, which research it was made against, and where it was read)."
+    },
+    {
+      "feature": "Batch reliability",
+      "explanation": "Generate step. With prospects approved in the campaign review, 'Generate campaign' (or 'Regenerate N approved and republish') covers only the approved ones and a note lists the skipped prospects and the reason (changed since approved, needs an asset, failed, not approved); skipped prospects keep the link they had. 'Generate everyone instead' runs all. While it runs each prospect has a row showing the step it is on; Pause finishes the prospect it is on and holds, Resume continues, Stop ends the run. The run record (ids and step states only) is kept in this browser, so after a reload or a closed tab a banner offers Resume, which reuses everything already made. Under Needs attention and on each progress row, 'Try again' redoes only that prospect (including a greeting that could not be voiced) and 'Regenerate' redoes one prospect that did not fail; a paid speech or lip-sync request is confirmed first, nobody else is charged or changed, and another prospect's published greeting and lip-sync clip are kept."
+    },
+    {
+      "feature": "Draft pages for the ticked prospects (Personal pages card)",
+      "explanation": "After the campaign is made, the Personal pages card lists every prospect with a table: a draft page per prospect (click Make draft pages, or Make/Update personal page on one row), the thumbnail that will be that prospect's own video picture, the approved details used and the ones left out with the reason, and a tick box. A draft is held: the prospect's link keeps showing the generic page until you tick it and press Publish. Publish asks first and says exactly how many personal links go live and how many other links with a draft stay off; it switches off every unticked link first and, if any link cannot be switched off, publishes nothing. Update personal page on a live page holds that link until you tick it again, unless nothing changed. Un-ticking a live page switches its link off at once. For ticked pages you can download a CSV (prospect, company, personal link, thumbnail URL, status), copy one link or all links, copy an email text, make a QR code and open a preview. The preview link ends in ?preview=1: it only counts for you, signed in as the page's owner, shows the page without recording a visit or sending a form, and a visitor who types it gets the ordinary page and is counted. The app never sends anything: you paste the text into your own mail app."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -715,7 +754,12 @@
     "Browser support is verified in Chromium only. Firefox, Safari (WebKit), Edge, Android and iPhone have not been run; docs/BROWSER_COMPATIBILITY_MATRIX.md lists the real status of each feature.",
     "Recovery copies of an unfinished recording stay in this browser only, and the browser may clear them if it needs space. A recovered WebM take has no editing marks from gestures.",
     "Export offers MP4 and WebM at 720p or 1080p only; 4K, MOV and MKV were not checked. A voiceover placed from typed text uses the free local voice, which downloads once.",
-    "The sound library has been checked with stand-in providers and a real Chromium export; live Openverse and Wikimedia searches were not verified from a network that is not rate limited. Freesound is switched off (its own API terms need an agreement for commercial use), and Freesound sounds listed by Openverse are left out. Ogg files from Wikimedia Commons need a browser that can decode Ogg (Chrome and Firefox do; Safari may not). Imports are limited to 25 MB over https."
+    "The sound library has been checked with stand-in providers and a real Chromium export; live Openverse and Wikimedia searches were not verified from a network that is not rate limited. Freesound is switched off (its own API terms need an agreement for commercial use), and Freesound sounds listed by Openverse are left out. Ogg files from Wikimedia Commons need a browser that can decode Ogg (Chrome and Firefox do; Safari may not). Imports are limited to 25 MB over https.",
+    "Name card and greeting cover, Record the name yourself and the Greeting vs mouth check were tested with synthetic faces, tones and fake camera in unit tests and headless Chromium; not with a real face, a real person or in production. The mouth-check thresholds are starting points that have not been tried on real talking faces.",
+    "The name card, the cover and recorded name clips cover or replace the opening of the video; none of them lip-syncs or changes your face or mouth.",
+    "Approved details are used in scripts, emails and thumbnails through their tokens. They also go onto that prospect's own personal page, but only the details you approved: \"Draft pages: review and share\" makes a draft page for each prospect, its link stays switched off until you tick that page and press Publish, and a changed value needs a new tick. The page server drops an expired researched price and an offer past the end you set (a bare end date lasts through that day, UTC).",
+    "A one-prospect run cannot change something every prospect shares: if the new greeting would change the shared lip-sync window, or another prospect would lose a published greeting or lip-sync clip, it stops before anything is paid or published and says to regenerate the whole campaign.",
+    "Personal pages: the app never sends the links; you copy or download them. The prospect's thumbnail must be a plain https picture of at most 2048 characters with no sign-in details in the address; an animated GIF is not used."
   ],
   "limitationDetails": [
     {
@@ -813,11 +857,11 @@
     },
     {
       "question": "Is my prospect research saved to my account?",
-      "answer": "Yes when you are signed in: business profiles (shared by every campaign) and each prospect’s approvals are saved a few seconds after a change. A device that opens the same campaign brings them back. If the same prospect was changed on two devices, the version saved first is kept and the Research card says so. Contact lists and drafts themselves are still saved in this browser."
+      "answer": "Yes when you are signed in: business profiles (shared by every campaign) and each prospect’s approvals are saved a few seconds after a change. Approvals come back on another device that opens the same campaign. Business profiles are restored only when the studio opens while you are signed in, and only the newest 120 across your whole account, so on a new device some prospects can show “Needs research again” until you read them again. If the same prospect was changed on two devices, the version saved first is kept and the Research card says so. Contact lists and drafts themselves are still saved in this browser."
     },
     {
       "question": "How many prospects can I research at once?",
-      "answer": "A quick read takes up to 50 new websites in one run (a longer list runs in several rounds, because the browser keeps 60 research profiles), a few at a time. A long run has not been timed on a real list yet, you can stop it at any time, and anything that fails can be retried. Deep and Complete profile reads use paid worker time and stay at 30 per run. Campaign review lists the prospects that still need something and downloads them as a CSV."
+      "answer": "A quick read takes up to 50 new websites in one run (a longer list runs in several rounds, because the browser keeps up to 500 research profiles), a few at a time. A long run has not been timed on a real list yet, you can stop it at any time, and anything that fails can be retried. Deep and Complete profile reads use paid worker time and stay at 30 per run. Campaign review lists the prospects that still need something and downloads them as a CSV."
     },
     {
       "question": "Can I use the free voice instead of paying for speech?",
@@ -850,6 +894,26 @@
     {
       "question": "Do I need to sign in for the domain check?",
       "answer": "Yes. The panel asks you to sign in to run it."
+    },
+    {
+      "question": "Do the name card or the cover lip-sync the AI greeting?",
+      "answer": "No. They hide the mouth or show a name card while the greeting plays, or you record the name yourself. Nothing changes your face or mouth. The optional paid lip-sync is a separate switch and is unchanged."
+    },
+    {
+      "question": "Why did Generate skip some of my prospects?",
+      "answer": "Once you have approved at least one prospect in the campaign review, Generate covers only the approved ones. The note above the button lists who was skipped and why. Press 'Generate everyone instead' to include them; skipped prospects keep the link they had."
+    },
+    {
+      "question": "Can I pause a generation or pick it up after closing the tab?",
+      "answer": "Yes. Pause finishes the prospect it is on and holds; Resume continues. If the tab was closed, a banner on the Generate step offers Resume: prospects already finished are reused and nothing is made twice."
+    },
+    {
+      "question": "Is a price from a prospect's website used automatically?",
+      "answer": "No. A price, headline, link, phone, email, address or colour is used only after you approve the value found on their website or type it. A researched price expires after a day; a missing detail is left out, never guessed."
+    },
+    {
+      "question": "Why does it say 'Not measured' instead of 0?",
+      "answer": "'Not measured' means there is no data for that number (not recorded, not loaded, a campaign whose numbers failed to load, or a database function that is not installed). It shows the same way on the Videos cards, the totals, the Results table, the prospect list, the comparison tables and the report, and as a blank cell in the CSV. Totals add up only the campaigns that loaded and say how many that was. 0 means it was measured and nothing happened. Rates show their counts, such as '50% (1 of 2)', and button clicks are never counted as bookings."
     }
   ],
   "glossary": [
@@ -889,7 +953,10 @@
     "Speed of the on-device writer with WebGPU: measured only on a CPU in a test machine (about 5 to 10 tokens a second), not on a GPU or in a browser. The quality of drafts in other languages was not tested.",
     "Recording, export and the studio in Firefox, Safari, Edge, Android and iPhone: not run. Only Chromium was tested.",
     "A recording interrupted by a crash or a closed tab is offered back on the next visit (Recover unfinished recording), from pieces kept every 3 seconds in this browser. Only what had been written is recovered, and the browser may clear it if it needs space.",
-    "Interrupted-recording recovery, model download resume and export retry were tested in a simulated and a fake-camera Chromium run; not with a real camera, screen or microphone, other browsers or phones."
+    "Interrupted-recording recovery, model download resume and export retry were tested in a simulated and a fake-camera Chromium run; not with a real camera, screen or microphone, other browsers or phones.",
+    "Name card, greeting cover, recorded name clips and the greeting vs mouth check: checked in unit tests and a headless Chromium run with synthetic media; real faces, real people, other browsers and production were not tried.",
+    "Approved details and batch reliability were checked in unit tests (the run record, scope rule, retry and lip-sync hooks, the details card with a stand-in research client, the page server's allow-list); the full Generate flow with Pause, Resume and a reload was not run in a browser against real services, and nothing was run in production.",
+    "Draft pages, the Publish revoke order and the preview rule were tested with an in-memory database and a simulated page, not on a live Supabase project or a deployed page. Link-preview pictures in chat apps and QR scans were not checked."
   ],
   "sourceFiles": [
     "src/components/OutreachStudio.js",
@@ -953,11 +1020,30 @@
     "src/lib/outreach/audio/soundGen.js",
     "src/components/outreach/AudioLibraryPane.js",
     "src/components/outreach/AudioControls.js",
-    "src/lib/outreach/mediaDetails.js"
+    "src/lib/outreach/mediaDetails.js",
+    "src/lib/outreach/greetingCover.js",
+    "src/lib/outreach/greetingCoverRun.js",
+    "src/lib/outreach/stillScore.js",
+    "src/lib/outreach/nameClips.js",
+    "src/lib/outreach/mouthCheck.js",
+    "src/lib/outreach/mouthGreetings.js",
+    "src/lib/recorder/mouthScan.js",
+    "src/components/outreach/GreetingCoverPanel.js",
+    "src/components/outreach/NameClipPanel.js",
+    "src/components/outreach/MouthCheckSection.js",
+    "src/components/outreach/ApprovedVarsCard.js",
+    "src/lib/outreach/research/approvedVars.js",
+    "src/lib/outreach/batchRun.js",
+    "src/lib/outreach/review/trail.js",
+    "src/components/outreach/PageReview.js",
+    "src/components/outreach/PageReviewPanel.js",
+    "src/lib/outreach/pageShare.js",
+    "src/lib/outreach/personalPage.js",
+    "src/lib/outreach/prospectVariant.js"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Written from the studio, draft, watch page and publish sources; steps rendered in a local dev build. A real voice clone and publish were not run. Added the email kit and Free AI section (read their source).",
+    "evidence": "Written from the studio, draft, watch page and publish sources; steps rendered in a local dev build. A real voice clone and publish were not run. Added the email kit and Free AI section (read their source). VO-10 D2 port, plus Not measured on library cards, totals, results table, prospect list and CSV: null-versus-0 display, rates with denominators, watch-time column, reconcile helper and unloaded campaigns shown as not measured, read from the code and covered by synthetic-data tests.",
     "verifiedAt": "2026-12-17",
     "verifiedBy": "Code review (LLM-assisted)"
   }

@@ -51,6 +51,7 @@ import { SocialIcons } from './SocialIcons'
 import { LeadInsightChips } from './LeadInsightChips'
 import { LeadInsightsPanel } from './LeadInsightsPanel'
 import { createSeenTracker, leadsToCsv } from './leadInsights'
+import { OsmAttribution } from './OsmAttribution'
 import { openStatus } from '../../../../../netlify/functions/_personalization/src/server/businessEnrichment/openingHours'
 import { useBusinessEnrichment, mergeCardContacts } from './useBusinessEnrichment'
 import EmailLinkPanel from './EmailLinkPanel'
@@ -58,6 +59,7 @@ import { tokensInText, tokensWithoutDefault } from './emailMergeLink'
 import { DEFAULT_ADVANCED_SECTIONS, publishableUrl, useDemoPersonalize } from './DemoPersonalizeProvider'
 import { StepChooseVideo } from './guided/StepChooseVideo'
 import type { AutoFillKey } from './businessContentFromResearch'
+import { useQaRenderGate } from './guided/ProjectQaPanel'
 import type { AdvancedEditingSections, AdvancedEditingTab } from './types'
 import {
   AdvancedPreviewColumn,
@@ -712,6 +714,8 @@ function ThumbUploaded({
 // eslint-disable-next-line react-hooks/rules-of-hooks
 export default function PersonalizationModal() {
   const ctx = useDemoPersonalize()
+  // Quality gate before any video render from the footer button (hard errors block it; the rest can be overridden after reading).
+  const qaGate = useQaRenderGate()
   const {
     isOpen,
     source,
@@ -1943,7 +1947,7 @@ export default function PersonalizationModal() {
             <button
               // Videos go through createFinalVideo, so the on-video layers from
               // Create › Overlays end up in the file (not only in the preview).
-              onClick={isAnonymous ? signInToCreate : outputType === 'prompt' ? handlePersonalize : outputType === 'image' || !isVideo ? generate : () => { void ctx.createFinalVideo({ approveNow: true }) }}
+              onClick={isAnonymous ? signInToCreate : outputType === 'prompt' ? handlePersonalize : outputType === 'image' || !isVideo ? generate : () => { void qaGate.request(() => ctx.createFinalVideo({ approveNow: true })) }}
               disabled={(isAnonymous ? !(clientForm.businessName || clientForm.name) : !((clientForm.businessName || clientForm.name) && (outputType === 'prompt' || mode || creationMethod === 'browser'))) || Boolean(blockingRequirement) || personalizationInProgress}
               title={blockingRequirement ? blockingRequirement.message : undefined}
               className="rounded-[10px] text-[11px] font-extrabold uppercase tracking-wide disabled:opacity-50"
@@ -1959,6 +1963,7 @@ export default function PersonalizationModal() {
             >
               {isAnonymous ? '✦ Sign in to create' : generateLabel}
             </button>
+            {qaGate.dialog}
           </footer>
         )}
       </div>
@@ -2714,7 +2719,7 @@ function ConfigurationView(props: any) {
   const [seenIds, setSeenIds] = useState<Set<string>>(new Set())
   useEffect(() => { setSeenIds(seenTrackerRef.current.mark(businessSearchResults)) }, [businessSearchResults])
   const exportLeadsCsv = useCallback(() => {
-    const csv = leadsToCsv(businessSearchResults, { enrichment: Object.fromEntries(businessSearchResults.map((b) => [b.id, enrichmentOf(b.id) ?? undefined])) })
+    const csv = leadsToCsv(businessSearchResults, { attribution: true, enrichment: Object.fromEntries(businessSearchResults.map((b) => [b.id, enrichmentOf(b.id) ?? undefined])) })
     const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }))
     const a = document.createElement('a')
     a.href = url; a.download = `businesses-${new Date().toISOString().slice(0, 10)}.csv`
@@ -3587,6 +3592,7 @@ function ConfigurationView(props: any) {
                       : `Showing all ${orderedResults.length}`}
                   </p>
                 )}
+                <OsmAttribution color={C.muted2} />
                 {access !== 'anonymous' && (
                   <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctxPreviewVideo} results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
                 )}

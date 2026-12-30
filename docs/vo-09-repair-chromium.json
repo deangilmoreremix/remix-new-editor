@@ -1,0 +1,234 @@
+{
+ "note": "VO-09 REPAIR run in headless Chromium against a BUILT RNE app (scratch build of this branch with a stand-in Supabase URL, outside the repo). SYNTHETIC: fake camera/microphone (Chromium test pattern, green), the shared recording is a 4 s cut of a still portrait with a moving marker, greetings are seeded tones, stand-in Clerk user and Supabase storage/published_videos in memory, publish failure injected by the stand-in. Local voice cache seeded (no Kokoro run). No real face, person, device, other browser or production. Approved cutaway PICTURES (research card) were not exercised in the browser (only the plate); they are covered by unit tests.",
+ "passed": 30,
+ "total": 30,
+ "summary": {
+  "plan": 4,
+  "lum": {
+   "c1": {
+    "in": 111.1,
+    "center": 137.9,
+    "bg": 137.9,
+    "late": 95.7,
+    "lateBg": 137.9,
+    "green": 3.65
+   },
+   "c2": {
+    "in": 13.3,
+    "center": 11.1,
+    "bg": 11.1,
+    "late": 95.7,
+    "lateBg": 137.9,
+    "green": 0.43
+   },
+   "c3": {
+    "in": 11.9,
+    "center": 11.1,
+    "bg": 11.1,
+    "late": 95.7,
+    "lateBg": 137.9,
+    "green": 0.43
+   },
+   "c4": {
+    "in": 11.1,
+    "center": 11.1,
+    "bg": 11.1,
+    "late": 95.7,
+    "lateBg": 137.9,
+    "green": 0.42
+   }
+  },
+  "bobVsFox": 3.059748427672956,
+  "bobVsFoxTop": 0,
+  "cardDiff": 3.059748427672956,
+  "ctlLum": 83.7,
+  "tones": {
+   "c1": {
+    "t550": 0,
+    "t330": 0.004,
+    "t660": 0,
+    "t770": 0,
+    "rms": 0.119
+   },
+   "c2": {
+    "t550": 0.168,
+    "t330": 0,
+    "t660": 0,
+    "t770": 0,
+    "rms": 0.118
+   },
+   "c3": {
+    "t550": 0,
+    "t330": 0,
+    "t660": 0.168,
+    "t770": 0,
+    "rms": 0.119
+   },
+   "c4": {
+    "t550": 0,
+    "t330": 0.168,
+    "t660": 0,
+    "t770": 0,
+    "rms": 0.119
+   }
+  },
+  "info": {
+   "c1": 4.010667,
+   "c2": 4.010667,
+   "c3": 4.010667,
+   "c4": 4.010667
+  }
+ },
+ "checks": [
+  {
+   "name": "A: both clips recorded with the existing recorder (Ann short, Bob longer than the recording can hold)",
+   "ok": true,
+   "detail": "[2.1,3.8]"
+  },
+  {
+   "name": "A: Bob’s clip shows a clear warning (does not fit, he keeps the AI greeting), Ann’s does not",
+   "ok": true,
+   "detail": "1 recorded clip does not fit in your shared recording, so it is not used: Bob.\n\nThat prospect still get the AI greeting, so nobody is left without one. Shorten or replace the clip (Record a shorter clip), use a longer shared recording, or keep the AI greeting. Clips that do fit are used as usual."
+  },
+  {
+   "name": "A: Bob’s row offers a shorter clip or the AI greeting",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "one Generate published all four prospects",
+   "ok": true,
+   "detail": "{\"id\":\"yxZrPAY4RW\",\"url\":\"http://127.0.0.1:3281/watch/yxZrPAY4RW\",\"publishedAt\":\"2026-12-28T15:45:34.411Z\",\"links\":[{\"co"
+  },
+  {
+   "name": "A: only the clip that fits is spliced (Ann); Ann gets the silent entry",
+   "ok": true,
+   "detail": "[\"c1\"]"
+  },
+  {
+   "name": "A: Bob (clip too long) was NOT dropped from voiceover generation: he has his own AI greeting",
+   "ok": true,
+   "detail": "{\"url\":\"https://cdn.standin.test/bob-greeting.mp3\",\"duration\":2.66,\"text\":\"Hi Bob!\",\"spoken\":\"Hi Bob!\",\"name\":\"Bob Chen\"}"
+  },
+  {
+   "name": "A: the studio said which clip did not fit (generation report)",
+   "ok": true,
+   "detail": "notice text"
+  },
+  {
+   "name": "B: the published snapshot holds exactly Ann’s clip",
+   "ok": true,
+   "detail": "{\"c1\":\"https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin/1798472723973_39ea3mwu.webm\"}"
+  },
+  {
+   "name": "D: the published project is the website-style layout (camera = 2nd Multi-Cam track) with a cutaway cover and a name card",
+   "ok": true,
+   "detail": "{\"mode\":\"pip\",\"mainTrackId\":\"track-bg-my7g8b7d\",\"secondTrackId\":\"track-cam-my7g8b7d\",\"pip\":{\"corner\":\"bottom-left\",\"size\":26,\"shape\":\"circle\"}}"
+  },
+  {
+   "name": "exports are valid MP4 (h264 + audio) and last the planned timeline",
+   "ok": true,
+   "detail": "{\"c1\":4.010667,\"c2\":4.010667,\"c3\":4.010667,\"c4\":4.010667} plan 4"
+  },
+  {
+   "name": "D: Bob (cutaway, website layout): the camera bubble region is covered by the dark plate during his greeting (not the portrait)",
+   "ok": true,
+   "detail": "{\"in\":13.3,\"center\":11.1,\"bg\":11.1,\"late\":95.7,\"lateBg\":137.9,\"green\":0.43}"
+  },
+  {
+   "name": "D: Cy and Fox likewise covered (with and without a first name)",
+   "ok": true,
+   "detail": "[{\"in\":11.9,\"center\":11.1,\"bg\":11.1,\"late\":95.7,\"lateBg\":137.9,\"green\":0.43},{\"in\":11.1,\"center\":11.1,\"bg\":11.1,\"late\":95.7,\"lateBg\":137.9,\"green\":0.42}]"
+  },
+  {
+   "name": "D: after the cutaway window the camera bubble is back (bubble region no longer the plate) and the background is visible again",
+   "ok": true,
+   "detail": "[95.7,137.9]"
+  },
+  {
+   "name": "B/A: Ann (eligible own clip) has NO cover: her own clip is in the camera bubble (green test pattern) and the background is visible",
+   "ok": true,
+   "detail": "{\"in\":111.1,\"center\":137.9,\"bg\":137.9,\"late\":95.7,\"lateBg\":137.9,\"green\":3.65}"
+  },
+  {
+   "name": "name card: Bob has it, Fox (no first name) does not; the rest of the cover is identical",
+   "ok": true,
+   "detail": "[3.059748427672956,0]"
+  },
+  {
+   "name": "A audio: Bob hears HIS AI greeting (550 Hz), Fox the fallback (330 Hz), Ann has her own clip sound and no AI tone",
+   "ok": true,
+   "detail": "{\"c1\":{\"t550\":0,\"t330\":0.004,\"t660\":0,\"t770\":0,\"rms\":0.119},\"c2\":{\"t550\":0.168,\"t330\":0,\"t660\":0,\"t770\":0,\"rms\":0.118},\"c3\":{\"t550\":0,\"t330\":0,\"t660\":0.168,\"t770\":0,\"rms\":0.119},\"c4\":{\"t550\":0,\"t330\":0.168,\"t660\":0,\"t770\":0,\"rms\":0.119}}"
+  },
+  {
+   "name": "B remove: the published snapshot is kept, the row is a pending removal, Publish again stays visible, and the studio does not say the published video changed",
+   "ok": true,
+   "detail": "{\"snap\":{\"c1\":\"https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin/1798472723973_39ea3mwu.webm\"},\"ri\":\"removed\",\"pubVisible\":true,\"msg\":\"The clip for Ann is removed from this draft. The published video still plays it until you publish again; after that Ann hears the AI greeting.\"}"
+  },
+  {
+   "name": "B remove: the actually published project is untouched (still has Ann’s clip)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "B republish FAILURE: the previous snapshot and the previously published video are intact; the change is still pending and Publish again is still there",
+   "ok": true,
+   "detail": "{\"snap\":{\"c1\":\"https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin/1798472723973_39ea3mwu.webm\"},\"ri\":\"removed\"}"
+  },
+  {
+   "name": "B republish SUCCESS (removal): snapshot is now empty, Ann’s clip is out of the published video, her AI greeting is back, nothing is pending",
+   "ok": true,
+   "detail": "{\"iv\":[],\"c1\":{\"url\":\"https://cdn.standin.test/cathy-greeting.mp3\",\"duration\":1.54,\"text\":\"Hi Ann!\",\"spoken\":\"Hi Ann!\",\"name\":\"Ann Baker\"}}"
+  },
+  {
+   "name": "B add: a new clip is pending until published (Publish again visible)",
+   "ok": true,
+   "detail": "{\"state\":\"recorded\",\"pending\":\"added\",\"ineligible\":\"\",\"text\":\"Ann Recorded Hi Ann, Your clip will play at the start of their video once you publish again. 2.0 s · not published yet Pending: publish again to add this clip. Record again Play Remove clip\"}"
+  },
+  {
+   "name": "B replace: the new clip is pending, the snapshot and the published video still have the earlier clip, Publish again is visible",
+   "ok": true,
+   "detail": "{\"url1\":\"https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin/1798472785685_znus3r6n.webm\",\"url2\":\"https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin/1798472792565_3jiwfc8r.webm\",\"snap\":{\"c1\":\"https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin/1798472785685_znus3r6n.webm\"},\"ri\":\"replaced\"}"
+  },
+  {
+   "name": "B republish SUCCESS (replacement): the published video now plays the new clip and nothing is pending",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "replaced clip exports: Ann’s export is valid, planned length, and her own clip (green) is in the bubble",
+   "ok": true,
+   "detail": "4.010667 green 4.3"
+  },
+  {
+   "name": "(setup) cover none",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "control: with NO cover the same Bob export shows the camera bubble (bright portrait), so the dark bubble region above is the cutaway working, not a dark recording",
+   "ok": true,
+   "detail": "lum 83.7 vs 13.3"
+  },
+  {
+   "name": "(setup) cutaway on, name card OFF",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "name card OFF: the cutaway still covers the bubble, and the card region differs from the card-on export (no name shown)",
+   "ok": true,
+   "detail": "[11.1,3.059748427672956]"
+  },
+  {
+   "name": "camera-only layout: no Multi-Cam bubble; the cutaway plate covers the whole recording during Bob’s greeting and the recording is back afterwards",
+   "ok": true,
+   "detail": "[11.1,84.1]"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

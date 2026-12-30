@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "language": "uk",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.79
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.15,
+      "end": 3.53,
+      "text": "Привіт Анно зустріч почнеться за 3 хвилини",
+      "words": [
+        {
+          "text": "Привіт",
+          "start": 0.15,
+          "end": 0.61
+        },
+        {
+          "text": "Анно",
+          "start": 0.77,
+          "end": 1.15
+        },
+        {
+          "text": "зустріч",
+          "start": 1.15,
+          "end": 1.73
+        },
+        {
+          "text": "почнеться",
+          "start": 1.73,
+          "end": 2.19
+        },
+        {
+          "text": "за",
+          "start": 2.19,
+          "end": 2.35
+        },
+        {
+          "text": "3",
+          "start": 2.35,
+          "end": 2.586
+        },
+        {
+          "text": "хвилини",
+          "start": 2.586,
+          "end": 3.53
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3.53,
+      "end": 4.47,
+      "text": "Ти готова",
+      "words": [
+        {
+          "text": "Ти",
+          "start": 3.53,
+          "end": 3.81
+        },
+        {
+          "text": "готова",
+          "start": 3.81,
+          "end": 4.47
+        }
+      ]
+    }
+  ]
+}

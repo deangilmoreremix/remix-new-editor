@@ -1,0 +1,51 @@
+{
+  "row": "Indonesian",
+  "language": "id",
+  "provider": "multi",
+  "voice": "M2",
+  "text": "Halo Anna, rapat dimulai dalam 3 menit. Apakah Anda sudah siap?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "M2",
+    "language": "id",
+    "mode": "wasm",
+    "at": 1797523770767
+  },
+  "generatedSec": 12.224,
+  "previewDurationSec": 5.299274,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Halo Anna rapat dimulai dalam 3 menit",
+    "Apakah Anda sudah siap"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -27.5,
+    "maxDb": -1.9
+  },
+  "whisper": {
+    "heard": "Halo Anna, rapat dimulai dalam 3 menit. Apakah Anda sudah siap?",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "ind",
+    "frames": {
+      "frame-0.png": "Your personalized video preview HALO ANNA RAPAT DIMULAI DALAM 3 MENIT",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding APAKAH ANDA SUDAH SIAP"
+    },
+    "letterRecall": 1
+  }
+}

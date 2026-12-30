@@ -47,4 +47,17 @@ describe('buttons are outline-only (no fills)', () => {
     expect(css).toMatch(/button\.active[\s\S]*?color:\s*var\(--ob-neon\)\s*!important/)
     expect(css).toMatch(/border:\s*1px solid var\(--ob-neon-border\)\s*!important/)
   })
+
+  it('upload labels (a <label> wrapping a file input) lose their fill too, but keep their own border', () => {
+    const rule = rules(read('src/styles/outline-buttons.css')).find((r) => /label:has\(>\s*input\[type="file"\]\)/.test(r.selector))
+    expect(rule, 'file-input label rule').toBeTruthy()
+    expect(rule!.body).toMatch(/background-color:\s*transparent\s*!important/)
+    expect(rule!.body).not.toMatch(/border/)
+  })
+
+  it('the Thumbnail Studio step pills are outlines in every state, never filled', () => {
+    const steps = rules(read('src/styles/thumbnail-studio.css')).filter((r) => /\.thumb-step(\.active|\.done)?$/.test(r.selector.replace(/^\.studio-thumb-panel\s+/, '')))
+    expect(steps.length).toBeGreaterThanOrEqual(3)
+    for (const r of steps) expect(isTransparent(bgOf(r.body)), `${r.selector} sets background: ${bgOf(r.body)}`).toBe(true)
+  })
 })

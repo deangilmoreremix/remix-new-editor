@@ -1,0 +1,53 @@
+{
+  "row": "French",
+  "language": "fr",
+  "provider": "multi",
+  "voice": "F2",
+  "text": "Bonjour Anna, la réunion commence dans 3 minutes. Êtes-vous prête ?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F2",
+    "language": "fr",
+    "mode": "wasm",
+    "at": 1797505119936
+  },
+  "generatedSec": 18.62,
+  "previewDurationSec": 4.841882,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Bonjour Anna la réunion commence dans 3",
+    "minutes",
+    "Êtes vous prête"
+  ],
+  "cueCount": 3,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -28.1,
+    "maxDb": -6.6
+  },
+  "whisper": {
+    "heard": "Bonjour Anna, la réunion commence dans 3 minutes. Êtes-vous prête?",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "fra",
+    "frames": {
+      "frame-0.png": "Your personalized video preview , BONJOUR ANNA LA REUNION COMMENCE DANS 3",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding",
+      "frame-2.png": "Your personalized video preview Select a video or image to preview your branding ETES VOUS PRETE"
+    },
+    "letterRecall": 1
+  }
+}

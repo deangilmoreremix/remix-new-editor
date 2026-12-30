@@ -1,0 +1,16 @@
+{
+  "file": "source-en.mp4",
+  "lang": "en",
+  "durationSec": 10.0310625,
+  "text": "Hi Sarah, Welcome to Acme Dental, Book your cleaning for $50 at acmedental.com today.",
+  "chunks": [
+    {
+      "text": "Hi Sarah, Welcome to Acme Dental, Book your cleaning for $50 at acmedental.com today.",
+      "startSec": 0,
+      "endSec": 6.16
+    }
+  ],
+  "whisperLastSegmentEndSec": 6.16,
+  "lastSoundSec": 6.12919,
+  "firstSoundSec": 0.546937
+}

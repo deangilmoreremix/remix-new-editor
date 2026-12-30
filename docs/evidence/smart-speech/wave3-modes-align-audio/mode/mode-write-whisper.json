@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "w0__en",
+      "similarity": 1,
+      "expected": "Book your visit this week.",
+      "heard": "Book your visit this week."
+    }
+  ]
+}

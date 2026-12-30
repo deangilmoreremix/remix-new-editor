@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createHmac } from "node:crypto";
-import { MIN_SECRET_LENGTH, SSO_AUDIENCE, consumeTokenId, signSsoToken, verifySsoToken, type SsoClaims } from "./overlay/src/lib/auth/ssoToken";
+import { MIN_SECRET_LENGTH, SSO_AUDIENCE, consumeTokenId, signSsoToken, verifySsoToken, mayLinkAccount, type SsoClaims } from "./overlay/src/lib/auth/ssoToken";
 
 // bun test host/ssoToken.test.ts  (from apps/agentsdr)
 const SECRET = "s".repeat(MIN_SECRET_LENGTH);
@@ -62,5 +62,18 @@ describe("consumeTokenId", () => {
     expect(consumeTokenId("replay-test-id-bbbbbbbbbbbb", sec(NOW) + 60, NOW)).toBe(true);
     expect(consumeTokenId("another-id-cccccccccccccccc", sec(NOW) + 60, NOW + 120_000)).toBe(true);
     expect(consumeTokenId("replay-test-id-bbbbbbbbbbbb", sec(NOW) + 60, NOW + 120_000)).toBe(true);
+  });
+});
+
+describe("linking a second SmartVideo account by verified email", () => {
+  test("the other site's account joins the workspace", () => {
+    expect(mayLinkAccount(["higgs"], "remix")).toBe(true);
+    expect(mayLinkAccount(["remix"], "higgs")).toBe(true);
+  });
+  test("links made before the site was recorded do not block", () => {
+    expect(mayLinkAccount([null], "remix")).toBe(true);
+  });
+  test("a second account from the same site is still refused", () => {
+    expect(mayLinkAccount(["higgs", "remix"], "remix")).toBe(false);
   });
 });

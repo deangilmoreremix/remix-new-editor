@@ -1,0 +1,181 @@
+{
+  "cards": {
+    "multi": {
+      "before": {
+        "providerId": "multi",
+        "modelId": "Supertonic 3 (OpenRAIL-M)",
+        "modelVersion": "Supertonic 3 (pinned revision, size and SHA-256 checked)",
+        "languages": "31: English, Spanish, French, German, Italian, Portuguese, Dutch, Swedish, ...",
+        "locales": "not listed by this engine",
+        "voices": "10 in total, 10 for English",
+        "characteristics": "female, male",
+        "accents": "none listed (the voices do not carry a regional accent label)",
+        "environments": "WASM (CPU)",
+        "hardware": "WebAssembly required (no WebGPU path); browser storage for the 398 MB model; a device reporting 4 GB of memory or less is steered away from models over 200 MB",
+        "downloadSize": "398 MB, one time",
+        "downloadState": "Not downloaded yet",
+        "synthesis": "Text to speech (no voice cloning)",
+        "duration": "Measured from the finished audio after each line (shown under \"Last line\")",
+        "sampleRate": "Read from the finished audio after each line (shown under \"Last line\")",
+        "format": "Read from the finished audio after each line (shown under \"Last line\")",
+        "wordTimestamps": "Yes, by aligning the words to the finished audio",
+        "phonemeTimestamps": "No",
+        "visemeTimestamps": "No",
+        "timestampSource": "aligned after speech (forced alignment; never shown as native)",
+        "speed": "0.5x to 2x",
+        "pitch": "No: this engine has no pitch control",
+        "expression": "No: this engine has no expression control",
+        "pronunciation": "Yes: the pronunciation dictionary",
+        "streaming": "No: a line is made whole, then played",
+        "batch": "Yes: one line per recipient (Batch panel and \"Voice all\")",
+        "progress": "Yes, while a line is made",
+        "cancel": "Yes: the Cancel button stops the engine",
+        "errors": "never used by fallback: a free engine that fails reports the failure, it does not call a paid one; never replaced: an unavailable voice is an error the person fixes"
+      },
+      "after": {
+        "providerId": "multi",
+        "modelId": "Supertonic 3 (OpenRAIL-M)",
+        "modelVersion": "Supertonic 3 (pinned revision, size and SHA-256 checked)",
+        "languages": "31: English, Spanish, French, German, Italian, Portuguese, Dutch, Swedish, ...",
+        "locales": "not listed by this engine",
+        "voices": "10 in total, 10 for English",
+        "characteristics": "female, male",
+        "accents": "none listed (the voices do not carry a regional accent label)",
+        "environments": "WASM (CPU)",
+        "hardware": "WebAssembly required (no WebGPU path); browser storage for the 398 MB model; a device reporting 4 GB of memory or less is steered away from models over 200 MB",
+        "downloadSize": "398 MB, one time",
+        "downloadState": "Downloaded in this browser",
+        "synthesis": "Text to speech (no voice cloning)",
+        "duration": "Measured from the finished audio after each line (shown under \"Last line\")",
+        "sampleRate": "Read from the finished audio after each line (shown under \"Last line\")",
+        "format": "Read from the finished audio after each line (shown under \"Last line\")",
+        "wordTimestamps": "Yes, by aligning the words to the finished audio",
+        "phonemeTimestamps": "No",
+        "visemeTimestamps": "No",
+        "timestampSource": "aligned after speech (forced alignment; never shown as native)",
+        "speed": "0.5x to 2x",
+        "pitch": "No: this engine has no pitch control",
+        "expression": "No: this engine has no expression control",
+        "pronunciation": "Yes: the pronunciation dictionary",
+        "streaming": "No: a line is made whole, then played",
+        "batch": "Yes: one line per recipient (Batch panel and \"Voice all\")",
+        "progress": "Yes, while a line is made",
+        "cancel": "Yes: the Cancel button stops the engine",
+        "errors": "never used by fallback: a free engine that fails reports the failure, it does not call a paid one; never replaced: an unavailable voice is an error the person fixes"
+      }
+    }
+  },
+  "runs": {
+    "multi": {
+      "native": null,
+      "shown": {
+        "engine": "Multilingual · F1 · English · WASM",
+        "duration": "2.45 s measured",
+        "sampleRate": "44100 Hz",
+        "format": "WAV PCM 16-bit mono",
+        "took": "made in 18.1 s",
+        "progress": "progress shown: download %"
+      },
+      "ffprobe": {
+        "sampleRate": 44100,
+        "duration": 2.447029,
+        "codec": "pcm_s16le",
+        "channels": 1
+      },
+      "seconds": 18.274,
+      "downloadProgressPercentsSeen": [
+        0,
+        1,
+        3,
+        7,
+        10,
+        12,
+        20,
+        26,
+        33,
+        39,
+        45,
+        52,
+        59,
+        66,
+        73,
+        75,
+        80,
+        85,
+        90,
+        94,
+        98,
+        100
+      ],
+      "busyTexts": [
+        "Generating voice…",
+        "Downloading the voice model N%"
+      ],
+      "dispatched": [
+        {
+          "provider": "multi",
+          "voice": "F1",
+          "language": "en",
+          "mode": "wasm",
+          "at": 1797531827166
+        }
+      ]
+    }
+  },
+  "cancel": null,
+  "error": null,
+  "auto": {
+    "byLanguageKo": {
+      "msg": "Chose Multilingual (Multilingual speaks Korean; already downloaded; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "multi",
+      "language": "ko",
+      "voice": "F1"
+    },
+    "byLanguageIs": {
+      "msg": "Chose Piper (Piper speaks Icelandic; needs a one-time 76 MB download; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "piper",
+      "language": "is",
+      "voice": "is_IS-bui-medium"
+    },
+    "byVoice": {
+      "msg": "Chose Local (Local speaks English; needs a one-time 93 MB download; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "local",
+      "language": "en",
+      "voice": "af_heart"
+    },
+    "byVisemes": {
+      "msg": "Chose Timed (Timed speaks English; it measures word timing itself; needs a one-time 92 MB download; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "head",
+      "language": "en",
+      "voice": "af_heart"
+    },
+    "byTimestamps": {
+      "msg": "Chose Timed (Timed speaks English; it measures word timing itself; needs a one-time 92 MB download; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "head",
+      "language": "en",
+      "voice": "af_heart"
+    },
+    "byDownloaded": {
+      "msg": "Chose Multilingual (Multilingual speaks English; already downloaded; runs on WASM; this device reports 16 GB of memory).",
+      "chosen": "multi",
+      "language": "en",
+      "voice": "F1"
+    },
+    "unmet": {
+      "msg": "No free in-browser voice can do this (Local: no Korean; Timed: no Korean; Piper: no Korean; Multilingual: no visemes). Nothing was changed, and no paid engine is tried for you.",
+      "chosen": "multi",
+      "language": "ko",
+      "voice": "F1"
+    },
+    "caps": {
+      "webgpu": false,
+      "wasm": true,
+      "wasmSimd": true,
+      "worker": true,
+      "storageFreeMB": 10240,
+      "deviceMemoryGB": 16
+    },
+    "lowMemory": "Chose Multilingual (Multilingual speaks Korean; already downloaded; runs on WASM; this device reports 2 GB of memory, so models over 200 MB are ranked last (still the only one that can do this)).",
+    "lowMemoryEnginePick": "multi"
+  }
+}

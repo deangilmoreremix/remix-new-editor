@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createResearchPanel } from '../../../../components/outreach/ResearchPanel.js'
 import { defaultDraft, cleanProspectPages } from '../../draft.js'
-import { buildProspectPage, prospectPageEntry, prospectPageLink } from '../../prospectPage.js'
+import { buildProspectPage, prospectPageEntry, prospectPageLink, posterFor } from '../../prospectPage.js'
 import { BEAM_CONTRACT } from './fixtures'
 
 const H = 'https://acme-plumbing.example'
@@ -108,6 +108,24 @@ describe('on the research card', () => {
     // the second prospect has nothing approved: nothing of the first one appears on their link
     const other = prospectPageLink({ ...draft.prospectPages['1'], published: true }, 'https://app.example/watch/abcd1234?c=2', draft.contacts[1] as never, panel.landingTokensFor(draft.contacts[1] as never))
     expect(other).not.toContain('Tampa'); expect(other).not.toContain('Plumbing'); expect(other).toContain('firstname=Zed')
+  })
+  it('uses the still picture, never the animated GIF, as the page cover (its share picture)', async () => {
+    savePage.mockResolvedValue({ id: 'page12345', url: 'https://app.example/p/page12345' })
+    draft.campaign = { id: 'camp1', url: 'https://app.example/watch/abcd1234', links: [{ contactId: '1', link: 'https://app.example/watch/abcd1234?c=1', thumbnailUrl: 'https://cdn.example/mike.gif', stillUrl: 'https://cdn.example/mike-still.jpg' }] } as never
+    await open(); click($('[data-outreach-prospect-page-make]')); await flush(); redraw()
+    const json = JSON.stringify(savePage.mock.calls[0][0].editorData)
+    expect(json).toContain('https://cdn.example/mike-still.jpg'); expect(json).not.toContain('mike.gif')
+  })
+  it('leaves the cover to the page when only a GIF was made', async () => {
+    savePage.mockResolvedValue({ id: 'page12345', url: 'https://app.example/p/page12345' })
+    draft.campaign = { id: 'camp1', url: 'https://app.example/watch/abcd1234', links: [{ contactId: '1', link: 'https://app.example/watch/abcd1234?c=1', thumbnailUrl: 'https://cdn.example/mike.gif' }] } as never
+    await open(); click($('[data-outreach-prospect-page-make]')); await flush(); redraw()
+    expect(JSON.stringify(savePage.mock.calls[0][0].editorData)).not.toContain('mike.gif')
+  })
+  it('a still thumbnail with no separate still is used as it is', () => {
+    expect(posterFor({ thumbnailUrl: 'https://cdn.example/t.jpg' })).toBe('https://cdn.example/t.jpg')
+    expect(posterFor({ thumbnailUrl: 'https://cdn.example/t.gif?v=2', stillUrl: 'http://insecure.example/s.jpg' })).toBe('')
+    expect(posterFor(undefined)).toBe('')
   })
   it('does nothing and says why when the campaign has no video yet', async () => {
     draft.campaign = null as never

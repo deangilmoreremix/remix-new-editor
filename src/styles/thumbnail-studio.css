@@ -133,8 +133,9 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: var(--border-radius-full, 999px);
-  background: var(--bg-panel, #111);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  /* Outline only, like every button in the app (see outline-buttons.css): the state is the border and the text colour, never a fill. */
+  background: transparent;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
   color: var(--text-muted, #777);
   font-size: 11px;
   font-weight: 700;
@@ -143,14 +144,14 @@
 }
 
 .studio-thumb-panel .thumb-step.active {
-  background: var(--app-primary);
-  border-color: transparent;
-  color: var(--thumb-on-primary);
+  background: transparent;
+  border-color: var(--app-primary);
+  color: var(--app-primary);
 }
 
 .studio-thumb-panel .thumb-step.done {
-  background: var(--app-soft);
-  border-color: var(--app-primary);
+  background: transparent;
+  border-color: rgba(217, 255, 0, 0.55);
   color: var(--app-primary);
 }
 

@@ -7,6 +7,7 @@
 import { outreachPlayerSrc } from '../outreach/landingPage.js';
 import { composeLayout } from './layouts.js';
 import { resolveAfterSubmit, scheduleRedirect, linkTarget } from './afterSubmit.js';
+import { createPlayIntent, GESTURE_EVENTS } from './enhance/playIntent.js';
 import {
   getTemplate, sanitizeConfig, fillTokens, safeUrl, safeImageUrl, splitAccent, formatDuration, readableOn, ctaHref, prefillFor, FONTS,
 } from './templates.js';
@@ -61,7 +62,7 @@ function mark(doc, { imageUrl, name, className }) {
  *   preview   true in the studio (no events, form submit is a no-op message)
  * @returns {{ root: HTMLElement, video: HTMLVideoElement, destroy(): void }}
  */
-export function renderLandingPage({ page, tokens = {}, handlers = {}, preview = false, doc = globalThis.document }) {
+export function renderLandingPage({ page, tokens = {}, handlers = {}, preview = false, playerParams = null, playerSearch, doc = globalThis.document }) {
   const config = sanitizeConfig(page?.config);
   const tpl = getTemplate(config.template);
   const theme = config.theme;
@@ -156,7 +157,7 @@ export function renderLandingPage({ page, tokens = {}, handlers = {}, preview = 
   const frame = h(doc, 'div', 'vp-frame');
   const video = h(doc, 'video', 'vp-video');
   // A Video Outreach campaign plays its personal player (each contact's greeting) in the frame.
-  const outreachSrc = preview ? null : outreachPlayerSrc(page?.video_url);
+  const outreachSrc = preview ? null : outreachPlayerSrc(page?.video_url, playerSearch, undefined, playerParams || {});
   const customPlayer = tpl.customPlayer && !outreachSrc;
   video.controls = !customPlayer;
   video.playsInline = true;
@@ -558,17 +559,26 @@ export function renderLandingPage({ page, tokens = {}, handlers = {}, preview = 
   const fired = new Set();
   const once = (kind, fn) => { if (!fired.has(kind)) { fired.add(kind); fn?.(kind); } };
   if (!preview) {
+    // An autoplayed (muted) video records nothing until the visitor interacts with the player (playIntent.js).
+    const intent = createPlayIntent({ autoplay: !!config.autoplay && !outreachSrc });
     // The page's video is also tracked as a published video (plays, watch time, retention): report the player's state as it changes.
-    const report = () => handlers.onPlayerChange?.({ playing: !video.paused && !video.ended, time: video.currentTime, duration: video.duration });
+    const report = () => { if (!intent.gated()) handlers.onPlayerChange?.({ playing: !video.paused && !video.ended, time: video.currentTime, duration: video.duration }); };
     ['play', 'pause', 'timeupdate', 'ended'].forEach((ev) => listen(video, ev, report));
-    listen(video, 'play', () => once('play', () => handlers.onPlay?.()));
+    listen(video, 'play', () => { if (!intent.gated()) once('play', () => handlers.onPlay?.()); });
+    const engage = () => {
+      if (!intent.engage()) return;
+      if (!video.paused && !video.ended) { once('play', () => handlers.onPlay?.()); report(); }
+    };
+    GESTURE_EVENTS.forEach((ev) => listen(root, ev, engage));
+    listen(video, 'volumechange', () => { if (!video.muted && video.volume > 0) engage(); });
     listen(video, 'timeupdate', () => {
+      if (intent.gated()) return;
       const d = video.duration;
       if (!d || !Number.isFinite(d)) return;
       const ratio = video.currentTime / d;
       PROGRESS_MARKS.forEach((m) => { if (ratio >= m.at) once(m.kind, handlers.onProgress); });
     });
-    listen(video, 'ended', () => once('complete', () => handlers.onComplete?.()));
+    listen(video, 'ended', () => { if (!intent.gated()) once('complete', () => handlers.onComplete?.()); });
   }
 
   // Interactive cues (timed buttons, hotspots, chapters, ...) load lazily and only for a page that has them; every other page is untouched.

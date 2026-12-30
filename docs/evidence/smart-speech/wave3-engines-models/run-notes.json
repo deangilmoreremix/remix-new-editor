@@ -1,0 +1,48 @@
+[
+  {
+    "t": "2026-12-23T04:21:55.551Z",
+    "k": "503",
+    "v": {
+      "r503": {
+        "ok": false,
+        "message": "Piper download failed (503) for en_US-ryan-low.onnx"
+      },
+      "before": [],
+      "afterFail": [
+        "en_US-ryan-low.onnx.json"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-23T04:21:57.801Z",
+    "k": "cut short",
+    "v": {
+      "rCut": {
+        "ok": false,
+        "message": "Piper download incomplete (21034842 of 63104526 bytes) for en_US-ryan-low.onnx"
+      },
+      "afterCut": [
+        "en_US-ryan-low.onnx.json"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-23T04:22:02.275Z",
+    "k": "retry",
+    "v": {
+      "ok": {
+        "ok": true,
+        "bytes": 32300
+      },
+      "afterOk": [
+        "en_US-ryan-low.onnx.json",
+        "en_US-ryan-low.onnx"
+      ],
+      "storage": {
+        "quotaMB": 10300,
+        "usageMB": 60
+      },
+      "consoleAboutStorage": []
+    }
+  }
+]

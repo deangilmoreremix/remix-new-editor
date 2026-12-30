@@ -2,6 +2,8 @@
  * Editable-page templates: plain data (no React) so templates.js can list them.
  * `editorData` is the initial editable page; every component prop in it is editable in the studio.
  */
+import { EDITOR_DESIGNS } from './designs/index.js';
+
 const id = (n) => `${n}-starter`;
 const hero = {
   type: 'Hero',
@@ -53,12 +55,6 @@ const STARTER = [
   },
 ];
 
-// One file per converted design (editor/designs/NN-name.js, default export = a template object), registered automatically.
-const EXTRA = Object.entries(import.meta.glob('./designs/*.js', { eager: true }))
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([, m]) => m.default)
-  .filter(Boolean);
-
 // A design that never mentions the person gets the greeting strip, so a personal link is always visibly personal
 // (generic visitors never see it). Designs that already greet by name are left alone.
 const DEFAULT_GREETING = 'A personal video for {{firstname|you}}';
@@ -68,4 +64,4 @@ const withGreeting = (t) => {
   return { ...t, editorData: { ...t.editorData, root: { ...t.editorData.root, props: { ...(t.editorData.root.props || {}), greeting: t.editorData.root.props?.greeting || DEFAULT_GREETING } } } };
 };
 
-export const EDITABLE_TEMPLATES = [...STARTER, ...EXTRA].map(withGreeting);
+export const EDITABLE_TEMPLATES = [...STARTER, ...EDITOR_DESIGNS].map(withGreeting);

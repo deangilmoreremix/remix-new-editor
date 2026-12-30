@@ -42,22 +42,24 @@ export function seo(ctx) {
   const readablePages = pages.filter(readable);
   let imgs = 0;
   let withAlt = 0;
-  for (const p of readablePages) p.$('img').each((_, el) => { imgs++; if (p.$(el).attr('alt') !== undefined || p.$(el).attr('role') === 'presentation') withAlt++; });
+  let noAltPage = null; // the first page with an image that has no alt text: where the owner should start
+  for (const p of readablePages) p.$('img').each((_, el) => { imgs++; if (p.$(el).attr('alt') !== undefined || p.$(el).attr('role') === 'presentation') withAlt++; else if (!noAltPage) noAltPage = p.url; });
   if (imgs) {
     const ratio = withAlt / imgs;
-    out.push(ratio >= 0.9 ? f('pass', `Nearly every image has alt text (${withAlt} of ${imgs}).`) : f(ratio >= 0.6 ? 'warn' : 'fail', `${imgs - withAlt} of ${imgs} images have no alt text.`, 'Describe each meaningful image in its alt attribute; use alt="" for decoration.'));
+    out.push(ratio >= 0.9 ? f('pass', `Nearly every image has alt text (${withAlt} of ${imgs}).`) : f(ratio >= 0.6 ? 'warn' : 'fail', `${imgs - withAlt} of ${imgs} images have no alt text.`, 'Describe each meaningful image in its alt attribute; use alt="" for decoration.', 1, noAltPage));
   }
 
   const ld = [];
   for (const p of readablePages) p.$('script[type="application/ld+json"]').each((_, el) => { try { const j = JSON.parse(p.$(el).text()); (Array.isArray(j) ? j : j['@graph'] || [j]).forEach((n) => n && n['@type'] && ld.push([].concat(n['@type']).join('/'))); } catch { /* invalid JSON-LD */ } });
-  out.push(ld.length ? f('pass', `Structured data found (${[...new Set(ld)].slice(0, 5).join(', ')}).`) : f('warn', 'No structured data (JSON-LD) found, so search engines get no machine-readable facts about the business.', 'Add Organization or LocalBusiness JSON-LD with the name, address, phone and hours.'));
+  const ldPage = (readablePages.find((p) => p.$('script[type="application/ld+json"]').length) || {}).url; // the first page that carries markup
+  out.push(ld.length ? f('pass', `Structured data found (${[...new Set(ld)].slice(0, 5).join(', ')}).`, undefined, 1, ldPage) : f('warn', 'No structured data (JSON-LD) found, so search engines get no machine-readable facts about the business.', 'Add Organization or LocalBusiness JSON-LD with the name, address, phone and hours.'));
 
   const words = wordsOf(pageText($)).length;
   out.push(words >= 300 ? f('pass', `The homepage has ${words} words of text.`) : f(words >= 150 ? 'warn' : 'fail', `The homepage has only ${words} words of text, which is thin for search engines.`, 'Say more about what you do, who it is for and why to choose you (300+ words).'));
   if (words < 40 && $('script').length > 3) out.push(f('info', 'This page seems to draw its content with JavaScript, so this audit sees less than a visitor does. Results for it are limited.'));
 
-  out.push(robots.status === 200 ? f('pass', 'robots.txt is present.') : f('warn', 'No robots.txt was found.', 'Add a robots.txt that points to your sitemap.'));
-  out.push(sitemap.status === 200 ? f('pass', `A sitemap is present (${sitemap.urls.length} addresses listed).`) : f('warn', 'No XML sitemap was found.', 'Publish /sitemap.xml and list it in robots.txt.'));
+  out.push(robots.status === 200 ? f('pass', 'robots.txt is present.', undefined, 1, robots.url) : f('warn', 'No robots.txt was found.', 'Add a robots.txt that points to your sitemap.', 1, robots.url));
+  out.push(sitemap.status === 200 ? f('pass', `A sitemap is present (${sitemap.urls.length} addresses listed).`, undefined, 1, sitemap.url) : f('warn', 'No XML sitemap was found.', 'Publish /sitemap.xml and list it in robots.txt.', 1, `${ctx.origin}/sitemap.xml`));
   const icon = $('link[rel~="icon"],link[rel="shortcut icon"],link[rel="apple-touch-icon"]').length;
   out.push(icon ? f('pass', 'A favicon is declared.') : f('info', 'No favicon link found in the page head.'));
 

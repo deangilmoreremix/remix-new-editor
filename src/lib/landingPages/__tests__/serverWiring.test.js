@@ -187,7 +187,7 @@ describe('lead flow (unit level)', () => {
     const ok = vi.fn(async () => reply(200, { ok: true, stored: true }));
     expect(await submitPageLead({ pageId: 'abc12345', contactId: 'contact_01', data: { email: 'a@b.co' } }, { ...cfg, fetchImpl: ok })).toEqual({ stored: true, error: null });
     expect(JSON.parse(ok.mock.calls[0][1].body)).toMatchObject({ pageId: 'abc12345', contactId: 'contact_01' });
-    expect(await submitPageLead({ pageId: 'abc12345', data: {} }, { ...cfg, fetchImpl: async () => reply(400, { ok: false, error: 'Empty submission' }) })).toEqual({ stored: false, error: 'Empty submission' });
+    expect(await submitPageLead({ pageId: 'abc12345', data: {} }, { ...cfg, fetchImpl: async () => reply(400, { ok: false, error: 'Empty submission' }) })).toEqual({ stored: false, error: 'Empty submission', status: 400 });
     expect((await submitPageLead({ pageId: 'abc12345', data: { a: 1 } }, { ...cfg, fetchImpl: async () => { throw new Error('offline'); } })).error).toBe('offline');
   });
   it('invalid input is rejected with a visible message and nothing is sent', async () => {

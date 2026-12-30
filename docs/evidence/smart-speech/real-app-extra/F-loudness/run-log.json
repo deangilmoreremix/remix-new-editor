@@ -1,0 +1,170 @@
+[
+  {
+    "t": "2026-12-15T21:44:46.933Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-15T21:44:48.067Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:44:49.068Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:44:51.069Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:44:52.946Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-15T21:44:53.054Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-15T21:44:53.105Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-15T21:44:53.374Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-15T21:44:55.069Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:44:57.612Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:44:59.279Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text y"
+  },
+  {
+    "t": "2026-12-15T21:44:59.295Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-15T21:45:07.388Z",
+    "k": "generated",
+    "v": {
+      "provider": "piper",
+      "seconds": 8.307
+    }
+  },
+  {
+    "t": "2026-12-15T21:45:07.488Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), a speech recogniser of about 80 MB is downloaded once "
+  },
+  {
+    "t": "2026-12-15T21:45:07.522Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-15T21:45:17.277Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-15T21:45:17.325Z",
+    "k": "added to the audio mix"
+  },
+  {
+    "t": "2026-12-15T21:45:20.198Z",
+    "k": "panel before",
+    "v": {
+      "lufs": -17.8,
+      "peak": "Peak -3.9 dBTP",
+      "gain": "0.0 dB"
+    }
+  },
+  {
+    "t": "2026-12-15T21:45:20.941Z",
+    "k": "panel after",
+    "v": {
+      "lufs": -16,
+      "gain": "+1.8 dB",
+      "message": "Level +1.8 dB: now about -16.0 LUFS, peak -2.1 dBTP."
+    }
+  },
+  {
+    "t": "2026-12-15T21:45:21.812Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:45:21.814Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-15T21:45:22.375Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-15T21:45:22.899Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-15T21:45:23.496Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/05daf544-d5a3-4676-92d2-7d3d6af8b035"
+  },
+  {
+    "t": "2026-12-15T21:45:23.675Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/d6a83931-71dc-4c60-8d24-f771cb190d8b"
+  },
+  {
+    "t": "2026-12-15T21:45:25.350Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:45:34.992Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/d6a83931-71dc-4c60-8d24-f771cb190d8b"
+  },
+  {
+    "t": "2026-12-15T21:45:35.111Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/05daf544-d5a3-4676-92d2-7d3d6af8b035"
+  },
+  {
+    "t": "2026-12-15T21:45:35.197Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 555120,
+      "renderSeconds": 12.298
+    }
+  },
+  {
+    "t": "2026-12-15T21:45:35.660Z",
+    "k": "exported",
+    "v": {
+      "codecs": "h264/aac",
+      "duration": 8,
+      "mean": -22.1,
+      "max": -2.1,
+      "lufs": -16.1,
+      "truePeak": -2.1,
+      "lra": 14.1
+    }
+  }
+]

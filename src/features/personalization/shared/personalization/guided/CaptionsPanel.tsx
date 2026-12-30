@@ -3,7 +3,7 @@ import { Captions, Copy, Download, FileUp, Trash2 } from 'lucide-react'
 import { downloadBlob } from '../preview/capite/subtitleExport'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { C, hintStyle, labelStyle, secondaryButtonStyle } from './tokens'
-import { DEFAULT_CAPTION_STYLE, MAX_CUES, captionPreset, cuesToSrt, parseSubtitles, type CaptionSettings } from '../preview/captions'
+import { DEFAULT_CAPTION_STYLE, MAX_CUES, captionPreset, cuesToSrt, cuesToVtt, parseSubtitles, type CaptionSettings } from '../preview/captions'
 import { cuesToVttFile, parseSubtitleFile } from '../captions/subtitleFiles'
 import { captionsToStudioInput, studioToCaptionSettings } from '../preview/captionsFromStudio'
 import { cleanStudioCaptions, withPositionY } from '../captions/studioCaptions'
@@ -12,14 +12,13 @@ import { clearCaptions } from '../captions/captionReflow'
 import { pagesShownInPieces } from '../captions/studioMeasure'
 import { captionAvoid, clearOf, coveredNow, coversSubject } from './captionAvoid'
 import { CAPTION_LANGUAGES, applyTranslation, switchCaptionLanguage, translatableUnits, variantLabel } from '../captions/captionTranslate'
-import { translateTexts } from '../localAI/engine'
-import { useLocalAI } from '../localAI/useLocalAI'
-import { LocalAINotice } from './LocalAINotice'
+import { translateCaptionLines, type TranslateLineFn } from '../captions/captionTranslateRun'
+import { OPUS_PAIRS } from '../localAI/translation/TranslationProviderRegistry'
 import { CaptionTypographyControls } from './CaptionTypographyControls'
-import { translateOnDevice } from '../intelligence/localAvailability'
 import { useTracking } from '../intelligence/trackStore'
 import { captionSubjectRect, trackFromStored } from '../intelligence/trackQuality'
 import { captionsToAss } from '../preview/captionAss'
+import { bilingualCues, captionTimingLabel, captionsToJson, editCueText, editCueTime, type CaptionTimingInfo } from '../captions/captionExport'
 import type { PreviewInputProps } from '../preview/types'
 
 /**
@@ -36,34 +35,50 @@ const readFileText = (file: File): Promise<string> =>
 const smallButton = { ...secondaryButtonStyle, minHeight: 28, fontSize: 10, padding: '0 10px', display: 'inline-flex', alignItems: 'center', gap: 5 } as const
 
 /** Translate the captions (same timing, original kept) and switch between versions. */
-export function CaptionTranslateControls({ caps, set }: { caps: CaptionSettings; set: (c: CaptionSettings) => void }): React.JSX.Element {
-  const ai = useLocalAI('translate')
+type TrPhase = 'idle' | 'confirm' | 'running' | 'error'
+export function CaptionTranslateControls({ caps, set, protectedTerms = [] }: { caps: CaptionSettings; set: (c: CaptionSettings) => void; protectedTerms?: string[] }): React.JSX.Element {
   const [lang, setLang] = useState('es')
   const [note, setNote] = useState<string | null>(null)
+  const [phase, setPhase] = useState<TrPhase>('idle')
+  const [status, setStatus] = useState('')
+  const [pct, setPct] = useState<number | null>(null)
+  const [ask, setAsk] = useState<{ label: string; sizeMB: number; yes: () => void; no: () => void } | null>(null)
+  const ctl = useRef<AbortController | null>(null)
   const names = Object.fromEntries(CAPTION_LANGUAGES)
   const from = caps.language ?? 'en'
   const run = async () => {
-    setNote(null)
+    setNote(null); setPhase('running'); setStatus('Starting…'); setPct(null)
     const units = translatableUnits(caps)
-    if (!units.length) return
+    if (!units.length) { setPhase('idle'); return }
     const texts = units.map((u) => u.text)
-    // The browser's own translator when it has one; otherwise the free on-device model (asks before its one-time download).
-    const first = await translateOnDevice(texts[0]!, from, lang)
-    let out: string[] | undefined
-    let kept = 0
-    if (first != null) {
-      out = [first]
-      for (let i = 1; i < texts.length; i++) { const t = await translateOnDevice(texts[i]!, from, lang); if (!t) kept++; out.push(t ?? texts[i]!) }
-    } else {
-      out = await ai.request(({ signal, onProgress }) => translateTexts(texts, from, lang, { signal, onProgress }))
+    ctl.current = new AbortController()
+    try {
+      // The same free on-device translator Smart Speech uses: names, numbers and links are protected, a model download is asked first,
+      // every line shows its progress, and a stalled line stops with a message (it used to wait for ever).
+      const [{ translateLine }, { properNouns }] = await Promise.all([import('../../../../../lib/editor/agent/speechTranslate.js'), import('../localAI/dubbing/terms')])
+      const terms = [...new Set([...protectedTerms.filter(Boolean), ...texts.flatMap((t) => properNouns(t))])]
+      const r = await translateCaptionLines(texts, from, lang, {
+        translate: ((i) => translateLine({ ...i, disabled: OPUS_PAIRS.has(`${i.from}-${i.to}`) ? ['m2m100'] : [] })) as TranslateLineFn, terms, signal: ctl.current.signal,
+        confirmDownload: (d) => new Promise<boolean>((resolve) => { setPhase('confirm'); setAsk({ label: d.label, sizeMB: d.sizeMB, yes: () => { setAsk(null); setPhase('running'); resolve(true) }, no: () => { setAsk(null); resolve(false) } }) }),
+        onLine: (done, total) => setStatus(() => (done >= total ? 'Done.' : `Translating caption ${done + 1} of ${total}…`)),
+        onStatus: (s, i, total) => {
+          if (typeof s.progress === 'number') setPct(s.progress)
+          const stage = s.stage === 'downloading' ? 'Downloading the translation model (one time)' : s.stage === 'initializing' ? 'Loading the translation model' : `Translating caption ${i + 1} of ${total}`
+          setStatus(`${stage}…`)
+        },
+      })
+      set({ ...applyTranslation(caps, r.texts, lang) })
+      setPhase('idle'); setPct(null); setStatus('')
+      setNote(`Translated ${units.length} caption${units.length === 1 ? '' : 's'} to ${names[lang] ?? lang} with ${r.engines.join(' + ') || 'the translator'}. Each one keeps its original timing, and the original is kept. Names, numbers and links are kept as written. Machine translation: please read it before you publish.${r.kept ? ` ${r.kept} line${r.kept === 1 ? ' was' : 's were'} left as written.` : ''}${r.warnings.length ? ` ${r.warnings.join(' ')}` : ''}`)
+    } catch (err) {
+      setAsk(null); setPct(null)
+      if ((err as Error)?.name === 'AbortError') { setPhase('idle'); setStatus(''); setNote('The translation was cancelled. Nothing was changed.'); return }
+      setPhase('error'); setStatus((err as Error)?.message || 'The translation failed. Nothing was changed.')
     }
-    if (!out) return
-    kept += out.filter((t, i) => !t.trim() || t === texts[i]).length
-    set(applyTranslation(caps, out, lang))
-    setNote(`Translated ${units.length} caption${units.length === 1 ? '' : 's'} to ${names[lang] ?? lang}. Each one keeps its original timing, and the original is kept. Machine translation: please read it before you publish.${kept ? ` ${kept} line${kept === 1 ? ' was' : 's were'} left as written.` : ''}`)
   }
   const keys = Object.keys(caps.variants ?? {})
   const current = caps.language ?? 'original'
+  const second = keys.filter((k) => k !== current)
   return (
     <div data-testid="caption-translate" style={{ display: 'grid', gap: 6 }}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -71,13 +86,46 @@ export function CaptionTranslateControls({ caps, set }: { caps: CaptionSettings;
         <select aria-label="Translate captions to" data-testid="caption-translate-lang" value={lang} onChange={(e) => setLang(e.target.value)} style={{ background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, minHeight: 28, fontSize: 11 }}>
           {CAPTION_LANGUAGES.filter(([c]) => c !== from).map(([c, n]) => <option key={c} value={c}>{n}</option>)}
         </select>
-        <button type="button" data-testid="caption-translate-go" disabled={ai.phase === 'running'} onClick={() => void run()} style={smallButton}>Translate</button>
+        <button type="button" data-testid="caption-translate-go" disabled={phase === 'running' || phase === 'confirm'} onClick={() => void run()} style={smallButton}>{phase === 'error' ? 'Try again' : 'Translate'}</button>
       </div>
-      <LocalAINotice ai={ai} doing="translates your captions" />
+      {phase !== 'idle' && (
+        <div data-testid="caption-translate-status" data-phase={phase} role="status" style={{ ...hintStyle, margin: 0, color: phase === 'error' ? C.danger : C.text, display: 'grid', gap: 6 }}>
+          {phase === 'confirm' && ask && (
+            <>
+              <span><strong>{ask.label}</strong> translates your captions on this device, not on a server, and costs nothing. It needs a one-time download of about {ask.sizeMB} MB, then it is kept in this browser.</span>
+              <span style={{ display: 'flex', gap: 6 }}>
+                <button type="button" data-testid="caption-translate-confirm" onClick={ask.yes} style={smallButton}>Download and continue</button>
+                <button type="button" data-testid="caption-translate-decline" onClick={() => { ask.no() }} style={smallButton}>Not now</button>
+              </span>
+            </>
+          )}
+          {phase === 'running' && (
+            <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span data-testid="caption-translate-progress">{status}{pct !== null ? ` ${Math.round(pct * 100)}%` : ''}</span>
+              <button type="button" data-testid="caption-translate-cancel" onClick={() => ctl.current?.abort()} style={smallButton}>Cancel</button>
+            </span>
+          )}
+          {phase === 'error' && <span data-testid="caption-translate-error">{status}</span>}
+        </div>
+      )}
       {keys.length > 1 && (
         <div data-testid="caption-versions" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           <span style={{ ...hintStyle, margin: 0 }}>Show:</span>
           {keys.map((k) => <button key={k} type="button" data-testid="caption-version" aria-pressed={k === current} onClick={() => set(switchCaptionLanguage(caps, k))} style={{ ...smallButton, borderColor: k === current ? C.cyan : undefined }}>{variantLabel(k, names)}</button>)}
+        </div>
+      )}
+      {second.length > 0 && (
+        <div data-testid="caption-bilingual" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, color: C.text }}>
+            <input type="checkbox" data-testid="caption-bilingual-on" checked={!!caps.bilingual && second.includes(caps.bilingual)} onChange={(e) => set({ ...caps, ...(e.target.checked ? { bilingual: caps.bilingual && second.includes(caps.bilingual) ? caps.bilingual : second[0] } : { bilingual: undefined }) })} />
+            Show two languages on screen
+          </label>
+          {second.length > 1 && (
+            <select aria-label="Second language on screen" data-testid="caption-bilingual-lang" value={caps.bilingual && second.includes(caps.bilingual) ? caps.bilingual : second[0]} onChange={(e) => set({ ...caps, bilingual: e.target.value })} style={{ background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, minHeight: 26, fontSize: 11 }}>
+              {second.map((k) => <option key={k} value={k}>{variantLabel(k, names)}</option>)}
+            </select>
+          )}
+          <span style={{ ...hintStyle, margin: 0 }}>The second language is drawn smaller under each caption, in the preview and in the exported video.</span>
         </div>
       )}
       {note && <p data-testid="caption-translate-note" style={{ ...hintStyle, margin: 0, color: C.text }}>{note}</p>}
@@ -85,14 +133,43 @@ export function CaptionTranslateControls({ caps, set }: { caps: CaptionSettings;
   )
 }
 
+/** Edit the words and the start / end of each line (lines made from speech; Studio-designed captions are edited in the Studio). */
+export function CaptionLineEditor({ caps, set }: { caps: CaptionSettings; set: (c: CaptionSettings) => void }): React.JSX.Element | null {
+  const [err, setErr] = useState<string | null>(null)
+  if (caps.studio) return <p data-testid="caption-lines-note" style={{ ...hintStyle, margin: 0 }}>These lines are drawn as designed in the Caption Studio: edit their words and times there.</p>
+  const field = { background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, fontSize: 11, padding: '3px 6px' } as const
+  return (
+    <div data-testid="caption-lines" style={{ display: 'grid', gap: 4 }}>
+      {caps.cues.slice(0, 24).map((c, i) => (
+        <div key={c.id} data-testid="caption-line" style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+          <input aria-label={`Start of line ${i + 1} (seconds)`} data-testid="caption-line-start" type="number" step="0.05" min="0" defaultValue={c.start.toFixed(2)} key={`${c.id}-s-${c.start}`} style={{ ...field, width: 64 }}
+            onBlur={(e) => { const n = editCueTime(caps, i, Number(e.target.value), c.end); if (n) { setErr(null); set(n) } else { setErr(`Line ${i + 1}: the start must be before the end and after the previous line.`); e.target.value = c.start.toFixed(2) } }} />
+          <input aria-label={`End of line ${i + 1} (seconds)`} data-testid="caption-line-end" type="number" step="0.05" min="0" defaultValue={c.end.toFixed(2)} key={`${c.id}-e-${c.end}`} style={{ ...field, width: 64 }}
+            onBlur={(e) => { const n = editCueTime(caps, i, c.start, Number(e.target.value)); if (n) { setErr(null); set(n) } else { setErr(`Line ${i + 1}: the end must be after the start and before the next line.`); e.target.value = c.end.toFixed(2) } }} />
+          <input aria-label={`Words of line ${i + 1}`} data-testid="caption-line-text" type="text" defaultValue={c.text} key={`${c.id}-t-${c.text}`} dir="auto" style={{ ...field, flex: 1, minWidth: 140 }}
+            onBlur={(e) => { if (e.target.value === c.text) return; const n = editCueText(caps, i, e.target.value); if (n) { setErr(null); set(n) } else { setErr(`Line ${i + 1} cannot be empty.`); e.target.value = c.text } }} />
+        </div>
+      ))}
+      {err && <p data-testid="caption-lines-error" role="alert" style={{ ...hintStyle, margin: 0, color: C.text }}>{err}</p>}
+    </div>
+  )
+}
+
 export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps }): React.JSX.Element {
-  const { previewSettings, updatePreviewComposition } = useDemoPersonalize()
+  const { previewSettings, updatePreviewComposition, clientForm } = useDemoPersonalize()
   const [notice, setNotice] = useState<string | null>(null)
   const [copied, setCopied] = useState<'copied' | 'failed' | null>(null)
   const brand = previewSettings.brandColors
+  const protectedTerms = [clientForm?.businessName, clientForm?.name, clientForm?.website].filter((x): x is string => typeof x === 'string' && x.trim().length > 1)
   const caps = previewSettings.captions
   const videoUrl = inputProps.videoUrl && !inputProps.isImageSource ? inputProps.videoUrl : null
   const set = (c: CaptionSettings | undefined) => updatePreviewComposition({ captions: c })
+  // where the timing of these lines came from: the first voiceover that carries speech timing
+  const timing: CaptionTimingInfo | null = (previewSettings.audioTracks ?? []).find((t) => t.kind === 'voiceover' && t.speech)?.speech ?? null
+  const otherKeys = Object.keys(caps?.variants ?? {}).filter((k) => k !== (caps?.language ?? 'original'))
+  const [pair, setPair] = useState<string | null>(null)
+  const pairKey = pair && otherKeys.includes(pair) ? pair : otherKeys[0]
+  const both = caps && pairKey ? bilingualCues(caps, pairKey) : null
   const fileRef = useRef<HTMLInputElement>(null)
   /** Reads a .srt or .vtt file into caption lines. Existing look (plain captions) is kept; the Studio's pages are replaced by the file's lines. */
   const importFile = async (file: File | undefined) => {
@@ -199,6 +276,7 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
               {clear?.cleared && caps.studio && <button type="button" data-testid="captions-clear-now" onClick={() => set({ ...caps, studio: withPositionY(caps.studio!, clear.positionY) })} style={smallButton}>Move them clear</button>}
             </p>
           )}
+          <p data-testid="captions-timing" role="status" style={{ ...hintStyle, margin: 0, color: timing && timing.source !== 'estimated' && timing.verified ? C.text : undefined }}>{captionTimingLabel(timing)}</p>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 11, color: C.text }}>
             Longest line
             <select data-testid="captions-max-lines" aria-label="Most lines a caption may use" value={(caps.studio ? caps.studio.style.maxLines : caps.style.maxLines) ?? 0}
@@ -214,12 +292,18 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
           </label>
           {caps.studio && <CaptionTypographyControls style={caps.studio.style} brand={brand} onChange={(style) => set({ ...caps, studio: { ...caps.studio!, style } })} />}
           {inPieces > 0 && <p data-testid="captions-pieces" role="status" style={{ ...hintStyle, margin: 0, color: C.text }}>{inPieces} of {caps.studio!.pages.length} captions are too long for {caps.studio!.style.maxLines} line{caps.studio!.style.maxLines === 1 ? '' : 's'} even at the smallest readable size, so each is shown in shorter pieces (the words are kept and timed as spoken). Allow more lines to show them whole.</p>}
-          <CaptionTranslateControls caps={caps} set={set} />
+          <CaptionTranslateControls caps={caps} set={set} protectedTerms={protectedTerms} />
+          <CaptionLineEditor caps={caps} set={set} />
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button type="button" data-testid="captions-srt" onClick={() => downloadBlob(cuesToSrt(caps.cues), 'captions.srt', 'application/x-subrip')} style={smallButton}><Download size={11} /> Download .srt</button>
             <button type="button" data-testid="captions-vtt" onClick={() => downloadBlob(cuesToVttFile(caps.cues, { words: true }), 'captions.vtt', 'text/vtt')} style={smallButton}><Download size={11} /> Download .vtt</button>
             <button type="button" data-testid="captions-txt" onClick={() => downloadBlob(transcriptText(caps.cues.map((c) => c.text)), 'captions.txt', 'text/plain')} style={smallButton}><Download size={11} /> Download .txt</button>
             <button type="button" data-testid="captions-ass" onClick={() => downloadBlob(captionsToAss(caps, { width: previewSettings.width || 1920, height: previewSettings.height || 1080 }), 'captions.ass', 'text/x-ssa')} style={smallButton}><Download size={11} /> Download .ass</button>
+            <button type="button" data-testid="captions-json" onClick={() => downloadBlob(captionsToJson(caps, timing), 'captions.json', 'application/json')} style={smallButton}><Download size={11} /> Download timing .json</button>
+            {both && <button type="button" data-testid="captions-srt-bilingual" onClick={() => downloadBlob(cuesToSrt(both), `captions-${caps.language ?? 'original'}-${pairKey}.srt`, 'application/x-subrip')} style={smallButton}><Download size={11} /> Bilingual .srt</button>}
+            {both && <button type="button" data-testid="captions-vtt-bilingual" onClick={() => downloadBlob(cuesToVtt(both), `captions-${caps.language ?? 'original'}-${pairKey}.vtt`, 'text/vtt')} style={smallButton}><Download size={11} /> Bilingual .vtt</button>}
+            {both && <button type="button" data-testid="captions-ass-bilingual" onClick={() => downloadBlob(captionsToAss({ ...caps, studio: undefined, cues: both }, { width: previewSettings.width || 1920, height: previewSettings.height || 1080 }), `captions-${caps.language ?? 'original'}-${pairKey}.ass`, 'text/x-ssa')} style={smallButton}><Download size={11} /> Bilingual .ass</button>}
+            {otherKeys.length > 1 && <select aria-label="Second language for bilingual files" data-testid="captions-pair" value={pairKey} onChange={(e) => setPair(e.target.value)} style={{ background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, fontSize: 11 }}>{otherKeys.map((k) => <option key={k} value={k}>{k}</option>)}</select>}
             <button type="button" data-testid="captions-copy" onClick={() => void copy()} style={smallButton}><Copy size={11} /> Copy text</button>
             <button type="button" data-testid="captions-remove" onClick={() => set(undefined)} style={smallButton}><Trash2 size={11} /> Remove captions</button>
             {copied && <span data-testid="captions-copy-note" style={{ ...hintStyle, margin: 0, alignSelf: 'center' }}>{copied === 'copied' ? 'Copied.' : 'Your browser would not copy it. Select the text and copy it yourself.'}</span>}

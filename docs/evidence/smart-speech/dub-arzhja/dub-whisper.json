@@ -1,0 +1,23 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "ja__ja",
+      "similarity": 0.36,
+      "expected": "こんにちは Sarahようこそ、 AcmeDental清掃を予約して50ドル AcmeDental.com 今日。",
+      "heard": "こんにちはセラようこそ 行き見入れたレースを予約して50ドル"
+    },
+    {
+      "lang": "zh__zh",
+      "similarity": 0.45,
+      "expected": "您好 Sarah,欢迎来到 AcmeDental,今天预订您的清洁50美元在 AcmeDental.com。",
+      "heard": "您好色欢迎来到Amillin的今天预订您的清洁武士美元在Amillin的宫。"
+    },
+    {
+      "lang": "ar__ar",
+      "similarity": 0.47,
+      "expected": "مرحبا Sarah، مرحبا بكم في AcmeDental، احجز تنظيفك مقابل 50 دولارًا في AcmeDental.com اليوم.",
+      "heard": "محباساً محبابكم في يكمد انتل أحزت انذفك مقابل تمسون دولاراً في يكمد انتل كم اليوم؟"
+    }
+  ]
+}

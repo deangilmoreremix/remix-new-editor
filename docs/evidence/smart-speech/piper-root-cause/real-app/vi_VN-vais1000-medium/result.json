@@ -1,0 +1,47 @@
+{
+  "voice": "vi_VN-vais1000-medium",
+  "lang": "vi",
+  "line": "Xin chào, đoạn phim này được làm riêng cho bạn.",
+  "genSeconds": 6.157,
+  "preview": {
+    "duration": 2.275556,
+    "mean": -18.7,
+    "max": -3.5
+  },
+  "dispatched": {
+    "prev": [
+      {
+        "provider": "piper",
+        "voice": "vi_VN-vais1000-medium",
+        "language": "vi",
+        "mode": "wasm",
+        "at": 1797449307300
+      }
+    ],
+    "add": []
+  },
+  "mp4": {
+    "codecs": "h264/aac",
+    "duration": 8,
+    "mean": -24.2,
+    "max": -3.5
+  },
+  "whisper": {
+    "lang": "v__vi",
+    "similarity": 0.89,
+    "expected": "Xin chào, đoạn phim này được làm riêng cho bạn.",
+    "heard": "Xin chào! Đoạn phíng này được làm diên cho bạn.",
+    "id": "v"
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3209",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

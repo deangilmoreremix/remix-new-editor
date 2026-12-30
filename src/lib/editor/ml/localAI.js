@@ -430,7 +430,10 @@ export async function upscaleImage(src, { maxInput = 1024, tile = 256, onProgres
 
 /** @returns {Promise<{ wav: Blob, duration: number }>} */
 export function speakFree(text, { voice = 'af_heart', speed = 1, onProgress, signal } = {}) {
-  return runVoiceTask('speak', { text, voice, speed }, { onProgress, signal });
+  // The model manager's run mode picks the precision: Quality loads the full-precision Kokoro model, the others the 8-bit one.
+  let quant = 'q8';
+  try { if (globalThis.localStorage?.getItem('remix.models.runMode') === 'quality') quant = 'fp32'; } catch { quant = 'q8'; }
+  return runVoiceTask('speak', { text, voice, speed, quant }, { onProgress, signal });
 }
 
 export { timelineToSourceTime };

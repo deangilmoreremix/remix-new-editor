@@ -9,6 +9,8 @@
 //   menu(l): [{ label, attr, href? , onClick? }]
 //   remove(l): delete this prospect (a Delete button on their row); leave out for no button
 
+import { NOT_MEASURED } from '../../lib/outreach/campaignStats.js';
+
 const el = (tag, cls = '', txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
 const LOOK = {
   plain: 'border border-white/[0.08] bg-transparent text-white/70 hover:text-white hover:bg-white/[0.06] hover:border-white/[0.18]',
@@ -129,8 +131,9 @@ export function renderProspectTable({ links = [], contacts = [], stats = null, f
     stEl.setAttribute('data-outreach-status', status);
     stEl.append(el('span', `h-2 w-2 rounded-full ${dot}`), el('span', '', label));
     const pct = watchedPct(st);
-    const watch = el('div', 'text-sm font-bold tabular-nums', st ? `${pct}%` : '–');
-    watch.setAttribute('data-outreach-watch', String(pct));
+    // stats === null: the numbers did not load (yet), so "Not measured". Loaded stats with no row for this prospect: nobody opened their page, a measured 0%.
+    const watch = el('div', stats ? 'text-sm font-bold tabular-nums' : 'text-xs text-white/50', stats ? `${pct}%` : NOT_MEASURED);
+    watch.setAttribute('data-outreach-watch', stats ? String(pct) : 'not-measured');
     if (st?.ctaClicks) watch.title = 'Clicked your button';
     const acts = el('div', 'relative flex items-center gap-2 lg:justify-end');
     const sh = btn('Share', { primary: true });

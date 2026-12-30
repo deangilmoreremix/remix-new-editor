@@ -18,7 +18,7 @@ const ACTIVE = new Set(['queued', 'running']);
 export const BATCH_TARGETS = Object.freeze([30, 100, 250, 500]);
 /** Largest number of NEW site crawls in one run. Bigger batches are switched on only after they have been measured. */
 export const ENABLED_BATCH = 30;
-/** Quick scans are free and run a few at a time (up to 50 new websites per run); the browser keeps 60 profiles (research/store.js). */
+/** Quick scans are free and run a few at a time (up to 50 new websites per run); the browser keeps up to 500 profiles, the largest campaign tier (research/store.js). */
 export const QUICK_BATCH = 50;
 
 const blank = (contactId, identity, depth, jobId, now) => ({
@@ -29,7 +29,7 @@ const blank = (contactId, identity, depth, jobId, now) => ({
 const put = (research, id, rec) => ({ ...(research || {}), [String(id)]: rec });
 
 /** Start (or reuse) research for one contact. A manual choice already on the record (overrides, rejected assets, background) is kept. */
-export function begin(research, contact, { jobId, depth = 'quick', now = new Date().toISOString() } = {}) {
+export function begin(research, contact, { jobId, depth = 'quick', now = new Date().toISOString(), scope = [], refresh = false } = {}) {
   const el = eligibility(contact);
   if (!el.ok) return { research: research || {}, started: false, reason: el.reason };
   const id = String(contact.id);
@@ -37,7 +37,8 @@ export function begin(research, contact, { jobId, depth = 'quick', now = new Dat
   if (prev && ACTIVE.has(prev.status) && prev.identity === el.identity && DEPTHS[prev.depth] >= DEPTHS[depth]) return { research, started: false, reason: 'already running', jobId: prev.jobId };
   // The user's choices (and the campaign review decision) belong to THAT business: they carry over a refresh of the same site, never onto a different one (the website was changed).
   const same = prev && prev.identity === el.identity;
-  const rec = { ...blank(id, el.identity, depth, jobId, now), ...(prev ? { attempts: (prev.attempts || 0) + 1 } : {}),
+  // What this scan was asked to look at (kind ids) and whether it was an explicit refresh: kept on the record so a resume after a reload reads the result the same way.
+  const rec = { ...blank(id, el.identity, depth, jobId, now), ...(Array.isArray(scope) && scope.length ? { scope: scope.slice(0, 20).map(String) } : {}), ...(refresh ? { refresh: true } : {}), ...(prev ? { attempts: (prev.attempts || 0) + 1 } : {}),
     ...(same ? { approved: prev.approved, overrides: prev.overrides, rejectedAssets: prev.rejectedAssets, selectedBackground: prev.selectedBackground, snapshot: prev.snapshot, ...(prev.review ? { review: prev.review } : {}) } : {}) };
   return { research: put(research, id, rec), started: true, reason: '', jobId };
 }
@@ -133,6 +134,15 @@ export function planBatch({ contacts, selectedIds = null, research = {}, depth =
     estimate: null, sharedWith: groupContacts(eligible.map((e) => e.contact)).shared,
   };
 }
+
+/** The business ids (store keys) a campaign's research records point at: what the shared store must not drop while this campaign is open. */
+export const researchRefs = (research) => [...new Set(Object.values(research || {}).flatMap((r) => [r?.identity, r?.snapshot?.ref]).filter(Boolean).map(String))];
+
+/**
+ * A finished record (complete / partial) whose stored public profile is no longer on this device (dropped to make room, cleared, another browser).
+ * It must not read as "Done": the prospect needs research again (the normal Research button reads it again and keeps the user's own choices).
+ */
+export const needsResearchAgain = (rec, profile) => !!rec && (rec.status === 'complete' || rec.status === 'partial') && !profile;
 
 /** Counts by research status for the campaign UI, taken from the real records (never invented). */
 export function statusCounts(research, contactIds) {

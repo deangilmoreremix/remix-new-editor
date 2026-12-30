@@ -23,12 +23,14 @@ export function outreachCampaignId(videoUrl, origin = globalThis.location?.origi
 }
 
 /** The personal player for this page view: /watch/<id>?embed=1 plus the contact's parameters. */
-export function outreachPlayerSrc(videoUrl, search = globalThis.location?.search || '', origin = globalThis.location?.origin || '') {
+// `extra` is set by the page only after the SERVER said the viewer owns it (an owner preview: `consent=off`, `preview=1`); the address bar's own `preview` / `consent` are never passed on.
+export function outreachPlayerSrc(videoUrl, search = globalThis.location?.search || '', origin = globalThis.location?.origin || '', extra = {}) {
   const id = outreachCampaignId(videoUrl, origin);
   if (!id) return null;
   const out = new URL(`/watch/${id}`, origin || 'https://invalid.local');
   out.searchParams.set('embed', '1');
   for (const [k, v] of new URLSearchParams(search)) if (PASS.test(k) && v) out.searchParams.set(k, v.slice(0, 2048));
+  for (const k of ['consent', 'preview']) if (extra && typeof extra[k] === 'string' && /^[a-z0-9]{1,8}$/i.test(extra[k])) out.searchParams.set(k, extra[k]);
   return origin ? out.toString() : `${out.pathname}${out.search}`;
 }
 

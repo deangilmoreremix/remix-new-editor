@@ -19,7 +19,7 @@ import { pageVersion, STALE_PAGE_MESSAGE } from './pageVersion.js';
 
 export const PAGE_ID_RE = /^[A-Za-z0-9_-]{8,32}$/;
 export const CONTACT_ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
-export const PAGE_EVENT_KINDS = Object.freeze(['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'lead', 'like', 'form_start', 'form_submit', 'ab_view_a', 'ab_view_b', 'ab_cta_a', 'ab_cta_b']);
+export const PAGE_EVENT_KINDS = Object.freeze(['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'like', 'form_start', 'form_submit', 'ab_view_a', 'ab_view_b', 'ab_cta_a', 'ab_cta_b']);
 
 export const pageUrl = (id, origin = globalThis.location?.origin || '') => `${origin}/p/${encodeURIComponent(id)}`;
 /** The link to share for a page: its claimed custom name (page.slug, VP-105) when the server returned one, otherwise the page id (always works). */
@@ -328,6 +328,34 @@ export async function setContactPosters(client, pageId, rows, { chunk = 100 } = 
   return { saved, skipped };
 }
 
+/**
+ * Make sure ONE contact row exists on THIS page under this id (the link a campaign already sends is `?c=<id>`), so an approved variant can be stored for it. A row already on this
+ * page is kept as it is (its other fields untouched; only the public name tokens it lacks are added); a row that belongs to a DIFFERENT page is never touched and THROWS, so a
+ * variant can never end up on, or be read from, another page. Only the owner's own client can do this (the table's own row rules). Public name tokens only: never an email or notes.
+ * @returns {Promise<boolean>} true when the row was created, false when it was already there
+ */
+export async function ensureContactRow(client, pageId, contactId, tokens = {}) {
+  if (!PAGE_ID_RE.test(String(pageId || '')) || !CONTACT_ID_RE.test(String(contactId || ''))) throw new Error('That personal link cannot be used.');
+  const fields = {};
+  for (const k of ['firstname', 'lastname', 'company', 'role']) { const v = typeof tokens?.[k] === 'string' ? tokens[k].replace(/\s+/g, ' ').trim().slice(0, 80) : ''; if (v) fields[k] = v; }
+  const T = 'landing_page_contacts';
+  const found = await client.from(T).select('id, page_id, fields').eq('id', contactId).maybeSingle();
+  fail(found.error, 'Could not read the personal link');
+  if (found.data) {
+    if (found.data.page_id !== pageId) throw new Error('That personal link belongs to another page, so nothing was changed.');
+    const have = found.data.fields && typeof found.data.fields === 'object' ? found.data.fields : {};
+    const missing = Object.fromEntries(Object.entries(fields).filter(([k]) => !have[k]));
+    if (Object.keys(missing).length) {
+      const up = await client.from(T).update({ fields: { ...have, ...missing } }).eq('id', contactId).eq('page_id', pageId).select('id');
+      fail(up.error, 'Could not save the personal link');
+    }
+    return false;
+  }
+  const ins = await client.from(T).insert({ id: contactId, page_id: pageId, fields }).select('id');
+  fail(ins.error, 'Could not save the personal link');
+  return true;
+}
+
 export async function listContacts(client, pageId) {
   const { data, error } = await client.from('landing_page_contacts')
     .select('id, fields, external, created_at').eq('page_id', pageId).order('created_at', { ascending: true });
@@ -352,6 +380,19 @@ export async function setContactLinkOff(pageId, contactId, revoked, opts = {}) {
   if (!r.reachable) throw new Error('Could not reach the server, so the link was not changed. Try again in a moment.');
   if (!r.ok) throw serverError(r, 'Could not change the link');
   return !!r.body.revoked;
+}
+
+/**
+ * Owner: replace one contact's personal link with a NEW one (new opaque id; the old link then shows the standard page).
+ * THROWS when it did not happen (the old link keeps working). @returns {Promise<string>} the new contact id
+ */
+export async function regenerateContactLink(pageId, contactId, opts = {}) {
+  const token = await (opts.getToken || clerkToken)();
+  if (!token) throw new Error('Sign in to make a new link.');
+  const r = await callPagesServer({ action: 'regenerate', pageId, contactId }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+  if (!r.reachable) throw new Error('Could not reach the server, so the link was not changed. Try again in a moment.');
+  if (!r.ok) throw serverError(r, 'Could not make a new link');
+  return String(r.body.contactId || '');
 }
 
 /**
@@ -446,17 +487,22 @@ export async function fetchContactTokens(pageId, contactId, opts) {
 }
 
 /** The contact's public tokens AND the approved page variant (the server `contact` action only; the RPC fallback has no variant). Never throws. */
-export async function fetchContactPage(pageId, contactId, { url, key, fetchImpl = fetch, serverUrl } = env()) {
+export async function fetchContactPage(pageId, contactId, opts = {}) {
+  const { url, key, fetchImpl = fetch, serverUrl } = { ...env(), ...opts };
+  const { preview = false, getToken } = opts;
   const empty = { tokens: {}, variant: null };
   if (!CONTACT_ID_RE.test(String(contactId || ''))) return empty;
   const plain = (t) => (t && typeof t === 'object' && !Array.isArray(t) ? t : {});
   // The server function first: it returns only the public fields, drops unapproved assets and answers a turned-off link with nothing.
   // Any answer from it is final (an empty one included); the direct RPC below is only for when it cannot be reached.
-  const viaServer = await callPagesServer({ action: 'contact', pageId, contactId }, { fetchImpl, serverUrl });
+  // An owner preview (`preview: true`, only after the page server confirmed the viewer owns the page) carries the owner's sign-in so the server may also answer for a turned-off link.
+  // Without a token the server answers as it does for any visitor.
+  const token = preview ? await Promise.resolve((getToken || clerkToken)()).catch(() => null) : null;
+  const viaServer = await callPagesServer({ action: 'contact', pageId, contactId, ...(token ? { preview: true } : {}) }, { fetchImpl, serverUrl, ...(token ? { token } : {}) });
   if (viaServer.reachable) {
     if (!viaServer.ok) return empty;
     const v = viaServer.body.variant;
-    return { tokens: plain(viaServer.body.tokens), variant: v && typeof v === 'object' && !Array.isArray(v) ? v : null };
+    return { tokens: plain(viaServer.body.tokens), variant: v && typeof v === 'object' && !Array.isArray(v) ? v : null, ...(viaServer.body.held === true ? { held: true } : {}) };
   }
   if (!url || !key) return empty;
   try {
@@ -488,8 +534,24 @@ export async function recordPageEvent(pageId, { kind, contactId = null } = {}, {
   } catch { /* analytics is best-effort */ }
 }
 
+// One id per press of Send, kept for 10 minutes: a retry of the SAME answers (after a timeout, a double tap) carries the same id, so the server stores it once.
+const SUBMISSION_IDS = new Map();
+export function submissionIdFor(pageId, kind, data, now = Date.now()) {
+  const key = `${pageId}|${kind}|${JSON.stringify(Object.entries(data || {}).sort(([a], [b]) => (a < b ? -1 : 1)))}`;
+  for (const [k, v] of SUBMISSION_IDS) if (now - v.at > 600_000) SUBMISSION_IDS.delete(k);
+  const hit = SUBMISSION_IDS.get(key);
+  if (hit) return hit.id;
+  const bytes = new Uint8Array(12);
+  (globalThis.crypto || { getRandomValues: (a) => a.map(() => Math.floor(Math.random() * 256)) }).getRandomValues(bytes);
+  const id = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  SUBMISSION_IDS.set(key, { id, at: now });
+  return id;
+}
+/** The hidden field no person sees (a script fills it): sent next to the answers so the server drops script submissions. */
+const honeypotValue = () => { try { return String(globalThis.document?.querySelector?.('[data-pk-hp]')?.value || '').slice(0, 200); } catch { return ''; } };
+
 /** Send a lead-form submission to the page owner (lead-capture edge function). */
-export async function submitPageLead({ pageId, contactId = null, data, kind = 'lead-form' }, { url, key, fetchImpl = fetch } = env()) {
+export async function submitPageLead({ pageId, contactId = null, session, data, kind = 'lead-form', consent, hp }, { url, key, fetchImpl = fetch } = env()) {
   if (!url || !key) return { stored: false, error: 'Lead service is not configured' };
   try {
     const res = await fetchImpl(`${url}/functions/v1/lead-capture`, {
@@ -497,13 +559,16 @@ export async function submitPageLead({ pageId, contactId = null, data, kind = 'l
       headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         pageId, contactId, kind: safeLeadKind(kind), data,
-        source: { page: globalThis.location?.href || null, userAgent: globalThis.navigator?.userAgent || null },
+        ...(typeof session === 'string' && /^[A-Za-z0-9_-]{6,40}$/.test(session) ? { session } : {}),
+        ...(typeof consent === 'boolean' ? { consent } : {}),
+        signals: { hp: typeof hp === 'string' ? hp.slice(0, 200) : honeypotValue() },
+        source: { page: globalThis.location?.href || null, userAgent: globalThis.navigator?.userAgent || null, submissionId: submissionIdFor(pageId, safeLeadKind(kind), data) },
       }),
     });
     const body = await res.json().catch(() => ({}));
-    return res.ok && body.ok ? { stored: !!body.stored, error: null } : { stored: false, error: body.error || `HTTP ${res.status}` };
+    return res.ok && body.ok ? { stored: !!body.stored, error: null } : { stored: false, error: body.error || `HTTP ${res.status}`, status: res.status, ...(typeof body.code === 'string' ? { code: body.code.slice(0, 40) } : {}) };
   } catch (err) {
-    return { stored: false, error: err?.message || String(err) };
+    return { stored: false, error: err?.message || String(err), code: 'NETWORK' };
   }
 }
 
@@ -535,14 +600,17 @@ export async function fetchPageInteractions(pageId, opts = {}) {
   const r = await callPagesServer({ action: 'interactions', pageId, ...(opts.since ? { since: opts.since } : {}), ...(opts.limit ? { limit: opts.limit } : {}) }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
   if (!r.reachable) return { available: false, rows: [], reason: 'unreachable' };
   if (!r.ok) throw serverError(r, 'Could not load the visit events');
-  return { available: r.body.available !== false, rows: Array.isArray(r.body.rows) ? r.body.rows : [] };
+  return { available: r.body.available !== false, rows: Array.isArray(r.body.rows) ? [...r.body.rows].sort((a, b) => (a.ts || 0) - (b.ts || 0)) : [] };
 }
 
 // -------------------------------------------------------------------- heat maps
 
 /** Best-effort heat samples from the public page (record_page_heat); a failed send is dropped. */
-export async function recordPageHeat(pageId, { session, events, contactId = null } = {}, { url, key, fetchImpl = fetch } = env()) {
+export async function recordPageHeat(pageId, { session, events, contactId = null } = {}, { url, key, fetchImpl = fetch, serverUrl } = env()) {
   if (!url || !key || !Array.isArray(events) || !events.length || !/^[A-Za-z0-9_-]{8,40}$/.test(String(session || ''))) return;
+  // Through the server function first (live-page check, limits). Only an unreachable function falls back to the database call.
+  const viaServer = await callPagesServer({ action: 'heat', pageId, session: String(session), events: events.slice(0, 40), contactId }, { fetchImpl, serverUrl, keepalive: true });
+  if (viaServer.reachable) return;
   try {
     await fetchImpl(`${url}/rest/v1/rpc/record_page_heat`, {
       method: 'POST',
@@ -554,6 +622,19 @@ export async function recordPageHeat(pageId, { session, events, contactId = null
       }),
     });
   } catch { /* analytics is best-effort */ }
+}
+
+/**
+ * Is the signed-in viewer the owner of this page? Visitors with no sign-in never make a request (false). Used so the owner opening their own
+ * live page is not counted as a visitor. Any failure answers false (the visit is counted).
+ */
+export async function isPageOwner(pageId, opts = {}) {
+  try {
+    const token = await (opts.getToken || clerkToken)();
+    if (!token) return false;
+    const r = await callPagesServer({ action: 'owner', pageId }, { fetchImpl: opts.fetchImpl, serverUrl: opts.serverUrl, token });
+    return !!(r.reachable && r.ok && r.body.owner === true);
+  } catch { return false; }
 }
 
 /** Best-effort viewer interaction events (record_page_interaction): cue shown / clicked, seeks, form steps. A failed send is dropped. */

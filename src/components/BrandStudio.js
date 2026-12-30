@@ -94,7 +94,7 @@ export function BrandStudio() {
   input.value = state.url;
   input.setAttribute('aria-label', 'Website URL');
   input.setAttribute('aria-describedby', 'url-error');
-  input.className = 'flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors';
+  input.className = 'min-w-0 flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors';
   input.oninput = () => { state.url = input.value; };
 
   const submitBtn = document.createElement('button');

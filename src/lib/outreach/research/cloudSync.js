@@ -8,7 +8,7 @@
 //              does not overwrite it: the account's copy is taken, and the prospect is reported as a conflict.
 //
 // It never publishes, sends or generates anything, and it works with whatever Supabase client it is given (so tests need no network).
-const TRANSIENT = ['progress', 'error', 'serviceJobId', 'jobId', 'attempts'];
+const TRANSIENT = ['progress', 'error', 'serviceJobId', 'jobId', 'attempts', 'scope', 'refresh'];
 const TERMINAL = new Set(['complete', 'partial']);
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 const CAMPAIGN = /^[A-Za-z0-9_-]{4,64}$/;
@@ -125,6 +125,7 @@ export function createCloudSync({ getClient, getUserId = () => '', now = () => D
     if (error) { set('error', 'Could not read your approvals.'); return out; }
     for (const row of data || []) {
       const cid = row.contact_id; if (!ID.test(String(cid)) || !row.record || typeof row.record !== 'object') continue;
+      if (!TERMINAL.has(row.record.status)) continue; // not a research record: a row Video Outreach made only for its own approval keys (research/approvalContract.js)
       const seen = revisions[cid]; if (seen && seen.rev >= row.revision) continue;
       const localHash = hash(syncRecord(research[cid]) || null, prospectPages[cid] || null);
       const untouched = !research[cid] || (seen && seen.hash === localHash);

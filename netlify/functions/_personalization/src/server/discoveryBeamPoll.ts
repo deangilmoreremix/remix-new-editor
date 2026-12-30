@@ -5,7 +5,7 @@
  * the client's existing polling works for deep discovery.
  */
 import type { DiscoveredAsset, DiscoveredAssetCategory } from '../shared/personalization/types'
-import type { BeamDiscoveryResponse } from './discoveryBeamClient'
+import type { BeamDiscoveryResponse, BeamJobUsage } from './discoveryBeamClient'
 
 const CATEGORIES: ReadonlySet<string> = new Set<DiscoveredAssetCategory>([
   'person', 'logo', 'product', 'service', 'completed_work', 'storefront',
@@ -46,6 +46,26 @@ export function normalizeBeamAsset(a: BeamAsset): DiscoveredAsset | null {
   }
 }
 
+const count = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : undefined)
+
+/** Per-job metering in camelCase; undefined when the worker predates it (a missing key never becomes a fake zero). */
+export function normalizeBeamUsage(u: BeamJobUsage | null | undefined): { pagesCrawled?: number; bytesFetched?: number; durationMs?: number; pagesBlocked?: number } | undefined {
+  if (!u || typeof u !== 'object') return undefined
+  const out = { pagesCrawled: count(u.pages_crawled), bytesFetched: count(u.bytes_fetched), durationMs: count(u.duration_ms), pagesBlocked: count(u.pages_blocked) }
+  return Object.values(out).some((v) => v !== undefined) ? out : undefined
+}
+
+/** The worker's blocked reason as a short plain string (control characters removed); undefined when absent or not text. */
+export function normalizeBlockedReason(v: unknown): string | undefined {
+  if (typeof v !== 'string') return undefined
+  // eslint-disable-next-line no-control-regex
+  const t = v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 240)
+  return t || undefined
+}
+
+/** Customer wording shown when the site blocks automated access. Never repeats the worker text. */
+export const BLOCKED_SITE_MESSAGE = 'This website blocks automated access (for example with a security check or a sign-in page), so we could not read it. You can also type your business details in by hand.'
+
 export function normalizeBeamResult(result: BeamDiscoveryResponse | undefined | null): Record<string, unknown> | null {
   if (!result) return null
   const assets = (Array.isArray(result.discovered_assets) ? result.discovered_assets : [])
@@ -62,5 +82,7 @@ export function normalizeBeamResult(result: BeamDiscoveryResponse | undefined | 
     businessProfile: result.business_profile ?? null,
     discoveredAssets: assets,
     count: assets.length,
+    usage: normalizeBeamUsage(result.usage),
+    blockedReason: normalizeBlockedReason(result.blocked_reason),
   }
 }

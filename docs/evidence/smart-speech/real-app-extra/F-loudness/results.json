@@ -1,0 +1,21 @@
+{
+  "before": {
+    "lufs": -17.8,
+    "peak": "Peak -3.9 dBTP",
+    "gain": "0.0 dB"
+  },
+  "after": {
+    "lufs": -16,
+    "gain": "+1.8 dB",
+    "message": "Level +1.8 dB: now about -16.0 LUFS, peak -2.1 dBTP."
+  },
+  "promised": -16,
+  "exported": {
+    "lufs": -16.1,
+    "truePeak": -2.1,
+    "lra": 14.1,
+    "mean": -22.1,
+    "max": -2.1,
+    "duration": 8
+  }
+}

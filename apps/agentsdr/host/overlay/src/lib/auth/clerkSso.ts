@@ -9,7 +9,7 @@ import { db } from "@/lib/db";
 import { slugify } from "./slug";
 import { startedByEmbeddingSite } from "./embedCheck";
 import { BRAND_COOKIE, brandFrom } from "./brand";
-import { consumeTokenId, verifySsoToken, type SsoClaims } from "./ssoToken";
+import { consumeTokenId, mayLinkAccount, verifySsoToken, type SsoClaims } from "./ssoToken";
 import { accounts, members, organizations, users } from "./schema";
 
 /**
@@ -48,22 +48,25 @@ export async function ensureWorkspaceUser(claims: SsoClaims): Promise<string> {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`sso:${claims.sub}`}))`);
 
     const [linked] = await tx
-      .select({ userId: accounts.userId })
+      .select({ id: accounts.id, userId: accounts.userId, issuer: accounts.scope })
       .from(accounts)
       .where(and(eq(accounts.providerId, PROVIDER), eq(accounts.accountId, claims.sub)))
       .limit(1);
     let userId = linked?.userId;
+    // Which site a link belongs to is kept in `scope`; links made before this learn it on their next sign-in.
+    if (linked && !linked.issuer) await tx.update(accounts).set({ scope: claims.iss }).where(eq(accounts.id, linked.id));
 
     if (!userId) {
       const [sameEmail] = await tx.select({ id: users.id }).from(users).where(eq(users.email, claims.email)).limit(1);
       if (sameEmail) {
-        // That address already belongs to someone: only a Clerk account that is not yet linked to anyone else may take it over.
-        const [otherLink] = await tx
-          .select({ id: accounts.id })
+        // That address already belongs to someone: the same person's account on the other site may join, by verified email.
+        const links = await tx
+          .select({ issuer: accounts.scope })
           .from(accounts)
-          .where(and(eq(accounts.providerId, PROVIDER), eq(accounts.userId, sameEmail.id)))
-          .limit(1);
-        if (otherLink) throw new SsoConflictError("email already linked to a different SmartVideo account");
+          .where(and(eq(accounts.providerId, PROVIDER), eq(accounts.userId, sameEmail.id)));
+        if (!mayLinkAccount(links.map((l) => l.issuer), claims.iss)) {
+          throw new SsoConflictError("email already linked to a different account on this site");
+        }
         userId = sameEmail.id;
         await tx.update(users).set({ emailVerified: true }).where(eq(users.id, userId));
       } else {
@@ -73,7 +76,7 @@ export async function ensureWorkspaceUser(claims: SsoClaims): Promise<string> {
           .returning({ id: users.id });
         userId = created.id;
       }
-      await tx.insert(accounts).values({ userId, providerId: PROVIDER, accountId: claims.sub });
+      await tx.insert(accounts).values({ userId, providerId: PROVIDER, accountId: claims.sub, scope: claims.iss });
     }
 
     const [existing] = await tx.select({ id: members.id }).from(members).where(eq(members.userId, userId)).limit(1);

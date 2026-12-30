@@ -24,8 +24,35 @@ export const keyKind = (raw) => {
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const https = (u) => (/^https:\/\//i.test(String(u || '')) ? String(u) : '');
-// Preview text: drop {{token|fallback}} markers, keeping the fallback.
-const plain = (s) => String(s ?? '').replace(/\{\{\s*[a-zA-Z0-9_]{1,40}\s*(?:\|([^}]{0,80}))?\}\}/g, (_, fb) => (fb || '').trim()).replace(/\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim();
+// Preview text: no prospect value is ever written here, so every placeholder (any spelling) becomes its own fallback, else a safe word,
+// else nothing. Mirrors fillTokens in src/lib/landingPages/templates.js (kept inline: edge functions import nothing from src).
+const WORDS = { firstname: 'there', company: 'your business', industry: 'your industry', product: 'what you offer', sender: 'our team' };
+const ALIAS = { firstname: 'firstname', first_name: 'firstname', fname: 'firstname', name: 'firstname', first: 'firstname', contact_name: 'firstname', recipient: 'firstname', recipient_name: 'firstname', prospect: 'firstname', prospect_name: 'firstname', lastname: 'lastname', last_name: 'lastname', lname: 'lastname', surname: 'lastname', company: 'company', company_name: 'company', business: 'company', business_name: 'company', organization: 'company', organisation: 'company', org: 'company', prospect_business: 'company', industry: 'industry', niche: 'industry', product: 'product', service: 'product', offer: 'product', role: 'role', title: 'role', job_title: 'role', city: 'city', sender: 'sender', sender_name: 'sender', brand: 'brand' };
+const nk = (k) => String(k).toLowerCase().replace(/[\s.-]+/g, '_');
+const word = (k) => WORDS[ALIAS[nk(k)] || String(k).toLowerCase()] || '';
+const plain = (s) => String(s ?? '')
+  .replace(/\*\|\s*([A-Za-z][A-Za-z0-9_]{0,30})\s*\|\*/g, (_, k) => word(k))
+  .replace(/<<\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*>>/g, (_, k) => word(k))
+  .replace(/\$?(?<!\{)\{\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*\}(?!\})/g, (_, k) => word(k))
+  .replace(/(?<!\[)\[\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*\](?!\])/g, (m, k) => (nk(k) in ALIAS ? word(k) : m))
+  .replace(/%\s*([A-Za-z][A-Za-z0-9_]{0,30})\s*%/g, (m, k) => (nk(k) in ALIAS ? word(k) : m))
+  .replace(/\{\{\s*([a-zA-Z0-9_ .-]{1,40}?)\s*(?:\|([^{}]{0,80}))?\}\}/g, (_, k, fb) => (fb != null && fb.trim() ? fb.trim() : fb != null ? '' : word(k)))
+  .replace(/\{\{[^{}]*\}\}|\{\{[^{}]*$|\{\{|\}\}/g, '')
+  .replace(/\[\[|\]\]/g, '').replace(/\s+/g, ' ').replace(/ +([,.!?;:])/g, '$1').trim();
+
+// A personal link's own thumbnail (VO-10 slice C): the same rules as variantThumbnail in src/lib/landingPages/enhance/variants.js (kept inline: edge functions import
+// nothing from src). A plain https still, at most 2048 characters (a longer one is refused, never cut), no credentials or secret in the address, never an animated GIF.
+const CONTACT_ID = /^[A-Za-z0-9_-]{6,40}$/;
+const SECRET_QUERY = /[?&#](token|key|secret|sig|signature|password|apikey|access_token)=/i;
+export function thumbnailOf(v) {
+  if (typeof v !== 'string' || v.length > 2048 || !/^https:\/\/[^\s"'<>()\\]+$/i.test(v) || SECRET_QUERY.test(v)) return '';
+  try {
+    const u = new URL(v);
+    // Parameter names are checked after percent-decoding (`?%74oken=` is `token`), query and fragment alike (mirrors variantThumbnail in enhance/variants.js).
+    const names = [...u.searchParams.keys(), ...new URLSearchParams(String(u.hash || '').replace(/^#/, '')).keys()];
+    return u.username || u.password || /\.gif$/i.test(u.pathname) || names.some((k) => /^(token|key|secret|sig|signature|password|apikey|access_token)$/i.test(k.trim())) ? '' : v;
+  } catch { return ''; }
+}
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 // Public metadata must not carry an email address or a phone number (mirrors stripPii in src/lib/landingPages/enhance/publishing.js).
@@ -37,7 +64,7 @@ const stripPii = (text) => PII.reduce((s, re) => s.replace(re, ''), plain(text))
  * otherwise the page title and sub-headline. A personal link (?c=) and any page that is not "public" ask search engines to
  * skip it. Pure, so it is unit-tested (src/lib/landingPages/__tests__/pageMetaEdge.test.js).
  */
-export function previewFacts(page, { personal = false } = {}) {
+export function previewFacts(page, { personal = false, personalImage = '' } = {}) {
   const cfg = page?.config && typeof page.config === 'object' ? page.config : {};
   const pub = cfg.publish && typeof cfg.publish === 'object' ? cfg.publish : {};
   const title = clip(stripPii(pub.seoTitle || page?.title), 70) || 'Video';
@@ -47,7 +74,8 @@ export function previewFacts(page, { personal = false } = {}) {
     description,
     ogTitle: clip(stripPii(pub.ogTitle), 70) || title,
     ogDescription: clip(stripPii(pub.ogDescription), 200) || description,
-    image: https(pub.ogImage) || https(page?.poster_url),
+    // Title and description stay the page's own (no name or company in a preview); a personal link adds only that contact's own validated thumbnail.
+    image: (personal && thumbnailOf(personalImage)) || https(pub.ogImage) || https(page?.poster_url),
     noindex: personal || (pub.visibility && pub.visibility !== 'public'),
   };
 }
@@ -58,6 +86,20 @@ async function fetchRow(base, key, filter) {
     signal: AbortSignal.timeout(2500),
   });
   return res;
+}
+
+/**
+ * ONE contact's own thumbnail for the link preview, read through the page server's public `contact` action (the same call the page makes: it answers only for a LIVE page and a
+ * contact that is on that page, and nothing for a revoked, held or unknown link). Best-effort: any failure gives the page's own picture.
+ */
+async function personalThumbnail(origin, pageId, contactId) {
+  try {
+    if (!ID.test(String(pageId || '')) || !CONTACT_ID.test(String(contactId || ''))) return '';
+    const res = await fetch(`${origin}/.netlify/functions/landing-pages-server`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'contact', pageId, contactId }), signal: AbortSignal.timeout(2500) });
+    if (!res.ok) return '';
+    const body = await res.json();
+    return thumbnailOf(body?.variant?.poster);
+  } catch { return ''; }
 }
 
 async function loadPage(id) {
@@ -102,7 +144,10 @@ export default async (request, context) => {
 
   let html = await response.text();
   if (page) {
-    const f = previewFacts(page, { personal: url.searchParams.has('c') });
+    const personalKeys = ['c', 'firstname', 'lastname', 'company', 'role', 'city', 'industry', 'custom1', 'custom2', 'custom3'];
+    const contactId = url.searchParams.get('c') || '';
+    const personalImage = CONTACT_ID.test(contactId) ? await personalThumbnail(url.origin, page.id, contactId) : '';
+    const f = previewFacts(page, { personal: personalKeys.some((k) => url.searchParams.has(k)), personalImage });
     const title = esc(f.title);
     const description = esc(f.description);
     const ogTitle = esc(f.ogTitle);
@@ -126,8 +171,14 @@ export default async (request, context) => {
     html = /<title>[\s\S]*?<\/title>/i.test(html)
       ? html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
       : html;
+    // The site's own head already carries og:/twitter: tags for the home page; crawlers read the first one, so replace those, don't append after them.
+    const own = /<meta\s+[^>]*?(?:property|name)\s*=\s*["'](?:og:(?:type|title|description|url|image(?::[a-z_]+)?)|twitter:(?:card|title|description|image(?::alt)?)|description)["'][^>]*>\s*|<link\s+[^>]*?rel\s*=\s*["']canonical["'][^>]*>\s*/gi;
+    html = html.replace(/<head[\s\S]*?<\/head>/i, (head) => head.replace(own, ''));
     html = html.replace(/<\/head>/i, `    ${tags}\n  </head>`);
-    headers.set('cache-control', 'public, max-age=0, s-maxage=60');
+    // A shared cache must never hold one prospect's link as another's: a personal link (?c=) or a link carrying a person's own values
+    // (?firstname=...) is private and never stored. The head it gets is the page's generic copy either way (no prospect value is written here).
+    const personalised = personalKeys.some((k) => url.searchParams.has(k));
+    headers.set('cache-control', personalised ? 'private, no-store' : 'public, max-age=0, s-maxage=60');
   }
   headers.delete('content-length');
   return new Response(html, { status: response.status, statusText: response.statusText, headers });

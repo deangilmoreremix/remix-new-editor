@@ -1,0 +1,51 @@
+{
+  "row": "Russian",
+  "language": "ru",
+  "provider": "multi",
+  "voice": "M5",
+  "text": "Здравствуйте, Анна, встреча начнётся через 3 минуты. Вы готовы?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "M5",
+    "language": "ru",
+    "mode": "wasm",
+    "at": 1797511296868
+  },
+  "generatedSec": 19.875,
+  "previewDurationSec": 5.814422,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Здравствуйте Анна встреча начнётся через 3 минуты",
+    "Вы готовы"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -26,
+    "maxDb": -8.2
+  },
+  "whisper": {
+    "heard": "Здравствуйте, Анна! Встреча начнется через три минуты. Вы готовы?",
+    "similarity": 1,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "rus",
+    "frames": {
+      "frame-0.png": "Уочг регзопайПгеда улаео ргеу1е\\у бе!ес{ а у1део ог !таде {о ргем!е\\у уоиг Бгапа!тпо ЗДРАВСТВУЙТЕ АННА ВСТРЕЧА НАЧНЕТСЯ ЧЕРЕЗ 3 МИНУТЫ",
+      "frame-1.png": "Уочиг регзопайхеа у1аео ргеу1е\\у бе!ес{ а у1део ог !таде {о ргем!е\\у уоиг Бгапа!тпо ВЫ ГОТОВЫ"
+    },
+    "letterRecall": 1
+  }
+}

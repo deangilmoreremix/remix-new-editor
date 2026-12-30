@@ -90,7 +90,7 @@ describe('fixture -> adaptWorkerProfile -> approved facts -> Puck props', () => 
     const data = cfg.puck;
     const flat = JSON.stringify(data);
 
-    it('writes the approved facts into the existing components\' own props', () => {
+    it('writes the approved facts into the existing components\' own props', async () => {
       const hero = pick(data, 'Hero')[0].props;
       expect(hero.headline).toBe('Slice of Austin');                       // approved tagline wins over the generic template line
       expect(hero.subhead).toMatch(/^Joe opened the first shop/);          // approved description
@@ -105,7 +105,9 @@ describe('fixture -> adaptWorkerProfile -> approved facts -> Puck props', () => 
       const foot = pick(data, 'Footer')[0].props;
       expect(foot.text).toMatch(/\+1 \(512\) 555-0100/);
       expect(foot.links.map((l) => l.url)).toEqual(expect.arrayContaining(['https://www.facebook.com/joespizza', 'https://joes.example/book']));
-      expect(data.root.props.accent).toBe('#c0392b');
+      // the primary site colour #c0392b, lightened just enough to read as text on this design's page (4.5:1)
+      expect(data.root.props.accent).toMatch(/^#[0-9a-f]{6}$/); expect(data.root.props.accent).not.toBe('#2563eb');
+      const { contrastRatio: cr } = await import('../templates.js'); expect(cr(data.root.props.accent, data.root.props.background || '#ffffff')).toBeGreaterThanOrEqual(4.5);
     });
     it('adds sections for what no existing component holds (team, events, ratings, spare pictures)', () => {
       const team = pick(data, 'ProfileCards', 'team')[0].props;

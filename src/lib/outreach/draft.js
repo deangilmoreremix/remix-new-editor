@@ -19,10 +19,14 @@
  * server.
  */
 
+import { fixByKey } from '../nameCase.js';
 import { cardDetails, cardKey, cardSideFor, cardThemeId } from './profileCard.js';
 import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
+import { greetingCoverTracks, greetingCoverTokens } from './greetingCover.js'; // VO-09: name card + greeting cover
+import { normalizeNameClips, spliceNameClips, usableClips, sharedVideoSeconds } from './nameClips.js';
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 import { cleanSpeechWords } from './speechCoach.js';
+import { emptyPersonalPages, cleanPersonalPages } from './personalPagesState.js';
 import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport, LOCAL_VOICE_OPTIONS } from './localVoiceover.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
@@ -100,6 +104,8 @@ export function defaultDraft() {
     research: {},
     // A prospect's own Video Page, made from their approved research: { [contact id]: { id, url, link, published, at } } (prospectPage.js). A draft until you publish it.
     prospectPages: {},
+    // Draft personal pages (pageShare.js): the pages made on the campaign's landing page, what was reviewed and ticked, and which personal links are switched off.
+    personalPages: emptyPersonalPages(),
     // Saving research to the account (research/cloudSync.js): this campaign's id there, and the revision each prospect was last saved at.
     syncId: '', syncRevisions: {},
     // Pictures inside the video (opening and closing frames, product / service / location scenes, brand overlay) and what the video page shows (scenes.js, pageProfile.js).
@@ -116,6 +122,9 @@ export function defaultDraft() {
     // Lip-synced greetings already made (src/lib/outreach/lipsync.js): { [key]: our stored URL }, so Generate
     // doesn't pay again for the same recording and greeting.
     lipsyncCache: {},
+    // VO-09 "record the name yourself" (src/lib/outreach/nameClips.js): { [contact id]: clip } with the prospect and name each clip was recorded for;
+    // nameClipsPublished: the clip url each prospect had when the campaign was last published; nameSilence: the saved silent greeting entry.
+    nameClips: {}, nameClipsPublished: {}, nameSilence: '', nameJoin: 'cut',
     // The editor's recipe (src/lib/outreach/editTools.js normalizeEdit) and chapters made from the captions.
     edit: null,
     chapters: [],
@@ -172,8 +181,12 @@ export function loadDraft(storage = globalThis.localStorage) {
       profileShots: saved.profileShots && typeof saved.profileShots === 'object' ? saved.profileShots : {},
       siteLogos: saved.siteLogos && typeof saved.siteLogos === 'object' ? saved.siteLogos : {},
       lipsyncCache: saved.lipsyncCache && typeof saved.lipsyncCache === 'object' ? saved.lipsyncCache : {},
+      nameClips: normalizeNameClips(saved.nameClips),
+      nameClipsPublished: saved.nameClipsPublished && typeof saved.nameClipsPublished === 'object' ? saved.nameClipsPublished : {},
+      nameJoin: saved.nameJoin === 'fade' ? 'fade' : 'cut',
       research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
       prospectPages: cleanProspectPages(saved.prospectPages),
+      personalPages: cleanPersonalPages(saved.personalPages),
       speechWords: cleanSpeechWords(saved.speechWords),
       syncId: /^[A-Za-z0-9_-]{4,64}$/.test(String(saved.syncId || '')) ? String(saved.syncId) : '',
       syncRevisions: cleanSyncRevisions(saved.syncRevisions),
@@ -235,7 +248,7 @@ function pageOf(saved) {
 }
 
 export function saveDraft(draft, storage = globalThis.localStorage) {
-  try { storage?.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* storage full or blocked: the draft stays in memory */ }
+  try { storage?.setItem(DRAFT_KEY, JSON.stringify(draft)); return true; } catch { return false; /* storage full or blocked: the draft stays in memory */ }
 }
 
 export function clearDraft(storage = globalThis.localStorage) {
@@ -255,7 +268,7 @@ export function fillTemplate(template, contact = {}, fallbacks = {}) {
   for (const [k, v] of Object.entries(fallbacks || {})) fb[k.toLowerCase()] = v;
   return String(template || '').replace(TOKEN_RE, (_, key) => {
     const k = key.toLowerCase();
-    const value = String(values[k] ?? '').trim();
+    const value = fixByKey(k, String(values[k] ?? '').trim());
     return value || String(fb[k] ?? '').trim();
   }).replace(/\s{2,}/g, ' ').trim();
 }
@@ -585,11 +598,14 @@ export function siteKey(raw) {
 export const pageKey = (url) => (/^https:\/\/\S+$/i.test(String(url || '')) ? `page:${url}` : null);
 
 /** Every website a campaign needs a screenshot of: each contact's site (or the chosen page of it), then the fallback. */
-export function sitesToCapture(draft) {
-  const keys = (draft.contacts || []).filter((c) => !c.backgroundShot).map((c) => (c.backgroundPage && siteKey(c.website) ? pageKey(c.backgroundPage) : null) || siteKey(c.website)).filter(Boolean);
+export function sitesToCapture(draft, ids = null) {
+  // `ids` (a Set of contact ids): only these prospects' addresses, the home page and the chosen page both (a subset run), and not the shared fallback site.
+  const people = (draft.contacts || []).filter((c) => !ids || ids.has(String(c.id)));
+  const keys = people.filter((c) => !c.backgroundShot).map((c) => (c.backgroundPage && siteKey(c.website) ? pageKey(c.backgroundPage) : null) || siteKey(c.website)).filter(Boolean);
   const sites = new Set(keys);
   // A prospect whose chosen page cannot be captured falls back to their home page, so that is captured too.
-  for (const c of draft.contacts || []) if (!c.backgroundShot && c.backgroundPage && siteKey(c.website)) sites.add(siteKey(c.website));
+  for (const c of people) if (!c.backgroundShot && c.backgroundPage && siteKey(c.website)) sites.add(siteKey(c.website));
+  if (ids) return [...sites];
   const fallback = siteKey(draft.background?.fallbackSite);
   if (fallback) sites.add(fallback);
   return [...sites];
@@ -731,10 +747,13 @@ export const contactValues = (c = {}) => {
 
 // ---------------------------------------------------------------- campaign
 
+// Where the greeting audio starts on the timeline. It is always the very start (the Record step asks for a pause there); the name card and the
+// greeting cover (VO-09) start from the same value so they stay in step with the audio if this ever moves.
+const GREETING_START = 0;
 // The greeting track must be as long as the longest greeting (and the lip-synced intro): the
 // player stops a clip's audio at its end, so a longer name would otherwise be cut off.
 const clipsTimeline = (draft, variants = {}, lipsync = null) => {
-  const videoSeconds = Math.max(1, Math.round(Number(draft.video.duration) || 30));
+  const videoSeconds = sharedVideoSeconds(draft);
   const greetingSeconds = Math.max(0.5, Number(draft.voice.fallbackDuration) || 2,
     ...Object.values(variants || {}).map((v) => Number(v?.duration) || 0),
     lipsync?.introUrl ? Number(lipsync.seconds) || 0 : 0);
@@ -746,7 +765,7 @@ const clipsTimeline = (draft, variants = {}, lipsync = null) => {
  * from perContact.voiceForContacts. Track and clip shapes are the ones the public player reads
  * (same as the editor's publish: tracks with items, start/end seconds or left/width percent).
  */
-export function buildCampaignProject(draft, { variants = {}, lipsync = null, extraTracks = null, aspect = '', now = Date.now() } = {}) {
+export function buildCampaignProject(draft, { variants = {}, lipsync = null, extraTracks = null, aspect = '', nameSilenceUrl = '', now = Date.now() } = {}) {
   for (const step of [1, 2, 3, 4]) {
     const errors = stepErrors(draft, step);
     if (errors.length) throw new Error(errors[0]);
@@ -785,7 +804,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
     : [recording];
   // Same audio: no greeting track; everyone hears the recording as it is.
   const voiceTrack = same ? null : { id: `track-voiceover-${id}`, type: 'audio', name: 'Voiceover', muted: false, solo: false,
-    items: [{ id: `speech-outreach-${id}`, type: 'audio', role: 'voiceover', name: 'Greeting', src: draft.voice.fallbackUrl, volume: 1, tts, start: 0, end: greetingSeconds }] };
+    items: [{ id: `speech-outreach-${id}`, type: 'audio', role: 'voiceover', name: 'Greeting', src: draft.voice.fallbackUrl, volume: 1, tts, start: GREETING_START, end: GREETING_START + greetingSeconds }] };
 
   // Website background: each contact's site screenshot full frame (scrolling), the recording in a round
   // bubble on top (Multi-Cam picture-in-picture, which the public player draws).
@@ -807,8 +826,17 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
       voiceTrack,
     ].filter(Boolean);
 
+  // VO-09: each prospect's own recorded "Hi name," clip plays in place of the recording's opening seconds (nameClips.js). Not combined with lip-sync.
+  const nameSplice = spliceNameClips(tracks, draft, { id, videoSeconds, T, silenceUrl: nameSilenceUrl, skip: !!synced || !!draft.voice?.lipsync, join: draft.nameJoin });
+  tracks.splice(0, tracks.length, ...nameSplice.tracks);
+  // Prospects whose own clip plays (VO-09 B) are told to the cover (VO-09 A): no cover and no AI caption for them (their voice is real); the name card follows its own toggle.
+  const usable = usableClips(draft, videoSeconds);
+  const ownClips = Object.fromEntries(nameSplice.applied.map((cid) => [cid, Number(usable[cid]?.duration) || 0]));
+
   // Personal additions from the editor (src/lib/outreach/editTools.js personalTracks): text with {{tokens}} and the
   // prospect's website as B-roll, on top of everything, filled in for each prospect.
+  // VO-09: the name card and the optional cover (held still / their picture) while the greeting plays; nothing unless the customer chose it.
+  tracks.push(...greetingCoverTracks(draft.greetingCover, T, { greetingSeconds, videoSeconds, personal, synced: !!synced || !!draft.voice?.lipsync, website, greetingStart: GREETING_START, variants, fallbackSeconds: Number(draft.voice.fallbackDuration) || 0, contactIds: (draft.contacts || []).map((c) => String(c.id)), ownClips }));
   if (typeof extraTracks === 'function') tracks.push(...extraTracks(T));
   // Their pictures (opening / closing frame, scenes, logo overlay): clips whose picture is each prospect's own link value; a prospect without one just does not get that clip.
   tracks.push(...sceneTracks(draft.scenes, T));
@@ -843,7 +871,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
 /** Each contact's link, given the campaign's watch URL and the personalLink helper. */
 export function campaignLinks(draft, watchUrl, personalLink, variants = {}) {
   const website = usesBackground(draft);
-  const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...pageTokens(draft.pageSettings),
+  const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...greetingCoverTokens(draft.greetingCover), ...pageTokens(draft.pageSettings),
     // Approved research values (product, service, city, ...): a recipient's copy fills {{product}} etc. only from what the link carries.
     ...(draft.contacts || []).flatMap((c) => Object.keys(tokenVariables(c)))])];
   return (draft.contacts || []).map((c) => ({

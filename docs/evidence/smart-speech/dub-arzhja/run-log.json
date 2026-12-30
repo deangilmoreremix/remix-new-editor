@@ -1,0 +1,312 @@
+[
+  {
+    "t": "2026-12-16T03:24:03.941Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T03:24:05.027Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T03:24:06.028Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T03:24:08.029Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T03:24:09.508Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T03:24:09.632Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T03:24:09.633Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T03:24:09.693Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T03:24:09.940Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T03:24:11.489Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T03:24:12.030Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T03:24:12.800Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T03:27:12.750Z",
+    "k": "waiting analyze",
+    "v": ""
+  },
+  {
+    "t": "2026-12-16T03:27:13.762Z",
+    "k": "speech found",
+    "v": {
+      "analyzeSec": 181.06,
+      "segTexts": [
+        "Hi Sarah, welcome to AcmeDental, book your cleaning for $50 at AcmeDental.com today."
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T03:27:13.784Z",
+    "k": "offered in the panel",
+    "v": {
+      "ja": {
+        "enabled": true,
+        "text": "Japanese NOT YET CHECKED BY A PERSON"
+      },
+      "zh": {
+        "enabled": true,
+        "text": "Chinese NOT YET CHECKED BY A PERSON"
+      },
+      "ar": {
+        "enabled": true,
+        "text": "Arabic NOT YET CHECKED BY A PERSON"
+      }
+    }
+  },
+  {
+    "t": "2026-12-16T03:27:13.927Z",
+    "k": "large-download consent",
+    "v": {
+      "plan": "Downloads, once, to this browser (nothing is uploaded): Speech recognition (Whisper): already on this device Translation into Arabic, Chinese and Japanese (M2M100, one large model): already on this device Arabic voice: Piper kareem (ar-JO, medium quality): about 63 MB Chinese voice: Piper huayan (zh-CN, medium quality): about 63 MB Japanese voice: Multilingual Voice F1 — female: about 398 MB",
+      "bigText": "These are large downloads, one time, to this browser: Japanese voice: Multilingual Voice F1 — female (about 398 MB). Download them and run them on this device (about 398 MB)."
+    }
+  },
+  {
+    "t": "2026-12-16T03:27:14.201Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/lib/editor/ml/ml.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T03:27:23.883Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T03:28:18.045Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T03:30:14.185Z",
+    "k": "waiting dub",
+    "v": ""
+  },
+  {
+    "t": "2026-12-16T03:30:15.199Z",
+    "k": "dub finished",
+    "v": {
+      "dubSec": 181.081,
+      "failedMsgs": {}
+    }
+  },
+  {
+    "t": "2026-12-16T03:30:15.423Z",
+    "k": "dubbed ja",
+    "v": {
+      "lines": [
+        "こんにちは Sarahようこそ、 AcmeDental清掃を予約して50ドル AcmeDental.com 今日。"
+      ],
+      "status": [
+        "sped-up 1.17x"
+      ],
+      "summary": "Japanese dub: the original sound was muted inside 1 speech window (61% of the video). Music and effects outside those windows are the original, unchanged; music inside them dips with the voice because the voice cannot be separated from it. The voice is Multilingual Voice F1 — female. Translated with M2M100 (large model).",
+      "timing": "Timing: 1 of 1 lines dubbed; average start offset 0.00 s, worst 0.00 s; 0 lines longer than the original window (worst +0.00 s, nothing was cut off).",
+      "pairnote": "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used.",
+      "warnings": []
+    }
+  },
+  {
+    "t": "2026-12-16T03:30:15.691Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3100/535abd57-36dc-4a47-9266-2b61bee666ef"
+  },
+  {
+    "t": "2026-12-16T03:30:16.511Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3100/535abd57-36dc-4a47-9266-2b61bee666ef"
+  },
+  {
+    "t": "2026-12-16T03:30:16.781Z",
+    "k": "probe ja",
+    "v": {
+      "v": "h264 480x480",
+      "a": "aac",
+      "duration": 10.007823,
+      "mean": -22.9,
+      "max": -5.7
+    }
+  },
+  {
+    "t": "2026-12-16T03:30:16.846Z",
+    "k": "dubbed zh",
+    "v": {
+      "lines": [
+        "您好 Sarah,欢迎来到 AcmeDental,今天预订您的清洁50美元在 AcmeDental.com。"
+      ],
+      "status": [
+        "fits"
+      ],
+      "summary": "Chinese dub: the original sound was muted inside 1 speech window (61% of the video). Music and effects outside those windows are the original, unchanged; music inside them dips with the voice because the voice cannot be separated from it. The voice is Piper huayan (zh-CN, medium quality). Translated with M2M100 (large model).",
+      "timing": "Timing: 1 of 1 lines dubbed; average start offset 0.00 s, worst 0.00 s; 0 lines longer than the original window (worst +0.00 s, nothing was cut off).",
+      "pairnote": "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used.",
+      "warnings": []
+    }
+  },
+  {
+    "t": "2026-12-16T03:30:17.019Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3100/80a4e2ec-4ff0-48c4-8b46-1cabc9bbafca"
+  },
+  {
+    "t": "2026-12-16T03:30:17.901Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3100/80a4e2ec-4ff0-48c4-8b46-1cabc9bbafca"
+  },
+  {
+    "t": "2026-12-16T03:30:18.082Z",
+    "k": "probe zh",
+    "v": {
+      "v": "h264 480x480",
+      "a": "aac",
+      "duration": 10.007823,
+      "mean": -20.3,
+      "max": -2.6
+    }
+  },
+  {
+    "t": "2026-12-16T03:30:18.142Z",
+    "k": "dubbed ar",
+    "v": {
+      "lines": [
+        "مرحبا Sarah، مرحبا بكم في AcmeDental، احجز تنظيفك مقابل 50 دولارًا في AcmeDental.com اليوم."
+      ],
+      "status": [
+        "overflow 1.25x"
+      ],
+      "summary": "Arabic dub: the original sound was muted inside 1 speech window (87% of the video). Music and effects outside those windows are the original, unchanged; music inside them dips with the voice because the voice cannot be separated from it. The voice is Piper kareem (ar-JO, medium quality). Translated with M2M100 (large model).",
+      "timing": "Timing: 1 of 1 lines dubbed; average start offset 0.00 s, worst 0.00 s; 1 line longer than the original window (worst +2.67 s, nothing was cut off).",
+      "pairnote": "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used.",
+      "warnings": [
+        "The dub is 2.66 s longer than the original window even at 1.25x. Nothing was cut; it runs past the window and pushes the next line later. Shorten the translation or allow a higher speed."
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T03:30:18.327Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3100/0c64ac3e-f3c5-43dc-996d-946014ca686b"
+  },
+  {
+    "t": "2026-12-16T03:30:19.246Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3100/0c64ac3e-f3c5-43dc-996d-946014ca686b"
+  },
+  {
+    "t": "2026-12-16T03:30:19.445Z",
+    "k": "probe ar",
+    "v": {
+      "v": "h264 480x480",
+      "a": "aac",
+      "duration": 10.007823,
+      "mean": -19.9,
+      "max": -1
+    }
+  },
+  {
+    "t": "2026-12-16T03:30:29.096Z",
+    "k": "whisper ja",
+    "v": {
+      "lang": "ja__ja",
+      "similarity": 0.36,
+      "expected": "こんにちは Sarahようこそ、 AcmeDental清掃を予約して50ドル AcmeDental.com 今日。",
+      "heard": "こんにちはセラようこそ 行き見入れたレースを予約して50ドル",
+      "id": "ja"
+    }
+  },
+  {
+    "t": "2026-12-16T03:30:29.097Z",
+    "k": "whisper zh",
+    "v": {
+      "lang": "zh__zh",
+      "similarity": 0.45,
+      "expected": "您好 Sarah,欢迎来到 AcmeDental,今天预订您的清洁50美元在 AcmeDental.com。",
+      "heard": "您好色欢迎来到Amillin的今天预订您的清洁武士美元在Amillin的宫。",
+      "id": "zh"
+    }
+  },
+  {
+    "t": "2026-12-16T03:30:29.097Z",
+    "k": "whisper ar",
+    "v": {
+      "lang": "ar__ar",
+      "similarity": 0.47,
+      "expected": "مرحبا Sarah، مرحبا بكم في AcmeDental، احجز تنظيفك مقابل 50 دولارًا في AcmeDental.com اليوم.",
+      "heard": "محباساً محبابكم في يكمد انتل أحزت انذفك مقابل تمسون دولاراً في يكمد انتل كم اليوم؟",
+      "id": "ar"
+    }
+  },
+  {
+    "t": "2026-12-16T03:30:29.429Z",
+    "k": "outcomes",
+    "v": {
+      "ja": {
+        "ok": true,
+        "problems": [],
+        "letters": 48,
+        "heard": "こんにちはセラようこそ 行き見入れたレースを予約して50ドル",
+        "similarity": 0.36,
+        "similarityWithoutLatin": 0.55,
+        "videoStreamCopied": true,
+        "text": "こんにちは Sarahようこそ、 AcmeDental清掃を予約して50ドル AcmeDental.com 今日。"
+      },
+      "zh": {
+        "ok": true,
+        "problems": [],
+        "letters": 45,
+        "heard": "您好色欢迎来到Amillin的今天预订您的清洁武士美元在Amillin的宫。",
+        "similarity": 0.45,
+        "similarityWithoutLatin": 0.74,
+        "videoStreamCopied": true,
+        "text": "您好 Sarah,欢迎来到 AcmeDental,今天预订您的清洁50美元在 AcmeDental.com。"
+      },
+      "ar": {
+        "ok": true,
+        "problems": [],
+        "letters": 71,
+        "heard": "محباساً محبابكم في يكمد انتل أحزت انذفك مقابل تمسون دولاراً في يكمد انتل كم اليوم؟",
+        "similarity": 0.47,
+        "similarityWithoutLatin": 0.52,
+        "videoStreamCopied": true,
+        "text": "مرحبا Sarah، مرحبا بكم في AcmeDental، احجز تنظيفك مقابل 50 دولارًا في AcmeDental.com اليوم."
+      }
+    }
+  }
+]

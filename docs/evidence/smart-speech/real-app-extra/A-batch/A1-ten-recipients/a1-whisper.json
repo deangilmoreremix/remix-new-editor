@@ -1,0 +1,65 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "r1__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, this video is for Maple Dental.",
+      "heard": "Hi Sarah, this video is for Maple Dental."
+    },
+    {
+      "lang": "r2__en",
+      "similarity": 1,
+      "expected": "Hi Marcus, this video is for Blue Lake Veterinary.",
+      "heard": "Hi Marcus, this video is for Blue Lake Veterinary."
+    },
+    {
+      "lang": "r3__en",
+      "similarity": 1,
+      "expected": "Hi Priya, this video is for Iron Anchor Roofing.",
+      "heard": "Hi Priya, this video is for iron anchor roofing."
+    },
+    {
+      "lang": "r4__en",
+      "similarity": 1,
+      "expected": "Hi Daniel, this video is for Sunrise Bakery.",
+      "heard": "Hi Daniel, this video is for Sunrise Bakery."
+    },
+    {
+      "lang": "r5__en",
+      "similarity": 0.95,
+      "expected": "Hi Emma, this video is for Copper Kettle Cafe.",
+      "heard": "Hi Emma, this video was for Copper Kettle Cafe."
+    },
+    {
+      "lang": "r6__en",
+      "similarity": 1,
+      "expected": "Hi Oliver, this video is for Green Valley Plumbing.",
+      "heard": "Hi Oliver, this video is for Green Valley Plumbing."
+    },
+    {
+      "lang": "r7__en",
+      "similarity": 1,
+      "expected": "Hi Grace, this video is for Harbor Light Realty.",
+      "heard": "Hi Grace, this video is for Harbor Light Realty."
+    },
+    {
+      "lang": "r8__en",
+      "similarity": 1,
+      "expected": "Hi Victor, this video is for Northside Auto Repair.",
+      "heard": "Hi Victor, this video is for Northside Auto Repair."
+    },
+    {
+      "lang": "r9__en",
+      "similarity": 1,
+      "expected": "Hi Rachel, this video is for Willow Yoga Studio.",
+      "heard": "Hi Rachel, this video is for Willow Yoga Studio."
+    },
+    {
+      "lang": "r10__en",
+      "similarity": 1,
+      "expected": "Hi Samuel, this video is for Cedar Ridge Law.",
+      "heard": "Hi Samuel, this video is for Cedar Ridge Law."
+    }
+  ]
+}

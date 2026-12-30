@@ -235,17 +235,17 @@ describe('per-contact video assignment', () => {
   const lib = [{ id: 'lib-0', url: 'https://c.test/a.mp4', businessKey: '', label: 'Intro' }, { id: 'lib-1', url: 'http://c.test/insecure.mp4', businessKey: '', label: 'Plain http' }];
   const sel = (root, name) => root.querySelector(`select[aria-label="Video for ${name}"]`);
   const pick = (root, name, v) => { const s = sel(root, name); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); };
-  it('shows no video section when the library has no videos', async () => {
+  it('shows the video section without a library list when the library has no videos', async () => {
     contacts = [contact('c1', 'Acme')];
     const { root } = mount([customer('k1', 'Acme', 'https://img.test/acme.png')]);
     await root.ready;
-    expect(text(root)).not.toContain('3. Videos'); expect(text(root)).toContain('3. Export approved links');
+    expect(text(root)).toContain('3. Videos'); expect(sel(root, 'Acme')).toBeNull(); expect(root.querySelector('input[aria-label="Video address for Acme"]')).not.toBeNull(); expect(text(root)).toContain('5. Export approved links');
   });
   it('requires a chosen video once one is picked, puts it only on that contact, and saves it in the variant', async () => {
     contacts = [contact('c1', 'Acme'), contact('c2', 'Zed')];
     const { root, setContactVariant } = mount([customer('k1', 'Acme', 'https://img.test/acme.png'), customer('k2', 'Zed', 'https://img.test/zed.png')], { loadVideos: async () => lib });
     await root.ready;
-    expect(text(root)).toContain('3. Videos'); expect(text(root)).toContain('4. Export approved links');
+    expect(text(root)).toContain('3. Videos'); expect(text(root)).toContain('5. Export approved links');
     expect(text(root)).toMatch(/2 of 2 personal pages are complete/);   // no video chosen yet: not required
     pick(root, 'Acme', 'lib-0');
     expect(text(root)).toMatch(/1 of 2 personal pages are complete/);    // Zed now lacks the required video

@@ -31,7 +31,7 @@ function el(tag, className, text) {
  * @param {object} o {
  *   url, kind ('video'|'image'|'audio', detected when omitted), filename (base name), title,
  *   studio (for logging), showLink (default true), showSocial (default true for video/image),
- *   extraActions [{ id, label, className?, onClick(currentUrl), when?(kind) }], onLink(result), deps (tests) }
+ *   extraActions [{ id, label, className?, onClick(currentUrl), when?(kind) }], onLink(result), deps (tests), fetchImpl (how Download reads the file) }
  */
 export function createResultBar(o = {}) {
   const state = { url: o.url || '', kind: resolveKind(o.kind, o.url), filename: o.filename || 'result', title: o.title || '', busy: false, gen: 0 };
@@ -116,7 +116,7 @@ export function createResultBar(o = {}) {
     // Status text from a download that belongs to an earlier result is ignored.
     const sayIfCurrent = (text) => { if (gen === state.gen) say(text); };
     try {
-      const res = await downloadMedia(state.url, { filename: state.filename, kind: state.kind, onStatus: sayIfCurrent });
+      const res = await downloadMedia(state.url, { filename: state.filename, kind: state.kind, onStatus: sayIfCurrent, ...(o.fetchImpl && { fetchImpl: o.fetchImpl }) });
       if (gen === state.gen && res.method === 'manual' && res.openUrl && isWebUrl(res.openUrl)) links.replaceChildren(manualRow(res.openUrl, res.message));
     } finally { if (gen === state.gen) { state.busy = false; render(); } }
   });

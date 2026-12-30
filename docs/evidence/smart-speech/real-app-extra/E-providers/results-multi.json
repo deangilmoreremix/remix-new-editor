@@ -1,0 +1,30 @@
+[
+  {
+    "prov": "multi",
+    "seconds": 16.806,
+    "duration": 2.447029,
+    "mean": -26.2,
+    "max": -10.2,
+    "evidence": [
+      "worker http://127.0.0.1:3210/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module",
+      "request http://127.0.0.1:3210/@fs/home/user/remix-new-editor/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?import&url",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/duration_predictor.onnx",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/69fba89c79ec6f48e7593cd0/3f5f4dec9c9b3d9074a8d13141f3acc852dd6e97a07e156e9dc669fe98506b0a?user_id=public&response-content",
+      "request http://127.0.0.1:3210/@fs/home/user/remix-new-editor/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/text_encoder.onnx",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/69fba89c79ec6f48e7593cd0/9303c918c4da455b341b200d061a82c6ac3b8ed1d678cda6d412e72acfdb936b?user_id=public&response-content",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/vector_estimator.onnx",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/69fba89c79ec6f48e7593cd0/c39cede05082f67b544b19a3b0c0fc273a71d0d8d38a9e06f2512789e3bad7fe?X-Xet-Cas-Uid=public&response-c",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/vocoder.onnx",
+      "request https://us.aws.cdn.hf.co/xet-bridge-us/69fba89c79ec6f48e7593cd0/752c10c00131361ee3ff7de734566150cb26ae821a1245d177a7f682ed0cad4d?response-content-disposition=in",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/tts.json",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/unicode_indexer.json",
+      "request https://huggingface.co/api/resolve-cache/models/Supertone/supertonic-3/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx%2Ftts.json?%2FSupertone%2Fsupertonic-3%2Fre",
+      "request https://huggingface.co/api/resolve-cache/models/Supertone/supertonic-3/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx%2Funicode_indexer.json?%2FSupertone%2Fsuper",
+      "request https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/F1.json",
+      "request https://huggingface.co/api/resolve-cache/models/Supertone/supertonic-3/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles%2FF1.json?%2FSupertone%2Fsupertonic"
+    ],
+    "heard": "Hi Sarah, welcome to ACM Dental.",
+    "similarity": 0.96
+  }
+]

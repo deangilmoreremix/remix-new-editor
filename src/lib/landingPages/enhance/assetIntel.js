@@ -173,8 +173,8 @@ export function suggestBrandColours(analyses, { max = 6, minShare = 0.02 } = {})
  * width/height ratio the slot is shaped like (a picture that differs is cropped with cropToAspect, never stretched).
  */
 export const ASSET_ROLES = Object.freeze({
-  hero: { label: 'Main picture', categories: ['storefront', 'product', 'service', 'completed_work', 'brand', 'office', 'team', 'branded_vehicle'], minWidth: 1280, minHeight: 600, aspect: 16 / 9, useContext: true },
-  gallery: { label: 'Gallery picture', categories: ['product', 'service', 'completed_work', 'storefront', 'office', 'team', 'branded_vehicle', 'brand'], minWidth: 640, minHeight: 400, aspect: 4 / 3, useContext: true },
+  hero: { label: 'Main picture', categories: ['hero', 'storefront', 'product', 'service', 'completed_work', 'brand', 'office', 'team', 'branded_vehicle'], minWidth: 1280, minHeight: 600, aspect: 16 / 9, useContext: true },
+  gallery: { label: 'Gallery picture', categories: ['hero', 'product', 'service', 'completed_work', 'storefront', 'office', 'team', 'branded_vehicle', 'brand'], minWidth: 640, minHeight: 400, aspect: 4 / 3, useContext: true },
   product: { label: 'Product picture', categories: ['product'], minWidth: 640, minHeight: 640, aspect: 1, useContext: true },
   service: { label: 'Service picture', categories: ['service', 'completed_work'], minWidth: 640, minHeight: 400, aspect: 4 / 3, useContext: true },
   team: { label: 'Team picture', categories: ['team', 'person'], minWidth: 400, minHeight: 400, aspect: 1, useContext: false },
@@ -235,6 +235,7 @@ export function rankAssetsForRole(assets, role, { profile = null, measured = {} 
     else if (role !== 'logo' && isLogo) { score -= 5; warnings.push('This is a logo, not a photo.'); }
     else if (a.category === 'other' || !a.category) score += 0;
     else { score -= 1; }
+    if (role === 'hero' && a.category === 'hero') { score += 1.5; reasons.push('marked as the main picture on the site'); }
     const conf = Number(a.provenance?.confidence ?? a.relevanceScore);
     if (Number.isFinite(conf)) score += clamp(conf > 1 ? conf / 100 : conf, 0, 1) * 2;
     // source context and product or service association

@@ -76,7 +76,35 @@ const rankOf = (r) => PRIORITY_RANK[r.priority] * 100 + IMPACT_RANK[r.impact] * 
  * Builds report.recommendations. Pure and deterministic: the same report gives the same output.
  * Needs report.categories (findings carry source and collectedAt), and uses report.comparison and report.summary when present.
  */
-export function buildRecommendations(report) {
+/**
+ * The person's own changes laid over the rule-built list: a hidden recommendation drops out; a reworded or re-ranked one keeps what it was (`original`) and says
+ * it was edited; a renamed service keeps its first name (`serviceOriginal`). Evidence is never touched. With no prefs the list is returned as it is.
+ */
+function applyPrefs(recs, prefs) {
+  if (!prefs) return recs;
+  const edits = prefs.edits || {}; const sv = prefs.services || {};
+  const out = [];
+  for (const r of recs) {
+    const e = edits[r.id];
+    if (e && e.hidden) continue;
+    let x = r;
+    if (e || (sv[r.service] && sv[r.service].name)) {
+      x = { ...r };
+      if (e) {
+        const original = {};
+        if (e.title && e.title !== r.title) { original.title = r.title; x.title = e.title; }
+        if (e.action && e.action !== r.action) { original.action = r.action; x.action = e.action; }
+        if (e.priority && e.priority !== r.priority) { original.priority = r.priority; x.priority = e.priority; }
+        if (Object.keys(original).length) { x.edited = true; x.original = original; }
+      }
+      if (sv[r.service] && sv[r.service].name) { x.serviceOriginal = r.service; x.service = sv[r.service].name; }
+    }
+    out.push(x);
+  }
+  return out;
+}
+
+export function buildRecommendations(report, prefs = null) {
   const cats = report.categories || [];
   const cat = (id) => cats.find((c) => c.id === id);
   const home = report.finalUrl || report.url || null;
@@ -104,8 +132,9 @@ export function buildRecommendations(report) {
 
   const merged = merge(all);
   // Keep the strongest few per section so the report stays readable.
-  const recs = [];
-  for (const [section] of SECTIONS) recs.push(...merged.filter((r) => r.section === section).sort((a, b) => rankOf(b) - rankOf(a)).slice(0, 6));
+  const base = [];
+  for (const [section] of SECTIONS) base.push(...merged.filter((r) => r.section === section).sort((a, b) => rankOf(b) - rankOf(a)).slice(0, 6));
+  const recs = applyPrefs(base, prefs);
   recs.sort((a, b) => rankOf(b) - rankOf(a));
   const byId = new Map(recs.map((r) => [r.id, r]));
 
@@ -140,7 +169,9 @@ export function buildRecommendations(report) {
   // Services, strongest first: what each would fix and why.
   const svc = new Map();
   for (const r of recs) {
-    const e = svc.get(r.service) || { service: r.service, pitch: SERVICE_PITCH[r.service] || (Object.values(PITCH).find((p) => p[0] === r.service) || [])[1] || null, priority: 'low', recommendationIds: [] };
+    const first = r.serviceOriginal || r.service; // the service as the audit named it: its pitch is looked up under that name, then the person's own pitch wins
+    const own = prefs && prefs.services && prefs.services[first] && prefs.services[first].pitch;
+    const e = svc.get(r.service) || { service: r.service, pitch: own || SERVICE_PITCH[first] || (Object.values(PITCH).find((p) => p[0] === first) || [])[1] || null, priority: 'low', recommendationIds: [] };
     e.recommendationIds.push(r.id);
     if (PRIORITY_RANK[r.priority] > PRIORITY_RANK[e.priority]) e.priority = r.priority;
     svc.set(r.service, e);

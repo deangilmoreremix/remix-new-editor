@@ -4,101 +4,75 @@
  * Queries Overpass to find businesses matching specific tags within a
  * geographic bounding box derived from a center point + radius.
  *
- * Resilience (Lead Finder free path, Phase 3):
- *  - Per-request timeout is bounded (PER_REQUEST_TIMEOUT_MS) so a single slow
- *    mirror cannot dominate the user-visible latency.
- *  - The whole stage is bounded by STAGE_DEADLINE_MS, so the provider can
- *    never outrun the request budget the public route works with.
- *  - The mirrors are RACED, not chained. The stage costs the SLOWEST mirror
- *    instead of the SUM of all of them: the previous implementation walked
- *    the mirror list one after another, so three slow mirrors cost
- *    3 × PER_REQUEST_TIMEOUT_MS × MAX_RETRIES (up to ~90s) before any result
- *    could exist — that is what produced the platform's HTML 504.
- *  - Retries use exponential backoff with jitter.
- *  - A per-mirror circuit breaker opens a mirror for COOLDOWN_MS after
- *    FAILURE_THRESHOLD consecutive failures and short-circuits subsequent
- *    calls to that mirror until the cooldown expires, so one bad mirror
- *    cannot block the route indefinitely.
- *  - When every mirror is unavailable, throws an `AllOverpassProvidersFailed`
- *    error carrying a public-safe message; the public route translates it
- *    to a clear "service temporarily busy — try again or enter a business
- *    website manually" 502 (no provider internals leak).
+ * Follows the public instances' usage policy
+ * (https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances):
+ *  - ONE endpoint is asked at a time, in a fixed order. The next endpoint is tried only when the
+ *    previous one failed, timed out or answered 429/503. There is no parallel fan-out and no retry
+ *    loop on the same endpoint.
+ *  - A 429/503 `Retry-After` closes that endpoint until it passes (and is reported to the caller as
+ *    `retryAfterMs`). Nothing is sent to an endpoint that asked for quiet.
+ *  - Request starts are spaced by one shared gate (OVERPASS_MIN_INTERVAL_MS), process-wide.
+ *  - Answers are cached in memory keyed by the normalised query (bounded size and TTL), so repeating a
+ *    search costs no request. Failures are never cached.
+ *  - Every request has an explicit timeout (PER_REQUEST_TIMEOUT_MS), the stage has a hard budget
+ *    (STAGE_DEADLINE_MS), the result cap is the named constant OVERPASS_RESULT_LIMIT, and a descriptive
+ *    app User-Agent (OSM_USER_AGENT) is sent.
+ *  - A per-endpoint circuit breaker opens an endpoint for COOLDOWN_MS after FAILURE_THRESHOLD
+ *    consecutive failures.
+ *  - When every endpoint is unavailable, throws `AllOverpassProvidersFailed` with a public-safe message;
+ *    the public route turns it into a clear "busy / rate-limited, try again" answer.
+ *
+ * Endpoints: overpass-api.de (main), overpass.kumi.systems and lz4.overpass-api.de, all documented
+ * public instances. maps.mail.ru and z.overpass-api.de were dropped: maps.mail.ru is a third party
+ * outside the OSM Foundation's instances with no reason to send our users' searches there, and z. is a
+ * second name for the same overpass-api.de cluster as lz4.
  */
 
 import type { BusinessDiscoveryRecord, OverpassQueryOptions } from './types'
 import { getNicheMapping, getSupportedNiches } from './nicheMappings'
-import { createStageDeadline, withDeadline, type StageDeadline } from './deadline'
+import { createStageDeadline, type StageDeadline } from './deadline'
 import { extractWebsiteAndSocial } from './websiteTags'
+import { createStartGate } from './startGate'
+import { BoundedTtlCache, OSM_USER_AGENT, OsmRateLimited, isBackoffStatus, parseRetryAfterMs } from './osmPolicy'
 
+/** Ordered: the first healthy endpoint answers; the next is only a fallback. */
 const DEFAULT_ENDPOINTS = [
   'https://overpass-api.de/api/interpreter',
-  'https://lz4.overpass-api.de/api/interpreter',
-  'https://z.overpass-api.de/api/interpreter',
-  // Independent public mirrors (not operated by the overpass-api.de cluster).
-  // When the whole cluster 502s at once, these frequently stay healthy; trades
-  // categories (craft=plumber/electrician/…) have no Nominatim-search
-  // coverage, so a working Overpass mirror is the only way to reach them.
   'https://overpass.kumi.systems/api/interpreter',
-  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://lz4.overpass-api.de/api/interpreter',
 ]
 
-const USER_AGENT = 'SmartVideoGO-AI/1.0 (https://go.smartvid.app)'
-// Per-mirror request timeout. Bounded so a single stuck mirror cannot
-// dominate (was 30s × 3 mirrors × 2 retries = up to ~180s).
+// Per-request timeout. Bounded so a single stuck endpoint cannot dominate.
 const PER_REQUEST_TIMEOUT_MS = 6_000
 /**
- * Hard budget for the whole Overpass stage, retries included.
- *
- * The mirrors race, so the stage normally costs one mirror's latency. This
- * budget is the backstop for the case where EVERY mirror is slow: it caps
- * the stage at 9s instead of letting the per-mirror timeouts and retries
- * stack up.
+ * Hard budget for the whole Overpass stage (all endpoints tried in order).
+ * Caps the stage at 9s so it fits inside the route's request budget.
  */
 const STAGE_DEADLINE_MS = 9_000
-const MAX_RETRIES = 2
-const RESULT_LIMIT = 50
-// Exponential backoff base (ms). attempt N waits base * 2^N + jitter.
-const BACKOFF_BASE_MS = 400
-// Per-mirror circuit breaker thresholds.
+/** Largest number of OSM elements one query returns (`out body N`). Kept at 50: the Lead Finder shows and scores
+ *  at most 30 businesses, and a small cap keeps each public-instance query cheap. */
+export const OVERPASS_RESULT_LIMIT = 50
+const RESULT_LIMIT = OVERPASS_RESULT_LIMIT
+/** Server-side query timeout written into every query (`[timeout:N]`), in seconds. */
+export const OVERPASS_QUERY_TIMEOUT_S = 25
+/** Minimum spacing between two request starts to any Overpass endpoint. */
+export const OVERPASS_MIN_INTERVAL_MS = 1_000
+/** Wait used when a 429/503 carries no (readable) Retry-After. */
+const DEFAULT_BACKOFF_MS = 30_000
+export const OVERPASS_CACHE_MAX_ENTRIES = 100
+export const OVERPASS_CACHE_TTL_MS = 10 * 60_000
+// Per-endpoint circuit breaker thresholds.
 const FAILURE_THRESHOLD = 3
 const COOLDOWN_MS = 60_000
 
-/**
- * Fetches with a bounded timeout.
- *
- * EVERY external signal cancels the request: the stage budget expiring, the
- * caller's request budget expiring, and the race being decided by another
- * mirror. A spent budget must cancel in-flight work instead of letting it
- * linger on a socket.
- */
-async function fetchWithTimeout(
-  url: string,
-  options: RequestInit = {},
-  timeoutMs = PER_REQUEST_TIMEOUT_MS,
-  externalSignals: AbortSignal[] = [],
-): Promise<Response> {
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), timeoutMs)
-  const onExternalAbort = () => controller.abort()
-  const listeners: Array<() => void> = []
-  for (const signal of externalSignals) {
-    if (signal.aborted) {
-      controller.abort()
-      continue
-    }
-    signal.addEventListener('abort', onExternalAbort)
-    listeners.push(() => signal.removeEventListener('abort', onExternalAbort))
-  }
-  try {
-    return await fetch(url, { ...options, signal: controller.signal })
-  } finally {
-    clearTimeout(timeout)
-    for (const remove of listeners) remove()
-  }
-}
+const overpassGate = createStartGate(OVERPASS_MIN_INTERVAL_MS)
+const overpassCache = new BoundedTtlCache<OverpassResult>(OVERPASS_CACHE_MAX_ENTRIES, OVERPASS_CACHE_TTL_MS)
+/** endpoint → epoch ms until which it asked us to stay away (Retry-After). */
+const backoffUntil = new Map<string, number>()
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
+/** Cache key: the query with whitespace folded and coordinates rounded to ~100 m. */
+export function overpassCacheKey(query: string): string {
+  return query.replace(/\s+/g, ' ').trim().replace(/-?\d+\.\d{4,}/g, (n) => Number(n).toFixed(3))
 }
 
 // ── Circuit breaker (per mirror, module-scoped) ──────────────────────────────
@@ -143,6 +117,22 @@ function isOpen(endpoint: string): boolean {
   return true
 }
 
+/** Milliseconds until `endpoint` may be asked again: the later of its Retry-After deadline and its circuit cooldown. */
+function eligibleInMs(endpoint: string, now: number): number {
+  const circuit = circuitByEndpoint.get(endpoint)
+  return Math.max(0, (backoffUntil.get(endpoint) ?? 0) - now, circuit && circuit.openUntil ? circuit.openUntil - now : 0)
+}
+
+/**
+ * Retry hint for a failed search: the soonest any endpoint becomes eligible again. Only given when a rate limit
+ * (Retry-After) is involved; a plain outage has no wait to report.
+ */
+function retryHintMs(allEndpoints: string[], now: number): number | undefined {
+  if (!allEndpoints.some((e) => (backoffUntil.get(e) ?? 0) > now)) return undefined
+  const waits = allEndpoints.map((e) => eligibleInMs(e, now)).filter((w) => w > 0)
+  return waits.length ? Math.min(...waits) : undefined
+}
+
 /**
  * Marker error for "every Overpass mirror failed". The public route reads
  * `.userMessage` (a static, provider-internals-free copy) and translates it
@@ -152,9 +142,12 @@ function isOpen(endpoint: string): boolean {
 export class AllOverpassProvidersFailed extends Error {
   readonly userMessage =
     'Local business search is temporarily busy. Please try again in a moment or enter a business website manually to continue.'
-  constructor(message: string) {
+  /** Set when at least one endpoint asked us to slow down: the shortest wait before trying again. */
+  readonly retryAfterMs?: number
+  constructor(message: string, retryAfterMs?: number) {
     super(message)
     this.name = 'AllOverpassProvidersFailed'
+    this.retryAfterMs = retryAfterMs
   }
 }
 
@@ -174,6 +167,9 @@ export function overpassHealth(now: number = Date.now()): { tracked: number; coo
  */
 export function __resetOverpassCircuitBreakerForTests(): void {
   circuitByEndpoint.clear()
+  backoffUntil.clear()
+  overpassCache.clear()
+  overpassGate.reset()
 }
 
 /**
@@ -195,12 +191,13 @@ export function __overpassCircuitStateForTests(): Record<string, { consecutiveFa
 export function __overpassBudgetForTests(): {
   perRequestTimeoutMs: number
   stageDeadlineMs: number
+  /** Most requests one search can send: one per endpoint, in order. */
   maxRetries: number
 } {
   return {
     perRequestTimeoutMs: PER_REQUEST_TIMEOUT_MS,
     stageDeadlineMs: STAGE_DEADLINE_MS,
-    maxRetries: MAX_RETRIES,
+    maxRetries: DEFAULT_ENDPOINTS.length,
   }
 }
 
@@ -281,7 +278,7 @@ export function buildOverpassQuery(options: OverpassQueryOptions): string {
   )
 
   if (selectors.length === 0) {
-    return `[out:json][timeout:25];();out body ${limit};`
+    return `[out:json][timeout:${OVERPASS_QUERY_TIMEOUT_S}];();out body ${limit};`
   }
 
   const parts: string[] = []
@@ -293,7 +290,7 @@ export function buildOverpassQuery(options: OverpassQueryOptions): string {
 
   // The trailing `(._;>;)` expands each way/relation into its member nodes so
   // the normalizer sees real coordinates instead of only a way id.
-  return `[out:json][timeout:25];(${parts.join('')}(._;>;););out body ${limit};`
+  return `[out:json][timeout:${OVERPASS_QUERY_TIMEOUT_S}];(${parts.join('')}(._;>;););out body ${limit};`
 }
 
 function isClosed(tags: Record<string, string> | undefined): boolean {
@@ -453,91 +450,79 @@ export interface DiscoverBusinessesOptions {
   __endpoints?: string[]
 }
 
-/**
- * Runs one mirror's request loop (with retries) and resolves with its
- * Overpass payload, or rejects with the last error it saw.
- *
- * A mirror that is cancelled because ANOTHER mirror already won the race
- * must NOT be recorded as a failure: it did not misbehave, it simply lost.
- * `raceSignal` distinguishes the two cases.
- */
-async function attemptMirror(
+/** Rejects as soon as `signal` aborts, even when `work` (e.g. a body read that stalled) never settles. */
+function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const abortErr = () => { const e = new Error('The operation was aborted'); e.name = 'AbortError'; return e }
+    if (signal.aborted) { reject(abortErr()); return }
+    const onAbort = () => reject(abortErr())
+    signal.addEventListener('abort', onAbort, { once: true })
+    work.then(
+      (v) => { signal.removeEventListener('abort', onAbort); resolve(v) },
+      (e) => { signal.removeEventListener('abort', onAbort); reject(e) },
+    )
+  })
+}
+
+/** One request to one endpoint. Resolves with the payload; rejects with OsmRateLimited on 429/503, else Error. */
+async function requestEndpoint(
   endpoint: string,
   query: string,
   signals: AbortSignal[],
-  raceSignal: AbortSignal,
   deadline: StageDeadline,
 ): Promise<OverpassResult> {
-  let lastError: Error | null = null
+  // One controller covers the gate wait, the request AND reading the body: the per-request timeout, the stage
+  // budget and the caller's cancellation all stay active until the payload has been read.
+  const controller = new AbortController()
+  const abortAll = () => controller.abort()
+  const listeners: Array<() => void> = []
+  for (const sg of signals) {
+    if (sg.aborted) controller.abort()
+    else { sg.addEventListener('abort', abortAll, { once: true }); listeners.push(() => sg.removeEventListener('abort', abortAll)) }
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    // Polite spacing between request starts; abortable so a spent budget frees the slot.
+    await overpassGate.reserve(controller.signal)
 
-  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
-    if (deadline.expired()) break
+    // Another search may have been told to back off this endpoint while this one waited its turn.
+    const blockedFor = (backoffUntil.get(endpoint) ?? 0) - Date.now()
+    if (blockedFor > 0) throw new OsmRateLimited('overpass', blockedFor)
 
     const budgetLeft = deadline.remaining()
-    if (budgetLeft <= 0) break
+    if (budgetLeft <= 0) throw new Error('Overpass stage budget spent')
+    timer = setTimeout(() => controller.abort(), Math.min(PER_REQUEST_TIMEOUT_MS, budgetLeft))
 
-    try {
-      const response = await fetchWithTimeout(
-        endpoint,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'User-Agent': USER_AGENT,
-          },
-          body: `data=${encodeURIComponent(query)}`,
-        },
-        Math.min(PER_REQUEST_TIMEOUT_MS, budgetLeft),
-        signals,
-      )
+    const response = await abortable(fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'User-Agent': OSM_USER_AGENT,
+        Accept: 'application/json',
+      },
+      body: `data=${encodeURIComponent(query)}`,
+      signal: controller.signal,
+    }), controller.signal)
 
-      if (!response.ok) {
-        throw new Error(`Overpass HTTP ${response.status}`)
-      }
-
-      const result = (await response.json()) as OverpassResult
-      recordSuccess(endpoint)
-      return result
-    } catch (err) {
-      lastError = err instanceof Error ? err : new Error(String(err))
-
-      // The race was decided elsewhere (or the stage budget is spent, or the
-      // caller's budget expired): this mirror did not fail, it was cancelled.
-      // Do not poison the circuit breaker with a loss.
-      if (raceSignal.aborted || deadline.expired() || signals.some((s) => s.aborted)) {
-        throw lastError
-      }
-
-      recordFailure(endpoint)
-
-      // Exponential backoff with jitter between retries on the SAME mirror,
-      // never sleeping past the stage budget.
-      if (attempt < MAX_RETRIES - 1) {
-        const backoff = BACKOFF_BASE_MS * Math.pow(2, attempt) + Math.floor(Math.random() * 100)
-        const sleepMs = Math.min(backoff, deadline.remaining())
-        if (sleepMs > 0) await sleep(sleepMs)
-      }
+    if (isBackoffStatus(response.status)) {
+      const wait = parseRetryAfterMs(response.headers?.get?.('retry-after'), DEFAULT_BACKOFF_MS)
+      throw new OsmRateLimited('overpass', wait, response.status)
     }
+    if (!response.ok) {
+      throw new Error(`Overpass HTTP ${response.status}`)
+    }
+    const result = (await abortable(Promise.resolve(response.json()), controller.signal)) as OverpassResult & { remark?: string }
+    // Overpass answers 200 with a `remark` when the query ran out of time or memory; what came with it may be partial.
+    if (typeof result?.remark === 'string' && /runtime error|timed out|out of memory/i.test(result.remark)) {
+      throw new Error('Overpass query did not complete')
+    }
+    // A 200 that is not an Overpass answer must not stop the fallback. `{ elements: [] }` is an honest empty answer.
+    if (!Array.isArray(result?.elements)) throw new Error('Overpass answer had no elements')
+    return result
+  } finally {
+    if (timer) clearTimeout(timer)
+    for (const remove of listeners) remove()
   }
-
-  throw lastError ?? new Error(`Overpass mirror failed: ${endpoint}`)
-}
-
-/**
- * Turns a rejection into an error that names what actually went wrong.
- *
- * The individual mirror errors ("Overpass HTTP 502", "fetch failed", …) are
- * what the route and the logs need, so they are flattened back into the
- * message instead of the useless "All promises were rejected".
- */
-function describeMirrorFailures(err: unknown): Error {
-  if (err instanceof AggregateError && err.errors.length > 0) {
-    const messages = err.errors
-      .map((e) => (e instanceof Error ? e.message : String(e)))
-      .filter(Boolean)
-    if (messages.length > 0) return new Error(messages.join('; '))
-  }
-  return err instanceof Error ? err : new Error(String(err))
 }
 
 export async function discoverBusinesses(options: DiscoverBusinessesOptions): Promise<BusinessDiscoveryRecord[]> {
@@ -558,107 +543,85 @@ export async function discoverBusinesses(options: DiscoverBusinessesOptions): Pr
     limit: Math.min(limit * 3, RESULT_LIMIT),
   })
 
-  const allEndpoints = __endpoints ?? DEFAULT_ENDPOINTS
-  // Mirrors whose circuit breaker is open are skipped entirely.
-  const endpoints = allEndpoints.filter((endpoint) => !isOpen(endpoint))
+  // Repeat searches are answered from memory: no request, no gate wait.
+  const cacheKey = overpassCacheKey(query)
+  let chosen = overpassCache.get(cacheKey) ?? null
 
-  if (endpoints.length === 0) {
-    // Every mirror is in cooldown — fail fast instead of waiting on a stage
-    // that cannot produce anything.
-    throw new AllOverpassProvidersFailed(
-      'All Overpass providers failed: every mirror is temporarily disabled',
-    )
-  }
+  if (!chosen) {
+    const allEndpoints = __endpoints ?? DEFAULT_ENDPOINTS
+    const now = Date.now()
+    // Endpoints whose circuit is open, or that asked us to wait (Retry-After), are skipped entirely.
+    const endpoints = allEndpoints.filter((endpoint) => !isOpen(endpoint) && (backoffUntil.get(endpoint) ?? 0) <= now)
 
-  const deadline = createStageDeadline('overpass', STAGE_DEADLINE_MS)
-  // Aborted as soon as one mirror wins, so the losing mirrors stop burning
-  // upstream capacity and sockets.
-  const raceController = new AbortController()
-  // The stage signal cancels every mirror request when ANY of these happens:
-  // the stage budget expires, the caller's request budget expires, or the
-  // race is decided by another mirror. A spent budget must cancel in-flight
-  // work rather than let it linger.
-  const stageController = new AbortController()
-  const abortStage = () => stageController.abort()
-  if (signal) {
-    if (signal.aborted) stageController.abort()
-    else signal.addEventListener('abort', abortStage, { once: true })
-  }
-  deadline.signal.addEventListener('abort', abortStage, { once: true })
+    if (endpoints.length === 0) {
+      const allRateLimited = allEndpoints.every((e) => (backoffUntil.get(e) ?? 0) > now)
+      throw new AllOverpassProvidersFailed(
+        allRateLimited
+          ? 'All Overpass providers failed: every endpoint asked us to slow down (rate limited)'
+          : 'All Overpass providers failed: every mirror is temporarily disabled',
+        retryHintMs(allEndpoints, now),
+      )
+    }
 
-  const attempts = endpoints.map((endpoint) =>
-    attemptMirror(
-      endpoint,
-      query,
-      [stageController.signal, raceController.signal],
-      raceController.signal,
-      deadline,
-    ).then(
-      (result) => ({ ok: true as const, result }),
-      (error: Error) => ({ ok: false as const, error }),
-    ),
-  )
+    const deadline = createStageDeadline('overpass', STAGE_DEADLINE_MS)
+    // Cancels the in-flight request when the stage budget expires or the caller's budget does.
+    const stageController = new AbortController()
+    const abortStage = () => stageController.abort()
+    if (signal) {
+      if (signal.aborted) stageController.abort()
+      else signal.addEventListener('abort', abortStage, { once: true })
+    }
+    deadline.signal.addEventListener('abort', abortStage, { once: true })
 
-  // NOTE: the explicit `as` unions keep the declared type — the assignments
-  // happen inside promise callbacks, which TypeScript's control-flow
-  // analysis does not track.
-  let result = null as OverpassResult | null
-  // A mirror that answered but had nothing for this bounding box. It is kept
-  // so an honest empty answer is never reported as "every mirror failed",
-  // but it does NOT win the race: a mirror with real elements does.
-  let emptyResult = null as OverpassResult | null
-  let lastError = null as Error | null
-
-  try {
-    // The mirrors race, so the stage costs the slowest mirror, never the sum
-    // of all of them. The race ends as soon as a mirror returns real
-    // elements; a mirror that answers with an EMPTY element list keeps the
-    // race alive so a slower mirror with data can still win.
-    await withDeadline(
-      new Promise<void>((resolve) => {
-        let pending = attempts.length
-        for (const attempt of attempts) {
-          attempt.then((outcome) => {
-            if (outcome.ok) {
-              const elements = outcome.result?.elements
-              if (elements && elements.length > 0) {
-                result = outcome.result
-                resolve()
-                return
-              }
-              if (!emptyResult) emptyResult = outcome.result
-            } else {
-              lastError = outcome.error
-            }
-            pending -= 1
-            if (pending === 0) resolve()
-          })
+    let lastError = null as Error | null
+    try {
+      // Sequential: one endpoint at a time, the next only after the previous one failed.
+      for (const endpoint of endpoints) {
+        if (deadline.expired() || stageController.signal.aborted) break
+        try {
+          const result = await requestEndpoint(endpoint, query, [stageController.signal], deadline)
+          recordSuccess(endpoint)
+          chosen = result
+          break
+        } catch (err) {
+          lastError = err instanceof Error ? err : new Error(String(err))
+          // Cancelled by the stage budget or the caller: the endpoint did not misbehave.
+          if (deadline.expired() || stageController.signal.aborted) break
+          if (err instanceof OsmRateLimited) {
+            // Keep the LONGEST deadline: a shorter Retry-After arriving later must not shorten an active backoff.
+            backoffUntil.set(endpoint, Math.max(backoffUntil.get(endpoint) ?? 0, Date.now() + err.retryAfterMs))
+          } else {
+            recordFailure(endpoint)
+          }
         }
-      }),
-      deadline,
-    )
-  } catch (err) {
-    lastError = describeMirrorFailures(err)
-  } finally {
-    raceController.abort()
-    stageController.abort()
-  }
+      }
+    } finally {
+      stageController.abort()
+    }
 
-  const chosen = result ?? emptyResult
-  if (!chosen || !chosen.elements) {
-    throw new AllOverpassProvidersFailed(
-      lastError
-        ? `All Overpass providers failed: ${lastError.message}`
-        : 'All Overpass providers failed',
-    )
+    if (!chosen || !chosen.elements) {
+      throw new AllOverpassProvidersFailed(
+        lastError
+          ? `All Overpass providers failed: ${lastError.message}`
+          : 'All Overpass providers failed',
+        // The soonest any endpoint is eligible again (Retry-After deadlines and circuit cooldowns), whatever the last error was.
+        retryHintMs(allEndpoints, Date.now()),
+      )
+    }
+    overpassCache.set(cacheKey, chosen)
   }
 
   // Filter closed businesses and normalize
   const records: BusinessDiscoveryRecord[] = []
   const seen = new Set<string>()
 
+  const seenOsmIds = new Set<string>()
   for (const element of chosen.elements) {
     if (isClosed(element.tags)) continue
+    // The same OSM object can appear twice (e.g. as a way member and in its own right).
+    const osmKey = `${element.type}/${element.id}`
+    if (seenOsmIds.has(osmKey)) continue
+    seenOsmIds.add(osmKey)
 
     const record = normalizeElement(element, mapping.label)
     // A nameless OSM element is not a lead — never emit a placeholder name.

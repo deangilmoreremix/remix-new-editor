@@ -6,7 +6,7 @@
  * page (config.profileRevision), never from the request, and is stored next to it so a later profile edit or refresh makes
  * the variant out of date (variantStale, checked when the contact's page is rendered). The contact's other fields are kept.
  */
-import { CONTACT_ID_RE } from '../ids.js';
+import { CONTACT_ID_RE, makeContactId } from '../ids.js';
 import { HttpError } from './errors.js';
 import { getOwnedPage, withStorableVariant, fitFields } from './pages.js';
 
@@ -48,4 +48,22 @@ export async function setLinkRevoked(db, userId, pageId, contactId, revoked) {
   const { contact } = await ownedContact(db, userId, pageId, contactId);
   const { linkRevoked: _old, ...rest } = contact.fields && typeof contact.fields === 'object' ? contact.fields : {};
   return saveFields(db, userId, pageId, contactId, revoked ? fitFields({ ...rest, linkRevoked: true }) : rest);
+}
+
+/**
+ * Regenerate ONE contact's personal link: the same prospect, fields and approved page under a NEW opaque id, and the old id deleted
+ * (so the old link shows the standard page, no name, no variant). The new row is written first, so a failure leaves the old link
+ * working. Other contacts are not touched. Past view counts stay with the old id.
+ */
+export async function regenerateContactLink(db, userId, pageId, contactId) {
+  const { contact } = await ownedContact(db, userId, pageId, contactId);
+  const row = { id: makeContactId(), page_id: pageId, clerk_user_id: userId, fields: contact.fields && typeof contact.fields === 'object' ? contact.fields : {}, ...(contact.external ? { external: contact.external } : {}) };
+  const { data, error } = await db.from('landing_page_contacts').insert(row).select(CONTACT_COLUMNS).single();
+  if (error || !data) throw new HttpError(500, 'DB_ERROR', 'Could not make a new link');
+  const { error: delError } = await db.from('landing_page_contacts').delete().eq('id', contactId).eq('page_id', pageId).eq('clerk_user_id', userId);
+  if (delError) {
+    await db.from('landing_page_contacts').delete().eq('id', data.id).eq('page_id', pageId).eq('clerk_user_id', userId);
+    throw new HttpError(500, 'DB_ERROR', 'Could not replace the old link');
+  }
+  return data;
 }

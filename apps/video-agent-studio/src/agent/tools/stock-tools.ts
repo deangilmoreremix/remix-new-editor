@@ -339,8 +339,11 @@ async function execSearchStockMedia(args: Args, signal?: AbortSignal): Promise<u
     if (!res.ok) return { error: `素材库搜索失败 (${res.status})`, results: [] };
     const body = await res.json() as StockSearchResponse;
     if (!body.configured) {
+      const freesoundDisabled = (body.warnings ?? []).find((w) => w.startsWith('Freesound is disabled'));
       return {
-        error: kind === 'audio' || kind === 'music'
+        error: freesoundDisabled && (kind === 'audio' || kind === 'music')
+          ? freesoundDisabled
+          : kind === 'audio' || kind === 'music'
           ? '未配置音频素材库 API key（FREESOUND_API_KEY），可改用内置音效库或 download_media / push_asset 直接导入 URL'
           : '未配置素材搜索凭据（PEXELS_API_KEY / PIXABAY_API_KEY / UNSPLASH_ACCESS_KEY / FIRECRAWL_API_KEY），可改用 download_media / push_asset 直接导入 URL',
         results: [],

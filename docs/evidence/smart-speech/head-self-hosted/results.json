@@ -1,0 +1,71 @@
+{
+  "seconds": 18.769,
+  "duration": 4.249955,
+  "volume": {
+    "mean": -23.6,
+    "max": -5.7
+  },
+  "busyTexts": [
+    "Generating voice…",
+    "Downloading the voice model N%"
+  ],
+  "jsdelivr": [
+    {
+      "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+      "type": "script",
+      "t": "2026-12-28T09:45:24.976Z"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm",
+      "type": "fetch",
+      "t": "2026-12-28T09:45:25.265Z"
+    }
+  ],
+  "jsdelivrFromSpeech": [],
+  "jsdelivrFromBackgroundRemoval": [
+    {
+      "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+      "type": "script",
+      "t": "2026-12-28T09:45:24.976Z"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm",
+      "type": "fetch",
+      "t": "2026-12-28T09:45:25.265Z"
+    }
+  ],
+  "runtimeUrls": [
+    "http://127.0.0.1:3281/node_modules/@huggingface/transformers/dist/transformers.min.js?url",
+    "http://127.0.0.1:3281/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url",
+    "http://127.0.0.1:3281/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?import&url",
+    "http://127.0.0.1:3281/vendor/headtts/head-transformers.mjs?t=http%3A%2F%2F127.0.0.1%3A3281%2Fnode_modules%2F%40huggingface%2Ftransformers%2Fdist%2Ftransformers.min.js&mjs=http%3A%2F%2F127.0.0.1%3A3281%2Fnode_modules%2Fonnxruntime-web%2Fdist%2Fort-wasm-simd-threaded.mjs&wasm=http%3A%2F%2F127.0.0.1%3A3281%2Fnode_modules%2Fonnxruntime-web%2Fdist%2Fort-wasm-simd-threaded.wasm",
+    "http://127.0.0.1:3281/node_modules/@huggingface/transformers/dist/transformers.min.js",
+    "http://127.0.0.1:3281/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
+    "http://127.0.0.1:3281/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+    "http://127.0.0.1:3281/vendor/headtts/en-us.txt",
+    "http://127.0.0.1:3281/vendor/headtts/head-transformers.mjs?t=http%3A%2F%2F127.0.0.1%3A3281%2Fnode_modules%2F%40huggingface%2Ftransformers%2Fdist%2Ftransformers.min.js&mjs=http%3A%2F%2F127.0.0.1%3A3281%2Fnode_modules%2Fonnxruntime-web%2Fdist%2Fort-wasm-simd-threaded.mjs&wasm=http%3A%2F%2F127.0.0.1%3A3281%2Fnode_modules%2Fonnxruntime-web%2Fdist%2Fort-wasm-simd-threaded.wasm",
+    "http://127.0.0.1:3281/node_modules/@huggingface/transformers/dist/transformers.min.js",
+    "http://127.0.0.1:3281/vendor/headtts/en-us.txt",
+    "http://127.0.0.1:3281/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+    "http://127.0.0.1:3281/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs"
+  ],
+  "failed": [
+    {
+      "url": "http://127.0.0.1:3281/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+      "error": "net::ERR_ABORTED",
+      "t": "2026-12-28T09:45:24.251Z"
+    }
+  ],
+  "paid": 0,
+  "requests": 2151,
+  "hosts": [
+    "",
+    "127.0.0.1:3281",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co"
+  ]
+}

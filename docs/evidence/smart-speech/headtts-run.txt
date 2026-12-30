@@ -1,0 +1,8 @@
+HeadTTS (npm @met4citizen/headtts 1.4.0, MIT) in Chromium WASM, q8 model (92 MB), through the real Smart Speech window clicks.
+Provider "Timed voice": 20 American English Kokoro voices. Model + voice from huggingface.co; transformers.js module and ORT wasm from cdn.jsdelivr.net (pinned); no paid host.
+Clip timing after Add: source=native, verified=true, confidence 0.95, 10 words (all sentences; HeadTTS answers per sentence and the runtime lays them end to end).
+Quality check after Preview: "Every check passed". The first run showed 60% caption coverage because only the first sentence was kept: a real bug the check found; fixed in headRuntime.js.
+The window did not ask for the 80 MB Whisper download (native timing needs none).
+Export: avc + aac, 8 s / 8 s; extracted audio mean -26.2 dB, max -4.9 dB.
+Whisper-small heard: "He's Sarah. Welcome to Accidental. Skittle your appointment today." similarity 0.83. The q8 quantised HeadTTS voice is less intelligible than Supertonic (0.98) on this line.
+Not verified: per-word times against the audio with an independent aligner; WebGPU; the Download button path.

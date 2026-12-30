@@ -1,0 +1,51 @@
+{
+  "row": "Romanian",
+  "language": "ro",
+  "provider": "multi",
+  "voice": "F2",
+  "text": "Bună, Anna, ședința începe în 3 minute. Ești gata?",
+  "dispatched": {
+    "provider": "multi",
+    "voice": "F2",
+    "language": "ro",
+    "mode": "wasm",
+    "at": 1797511683840
+  },
+  "generatedSec": 9.179,
+  "previewDurationSec": 4.443379,
+  "windowQualityCheck": {
+    "items": [
+      {
+        "id": "timing",
+        "cls": "is-not-checked",
+        "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+      }
+    ],
+    "paidCheck": "pass"
+  },
+  "captionLines": [
+    "Bună Anna ședința începe în 3 minute",
+    "Ești gata"
+  ],
+  "cueCount": 2,
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "meanDb": -28.7,
+    "maxDb": -8
+  },
+  "whisper": {
+    "heard": "Bună Anna și dința începe în 3 minute. Ești gata!",
+    "similarity": 0.97,
+    "matrixSimilarity": null
+  },
+  "ocr": {
+    "lang": "ron",
+    "frames": {
+      "frame-0.png": "Your personalized video preview BUNĂ ANNA ȘEDINȚA INCEPE IN 3 MINUTE",
+      "frame-1.png": "Your personalized video preview Select a video or image to preview your branding EȘTI GATA"
+    },
+    "letterRecall": 1
+  }
+}

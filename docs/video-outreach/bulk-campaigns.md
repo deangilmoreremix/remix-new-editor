@@ -4,7 +4,7 @@ One recording, many personalized outputs, as built in `src/lib/outreach/campaign
 
 ## Tiers and the safety plan
 
-The studio places the contact list in a tier of 30, 100, 250 or 500 and shows a plain safety plan built from limits that already exist in the code: research batch sizes and parallel reads, the browser's 60-profile cap, the lip-sync parallel limit, the thumbnail size cap, the saved-draft size and free space (read from `navigator.storage.estimate` when the browser has it). Above 500 contacts the list is split into batches and held aside as a CSV. A contact is never dropped.
+The studio places the contact list in a tier of 30, 100, 250 or 500 and shows a plain safety plan built from limits that already exist in the code: research batch sizes and parallel reads, the browser's 500-profile cap, the lip-sync parallel limit, the thumbnail size cap, the saved-draft size and free space (read from `navigator.storage.estimate` when the browser has it). Above 500 contacts the list is split into batches and held aside as a CSV. A contact is never dropped.
 
 ## Review before anything goes out
 

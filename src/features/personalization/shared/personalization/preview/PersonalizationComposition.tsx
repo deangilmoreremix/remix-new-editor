@@ -17,6 +17,7 @@ import {
   Freeze,
   Img,
   Internals,
+  Loop,
   Sequence,
   useCurrentFrame,
   useVideoConfig,
@@ -539,6 +540,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       // (OffthreadVideo is not supported there). `muted={false}` keeps the
       // source video's audio track in the composition so it survives export;
       // playback muting stays a Player-level concern.
+      const holdFrames = settings.videoHold && settings.videoHold.fromSec > 0 ? Math.max(1, Math.round(settings.videoHold.fromSec * (settings.fps > 0 ? settings.fps : 30))) : 0
+      const hold = holdFrames > 0 && settings.videoHold ? { kind: settings.videoHold.kind, fromFrame: holdFrames } : null
       const src = toPlayablePreviewMediaUrl(videoUrl)
       const trim = trimBeforeFrames(settings)
       const rate = videoPlaybackRate(settings)
@@ -559,6 +562,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
+      const playMain = (): React.JSX.Element => {
       const segments = planVideoSegments(settings)
       if (segments.length) {
         // Cut list: each stretch of the source plays in its own Sequence, back to back; the sound follows the same stretch.
@@ -596,6 +600,22 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
         )
       }
       return videoEl(trim, (f: number) => videoGainAt(settings, f))
+      }
+      const mainVideo = playMain()
+      // A line that is longer than the picture: the picture is held on its last frame, or played again from the start (set in the Smart Speech window).
+      // The preview and the export both draw this, so the extra seconds look the same in both.
+      if (hold?.kind === 'loop') return <Loop durationInFrames={hold.fromFrame}>{mainVideo}</Loop>
+      if (hold?.kind === 'freeze') {
+        return (
+          <>
+            <Sequence durationInFrames={hold.fromFrame} layout="none">{mainVideo}</Sequence>
+            <Sequence from={hold.fromFrame} layout="none">
+              <Freeze frame={hold.fromFrame - 1}>{videoEl(trim, 0)}</Freeze>
+            </Sequence>
+          </>
+        )
+      }
+      return mainVideo
     }
     if (mediaFailed && posterUrl) {
       return (
@@ -782,7 +802,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               loop={track.loop === true}
               // Without this, Remotion hands the volume callback the frame WITHIN the loop pass, so fades, volume points and ducking restarted on every repeat.
               loopVolumeCurveBehavior="extend"
-              volume={(localFrame: number) => trackGainAt(track, localFrame + w.startFrame + audioLead, settings.fps, settings.durationInFrames, settings.audioSolo, { audioTracks: mixTracks, audioDuck: settings.audioDuck, audioSolo: settings.audioSolo })}
+              volume={(localFrame: number) => trackGainAt(track, localFrame + w.startFrame + audioLead, settings.fps, settings.durationInFrames, settings.audioSolo, { ...settings, audioTracks: mixTracks })}
             />
           </Sequence>
           </React.Fragment>
