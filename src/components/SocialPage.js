@@ -155,13 +155,29 @@ export function SocialPage() {
       bridgeStrip.hidden = false;
       root = createRoot(bridgeStrip);
       const getSessionToken = async () => (await clerkNow()?.session?.getToken()) ?? null;
-      root.render(createElement(PostmillBulkBridgeHost, { getSessionToken }));
+      // durable: every batch and finished video is kept in this browser, so a reload resumes a running batch and the batch panel keeps the history.
+      root.render(createElement(PostmillBulkBridgeHost, { getSessionToken, durable: true }));
       const { AgentSpendHost } = await import('../features/personalization/shared/personalization/AgentSpendHost.tsx');
       if (closed) return;
       agentRoot = createRoot(agentStrip);
       agentRoot.render(createElement(AgentSpendHost, { getSessionToken }));
     } catch (e) {
       console.warn('[social] the Bulk Create video bridge could not start', e);
+    }
+  };
+
+  // `/social?openBulkProject=<id>` (the dialog's "Open project" link): open that saved Bulk Create project in the personalization editor.
+  const openProjectFromLink = async () => {
+    try {
+      const { parseLocation } = await import('../lib/routeUrl.js');
+      const { readOpenBulkProject } = await import('../features/personalization/shared/personalization/bulkProjects.ts');
+      const id = readOpenBulkProject(new URLSearchParams(parseLocation().params).toString());
+      if (!id || closed) return;
+      const { openBulkProject } = await import('../features/personalization/shared/personalization/bulkProjects.ts');
+      const result = await openBulkProject(id);
+      if (!result.ok && !closed) (await import('../lib/loading.js')).showToast(result.error, 'error');
+    } catch (e) {
+      console.warn('[social] could not open the Bulk Create project', e);
     }
   };
 
@@ -208,6 +224,7 @@ export function SocialPage() {
     frame.src = result.url;
     stage.replaceChildren(frame);
     mountBridge();
+    openProjectFromLink();
   };
   open();
 

@@ -81,7 +81,10 @@ describe('PostmillBulkBridgeHost', () => {
     expect(durable.reattach).toBe(reattach)
     durableStarter.mockClear()
     await mount({ config, loadCatalog: async () => catalog(1), durable: true })
-    expect(durableStarter.mock.calls[0][1]).toEqual({})
+    // `durable: true` (the SmartSocial mount): a batch that was running when the page reloaded resumes with no dialog, from the shared store.
+    const defaults = durableStarter.mock.calls[0][1] as { reattach: (m: { origin: string }) => { source: unknown; origin: string } | null; store: unknown }
+    expect(defaults.reattach({ origin: 'https://social.example' })).toEqual({ source: null, origin: 'https://social.example' })
+    expect(defaults.store).toBeTruthy()
   })
 
   it('does not start without a bridge configuration (fails closed) and says so', async () => {
@@ -111,9 +114,20 @@ describe('PostmillBulkBridgeHost', () => {
     expect(start).not.toHaveBeenCalled()
   })
 
-  it('hints when no storage key is saved', async () => {
+  it('does not ask for a MuAPI key in Free mode: uploads work without one (the strip says what is true)', async () => {
     const el = await mount({ config, loadCatalog: async () => catalog(), startBridge: (() => () => {}) as never, getApiKey: () => '' })
-    expect(el.textContent).toMatch(/MuAPI key/)
+    expect(el.textContent).not.toMatch(/MuAPI key/)
+    expect(el.textContent).not.toMatch(/delivered/)
+    expect(el.textContent).toMatch(/carries on from where it stopped/)
+  })
+
+  it('hands the bridge the project saver by default, and none when turned off', async () => {
+    const start = vi.fn(() => () => {})
+    await mount({ config, loadCatalog: async () => catalog(), startBridge: start as never })
+    expect(typeof (start.mock.calls[0] as unknown as [{ saveProjects: unknown }])[0].saveProjects).toBe('function')
+    const off = vi.fn(() => () => {})
+    await mount({ config, loadCatalog: async () => catalog(), startBridge: off as never, saveProjects: false })
+    expect((off.mock.calls[0] as unknown as [{ saveProjects: unknown }])[0].saveProjects).toBeUndefined()
   })
 
   it('does not start the bridge twice for a re-render of the same props', async () => {

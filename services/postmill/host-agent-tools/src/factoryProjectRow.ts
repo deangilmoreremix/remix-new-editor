@@ -10,6 +10,9 @@
 export const FACTORY_ORIGIN_STUDIO = 'bulk-create-agent'
 export const FACTORY_SOURCE_PREFIX = 'bulk:'
 const MAX_ID = 300
+const LOGO_ID = 'bulk-logo'
+const PRODUCT_ID = 'bulk-product'
+const SERVICE_ID = 'bulk-service'
 
 export interface FactoryProjectInput { id: string; idempotencyKey: string; label: string; inputProps: unknown }
 
@@ -31,6 +34,9 @@ export function factoryProjectRow(masterId: string, p: FactoryProjectInput) {
   const poster = str(props.posterUrl, 2048)
   const isImage = props.isImageSource === true
   const label = str(p.label, 200) || 'Bulk project'
+  const logoUrl = str(brand.logoUrl, 2048)
+  const productUrl = str(brand.productUrl, 2048)
+  const serviceUrl = str(brand.serviceUrl, 2048)
   return {
     id: null as null,
     source: {
@@ -42,11 +48,14 @@ export function factoryProjectRow(masterId: string, p: FactoryProjectInput) {
       businessName: str(brand.businessName, 200), offer: str(brand.offer, 400), phone: str(brand.phone, 60), website: str(brand.website, 300),
     },
     assets: {
-      identityAssetIds: [], logoAssetIds: [], productAssetIds: [], brandReferenceAssetIds: [], firstFrameAssetId: null, lastFrameAssetId: null, ctaAssetId: null,
+      // The row's own images are real assets of the project (id -> durable URL), so the studio restores the logo and the product pictures
+      // like any saved project, in the order the master catalog reads them (first product, then the service picture).
+      identityAssetIds: [], logoAssetIds: logoUrl ? [LOGO_ID] : [], productAssetIds: [...(productUrl ? [PRODUCT_ID] : []), ...(serviceUrl && serviceUrl !== productUrl ? [SERVICE_ID] : [])],
+      brandReferenceAssetIds: [], firstFrameAssetId: null, lastFrameAssetId: null, ctaAssetId: null,
       assetUrls: {
-        ...(str(brand.logoUrl, 2048) ? { logo: str(brand.logoUrl, 2048) } : {}),
-        ...(str(brand.productUrl, 2048) ? { product: str(brand.productUrl, 2048) } : {}),
-        ...(str(brand.serviceUrl, 2048) ? { service: str(brand.serviceUrl, 2048) } : {}),
+        ...(logoUrl ? { [LOGO_ID]: logoUrl } : {}),
+        ...(productUrl ? { [PRODUCT_ID]: productUrl } : {}),
+        ...(serviceUrl && serviceUrl !== productUrl ? { [SERVICE_ID]: serviceUrl } : {}),
       },
     },
     prompt: { original: '', personalized: '' },
@@ -54,7 +63,8 @@ export function factoryProjectRow(masterId: string, p: FactoryProjectInput) {
       settings: {}, aiAssistState: {}, outputUrls: [],
       previewSettings: props.settings ?? null,
       previewVideo: video && !isImage ? { url: video, poster: poster || null, title: label, kind: 'source' } : null,
-      guidedStep: null, viewMode: null,
+      // Opens on "Preview and approve" (step 4): the row's own text is in the preview layers, ready to edit, instead of an empty "Find your business" form.
+      guidedStep: 4, viewMode: 'simple',
     },
     outputType: 'prompt',
     mode: 'free',

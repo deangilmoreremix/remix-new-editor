@@ -102,8 +102,8 @@ export function fakeQueueFactory<P>() {
       async start(opts: { ids?: string[]; limit?: number } = {}) {
         if (running) return counts();
         running = true; cancelled = false;
+        const allowed = opts.ids ? new Set(opts.ids) : null;
         try {
-          const allowed = opts.ids ? new Set(opts.ids) : null;
           for (const id of [...order]) {
             if (cancelled) break;
             if (states.get(id)!.status !== 'queued' || (allowed && !allowed.has(id))) continue;
@@ -115,7 +115,7 @@ export function fakeQueueFactory<P>() {
             else if (r.reason === 'cancelled') patch(id, { status: 'cancelled' });
             else patch(id, { status: 'failed', error: r.error });
           }
-          if (cancelled) for (const id of order) if (states.get(id)!.status === 'queued') patch(id, { status: 'cancelled' });
+          if (cancelled) for (const id of order) if (states.get(id)!.status === 'queued' && (!allowed || allowed.has(id))) patch(id, { status: 'cancelled' });
         } finally { running = false; }
         return counts();
       },
@@ -143,7 +143,7 @@ export interface Rig {
 
 export async function makeRig(o: {
   upload?: boolean | 'fail' | ((n: number) => { url: string; downloadUrl?: string }); spend?: boolean; generate?: HostRuntime<FakeProps>['generate']; onBuild?: (meta: unknown) => void; exporter?: ReturnType<typeof fakeExporter>;
-  keys?: Keys; clock?: Clock; maxRows?: number; apps?: HostVerifierConfig['apps']; queueOptions?: HostRuntime<FakeProps>['queueOptions'];
+  saveProjects?: HostRuntime<FakeProps>['saveProjects']; keys?: Keys; clock?: Clock; maxRows?: number; apps?: HostVerifierConfig['apps']; queueOptions?: HostRuntime<FakeProps>['queueOptions'];
 } = {}): Promise<Rig> {
   const keys = o.keys ?? await edKeys();
   const clock = o.clock ?? new Clock();
@@ -176,6 +176,7 @@ export async function makeRig(o: {
     createObjectUrl: () => `blob:${HOST_ORIGIN}/${++blobN}`,
     revokeObjectUrl: (u) => { revoked.push(u); },
     generate: o.generate,
+    saveProjects: o.saveProjects,
     postTo: (to, message, origin) => { posted.push({ to, origin, message }); },
     now: clock.now,
     maxRows: o.maxRows,

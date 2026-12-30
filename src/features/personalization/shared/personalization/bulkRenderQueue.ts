@@ -150,7 +150,8 @@ export function createBulkRenderQueue(options: BulkRenderQueueOptions = {}) {
           await renderOne(id)
           done++
         }
-        if (cancelled) for (const id of order) if (states.get(id)!.status === 'queued') patch(id, { status: 'cancelled' })
+        // Only what this run was asked to render: rows that were never approved (`ids` given) stay queued, they were not cancelled.
+        if (cancelled) for (const id of order) if (states.get(id)!.status === 'queued' && (!allowed || allowed.has(id))) patch(id, { status: 'cancelled' })
       } finally {
         running = false
       }

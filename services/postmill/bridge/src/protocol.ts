@@ -35,8 +35,8 @@ export const BRIDGE_AUDIENCE = 'smartvideo-render-bridge';
 export const BRIDGE_APP_IDS = ['smartvid', 'go'] as const;
 export type BridgeAppId = (typeof BRIDGE_APP_IDS)[number];
 
-export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status', 'channels.request', 'publish.request', 'action.request'] as const;
-export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error', 'channels.snapshot', 'publish.approval', 'action.approval'] as const;
+export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'render-rows', 'status', 'channels.request', 'publish.request', 'action.request'] as const;
+export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'projects', 'error', 'channels.snapshot', 'publish.approval', 'action.approval'] as const;
 export type PostmillToHostType = (typeof POSTMILL_TO_HOST)[number];
 export type HostToPostmillType = (typeof HOST_TO_POSTMILL)[number];
 export type BridgeMessageType = PostmillToHostType | HostToPostmillType;
@@ -107,11 +107,13 @@ export interface CapabilitiesPayload {
   spendAuthorization?: SpendAuthorization;
   /**
    * Optional protocol extensions this host understands (additive; an older host omits it and the dialog then does not use them):
-   * `status` (answers a `status` request with the batch's progress or `unknown-batch`) and `retry-all` (`retry-row {all:true}`).
+   * `status` (answers a `status` request with the batch's progress or `unknown-batch`), `retry-all` (`retry-row {all:true}`),
+   * `projects` (the host saves one editable SmartVideo project per row and reports them in `projects` messages) and
+   * `render-rows` (a batch started with `renderFirst` renders only that many rows now; `render-rows` approves more later).
    */
   features?: string[];
 }
-export const HOST_FEATURES = ['status', 'retry-all'] as const;
+export const HOST_FEATURES = ['status', 'retry-all', 'projects', 'render-rows'] as const;
 export interface StartBatchPayload {
   masterId: string;
   mode: FactoryModeId;
@@ -120,9 +122,22 @@ export interface StartBatchPayload {
   fieldMap: Record<string, VideoFieldTarget | null>;
   rows: Array<Record<string, string>>;
   nameBase?: string;
+  /**
+   * Needs the host's `render-rows` feature. Render only the first N ready rows now (0 = create the projects and render nothing);
+   * the person approves the rest later with `render-rows`. Omitted = render every row (the original behaviour).
+   */
+  renderFirst?: number;
+  /** Host-internal (a batch resumed after a reload): the exact row indexes that were already approved for rendering. */
+  renderRows?: number[];
 }
 export type BatchState = 'accepted' | 'running' | 'finished' | 'cancelled' | 'idle';
-export interface BatchCounts { rows: number; ready: number; invalid: number; duplicates: number; rendered: number; failed: number; cancelled: number; queued: number }
+export interface BatchCounts {
+  rows: number; ready: number; invalid: number; duplicates: number; rendered: number; failed: number; cancelled: number;
+  /** Approved for rendering and not rendered yet. */
+  queued: number;
+  /** Have a project but wait for the person to approve rendering (`render-rows`). Absent from an older host. */
+  awaiting?: number;
+}
 export interface ProgressPayload {
   state: BatchState;
   counts: BatchCounts;
@@ -141,6 +156,23 @@ export interface RowDonePayload {
   error?: string;
   issues?: Array<{ column: string; message: string }>;
   delivery?: RowDelivery;
+}
+/** Approve rows that have a project but no video yet: the next N waiting rows in row order, or exactly these rows (needs the `render-rows` feature). */
+export type RenderRowsPayload = { next: number } | { rowIndexes: number[] };
+/** One editable SmartVideo project the host saved for a row (or why it could not). `projectUrl` opens it in the SmartVideo editor. */
+export interface ProjectItem {
+  rowIndex: number; label: string; aspects: VideoAspect[]; projectId: string | null; projectUrl: string | null; error?: string;
+  /** The row renders now (the person approved it, or every row does). false = it only has a project and waits for `render-rows`. */
+  approved: boolean;
+}
+export interface ProjectsPayload {
+  /** `saving`: more may follow; `done`: the host has finished creating projects for this batch. */
+  state: 'saving' | 'done';
+  total: number;
+  created: number;
+  failed: number;
+  /** Only the items that are new since the last `projects` message (the dialog merges them by `rowIndex`). */
+  items: ProjectItem[];
 }
 /** One row (`rowIndex`, optionally one `aspect`) or, with `all`, every failed or cancelled row (needs the `retry-all` feature). */
 export type RetryRowPayload = { rowIndex: number; aspect?: VideoAspect } | { all: true };
@@ -224,6 +256,8 @@ export interface PayloadByType {
   'row-done': RowDonePayload;
   cancel: Record<string, never>;
   'retry-row': RetryRowPayload;
+  'render-rows': RenderRowsPayload;
+  projects: ProjectsPayload;
   /** Asks the host for the batch's current progress. Answered with `progress`, or `error` `unknown-batch` when the host has no such batch. */
   status: Record<string, never>;
   error: ErrorPayload;
@@ -385,7 +419,8 @@ export function findForbiddenContent(root: unknown, rootPath: string, opts: Guar
 // ---- Payload validation ---------------------------------------------------------------------------------------------
 
 const isCounts = (c: unknown): c is BatchCounts => isRecord(c)
-  && ['rows', 'ready', 'invalid', 'duplicates', 'rendered', 'failed', 'cancelled', 'queued'].every((k) => Number.isInteger(c[k]) && (c[k] as number) >= 0);
+  && ['rows', 'ready', 'invalid', 'duplicates', 'rendered', 'failed', 'cancelled', 'queued'].every((k) => Number.isInteger(c[k]) && (c[k] as number) >= 0)
+  && (c.awaiting === undefined || (Number.isInteger(c.awaiting) && (c.awaiting as number) >= 0));
 const originOf = (url: string): string | null => { try { return new URL(url).origin; } catch { return null; } };
 const isDelivery = (d: unknown): d is RowDelivery => {
   if (!isRecord(d) || !str(d.url, 4096) || !str(d.mimeType, 100) || !str(d.extension, 10)) return false;
@@ -473,6 +508,24 @@ export function validatePayload(type: BridgeMessageType, p: unknown): string | n
     case 'retry-row':
       if (p.all !== undefined) return p.all === true && Object.keys(p).length === 1 ? null : 'bad retry-row';
       return Number.isInteger(p.rowIndex) && (p.rowIndex as number) >= 0 && (p.aspect === undefined || isAspect(p.aspect)) ? null : 'bad retry-row';
+    case 'render-rows': {
+      if (p.next !== undefined) return Object.keys(p).length === 1 && Number.isInteger(p.next) && (p.next as number) >= 1 && (p.next as number) <= MAX_BRIDGE_ROWS ? null : 'bad render-rows';
+      return Object.keys(p).length === 1 && Array.isArray(p.rowIndexes) && p.rowIndexes.length >= 1 && p.rowIndexes.length <= MAX_BRIDGE_ROWS
+        && p.rowIndexes.every((n) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < MAX_BRIDGE_ROWS) ? null : 'bad render-rows';
+    }
+    case 'projects': {
+      if (p.state !== 'saving' && p.state !== 'done') return 'bad projects state';
+      for (const k of ['total', 'created', 'failed']) if (!Number.isInteger(p[k]) || (p[k] as number) < 0 || (p[k] as number) > MAX_BRIDGE_ROWS) return 'bad projects counts';
+      if (!Array.isArray(p.items) || p.items.length > MAX_BRIDGE_ROWS) return 'bad projects items';
+      for (const i of p.items) {
+        if (!isRecord(i) || !Number.isInteger(i.rowIndex) || (i.rowIndex as number) < 0 || typeof i.label !== 'string' || i.label.length > 300) return 'bad project item';
+        if (!Array.isArray(i.aspects) || i.aspects.length > VIDEO_ASPECTS.length || !i.aspects.every(isAspect)) return 'bad project item aspects';
+        if (!(i.projectId === null || str(i.projectId, 128)) || !(i.projectUrl === null || (str(i.projectUrl, 2048) && urlSchemeOf(i.projectUrl as string) === 'https'))) return 'bad project item link';
+        if (i.error !== undefined && !(typeof i.error === 'string' && i.error.length <= 300)) return 'bad project item error';
+        if (typeof i.approved !== 'boolean') return 'bad project item approved';
+      }
+      return null;
+    }
     case 'start-batch': {
       if (!str(p.masterId, 128) || !isMode(p.mode)) return 'bad masterId or mode';
       if (!Array.isArray(p.aspectRatios) || p.aspectRatios.length === 0 || p.aspectRatios.length > VIDEO_ASPECTS.length
@@ -495,6 +548,8 @@ export function validatePayload(type: BridgeMessageType, p: unknown): string | n
         for (const [k, v] of entries) if (k.length > 64 || typeof v !== 'string' || v.length > MAX_CELL_LENGTH) return 'row cells must be short strings';
       }
       if (p.nameBase !== undefined && !(typeof p.nameBase === 'string' && p.nameBase.length <= 200)) return 'bad nameBase';
+      if (p.renderFirst !== undefined && !(Number.isInteger(p.renderFirst) && (p.renderFirst as number) >= 0 && (p.renderFirst as number) <= MAX_BRIDGE_ROWS)) return 'bad renderFirst';
+      if (p.renderRows !== undefined && !(Array.isArray(p.renderRows) && p.renderRows.length <= MAX_BRIDGE_ROWS && p.renderRows.every((n) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < MAX_BRIDGE_ROWS))) return 'bad renderRows';
       return null;
     }
     case 'capabilities': {

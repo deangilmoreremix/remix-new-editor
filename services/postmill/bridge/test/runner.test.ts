@@ -414,7 +414,7 @@ describe('dialog gaps: retry cancelled / all, status, download URL', () => {
   it('advertises the status and retry-all features', async () => {
     const rig = await makeRig();
     await hello(rig, { now: rig.clock.t });
-    expect(rig.of('capabilities')[0].payload.features).toEqual(['status', 'retry-all']);
+    expect(rig.of('capabilities')[0].payload.features).toEqual(['status', 'retry-all', 'render-rows']);
   });
 
   it('retry-all re-renders every failed and cancelled row, never a finished one', async () => {
@@ -545,5 +545,80 @@ describe('dialog gaps: retry cancelled / all, status, download URL', () => {
         expect(storageDownloadUrl(bad, 'a.mp4'), bad).toBeNull();
       }
     });
+  });
+});
+
+describe('saved projects and approval (projects created vs videos rendered)', () => {
+  const saveAll = (log: number[] = []) => async (ctx: { projects: Array<{ rowIndex: number; label: string }>; signal: AbortSignal }) => {
+    return ctx.projects.map((p) => { log.push(p.rowIndex); return { rowIndex: p.rowIndex, projectId: `proj-${p.rowIndex}`, projectUrl: `https://smartvid.app/social?openBulkProject=proj-${p.rowIndex}` }; });
+  };
+  const lastCounts = (rig: Rig) => rig.of('progress').at(-1)!.payload.counts;
+  const projectsOf = (rig: Rig) => rig.of('projects').map((m) => m.payload);
+
+  it('announces the projects feature only when the host can save projects', async () => {
+    const without = await makeRig();
+    await hello(without);
+    expect(without.of('capabilities')[0].payload.features).not.toContain('projects');
+    const withSave = await makeRig({ saveProjects: saveAll() as never });
+    await hello(withSave);
+    expect(withSave.of('capabilities')[0].payload.features).toContain('projects');
+  });
+
+  it('renderFirst:0 saves every project and renders nothing; render-rows then renders only the asked rows, in order', async () => {
+    const log: number[] = [];
+    const rig = await makeRig({ saveProjects: saveAll(log) as never });
+    const token = await startedBatch(rig, startPayload({ rows: rows(5), renderFirst: 0 }));
+    expect(log).toEqual([0, 1, 2, 3, 4]);
+    const last = projectsOf(rig).at(-1)!;
+    expect(last).toMatchObject({ state: 'done', total: 5, created: 5, failed: 0 });
+    expect(rig.exporter.calls).toHaveLength(0);
+    expect(lastCounts(rig)).toMatchObject({ rendered: 0, awaiting: 5, queued: 0 });
+    await rig.send(envelope('render-rows', { next: 2 }, { token, now: rig.clock.t }));
+    await rig.host.whenIdle();
+    expect(rig.exporter.calls.map((c) => c.label)).toEqual(['Biz 1', 'Biz 2']);
+    expect(lastCounts(rig)).toMatchObject({ rendered: 2, awaiting: 3 });
+    await rig.send(envelope('render-rows', { rowIndexes: [4] }, { token, now: rig.clock.t }));
+    await rig.host.whenIdle();
+    expect(rig.exporter.calls.map((c) => c.label)).toEqual(['Biz 1', 'Biz 2', 'Biz 5']);
+  });
+
+  it('renderFirst:N renders only the first N rows after the projects exist; a row that cannot be saved still renders', async () => {
+    const rig = await makeRig({ saveProjects: (async (ctx: { projects: Array<{ rowIndex: number }> }) => ctx.projects.map((p) => (p.rowIndex === 1 ? { rowIndex: 1, projectId: null, projectUrl: null, error: 'Sign in again to save the project.' } : { rowIndex: p.rowIndex, projectId: `p${p.rowIndex}`, projectUrl: `https://smartvid.app/social?openBulkProject=p${p.rowIndex}` }))) as never });
+    await startedBatch(rig, startPayload({ rows: rows(4), renderFirst: 2 }));
+    expect(projectsOf(rig).at(-1)).toMatchObject({ created: 3, failed: 1 });
+    expect(rig.exporter.calls.map((c) => c.label)).toEqual(['Biz 1', 'Biz 2']);
+    expect(lastCounts(rig)).toMatchObject({ rendered: 2, awaiting: 2 });
+  });
+
+  it('without renderFirst every row renders as before', async () => {
+    const rig = await makeRig({ saveProjects: saveAll() as never });
+    await startedBatch(rig, startPayload({ rows: rows(3) }));
+    expect(rig.exporter.calls).toHaveLength(3);
+    expect(lastCounts(rig)).toMatchObject({ rendered: 3 });
+  });
+
+  it('cancel leaves rows that were never approved untouched (still awaiting, not cancelled)', async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => { release = r; });
+    const rig = await makeRig({ saveProjects: saveAll() as never, exporter: fakeExporter({ hold: async (signal) => { await Promise.race([gate, new Promise<void>((r) => signal.addEventListener('abort', () => r()))]); } }) });
+    const token = await rig.token();
+    await rig.send(envelope('start-batch', startPayload({ rows: rows(5), renderFirst: 3 }), { token, now: rig.clock.t }));
+    await new Promise((r) => setTimeout(r, 20));
+    await rig.send(envelope('cancel', {}, { token, now: rig.clock.t }));
+    release();
+    await rig.host.whenIdle();
+    const counts = lastCounts(rig);
+    expect(counts.awaiting).toBe(2);
+    expect(counts.cancelled).toBeGreaterThanOrEqual(1);
+  });
+
+  it('the host-page control API cancels, retries and renders without a token', async () => {
+    const rig = await makeRig({ saveProjects: saveAll() as never });
+    await startedBatch(rig, startPayload({ rows: rows(3), renderFirst: 0 }));
+    expect(rig.host.control.has(BATCH)).toBe(true);
+    expect(rig.host.control.renderRows(BATCH, { next: 1 }).ok).toBe(true);
+    await rig.host.whenIdle();
+    expect(rig.exporter.calls).toHaveLength(1);
+    expect(rig.host.control.has('nope')).toBe(false);
   });
 });

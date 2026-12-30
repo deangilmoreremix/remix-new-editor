@@ -56,6 +56,11 @@ export interface HostBridgeOptions {
    * It runs only for a batch whose verified token carries the `generate` scope and a spend authorization.
    */
   generate?: HostRuntime<PreviewInputProps>['generate'];
+  /**
+   * One editable SmartVideo project per row through the host's existing saved-project store (shared/personalization/bulkProjects.ts).
+   * Omit and the host reports no projects (the dialog then shows only videos, as before).
+   */
+  saveProjects?: HostRuntime<PreviewInputProps>['saveProjects'];
   onEvent?: HostRuntime<PreviewInputProps>['onEvent'];
 }
 
@@ -85,6 +90,7 @@ export function createHostBridge(o: HostBridgeOptions): RenderBridgeHost {
     requestNativePublish: o.requestNativePublish,
     requestNativeAction: o.requestNativeAction,
     generate: o.generate,
+    saveProjects: o.saveProjects,
     onEvent: o.onEvent,
   };
   return createRenderBridgeHost(runtime);

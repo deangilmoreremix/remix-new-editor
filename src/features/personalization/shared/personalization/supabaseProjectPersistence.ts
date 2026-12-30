@@ -134,6 +134,11 @@ export interface PersonalizationProjectState {
   status?: string
   ctaHeadline?: string | null
   callToAction?: string | null
+  /** The business details of the row (Bulk Create projects keep them in the `client` column); absent for every other project. */
+  businessName?: string | null
+  offer?: string | null
+  phone?: string | null
+  website?: string | null
   generationSettings?: Record<string, unknown>
   aiAssistState?: Record<string, unknown>
   // Guided Simple Mode + free Remotion preview (optional so projects saved
@@ -327,6 +332,10 @@ export function projectStateFromRow(row: unknown): PersonalizationProjectState |
     status: asString(r.status) ?? 'idle',
     ctaHeadline: asString(r.ctaHeadline) ?? asString(client.ctaHeadline) ?? null,
     callToAction: asString(r.callToAction) ?? asString(client.callToAction) ?? null,
+    ...(asString(client.businessName) ? { businessName: asString(client.businessName) } : {}),
+    ...(asString(client.offer) ? { offer: asString(client.offer) } : {}),
+    ...(asString(client.phone) ? { phone: asString(client.phone) } : {}),
+    ...(asString(client.website) ? { website: asString(client.website) } : {}),
     generationSettings,
     aiAssistState: isEnvelope ? asRecord(generation.aiAssistState) : {},
     previewSettings: (previewSettings as PersonalizationPreviewSettings | null | undefined) ?? null,
@@ -366,6 +375,10 @@ export function projectRowFromState(state: PersonalizationProjectState): SavedPr
       clientId: state.clientId ?? null,
       ctaHeadline: state.ctaHeadline ?? null,
       callToAction: state.callToAction ?? null,
+      ...(state.businessName ? { businessName: state.businessName } : {}),
+      ...(state.offer ? { offer: state.offer } : {}),
+      ...(state.phone ? { phone: state.phone } : {}),
+      ...(state.website ? { website: state.website } : {}),
     },
     assets: {
       identityAssetIds: state.identityAssetIds ?? [],

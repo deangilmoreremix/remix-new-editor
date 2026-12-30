@@ -1,0 +1,71 @@
+// @vitest-environment jsdom
+import React, { act } from 'react'
+import { describe, expect, it, vi, beforeAll, afterEach } from 'vitest'
+import { createRoot } from 'react-dom/client'
+import { BulkBatchPanel, viewOfBatch } from '../BulkBatchPanel'
+import type { BatchRecord } from '../bulkBatchStore'
+
+beforeAll(() => { (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true })
+
+const item = (rowIndex: number, status: string, over: Record<string, unknown> = {}) => ({ id: `m1:${rowIndex}:16:9`, projectId: `m1:${rowIndex}`, rowIndex, aspect: '16:9', label: `Biz ${rowIndex + 1}`, status, progress: status === 'done' ? 1 : 0, attempts: 0, error: null, ...over })
+const project = (rowIndex: number, over: Record<string, unknown> = {}) => ({ id: `m1:${rowIndex}`, rowIndex, label: `Biz ${rowIndex + 1}`, ready: true, issues: [], duplicateOf: null, savedId: `p${rowIndex}`, ...over })
+const batch = (items: unknown[], projects: unknown[], over: Record<string, unknown> = {}) => ({ batchId: 'b1', createdAt: 1, updatedAt: 2, items, projects, bridge: { origin: 'https://s.test' }, ...over }) as unknown as BatchRecord
+
+describe('viewOfBatch', () => {
+  it('counts projects created apart from videos rendered, and shows rows that were never approved as not rendered yet', () => {
+    const v = viewOfBatch(batch(
+      [item(0, 'done', { delivery: { url: 'https://cdn.test/0.mp4' } }), item(1, 'queued'), item(2, 'queued', { approved: true }), item(3, 'failed', { error: 'logo' })],
+      [0, 1, 2, 3].map((i) => project(i)), { renderAll: false },
+    ))
+    expect(v).toMatchObject({ projects: 4, rendered: 1, awaiting: 1, waiting: 1, failed: 1 })
+    expect(v.rows.map((r) => r.state)).toEqual(['rendered', 'awaiting', 'waiting', 'failed'])
+    expect(v.rows[0].videoUrl).toBe('https://cdn.test/0.mp4')
+    expect(v.rows[0].projectId).toBe('p0')
+  })
+
+  it('with renderAll every queued row is just waiting', () => {
+    const v = viewOfBatch(batch([item(0, 'queued'), item(1, 'queued')], [project(0), project(1)]))
+    expect(v.awaiting).toBe(0)
+    expect(v.waiting).toBe(2)
+  })
+})
+
+describe('BulkBatchPanel', () => {
+  const mounted: Array<{ root: ReturnType<typeof createRoot>; el: HTMLElement }> = []
+  afterEach(() => { for (const { root, el } of mounted.splice(0)) { act(() => root.unmount()); el.remove() } })
+  const mount = async (store: unknown, engine: unknown, onOpenProject = vi.fn()) => {
+    const el = document.createElement('div'); document.body.appendChild(el)
+    const root = createRoot(el); mounted.push({ root, el })
+    await act(async () => { root.render(<BulkBatchPanel store={store as never} engine={engine as never} onOpenProject={onOpenProject} pollMs={100000} />) })
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)) })
+    return { el, onOpenProject }
+  }
+  const storeOf = (b: BatchRecord) => ({ listBatches: async () => [{ batchId: b.batchId, updatedAt: 2, projects: b.projects.length }], loadBatch: async () => b })
+
+  it('shows the history after a reload with separate counts, Open project and Open video links', async () => {
+    const b = batch([item(0, 'done', { delivery: { url: 'https://cdn.test/0.mp4' } }), item(1, 'queued')], [project(0), project(1)], { renderAll: false })
+    const { el, onOpenProject } = await mount(storeOf(b), null)
+    expect(el.querySelector('[data-count="projects"]')?.textContent).toBe('2 projects created')
+    expect(el.querySelector('[data-count="rendered"]')?.textContent).toBe('1 videos rendered')
+    expect(el.querySelector('a[href="https://cdn.test/0.mp4"]')?.textContent).toBe('Open video')
+    const open = [...el.querySelectorAll('button')].find((x) => x.textContent === 'Open project')!
+    act(() => open.click())
+    expect(onOpenProject).toHaveBeenCalledWith('p0')
+  })
+
+  it('Render next adopts a batch the host does not hold, then renders the asked rows', async () => {
+    const b = batch([item(0, 'queued'), item(1, 'queued')], [project(0), project(1)], { renderAll: false })
+    const engine = { adopt: vi.fn(async () => true), control: { has: vi.fn(() => false), cancel: vi.fn(), retry: vi.fn(), renderRows: vi.fn(() => ({ ok: true })) } }
+    const { el } = await mount(storeOf(b), engine)
+    const go = [...el.querySelectorAll('button')].find((x) => x.textContent === 'Render')
+    expect(go).toBeTruthy()
+    await act(async () => { go!.click() })
+    expect(engine.adopt).toHaveBeenCalledWith('b1')
+    expect(engine.control.renderRows).toHaveBeenCalledWith('b1', { next: 5 })
+  })
+
+  it('shows nothing when there is no stored batch', async () => {
+    const { el } = await mount({ listBatches: async () => [], loadBatch: async () => null }, null)
+    expect(el.querySelector('[data-bulk-batch-panel]')).toBeNull()
+  })
+})

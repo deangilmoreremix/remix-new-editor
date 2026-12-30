@@ -31,7 +31,7 @@ export type VerifyResult =
   | { ok: false; code: BridgeErrorCode; detail?: string };
 
 const SCOPE_FOR: Record<PostmillToHostType, BridgeScope | null> = {
-  hello: null, 'start-batch': 'render', cancel: 'render', 'retry-row': 'render', status: 'render',
+  hello: null, 'start-batch': 'render', cancel: 'render', 'retry-row': 'render', 'render-rows': 'render', status: 'render',
   // Read-only and answered to the asking origin only; like `hello` it carries no token. The exact-origin allow-list, the envelope checks
   // and the replay cache still apply in full.
   'channels.request': null,

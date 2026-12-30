@@ -22,7 +22,7 @@ import {
 } from '../../../../../services/postmill/bridge/src/protocol'
 import {
   type ExportOptionsLike, type ExportResultLike, type HostRuntime, type QueueFactoryOptions, type QueueLike, type RenderBridgeHost,
-  type ReplyTarget, createRenderBridgeHost,
+  type ReplyTarget, type SavedProjectResult, createRenderBridgeHost,
 } from '../../../../../services/postmill/bridge/src/runner'
 import { type HostVerifier, type HostVerifierConfig, type VerifyResult, createHostVerifier } from '../../../../../services/postmill/bridge/src/verifier'
 import { createBulkRenderQueue } from './bulkRenderQueue'
@@ -65,6 +65,11 @@ export interface PostmillHostEngineOptions {
   requestNativePublish?: HostRuntime<PreviewInputProps>['requestNativePublish']
   /** PORT-FIX-02 phase 2c: answers `action.request` (approved remote delete of ONE post). */
   requestNativeAction?: HostRuntime<PreviewInputProps>['requestNativeAction']
+  /**
+   * One editable SmartVideo project per row (bulkProjects.ts `createSaveBulkProjects`). The engine remembers each saved project in the batch
+   * record, so a resumed batch does not save (or look up) them again. Omit and the batch has videos only.
+   */
+  saveProjects?: HostRuntime<PreviewInputProps>['saveProjects']
   onStoreError?: (message: string) => void
   now?: () => number
 }
@@ -106,6 +111,41 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
       return result
     },
   }
+
+  /** Keeps the https link of each uploaded video in the batch record (a reloaded page can still offer "Open video"). */
+  const upload: NonNullable<HostRuntime<PreviewInputProps>['upload']> = async (blob, meta) => {
+    const out = await o.upload(blob, meta)
+    const persistence = persistences.get(meta.batchId)
+    const suffix = `@${meta.aspect}`
+    persistence?.update((b) => ({
+      ...b,
+      items: b.items.map((i) => (i.rowIndex === meta.rowIndex && i.id.endsWith(suffix) ? { ...i, delivery: { url: out.url, ...(out.downloadUrl ? { downloadUrl: out.downloadUrl } : {}) } } : i)),
+    }))
+    return out
+  }
+
+  const saveProjects: HostRuntime<PreviewInputProps>['saveProjects'] = o.saveProjects ? async (ctx) => {
+    const persistence = persistences.get(ctx.batchId)
+    const known = new Map((persistence?.current().projects ?? []).filter((p) => p.savedId).map((p) => [p.rowIndex, p]))
+    const results: SavedProjectResult[] = []
+    const remember = (r: SavedProjectResult) => {
+      if (!r.projectId) return
+      persistence?.update((b) => ({ ...b, projects: b.projects.map((p) => (p.rowIndex === r.rowIndex ? { ...p, savedId: r.projectId!, projectUrl: r.projectUrl } : p)) }))
+    }
+    // A resumed batch already has these: report them again without asking the store.
+    const todo = ctx.projects.filter((p) => {
+      const have = known.get(p.rowIndex)
+      if (!have) return true
+      const r = { rowIndex: p.rowIndex, projectId: have.savedId!, projectUrl: have.projectUrl ?? null }
+      results.push(r); ctx.onSaved(r)
+      return false
+    })
+    if (todo.length > 0) {
+      const saved = await o.saveProjects!({ ...ctx, projects: todo, onSaved: (r) => { remember(r); ctx.onSaved(r) } })
+      for (const r of saved) { remember(r); if (!results.some((x) => x.rowIndex === r.rowIndex)) results.push(r) }
+    }
+    return results
+  } : undefined
 
   const exportVideo = o.exportVideo ?? ((x: ExportOptionsLike<PreviewInputProps>) => exportPersonalizedVideo(x) as Promise<ExportResultLike>)
   const storeError = (m: string) => { o.onStoreError?.(m) }
@@ -158,10 +198,17 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
           fieldMap: built.map, rows: built.rows, projects: expanded,
           bridge: { appId: ctx.appId, origin: ctx.origin, aspects: [...ctx.payload.aspectRatios] }, ...(built.generation ? { generation: built.generation } : {}), now: now(),
         })
+        // Without `renderFirst` every row is approved from the start (the original behaviour); otherwise only rows the person approves render.
+        batch.renderAll = ctx.payload.renderFirst === undefined && ctx.payload.renderRows === undefined
         startPersistence(batch)
         void o.store.saveBatch(batch).catch((e) => storeError(String(e)))
       },
-      start: (opts) => queue.start(opts),
+      start: (opts) => {
+        // Rendering an item is the person's approval of it: remember which rows were approved, so a reload resumes only those.
+        const ids = opts?.ids ? new Set(opts.ids) : null
+        persistence?.update((b) => ({ ...b, items: b.items.map((i) => (i.status === 'queued' && (!ids || ids.has(i.id)) ? { ...i, approved: true } : i)) }))
+        return queue.start(opts)
+      },
       cancel: () => queue.cancel(),
       retry: (ids) => queue.retry(ids),
       isRunning: () => queue.isRunning(),
@@ -192,8 +239,10 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
       return createDurableQueue(built, options)
     },
     exportVideo,
-    upload: o.upload,
-    postTo: o.postTo ?? ((source, message, origin) => (source as Window).postMessage(message, origin)),
+    upload,
+    saveProjects,
+    // A resumed batch has no dialog window to report to (source null): it still renders and saves, it just has nobody to tell.
+    postTo: o.postTo ?? ((source, message, origin) => { if (source) (source as Window).postMessage(message, origin) }),
     onEvent: o.onEvent,
     discoverChannels: o.discoverChannels,
     requestNativePublish: o.requestNativePublish,
@@ -209,6 +258,31 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
   }
   const host: RenderBridgeHost = createRenderBridgeHost(runtime)
 
+  /** Rows the person approved for rendering, or undefined when every row was (every older batch). */
+  const approvedRowsOf = (b: BatchRecord): number[] | undefined => (b.renderAll === false ? [...new Set(b.items.filter((i) => i.approved).map((i) => i.rowIndex))] : undefined)
+  const needsRender = (b: BatchRecord): boolean => b.items.some((i) => (i.status === 'queued' || i.status === 'rendering') && (b.renderAll !== false || i.approved === true))
+  const needsProjects = (b: BatchRecord): boolean => !!o.saveProjects && b.projects.some((p) => p.ready && !p.duplicateOf && !p.savedId)
+
+  /** Recovers a stored batch and feeds the host the same `start-batch` the dialog once sent (verified internally, matched by identity). */
+  async function reopen(batchId: string, target: ReplyTarget, renderRows: number[] | undefined): Promise<ResumeReport['resumed']> {
+    const recovered = await loadAndRecoverBatch(o.store, batchId, { ownerId, staleAfterMs: 0 })
+    if (!recovered?.batch.bridge) return null
+    const batch = recovered.batch
+    const meta = { batchId: batch.batchId, appId: batch.bridge!.appId, origin: batch.bridge!.origin }
+    const payload: StartBatchPayload = {
+      masterId: batch.masterId, mode: 'free', aspectRatios: batch.bridge!.aspects as VideoAspect[],
+      fieldMap: batch.fieldMap as StartBatchPayload['fieldMap'], rows: batch.rows,
+      ...(renderRows !== undefined ? { renderRows } : {}),
+    }
+    const message = buildEnvelope('start-batch', meta.appId, meta.batchId, payload, { now: now() })
+    starts.set(message.payload.rows, { ...meta, payload: message.payload, resume: batch })
+    const data = {}
+    internal.set(data, { ok: true, message: message as never, claims: null, origin: meta.origin })
+    await host.handleEvent({ origin: meta.origin, data, source: target.source })
+    if (!host.control.has(meta.batchId)) return null
+    return { batchId: meta.batchId, pendingItems: batch.items.filter((i) => i.status === 'queued').length, doneItems: batch.items.filter((i) => i.status === 'done').length, recovery: recovered.report }
+  }
+
   return {
     host,
     attach: (win: Parameters<RenderBridgeHost['attach']>[0]) => host.attach(win),
@@ -218,9 +292,10 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
     persistenceErrors: () => [...persistences.values()].flatMap((p) => p.errors()),
     /**
      * After a page reload: find the newest unfinished batch of this bridge in the store, recover it and carry on rendering what is
-     * left, reporting to `reattach(...)`'s window (the Postmill dialog that is still open). A Hybrid / Full batch resumes too: its rows
-     * already hold the generated asset URLs, so it is resumed as a render-only batch and never generates (or pays) again. A batch with
-     * nothing left to render (finished, cancelled or failed rows only) is left alone.
+     * left, reporting to `reattach(...)`'s window (the Postmill dialog that is still open, or none: the batch panel shows it). Only rows
+     * the person had approved for rendering resume; rows that only have a project keep waiting. A finished row is never rendered or
+     * uploaded again. A Hybrid / Full batch resumes too: its rows already hold the generated asset URLs, so it is resumed as a
+     * render-only batch and never generates (or pays) again. A batch with nothing left to render or save is left alone.
      */
     async resumeUnfinished(opts: { reattach: (meta: { batchId: string; appId: BridgeAppId; origin: string }) => ReplyTarget | null }): Promise<ResumeReport> {
       const report: ResumeReport = { resumed: null, skipped: [] }
@@ -228,28 +303,30 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
       for (const s of summaries) {
         const loaded = await o.store.loadBatch(s.batchId)
         if (!loaded?.bridge) continue
-        if (!loaded.items.some((i) => i.status === 'queued' || i.status === 'rendering')) continue
+        if (host.control.has(loaded.batchId)) continue
+        if (!needsRender(loaded) && !needsProjects(loaded)) continue
         const meta = { batchId: loaded.batchId, appId: loaded.bridge.appId, origin: loaded.bridge.origin }
         const target = opts.reattach(meta)
         if (!target) { report.skipped.push({ batchId: s.batchId, reason: 'no window to report to' }); continue }
-        const recovered = await loadAndRecoverBatch(o.store, s.batchId, { ownerId, staleAfterMs: 0 })
-        if (!recovered) continue
-        const batch = recovered.batch
-        const payload: StartBatchPayload = {
-          masterId: batch.masterId, mode: 'free', aspectRatios: batch.bridge!.aspects as VideoAspect[],
-          fieldMap: batch.fieldMap as StartBatchPayload['fieldMap'], rows: batch.rows,
-        }
-        const message = buildEnvelope('start-batch', meta.appId, meta.batchId, payload, { now: now() })
-        starts.set(message.payload.rows, { ...meta, payload: message.payload, resume: batch })
-        const data = {}
-        internal.set(data, { ok: true, message: message as never, claims: null, origin: meta.origin })
-        await host.handleEvent({ origin: meta.origin, data, source: target.source })
-        const pendingItems = batch.items.filter((i) => i.status === 'queued').length
-        report.resumed = { batchId: meta.batchId, pendingItems, doneItems: batch.items.filter((i) => i.status === 'done').length, recovery: recovered.report }
+        const done = await reopen(s.batchId, target, approvedRowsOf(loaded))
+        if (!done) continue
+        report.resumed = done
         break
       }
       return report
     },
+    /**
+     * Loads a stored batch into the host WITHOUT rendering anything (the batch panel's Retry / Render buttons need the batch to be known to
+     * the runner). Finished rows stay finished, failed and cancelled rows keep their state, projects that already exist are not saved again.
+     */
+    async adopt(batchId: string, target: ReplyTarget = { source: null, origin: '' }): Promise<boolean> {
+      if (host.control.has(batchId)) return true
+      const loaded = await o.store.loadBatch(batchId)
+      if (!loaded?.bridge) return false
+      return !!(await reopen(batchId, { source: target.source, origin: loaded.bridge.origin }, []))
+    },
+    /** The host's own controls for a batch it holds (cancel / retry / render more rows): the batch panel's buttons. */
+    control: host.control,
     whenIdle: () => host.whenIdle(),
     dispose: () => host.dispose(),
   }

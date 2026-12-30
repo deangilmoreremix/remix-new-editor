@@ -24,6 +24,9 @@ import { createBulkGenerate, createStorageGenerationCache, type GenerationKind, 
 import { bulkGenerationApprovals, type ApprovalStore } from './bulkGenerationApproval'
 import { BulkGenerationApprovalPanel } from './BulkGenerationApprovalPanel'
 import type { DurableBridgeOptions } from './postmillDurableBridge'
+import { createDefaultBatchStore, type BatchStore } from './bulkBatchStore'
+import { BulkBatchPanel, type BatchPanelEngine } from './BulkBatchPanel'
+import { createSaveBulkProjects, openBulkProject } from './bulkProjects'
 
 export type PostmillBridgeStatus = 'starting' | 'ready' | 'no-masters' | 'not-configured' | 'error'
 
@@ -74,6 +77,13 @@ export interface PostmillBulkBridgeHostProps {
    * Off by default, which keeps the in-memory bridge of hostAdapters.ts. Ignored when `startBridge` is given.
    */
   durable?: boolean | DurableBridgeOptions
+  /**
+   * One editable SmartVideo project per row, through the app's saved-project store (bulkProjects.ts). Default: the real one. `false` turns
+   * it off (the batch then has videos only). Never renders or pays for anything.
+   */
+  saveProjects?: HostBridgeOptions['saveProjects'] | false
+  /** Opens one saved project in the editor from the batch panel (default: the personalization editor, `openBulkProject`). */
+  openProject?: (projectId: string) => void
   /**
    * AG-01: answers Postmill's `channels.request` with the customer's connected MuAPI accounts (ids, platforms, names; never the key).
    * Default: the signed-in customer's own key and Clerk id through the `muapi-proxy` route (src/lib/postmill/channelDiscovery.ts), read
@@ -162,7 +172,7 @@ async function resolvePaidGeneration(option: PostmillBulkBridgeHostProps['genera
 
 const LINES: Record<PostmillBridgeStatus, string> = {
   starting: 'Getting video rendering ready for Bulk Create…',
-  ready: 'Bulk Create can render personalized videos here. Keep this tab open while a batch runs.',
+  ready: 'Bulk Create can render personalized videos here. Keep this tab open while a batch runs; if you reload it, a batch you started carries on from where it stopped.',
   'no-masters': 'Bulk Create video output needs a saved personalized video to copy. Make one in Personalizer first, then reload.',
   'not-configured': 'Personalized video output for Bulk Create is not set up on this site yet.',
   error: 'Could not get video rendering ready for Bulk Create.',
@@ -175,6 +185,9 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
   const [pendingPublish, setPendingPublish] = useState<PendingNativePublish | null>(null)
   const [pendingAction, setPendingAction] = useState<PendingNativeAction | null>(null)
   const [paid, setPaid] = useState<PaidGeneration | null>(null)
+  // Durable batches: one store shared by the bridge (which writes it) and the batch panel (which reads it).
+  const [durableStore, setDurableStore] = useState<BatchStore | null>(null)
+  const [engine, setEngine] = useState<BatchPanelEngine | null>(null)
   // One approval dialog at a time (the runner also refuses a second `publish.request` while one is open).
   const requestNativePublish = useCallback<NonNullable<HostBridgeOptions['requestNativePublish']>>(
     async (req, ctx) => {
@@ -225,15 +238,21 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
         const generation = await resolvePaidGeneration(p.generation, () => (latest.current.getApiKey ? latest.current.getApiKey() : readStoredApiKey()) || null)
         if (cancelled) return
         setPaid(generation)
+        const saveProjects = p.saveProjects === false ? undefined : (p.saveProjects ?? createSaveBulkProjects({ fetchImpl: p.fetchImpl }))
+        let store: BatchStore | null = null
         const start = p.startBridge ?? (p.durable
           ? await (async () => {
             const { startDurableHostBridge } = await import('./postmillDurableBridge')
-            const durable = p.durable === true ? {} : p.durable as DurableBridgeOptions
+            const given = p.durable === true ? {} : p.durable as DurableBridgeOptions
+            store = given.store ?? createDefaultBatchStore()
+            // A batch that was running when the page was reloaded carries on here (no dialog is needed: the strip below shows it).
+            const durable: DurableBridgeOptions = { reattach: (meta) => ({ source: null, origin: meta.origin }), ...given, store }
             return ((opts, win) => startDurableHostBridge(opts, durable, win)) as typeof StartHostBridge
           })()
           : (await import('../../../../../services/postmill/bridge/src/hostAdapters')).startHostBridge)
         if (cancelled) return
         stop = start({
+          saveProjects,
           verifier: config,
           issueToken: createTokenIssuer({
             endpoint: p.tokenEndpoint ?? POSTMILL_BRIDGE_TOKEN_ENDPOINT,
@@ -253,20 +272,25 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
             return createBrowserChannelDiscovery()(signal)
           }),
         })
+        setDurableStore(store)
+        setEngine((stop as unknown as { engine?: BatchPanelEngine } | null)?.engine ?? null)
         update(catalog.masters.length > 0 ? 'ready' : 'no-masters')
       } catch {
         update('error')
       }
     })()
-    return () => { cancelled = true; stop?.(); stop = null }
+    return () => { cancelled = true; stop?.(); stop = null; setEngine(null); setDurableStore(null) }
   }, [appId, props.config, requestNativePublish, requestNativeAction])
 
-  // Finished videos are uploaded with the customer's own storage key; without one the adapter cannot deliver an https URL.
-  const needsKey = status === 'ready' && !(props.getApiKey ? props.getApiKey() : readStoredApiKey())
+  // Free videos are stored and delivered without a MuAPI key (the uploader accepts none). A key is needed only for Hybrid and Full, which
+  // generate media with AI: say so only when this build offers them.
+  const needsKey = status === 'ready' && !!paid && !(props.getApiKey ? props.getApiKey() : readStoredApiKey())
+  const openProject = (id: string) => { if (props.openProject) props.openProject(id); else void openBulkProject(id) }
   return (
     <div data-postmill-bridge-status={status} role="status" aria-live="polite" style={{ fontSize: 12.5, color: '#a1a1aa' }}>
       {LINES[status]}
-      {needsKey ? ' Add your MuAPI key in Settings so finished videos can be delivered.' : ''}
+      {needsKey ? ' Free videos need no key. Hybrid and Full AI modes need your MuAPI key: add it in Settings.' : ''}
+      {durableStore && <BulkBatchPanel store={durableStore} engine={engine} onOpenProject={openProject} />}
       {paid && <BulkGenerationApprovalPanel catalog={paid.catalog} modelIds={paid.modelIds} store={paid.store} />}
       {pendingAction && (
         <PostmillApprovalDialog

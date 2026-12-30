@@ -70,6 +70,11 @@ export interface StartInputs {
   aspects: VideoAspect[];
   masterId: string;
   mode: FactoryModeId;
+  /**
+   * Render only this many rows now (0 = create the projects only). Needs the host's `render-rows` feature; leave out to render every row.
+   * Ignored when the host cannot approve rows later.
+   */
+  renderFirst?: number;
 }
 /** Why the Start button is disabled (empty = ready). */
 export function videoStartBlockers(i: StartInputs): string[] {
@@ -89,6 +94,7 @@ export function buildStartPayload(i: StartInputs & { sourceRows: Array<Record<st
   return {
     masterId: i.masterId, mode: i.mode, aspectRatios: i.aspects, fieldMap, rows,
     ...(i.nameBase ? { nameBase: i.nameBase.slice(0, 200) } : {}),
+    ...(i.renderFirst !== undefined && i.caps?.features?.includes('render-rows') ? { renderFirst: Math.max(0, Math.min(Math.floor(i.renderFirst), i.rowCount)) } : {}),
   };
 }
 

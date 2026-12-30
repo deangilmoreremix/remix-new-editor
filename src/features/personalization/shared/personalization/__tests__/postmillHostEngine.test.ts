@@ -25,7 +25,7 @@ const WINDOW = { name: 'postmill-window' }
 const last = <T,>(a: T[]): T | undefined => a[a.length - 1]
 const mp4 = (label: string) => new Blob([`video:${label}`], { type: 'video/mp4' })
 
-async function rig(store: BatchStore, o: { exported?: string[]; fail?: (label: string) => string | null; hold?: (label: string, signal: AbortSignal) => Promise<void> | null; extra?: readonly string[]; generate?: PostmillHostEngineOptions['generate']; spend?: { approved: true; maxJobs: number; maxSpendUsd: number } } = {}) {
+async function rig(store: BatchStore, o: { exported?: string[]; fail?: (label: string) => string | null; hold?: (label: string, signal: AbortSignal) => Promise<void> | null; extra?: readonly string[]; saveProjects?: PostmillHostEngineOptions['saveProjects']; generate?: PostmillHostEngineOptions['generate']; spend?: { approved: true; maxJobs: number; maxSpendUsd: number } } = {}) {
   const keys = await edKeys()
   const posted: Array<{ to: unknown; origin: string; message: BridgeMessage }> = []
   const exported = o.exported ?? []
@@ -52,6 +52,7 @@ async function rig(store: BatchStore, o: { exported?: string[]; fail?: (label: s
     postTo: (to, message, origin) => { posted.push({ to, origin, message }) },
     heartbeatMs: 0,
     generate: o.generate,
+    saveProjects: o.saveProjects,
   }
   const engine = createPostmillHostEngine(options)
   const token = () => signBridgeToken(keys.sign, claims({ batchId: 'batch_0123456789' }))
@@ -413,5 +414,62 @@ describe('Hybrid / Full through the durable engine (ledger-backed hook, fake pro
     expect(r.exported).toEqual([])
     expect(await store.loadBatch('batch_0123456789')).toBeNull()
     expect(r.of('error').map((m) => m.payload.code)).toEqual(['generation-failed'])
+  })
+})
+
+describe('projects per row, approval and reload (Bulk Create gaps P1 and P2)', () => {
+  const saver = (saved: number[]) => (async (ctx: { projects: Array<{ rowIndex: number }> }) => ctx.projects.map((p) => { saved.push(p.rowIndex); return { rowIndex: p.rowIndex, projectId: `00000000-0000-4000-8000-00000000000${p.rowIndex}`, projectUrl: `https://smartvid.app/social?openBulkProject=00000000-0000-4000-8000-00000000000${p.rowIndex}` } })) as unknown as PostmillHostEngineOptions['saveProjects']
+  const payload = (renderFirst?: number, names = ['Alpha', 'Bravo', 'Charlie', 'Delta']) => startPayload({ masterId: 'm1', rows: rowsOf(names), fieldMap: { ...FIELDS }, aspectRatios: ['16:9'], ...(renderFirst === undefined ? {} : { renderFirst }) })
+
+  it('saves a project per row (kept in the batch record) and renders only the approved rows; the delivery URL is stored for a later reload', async () => {
+    const store = createMemoryBatchStore()
+    const saved: number[] = []
+    const r = await rig(store, { saveProjects: saver(saved) })
+    await r.start(payload(2))
+    await r.engine.whenIdle(); await r.engine.flush()
+    expect(saved).toEqual([0, 1, 2, 3])
+    expect(r.exported.map((e) => e.split('|')[0])).toEqual(['Alpha', 'Bravo'])
+    const b = (await store.loadBatch('batch_0123456789'))!
+    expect(b.renderAll).toBe(false)
+    expect(b.projects.filter((p) => p.savedId)).toHaveLength(4)
+    expect(b.items.filter((i) => i.status === 'done').every((i) => i.delivery?.url.startsWith('https://sink.example.test/'))).toBe(true)
+    expect(b.items.filter((i) => i.status === 'queued')).toHaveLength(2)
+    expect(b.items.filter((i) => i.approved)).toHaveLength(2)
+  })
+
+  it('a reload mid-batch resumes WITHOUT a dialog: finished rows stay done, approved unfinished rows render once, unapproved rows stay projects, no project is saved twice', async () => {
+    const store = createMemoryBatchStore()
+    const saved1: number[] = []
+    const first = await rig(store, { saveProjects: saver(saved1), hold: (label) => (label === 'Charlie' ? new Promise(() => {}) : null) })
+    await first.start(payload(3))
+    for (let i = 0; i < 200 && first.exported.length < 3; i++) await new Promise((r) => setTimeout(r, 5))
+    await new Promise((r) => setTimeout(r, 30))
+    await first.engine.flush()
+    const saved2: number[] = []
+    const second = await rig(store, { saveProjects: saver(saved2) })
+    const report = await second.engine.resumeUnfinished({ reattach: (meta) => ({ source: null, origin: meta.origin }) })
+    expect(report.resumed?.batchId).toBe('batch_0123456789')
+    await second.engine.whenIdle(); await second.engine.flush()
+    expect(second.exported.map((e) => e.split('|')[0])).toEqual(['Charlie']) // Alpha and Bravo are not rendered again; Delta was never approved
+    expect(second.uploads).toEqual(['2:16:9'])
+    expect(saved2).toEqual([]) // every project already exists in the record
+    const after = (await store.loadBatch('batch_0123456789'))!
+    expect(after.items.map((i) => i.status)).toEqual(['done', 'done', 'done', 'queued'])
+  })
+
+  it('adopt() loads a stored finished batch for Render next, which renders only the asked rows once', async () => {
+    const store = createMemoryBatchStore()
+    const first = await rig(store, { saveProjects: saver([]) })
+    await first.start(payload(1))
+    await first.engine.whenIdle(); await first.engine.flush()
+    const second = await rig(store, { saveProjects: saver([]) })
+    expect(second.engine.control.has('batch_0123456789')).toBe(false)
+    expect(await second.engine.adopt('batch_0123456789')).toBe(true)
+    expect(second.exported).toEqual([])
+    expect(second.engine.control.renderRows('batch_0123456789', { next: 2 }).ok).toBe(true)
+    await second.engine.whenIdle(); await second.engine.flush()
+    expect(second.exported.map((e) => e.split('|')[0])).toEqual(['Bravo', 'Charlie'])
+    const after = (await store.loadBatch('batch_0123456789'))!
+    expect(after.items.map((i) => i.status)).toEqual(['done', 'done', 'done', 'queued'])
   })
 })

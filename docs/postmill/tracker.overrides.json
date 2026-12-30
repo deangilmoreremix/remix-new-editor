@@ -549,17 +549,30 @@
           "services/postmill/bridge/test/dialog.test.tsx",
           "services/postmill/bridge/test/engine.integration.test.ts"
         ],
-        "note": "Patched upstream dialog exercised in jsdom with stubs against the real bridge host; fake renderer. No real browser, no running Postmill frontend; host token minting and host mount not built."
+        "note": "Patched dialog exercised in jsdom with stubs against the real bridge host, and (patch 0147, remix host) in real headless Chromium on a local rig: per-row editable projects, render-N-now, Render next N, history after a reload. Static PNG creation did not finish on the rig. Not production."
       },
       "remix": {
-        "status": "dependencies-adapted",
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium on a local rig (stand-in saved-project route and upload sink): 10-row and 100-row CSV through the original dialog, 10 real MP4s (h264+aac, decode clean), cancel, selective retry, reload recovery with 0 duplicate renders, 0 MuAPI/OpenAI/Beam requests in Free mode",
+        "note": "Mounted by SocialPage with durable batch recovery and the batch history panel. Not live.",
         "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/PostmillBulkBridgeHost.tsx",
+            "symbol": "BulkBatchPanel"
+          },
           {
             "file": "services/postmill/bridge/src/hostAdapters.ts",
             "symbol": "FIELD_TARGETS_IN_STEP"
           }
         ],
-        "note": "Host adapter type-checks against this repo modules; nothing mounts the host bridge in the host app yet."
+        "tests": [
+          "src/features/personalization/shared/personalization/__tests__/PostmillBulkBridgeHost.test.tsx",
+          "src/features/personalization/shared/personalization/__tests__/postmillHostEngine.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/bulk-fix-remix/README.md",
+          "docs/postmill/evidence/bulk-fix-remix/contact-sheet-s1-10-rows.jpg"
+        ]
       },
       "ohb": {
         "status": "dependencies-adapted",
@@ -628,13 +641,52 @@
     },
     {
       "id": "PM-SV-projects-100",
-      "title": "100 editable projects per application",
+      "title": "One editable project per Bulk Create row (100 rows = 100 projects, no renders)",
       "category": "SmartVideo integration",
       "shared": {
-        "status": "not-started"
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium, original patched Bulk Create dialog (patch 0147) mounted by the real PostmillBulkBridgeHost; 100-row CSV -> exactly 100 saved projects and 0 renders; 10-row CSV -> project opened in the real editor, text layer edited, saved and persisted across a reload",
+        "note": "Remix host layer only. Local rig with a stand-in saved-project route and stand-in storage; the real Netlify function and Supabase table were not exercised. OpenHiggsBolt is unit-tested only for this item.",
+        "targets": [
+          {
+            "file": "services/postmill/bridge/src/runner.ts",
+            "symbol": "saveProjects"
+          },
+          {
+            "file": "services/postmill/patches/0147-smartvideo-bulk-create-projects-and-approval.patch",
+            "symbol": "bulk-video-render"
+          }
+        ],
+        "tests": [
+          "services/postmill/bridge/test/runner.test.ts",
+          "services/postmill/bridge/test/client.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/bulk-fix-remix/README.md",
+          "docs/postmill/evidence/bulk-fix-remix/contact-sheet-s1-10-rows.jpg"
+        ]
       },
       "remix": {
-        "status": "not-started"
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium on a local rig: 100 projects, 0 renders; project opened in the editor and edited",
+        "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/bulkProjects.ts",
+            "symbol": "createSaveBulkProjects"
+          },
+          {
+            "file": "src/features/personalization/shared/personalization/BulkBatchPanel.tsx",
+            "symbol": "BulkBatchPanel"
+          }
+        ],
+        "tests": [
+          "src/features/personalization/shared/personalization/__tests__/bulkProjects.test.ts",
+          "src/features/personalization/shared/personalization/__tests__/BulkBatchPanel.test.tsx"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/bulk-fix-remix/README.md",
+          "docs/postmill/evidence/bulk-fix-remix/contact-sheet-s1-10-rows.jpg"
+        ]
       },
       "ohb": {
         "status": "not-started"
@@ -2204,17 +2256,17 @@
           "services/postmill/deploy/test/deploy.test.mjs"
         ],
         "evidence": [
-        "docs/postmill/evidence/v2-b3a/README.md",
-        "docs/postmill/SSO_SECURITY_REVIEW.md",
-        "docs/postmill/evidence/v2-b3a/data/results-arrive.json",
-        "docs/postmill/evidence/v2-b3a/data/results-native.json",
-        "docs/postmill/evidence/v2-b3a/data/results-assertions.json",
-        "docs/postmill/evidence/v2-b3a/data/results-logout.json",
-        "docs/postmill/evidence/v2-b3a/data/redis-down.txt",
-        "docs/postmill/evidence/v2-b3a/screenshots/a1-first-time-dashboard-in-host-iframe.png",
-        "docs/postmill/evidence/v2-b3a/screenshots/a5-direct-visit-no-handoff.png",
-        "docs/postmill/evidence/v2-b3a/screenshots/c1-logout-in-iframe-returns-to-host-link.png"
-      ],
+          "docs/postmill/evidence/v2-b3a/README.md",
+          "docs/postmill/SSO_SECURITY_REVIEW.md",
+          "docs/postmill/evidence/v2-b3a/data/results-arrive.json",
+          "docs/postmill/evidence/v2-b3a/data/results-native.json",
+          "docs/postmill/evidence/v2-b3a/data/results-assertions.json",
+          "docs/postmill/evidence/v2-b3a/data/results-logout.json",
+          "docs/postmill/evidence/v2-b3a/data/redis-down.txt",
+          "docs/postmill/evidence/v2-b3a/screenshots/a1-first-time-dashboard-in-host-iframe.png",
+          "docs/postmill/evidence/v2-b3a/screenshots/a5-direct-visit-no-handoff.png",
+          "docs/postmill/evidence/v2-b3a/screenshots/c1-logout-in-iframe-returns-to-host-link.png"
+        ],
         "note": "Re-ported to v2.0.0 in B3a (see docs/postmill/SSO_SECURITY_REVIEW.md). Driven in Chromium: host iframe to /dashboard with zero clicks, no login page, no company prompt, no setup wizard (first time, returning, top-level redirect); expired, replayed, tampered, wrong-audience, wrong-key, unknown-issuer, no-jti, alg-none assertions refused; Redis down refuses a valid assertion (fail closed); native login/register/forgot/activate/verify/oauth-other-than-GENERIC routes 404 and the frontend pages bounce to the SSO start; logout revokes every Postmill session and the old cookies then give 401; same Clerk id on the two host apps gives separate users and organizations; unpaid, unverified and signed-out customers never get a URL or a user; sessions have an 8 h absolute cap and refresh does not extend it. Open items (SSO_SECURITY_REVIEW.md): no push revocation (bounded by the cap), constant audience, no rate limit on the broker, Clerk organization mapping not built. NOT verified: real Clerk, a deployed Postmill, the OpenHiggsBolt postmill-session handler (rig ran remix's for both ids), production TLS and domains."
       },
       "remix": {
@@ -2239,17 +2291,17 @@
           "services/postmill/deploy/test/deploy.test.mjs"
         ],
         "evidence": [
-        "docs/postmill/evidence/v2-b3a/README.md",
-        "docs/postmill/SSO_SECURITY_REVIEW.md",
-        "docs/postmill/evidence/v2-b3a/data/results-arrive.json",
-        "docs/postmill/evidence/v2-b3a/data/results-native.json",
-        "docs/postmill/evidence/v2-b3a/data/results-assertions.json",
-        "docs/postmill/evidence/v2-b3a/data/results-logout.json",
-        "docs/postmill/evidence/v2-b3a/data/redis-down.txt",
-        "docs/postmill/evidence/v2-b3a/screenshots/a1-first-time-dashboard-in-host-iframe.png",
-        "docs/postmill/evidence/v2-b3a/screenshots/a5-direct-visit-no-handoff.png",
-        "docs/postmill/evidence/v2-b3a/screenshots/c1-logout-in-iframe-returns-to-host-link.png"
-      ],
+          "docs/postmill/evidence/v2-b3a/README.md",
+          "docs/postmill/SSO_SECURITY_REVIEW.md",
+          "docs/postmill/evidence/v2-b3a/data/results-arrive.json",
+          "docs/postmill/evidence/v2-b3a/data/results-native.json",
+          "docs/postmill/evidence/v2-b3a/data/results-assertions.json",
+          "docs/postmill/evidence/v2-b3a/data/results-logout.json",
+          "docs/postmill/evidence/v2-b3a/data/redis-down.txt",
+          "docs/postmill/evidence/v2-b3a/screenshots/a1-first-time-dashboard-in-host-iframe.png",
+          "docs/postmill/evidence/v2-b3a/screenshots/a5-direct-visit-no-handoff.png",
+          "docs/postmill/evidence/v2-b3a/screenshots/c1-logout-in-iframe-returns-to-host-link.png"
+        ],
         "note": "Run with this repo's postmill-session function and broker on the v2.0.0 rig; simulated Clerk."
       },
       "ohb": {
@@ -2274,17 +2326,17 @@
           "services/postmill/deploy/test/deploy.test.mjs"
         ],
         "evidence": [
-        "docs/postmill/evidence/v2-b3a/README.md",
-        "docs/postmill/SSO_SECURITY_REVIEW.md",
-        "docs/postmill/evidence/v2-b3a/data/results-arrive.json",
-        "docs/postmill/evidence/v2-b3a/data/results-native.json",
-        "docs/postmill/evidence/v2-b3a/data/results-assertions.json",
-        "docs/postmill/evidence/v2-b3a/data/results-logout.json",
-        "docs/postmill/evidence/v2-b3a/data/redis-down.txt",
-        "docs/postmill/evidence/v2-b3a/screenshots/a1-first-time-dashboard-in-host-iframe.png",
-        "docs/postmill/evidence/v2-b3a/screenshots/a5-direct-visit-no-handoff.png",
-        "docs/postmill/evidence/v2-b3a/screenshots/c1-logout-in-iframe-returns-to-host-link.png"
-      ],
+          "docs/postmill/evidence/v2-b3a/README.md",
+          "docs/postmill/SSO_SECURITY_REVIEW.md",
+          "docs/postmill/evidence/v2-b3a/data/results-arrive.json",
+          "docs/postmill/evidence/v2-b3a/data/results-native.json",
+          "docs/postmill/evidence/v2-b3a/data/results-assertions.json",
+          "docs/postmill/evidence/v2-b3a/data/results-logout.json",
+          "docs/postmill/evidence/v2-b3a/data/redis-down.txt",
+          "docs/postmill/evidence/v2-b3a/screenshots/a1-first-time-dashboard-in-host-iframe.png",
+          "docs/postmill/evidence/v2-b3a/screenshots/a5-direct-visit-no-handoff.png",
+          "docs/postmill/evidence/v2-b3a/screenshots/c1-logout-in-iframe-returns-to-host-link.png"
+        ],
         "note": "Same patch and broker as remix. Browser run used remix's postmill-session handler for the go app id; the OHB handler still needs its own run against the v2.0.0 rig (open item F11 in SSO_SECURITY_REVIEW.md)."
       }
     },
@@ -3285,7 +3337,7 @@
           "docs/postmill/evidence/ui-parity-v2/data/login-locales.json",
           "docs/postmill/evidence/ui-parity-v2/diff-overlays/U3-composer-repeat-wrap-1440.webp",
           "docs/postmill/evidence/ui-parity-v2/diff-overlays/U1-agents-thread-list-missing.webp",
-        "docs/postmill/evidence/v2-patch-0013/README.md"
+          "docs/postmill/evidence/v2-patch-0013/README.md"
         ]
       },
       "remix": {
@@ -3372,7 +3424,7 @@
           "docs/postmill/evidence/v2-patch-0013/README.md",
           "docs/postmill/evidence/v2-patch-0013/db-0004/REVIEW_PACKAGE.md",
           "docs/postmill/evidence/v2-patch-0013/db-0004/rehearsal-0004.txt",
-            "docs/postmill/evidence/v2-patch-0013/runtime/runtime-ddl-check.txt",
+          "docs/postmill/evidence/v2-patch-0013/runtime/runtime-ddl-check.txt",
           "docs/postmill/evidence/v2-patch-0013/runtime/thread-cycle-after-0004.txt",
           "docs/postmill/evidence/v2-patch-0013/browser/repeat-summary.json",
           "docs/postmill/evidence/v2-patch-0013/browser/data-switch-on.json",
@@ -3643,7 +3695,7 @@
         "status": "not-started"
       }
     },
-{
+    {
       "id": "PM-SV-agent-draft-only",
       "title": "Drafts only for every automated content-creation path (PORT-FIX-04 part B, patch 0091): service-level clamp for MCP, API, CLI and autopost, agent schedule tool, date-only reschedule, no self-approval, public status route",
       "category": "SmartVideo integration",
