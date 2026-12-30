@@ -575,14 +575,25 @@
         ]
       },
       "ohb": {
-        "status": "dependencies-adapted",
+        "status": "unit-tested",
+        "note": "Editable projects per row, per-row approval, delivery link kept, batch history panel and truthful strip wording are unit-tested here (patch 0147 shared with remix, where they were browser-verified on a local rig). Automatic resume of a running batch after a reload was not ported; this repo keeps its start-again recovery.",
         "targets": [
+          {
+            "file": "src/shared/personalization/PostmillBulkBridgeHost.tsx",
+            "symbol": "BulkBatchPanel"
+          },
           {
             "file": "services/postmill/bridge/src/hostAdapters.ts",
             "symbol": "FIELD_TARGETS_IN_STEP"
           }
         ],
-        "note": "Host adapter type-checks against this repo modules; nothing mounts the host bridge in the host app yet."
+        "tests": [
+          "src/shared/personalization/__tests__/PostmillBulkBridgeHost.test.tsx",
+          "src/shared/personalization/__tests__/postmillBatchBridge.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/bulk-fix-ohb/README.md"
+        ]
       }
     },
     {
@@ -646,7 +657,7 @@
       "shared": {
         "status": "browser-verified",
         "verifiedWith": "real headless Chromium, original patched Bulk Create dialog (patch 0147) mounted by the real PostmillBulkBridgeHost; 100-row CSV -> exactly 100 saved projects and 0 renders; 10-row CSV -> project opened in the real editor, text layer edited, saved and persisted across a reload",
-        "note": "Remix host layer only. Local rig with a stand-in saved-project route and stand-in storage; the real Netlify function and Supabase table were not exercised. OpenHiggsBolt is unit-tested only for this item.",
+        "note": "Remix host layer: browser-verified on a local rig (real headless Chromium, stand-in saved-project route and upload sink; evidence docs/postmill/evidence/bulk-fix-remix). OpenHiggsBolt host layer: unit-tested only (docs/postmill/evidence/bulk-fix-ohb). The real Netlify function and Supabase table were not exercised.",
         "targets": [
           {
             "file": "services/postmill/bridge/src/runner.ts",
@@ -689,7 +700,25 @@
         ]
       },
       "ohb": {
-        "status": "not-started"
+        "status": "unit-tested",
+        "note": "Unit and integration specs only; no browser run of this repository's host (see the evidence README).",
+        "targets": [
+          {
+            "file": "src/shared/personalization/bulkProjects.ts",
+            "symbol": "createSaveBulkProjects"
+          },
+          {
+            "file": "src/shared/personalization/postmillBatchBridge.ts",
+            "symbol": "saveProjects"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/__tests__/bulkProjects.test.ts",
+          "src/shared/personalization/__tests__/postmillBatchBridge.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/bulk-fix-ohb/README.md"
+        ]
       }
     },
     {

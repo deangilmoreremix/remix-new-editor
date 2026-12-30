@@ -28,3 +28,11 @@ Found by a real-browser run and fixed in the remix host layer (evidence: `docs/p
 * **Recovery.** `SocialPage` now mounts the bridge with `durable: true` and a `reattach` (the cause of "nothing resumed": the durable starter only resumes a batch when a `reattach` is supplied, and none ever was, nor was the delivery URL stored). A reload keeps finished rows, re-queues the unfinished ones sequentially, never renders a finished row again, and the batch history panel (`BulkBatchPanel`) shows the rows with Open project / Open video / Retry / Render / Cancel.
 * **Wording.** The strip no longer says a MuAPI key is needed to deliver finished videos (uploads need none); the key is mentioned only when a paid mode is offered. The video-mode intro no longer says "editable design variations".
 * No schema change: the project is an ordinary `personalization_saved_projects` row (`originStudio: bulk-create-agent`, `source.id: bulk:<batch>`), with the business details in its existing `client` JSON.
+
+Per host (the code differs, the dialog patch and the bridge are shared byte for byte):
+
+| Host | Projects, approval, wording | Recovery after a reload | Proof |
+| --- | --- | --- | --- |
+| remix-new-editor (SmartVideo AI) | `PostmillBulkBridgeHost` + `postmillHostEngine.ts`, `SocialPage.js` | durable engine re-attaches and resumes unfinished approved rows headlessly | real headless Chromium on a local rig: `docs/postmill/evidence/bulk-fix-remix/README.md` |
+| OpenHiggsBolt (SmartVideo GO AI) | `PostmillBulkBridgeHost` + `postmillBatchBridge.ts`, `app/social/page.tsx` + `SocialBridge.tsx` | NOT ported: the batch is started again and finished rows come from the store (history panel added) | unit-tested only: `docs/postmill/evidence/bulk-fix-ohb/README.md` |
+
