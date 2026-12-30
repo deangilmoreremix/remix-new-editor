@@ -5,6 +5,7 @@
 // Vanilla DOM + mountStudioChrome, like the other studios.
 
 import { navigate } from '../lib/brandNavigation.js';
+import { friendlyApiError } from '../lib/brandUiHelpers.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { getBrand, getAsset, getCampaign, saveAsset, resolveBrandId, rememberBrandId } from '../lib/brandStore.js';
 import { createSafeImage } from '../lib/security.js';
@@ -430,7 +431,7 @@ export function AssetCanvasEditor(params = {}) {
       state.statusKind = 'ok';
       showToast('Asset saved', 'success');
     } catch (e) {
-      state.status = String(e?.message || e);
+      state.status = friendlyApiError(e);
       state.statusKind = 'error';
     } finally {
       state.saving = false;
@@ -461,7 +462,7 @@ export function AssetCanvasEditor(params = {}) {
       state.status = 'New image saved';
       state.statusKind = 'idle';
     } catch (e) {
-      state.status = String(e?.message || e);
+      state.status = friendlyApiError(e);
       state.statusKind = 'error';
     } finally {
       state.busy = null;

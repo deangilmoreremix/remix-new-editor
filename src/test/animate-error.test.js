@@ -23,7 +23,7 @@ describe('Animate failure is persistent', () => {
     const btn = [...el.querySelectorAll('button.btn-primary-modern')].find((b) => b.textContent.trim() === 'Animate');
     btn.click();
     await vi.waitFor(() => expect(el.querySelector('[data-animate-error]')).toBeTruthy());
-    expect(el.querySelector('[data-animate-error]').textContent).toContain('Insufficient credits');
+    expect(el.querySelector('[data-animate-error]').textContent).toContain('balance is empty'); // friendly wording for MuAPI's INSUFFICIENT_CREDITS
     expect(btn.disabled).toBe(false); // can retry
   });
 });

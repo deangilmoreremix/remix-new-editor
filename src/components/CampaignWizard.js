@@ -3,6 +3,7 @@
 // The concepts, platform picker and asset generation live on the campaign page (CampaignPage.js).
 
 import { navigate } from '../lib/brandNavigation.js';
+import { friendlyApiError } from '../lib/brandUiHelpers.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { getBrand, resolveBrandId, rememberBrandId, saveCampaign, generateId } from '../lib/brandStore.js';
 import { CAMPAIGN_GOALS, generateCampaignConcepts } from '../lib/campaignGenerator.js';
@@ -162,7 +163,7 @@ export function CampaignWizard(params = {}) {
       });
       navigate('campaign-page', { campaignId: campaign.id });
     } catch (err) {
-      state.error = String(err);
+      state.error = friendlyApiError(err);
       errorBox.textContent = state.error;
       errorBox.classList.remove('hidden');
     } finally {

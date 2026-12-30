@@ -3,6 +3,7 @@
 // Can run standalone or embedded via iframe.
 
 import { mountStudioChrome } from '../lib/studioChrome.js';
+import { friendlyApiError } from '../lib/brandUiHelpers.js';
 import { listBrands, saveBrand, resolveBrandId, listCampaigns, listAssets } from '../lib/brandStore.js';
 import { createSafeImage } from '../lib/security.js';
 import { analyzeBrand } from '../lib/brandAnalyzer.js';
@@ -159,7 +160,7 @@ export function BrandStudio() {
       overlay.hide();
       navigate('brand-dna', { id: saved.id });
     } catch (err) {
-      state.error = String(err);
+      state.error = friendlyApiError(err);
       errorEl.textContent = state.error;
       errorEl.className = 'mt-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200';
       errorEl.id = 'url-error';
