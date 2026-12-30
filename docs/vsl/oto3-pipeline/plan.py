@@ -1,0 +1,87 @@
+# (section, paragraph) -> (shots, headlines)
+# M/I muapi | T tour crop | W guide still "studio/name" | R guide reel | L landing video
+def s(*a,h=()): return (list(a),list(h))
+A=lambda n:f'W:video-agent/{n}'; D=lambda n:f'W:motion-director/{n}'; R=lambda n:f'W:director/{n}'
+typ='L:p-engine-automate@2.2'; tva='T:video-agent'; tmd='T:motion-director'; tdr='T:director'
+PLAN={
+(1,0):s('M:40','M:37','M:24','M:38',h=['The idea takes<br><em>one minute.</em>']),
+(1,1):s('M:30','M:9','M:25','M:7',h=['Animate. Chart.<br><em>Scrub. Subtitle.</em>']),
+(1,2):s('M:23','M:10','M:22',h=['Production is where<br><em>ideas wait.</em>']),
+(1,3):s('M:27','M:34','M:26',h=['Learn it. Pay for it.<br><em>Or skip it.</em>']),
+(1,4):s(typ,A('describe-your-animation'),'M:39',h=['Just say<br><em>what you want.</em>']),
+(1,5):s(typ,D('overview'),R('quick-actions'),'M:19',h=['<em>AI Agent Studio</em>','Animate · Direct · Edit']),
+(1,6):s('M:22','M:29','M:37','I:98',h=['Ideas weren\'t the problem.<br><em>Evenings were.</em>']),
+(2,0):s(typ,A('overview'),tva,h=['<em>Animation Agent</em>','Text · Charts<br>Chats · Logos']),
+(2,1):s('L:loop-video-agent@0.2',A('describe-your-animation'),'M:32',h=['Designed graphics.<br><em>Your words.</em>']),
+(2,2):s(tva,A('model-picker-crop'),'M:39',h=['Charts · Type · Motion<br>Social · 3D']),
+(2,3):s(A('chips'),A('overview'),typ,h=['Click an example.<br><em>Change the words.</em>']),
+(2,4):s(A('chat'),'L:engine-video-agent@1','M:40',h=['"Make the title bigger."','Just <em>talk to it.</em>']),
+(2,5):s(A('attach-reference-images'),typ,tva,h=['Show it<br><em>what you mean.</em>']),
+(2,6):s('L:engine-video-agent@1','M:12',h=['It tries to<br><em>fix itself.</em>']),
+(2,7):s(A('settings-duration-and-fps'),'L:engine-video-agent@1',A('auto-save-to-library'),h=['Set. Render.<br><em>Download.</em>']),
+(2,8):s(A('auto-save-to-library'),'I:104','M:19',h=['Then a page.<br><em>Or your brand kit.</em>']),
+(2,9):s('M:26','M:29','M:32','M:35','I:98',h=['January offer.<br><em>No designer.</em>']),
+(2,10):s('L:engine-video-agent@0.3','M:36',typ,'M:19',h=['Titles · Lists<br>Numbers · Chats']),
+(2,11):s('M:25','M:9',typ,h=['A sentence, a look,<br><em>another sentence.</em>']),
+(3,0):s('L:p-engine-automate@3',D('overview'),'M:19',h=['<em>Motion Director</em>','Launch · Promo<br>Walkthrough']),
+(3,1):s(D('describe-your-motion-video-chat-composer'),tmd,'M:39','M:40',h=['Paste your<br><em>web address.</em>']),
+(3,2):s(D('storyboard-planning-with-your-options'),D('story'),'M:32',h=['Storyboard first.<br><em>Then build.</em>']),
+(3,3):s(D('templates-picker'),tmd,tmd,h=['About 150<br><em>shot recipes</em>','Pick up to 12']),
+(3,4):s(D('storyboard-planning-with-your-options'),'I:104','M:12',h=['Ink Press.<br><em>Or decide together.</em>']),
+(3,5):s(D('aspect-ratio'),D('attach-image-video-audio'),D('use-my-brand'),'M:29',h=['16:9 · 9:16 · 1:1']),
+(3,6):s('R:motion-director@24',D('story'),'M:40',h=['Capture → Storyboard<br>Animate → Deliver']),
+(3,7):s(D('open-in-motion-workbench'),D('bench'),D('export-video'),D('project-file-tools'),h=['Still editable.<br><em>All of it.</em>','Or just ask<br>the edit agent']),
+(3,8):s(D('export-video'),'R:motion-director@36','M:19',h=['Export MP4','Fast draft · No music']),
+(3,9):s('M:19','M:29','M:27','M:36',h=['Site goes live.<br><em>So does the film.</em>']),
+(3,10):s('M:35','M:26',D('describe-your-motion-video-chat-composer'),'M:32',h=['Business. Audience.<br><em>Length.</em>']),
+(3,11):s(D('attach-image-video-audio'),'I:104','I:98','M:11',h=['Your photos.<br><em>Your music.</em>']),
+(4,0):s('L:engine-director@0.2',R('overview'),'M:138',h=['<em>Director</em>','For videos<br>you already have']),
+(4,1):s(tdr,R('ai-agents-panel'),R('quick-actions'),'L:loop-director@0.5',h=['<em>48 agents</em>','10 kinds of job']),
+(4,2):s(R('command-box-ai-chat'),R('quick-actions'),tdr,h=['Type it,<br><em>or click it.</em>']),
+(4,3):s(R('processing-panel-and-cancel'),R('result-panel'),'L:loop-director@2.5',h=['Watch it work.<br><em>Cancel any time.</em>']),
+(4,4):s(R('command-box-ai-chat'),'M:24','M:39',h=['Search what was said.<br><em>Or seen.</em>']),
+(4,5):s('M:11','M:12','M:35','M:36','M:138',h=['One recording.<br><em>Many posts.</em>']),
+(4,6):s('M:23','M:10','M:22','M:19',h=['Old calls.<br><em>A week of posts.</em>']),
+(4,7):s(R('result-panel'),R('extra-input-forms'),'M:37',h=['You check it<br><em>before you post.</em>']),
+(4,8):s(R('clear-chat-and-back'),R('quick-actions'),tdr,h=['Recent actions,<br><em>one click.</em>']),
+(4,9):s(R('browse-b-roll-from-pexels'),'M:25','M:30',h=['Need extra footage?']),
+(5,0):s(D('story'),D('overview'),typ,A('chat'),'M:40',h=['<em>Monday:</em> the film','<em>Tuesday:</em> the price card','<em>Wednesday:</em> the tweaks']),
+(5,1):s(R('ai-agents-panel'),R('quick-actions'),'M:11','M:12','M:19',h=['<em>Thursday:</em> the clips','<em>Friday:</em> post']),
+(5,2):s('M:40','M:29','M:9','M:32',h=['Choose. Check. Post.']),
+(6,0):s(D('bench'),'L:engine-video-agent@1',R('quick-actions'),'M:19',h=['Film + Graphics<br><em>+ Clips</em>']),
+(6,1):s('M:12','M:35','M:11','M:36',h=['Three jobs.<br><em>One place.</em>']),
+(6,2):s('M:39',D('story'),'M:40',h=['You direct.<br><em>Agents produce.</em>']),
+(7,0):s(D('overview'),A('overview'),R('ai-agents-panel'),'M:19',h=['<em>$97</em><br>one time','3 studios']),
+(7,1):s('M:37','M:23','M:9','M:19',h=['How many videos<br><em>didn\'t you make?</em>']),
+(8,0):s(typ,'M:32',h=['"I\'m not<br>a designer."']),
+(8,1):s('I:98',D('use-my-brand'),'M:29',h=['"Will it look like<br>everyone else\'s?"']),
+(8,2):s('L:engine-video-agent@0.5',D('bench'),'M:36',h=['"Is this fake<br>people?"']),
+(8,3):s(D('open-in-motion-workbench'),A('chat'),h=['"Can I fix<br>mistakes?"']),
+(8,4):s('M:19','M:39','M:35',h=['"Will it get<br>me sales?"']),
+(8,5):s(typ,D('describe-your-motion-video-chat-composer'),h=['"Do I need<br>to learn editing?"']),
+(9,0):s('M:40','M:22',typ,A('overview'),D('bench'),R('quick-actions'),'M:19',typ,h=['Type the first one<br><em>today.</em>','Three studios<br><em>$97 one time</em>','Get it<br><em>below</em>']),
+}
+TITLES={1:'Idea to video',2:'Say it. Watch it.',3:'Your website, directed',4:'48 specialists',5:'One week',6:'Three studios',7:'What it costs',8:'Your questions',9:'The choice'}
+WALLS={2:['Animation Agent'],3:['Motion Director'],4:['Director']}
+# webp stills are 1440x900: name -> crop (x,y,w,h). Alias names map to a file.
+ALIAS={'video-agent/chips':'video-agent/overview','video-agent/chat':'video-agent/follow-up-chat-tune-your-animation','video-agent/preview':'video-agent/render-and-download',
+'video-agent/model-picker-crop':'video-agent/describe-your-animation','motion-director/story':'motion-director/storyboard-planning-with-your-options','motion-director/bench':'motion-director/open-in-motion-workbench'}
+STILL={
+'video-agent/overview':(315,375,810,250),'video-agent/describe-your-animation':(315,375,810,250),'video-agent/model-picker-crop':(315,375,810,250),
+'video-agent/chips':(315,660,810,70),'video-agent/follow-up-chat-tune-your-animation':(95,310,1300,500),'video-agent/chat':(95,310,480,500),
+'video-agent/attach-reference-images':(315,375,810,250),'video-agent/use-current-frame-as-image':(95,310,1300,500),'video-agent/settings-duration-and-fps':(500,300,460,330),
+'video-agent/render-and-download':(560,330,840,480),'video-agent/auto-save-to-library':(90,240,1310,570),'video-agent/preview':(560,330,840,450),
+'motion-director/overview':(150,150,1140,540),'motion-director/describe-your-motion-video-chat-composer':(220,150,1010,330),'motion-director/aspect-ratio':(220,150,1010,330),
+'motion-director/attach-image-video-audio':(220,150,1010,330),'motion-director/use-my-brand':(60,40,1020,480),'motion-director/templates-picker':(220,150,1010,330),
+'motion-director/project-file-tools':(150,400,1140,450),'motion-director/storyboard-planning-with-your-options':(70,50,1360,820),'motion-director/story':(70,80,420,520),
+'motion-director/open-in-motion-workbench':(70,50,1360,820),'motion-director/bench':(420,100,960,540),'motion-director/export-video':(560,45,860,540),
+'director/overview':(60,230,1380,530),'director/quick-actions':(1070,240,370,560),'director/ai-agents-panel':(55,240,300,590),
+'director/command-box-ai-chat':(360,818,820,80),'director/processing-panel-and-cancel':(1065,230,375,330),'director/result-panel':(1070,400,370,420),
+'director/extra-input-forms':(340,500,700,330),'director/clear-chat-and-back':(850,130,590,180),'director/browse-b-roll-from-pexels':(1070,240,370,560),
+}
+# tour name -> [(start, x, y, w, h)] in the 1440x900 tour, chosen to leave out captions and model names
+CROPS={
+'video-agent':[(16,315,370,810,250),(43,315,370,810,250)],
+'motion-director':[(44,150,40,1140,600),(49,150,40,1140,600)],
+'director':[(30,55,240,600,480),(61,1065,230,375,330)],
+}
