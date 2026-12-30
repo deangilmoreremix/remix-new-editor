@@ -8,11 +8,18 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
  * Shared by the landing section below and the /outcomes page (renderGuide.js), which pass
  * their own heading tag and class names. Text comes from studioGoals.js only.
  */
-export function outcomeDetailsHtml(goal, bySlug, c) {
+export function outcomeDetailsHtml(goal, bySlug, c, tours = {}) {
+  // A step gets a watch button only when its studio has a recorded tour (the guide page's #tour).
+  const watch = (slug) => {
+    const sec = tours[slug]?.seconds;
+    if (!sec) return '';
+    const length = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    return ` <a href="/studios/${esc(encodeURIComponent(slug))}/#tour"${attr(c.watch)} data-watch aria-label="Watch the ${esc(bySlug.get(slug).name)} tour, ${length}">▶ Watch · ${length}</a>`;
+  };
   const h = (title) => `<${c.tag}${attr(c.heading)}>${title}</${c.tag}>`;
   const card = (title, items, extra) => `<div${attr(extra ? `${c.card} ${extra}`.trim() : c.card)}>${h(title)}<ul${attr(c.list)}>${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
   const steps = goal.steps.filter((s) => bySlug.has(s.slug))
-    .map((s) => `<li><a href="/studios/${esc(encodeURIComponent(s.slug))}/"${attr(c.link)}>${esc(bySlug.get(s.slug).name)}</a>: ${esc(s.text)}</li>`).join('');
+    .map((s) => `<li><a href="/studios/${esc(encodeURIComponent(s.slug))}/"${attr(c.link)}>${esc(bySlug.get(s.slug).name)}</a>: ${esc(s.text)}${watch(s.slug)}</li>`).join('');
   return `${h('How you get there')}<ol${attr(c.steps)}>${steps}</ol>
     <div${attr(c.facts)}>${card('What you need', goal.need)}${card('What you walk away with', goal.get)}${card("What it won't do", goal.limits, c.limits)}</div>`;
 }
@@ -23,6 +30,7 @@ const LANDING_DETAILS = {
   heading: 'text-sm font-semibold text-white mt-4 mb-2',
   steps: 'list-decimal pl-5 space-y-2 text-sm leading-relaxed text-gray-300 marker:text-cyan-400',
   link: 'font-semibold text-cyan-300 underline underline-offset-2 hover:text-cyan-200',
+  watch: 'ml-1 inline-flex whitespace-nowrap rounded-full border border-cyan-400/40 px-2.5 py-0.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-400/10',
   list: 'list-disc pl-5 space-y-1 text-sm leading-relaxed text-gray-300',
   facts: '',
   card: '',
@@ -67,7 +75,7 @@ export function studioGoalsInner(index, goals, tours = {}) {
                 <span>How you get there, what you need and limits</span><span aria-hidden="true" class="text-lg leading-none transition-transform group-open/more:rotate-45">+</span>
               </summary>
               <div class="border-t border-white/10 px-4 pb-4">
-                ${outcomeDetailsHtml(goal, bySlug, LANDING_DETAILS)}
+                ${outcomeDetailsHtml(goal, bySlug, LANDING_DETAILS, tours)}
                 <p class="mt-4 text-sm"><a href="/outcomes/#${esc(goal.id)}" class="${LANDING_DETAILS.link}">See this outcome on the Outcomes page →</a></p>
               </div>
             </details>

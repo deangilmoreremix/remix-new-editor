@@ -122,6 +122,7 @@ export const GUIDE_CSS = `
 .sg-card .meta{font-size:13px;color:var(--mute);margin-top:8px}
 .sg-steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:860px}
 .sg-steps li{counter-increment:s;position:relative;padding:14px 16px 14px 56px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.sg-watch{display:inline-block;margin-left:6px;padding:1px 10px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
 .sg-steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:rgba(217,255,0,.15);color:var(--accent);font-weight:800;display:grid;place-items:center;font-size:14px}
 .sg-small{list-style:decimal;margin:8px 0 0 18px;padding:0;color:#c7cbd3;font-size:14px}
 .sg-ul{list-style:disc;margin:0;padding:0 0 0 22px;color:#c7cbd3;display:grid;gap:6px;max-width:860px}
@@ -601,8 +602,8 @@ export function renderOutcomesHtml(goals, groups, tours = {}) {
   const total = bySlug.size;
   const featureTotal = [...bySlug.values()].reduce((n, g) => n + guideCount(g), 0);
   const tile = (g) => `<a class="sg-tile" href="${guideHref(g.slug)}" title="${esc(`${g.name}: ${g.shortDescription}`)}">${img(g.thumbnail, `${g.name} screenshot`)}<div><strong>${esc(g.name)}</strong><p>${esc(g.shortDescription)}</p><span class="count">${tours[g.slug]?.seconds ? `▶ Watch tour · ${mmss(tours[g.slug].seconds)} · ` : ''}${guideCount(g)} features →</span></div></a>`;
-  const cls = { tag: 'h3', steps: 'sg-steps sg-how', list: 'sg-ul', facts: 'sg-grid sg-facts', card: 'sg-card', limits: 'sg-limits' };
-  const how = (x) => `${outcomeDetailsHtml(x, bySlug, cls)}
+  const cls = { tag: 'h3', steps: 'sg-steps sg-how', list: 'sg-ul', facts: 'sg-grid sg-facts', card: 'sg-card', limits: 'sg-limits', watch: 'sg-watch' };
+  const how = (x) => `${outcomeDetailsHtml(x, bySlug, cls, tours)}
     <h3>Studios for this outcome</h3>`;
   return `<div class="sg" data-guide="outcomes">${topBar()}<main class="sg-wrap">
   <nav class="sg-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Outcomes</span></nav>
