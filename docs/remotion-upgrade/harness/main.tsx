@@ -247,3 +247,17 @@ w.__exportPrefs = async (c: Case, prefs: Record<string, unknown>) => {
   let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
   return { ok: true, prefs: p, options, ext: r.extension, mime: r.mimeType, warning: r.warning, ms, bytes: buf.length, probe: r.probe ?? null, b64: btoa(bin) }
 }
+
+// Codec slice 2: one export (any production option) with an optional cancel (abort signal or cancelActiveExport) at a progress fraction; returns a summary only.
+w.__exportRaw = async (c: Case, opts: Record<string, unknown>, cancel?: { atProgress: number; viaCancelFn?: boolean }) => {
+  const props = build(c)
+  const ac = new AbortController()
+  let fired = false
+  const t0 = performance.now()
+  const r = await exportPersonalizedVideo({ inputProps: props, ...opts, signal: ac.signal, onProgress: (p) => { if (cancel && !fired && p >= cancel.atProgress) { fired = true; if (cancel.viaCancelFn) cancelActiveExport(); else ac.abort() } } } as never)
+  const ms = Math.round(performance.now() - t0)
+  if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms, active: isExportActive(), cancelFired: fired }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, ext: r.extension, ms, bytes: buf.length, active: isExportActive(), b64: btoa(bin) }
+}

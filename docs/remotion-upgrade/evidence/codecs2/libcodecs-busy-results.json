@@ -1,0 +1,173 @@
+{
+ "rows": [
+  {
+   "name": "h264-mp4-1000k",
+   "requestedKbps": 1000,
+   "codec": "h264",
+   "wantCodec": "h264",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "wantFmt": "mov,mp4",
+   "size": "1280x720",
+   "hasAudio": true,
+   "changedPx": [
+    45676,
+    41086,
+    41086
+   ],
+   "animPresent": true,
+   "kbpsAnim": 442,
+   "kbpsBase": 487,
+   "durationAnim": 3.008,
+   "durationBase": 3.008,
+   "animOptions": {
+    "scale": 0.6666666666666666,
+    "videoCodec": "h264",
+    "container": "mp4",
+    "videoBitrate": 1000000
+   },
+   "decodeClean": true,
+   "pass": true
+  },
+  {
+   "name": "h264-mp4-4000k",
+   "requestedKbps": 4000,
+   "codec": "h264",
+   "wantCodec": "h264",
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "wantFmt": "mov,mp4",
+   "size": "1280x720",
+   "hasAudio": true,
+   "changedPx": [
+    40518,
+    38842,
+    38842
+   ],
+   "animPresent": true,
+   "kbpsAnim": 1402,
+   "kbpsBase": 1394,
+   "durationAnim": 3.008,
+   "durationBase": 3.008,
+   "animOptions": {
+    "scale": 0.6666666666666666,
+    "videoCodec": "h264",
+    "container": "mp4",
+    "videoBitrate": 4000000
+   },
+   "decodeClean": true,
+   "pass": true
+  },
+  {
+   "name": "av1-mkv-1000k",
+   "requestedKbps": 1000,
+   "codec": "av1",
+   "wantCodec": "av1",
+   "container": "matroska,webm",
+   "wantFmt": "matroska",
+   "size": "1280x720",
+   "hasAudio": true,
+   "changedPx": [
+    47103,
+    40136,
+    37517
+   ],
+   "animPresent": true,
+   "kbpsAnim": 408,
+   "kbpsBase": 400,
+   "durationAnim": 3.029,
+   "durationBase": 3.029,
+   "animOptions": {
+    "scale": 0.6666666666666666,
+    "videoCodec": "av1",
+    "container": "mkv",
+    "videoBitrate": 1000000
+   },
+   "decodeClean": true,
+   "pass": true
+  },
+  {
+   "name": "av1-mkv-4000k",
+   "requestedKbps": 4000,
+   "codec": "av1",
+   "wantCodec": "av1",
+   "container": "matroska,webm",
+   "wantFmt": "matroska",
+   "size": "1280x720",
+   "hasAudio": true,
+   "changedPx": [
+    44464,
+    38694,
+    37723
+   ],
+   "animPresent": true,
+   "kbpsAnim": 676,
+   "kbpsBase": 805,
+   "durationAnim": 3.029,
+   "durationBase": 3.029,
+   "animOptions": {
+    "scale": 0.6666666666666666,
+    "videoCodec": "av1",
+    "container": "mkv",
+    "videoBitrate": 4000000
+   },
+   "decodeClean": true,
+   "pass": true
+  },
+  {
+   "name": "vp9-webm-1000k",
+   "requestedKbps": 1000,
+   "codec": "vp9",
+   "wantCodec": "vp9",
+   "container": "matroska,webm",
+   "wantFmt": "matroska,webm",
+   "size": "1280x720",
+   "hasAudio": true,
+   "changedPx": [
+    52410,
+    38536,
+    35487
+   ],
+   "animPresent": true,
+   "kbpsAnim": 727,
+   "kbpsBase": 576,
+   "durationAnim": 3.02,
+   "durationBase": 3.02,
+   "animOptions": {
+    "scale": 0.6666666666666666,
+    "videoCodec": "vp9",
+    "container": "webm",
+    "videoBitrate": 1000000
+   },
+   "decodeClean": true,
+   "pass": true
+  },
+  {
+   "name": "vp9-webm-4000k",
+   "requestedKbps": 4000,
+   "codec": "vp9",
+   "wantCodec": "vp9",
+   "container": "matroska,webm",
+   "wantFmt": "matroska,webm",
+   "size": "1280x720",
+   "hasAudio": true,
+   "changedPx": [
+    45012,
+    35790,
+    35252
+   ],
+   "animPresent": true,
+   "kbpsAnim": 1862,
+   "kbpsBase": 952,
+   "durationAnim": 3.02,
+   "durationBase": 3.02,
+   "animOptions": {
+    "scale": 0.6666666666666666,
+    "videoCodec": "vp9",
+    "container": "webm",
+    "videoBitrate": 4000000
+   },
+   "decodeClean": true,
+   "pass": true
+  }
+ ],
+ "errors": []
+}
