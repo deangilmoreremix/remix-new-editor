@@ -383,6 +383,35 @@ describe('contact extraction never stitches text together', () => {
     // the join runs on into more domain: refused rather than guessed
     expect(emailsOf('<p>sales@acme.co<span>m</span>.au</p>')).toEqual([])
   })
+  it('settles a final label that inline markup cut into several pieces only once all the pieces are read', () => {
+    // three fragments: "co" + "m" + "pany" is the listed domain "company"
+    expect(emailsOf('<p>sales@acme.co<span>m</span><span>pany</span></p>')).toEqual(['sales@acme.company'])
+    expect(emailsOf('<p>sales@acme.co<span>m</span><a>pany</a> thanks</p>')).toEqual(['sales@acme.company'])
+    // a hard boundary ends the label: only "co" + "m" is read, and "com" is listed with nothing running on
+    expect(emailsOf('<p>sales@acme.co<span>m</span></p><p>pany</p>')).toEqual(['sales@acme.com'])
+    expect(emailsOf('<p>sales@acme.co<span>m</span><br>pany</p>')).toEqual(['sales@acme.com'])
+    // the completed label is not listed: the address keeps its own real top-level domain, the rest is a separate word
+    expect(emailsOf('<p>iana@iana.org<span>pos</span><span>tal</span></p>')).toEqual(['iana@iana.org'])
+    expect(emailsOf('<p>iana@iana.org<span>postal</span></p>')).toEqual(['iana@iana.org'])
+    expect(emailsOf('<p>info@acme.com<span>au</span></p>')).toEqual(['info@acme.com'])
+    // the completed label is listed but runs on into more domain: refused
+    expect(emailsOf('<p>sales@acme.co<span>m</span><span>pany</span>.au</p>')).toEqual([])
+  })
+  it('allows literal domain labels before an obfuscated dot', () => {
+    expect(decodeTextObfuscation('sales [at] support.acme [dot] com')).toEqual(['sales@support.acme.com'])
+    expect(decodeTextObfuscation('sales [at] a.b.c [dot] org')).toEqual(['sales@a.b.c.org'])
+    expect(decodeTextObfuscation('sales [at] support.acme [dot] my-co.co.uk')).toEqual(['sales@support.acme.my-co.co.uk'])
+    expect(decodeTextObfuscation('_sales [at] a.b [dot] org')).toEqual(['_sales@a.b.org'])
+    expect(emailsOf('<p>sales [at] support.acme [dot] com</p>')).toEqual(['sales@support.acme.com'])
+    // still refused
+    expect(decodeTextObfuscation('sales [at] support..acme [dot] com')).toEqual([])
+    expect(decodeTextObfuscation('sales [at] -acme [dot] com')).toEqual([])
+    expect(decodeTextObfuscation('sales [at] acme. [dot] com')).toEqual([])
+    expect(decodeTextObfuscation('.sales [at] support.acme [dot] com')).toEqual([])
+    expect(decodeTextObfuscation('sales [at] support.acme.com')).toEqual([])
+    expect(decodeTextObfuscation('sales [at] support.acme [dot] com.au-x')).toEqual([])
+    expect(decodeTextObfuscation('joes [dot] com')).toEqual([])
+  })
   it('keeps ordinary domain labels written after the last [dot]', () => {
     expect(decodeTextObfuscation('sales [at] support [dot] my-company.com')).toEqual(['sales@support.my-company.com'])
     expect(decodeTextObfuscation('sales [at] acme [dot] 365.com')).toEqual(['sales@acme.365.com'])

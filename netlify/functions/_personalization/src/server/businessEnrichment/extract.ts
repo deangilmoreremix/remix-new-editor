@@ -75,21 +75,28 @@ const isKnownTld = (tld: string): boolean => {
   return /^[a-z]{2,24}$/.test(t) && (t.length === 2 ? CC_TLDS.has(t) : GENERIC_TLDS.has(t))
 }
 
-/** An address that ends right before a soft boundary may have had its last label cut by inline markup ("acme.co<span>m</span>").
- *  Only the tail is looked at (a cut local part is a known gap: "contact" | "iana@..." must stay apart):
- *  - the letters after the boundary make a listed top-level domain together with the last label ("co" + "m"): the joined address is returned;
- *  - they do not ("org" + "postal", "com" + "au"): the address is returned as it is, provided its own top-level domain is real;
+/** An address that ends right before a soft boundary may have had its last label cut by inline markup ("acme.co<span>m</span>", or in
+ *  several pieces: "co" | "m" | "pany"). Only the tail is looked at (a cut local part is a known gap: "contact" | "iana@..." must stay apart).
+ *  The letters of every following fragment are collected, as long as only soft boundaries lie between them; a hard boundary, whitespace or
+ *  anything that is not a letter ends the collection. The complete label is then judged once:
+ *  - the collected letters make a listed top-level domain together with the last label ("co" + "m", "co" + "m" + "pany"): the joined address is returned;
+ *  - they do not ("org" + "pos" + "tal", "com" + "au"): the address is returned as it is, provided its own top-level domain is real;
  *  - the join is listed but runs on into more domain, digits, "_", "-" or "@", or the address's own top-level domain is not real: null, because a
  *    shortened address that looks valid is worse than none.
  *  A hard boundary, whitespace or the end of the text after the match means the address is complete. */
 function settleSoftTail(address: string, text: string, end: number): string | null {
   if (text[end] !== SOFT_BOUNDARY) return address
-  const rest = /^\u2064+(\p{L}+)/u.exec(text.slice(end, end + 80))
-  if (!rest) return address
+  let pos = end, tail = ''
+  for (let frag = /^\u2064+(\p{L}+)/u.exec(text.slice(pos, pos + 80)); frag; frag = /^\u2064+(\p{L}+)/u.exec(text.slice(pos, pos + 80))) {
+    tail += frag[1]
+    pos += frag[0].length
+    if (tail.length > 24) break
+  }
+  if (!tail) return address
   const tld = address.slice(address.lastIndexOf('.') + 1)
-  if (isKnownTld(tld + rest[1])) {
-    const next = text[end + rest[0].length] ?? ''
-    return /[\p{N}_@-]/u.test(next) || (next === '.' && /[a-z0-9]/i.test(text[end + rest[0].length + 1] ?? '')) ? null : address + rest[1]
+  if (isKnownTld(tld + tail)) {
+    const next = text[pos] ?? ''
+    return /[\p{N}_@-]/u.test(next) || (next === '.' && /[a-z0-9]/i.test(text[pos + 1] ?? '')) ? null : address + tail
   }
   return isRealTld(tld) ? address : null
 }
@@ -117,11 +124,13 @@ export function decodeCloudflareEmail(hex: string): string | null {
 /** "name [at] site [dot] com", "name(at)site(dot)com" → "name@site.com". Brackets/parens required, and the domain must be spelled with [dot]
  *  too: "name [at] example.com" is left alone, because nothing on the page says where the name ends and the sentence goes on. */
 export function decodeTextObfuscation(text: string): string[] {
+  // Labels before a [dot] may be written with literal dots too ("support.acme [dot] com", "a.b.c [dot] org"); every label must be non-empty and
+  // the whole address is checked label by label in isValidEmail (no leading or trailing hyphen, real top-level domain).
   // Labels after the last [dot] are ordinary domain labels (letters, digits, hyphens) and may be written out ("acme [dot] com.au",
   // "support [dot] my-company.com", "acme [dot] 365.com"): all are kept, the last one must be a real top-level domain (isValidEmail),
   // and a match that stops short of a ".label" is refused.
   // Same start rule as EMAIL_RE: the whole local part is kept ("_sales [at] ..." is "_sales@..."), and a token that cannot be taken whole is refused.
-  const OBF = /(?<![\p{L}\p{N}_.%+-]|[\p{L}\p{N}_.%+-]')([a-z0-9_+%-][a-z0-9._%+'-]{0,63})\s*[\[\(\{]\s*at\s*[\]\)\}]\s*((?:[a-z0-9-]+\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*)(?![\p{L}\p{N}_-]|\.[\p{L}\p{N}])/giu
+  const OBF = /(?<![\p{L}\p{N}_.%+-]|[\p{L}\p{N}_.%+-]')([a-z0-9_+%-][a-z0-9._%+'-]{0,63})\s*[\[\(\{]\s*at\s*[\]\)\}]\s*((?:[a-z0-9-]+(?:\.[a-z0-9-]+)*\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*)(?![\p{L}\p{N}_-]|\.[\p{L}\p{N}])/giu
   const out: string[] = []
   for (const m of text.matchAll(OBF)) {
     const addr = settleSoftTail(`${m[1]}@${m[2].replace(/\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*/gi, '.')}`, text, m.index + m[0].length)
