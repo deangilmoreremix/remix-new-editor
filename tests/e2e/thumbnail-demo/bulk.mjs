@@ -5,11 +5,14 @@
 // headline names that contact, that no contact received another contact's pictures, that cancel and retry work, and
 // that a job which fails is isolated and finished by Retry. Needs PLAYWRIGHT_MODULE (path to playwright) set.
 import fs from 'node:fs'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+import { routeDevWorker } from './harness/devWorker.mjs';
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './bulk-out'); const SIZES = arg('sizes', '6,10,100,1000').split(',').map(Number); const URL_ = arg('url', 'http://localhost:3100');
 fs.mkdirSync(OUT, { recursive: true });
-const b = await chromium.launch({ args: ['--no-sandbox', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox', '--enable-precise-memory-info', '--js-flags=--expose-gc'] } : {}));
 const page = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
 const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto(`${URL_}/?dev#/thumbnail-demo`, { waitUntil: 'domcontentloaded' }); await page.waitForSelector('[data-testid=thumbnail-demo]', { timeout: 120000 });

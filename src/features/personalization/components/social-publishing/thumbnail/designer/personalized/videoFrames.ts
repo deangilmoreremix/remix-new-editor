@@ -2,7 +2,7 @@
  * Frame extraction in the browser with its OWN video element, so the page's player is never disturbed.
  * Everything temporary is released: the object URL, the video, the canvases and (optionally) the face model.
  */
-import { seekTo } from '../../../../../../../lib/thumbnailCore/video.js'
+import { attachHidden, seekTo } from '../../../../../../../lib/thumbnailCore/video.js'
 import { candidateTimes, pickFrames, sampleCount, type Box, type PickResult, type SampledFrame } from './framePick'
 
 export interface ExtractOptions { count?: number; signal?: AbortSignal; onProgress?: (done: number, total: number) => void; detectFaces?: boolean }
@@ -17,11 +17,11 @@ const seek = (v: HTMLVideoElement, t: number) => seekTo(v, t)
 
 /** Opens a video (File, Blob or URL) in a private element. Call dispose() when finished. */
 export async function openFrameSource(src: File | Blob | string): Promise<FrameSource> {
-  const v = document.createElement('video')
+  const v = attachHidden(document.createElement('video')) // in the page, hidden: Safari draws nothing from a video that is not
   v.muted = true; v.playsInline = true; v.preload = 'auto'
   let objectUrl: string | null = null
   if (typeof src === 'string') { if (!src.startsWith('blob:') && !src.startsWith('data:')) v.crossOrigin = 'anonymous'; v.src = src } else { objectUrl = URL.createObjectURL(src); v.src = objectUrl }
-  const release = () => { try { v.removeAttribute('src'); v.load() } catch { /* already released */ } if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null } }
+  const release = () => { try { v.removeAttribute('src'); v.load() } catch { /* already released */ } v.remove(); if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null } }
   try {
     await new Promise<void>((resolve, reject) => {
       v.onloadedmetadata = () => resolve()
@@ -47,6 +47,8 @@ export async function openFrameSource(src: File | Blob | string): Promise<FrameS
 }
 
 /** Finds a face detector without sending anything anywhere: the browser's own, else the app's local MediaPipe model (asks before downloading it). */
+const FACES_UNAVAILABLE = 'Face checks are not available in this browser: frames were ranked by sharpness, light and contrast.'
+
 async function faceFinder(): Promise<{ detect: (c: HTMLCanvasElement) => Promise<Box[] | null>; close: () => void; note: string | null } | null> {
   try {
     const { nativeFaceDetectorAvailable, detectFaceBoxes } = await import('@ohb/shared/personalization/intelligence/faceZones')
@@ -71,6 +73,7 @@ export async function extractBest(src: FrameSource, o: ExtractOptions = {}): Pro
   const finder = o.detectFaces === false ? null : await faceFinder()
   const frames: SampledFrame[] = []
   const thumbs: Record<number, string> = {}
+  let checks = 0; let failed = 0 // face checks tried, and how many threw (no WebGL, a blocked model, a crashed worker)
   try {
     for (let i = 0; i < times.length; i++) {
       if (o.signal?.aborted) throw abortError()
@@ -78,7 +81,7 @@ export async function extractBest(src: FrameSource, o: ExtractOptions = {}): Pro
       if (o.signal?.aborted) throw abortError()
       const image = ctx.getImageData(0, 0, canvas.width, canvas.height)
       let faces: Box[] | null = null
-      if (finder) { try { faces = await finder.detect(canvas) } catch { faces = null } }
+      if (finder) { checks++; try { faces = await finder.detect(canvas) } catch { faces = null; failed++ } }
       if (o.signal?.aborted) throw abortError()
       thumbs[times[i]] = canvas.toDataURL('image/jpeg', 0.7)
       frames.push({ time: times[i], image: { data: image.data, width: image.width, height: image.height }, faces })
@@ -87,5 +90,5 @@ export async function extractBest(src: FrameSource, o: ExtractOptions = {}): Pro
   } finally { finder?.close() }
   if (o.signal?.aborted) throw abortError()
   const picked = pickFrames(frames)
-  return { ...picked, duration: src.duration, width: src.width, height: src.height, thumbs, note: finder?.note ?? (o.detectFaces === false ? 'Face checks were turned off.' : null) }
+  return { ...picked, duration: src.duration, width: src.width, height: src.height, thumbs, note: finder?.note ?? (checks > 0 && failed === checks ? FACES_UNAVAILABLE : o.detectFaces === false ? 'Face checks were turned off.' : null) }
 }

@@ -9,7 +9,10 @@
 //   Needs a dev server started with VITE_SUPABASE_URL=https://stub.supabase.test VITE_SUPABASE_ANON_KEY=stub on --url (default :3101).
 //   PLAYWRIGHT_MODULE=$(npm root -g)/playwright node tests/e2e/thumbnail-demo/personalizedimage.mjs --out DIR
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+import { routeDevWorker } from './harness/devWorker.mjs';
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './personalizedimage-out'); const URL_ = arg('url', 'http://localhost:3101'); fs.mkdirSync(OUT, { recursive: true });
 const results = []; const ok = (name, pass, detail = '') => { results.push({ name, pass: !!pass, detail: String(detail) }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? '  - ' + String(detail).slice(0, 240) : ''}`); };
@@ -23,7 +26,7 @@ function multipartFile(buf, ct) {
     if (/filename=/i.test(head) || /name=""/.test(head)) return { body: part.subarray(cut + 4), type: (/content-type:\s*([^\r\n]+)/i.exec(head) || [])[1] || 'application/octet-stream' }; pos = next; }
   return { body: buf, type: 'application/octet-stream' };
 }
-const b = await chromium.launch({ args: ['--no-sandbox'] }); const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {})); const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
 await ctx.addInitScript(() => { try { localStorage.setItem('smartvideo-tours-v1:guest', JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* storage blocked */ } });
 await ctx.route('https://cdn.test/**', (r) => { const u = new URL(r.request().url()); if (u.pathname === '/personalized.jpg') return r.fulfill({ status: 200, contentType: 'image/jpeg', body: SRC, headers: { 'access-control-allow-origin': '*' } }); if (u.pathname === '/logo.png') return r.fulfill({ status: 200, contentType: 'image/png', body: LOGO, headers: { 'access-control-allow-origin': '*' } }); return r.fulfill({ status: 404, body: 'no' }); });
 await ctx.route('https://stub.supabase.test/**', async (r) => {

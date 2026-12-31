@@ -1,13 +1,19 @@
-/* global process, console, window, document */
+/* global localStorage, process, console, window, document */
 // The email snippet for personalized videos, in a REAL browser: the engine draws each contact's thumbnail, the snippet is built
 // for it, loaded as an email body, and CLICKED. Checks that the picture loads, that the click opens that contact's own landing
 // page (not someone else's), that hostile names are escaped and cannot run script, and that unsafe URLs are refused.
 //   node tests/e2e/thumbnail-demo/email.mjs --out /some/dir     (PLAYWRIGHT_MODULE must point at playwright)
 import fs from 'node:fs'; import crypto from 'node:crypto'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+import { routeDevWorker } from './harness/devWorker.mjs';
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './email-out'); const URL_ = arg('url', 'http://localhost:3100'); fs.mkdirSync(OUT, { recursive: true });
-const b = await chromium.launch({ args: ['--no-sandbox'] }); const ctx = await b.newContext({ viewport: { width: 760, height: 900 } }); const page = await ctx.newPage();
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {})); const ctx = await b.newContext({ viewport: { width: 760, height: 900 } });
+// A first visit starts the product tour, whose overlay sits on top of the page and would swallow the click this test makes; the other tests switch it off the same way.
+await ctx.addInitScript(() => { try { localStorage.setItem('smartvideo-tours-v1:guest', JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* storage blocked */ } });
+const page = await ctx.newPage();
 await page.goto(`${URL_}/?dev#/thumbnail-demo`, { waitUntil: 'domcontentloaded' }); await page.waitForSelector('[data-testid=thumbnail-demo]', { timeout: 120000 });
 const base = 'src/features/personalization/components/social-publishing/thumbnail/designer';
 const HOSTILE = 'Zoe "><script>window.__pwned=1</script> & <b>Co</b>';
