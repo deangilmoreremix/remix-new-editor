@@ -18,6 +18,7 @@
 //   linkPlan / publishConfirmText which personal links must be switched off / on before Publish, and the exact words of the confirm
 import { variantThumbnail } from '../landingPages/enhance/variants.js';
 import { PAGE_ID_RE } from '../landingPages/ids.js';
+import { isPlayerParam } from './landingPage.js';
 import { emailFor, csvCell } from './email.js';
 import { PAGE_STATUSES, emptyPersonalPages, cleanPersonalPages } from './personalPagesState.js';
 
@@ -75,7 +76,7 @@ export function reviewEntryAfterBuild(prev, { transfer = {}, thumbnailUrl = '', 
   return { at: new Date(now).toISOString(), included, omitted, thumbnailUrl: thumb, ...(contentKey ? { contentKey: String(contentKey).slice(0, 60) } : {}), ...(same && prev.approvedAt ? { approvedAt: prev.approvedAt } : {}) };
 }
 
-// One prospect's review row (used by pageReviewRows; publishedLinkLookup applies the same rules to the published pages only).
+// One prospect's review row (used by pageReviewRows; its pageUrl keeps the contact's player parameters like the published link does, so every share output (copy, CSV, email, QR) carries them; publishedLinkLookup applies the same rules to the published pages only).
 function rowFor(draft, st, master, c) {
   const id = String(c.id);
   const page = st.byId[id] || null;
@@ -89,7 +90,7 @@ function rowFor(draft, st, master, c) {
   const pageStatus = page ? page.status : 'none';
   const status = !page ? 'No page yet' : moved ? 'Update needed (the campaign page changed)' : needsUpdate ? (rev ? 'Update needed (new thumbnail)' : 'Update needed (review it)') : approved ? (pageStatus === 'published' ? 'Approved, published' : 'Approved, not published') : 'Draft, needs your review';
   return {
-    id, contactId: page?.contactId || '', pageId: page?.pageId || '', name: nameOf(c), company: clip(c.company, 80), pageUrl: page?.url || '', pageStatus, status,
+    id, contactId: page?.contactId || '', pageId: page?.pageId || '', name: nameOf(c), company: clip(c.company, 80), pageUrl: page?.url ? withPlayerParams(page.url, link) : '', pageStatus, status,
     thumbnailUrl, thumbnailPresent: !!thumbnailUrl, thumbnailOnPage: !!page && !!thumbnailUrl && rev?.thumbnailUrl === thumbnailUrl,
     needsUpdate, reviewed: !!rev, facts: list(rev?.included), omitted: list(rev?.omitted), approved, shareable: approved, madeAt: rev?.at || page?.updatedAt || '',
   };
@@ -110,13 +111,13 @@ const anyPublished = (draft) => {
 };
 
 // The campaign-player parameters of a prospect's own /watch/ link that their published /p/ page link keeps, because the page hands its address's player parameters to the embedded
-// player (outreachPlayerSrc): name and company tokens, the website, and the image tokens (website screenshot, its focus/luminance). `email` and every other field is never copied.
+// player (outreachPlayerSrc): name and company tokens, the website, job title, and the image tokens with their crop focus / brightness. Only the EXPLICIT names in isPlayerParam
+// (landingPage.js) are copied; `email` and every other field (returnUrl, nextUrl, ...) never is.
 // The page's contact IS the prospect's link contact (checked below), so `c` is already the player's contact id and is left as it is.
-const PLAYER_PARAMS = /^(firstName|lastName|fullName|company|website|jobTitle|websiteShotUrl|[A-Za-z]+Url(Focus|Lum)?)$/;
 function withPlayerParams(pageUrl, link) {
   let from; let url;
   try { from = new URL(String(link?.link || '')).searchParams; url = new URL(pageUrl); } catch { return pageUrl; }
-  for (const [k, v] of from) if (v && PLAYER_PARAMS.test(k) && !url.searchParams.has(k)) url.searchParams.set(k, v.slice(0, 2048));
+  for (const [k, v] of from) if (v && isPlayerParam(k) && !url.searchParams.has(k)) url.searchParams.set(k, v.slice(0, 2048));
   return url.toString();
 }
 

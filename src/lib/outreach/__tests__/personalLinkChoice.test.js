@@ -14,10 +14,12 @@ const SENT = `${PAGE_URL}&firstName=Ann&company=Acme`;
 const mk = (over = {}) => ({
   name: 'Campaign',
   contacts: [{ id: 'ann12345', firstName: 'Ann', company: 'Acme', email: 'ann@acme.example' }, { id: 'bob12345', firstName: 'Bob', company: 'Bobs' }],
-  campaign: { id: 'c1', url: 'https://site.example/watch/vid12345', page: { id: PAGE, url: `https://site.example/p/${PAGE}` }, links: [
+  campaign: {
+ id: 'c1', url: 'https://site.example/watch/vid12345', page: { id: PAGE, url: `https://site.example/p/${PAGE}` }, links: [
     { contactId: 'ann12345', link: WATCH, stillUrl: STILL },
     { contactId: 'bob12345', link: 'https://site.example/watch/vid12345?c=bob12345' },
-  ] },
+  ] 
+},
   personalPages: {
     masterPageId: PAGE,
     byId: { ann12345: { pageId: PAGE, contactId: 'ann12345', url: PAGE_URL, status: 'draft', updatedAt: '2026-12-01T00:00:00Z' } },
@@ -97,16 +99,28 @@ describe('the personal link follows what the owner published', () => {
 describe('the published page keeps the prospect\u2019s campaign-player parameters', () => {
   it('forwards only the known player parameters (name, website background), never email, and never replaces the page\u2019s own c', () => {
     const d = publish(approve(mk()));
-    d.campaign.links[0] = { ...ann(d), link: 'https://site.example/watch/vid12345?c=ann12345&firstName=Ann&company=Acme&email=ann%40acme.example&websiteShotUrl=https%3A%2F%2Fcdn.example%2Fshot.jpg&websiteShotUrlFocus=50%2C20&websiteShotUrlLum=0.4&utm_source=x&junk=1' };
+    d.campaign.links[0] = { ...ann(d), link: 'https://site.example/watch/vid12345?c=ann12345&firstName=Ann&company=Acme&email=ann%40acme.example&websiteShotUrl=https%3A%2F%2Fcdn.example%2Fshot.jpg&websiteShotUrl__f=50%2C20&websiteShotUrl__l=0.4&utm_source=x&junk=1' };
     const u = new URL(publishedPageUrl(d, ann(d)));
     expect(u.origin + u.pathname).toBe(`https://site.example/p/${PAGE}`);
     expect(u.searchParams.get('c')).toBe('ann12345');
     expect(u.searchParams.get('firstName')).toBe('Ann');
     expect(u.searchParams.get('websiteShotUrl')).toBe('https://cdn.example/shot.jpg');
-    expect(u.searchParams.get('websiteShotUrlFocus')).toBe('50,20');
-    expect(u.searchParams.get('websiteShotUrlLum')).toBe('0.4');
+    expect(u.searchParams.get('websiteShotUrl__f')).toBe('50,20');
+    expect(u.searchParams.get('websiteShotUrl__l')).toBe('0.4');
     for (const k of ['email', 'utm_source', 'junk']) expect(u.searchParams.has(k)).toBe(false);
     expect(publishedPageUrl(d, ann(d)).toLowerCase()).not.toContain('acme.example');
+  });
+  it('copies exactly the names the player reads: each name token, website, job title, every image token and its focus/brightness; never returnUrl, cancelUrl, nextUrl, profileUrl or email', () => {
+    const real = ['firstName', 'lastName', 'fullName', 'company', 'website', 'jobTitle', 'websiteShotUrl', 'logoUrl', 'avatarUrl', 'productImageUrl', 'brandImageUrl', 'ctaImageUrl', 'firstFrameUrl', 'lastFrameUrl', 'serviceImageUrl', 'locationImageUrl', 'pageBackgroundUrl', 'logoUrl__f', 'logoUrl__l', 'websiteShotUrl__f', 'websiteShotUrl__l'];
+    const bad = ['returnUrl', 'cancelUrl', 'nextUrl', 'profileUrl', 'redirectUrl', 'websiteShotUrlFocus', 'email'];
+    const d = publish(approve(mk()));
+    const q = new URLSearchParams(); q.set('c', 'ann12345');
+    for (const k of [...real, ...bad]) q.set(k, k === 'email' ? 'ann@acme.example' : `https://cdn.example/${k}`);
+    d.campaign.links[0] = { ...ann(d), link: `https://site.example/watch/vid12345?${q}` };
+    const u = new URL(publishedPageUrl(d, ann(d)));
+    for (const k of real) expect(u.searchParams.get(k), k).toBe(`https://cdn.example/${k}`);
+    for (const k of bad) expect(u.searchParams.has(k), k).toBe(false);
+    expect(u.searchParams.get('c')).toBe('ann12345');
   });
   it('the page hands those parameters to its embedded player, so the greeting and website background stay personal', () => {
     const d = publish(approve(mk()));
