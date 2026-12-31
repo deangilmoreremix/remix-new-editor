@@ -49,7 +49,7 @@ export function Tip({ id, children, side = 'bottom' }: { id: EditorTipId; childr
       onMouseLeave={hide}
       onFocus={() => show(0)}
       onBlur={hide}
-      onPointerDown={hide}
+      onPointerDownCapture={hide}
     >
       {child}
       {open && (
