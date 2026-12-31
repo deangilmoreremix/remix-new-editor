@@ -6,6 +6,7 @@
 // in studioClips.json before it is uploaded is harmless.
 import CLIPS from '../../../data/studioClips.json';
 import { prefersReducedMotion } from './landingVideo.js';
+import { isGoodEnough } from './demoQuality.js';
 
 const SLUGS = new Set(CLIPS.slugs || []);
 
@@ -22,6 +23,8 @@ function saveData() {
 /** URL of a studio's preview clip, or null when it has none. */
 export function clipUrl(slug) {
   if (LOCAL[slug]) return LOCAL[slug];
+  // A clip reviewed as weak or broken (an empty page, one unchanging screen, an error) is not shown: the still stays.
+  if (!isGoodEnough(slug, 'clip')) return null;
   return SLUGS.has(slug) ? `${CLIPS.base}/${slug}.mp4` : null;
 }
 
