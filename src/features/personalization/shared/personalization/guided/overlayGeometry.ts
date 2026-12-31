@@ -151,6 +151,12 @@ export function resolveCompositionSize(width: number, height: number): { width: 
 }
 
 /** Composition pixels → stage pixels (0 before the stage has been measured). */
+/** Width of an element's padding box (what absolutely-positioned children fill) from its computed width, keeping the fraction. */
+export function paddingBoxWidth(computedWidth: number, boxSizing: string, borderX: number, paddingX: number): number {
+  if (!Number.isFinite(computedWidth) || computedWidth <= 0) return 0
+  return boxSizing === 'border-box' ? computedWidth - borderX : computedWidth + paddingX
+}
+
 export function stageScaleFactor(stageWidth: number, compW: number): number {
   if (!Number.isFinite(stageWidth) || stageWidth <= 0) return 0
   const { width } = resolveCompositionSize(compW, FALLBACK_COMPOSITION.height)
@@ -466,8 +472,10 @@ export function fitLayerIntoSafeArea(
       if (inside(b)) return { x: round4(current.x), y: round4(current.y), scale: round4(current.scale) }
       if (b.bottom - b.top > height - 2 * my + 1) break // taller than the room: shrink first
       let dy = 0
-      if (b.top < my) dy = my - b.top
-      else if (b.bottom > height - my) dy = height - my - b.bottom
+      // the glyphs and the line box reach a few px past the layout box (Chromium: up to 2.6 px at 1920 high), so a move aims that far inside the margin
+      const slack = Math.round(height * 0.0015)
+      if (b.top < my) dy = my + slack - b.top
+      else if (b.bottom > height - my) dy = height - my - slack - b.bottom
       let dx = 0
       if (!isImageLayerKind(layer.kind)) dx = 0
       else if (b.left < mx) dx = mx - b.left

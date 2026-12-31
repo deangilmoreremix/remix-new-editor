@@ -3,7 +3,7 @@ import { setTextMeasurer, type TextMeasurer } from '../textLayout'
 import { createLayer, layerTextLayout } from '../presets'
 import { evaluateLayoutQuality } from '../placement/quality'
 import type { PlacementInput } from '../placement/types'
-import { fitLayerIntoSafeArea, renderedLayerGeometry, toStageBox } from '../../guided/overlayGeometry'
+import { fitLayerIntoSafeArea, paddingBoxWidth, renderedLayerGeometry, toStageBox } from '../../guided/overlayGeometry'
 import { toBox } from '../presets'
 
 /**
@@ -128,5 +128,47 @@ describe('fitLayerIntoSafeArea ("Apply all safe corrections" for a layer past th
     const mk = (l: unknown): PlacementInput => ({ width: 1920, height: 1080, fps: 30, durationInFrames: 150, zones: [], samples: [], textColor: '#ffffff', layers: [{ layer: l as never, role: 'text', text: TEXT }] } as never)
     expect(evaluateLayoutQuality(mk(layer)).issues.some((i) => i.code === 'off-frame')).toBe(true)
     expect(evaluateLayoutQuality(mk({ ...(layer as object), ...patch })).issues.some((i) => i.code === 'off-frame')).toBe(false)
+  })
+})
+
+describe('fitLayerIntoSafeArea for every text layer kind and video shape (slice stage2)', () => {
+  const SHAPES: Array<[string, number, number]> = [['16:9', 1920, 1080], ['9:16', 1080, 1920], ['1:1', 1080, 1080], ['4:5', 1080, 1350], ['4:3', 1440, 1080], ['21:9', 2520, 1080]]
+  const KINDS = ['headline', 'cta', 'tagline', 'offer'] as const
+  for (const [name, w, h] of SHAPES) {
+    for (const kind of KINDS) {
+      for (const y of [0.97, 0.03]) {
+        it(`${name} ${kind} at y=${y}: reported as off-frame, moved by the fix, and the gate is clean afterwards`, () => {
+          const text = kind === 'cta' ? 'Book now Call today Get a quote' : TEXT
+          const layer = { ...createLayer(kind), id: 'l', y, text, typography: kind === 'tagline' ? {} : TYPO, placementSource: 'manual' } as never
+          const mk = (l: unknown): PlacementInput => ({ width: w, height: h, fps: 30, durationInFrames: 150, zones: [], samples: [], textColor: '#ffffff', layers: [{ layer: l as never, role: 'text', text }] } as never)
+          expect(evaluateLayoutQuality(mk(layer)).issues.some((i) => i.code === 'off-frame')).toBe(true)
+          const patch = fitLayerIntoSafeArea(layer, w, h, text)
+          expect(patch).not.toBeNull()
+          expect(evaluateLayoutQuality(mk({ ...(layer as object), ...patch })).issues.some((i) => i.code === 'off-frame')).toBe(false)
+          // aims a little inside the margin, so the glyphs (a few px beyond the layout box in Chromium) are inside it too
+          const box = toBox({ ...(layer as object), ...patch } as never, w, h, text)
+          const my = h * 0.02
+          const edge = y > 0.5 ? h - my - (box.topPx + (box.heightPx ?? 0)) : box.topPx - my
+          expect(edge).toBeGreaterThanOrEqual(Math.round(h * 0.0015) - 1)
+        })
+      }
+    }
+  }
+})
+
+describe('the editor stage width keeps the fraction (slice stage2)', () => {
+  it('a border-box stage with a 1px border: the padding box is the computed width minus the border, not the rounded clientWidth', () => {
+    expect(paddingBoxWidth(913.328125, 'border-box', 2, 0)).toBeCloseTo(911.328125, 6)
+    expect(paddingBoxWidth(911.33, 'content-box', 2, 0)).toBeCloseTo(911.33, 6)
+    expect(paddingBoxWidth(900, 'content-box', 0, 20)).toBe(920)
+  })
+  it('returns 0 when there is no computed width (jsdom, detached element)', () => {
+    expect(paddingBoxWidth(Number.NaN, 'border-box', 2, 0)).toBe(0)
+    expect(paddingBoxWidth(0, 'border-box', 2, 0)).toBe(0)
+  })
+  it('the text on a 911.33 px stage is 26.95 x 911.33/1920 px, the same scale the live preview applies (0.37% bigger than the rounded 911)', () => {
+    const exact = toStageBox(headline(0.5, TYPO) as never, 1920, 1080, 911.328125, TEXT).fontSize
+    const rounded = toStageBox(headline(0.5, TYPO) as never, 1920, 1080, 911, TEXT).fontSize
+    expect(exact / rounded).toBeCloseTo(911.328125 / 911, 5)
   })
 })

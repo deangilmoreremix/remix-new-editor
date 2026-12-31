@@ -1,0 +1,1106 @@
+[
+ {
+  "case": {
+   "aspect": "16:9",
+   "kind": "plain",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.96,
+   "box": true
+  },
+  "frame": [
+   1920,
+   1080
+  ],
+  "dom": {
+   "l": 150.5625,
+   "r": 1769.421875,
+   "t": 879.84375,
+   "b": 1041.234375,
+   "fs": 67,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 153,
+    "r": 1766,
+    "t": 896,
+    "b": 1025
+   },
+   "inkPixels": 40564,
+   "footprint": {
+    "l": 152,
+    "r": 1767,
+    "t": 895,
+    "b": 1026
+   },
+   "footprintPixels": 51235
+  },
+  "safeMarginPx": [
+   38.4,
+   21.6
+  ],
+  "k": 2
+ },
+ {
+  "case": {
+   "aspect": "16:9",
+   "kind": "plain",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.04,
+   "box": true
+  },
+  "frame": [
+   1920,
+   1080
+  ],
+  "dom": {
+   "l": 150.5625,
+   "r": 1769.421875,
+   "t": 37.34375,
+   "b": 198.734375,
+   "fs": 67,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 153,
+    "r": 1766,
+    "t": 53,
+    "b": 183
+   },
+   "inkPixels": 40564,
+   "footprint": {
+    "l": 152,
+    "r": 1767,
+    "t": 52,
+    "b": 184
+   },
+   "footprintPixels": 51235
+  },
+  "safeMarginPx": [
+   38.4,
+   21.6
+  ],
+  "k": 2
+ },
+ {
+  "case": {
+   "aspect": "16:9",
+   "kind": "studio",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.96,
+   "box": false
+  },
+  "frame": [
+   1920,
+   1080
+  ],
+  "dom": {
+   "l": 129.984375,
+   "r": 1790.0234375,
+   "t": 870.390625,
+   "b": 1055.890625,
+   "fs": 75.6,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 132,
+    "r": 1785,
+    "t": 885,
+    "b": 1038
+   },
+   "inkPixels": 40593,
+   "footprint": {
+    "l": 132,
+    "r": 1786,
+    "t": 884,
+    "b": 1039
+   },
+   "footprintPixels": 49660
+  },
+  "safeMarginPx": [
+   38.4,
+   21.6
+  ],
+  "k": 2
+ },
+ {
+  "case": {
+   "aspect": "16:9",
+   "kind": "studio",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.04,
+   "box": false
+  },
+  "frame": [
+   1920,
+   1080
+  ],
+  "dom": {
+   "l": 129.984375,
+   "r": 1790.0234375,
+   "t": 22.59375,
+   "b": 208.09375,
+   "fs": 75.6,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 132,
+    "r": 1785,
+    "t": 38,
+    "b": 190
+   },
+   "inkPixels": 40593,
+   "footprint": {
+    "l": 132,
+    "r": 1786,
+    "t": 37,
+    "b": 191
+   },
+   "footprintPixels": 49660
+  },
+  "safeMarginPx": [
+   38.4,
+   21.6
+  ],
+  "k": 2
+ },
+ {
+  "case": {
+   "aspect": "9:16",
+   "kind": "plain",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.96,
+   "box": true
+  },
+  "frame": [
+   1080,
+   1920
+  ],
+  "dom": {
+   "l": 220.15820503234863,
+   "r": 859.8418121337891,
+   "t": 851.2448043823242,
+   "b": 1852.0199890136719,
+   "fs": 119,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 224,
+    "r": 851,
+    "t": 880,
+    "b": 1824
+   },
+   "inkPixels": 132975,
+   "footprint": {
+    "l": 113,
+    "r": 969,
+    "t": 863,
+    "b": 1825
+   },
+   "footprintPixels": 179339
+  },
+  "safeMarginPx": [
+   21.6,
+   38.4
+  ],
+  "k": 1.125
+ },
+ {
+  "case": {
+   "aspect": "9:16",
+   "kind": "plain",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.04,
+   "box": true
+  },
+  "frame": [
+   1080,
+   1920
+  ],
+  "dom": {
+   "l": 220.15820503234863,
+   "r": 859.8418121337891,
+   "t": 67.14021492004395,
+   "b": 1067.915382385254,
+   "fs": 119,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 224,
+    "r": 851,
+    "t": 96,
+    "b": 1040
+   },
+   "inkPixels": 132952,
+   "footprint": {
+    "l": 113,
+    "r": 969,
+    "t": 95,
+    "b": 1073
+   },
+   "footprintPixels": 181401
+  },
+  "safeMarginPx": [
+   21.6,
+   38.4
+  ],
+  "k": 1.125
+ },
+ {
+  "case": {
+   "aspect": "9:16",
+   "kind": "studio",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.96,
+   "box": false
+  },
+  "frame": [
+   1080,
+   1920
+  ],
+  "dom": {
+   "l": 82.57310485839844,
+   "r": 997.4268951416016,
+   "t": 1044.5873565673828,
+   "b": 1878.5823211669922,
+   "fs": 134.4,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 87,
+    "r": 989,
+    "t": 1071,
+    "b": 1848
+   },
+   "inkPixels": 132322,
+   "footprint": {
+    "l": 87,
+    "r": 990,
+    "t": 1065,
+    "b": 1849
+   },
+   "footprintPixels": 153508
+  },
+  "safeMarginPx": [
+   21.6,
+   38.4
+  ],
+  "k": 1.125
+ },
+ {
+  "case": {
+   "aspect": "9:16",
+   "kind": "studio",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.04,
+   "box": false
+  },
+  "frame": [
+   1080,
+   1920
+  ],
+  "dom": {
+   "l": 82.57310485839844,
+   "r": 997.4268951416016,
+   "t": 41.39037322998047,
+   "b": 875.3852691650391,
+   "fs": 134.4,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 87,
+    "r": 989,
+    "t": 67,
+    "b": 844
+   },
+   "inkPixels": 132322,
+   "footprint": {
+    "l": 87,
+    "r": 990,
+    "t": 67,
+    "b": 845
+   },
+   "footprintPixels": 153411
+  },
+  "safeMarginPx": [
+   21.6,
+   38.4
+  ],
+  "k": 1.125
+ },
+ {
+  "case": {
+   "aspect": "1:1",
+   "kind": "plain",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.96,
+   "box": true
+  },
+  "frame": [
+   1080,
+   1080
+  ],
+  "dom": {
+   "l": 110.18749809265137,
+   "r": 969.8124847412109,
+   "t": 799.4375381469727,
+   "b": 1041.2187423706055,
+   "fs": 67,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 113,
+    "r": 966,
+    "t": 815,
+    "b": 1025
+   },
+   "inkPixels": 40583,
+   "footprint": {
+    "l": 113,
+    "r": 967,
+    "t": 814,
+    "b": 1026
+   },
+   "footprintPixels": 51191
+  },
+  "safeMarginPx": [
+   21.6,
+   21.6
+  ],
+  "k": 1.125
+ },
+ {
+  "case": {
+   "aspect": "1:1",
+   "kind": "plain",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.04,
+   "box": true
+  },
+  "frame": [
+   1080,
+   1080
+  ],
+  "dom": {
+   "l": 110.18749809265137,
+   "r": 969.8124847412109,
+   "t": 37.34375238418579,
+   "b": 279.12500381469727,
+   "fs": 67,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 113,
+    "r": 966,
+    "t": 53,
+    "b": 263
+   },
+   "inkPixels": 40583,
+   "footprint": {
+    "l": 113,
+    "r": 967,
+    "t": 52,
+    "b": 264
+   },
+   "footprintPixels": 51191
+  },
+  "safeMarginPx": [
+   21.6,
+   21.6
+  ],
+  "k": 1.125
+ },
+ {
+  "case": {
+   "aspect": "1:1",
+   "kind": "studio",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.96,
+   "box": false
+  },
+  "frame": [
+   1080,
+   1080
+  ],
+  "dom": {
+   "l": 65.96875047683716,
+   "r": 1014.0234603881836,
+   "t": 775.8906097412109,
+   "b": 1055.890640258789,
+   "fs": 75.6,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 69,
+    "r": 1009,
+    "t": 791,
+    "b": 1038
+   },
+   "inkPixels": 40602,
+   "footprint": {
+    "l": 68,
+    "r": 1010,
+    "t": 790,
+    "b": 1039
+   },
+   "footprintPixels": 49753
+  },
+  "safeMarginPx": [
+   21.6,
+   21.6
+  ],
+  "k": 1.125
+ },
+ {
+  "case": {
+   "aspect": "1:1",
+   "kind": "studio",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.04,
+   "box": false
+  },
+  "frame": [
+   1080,
+   1080
+  ],
+  "dom": {
+   "l": 65.96875047683716,
+   "r": 1014.0234603881836,
+   "t": 22.593750715255737,
+   "b": 302.59375762939453,
+   "fs": 75.6,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 69,
+    "r": 1009,
+    "t": 38,
+    "b": 285
+   },
+   "inkPixels": 40602,
+   "footprint": {
+    "l": 68,
+    "r": 1010,
+    "t": 37,
+    "b": 286
+   },
+   "footprintPixels": 49753
+  },
+  "safeMarginPx": [
+   21.6,
+   21.6
+  ],
+  "k": 1.125
+ },
+ {
+  "case": {
+   "aspect": "4:5",
+   "kind": "plain",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.96,
+   "box": true
+  },
+  "frame": [
+   1080,
+   1350
+  ],
+  "dom": {
+   "l": 133.03125,
+   "r": 946.9531631469727,
+   "t": 897.7968978881836,
+   "b": 1301.1874694824219,
+   "fs": 84,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 184,
+    "r": 941,
+    "t": 917,
+    "b": 1281
+   },
+   "inkPixels": 65536,
+   "footprint": {
+    "l": 135,
+    "r": 942,
+    "t": 917,
+    "b": 1282
+   },
+   "footprintPixels": 78953
+  },
+  "safeMarginPx": [
+   21.6,
+   27
+  ],
+  "k": 1.125
+ },
+ {
+  "case": {
+   "aspect": "4:5",
+   "kind": "plain",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.04,
+   "box": true
+  },
+  "frame": [
+   1080,
+   1350
+  ],
+  "dom": {
+   "l": 133.03125,
+   "r": 946.9531631469727,
+   "t": 47.000000953674316,
+   "b": 450.39063262939453,
+   "fs": 84,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 184,
+    "r": 941,
+    "t": 66,
+    "b": 430
+   },
+   "inkPixels": 65536,
+   "footprint": {
+    "l": 135,
+    "r": 942,
+    "t": 66,
+    "b": 431
+   },
+   "footprintPixels": 78953
+  },
+  "safeMarginPx": [
+   21.6,
+   27
+  ],
+  "k": 1.125
+ },
+ {
+  "case": {
+   "aspect": "4:5",
+   "kind": "studio",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.96,
+   "box": false
+  },
+  "frame": [
+   1080,
+   1350
+  ],
+  "dom": {
+   "l": 105.29687404632568,
+   "r": 974.6952896118164,
+   "t": 969.6250305175781,
+   "b": 1320.8749694824219,
+   "fs": 94.5,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 108,
+    "r": 969,
+    "t": 989,
+    "b": 1317
+   },
+   "inkPixels": 64455,
+   "footprint": {
+    "l": 107,
+    "r": 970,
+    "t": 988,
+    "b": 1318
+   },
+   "footprintPixels": 77093
+  },
+  "safeMarginPx": [
+   21.6,
+   27
+  ],
+  "k": 1.125
+ },
+ {
+  "case": {
+   "aspect": "4:5",
+   "kind": "studio",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.04,
+   "box": false
+  },
+  "frame": [
+   1080,
+   1350
+  ],
+  "dom": {
+   "l": 105.29687404632568,
+   "r": 974.6952896118164,
+   "t": 28.000000476837158,
+   "b": 379.25000381469727,
+   "fs": 94.5,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 108,
+    "r": 969,
+    "t": 47,
+    "b": 375
+   },
+   "inkPixels": 64455,
+   "footprint": {
+    "l": 107,
+    "r": 970,
+    "t": 46,
+    "b": 376
+   },
+   "footprintPixels": 77093
+  },
+  "safeMarginPx": [
+   21.6,
+   27
+  ],
+  "k": 1.125
+ },
+ {
+  "case": {
+   "aspect": "4:3",
+   "kind": "plain",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.96,
+   "box": true
+  },
+  "frame": [
+   1440,
+   1080
+  ],
+  "dom": {
+   "l": 179.625,
+   "r": 1260.375,
+   "t": 879.84375,
+   "b": 1041.234375,
+   "fs": 67,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 182,
+    "r": 1256,
+    "t": 896,
+    "b": 1025
+   },
+   "inkPixels": 40710,
+   "footprint": {
+    "l": 181,
+    "r": 1256,
+    "t": 895,
+    "b": 1026
+   },
+   "footprintPixels": 51104
+  },
+  "safeMarginPx": [
+   28.8,
+   21.6
+  ],
+  "k": 1.5
+ },
+ {
+  "case": {
+   "aspect": "4:3",
+   "kind": "plain",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.04,
+   "box": true
+  },
+  "frame": [
+   1440,
+   1080
+  ],
+  "dom": {
+   "l": 179.625,
+   "r": 1260.375,
+   "t": 37.343750953674316,
+   "b": 198.73439025878906,
+   "fs": 67,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 182,
+    "r": 1256,
+    "t": 53,
+    "b": 183
+   },
+   "inkPixels": 40710,
+   "footprint": {
+    "l": 181,
+    "r": 1256,
+    "t": 52,
+    "b": 184
+   },
+   "footprintPixels": 51104
+  },
+  "safeMarginPx": [
+   28.8,
+   21.6
+  ],
+  "k": 1.5
+ },
+ {
+  "case": {
+   "aspect": "4:3",
+   "kind": "studio",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.96,
+   "box": false
+  },
+  "frame": [
+   1440,
+   1080
+  ],
+  "dom": {
+   "l": 155.578125,
+   "r": 1284.421875,
+   "t": 870.3906555175781,
+   "b": 1055.8906860351562,
+   "fs": 75.6,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 158,
+    "r": 1141,
+    "t": 885,
+    "b": 1053
+   },
+   "inkPixels": 40643,
+   "footprint": {
+    "l": 157,
+    "r": 1282,
+    "t": 884,
+    "b": 1054
+   },
+   "footprintPixels": 49695
+  },
+  "safeMarginPx": [
+   28.8,
+   21.6
+  ],
+  "k": 1.5
+ },
+ {
+  "case": {
+   "aspect": "4:3",
+   "kind": "studio",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.04,
+   "box": false
+  },
+  "frame": [
+   1440,
+   1080
+  ],
+  "dom": {
+   "l": 155.578125,
+   "r": 1284.421875,
+   "t": 22.59375,
+   "b": 208.09375762939453,
+   "fs": 75.6,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 158,
+    "r": 1141,
+    "t": 38,
+    "b": 205
+   },
+   "inkPixels": 40643,
+   "footprint": {
+    "l": 157,
+    "r": 1282,
+    "t": 37,
+    "b": 206
+   },
+   "footprintPixels": 49695
+  },
+  "safeMarginPx": [
+   28.8,
+   21.6
+  ],
+  "k": 1.5
+ },
+ {
+  "case": {
+   "aspect": "21:9",
+   "kind": "plain",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.96,
+   "box": true
+  },
+  "frame": [
+   2520,
+   1080
+  ],
+  "dom": {
+   "l": 212.6420431137085,
+   "r": 2307.342315673828,
+   "t": 960.2549285888672,
+   "b": 1041.2535781860352,
+   "fs": 67,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 215,
+    "r": 2303,
+    "t": 976,
+    "b": 1025
+   },
+   "inkPixels": 40623,
+   "footprint": {
+    "l": 214,
+    "r": 2304,
+    "t": 975,
+    "b": 1026
+   },
+   "footprintPixels": 51085
+  },
+  "safeMarginPx": [
+   50.4,
+   21.6
+  ],
+  "k": 2.625
+ },
+ {
+  "case": {
+   "aspect": "21:9",
+   "kind": "plain",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.04,
+   "box": true
+  },
+  "frame": [
+   2520,
+   1080
+  ],
+  "dom": {
+   "l": 212.6420431137085,
+   "r": 2307.342315673828,
+   "t": 37.363649725914,
+   "b": 118.36232936382294,
+   "fs": 67,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 215,
+    "r": 2303,
+    "t": 53,
+    "b": 102
+   },
+   "inkPixels": 40623,
+   "footprint": {
+    "l": 214,
+    "r": 2304,
+    "t": 52,
+    "b": 103
+   },
+   "footprintPixels": 51085
+  },
+  "safeMarginPx": [
+   50.4,
+   21.6
+  ],
+  "k": 2.625
+ },
+ {
+  "case": {
+   "aspect": "21:9",
+   "kind": "studio",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.96,
+   "box": false
+  },
+  "frame": [
+   2520,
+   1080
+  ],
+  "dom": {
+   "l": 301.2656135559082,
+   "r": 2218.7344665527344,
+   "t": 964.8954620361328,
+   "b": 1055.8939933776855,
+   "fs": 75.6,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 303,
+    "r": 2216,
+    "t": 980,
+    "b": 1054
+   },
+   "inkPixels": 40666,
+   "footprint": {
+    "l": 303,
+    "r": 2217,
+    "t": 979,
+    "b": 1055
+   },
+   "footprintPixels": 49720
+  },
+  "safeMarginPx": [
+   50.4,
+   21.6
+  ],
+  "k": 2.625
+ },
+ {
+  "case": {
+   "aspect": "21:9",
+   "kind": "studio",
+   "text": "We fix heating and cooling the same day you call us",
+   "positionY": 0.04,
+   "box": false
+  },
+  "frame": [
+   2520,
+   1080
+  ],
+  "dom": {
+   "l": 301.2656135559082,
+   "r": 2218.7344665527344,
+   "t": 22.61389124393463,
+   "b": 113.61241257190704,
+   "fs": 75.6,
+   "n": 11
+  },
+  "export": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 303,
+    "r": 2216,
+    "t": 38,
+    "b": 112
+   },
+   "inkPixels": 40666,
+   "footprint": {
+    "l": 303,
+    "r": 2217,
+    "t": 37,
+    "b": 113
+   },
+   "footprintPixels": 49720
+  },
+  "safeMarginPx": [
+   50.4,
+   21.6
+  ],
+  "k": 2.625
+ }
+]

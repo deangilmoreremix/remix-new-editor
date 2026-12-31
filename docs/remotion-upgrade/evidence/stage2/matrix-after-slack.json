@@ -1,0 +1,6313 @@
+[
+ {
+  "case": {
+   "aspect": "16:9",
+   "kind": "headline",
+   "y": 0.97,
+   "text": "Fast, friendly repairs\nCall us today\nBook this week",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1920,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.08,
+   "y": 0.8704,
+   "scale": 0.045
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 38,
+   "top": 1034,
+   "right": 1766,
+   "bottom": 1164,
+   "fs": 26.95,
+   "y": 0.97,
+   "scale": 0.045
+  },
+  "boxAfter": {
+   "left": 38,
+   "top": 927,
+   "right": 1766,
+   "bottom": 1057,
+   "fs": 26.95,
+   "y": 0.8704,
+   "scale": 0.045
+  },
+  "beforeDom": {
+   "l": 38,
+   "r": 309.203125,
+   "t": 1032,
+   "b": 1166.3125,
+   "fs": 26.95,
+   "n": 9
+  },
+  "beforeStage": {
+   "left": 18.036739583333333,
+   "top": 490.78917708333336,
+   "width": 820.197,
+   "fontSize": 12.791845572916666,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 10.233476458333334
+  },
+  "beforeExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 40,
+    "r": 311,
+    "t": 1037,
+    "b": 1063
+   },
+   "inkPixels": 2272,
+   "footprint": {
+    "l": 39,
+    "r": 312,
+    "t": 1037,
+    "b": 1064
+   },
+   "footprintPixels": 3212
+  },
+  "afterDom": {
+   "l": 38,
+   "r": 309.203125,
+   "t": 925,
+   "b": 1059.3125,
+   "fs": 26.95,
+   "n": 9
+  },
+  "afterStage": {
+   "left": 18.036739583333333,
+   "top": 440.00151562499997,
+   "width": 820.197,
+   "fontSize": 12.791845572916666,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 10.233476458333334
+  },
+  "afterExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 40,
+    "r": 311,
+    "t": 930,
+    "b": 1052
+   },
+   "inkPixels": 5419,
+   "footprint": {
+    "l": 38,
+    "r": 312,
+    "t": 930,
+    "b": 1076
+   },
+   "footprintPixels": 8936
+  },
+  "safeMarginPx": [
+   38.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "16:9",
+   "kind": "headline",
+   "y": 0.03,
+   "text": "Fast, friendly repairs\nCall us today\nBook this week",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1920,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.08,
+   "y": 0.0444,
+   "scale": 0.045
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 38,
+   "top": 8,
+   "right": 1766,
+   "bottom": 245,
+   "fs": 49,
+   "y": 0.03,
+   "scale": 0.045
+  },
+  "boxAfter": {
+   "left": 38,
+   "top": 23,
+   "right": 1766,
+   "bottom": 260,
+   "fs": 49,
+   "y": 0.0444,
+   "scale": 0.045
+  },
+  "beforeDom": {
+   "l": 38,
+   "r": 531.328125,
+   "t": 4,
+   "b": 247.1875,
+   "fs": 49,
+   "n": 9
+  },
+  "beforeStage": {
+   "left": 18.036739583333333,
+   "top": 3.7972083333333333,
+   "width": 820.197,
+   "fontSize": 23.257901041666667,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 18.606320833333335
+  },
+  "beforeExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 41,
+    "r": 535,
+    "t": 13,
+    "b": 235
+   },
+   "inkPixels": 19486,
+   "footprint": {
+    "l": 38,
+    "r": 535,
+    "t": 12,
+    "b": 264
+   },
+   "footprintPixels": 24873
+  },
+  "afterDom": {
+   "l": 38,
+   "r": 531.328125,
+   "t": 19,
+   "b": 262.1875,
+   "fs": 49,
+   "n": 9
+  },
+  "afterStage": {
+   "left": 18.036739583333333,
+   "top": 10.916973958333333,
+   "width": 820.197,
+   "fontSize": 23.257901041666667,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 18.606320833333335
+  },
+  "afterExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 41,
+    "r": 535,
+    "t": 28,
+    "b": 250
+   },
+   "inkPixels": 19486,
+   "footprint": {
+    "l": 38,
+    "r": 535,
+    "t": 27,
+    "b": 279
+   },
+   "footprintPixels": 24871
+  },
+  "safeMarginPx": [
+   38.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "16:9",
+   "kind": "cta",
+   "y": 0.97,
+   "text": "Book now\nCall today\nGet a quote",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1920,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.9204,
+   "scale": 0.04
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 562,
+   "top": 1026,
+   "right": 1359,
+   "bottom": 1110,
+   "fs": 43,
+   "y": 0.97,
+   "scale": 0.04
+  },
+  "boxAfter": {
+   "left": 562,
+   "top": 973,
+   "right": 1359,
+   "bottom": 1057,
+   "fs": 43,
+   "y": 0.9204,
+   "scale": 0.04
+  },
+  "beforeDom": {
+   "l": 616.7501831054688,
+   "r": 1304.249755859375,
+   "t": 1041.625,
+   "b": 1092.7763671875,
+   "fs": 43,
+   "n": 1
+  },
+  "beforeStage": {
+   "left": 266.75388541666666,
+   "top": 486.99196875,
+   "width": 378.29688020833333,
+   "fontSize": 20.409994791666666,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 570,
+    "r": 1351,
+    "t": 1027,
+    "b": 1080
+   },
+   "footprintPixels": 31929
+  },
+  "afterDom": {
+   "l": 616.7501831054688,
+   "r": 1304.249755859375,
+   "t": 988.6251220703125,
+   "b": 1039.7764892578125,
+   "fs": 43,
+   "n": 1
+  },
+  "afterStage": {
+   "left": 266.75388541666666,
+   "top": 461.8354635416667,
+   "width": 378.29688020833333,
+   "fontSize": 20.409994791666666,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 570,
+    "r": 1351,
+    "t": 974,
+    "b": 1056
+   },
+   "footprintPixels": 52634
+  },
+  "safeMarginPx": [
+   38.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "16:9",
+   "kind": "cta",
+   "y": 0.03,
+   "text": "Book now\nCall today\nGet a quote",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1920,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0417,
+   "scale": 0.04
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 562,
+   "top": 11,
+   "right": 1359,
+   "bottom": 95,
+   "fs": 43,
+   "y": 0.03,
+   "scale": 0.04
+  },
+  "boxAfter": {
+   "left": 562,
+   "top": 24,
+   "right": 1359,
+   "bottom": 108,
+   "fs": 43,
+   "y": 0.0417,
+   "scale": 0.04
+  },
+  "beforeDom": {
+   "l": 616.7501831054688,
+   "r": 1304.249755859375,
+   "t": 26.625097274780273,
+   "b": 77.77642631530762,
+   "fs": 43,
+   "n": 1
+  },
+  "beforeStage": {
+   "left": 266.75388541666666,
+   "top": 5.2211614583333334,
+   "width": 378.29688020833333,
+   "fontSize": 20.409994791666666,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 570,
+    "r": 1351,
+    "t": 12,
+    "b": 94
+   },
+   "footprintPixels": 52634
+  },
+  "afterDom": {
+   "l": 616.7501831054688,
+   "r": 1304.249755859375,
+   "t": 39.625099182128906,
+   "b": 90.77642822265625,
+   "fs": 43,
+   "n": 1
+  },
+  "afterStage": {
+   "left": 266.75388541666666,
+   "top": 11.391625,
+   "width": 378.29688020833333,
+   "fontSize": 20.409994791666666,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 570,
+    "r": 1351,
+    "t": 25,
+    "b": 107
+   },
+   "footprintPixels": 52632
+  },
+  "safeMarginPx": [
+   38.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "16:9",
+   "kind": "tagline",
+   "y": 0.97,
+   "text": "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and Zeta five for a long, long line of words that wraps onto several lines",
+   "typography": {}
+  },
+  "frame": [
+   1920,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.27,
+   "y": 0.913,
+   "scale": 0.032
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 38,
+   "top": 1030,
+   "right": 1766,
+   "bottom": 1118,
+   "fs": 35,
+   "y": 0.97,
+   "scale": 0.032
+  },
+  "boxAfter": {
+   "left": 38,
+   "top": 969,
+   "right": 1766,
+   "bottom": 1057,
+   "fs": 35,
+   "y": 0.913,
+   "scale": 0.032
+  },
+  "beforeDom": {
+   "l": 297.5,
+   "r": 1506.5,
+   "t": 1030,
+   "b": 1115.75,
+   "fs": 35,
+   "n": 2
+  },
+  "beforeStage": {
+   "left": 18.036739583333333,
+   "top": 488.89057291666666,
+   "width": 820.197,
+   "fontSize": 16.612786458333332,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and",
+    "Zeta five for a long, long line of words that wraps onto several lines"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 300,
+    "r": 1503,
+    "t": 1038,
+    "b": 1071
+   },
+   "inkPixels": 7281,
+   "footprint": {
+    "l": 299,
+    "r": 1503,
+    "t": 1037,
+    "b": 1072
+   },
+   "footprintPixels": 10753
+  },
+  "afterDom": {
+   "l": 297.5,
+   "r": 1506.5,
+   "t": 969,
+   "b": 1054.75,
+   "fs": 35,
+   "n": 2
+  },
+  "afterStage": {
+   "left": 18.036739583333333,
+   "top": 459.936859375,
+   "width": 820.197,
+   "fontSize": 16.612786458333332,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and",
+    "Zeta five for a long, long line of words that wraps onto several lines"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 300,
+    "r": 1503,
+    "t": 977,
+    "b": 1054
+   },
+   "inkPixels": 14381,
+   "footprint": {
+    "l": 299,
+    "r": 1503,
+    "t": 976,
+    "b": 1055
+   },
+   "footprintPixels": 21268
+  },
+  "safeMarginPx": [
+   38.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "16:9",
+   "kind": "tagline",
+   "y": 0.03,
+   "text": "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and Zeta five for a long, long line of words that wraps onto several lines",
+   "typography": {}
+  },
+  "frame": [
+   1920,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.27,
+   "y": 0.038,
+   "scale": 0.032
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 38,
+   "top": 15,
+   "right": 1766,
+   "bottom": 103,
+   "fs": 35,
+   "y": 0.03,
+   "scale": 0.032
+  },
+  "boxAfter": {
+   "left": 38,
+   "top": 24,
+   "right": 1766,
+   "bottom": 112,
+   "fs": 35,
+   "y": 0.038,
+   "scale": 0.032
+  },
+  "beforeDom": {
+   "l": 297.5,
+   "r": 1506.5,
+   "t": 15,
+   "b": 100.75,
+   "fs": 35,
+   "n": 2
+  },
+  "beforeStage": {
+   "left": 18.036739583333333,
+   "top": 7.119765625,
+   "width": 820.197,
+   "fontSize": 16.612786458333332,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and",
+    "Zeta five for a long, long line of words that wraps onto several lines"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 300,
+    "r": 1503,
+    "t": 23,
+    "b": 100
+   },
+   "inkPixels": 14381,
+   "footprint": {
+    "l": 299,
+    "r": 1503,
+    "t": 22,
+    "b": 101
+   },
+   "footprintPixels": 21267
+  },
+  "afterDom": {
+   "l": 297.5,
+   "r": 1506.5,
+   "t": 24,
+   "b": 109.75,
+   "fs": 35,
+   "n": 2
+  },
+  "afterStage": {
+   "left": 18.036739583333333,
+   "top": 11.391625,
+   "width": 820.197,
+   "fontSize": 16.612786458333332,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and",
+    "Zeta five for a long, long line of words that wraps onto several lines"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 300,
+    "r": 1503,
+    "t": 32,
+    "b": 109
+   },
+   "inkPixels": 14381,
+   "footprint": {
+    "l": 299,
+    "r": 1503,
+    "t": 31,
+    "b": 110
+   },
+   "footprintPixels": 21269
+  },
+  "safeMarginPx": [
+   38.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "16:9",
+   "kind": "offer",
+   "y": 0.97,
+   "text": "Save 20% this week\nOn every repair\nBook today",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1920,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.8565,
+   "scale": 0.05
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 96,
+   "top": 1033,
+   "right": 1824,
+   "bottom": 1179,
+   "fs": 29.7,
+   "y": 0.97,
+   "scale": 0.05
+  },
+  "boxAfter": {
+   "left": 96,
+   "top": 910,
+   "right": 1824,
+   "bottom": 1056,
+   "fs": 29.7,
+   "y": 0.8565,
+   "scale": 0.05
+  },
+  "beforeDom": {
+   "l": 812.921875,
+   "r": 1107.0625,
+   "t": 1031,
+   "b": 1179.84375,
+   "fs": 29.7,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.5665,
+   "top": 490.3145260416667,
+   "width": 820.197,
+   "fontSize": 14.0971359375,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 11.27770875
+  },
+  "beforeExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 816,
+    "r": 1110,
+    "t": 1037,
+    "b": 1060
+   },
+   "inkPixels": 2692,
+   "footprint": {
+    "l": 815,
+    "r": 1111,
+    "t": 1036,
+    "b": 1061
+   },
+   "footprintPixels": 3674
+  },
+  "afterDom": {
+   "l": 812.921875,
+   "r": 1107.0625,
+   "t": 908,
+   "b": 1056.84375,
+   "fs": 29.7,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.5665,
+   "top": 431.93244791666666,
+   "width": 820.197,
+   "fontSize": 14.0971359375,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 11.27770875
+  },
+  "afterExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 816,
+    "r": 1110,
+    "t": 914,
+    "b": 1056
+   },
+   "inkPixels": 6380,
+   "footprint": {
+    "l": 815,
+    "r": 1111,
+    "t": 913,
+    "b": 1057
+   },
+   "footprintPixels": 8625
+  },
+  "safeMarginPx": [
+   38.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "16:9",
+   "kind": "offer",
+   "y": 0.03,
+   "text": "Save 20% this week\nOn every repair\nBook today",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1920,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0472,
+   "scale": 0.05
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 96,
+   "top": 5,
+   "right": 1824,
+   "bottom": 270,
+   "fs": 54,
+   "y": 0.03,
+   "scale": 0.05
+  },
+  "boxAfter": {
+   "left": 96,
+   "top": 24,
+   "right": 1824,
+   "bottom": 289,
+   "fs": 54,
+   "y": 0.0472,
+   "scale": 0.05
+  },
+  "beforeDom": {
+   "l": 692.484375,
+   "r": 1227.515625,
+   "t": 2,
+   "b": 272.15625,
+   "fs": 54,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.5665,
+   "top": 2.373255208333333,
+   "width": 820.197,
+   "fontSize": 25.63115625,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 20.504925
+  },
+  "beforeExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 697,
+    "r": 1232,
+    "t": 12,
+    "b": 270
+   },
+   "inkPixels": 22464,
+   "footprint": {
+    "l": 697,
+    "r": 1235,
+    "t": 11,
+    "b": 271
+   },
+   "footprintPixels": 26621
+  },
+  "afterDom": {
+   "l": 692.484375,
+   "r": 1227.515625,
+   "t": 21,
+   "b": 291.15625,
+   "fs": 54,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.5665,
+   "top": 11.391625,
+   "width": 820.197,
+   "fontSize": 25.63115625,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 20.504925
+  },
+  "afterExport": {
+   "frame": [
+    1920,
+    1080
+   ],
+   "ink": {
+    "l": 697,
+    "r": 1232,
+    "t": 31,
+    "b": 289
+   },
+   "inkPixels": 22464,
+   "footprint": {
+    "l": 697,
+    "r": 1235,
+    "t": 30,
+    "b": 290
+   },
+   "footprintPixels": 26622
+  },
+  "safeMarginPx": [
+   38.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "9:16",
+   "kind": "headline",
+   "y": 0.97,
+   "text": "Fast, friendly repairs\nCall us today\nBook this week",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1920
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.08,
+   "y": 0.8708,
+   "scale": 0.045
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 22,
+   "top": 1839,
+   "right": 994,
+   "bottom": 2069,
+   "fs": 47.6,
+   "y": 0.97,
+   "scale": 0.045
+  },
+  "boxAfter": {
+   "left": 22,
+   "top": 1648,
+   "right": 994,
+   "bottom": 1878,
+   "fs": 47.6,
+   "y": 0.8708,
+   "scale": 0.045
+  },
+  "beforeDom": {
+   "l": 22.003162622451782,
+   "r": 501.14087677001953,
+   "t": 1835.9888763427734,
+   "b": 2071.9248046875,
+   "fs": 47.6,
+   "n": 9
+  },
+  "beforeStage": {
+   "left": 18.56412962962963,
+   "top": 1551.7924722222224,
+   "width": 820.197,
+   "fontSize": 40.16602592592593,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 32.13282074074075
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 25,
+    "r": 504,
+    "t": 1845,
+    "b": 1892
+   },
+   "inkPixels": 7802,
+   "footprint": {
+    "l": 24,
+    "r": 505,
+    "t": 1844,
+    "b": 1892
+   },
+   "footprintPixels": 9398
+  },
+  "afterDom": {
+   "l": 22.003162622451782,
+   "r": 501.14087677001953,
+   "t": 1644.9899139404297,
+   "b": 1880.9259796142578,
+   "fs": 47.6,
+   "n": 9
+  },
+  "afterStage": {
+   "left": 18.56412962962963,
+   "top": 1390.6220740740741,
+   "width": 820.197,
+   "fontSize": 40.16602592592593,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 32.13282074074075
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 25,
+    "r": 504,
+    "t": 1654,
+    "b": 1870
+   },
+   "inkPixels": 18553,
+   "footprint": {
+    "l": 22,
+    "r": 505,
+    "t": 1653,
+    "b": 1913
+   },
+   "footprintPixels": 23729
+  },
+  "safeMarginPx": [
+   21.6,
+   38.4
+  ]
+ },
+ {
+  "case": {
+   "aspect": "9:16",
+   "kind": "headline",
+   "y": 0.03,
+   "text": "Fast, friendly repairs\nCall us today\nBook this week",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1920
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.08,
+   "y": 0.0438,
+   "scale": 0.045
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 22,
+   "top": 15,
+   "right": 994,
+   "bottom": 431,
+   "fs": 86,
+   "y": 0.03,
+   "scale": 0.045
+  },
+  "boxAfter": {
+   "left": 22,
+   "top": 41,
+   "right": 994,
+   "bottom": 457,
+   "fs": 86,
+   "y": 0.0438,
+   "scale": 0.045
+  },
+  "beforeDom": {
+   "l": 22.003162622451782,
+   "r": 887.7791519165039,
+   "t": 8.999945282936096,
+   "b": 436.3410758972168,
+   "fs": 86,
+   "n": 9
+  },
+  "beforeStage": {
+   "left": 18.56412962962963,
+   "top": 12.657361111111111,
+   "width": 820.197,
+   "fontSize": 72.56887037037038,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 58.0550962962963
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 27,
+    "r": 892,
+    "t": 25,
+    "b": 415
+   },
+   "inkPixels": 62846,
+   "footprint": {
+    "l": 22,
+    "r": 895,
+    "t": 24,
+    "b": 466
+   },
+   "footprintPixels": 71135
+  },
+  "afterDom": {
+   "l": 22.003162622451782,
+   "r": 887.7791519165039,
+   "t": 34.99978709220886,
+   "b": 462.3409423828125,
+   "fs": 86,
+   "n": 9
+  },
+  "afterStage": {
+   "left": 18.56412962962963,
+   "top": 34.59678703703704,
+   "width": 820.197,
+   "fontSize": 72.56887037037038,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 58.0550962962963
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 27,
+    "r": 892,
+    "t": 51,
+    "b": 441
+   },
+   "inkPixels": 62846,
+   "footprint": {
+    "l": 22,
+    "r": 895,
+    "t": 50,
+    "b": 492
+   },
+   "footprintPixels": 71133
+  },
+  "safeMarginPx": [
+   21.6,
+   38.4
+  ]
+ },
+ {
+  "case": {
+   "aspect": "9:16",
+   "kind": "cta",
+   "y": 0.97,
+   "text": "Book now\nCall today\nGet a quote",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1920
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.874,
+   "scale": 0.04
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 109,
+   "top": 1824,
+   "right": 971,
+   "bottom": 2063,
+   "fs": 77,
+   "y": 0.97,
+   "scale": 0.04
+  },
+  "boxAfter": {
+   "left": 109,
+   "top": 1640,
+   "right": 971,
+   "bottom": 1879,
+   "fs": 77,
+   "y": 0.874,
+   "scale": 0.04
+  },
+  "beforeDom": {
+   "l": 202.41561126708984,
+   "r": 877.5690078735352,
+   "t": 1853.2904205322266,
+   "b": 2032.8568725585938,
+   "fs": 77,
+   "n": 2
+  },
+  "beforeStage": {
+   "left": 91.97682407407407,
+   "top": 1539.1351111111112,
+   "width": 727.3763518518518,
+   "fontSize": 64.9744537037037,
+   "lines": [
+    "Book now Call",
+    "today Get a quote"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 119,
+    "r": 961,
+    "t": 1826,
+    "b": 1920
+   },
+   "footprintPixels": 64376
+  },
+  "afterDom": {
+   "l": 202.41561126708984,
+   "r": 877.5690078735352,
+   "t": 1669.2915344238281,
+   "b": 1848.8579864501953,
+   "fs": 77,
+   "n": 2
+  },
+  "afterStage": {
+   "left": 91.97682407407407,
+   "top": 1383.8714814814816,
+   "width": 727.3763518518518,
+   "fontSize": 64.9744537037037,
+   "lines": [
+    "Book now Call",
+    "today Get a quote"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 119,
+    "r": 961,
+    "t": 1642,
+    "b": 1877
+   },
+   "footprintPixels": 160777
+  },
+  "safeMarginPx": [
+   21.6,
+   38.4
+  ]
+ },
+ {
+  "case": {
+   "aspect": "9:16",
+   "kind": "cta",
+   "y": 0.03,
+   "text": "Book now\nCall today\nGet a quote",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1920
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0417,
+   "scale": 0.04
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 109,
+   "top": 19,
+   "right": 971,
+   "bottom": 258,
+   "fs": 77,
+   "y": 0.03,
+   "scale": 0.04
+  },
+  "boxAfter": {
+   "left": 109,
+   "top": 42,
+   "right": 971,
+   "bottom": 281,
+   "fs": 77,
+   "y": 0.0417,
+   "scale": 0.04
+  },
+  "beforeDom": {
+   "l": 202.41561126708984,
+   "r": 877.5690078735352,
+   "t": 48.30140018463135,
+   "b": 227.86789512634277,
+   "fs": 77,
+   "n": 2
+  },
+  "beforeStage": {
+   "left": 91.97682407407407,
+   "top": 16.03265740740741,
+   "width": 727.3763518518518,
+   "fontSize": 64.9744537037037,
+   "lines": [
+    "Book now Call",
+    "today Get a quote"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 119,
+    "r": 961,
+    "t": 21,
+    "b": 256
+   },
+   "footprintPixels": 160773
+  },
+  "afterDom": {
+   "l": 202.41561126708984,
+   "r": 877.5690078735352,
+   "t": 71.30126094818115,
+   "b": 250.86775588989258,
+   "fs": 77,
+   "n": 2
+  },
+  "afterStage": {
+   "left": 91.97682407407407,
+   "top": 35.44061111111111,
+   "width": 727.3763518518518,
+   "fontSize": 64.9744537037037,
+   "lines": [
+    "Book now Call",
+    "today Get a quote"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 119,
+    "r": 961,
+    "t": 44,
+    "b": 279
+   },
+   "footprintPixels": 160778
+  },
+  "safeMarginPx": [
+   21.6,
+   38.4
+  ]
+ },
+ {
+  "case": {
+   "aspect": "9:16",
+   "kind": "tagline",
+   "y": 0.97,
+   "text": "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and Zeta five for a long, long line of words that wraps onto several lines",
+   "typography": {}
+  },
+  "frame": [
+   1080,
+   1920
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   },
+   {
+    "code": "text-overflow",
+    "message": "Text wraps onto 4 lines. Shorten the text.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.8708,
+   "scale": 0.032
+  },
+  "issuesAfter": [
+   {
+    "code": "text-overflow",
+    "message": "Text wraps onto 4 lines. Shorten the text.",
+    "fixable": false
+   }
+  ],
+  "boxBefore": {
+   "left": 54,
+   "top": 1839,
+   "right": 1026,
+   "bottom": 2069,
+   "fs": 46.08,
+   "y": 0.97,
+   "scale": 0.032
+  },
+  "boxAfter": {
+   "left": 54,
+   "top": 1649,
+   "right": 1026,
+   "bottom": 1879,
+   "fs": 46.08,
+   "y": 0.8708,
+   "scale": 0.032
+  },
+  "beforeDom": {
+   "l": 126.79940128326416,
+   "r": 953.1850290298462,
+   "t": 1838.9888305664062,
+   "b": 2067.7686767578125,
+   "fs": 46.08,
+   "n": 4
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 1551.7924722222224,
+   "width": 820.197,
+   "fontSize": 38.88341333333334,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta",
+    "three here, Zeta four tonight and",
+    "Zeta five for a long, long line of",
+    "words that wraps onto several lines"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 134,
+    "r": 944,
+    "t": 1851,
+    "b": 1920
+   },
+   "inkPixels": 8096,
+   "footprint": {
+    "l": 133,
+    "r": 945,
+    "t": 1850,
+    "b": 1920
+   },
+   "footprintPixels": 11268
+  },
+  "afterDom": {
+   "l": 126.79940128326416,
+   "r": 953.1850290298462,
+   "t": 1648.9898986816406,
+   "b": 1877.7697448730469,
+   "fs": 46.08,
+   "n": 4
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 1391.4658981481482,
+   "width": 820.197,
+   "fontSize": 38.88341333333334,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta",
+    "three here, Zeta four tonight and",
+    "Zeta five for a long, long line of",
+    "words that wraps onto several lines"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 129,
+    "r": 949,
+    "t": 1661,
+    "b": 1876
+   },
+   "inkPixels": 26071,
+   "footprint": {
+    "l": 128,
+    "r": 950,
+    "t": 1660,
+    "b": 1877
+   },
+   "footprintPixels": 35876
+  },
+  "safeMarginPx": [
+   21.6,
+   38.4
+  ]
+ },
+ {
+  "case": {
+   "aspect": "9:16",
+   "kind": "tagline",
+   "y": 0.03,
+   "text": "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and Zeta five for a long, long line of words that wraps onto several lines",
+   "typography": {}
+  },
+  "frame": [
+   1080,
+   1920
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   },
+   {
+    "code": "text-overflow",
+    "message": "Text wraps onto 5 lines. Shorten the text.",
+    "fixable": false
+   },
+   {
+    "code": "overlay-collision",
+    "message": "Text overlaps text.",
+    "fixable": true
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0375,
+   "scale": 0.032
+  },
+  "issuesAfter": [
+   {
+    "code": "text-overflow",
+    "message": "Text wraps onto 5 lines. Shorten the text.",
+    "fixable": false
+   },
+   {
+    "code": "overlay-collision",
+    "message": "Text overlaps text.",
+    "fixable": true
+   }
+  ],
+  "boxBefore": {
+   "left": 54,
+   "top": 27,
+   "right": 1026,
+   "bottom": 408,
+   "fs": 61,
+   "y": 0.03,
+   "scale": 0.032
+  },
+  "boxAfter": {
+   "left": 54,
+   "top": 42,
+   "right": 1026,
+   "bottom": 423,
+   "fs": 61,
+   "y": 0.0375,
+   "scale": 0.032
+  },
+  "beforeDom": {
+   "l": 96.31520748138428,
+   "r": 983.6691884994507,
+   "t": 27.999828815460205,
+   "b": 406.99752044677734,
+   "fs": 61,
+   "n": 5
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 22.783250000000002,
+   "width": 820.197,
+   "fontSize": 51.47326851851852,
+   "lines": [
+    "Zeta one now, Zeta two",
+    "today, Zeta three here, Zeta",
+    "four tonight and Zeta five",
+    "for a long, long line of words",
+    "that wraps onto several lines"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 97,
+    "r": 979,
+    "t": 43,
+    "b": 404
+   },
+   "inkPixels": 47284,
+   "footprint": {
+    "l": 96,
+    "r": 979,
+    "t": 42,
+    "b": 459
+   },
+   "footprintPixels": 74596
+  },
+  "afterDom": {
+   "l": 96.31520748138428,
+   "r": 983.6691884994507,
+   "t": 42.99973726272583,
+   "b": 421.99742889404297,
+   "fs": 61,
+   "n": 5
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 35.44061111111111,
+   "width": 820.197,
+   "fontSize": 51.47326851851852,
+   "lines": [
+    "Zeta one now, Zeta two",
+    "today, Zeta three here, Zeta",
+    "four tonight and Zeta five",
+    "for a long, long line of words",
+    "that wraps onto several lines"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 97,
+    "r": 979,
+    "t": 58,
+    "b": 417
+   },
+   "inkPixels": 46936,
+   "footprint": {
+    "l": 96,
+    "r": 979,
+    "t": 57,
+    "b": 473
+   },
+   "footprintPixels": 74290
+  },
+  "safeMarginPx": [
+   21.6,
+   38.4
+  ]
+ },
+ {
+  "case": {
+   "aspect": "9:16",
+   "kind": "offer",
+   "y": 0.97,
+   "text": "Save 20% this week\nOn every repair\nBook today",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1920
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.8573,
+   "scale": 0.05
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 54,
+   "top": 1836,
+   "right": 1026,
+   "bottom": 2095,
+   "fs": 52.8,
+   "y": 0.97,
+   "scale": 0.05
+  },
+  "boxAfter": {
+   "left": 54,
+   "top": 1620,
+   "right": 1026,
+   "bottom": 1879,
+   "fs": 52.8,
+   "y": 0.8573,
+   "scale": 0.05
+  },
+  "beforeDom": {
+   "l": 278.43909645080566,
+   "r": 801.5452823638916,
+   "t": 1832.988784790039,
+   "b": 2097.5809020996094,
+   "fs": 52.8,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 1549.261,
+   "width": 820.197,
+   "fontSize": 44.55391111111111,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 35.643128888888896
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 283,
+    "r": 806,
+    "t": 1843,
+    "b": 1884
+   },
+   "inkPixels": 9038,
+   "footprint": {
+    "l": 282,
+    "r": 809,
+    "t": 1842,
+    "b": 1885
+   },
+   "footprintPixels": 10748
+  },
+  "afterDom": {
+   "l": 278.43909645080566,
+   "r": 801.5452823638916,
+   "t": 1616.9901580810547,
+   "b": 1881.582275390625,
+   "fs": 52.8,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 1366.9950000000001,
+   "width": 820.197,
+   "fontSize": 44.55391111111111,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 35.643128888888896
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 283,
+    "r": 806,
+    "t": 1627,
+    "b": 1880
+   },
+   "inkPixels": 21466,
+   "footprint": {
+    "l": 282,
+    "r": 809,
+    "t": 1626,
+    "b": 1880
+   },
+   "footprintPixels": 25392
+  },
+  "safeMarginPx": [
+   21.6,
+   38.4
+  ]
+ },
+ {
+  "case": {
+   "aspect": "9:16",
+   "kind": "offer",
+   "y": 0.03,
+   "text": "Save 20% this week\nOn every repair\nBook today",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1920
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0464,
+   "scale": 0.05
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 54,
+   "top": 10,
+   "right": 1026,
+   "bottom": 480,
+   "fs": 96,
+   "y": 0.03,
+   "scale": 0.05
+  },
+  "boxAfter": {
+   "left": 54,
+   "top": 41,
+   "right": 1026,
+   "bottom": 511,
+   "fs": 96,
+   "y": 0.0464,
+   "scale": 0.05
+  },
+  "beforeDom": {
+   "l": 64.40915536880493,
+   "r": 1015.5752320289612,
+   "t": 3.999975621700287,
+   "b": 484.7782859802246,
+   "fs": 96,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 8.438240740740742,
+   "width": 820.197,
+   "fontSize": 81.00711111111112,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 64.8056888888889
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 73,
+    "r": 1020,
+    "t": 22,
+    "b": 482
+   },
+   "inkPixels": 73980,
+   "footprint": {
+    "l": 72,
+    "r": 1030,
+    "t": 22,
+    "b": 482
+   },
+   "footprintPixels": 81303
+  },
+  "afterDom": {
+   "l": 64.40915536880493,
+   "r": 1015.5752320289612,
+   "t": 34.99978709220886,
+   "b": 515.7780990600586,
+   "fs": 96,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 34.59678703703704,
+   "width": 820.197,
+   "fontSize": 81.00711111111112,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 64.8056888888889
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1920
+   ],
+   "ink": {
+    "l": 73,
+    "r": 1020,
+    "t": 53,
+    "b": 513
+   },
+   "inkPixels": 73980,
+   "footprint": {
+    "l": 72,
+    "r": 1030,
+    "t": 53,
+    "b": 513
+   },
+   "footprintPixels": 81304
+  },
+  "safeMarginPx": [
+   21.6,
+   38.4
+  ]
+ },
+ {
+  "case": {
+   "aspect": "1:1",
+   "kind": "headline",
+   "y": 0.97,
+   "text": "Fast, friendly repairs\nCall us today\nBook this week",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.08,
+   "y": 0.8704,
+   "scale": 0.045
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 22,
+   "top": 1034,
+   "right": 994,
+   "bottom": 1164,
+   "fs": 26.95,
+   "y": 0.97,
+   "scale": 0.045
+  },
+  "boxAfter": {
+   "left": 22,
+   "top": 927,
+   "right": 994,
+   "bottom": 1057,
+   "fs": 26.95,
+   "y": 0.8704,
+   "scale": 0.045
+  },
+  "beforeDom": {
+   "l": 21.99999976158142,
+   "r": 293.203125,
+   "t": 1031.9999771118164,
+   "b": 1166.3125762939453,
+   "fs": 26.95,
+   "n": 9
+  },
+  "beforeStage": {
+   "left": 18.56412962962963,
+   "top": 872.5140925925926,
+   "width": 820.197,
+   "fontSize": 22.741058796296297,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 18.19284703703704
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 24,
+    "r": 295,
+    "t": 1037,
+    "b": 1063
+   },
+   "inkPixels": 2272,
+   "footprint": {
+    "l": 23,
+    "r": 296,
+    "t": 1037,
+    "b": 1064
+   },
+   "footprintPixels": 3212
+  },
+  "afterDom": {
+   "l": 21.99999976158142,
+   "r": 293.203125,
+   "t": 925.0000076293945,
+   "b": 1059.3125381469727,
+   "fs": 26.95,
+   "n": 9
+  },
+  "afterStage": {
+   "left": 18.56412962962963,
+   "top": 782.2249166666667,
+   "width": 820.197,
+   "fontSize": 22.741058796296297,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 18.19284703703704
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 24,
+    "r": 295,
+    "t": 930,
+    "b": 1052
+   },
+   "inkPixels": 5419,
+   "footprint": {
+    "l": 22,
+    "r": 296,
+    "t": 930,
+    "b": 1076
+   },
+   "footprintPixels": 8336
+  },
+  "safeMarginPx": [
+   21.6,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "1:1",
+   "kind": "headline",
+   "y": 0.03,
+   "text": "Fast, friendly repairs\nCall us today\nBook this week",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.08,
+   "y": 0.0444,
+   "scale": 0.045
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 22,
+   "top": 8,
+   "right": 994,
+   "bottom": 245,
+   "fs": 49,
+   "y": 0.03,
+   "scale": 0.045
+  },
+  "boxAfter": {
+   "left": 22,
+   "top": 23,
+   "right": 994,
+   "bottom": 260,
+   "fs": 49,
+   "y": 0.0444,
+   "scale": 0.045
+  },
+  "beforeDom": {
+   "l": 21.99999976158142,
+   "r": 515.3281402587891,
+   "t": 4.000000029802322,
+   "b": 247.18750762939453,
+   "fs": 49,
+   "n": 9
+  },
+  "beforeStage": {
+   "left": 18.56412962962963,
+   "top": 6.750592592592593,
+   "width": 820.197,
+   "fontSize": 41.34737962962963,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 33.077903703703704
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 25,
+    "r": 519,
+    "t": 13,
+    "b": 235
+   },
+   "inkPixels": 19486,
+   "footprint": {
+    "l": 22,
+    "r": 519,
+    "t": 12,
+    "b": 264
+   },
+   "footprintPixels": 24273
+  },
+  "afterDom": {
+   "l": 21.99999976158142,
+   "r": 515.3281402587891,
+   "t": 19.000000476837158,
+   "b": 262.18750190734863,
+   "fs": 49,
+   "n": 9
+  },
+  "afterStage": {
+   "left": 18.56412962962963,
+   "top": 19.407953703703704,
+   "width": 820.197,
+   "fontSize": 41.34737962962963,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 33.077903703703704
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 25,
+    "r": 519,
+    "t": 28,
+    "b": 250
+   },
+   "inkPixels": 19486,
+   "footprint": {
+    "l": 22,
+    "r": 519,
+    "t": 27,
+    "b": 279
+   },
+   "footprintPixels": 24271
+  },
+  "safeMarginPx": [
+   21.6,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "1:1",
+   "kind": "cta",
+   "y": 0.97,
+   "text": "Book now\nCall today\nGet a quote",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.9204,
+   "scale": 0.04
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 142,
+   "top": 1026,
+   "right": 939,
+   "bottom": 1110,
+   "fs": 43,
+   "y": 0.97,
+   "scale": 0.04
+  },
+  "boxAfter": {
+   "left": 142,
+   "top": 973,
+   "right": 939,
+   "bottom": 1057,
+   "fs": 43,
+   "y": 0.9204,
+   "scale": 0.04
+  },
+  "beforeDom": {
+   "l": 196.75018501281738,
+   "r": 884.2498111724854,
+   "t": 1041.6250305175781,
+   "b": 1092.7763442993164,
+   "fs": 43,
+   "n": 1
+  },
+  "beforeStage": {
+   "left": 119.82301851851852,
+   "top": 865.7635,
+   "width": 672.5277870370371,
+   "fontSize": 36.28443518518519,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 150,
+    "r": 931,
+    "t": 1027,
+    "b": 1080
+   },
+   "footprintPixels": 31929
+  },
+  "afterDom": {
+   "l": 196.75018501281738,
+   "r": 884.2498111724854,
+   "t": 988.625129699707,
+   "b": 1039.776512145996,
+   "fs": 43,
+   "n": 1
+  },
+  "afterStage": {
+   "left": 119.82301851851852,
+   "top": 821.0408240740741,
+   "width": 672.5277870370371,
+   "fontSize": 36.28443518518519,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 150,
+    "r": 931,
+    "t": 974,
+    "b": 1056
+   },
+   "footprintPixels": 52634
+  },
+  "safeMarginPx": [
+   21.6,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "1:1",
+   "kind": "cta",
+   "y": 0.03,
+   "text": "Book now\nCall today\nGet a quote",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0417,
+   "scale": 0.04
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 142,
+   "top": 11,
+   "right": 939,
+   "bottom": 95,
+   "fs": 43,
+   "y": 0.03,
+   "scale": 0.04
+  },
+  "boxAfter": {
+   "left": 142,
+   "top": 24,
+   "right": 939,
+   "bottom": 108,
+   "fs": 43,
+   "y": 0.0417,
+   "scale": 0.04
+  },
+  "beforeDom": {
+   "l": 196.75018501281738,
+   "r": 884.2498111724854,
+   "t": 26.62509799003601,
+   "b": 77.77642893791199,
+   "fs": 43,
+   "n": 1
+  },
+  "beforeStage": {
+   "left": 119.82301851851852,
+   "top": 9.282064814814815,
+   "width": 672.5277870370371,
+   "fontSize": 36.28443518518519,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 150,
+    "r": 931,
+    "t": 12,
+    "b": 94
+   },
+   "footprintPixels": 52634
+  },
+  "afterDom": {
+   "l": 196.75018501281738,
+   "r": 884.2498111724854,
+   "t": 39.62509775161743,
+   "b": 90.77643299102783,
+   "fs": 43,
+   "n": 1
+  },
+  "afterStage": {
+   "left": 119.82301851851852,
+   "top": 20.25177777777778,
+   "width": 672.5277870370371,
+   "fontSize": 36.28443518518519,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 150,
+    "r": 931,
+    "t": 25,
+    "b": 107
+   },
+   "footprintPixels": 52632
+  },
+  "safeMarginPx": [
+   21.6,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "1:1",
+   "kind": "tagline",
+   "y": 0.97,
+   "text": "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and Zeta five for a long, long line of words that wraps onto several lines",
+   "typography": {}
+  },
+  "frame": [
+   1080,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.8741,
+   "scale": 0.032
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 54,
+   "top": 1030,
+   "right": 1026,
+   "bottom": 1160,
+   "fs": 34.56,
+   "y": 0.97,
+   "scale": 0.032
+  },
+  "boxAfter": {
+   "left": 54,
+   "top": 927,
+   "right": 1026,
+   "bottom": 1057,
+   "fs": 34.56,
+   "y": 0.8741,
+   "scale": 0.032
+  },
+  "beforeDom": {
+   "l": 132.28125286102295,
+   "r": 947.7187986373901,
+   "t": 1031.000015258789,
+   "b": 1158.406265258789,
+   "fs": 34.56,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 869.1387962962964,
+   "width": 820.197,
+   "fontSize": 29.162560000000003,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here,",
+    "Zeta four tonight and Zeta five for a long, long",
+    "line of words that wraps onto several lines"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 135,
+    "r": 943,
+    "t": 1039,
+    "b": 1071
+   },
+   "inkPixels": 4682,
+   "footprint": {
+    "l": 134,
+    "r": 944,
+    "t": 1038,
+    "b": 1072
+   },
+   "footprintPixels": 7232
+  },
+  "afterDom": {
+   "l": 132.28125286102295,
+   "r": 947.7187986373901,
+   "t": 928.0000305175781,
+   "b": 1055.4062805175781,
+   "fs": 34.56,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 782.2249166666667,
+   "width": 820.197,
+   "fontSize": 29.162560000000003,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here,",
+    "Zeta four tonight and Zeta five for a long, long",
+    "line of words that wraps onto several lines"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 135,
+    "r": 943,
+    "t": 936,
+    "b": 1054
+   },
+   "inkPixels": 13653,
+   "footprint": {
+    "l": 134,
+    "r": 944,
+    "t": 935,
+    "b": 1054
+   },
+   "footprintPixels": 21174
+  },
+  "safeMarginPx": [
+   21.6,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "1:1",
+   "kind": "tagline",
+   "y": 0.03,
+   "text": "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and Zeta five for a long, long line of words that wraps onto several lines",
+   "typography": {}
+  },
+  "frame": [
+   1080,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.038,
+   "scale": 0.032
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 54,
+   "top": 15,
+   "right": 1026,
+   "bottom": 146,
+   "fs": 35,
+   "y": 0.03,
+   "scale": 0.032
+  },
+  "boxAfter": {
+   "left": 54,
+   "top": 24,
+   "right": 1026,
+   "bottom": 155,
+   "fs": 35,
+   "y": 0.038,
+   "scale": 0.032
+  },
+  "beforeDom": {
+   "l": 126.93750286102295,
+   "r": 953.046893119812,
+   "t": 14.999999642372131,
+   "b": 144.49999809265137,
+   "fs": 35,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 12.657361111111111,
+   "width": 820.197,
+   "fontSize": 29.533842592592595,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here,",
+    "Zeta four tonight and Zeta five for a long, long",
+    "line of words that wraps onto several lines"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 129,
+    "r": 948,
+    "t": 24,
+    "b": 144
+   },
+   "inkPixels": 14409,
+   "footprint": {
+    "l": 129,
+    "r": 949,
+    "t": 23,
+    "b": 145
+   },
+   "footprintPixels": 21213
+  },
+  "afterDom": {
+   "l": 126.93750286102295,
+   "r": 953.046893119812,
+   "t": 24.000000715255737,
+   "b": 153.49999809265137,
+   "fs": 35,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 20.25177777777778,
+   "width": 820.197,
+   "fontSize": 29.533842592592595,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here,",
+    "Zeta four tonight and Zeta five for a long, long",
+    "line of words that wraps onto several lines"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 129,
+    "r": 948,
+    "t": 33,
+    "b": 153
+   },
+   "inkPixels": 14409,
+   "footprint": {
+    "l": 129,
+    "r": 949,
+    "t": 32,
+    "b": 154
+   },
+   "footprintPixels": 21212
+  },
+  "safeMarginPx": [
+   21.6,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "1:1",
+   "kind": "offer",
+   "y": 0.97,
+   "text": "Save 20% this week\nOn every repair\nBook today",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.8565,
+   "scale": 0.05
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 54,
+   "top": 1033,
+   "right": 1026,
+   "bottom": 1179,
+   "fs": 29.7,
+   "y": 0.97,
+   "scale": 0.05
+  },
+  "boxAfter": {
+   "left": 54,
+   "top": 910,
+   "right": 1026,
+   "bottom": 1056,
+   "fs": 29.7,
+   "y": 0.8565,
+   "scale": 0.05
+  },
+  "beforeDom": {
+   "l": 392.92187118530273,
+   "r": 687.0625076293945,
+   "t": 1031.000015258789,
+   "b": 1179.84375,
+   "fs": 29.7,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 871.6702685185186,
+   "width": 820.197,
+   "fontSize": 25.061575,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 20.049260000000004
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 396,
+    "r": 690,
+    "t": 1037,
+    "b": 1060
+   },
+   "inkPixels": 2692,
+   "footprint": {
+    "l": 395,
+    "r": 691,
+    "t": 1036,
+    "b": 1061
+   },
+   "footprintPixels": 3674
+  },
+  "afterDom": {
+   "l": 392.92187118530273,
+   "r": 687.0625076293945,
+   "t": 908.0000381469727,
+   "b": 1056.8437728881836,
+   "fs": 29.7,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 767.8799074074075,
+   "width": 820.197,
+   "fontSize": 25.061575,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 20.049260000000004
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 396,
+    "r": 690,
+    "t": 914,
+    "b": 1056
+   },
+   "inkPixels": 6380,
+   "footprint": {
+    "l": 395,
+    "r": 691,
+    "t": 913,
+    "b": 1057
+   },
+   "footprintPixels": 8625
+  },
+  "safeMarginPx": [
+   21.6,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "1:1",
+   "kind": "offer",
+   "y": 0.03,
+   "text": "Save 20% this week\nOn every repair\nBook today",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0472,
+   "scale": 0.05
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 54,
+   "top": 5,
+   "right": 1026,
+   "bottom": 270,
+   "fs": 54,
+   "y": 0.03,
+   "scale": 0.05
+  },
+  "boxAfter": {
+   "left": 54,
+   "top": 24,
+   "right": 1026,
+   "bottom": 289,
+   "fs": 54,
+   "y": 0.0472,
+   "scale": 0.05
+  },
+  "beforeDom": {
+   "l": 272.4843692779541,
+   "r": 807.5156650543213,
+   "t": 2.000000014901161,
+   "b": 272.1562557220459,
+   "fs": 54,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 4.219120370370371,
+   "width": 820.197,
+   "fontSize": 45.566500000000005,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 36.4532
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 277,
+    "r": 812,
+    "t": 12,
+    "b": 270
+   },
+   "inkPixels": 22464,
+   "footprint": {
+    "l": 277,
+    "r": 815,
+    "t": 11,
+    "b": 271
+   },
+   "footprintPixels": 26621
+  },
+  "afterDom": {
+   "l": 272.4843692779541,
+   "r": 807.5156650543213,
+   "t": 20.999999284744263,
+   "b": 291.1562690734863,
+   "fs": 54,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 20.25177777777778,
+   "width": 820.197,
+   "fontSize": 45.566500000000005,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 36.4532
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1080
+   ],
+   "ink": {
+    "l": 277,
+    "r": 812,
+    "t": 31,
+    "b": 289
+   },
+   "inkPixels": 22464,
+   "footprint": {
+    "l": 277,
+    "r": 815,
+    "t": 30,
+    "b": 290
+   },
+   "footprintPixels": 26622
+  },
+  "safeMarginPx": [
+   21.6,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:5",
+   "kind": "headline",
+   "y": 0.97,
+   "text": "Fast, friendly repairs\nCall us today\nBook this week",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1350
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.08,
+   "y": 0.8707,
+   "scale": 0.045
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 22,
+   "top": 1293,
+   "right": 994,
+   "bottom": 1455,
+   "fs": 33.55,
+   "y": 0.97,
+   "scale": 0.045
+  },
+  "boxAfter": {
+   "left": 22,
+   "top": 1159,
+   "right": 994,
+   "bottom": 1321,
+   "fs": 33.55,
+   "y": 0.8707,
+   "scale": 0.045
+  },
+  "beforeDom": {
+   "l": 21.99999976158142,
+   "r": 359.73437118530273,
+   "t": 1289.9999542236328,
+   "b": 1457.093765258789,
+   "fs": 33.55,
+   "n": 9
+  },
+  "beforeStage": {
+   "left": 18.56412962962963,
+   "top": 1091.0645277777778,
+   "width": 820.197,
+   "fontSize": 28.310297685185184,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 22.64823814814815
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 24,
+    "r": 362,
+    "t": 1297,
+    "b": 1330
+   },
+   "inkPixels": 3700,
+   "footprint": {
+    "l": 23,
+    "r": 363,
+    "t": 1296,
+    "b": 1330
+   },
+   "footprintPixels": 4897
+  },
+  "afterDom": {
+   "l": 21.99999976158142,
+   "r": 359.73437118530273,
+   "t": 1155.999984741211,
+   "b": 1323.0937957763672,
+   "fs": 33.55,
+   "n": 9
+  },
+  "afterStage": {
+   "left": 18.56412962962963,
+   "top": 977.9921018518519,
+   "width": 820.197,
+   "fontSize": 28.310297685185184,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 22.64823814814815
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 24,
+    "r": 362,
+    "t": 1163,
+    "b": 1315
+   },
+   "inkPixels": 8809,
+   "footprint": {
+    "l": 22,
+    "r": 363,
+    "t": 1162,
+    "b": 1345
+   },
+   "footprintPixels": 12601
+  },
+  "safeMarginPx": [
+   21.6,
+   27
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:5",
+   "kind": "headline",
+   "y": 0.03,
+   "text": "Fast, friendly repairs\nCall us today\nBook this week",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1350
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.08,
+   "y": 0.0441,
+   "scale": 0.045
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 22,
+   "top": 10,
+   "right": 994,
+   "bottom": 305,
+   "fs": 61,
+   "y": 0.03,
+   "scale": 0.045
+  },
+  "boxAfter": {
+   "left": 22,
+   "top": 29,
+   "right": 994,
+   "bottom": 324,
+   "fs": 61,
+   "y": 0.0441,
+   "scale": 0.045
+  },
+  "beforeDom": {
+   "l": 21.99999976158142,
+   "r": 636.1093597412109,
+   "t": 5.000000238418579,
+   "b": 308.3437614440918,
+   "fs": 61,
+   "n": 9
+  },
+  "beforeStage": {
+   "left": 18.56412962962963,
+   "top": 8.438240740740742,
+   "width": 820.197,
+   "fontSize": 51.47326851851852,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 41.17861481481482
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 25,
+    "r": 640,
+    "t": 17,
+    "b": 293
+   },
+   "inkPixels": 30936,
+   "footprint": {
+    "l": 22,
+    "r": 641,
+    "t": 16,
+    "b": 329
+   },
+   "footprintPixels": 37134
+  },
+  "afterDom": {
+   "l": 21.99999976158142,
+   "r": 636.1093597412109,
+   "t": 24.000000715255737,
+   "b": 327.34375762939453,
+   "fs": 61,
+   "n": 9
+  },
+  "afterStage": {
+   "left": 18.56412962962963,
+   "top": 24.470898148148148,
+   "width": 820.197,
+   "fontSize": 51.47326851851852,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 41.17861481481482
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 25,
+    "r": 640,
+    "t": 36,
+    "b": 312
+   },
+   "inkPixels": 30936,
+   "footprint": {
+    "l": 22,
+    "r": 641,
+    "t": 35,
+    "b": 348
+   },
+   "footprintPixels": 37133
+  },
+  "safeMarginPx": [
+   21.6,
+   27
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:5",
+   "kind": "cta",
+   "y": 0.97,
+   "text": "Book now\nCall today\nGet a quote",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1350
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.8744,
+   "scale": 0.04
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 238,
+   "top": 1283,
+   "right": 843,
+   "bottom": 1450,
+   "fs": 54,
+   "y": 0.97,
+   "scale": 0.04
+  },
+  "boxAfter": {
+   "left": 238,
+   "top": 1153,
+   "right": 843,
+   "bottom": 1320,
+   "fs": 54,
+   "y": 0.8744,
+   "scale": 0.04
+  },
+  "beforeDom": {
+   "l": 303.75604248046875,
+   "r": 777.2439193725586,
+   "t": 1303.6449737548828,
+   "b": 1428.6644439697266,
+   "fs": 54,
+   "n": 2
+  },
+  "beforeStage": {
+   "left": 200.83012962962965,
+   "top": 1082.6262870370372,
+   "width": 510.51356481481486,
+   "fontSize": 45.566500000000005,
+   "lines": [
+    "Book now Call",
+    "today Get a quote"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 245,
+    "r": 836,
+    "t": 1284,
+    "b": 1350
+   },
+   "footprintPixels": 31749
+  },
+  "afterDom": {
+   "l": 303.75604248046875,
+   "r": 777.2439193725586,
+   "t": 1173.6448516845703,
+   "b": 1298.6644592285156,
+   "fs": 54,
+   "n": 2
+  },
+  "afterStage": {
+   "left": 200.83012962962965,
+   "top": 972.9291574074075,
+   "width": 510.51356481481486,
+   "fontSize": 45.566500000000005,
+   "lines": [
+    "Book now Call",
+    "today Get a quote"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 245,
+    "r": 836,
+    "t": 1154,
+    "b": 1319
+   },
+   "footprintPixels": 79335
+  },
+  "safeMarginPx": [
+   21.6,
+   27
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:5",
+   "kind": "cta",
+   "y": 0.03,
+   "text": "Book now\nCall today\nGet a quote",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1350
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0411,
+   "scale": 0.04
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 238,
+   "top": 14,
+   "right": 843,
+   "bottom": 181,
+   "fs": 54,
+   "y": 0.03,
+   "scale": 0.04
+  },
+  "boxAfter": {
+   "left": 238,
+   "top": 28,
+   "right": 843,
+   "bottom": 195,
+   "fs": 54,
+   "y": 0.0411,
+   "scale": 0.04
+  },
+  "beforeDom": {
+   "l": 303.75604248046875,
+   "r": 777.2439193725586,
+   "t": 34.64490079879761,
+   "b": 159.66439247131348,
+   "fs": 54,
+   "n": 2
+  },
+  "beforeStage": {
+   "left": 200.83012962962965,
+   "top": 11.813537037037037,
+   "width": 510.51356481481486,
+   "fontSize": 45.566500000000005,
+   "lines": [
+    "Book now Call",
+    "today Get a quote"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 245,
+    "r": 836,
+    "t": 15,
+    "b": 180
+   },
+   "footprintPixels": 79336
+  },
+  "afterDom": {
+   "l": 303.75604248046875,
+   "r": 777.2439193725586,
+   "t": 48.6449031829834,
+   "b": 173.66440773010254,
+   "fs": 54,
+   "n": 2
+  },
+  "afterStage": {
+   "left": 200.83012962962965,
+   "top": 23.627074074074073,
+   "width": 510.51356481481486,
+   "fontSize": 45.566500000000005,
+   "lines": [
+    "Book now Call",
+    "today Get a quote"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 245,
+    "r": 836,
+    "t": 29,
+    "b": 194
+   },
+   "footprintPixels": 79335
+  },
+  "safeMarginPx": [
+   21.6,
+   27
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:5",
+   "kind": "tagline",
+   "y": 0.97,
+   "text": "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and Zeta five for a long, long line of words that wraps onto several lines",
+   "typography": {}
+  },
+  "frame": [
+   1080,
+   1350
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.8796,
+   "scale": 0.032
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 54,
+   "top": 1289,
+   "right": 1026,
+   "bottom": 1443,
+   "fs": 41.18,
+   "y": 0.97,
+   "scale": 0.032
+  },
+  "boxAfter": {
+   "left": 54,
+   "top": 1167,
+   "right": 1026,
+   "bottom": 1321,
+   "fs": 41.18,
+   "y": 0.8796,
+   "scale": 0.032
+  },
+  "beforeDom": {
+   "l": 54.093748569488525,
+   "r": 1025.8906388282776,
+   "t": 1289.0000610351562,
+   "b": 1441.96875,
+   "fs": 41.18,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 1087.6892314814816,
+   "width": 820.197,
+   "fontSize": 34.74867537037037,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here,",
+    "Zeta four tonight and Zeta five for a long, long",
+    "line of words that wraps onto several lines"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 57,
+    "r": 1021,
+    "t": 1299,
+    "b": 1350
+   },
+   "inkPixels": 7074,
+   "footprint": {
+    "l": 56,
+    "r": 1021,
+    "t": 1299,
+    "b": 1350
+   },
+   "footprintPixels": 9899
+  },
+  "afterDom": {
+   "l": 54.093748569488525,
+   "r": 1025.8906388282776,
+   "t": 1167.0000457763672,
+   "b": 1319.968734741211,
+   "fs": 41.18,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 984.7426944444445,
+   "width": 820.197,
+   "fontSize": 34.74867537037037,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here,",
+    "Zeta four tonight and Zeta five for a long, long",
+    "line of words that wraps onto several lines"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 57,
+    "r": 1021,
+    "t": 1177,
+    "b": 1318
+   },
+   "inkPixels": 20536,
+   "footprint": {
+    "l": 56,
+    "r": 1021,
+    "t": 1177,
+    "b": 1319
+   },
+   "footprintPixels": 29064
+  },
+  "safeMarginPx": [
+   21.6,
+   27
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:5",
+   "kind": "tagline",
+   "y": 0.03,
+   "text": "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and Zeta five for a long, long line of words that wraps onto several lines",
+   "typography": {}
+  },
+  "frame": [
+   1080,
+   1350
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   },
+   {
+    "code": "text-overflow",
+    "message": "Text wraps onto 4 lines. Shorten the text.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0374,
+   "scale": 0.032
+  },
+  "issuesAfter": [
+   {
+    "code": "text-overflow",
+    "message": "Text wraps onto 4 lines. Shorten the text.",
+    "fixable": false
+   }
+  ],
+  "boxBefore": {
+   "left": 54,
+   "top": 19,
+   "right": 1026,
+   "bottom": 234,
+   "fs": 43,
+   "y": 0.03,
+   "scale": 0.032
+  },
+  "boxAfter": {
+   "left": 54,
+   "top": 29,
+   "right": 1026,
+   "bottom": 244,
+   "fs": 43,
+   "y": 0.0374,
+   "scale": 0.032
+  },
+  "beforeDom": {
+   "l": 154.40625,
+   "r": 925.5781631469727,
+   "t": 19.000000476837158,
+   "b": 232.24999809265137,
+   "fs": 43,
+   "n": 4
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 16.03265740740741,
+   "width": 820.197,
+   "fontSize": 36.28443518518519,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta",
+    "three here, Zeta four tonight and",
+    "Zeta five for a long, long line of",
+    "words that wraps onto several lines"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 156,
+    "r": 922,
+    "t": 30,
+    "b": 230
+   },
+   "inkPixels": 22161,
+   "footprint": {
+    "l": 155,
+    "r": 923,
+    "t": 29,
+    "b": 277
+   },
+   "footprintPixels": 35136
+  },
+  "afterDom": {
+   "l": 154.40625,
+   "r": 925.5781631469727,
+   "t": 29.000000953674316,
+   "b": 242.2499942779541,
+   "fs": 43,
+   "n": 4
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 24.470898148148148,
+   "width": 820.197,
+   "fontSize": 36.28443518518519,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta",
+    "three here, Zeta four tonight and",
+    "Zeta five for a long, long line of",
+    "words that wraps onto several lines"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 156,
+    "r": 922,
+    "t": 40,
+    "b": 240
+   },
+   "inkPixels": 22161,
+   "footprint": {
+    "l": 155,
+    "r": 923,
+    "t": 39,
+    "b": 287
+   },
+   "footprintPixels": 36992
+  },
+  "safeMarginPx": [
+   21.6,
+   27
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:5",
+   "kind": "offer",
+   "y": 0.97,
+   "text": "Save 20% this week\nOn every repair\nBook today",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1350
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.8567,
+   "scale": 0.05
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 54,
+   "top": 1291,
+   "right": 1026,
+   "bottom": 1474,
+   "fs": 37.4,
+   "y": 0.97,
+   "scale": 0.05
+  },
+  "boxAfter": {
+   "left": 54,
+   "top": 1138,
+   "right": 1026,
+   "bottom": 1321,
+   "fs": 37.4,
+   "y": 0.8567,
+   "scale": 0.05
+  },
+  "beforeDom": {
+   "l": 354.76563262939453,
+   "r": 725.2343673706055,
+   "t": 1289.0000610351562,
+   "b": 1476.0937957763672,
+   "fs": 37.4,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 1089.3768796296297,
+   "width": 820.197,
+   "fontSize": 31.55902037037037,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 25.247216296296298
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 358,
+    "r": 729,
+    "t": 1296,
+    "b": 1325
+   },
+   "inkPixels": 4337,
+   "footprint": {
+    "l": 357,
+    "r": 731,
+    "t": 1295,
+    "b": 1326
+   },
+   "footprintPixels": 5618
+  },
+  "afterDom": {
+   "l": 354.76563262939453,
+   "r": 725.2343673706055,
+   "t": 1135.9999923706055,
+   "b": 1323.0937957763672,
+   "fs": 37.4,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 960.2717962962963,
+   "width": 820.197,
+   "fontSize": 31.55902037037037,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 25.247216296296298
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 358,
+    "r": 729,
+    "t": 1143,
+    "b": 1321
+   },
+   "inkPixels": 10302,
+   "footprint": {
+    "l": 357,
+    "r": 731,
+    "t": 1142,
+    "b": 1322
+   },
+   "footprintPixels": 13241
+  },
+  "safeMarginPx": [
+   21.6,
+   27
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:5",
+   "kind": "offer",
+   "y": 0.03,
+   "text": "Save 20% this week\nOn every repair\nBook today",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1080,
+   1350
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0463,
+   "scale": 0.05
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 54,
+   "top": 7,
+   "right": 1026,
+   "bottom": 340,
+   "fs": 68,
+   "y": 0.03,
+   "scale": 0.05
+  },
+  "boxAfter": {
+   "left": 54,
+   "top": 29,
+   "right": 1026,
+   "bottom": 362,
+   "fs": 68,
+   "y": 0.0463,
+   "scale": 0.05
+  },
+  "beforeDom": {
+   "l": 203.12500190734863,
+   "r": 876.8750324249268,
+   "t": 3.000000089406967,
+   "b": 343.37500762939453,
+   "fs": 68,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 5.906768518518518,
+   "width": 820.197,
+   "fontSize": 57.38003703703704,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 45.90402962962963
+  },
+  "beforeExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 209,
+    "r": 881,
+    "t": 16,
+    "b": 341
+   },
+   "inkPixels": 36414,
+   "footprint": {
+    "l": 208,
+    "r": 887,
+    "t": 16,
+    "b": 342
+   },
+   "footprintPixels": 41365
+  },
+  "afterDom": {
+   "l": 203.12500190734863,
+   "r": 876.8750324249268,
+   "t": 25.000001192092896,
+   "b": 365.37499237060547,
+   "fs": 68,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 24.470898148148148,
+   "width": 820.197,
+   "fontSize": 57.38003703703704,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 45.90402962962963
+  },
+  "afterExport": {
+   "frame": [
+    1080,
+    1350
+   ],
+   "ink": {
+    "l": 209,
+    "r": 881,
+    "t": 38,
+    "b": 363
+   },
+   "inkPixels": 36414,
+   "footprint": {
+    "l": 208,
+    "r": 887,
+    "t": 38,
+    "b": 364
+   },
+   "footprintPixels": 41365
+  },
+  "safeMarginPx": [
+   21.6,
+   27
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:3",
+   "kind": "headline",
+   "y": 0.97,
+   "text": "Fast, friendly repairs\nCall us today\nBook this week",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1440,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.08,
+   "y": 0.8704,
+   "scale": 0.045
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 29,
+   "top": 1034,
+   "right": 1325,
+   "bottom": 1164,
+   "fs": 26.95,
+   "y": 0.97,
+   "scale": 0.045
+  },
+  "boxAfter": {
+   "left": 29,
+   "top": 927,
+   "right": 1325,
+   "bottom": 1057,
+   "fs": 26.95,
+   "y": 0.8704,
+   "scale": 0.045
+  },
+  "beforeDom": {
+   "l": 29.000000953674316,
+   "r": 300.20313262939453,
+   "t": 1032,
+   "b": 1166.3125305175781,
+   "fs": 26.95,
+   "n": 9
+  },
+  "beforeStage": {
+   "left": 18.353173611111114,
+   "top": 654.3855694444445,
+   "width": 820.197,
+   "fontSize": 17.055794097222222,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 13.64463527777778
+  },
+  "beforeExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 31,
+    "r": 302,
+    "t": 1037,
+    "b": 1063
+   },
+   "inkPixels": 2272,
+   "footprint": {
+    "l": 30,
+    "r": 303,
+    "t": 1037,
+    "b": 1064
+   },
+   "footprintPixels": 3212
+  },
+  "afterDom": {
+   "l": 29.000000953674316,
+   "r": 300.20313262939453,
+   "t": 925.0000305175781,
+   "b": 1059.3125610351562,
+   "fs": 26.95,
+   "n": 9
+  },
+  "afterStage": {
+   "left": 18.353173611111114,
+   "top": 586.6686875,
+   "width": 820.197,
+   "fontSize": 17.055794097222222,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 13.64463527777778
+  },
+  "afterExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 31,
+    "r": 302,
+    "t": 930,
+    "b": 1052
+   },
+   "inkPixels": 5419,
+   "footprint": {
+    "l": 29,
+    "r": 303,
+    "t": 930,
+    "b": 1076
+   },
+   "footprintPixels": 8594
+  },
+  "safeMarginPx": [
+   28.8,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:3",
+   "kind": "headline",
+   "y": 0.03,
+   "text": "Fast, friendly repairs\nCall us today\nBook this week",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1440,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.08,
+   "y": 0.0444,
+   "scale": 0.045
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 29,
+   "top": 8,
+   "right": 1325,
+   "bottom": 245,
+   "fs": 49,
+   "y": 0.03,
+   "scale": 0.045
+  },
+  "boxAfter": {
+   "left": 29,
+   "top": 23,
+   "right": 1325,
+   "bottom": 260,
+   "fs": 49,
+   "y": 0.0444,
+   "scale": 0.045
+  },
+  "beforeDom": {
+   "l": 29.000000953674316,
+   "r": 522.328125,
+   "t": 4.0000001192092896,
+   "b": 247.18750762939453,
+   "fs": 49,
+   "n": 9
+  },
+  "beforeStage": {
+   "left": 18.353173611111114,
+   "top": 5.062944444444445,
+   "width": 820.197,
+   "fontSize": 31.010534722222225,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 24.80842777777778
+  },
+  "beforeExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 32,
+    "r": 526,
+    "t": 13,
+    "b": 235
+   },
+   "inkPixels": 19486,
+   "footprint": {
+    "l": 29,
+    "r": 526,
+    "t": 12,
+    "b": 264
+   },
+   "footprintPixels": 24529
+  },
+  "afterDom": {
+   "l": 29.000000953674316,
+   "r": 522.328125,
+   "t": 19.000000476837158,
+   "b": 262.18750762939453,
+   "fs": 49,
+   "n": 9
+  },
+  "afterStage": {
+   "left": 18.353173611111114,
+   "top": 14.555965277777778,
+   "width": 820.197,
+   "fontSize": 31.010534722222225,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 24.80842777777778
+  },
+  "afterExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 32,
+    "r": 526,
+    "t": 28,
+    "b": 250
+   },
+   "inkPixels": 19486,
+   "footprint": {
+    "l": 29,
+    "r": 526,
+    "t": 27,
+    "b": 279
+   },
+   "footprintPixels": 24530
+  },
+  "safeMarginPx": [
+   28.8,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:3",
+   "kind": "cta",
+   "y": 0.97,
+   "text": "Book now\nCall today\nGet a quote",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1440,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.9204,
+   "scale": 0.04
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 322,
+   "top": 1026,
+   "right": 1119,
+   "bottom": 1110,
+   "fs": 43,
+   "y": 0.97,
+   "scale": 0.04
+  },
+  "boxAfter": {
+   "left": 322,
+   "top": 973,
+   "right": 1119,
+   "bottom": 1057,
+   "fs": 43,
+   "y": 0.9204,
+   "scale": 0.04
+  },
+  "beforeDom": {
+   "l": 376.7501907348633,
+   "r": 1064.2497940063477,
+   "t": 1041.6250305175781,
+   "b": 1092.7763671875,
+   "fs": 43,
+   "n": 1
+  },
+  "beforeStage": {
+   "left": 203.7835138888889,
+   "top": 649.322625,
+   "width": 504.3958402777778,
+   "fontSize": 27.21332638888889,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 330,
+    "r": 1111,
+    "t": 1027,
+    "b": 1080
+   },
+   "footprintPixels": 31929
+  },
+  "afterDom": {
+   "l": 376.7501907348633,
+   "r": 1064.2497940063477,
+   "t": 988.6251525878906,
+   "b": 1039.7764892578125,
+   "fs": 43,
+   "n": 1
+  },
+  "afterStage": {
+   "left": 203.7835138888889,
+   "top": 615.7806180555556,
+   "width": 504.3958402777778,
+   "fontSize": 27.21332638888889,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 330,
+    "r": 1111,
+    "t": 974,
+    "b": 1056
+   },
+   "footprintPixels": 52634
+  },
+  "safeMarginPx": [
+   28.8,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:3",
+   "kind": "cta",
+   "y": 0.03,
+   "text": "Book now\nCall today\nGet a quote",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1440,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0417,
+   "scale": 0.04
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 322,
+   "top": 11,
+   "right": 1119,
+   "bottom": 95,
+   "fs": 43,
+   "y": 0.03,
+   "scale": 0.04
+  },
+  "boxAfter": {
+   "left": 322,
+   "top": 24,
+   "right": 1119,
+   "bottom": 108,
+   "fs": 43,
+   "y": 0.0417,
+   "scale": 0.04
+  },
+  "beforeDom": {
+   "l": 376.7501907348633,
+   "r": 1064.2497940063477,
+   "t": 26.625097274780273,
+   "b": 77.77642822265625,
+   "fs": 43,
+   "n": 1
+  },
+  "beforeStage": {
+   "left": 203.7835138888889,
+   "top": 6.961548611111112,
+   "width": 504.3958402777778,
+   "fontSize": 27.21332638888889,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 330,
+    "r": 1111,
+    "t": 12,
+    "b": 94
+   },
+   "footprintPixels": 52634
+  },
+  "afterDom": {
+   "l": 376.7501907348633,
+   "r": 1064.2497940063477,
+   "t": 39.625099182128906,
+   "b": 90.77643013000488,
+   "fs": 43,
+   "n": 1
+  },
+  "afterStage": {
+   "left": 203.7835138888889,
+   "top": 15.188833333333335,
+   "width": 504.3958402777778,
+   "fontSize": 27.21332638888889,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 330,
+    "r": 1111,
+    "t": 25,
+    "b": 107
+   },
+   "footprintPixels": 52632
+  },
+  "safeMarginPx": [
+   28.8,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:3",
+   "kind": "tagline",
+   "y": 0.97,
+   "text": "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and Zeta five for a long, long line of words that wraps onto several lines",
+   "typography": {}
+  },
+  "frame": [
+   1440,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.27,
+   "y": 0.913,
+   "scale": 0.032
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 29,
+   "top": 1030,
+   "right": 1325,
+   "bottom": 1118,
+   "fs": 35,
+   "y": 0.97,
+   "scale": 0.032
+  },
+  "boxAfter": {
+   "left": 29,
+   "top": 969,
+   "right": 1325,
+   "bottom": 1057,
+   "fs": 35,
+   "y": 0.913,
+   "scale": 0.032
+  },
+  "beforeDom": {
+   "l": 72.50000381469727,
+   "r": 1281.5000953674316,
+   "t": 1030.0000305175781,
+   "b": 1115.7500610351562,
+   "fs": 35,
+   "n": 2
+  },
+  "beforeStage": {
+   "left": 18.353173611111114,
+   "top": 651.8540972222222,
+   "width": 820.197,
+   "fontSize": 22.150381944444444,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and",
+    "Zeta five for a long, long line of words that wraps onto several lines"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 75,
+    "r": 1278,
+    "t": 1038,
+    "b": 1071
+   },
+   "inkPixels": 7281,
+   "footprint": {
+    "l": 74,
+    "r": 1278,
+    "t": 1037,
+    "b": 1072
+   },
+   "footprintPixels": 10756
+  },
+  "afterDom": {
+   "l": 72.50000381469727,
+   "r": 1281.5000953674316,
+   "t": 969,
+   "b": 1054.7500305175781,
+   "fs": 35,
+   "n": 2
+  },
+  "afterStage": {
+   "left": 18.353173611111114,
+   "top": 613.2491458333334,
+   "width": 820.197,
+   "fontSize": 22.150381944444444,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and",
+    "Zeta five for a long, long line of words that wraps onto several lines"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 75,
+    "r": 1278,
+    "t": 977,
+    "b": 1054
+   },
+   "inkPixels": 14381,
+   "footprint": {
+    "l": 74,
+    "r": 1278,
+    "t": 976,
+    "b": 1055
+   },
+   "footprintPixels": 21269
+  },
+  "safeMarginPx": [
+   28.8,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:3",
+   "kind": "tagline",
+   "y": 0.03,
+   "text": "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and Zeta five for a long, long line of words that wraps onto several lines",
+   "typography": {}
+  },
+  "frame": [
+   1440,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.27,
+   "y": 0.038,
+   "scale": 0.032
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 29,
+   "top": 15,
+   "right": 1325,
+   "bottom": 103,
+   "fs": 35,
+   "y": 0.03,
+   "scale": 0.032
+  },
+  "boxAfter": {
+   "left": 29,
+   "top": 24,
+   "right": 1325,
+   "bottom": 112,
+   "fs": 35,
+   "y": 0.038,
+   "scale": 0.032
+  },
+  "beforeDom": {
+   "l": 72.50000381469727,
+   "r": 1281.5000953674316,
+   "t": 15,
+   "b": 100.75000762939453,
+   "fs": 35,
+   "n": 2
+  },
+  "beforeStage": {
+   "left": 18.353173611111114,
+   "top": 9.493020833333334,
+   "width": 820.197,
+   "fontSize": 22.150381944444444,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and",
+    "Zeta five for a long, long line of words that wraps onto several lines"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 75,
+    "r": 1278,
+    "t": 23,
+    "b": 100
+   },
+   "inkPixels": 14381,
+   "footprint": {
+    "l": 74,
+    "r": 1278,
+    "t": 22,
+    "b": 101
+   },
+   "footprintPixels": 21269
+  },
+  "afterDom": {
+   "l": 72.50000381469727,
+   "r": 1281.5000953674316,
+   "t": 24,
+   "b": 109.75000762939453,
+   "fs": 35,
+   "n": 2
+  },
+  "afterStage": {
+   "left": 18.353173611111114,
+   "top": 15.188833333333335,
+   "width": 820.197,
+   "fontSize": 22.150381944444444,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and",
+    "Zeta five for a long, long line of words that wraps onto several lines"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 75,
+    "r": 1278,
+    "t": 32,
+    "b": 109
+   },
+   "inkPixels": 14381,
+   "footprint": {
+    "l": 74,
+    "r": 1278,
+    "t": 31,
+    "b": 110
+   },
+   "footprintPixels": 21269
+  },
+  "safeMarginPx": [
+   28.8,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:3",
+   "kind": "offer",
+   "y": 0.97,
+   "text": "Save 20% this week\nOn every repair\nBook today",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1440,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.8565,
+   "scale": 0.05
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 72,
+   "top": 1033,
+   "right": 1368,
+   "bottom": 1179,
+   "fs": 29.7,
+   "y": 0.97,
+   "scale": 0.05
+  },
+  "boxAfter": {
+   "left": 72,
+   "top": 910,
+   "right": 1368,
+   "bottom": 1056,
+   "fs": 29.7,
+   "y": 0.8565,
+   "scale": 0.05
+  },
+  "beforeDom": {
+   "l": 572.9219055175781,
+   "r": 867.0625305175781,
+   "t": 1031.0000610351562,
+   "b": 1179.84375,
+   "fs": 29.7,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 653.7527013888889,
+   "width": 820.197,
+   "fontSize": 18.79618125,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 15.036945000000001
+  },
+  "beforeExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 576,
+    "r": 870,
+    "t": 1037,
+    "b": 1060
+   },
+   "inkPixels": 2692,
+   "footprint": {
+    "l": 575,
+    "r": 871,
+    "t": 1036,
+    "b": 1061
+   },
+   "footprintPixels": 3674
+  },
+  "afterDom": {
+   "l": 572.9219055175781,
+   "r": 867.0625305175781,
+   "t": 908.0000610351562,
+   "b": 1056.84375,
+   "fs": 29.7,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 575.9099305555555,
+   "width": 820.197,
+   "fontSize": 18.79618125,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 15.036945000000001
+  },
+  "afterExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 576,
+    "r": 870,
+    "t": 914,
+    "b": 1056
+   },
+   "inkPixels": 6380,
+   "footprint": {
+    "l": 575,
+    "r": 871,
+    "t": 913,
+    "b": 1057
+   },
+   "footprintPixels": 8625
+  },
+  "safeMarginPx": [
+   28.8,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "4:3",
+   "kind": "offer",
+   "y": 0.03,
+   "text": "Save 20% this week\nOn every repair\nBook today",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   1440,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0472,
+   "scale": 0.05
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 72,
+   "top": 5,
+   "right": 1368,
+   "bottom": 270,
+   "fs": 54,
+   "y": 0.03,
+   "scale": 0.05
+  },
+  "boxAfter": {
+   "left": 72,
+   "top": 24,
+   "right": 1368,
+   "bottom": 289,
+   "fs": 54,
+   "y": 0.0472,
+   "scale": 0.05
+  },
+  "beforeDom": {
+   "l": 452.484375,
+   "r": 987.515625,
+   "t": 2.0000000596046448,
+   "b": 272.15625,
+   "fs": 54,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.566500000000005,
+   "top": 3.164340277777778,
+   "width": 820.197,
+   "fontSize": 34.174875,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 27.339900000000004
+  },
+  "beforeExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 457,
+    "r": 992,
+    "t": 12,
+    "b": 270
+   },
+   "inkPixels": 22464,
+   "footprint": {
+    "l": 457,
+    "r": 995,
+    "t": 11,
+    "b": 271
+   },
+   "footprintPixels": 26621
+  },
+  "afterDom": {
+   "l": 452.484375,
+   "r": 987.515625,
+   "t": 21,
+   "b": 291.15625762939453,
+   "fs": 54,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.566500000000005,
+   "top": 15.188833333333335,
+   "width": 820.197,
+   "fontSize": 34.174875,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 27.339900000000004
+  },
+  "afterExport": {
+   "frame": [
+    1440,
+    1080
+   ],
+   "ink": {
+    "l": 457,
+    "r": 992,
+    "t": 31,
+    "b": 289
+   },
+   "inkPixels": 22464,
+   "footprint": {
+    "l": 457,
+    "r": 995,
+    "t": 30,
+    "b": 290
+   },
+   "footprintPixels": 26622
+  },
+  "safeMarginPx": [
+   28.8,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "21:9",
+   "kind": "headline",
+   "y": 0.97,
+   "text": "Fast, friendly repairs\nCall us today\nBook this week",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   2520,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.08,
+   "y": 0.8704,
+   "scale": 0.045
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 50,
+   "top": 1034,
+   "right": 2318,
+   "bottom": 1164,
+   "fs": 26.95,
+   "y": 0.97,
+   "scale": 0.045
+  },
+  "boxAfter": {
+   "left": 50,
+   "top": 927,
+   "right": 2318,
+   "bottom": 1057,
+   "fs": 26.95,
+   "y": 0.8704,
+   "scale": 0.045
+  },
+  "beforeDom": {
+   "l": 50.01969623565674,
+   "r": 321.2184133529663,
+   "t": 1032.0037536621094,
+   "b": 1166.314064025879,
+   "fs": 26.95,
+   "n": 9
+  },
+  "beforeStage": {
+   "left": 18.081944444444446,
+   "top": 373.9346111111111,
+   "width": 820.197,
+   "fontSize": 9.746168055555556,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 7.796934444444445
+  },
+  "beforeExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 52,
+    "r": 323,
+    "t": 1037,
+    "b": 1063
+   },
+   "inkPixels": 2272,
+   "footprint": {
+    "l": 51,
+    "r": 324,
+    "t": 1037,
+    "b": 1064
+   },
+   "footprintPixels": 3212
+  },
+  "afterDom": {
+   "l": 50.01969623565674,
+   "r": 321.2184133529663,
+   "t": 925.005443572998,
+   "b": 1059.3157539367676,
+   "fs": 26.95,
+   "n": 9
+  },
+  "afterStage": {
+   "left": 18.081944444444446,
+   "top": 335.23925,
+   "width": 820.197,
+   "fontSize": 9.746168055555556,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 7.796934444444445
+  },
+  "afterExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 52,
+    "r": 323,
+    "t": 930,
+    "b": 1052
+   },
+   "inkPixels": 5419,
+   "footprint": {
+    "l": 50,
+    "r": 352,
+    "t": 930,
+    "b": 1076
+   },
+   "footprintPixels": 9368
+  },
+  "safeMarginPx": [
+   50.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "21:9",
+   "kind": "headline",
+   "y": 0.03,
+   "text": "Fast, friendly repairs\nCall us today\nBook this week",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   2520,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.08,
+   "y": 0.0444,
+   "scale": 0.045
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 50,
+   "top": 8,
+   "right": 2318,
+   "bottom": 245,
+   "fs": 49,
+   "y": 0.03,
+   "scale": 0.045
+  },
+  "boxAfter": {
+   "left": 50,
+   "top": 23,
+   "right": 2318,
+   "bottom": 260,
+   "fs": 49,
+   "y": 0.0444,
+   "scale": 0.045
+  },
+  "beforeDom": {
+   "l": 50.01969623565674,
+   "r": 543.3397922515869,
+   "t": 4.020442798733711,
+   "b": 247.20399570465088,
+   "fs": 49,
+   "n": 9
+  },
+  "beforeStage": {
+   "left": 18.081944444444446,
+   "top": 2.893111111111111,
+   "width": 820.197,
+   "fontSize": 17.720305555555555,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 14.176244444444446
+  },
+  "beforeExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 53,
+    "r": 547,
+    "t": 13,
+    "b": 235
+   },
+   "inkPixels": 19486,
+   "footprint": {
+    "l": 50,
+    "r": 547,
+    "t": 12,
+    "b": 264
+   },
+   "footprintPixels": 25305
+  },
+  "afterDom": {
+   "l": 50.01969623565674,
+   "r": 543.3397922515869,
+   "t": 19.02019876241684,
+   "b": 262.20373821258545,
+   "fs": 49,
+   "n": 9
+  },
+  "afterStage": {
+   "left": 18.081944444444446,
+   "top": 8.317694444444445,
+   "width": 820.197,
+   "fontSize": 17.720305555555555,
+   "lines": [
+    "Fast, friendly repairs",
+    "Call us today",
+    "Book this week"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 14.176244444444446
+  },
+  "afterExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 53,
+    "r": 547,
+    "t": 28,
+    "b": 250
+   },
+   "inkPixels": 19486,
+   "footprint": {
+    "l": 50,
+    "r": 547,
+    "t": 27,
+    "b": 279
+   },
+   "footprintPixels": 25303
+  },
+  "safeMarginPx": [
+   50.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "21:9",
+   "kind": "cta",
+   "y": 0.97,
+   "text": "Book now\nCall today\nGet a quote",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   2520,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.9204,
+   "scale": 0.04
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 862,
+   "top": 1026,
+   "right": 1659,
+   "bottom": 1110,
+   "fs": 43,
+   "y": 0.97,
+   "scale": 0.04
+  },
+  "boxAfter": {
+   "left": 862,
+   "top": 973,
+   "right": 1659,
+   "bottom": 1057,
+   "fs": 43,
+   "y": 0.9204,
+   "scale": 0.04
+  },
+  "beforeDom": {
+   "l": 916.7557754516602,
+   "r": 1604.244140625,
+   "t": 1041.6285667419434,
+   "b": 1092.7791366577148,
+   "fs": 43,
+   "n": 1
+  },
+  "beforeStage": {
+   "left": 311.7327222222222,
+   "top": 371.0415,
+   "width": 288.22619444444445,
+   "fontSize": 15.550472222222222,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 870,
+    "r": 1651,
+    "t": 1027,
+    "b": 1080
+   },
+   "footprintPixels": 31929
+  },
+  "afterDom": {
+   "l": 916.7557754516602,
+   "r": 1604.244140625,
+   "t": 988.6295700073242,
+   "b": 1039.7800598144531,
+   "fs": 43,
+   "n": 1
+  },
+  "afterStage": {
+   "left": 311.7327222222222,
+   "top": 351.8746388888889,
+   "width": 288.22619444444445,
+   "fontSize": 15.550472222222222,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 870,
+    "r": 1651,
+    "t": 974,
+    "b": 1056
+   },
+   "footprintPixels": 52634
+  },
+  "safeMarginPx": [
+   50.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "21:9",
+   "kind": "cta",
+   "y": 0.03,
+   "text": "Book now\nCall today\nGet a quote",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   2520,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0417,
+   "scale": 0.04
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 862,
+   "top": 11,
+   "right": 1659,
+   "bottom": 95,
+   "fs": 43,
+   "y": 0.03,
+   "scale": 0.04
+  },
+  "boxAfter": {
+   "left": 862,
+   "top": 24,
+   "right": 1659,
+   "bottom": 108,
+   "fs": 43,
+   "y": 0.0417,
+   "scale": 0.04
+  },
+  "beforeDom": {
+   "l": 916.7557754516602,
+   "r": 1604.244140625,
+   "t": 26.64517343044281,
+   "b": 77.79567325115204,
+   "fs": 43,
+   "n": 1
+  },
+  "beforeStage": {
+   "left": 311.7327222222222,
+   "top": 3.9780277777777777,
+   "width": 288.22619444444445,
+   "fontSize": 15.550472222222222,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 870,
+    "r": 1651,
+    "t": 12,
+    "b": 94
+   },
+   "footprintPixels": 52634
+  },
+  "afterDom": {
+   "l": 916.7557754516602,
+   "r": 1604.244140625,
+   "t": 39.6449636220932,
+   "b": 90.7954534292221,
+   "fs": 43,
+   "n": 1
+  },
+  "afterStage": {
+   "left": 311.7327222222222,
+   "top": 8.679333333333334,
+   "width": 288.22619444444445,
+   "fontSize": 15.550472222222222,
+   "lines": [
+    "Book now Call today Get a quote"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": null,
+   "inkPixels": 0,
+   "footprint": {
+    "l": 870,
+    "r": 1651,
+    "t": 25,
+    "b": 107
+   },
+   "footprintPixels": 52632
+  },
+  "safeMarginPx": [
+   50.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "21:9",
+   "kind": "tagline",
+   "y": 0.97,
+   "text": "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and Zeta five for a long, long line of words that wraps onto several lines",
+   "typography": {}
+  },
+  "frame": [
+   2520,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.27,
+   "y": 0.913,
+   "scale": 0.032
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 50,
+   "top": 1030,
+   "right": 2318,
+   "bottom": 1118,
+   "fs": 35,
+   "y": 0.97,
+   "scale": 0.032
+  },
+  "boxAfter": {
+   "left": 50,
+   "top": 969,
+   "right": 2318,
+   "bottom": 1057,
+   "fs": 35,
+   "y": 0.913,
+   "scale": 0.032
+  },
+  "beforeDom": {
+   "l": 579.5110874176025,
+   "r": 1788.4914951324463,
+   "t": 1030.003761291504,
+   "b": 1115.7523727416992,
+   "fs": 35,
+   "n": 2
+  },
+  "beforeStage": {
+   "left": 18.081944444444446,
+   "top": 372.48805555555555,
+   "width": 820.197,
+   "fontSize": 12.657361111111111,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and",
+    "Zeta five for a long, long line of words that wraps onto several lines"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 582,
+    "r": 1785,
+    "t": 1038,
+    "b": 1071
+   },
+   "inkPixels": 7281,
+   "footprint": {
+    "l": 581,
+    "r": 1785,
+    "t": 1037,
+    "b": 1072
+   },
+   "footprintPixels": 10755
+  },
+  "afterDom": {
+   "l": 579.5110874176025,
+   "r": 1788.4914951324463,
+   "t": 969.0047950744629,
+   "b": 1054.7533264160156,
+   "fs": 35,
+   "n": 2
+  },
+  "afterStage": {
+   "left": 18.081944444444446,
+   "top": 350.42808333333335,
+   "width": 820.197,
+   "fontSize": 12.657361111111111,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and",
+    "Zeta five for a long, long line of words that wraps onto several lines"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 582,
+    "r": 1785,
+    "t": 977,
+    "b": 1054
+   },
+   "inkPixels": 14381,
+   "footprint": {
+    "l": 581,
+    "r": 1785,
+    "t": 976,
+    "b": 1055
+   },
+   "footprintPixels": 21266
+  },
+  "safeMarginPx": [
+   50.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "21:9",
+   "kind": "tagline",
+   "y": 0.03,
+   "text": "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and Zeta five for a long, long line of words that wraps onto several lines",
+   "typography": {}
+  },
+  "frame": [
+   2520,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.27,
+   "y": 0.038,
+   "scale": 0.032
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 50,
+   "top": 15,
+   "right": 2318,
+   "bottom": 103,
+   "fs": 35,
+   "y": 0.03,
+   "scale": 0.032
+  },
+  "boxAfter": {
+   "left": 50,
+   "top": 24,
+   "right": 2318,
+   "bottom": 112,
+   "fs": 35,
+   "y": 0.038,
+   "scale": 0.032
+  },
+  "beforeDom": {
+   "l": 579.5110874176025,
+   "r": 1788.4914951324463,
+   "t": 15.020264089107513,
+   "b": 100.7688717842102,
+   "fs": 35,
+   "n": 2
+  },
+  "beforeStage": {
+   "left": 18.081944444444446,
+   "top": 5.4245833333333335,
+   "width": 820.197,
+   "fontSize": 12.657361111111111,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and",
+    "Zeta five for a long, long line of words that wraps onto several lines"
+   ]
+  },
+  "beforeExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 582,
+    "r": 1785,
+    "t": 23,
+    "b": 100
+   },
+   "inkPixels": 14381,
+   "footprint": {
+    "l": 581,
+    "r": 1785,
+    "t": 22,
+    "b": 101
+   },
+   "footprintPixels": 21267
+  },
+  "afterDom": {
+   "l": 579.5110874176025,
+   "r": 1788.4914951324463,
+   "t": 24.020118355751038,
+   "b": 109.76872730255127,
+   "fs": 35,
+   "n": 2
+  },
+  "afterStage": {
+   "left": 18.081944444444446,
+   "top": 8.679333333333334,
+   "width": 820.197,
+   "fontSize": 12.657361111111111,
+   "lines": [
+    "Zeta one now, Zeta two today, Zeta three here, Zeta four tonight and",
+    "Zeta five for a long, long line of words that wraps onto several lines"
+   ]
+  },
+  "afterExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 582,
+    "r": 1785,
+    "t": 32,
+    "b": 109
+   },
+   "inkPixels": 14381,
+   "footprint": {
+    "l": 581,
+    "r": 1785,
+    "t": 31,
+    "b": 110
+   },
+   "footprintPixels": 21270
+  },
+  "safeMarginPx": [
+   50.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "21:9",
+   "kind": "offer",
+   "y": 0.97,
+   "text": "Save 20% this week\nOn every repair\nBook today",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   2520,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text runs past the edge of the video.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.8565,
+   "scale": 0.05
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 126,
+   "top": 1033,
+   "right": 2394,
+   "bottom": 1179,
+   "fs": 29.7,
+   "y": 0.97,
+   "scale": 0.05
+  },
+  "boxAfter": {
+   "left": 126,
+   "top": 910,
+   "right": 2394,
+   "bottom": 1056,
+   "fs": 29.7,
+   "y": 0.8565,
+   "scale": 0.05
+  },
+  "beforeDom": {
+   "l": 1112.9242973327637,
+   "r": 1407.0600814819336,
+   "t": 1031.0037574768066,
+   "b": 1179.8450546264648,
+   "fs": 29.7,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.5665,
+   "top": 373.57297222222223,
+   "width": 820.197,
+   "fontSize": 10.740675,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 8.592540000000001
+  },
+  "beforeExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 1116,
+    "r": 1410,
+    "t": 1037,
+    "b": 1060
+   },
+   "inkPixels": 2692,
+   "footprint": {
+    "l": 1115,
+    "r": 1411,
+    "t": 1036,
+    "b": 1061
+   },
+   "footprintPixels": 3674
+  },
+  "afterDom": {
+   "l": 1112.9242973327637,
+   "r": 1407.0600814819336,
+   "t": 908.0057487487793,
+   "b": 1056.8470458984375,
+   "fs": 29.7,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.5665,
+   "top": 329.0913888888889,
+   "width": 820.197,
+   "fontSize": 10.740675,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 8.592540000000001
+  },
+  "afterExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 1116,
+    "r": 1410,
+    "t": 914,
+    "b": 1056
+   },
+   "inkPixels": 6380,
+   "footprint": {
+    "l": 1115,
+    "r": 1411,
+    "t": 913,
+    "b": 1057
+   },
+   "footprintPixels": 8625
+  },
+  "safeMarginPx": [
+   50.4,
+   21.6
+  ]
+ },
+ {
+  "case": {
+   "aspect": "21:9",
+   "kind": "offer",
+   "y": 0.03,
+   "text": "Save 20% this week\nOn every repair\nBook today",
+   "typography": {
+    "fontWeight": 900,
+    "italic": true,
+    "paragraphSpacing": 0.8
+   }
+  },
+  "frame": [
+   2520,
+   1080
+  ],
+  "issuesBefore": [
+   {
+    "code": "off-frame",
+    "message": "Text is closer to the edge of the video than the safe margin.",
+    "fixable": false
+   }
+  ],
+  "fitted": {
+   "x": 0.5,
+   "y": 0.0472,
+   "scale": 0.05
+  },
+  "issuesAfter": [],
+  "boxBefore": {
+   "left": 126,
+   "top": 5,
+   "right": 2394,
+   "bottom": 270,
+   "fs": 54,
+   "y": 0.03,
+   "scale": 0.05
+  },
+  "boxAfter": {
+   "left": 126,
+   "top": 24,
+   "right": 2394,
+   "bottom": 289,
+   "fs": 54,
+   "y": 0.0472,
+   "scale": 0.05
+  },
+  "beforeDom": {
+   "l": 992.4887237548828,
+   "r": 1527.5112762451172,
+   "t": 2.0204753056168556,
+   "b": 272.17233753204346,
+   "fs": 54,
+   "n": 3
+  },
+  "beforeStage": {
+   "left": 45.5665,
+   "top": 1.8081944444444444,
+   "width": 820.197,
+   "fontSize": 19.5285,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 15.622800000000002
+  },
+  "beforeExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 997,
+    "r": 1532,
+    "t": 12,
+    "b": 270
+   },
+   "inkPixels": 22464,
+   "footprint": {
+    "l": 997,
+    "r": 1535,
+    "t": 11,
+    "b": 271
+   },
+   "footprintPixels": 26621
+  },
+  "afterDom": {
+   "l": 992.4887237548828,
+   "r": 1527.5112762451172,
+   "t": 21.020167350769043,
+   "b": 291.1720247268677,
+   "fs": 54,
+   "n": 3
+  },
+  "afterStage": {
+   "left": 45.5665,
+   "top": 8.679333333333334,
+   "width": 820.197,
+   "fontSize": 19.5285,
+   "lines": [
+    "Save 20% this week",
+    "On every repair",
+    "Book today"
+   ],
+   "paragraphStarts": [
+    1,
+    2
+   ],
+   "paragraphGap": 15.622800000000002
+  },
+  "afterExport": {
+   "frame": [
+    2520,
+    1080
+   ],
+   "ink": {
+    "l": 997,
+    "r": 1532,
+    "t": 31,
+    "b": 289
+   },
+   "inkPixels": 22464,
+   "footprint": {
+    "l": 997,
+    "r": 1535,
+    "t": 30,
+    "b": 290
+   },
+   "footprintPixels": 26622
+  },
+  "safeMarginPx": [
+   50.4,
+   21.6
+  ]
+ }
+]

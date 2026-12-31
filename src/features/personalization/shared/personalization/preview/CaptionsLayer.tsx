@@ -159,7 +159,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
   const offsetPx = wantedPx ? Math.round(clampOffsetToFrame(wantedPx, nominalCaptionTop(st, fit, compH), fit.layout.heightPx + fit.padY, compH) * 100) / 100 : 0
   const place: React.CSSProperties =
     typeof st.positionY === 'number'
-      ? { top: `${(st.positionY * 100).toFixed(2)}%`, transform: 'translateY(-50%)' } // a dragged height: the captions are centred on it
+      ? { top: Math.round(nominalCaptionTop(st, fit, compH) * 100) / 100 } // a dragged height: the captions are centred on it, kept inside the safe margin
       : st.position === 'top' ? { top: edge } : st.position === 'middle' ? { top: '50%', marginTop: -fontSize } : { bottom: edge }
   return (
     <AbsoluteFill style={{ zIndex: CAPTION_Z, pointerEvents: 'none', opacity: typeof viewerCaptions?.opacity === 'number' ? opacity * Math.max(0, Math.min(1, viewerCaptions.opacity)) : opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">

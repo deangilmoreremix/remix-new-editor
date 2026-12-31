@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setTextMeasurer, type TextMeasurer } from '../../preview/textLayout'
-import { clampOffsetToFrame, fitCaptionLine, nominalCaptionTop } from '../captionFit'
+import { clampBlockTop, clampOffsetToFrame, fitCaptionLine, nominalCaptionTop } from '../captionFit'
 import { clearCaptions, plainCaptionBand } from '../captionReflow'
 import { rectsOverlap } from '../studioClearance'
 import { layerBlockers } from '../captionBlockers'
@@ -105,5 +105,21 @@ describe('caption offset stays on the frame', () => {
     const fit = fitCaptionLine('Hello there', style({ size: 0.055 }), undefined, 1920, 1080)
     const h = fit.layout.heightPx + fit.padY
     expect(nominalCaptionTop({ position: 'bottom', positionY: 0.5 }, fit, 1080) + h / 2).toBeCloseTo(540, 3)
+  })
+})
+
+describe('a dragged caption height keeps the block inside the 2% safe margin (slice stage2)', () => {
+  const H = 1080
+  it('clampBlockTop limits the block, not its centre', () => {
+    expect(clampBlockTop(0.96 * H - 80, 160, H)).toBeCloseTo(H * 0.98 - 160, 6) // centre at the 96% limit with a 160 px block: pulled up
+    expect(clampBlockTop(0.04 * H - 80, 160, H)).toBeCloseTo(H * 0.02, 6)
+    expect(clampBlockTop(300, 160, H)).toBe(300) // already inside: untouched
+    expect(clampBlockTop(10, 2000, H)).toBeCloseTo(H * 0.02, 6) // taller than the frame: starts at the margin
+  })
+  it('nominalCaptionTop applies it for positionY and leaves the top / middle / bottom places alone', () => {
+    const fit = { fontPx: 60, layout: { heightPx: 216 }, padY: 0 } as never
+    expect(nominalCaptionTop({ position: 'bottom', positionY: 0.96 }, fit, H) + 216).toBeCloseTo(H * 0.98, 6)
+    expect(nominalCaptionTop({ position: 'bottom', positionY: 0.04 }, fit, H)).toBeCloseTo(H * 0.02, 6)
+    expect(nominalCaptionTop({ position: 'bottom' }, fit, H)).toBe(H - Math.round(H * 0.07) - 216)
   })
 })
