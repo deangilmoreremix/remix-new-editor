@@ -1,0 +1,421 @@
+{
+  "line": "Hi Sarah, welcome to Acme Dental. Whitening is our specialty. Schedule your appointment today.",
+  "results": {
+    "good": {
+      "contact": {
+        "id": "qa-good",
+        "first": "Sarah",
+        "business": "Acme Dental",
+        "product": "Whitening",
+        "cta": "Schedule your appointment today"
+      },
+      "summary": "12 passed · 1 to look at · 1 not checked",
+      "relevant": [
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+        },
+        {
+          "id": "recipientName",
+          "status": "pass",
+          "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        },
+        {
+          "id": "personalizedContent",
+          "status": "pass",
+          "text": "Personalized content is in the video. 4 project details (name, business, call to action, product) appear in an overlay, script or caption."
+        }
+      ],
+      "all": [
+        {
+          "id": "paid",
+          "status": "warn",
+          "text": "!No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation.Use the free local voice, timing and translation to avoid charges."
+        },
+        {
+          "id": "listen-6e69c5ff-9660-4009-8611-e1354bb35225",
+          "status": "not-checked",
+          "text": "–Voiceover: heard by an independent listener. Not checked. Nobody has listened to this audio yet, so the spoken name, business, price, web address and call to action are not confirmed.Listen and compare with the script.Listen and check"
+        },
+        {
+          "id": "tokens",
+          "status": "pass",
+          "text": "Personalization filled in. No {{tokens}} in 1 text (overlays, scripts, captions)."
+        },
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+        },
+        {
+          "id": "recipientName",
+          "status": "pass",
+          "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        },
+        {
+          "id": "personalizedContent",
+          "status": "pass",
+          "text": "Personalized content is in the video. 4 project details (name, business, call to action, product) appear in an overlay, script or caption."
+        },
+        {
+          "id": "images",
+          "status": "pass",
+          "text": "Pictures are present. No picture layers are shown in this video."
+        },
+        {
+          "id": "media",
+          "status": "pass",
+          "text": "Video and picture files. 2 files can be read."
+        },
+        {
+          "id": "silent-6e69c5ff-9660-4009-8611-e1354bb35225",
+          "status": "pass",
+          "text": "Voiceover: not silent. Level 0.128 (RMS), peak 0.77."
+        },
+        {
+          "id": "overlap",
+          "status": "pass",
+          "text": "No overlapping narration. Fewer than two voiceovers."
+        },
+        {
+          "id": "timing",
+          "status": "pass",
+          "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.86."
+        },
+        {
+          "id": "overflow",
+          "status": "pass",
+          "text": "Voiceover: Speech fits its scene. Ends at 6.24 s of 12.50 s."
+        },
+        {
+          "id": "lang-6e69c5ff-9660-4009-8611-e1354bb35225",
+          "status": "pass",
+          "text": "Voiceover: written in English. The script uses the writing system of English."
+        }
+      ]
+    },
+    "wrongName": {
+      "contact": {
+        "id": "qa-name",
+        "first": "Marcus",
+        "business": "Acme Dental",
+        "product": "Whitening",
+        "cta": "Schedule your appointment today"
+      },
+      "summary": "10 passed · 2 to look at · 1 to listen to or read · 1 not checked",
+      "relevant": [
+        {
+          "id": "personalizedContent",
+          "status": "warn",
+          "text": "!Personalized content is in the video. the name \"Marcus\" is in the project details but not in any overlay, script or caption.Add it to a text layer or the spoken line, or clear the detail if this video does not use it."
+        },
+        {
+          "id": "recipientName",
+          "status": "review",
+          "text": "?Recipient name appears. \"Marcus\" is not in any overlay, script or caption. That is fine only if this video does not greet by name."
+        },
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        }
+      ],
+      "all": [
+        {
+          "id": "personalizedContent",
+          "status": "warn",
+          "text": "!Personalized content is in the video. the name \"Marcus\" is in the project details but not in any overlay, script or caption.Add it to a text layer or the spoken line, or clear the detail if this video does not use it."
+        },
+        {
+          "id": "paid",
+          "status": "warn",
+          "text": "!No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation.Use the free local voice, timing and translation to avoid charges."
+        },
+        {
+          "id": "recipientName",
+          "status": "review",
+          "text": "?Recipient name appears. \"Marcus\" is not in any overlay, script or caption. That is fine only if this video does not greet by name."
+        },
+        {
+          "id": "listen-6e69c5ff-9660-4009-8611-e1354bb35225",
+          "status": "not-checked",
+          "text": "–Voiceover: heard by an independent listener. Not checked. Nobody has listened to this audio yet, so the spoken name, business, price, web address and call to action are not confirmed.Listen and compare with the script.Listen and check"
+        },
+        {
+          "id": "tokens",
+          "status": "pass",
+          "text": "Personalization filled in. No {{tokens}} in 1 text (overlays, scripts, captions)."
+        },
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        },
+        {
+          "id": "images",
+          "status": "pass",
+          "text": "Pictures are present. No picture layers are shown in this video."
+        },
+        {
+          "id": "media",
+          "status": "pass",
+          "text": "Video and picture files. 2 files can be read."
+        },
+        {
+          "id": "silent-6e69c5ff-9660-4009-8611-e1354bb35225",
+          "status": "pass",
+          "text": "Voiceover: not silent. Level 0.128 (RMS), peak 0.77."
+        },
+        {
+          "id": "overlap",
+          "status": "pass",
+          "text": "No overlapping narration. Fewer than two voiceovers."
+        },
+        {
+          "id": "timing",
+          "status": "pass",
+          "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.86."
+        },
+        {
+          "id": "overflow",
+          "status": "pass",
+          "text": "Voiceover: Speech fits its scene. Ends at 6.24 s of 12.50 s."
+        },
+        {
+          "id": "lang-6e69c5ff-9660-4009-8611-e1354bb35225",
+          "status": "pass",
+          "text": "Voiceover: written in English. The script uses the writing system of English."
+        }
+      ]
+    },
+    "product": {
+      "contact": {
+        "id": "qa-prod",
+        "first": "Sarah",
+        "business": "Acme Dental",
+        "product": "Root canal",
+        "cta": "Schedule your appointment today"
+      },
+      "summary": "11 passed · 2 to look at · 1 not checked",
+      "relevant": [
+        {
+          "id": "personalizedContent",
+          "status": "warn",
+          "text": "!Personalized content is in the video. the product \"Root canal\" is in the project details but not in any overlay, script or caption.Add it to a text layer or the spoken line, or clear the detail if this video does not use it."
+        },
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+        },
+        {
+          "id": "recipientName",
+          "status": "pass",
+          "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        }
+      ],
+      "all": [
+        {
+          "id": "personalizedContent",
+          "status": "warn",
+          "text": "!Personalized content is in the video. the product \"Root canal\" is in the project details but not in any overlay, script or caption.Add it to a text layer or the spoken line, or clear the detail if this video does not use it."
+        },
+        {
+          "id": "paid",
+          "status": "warn",
+          "text": "!No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation.Use the free local voice, timing and translation to avoid charges."
+        },
+        {
+          "id": "listen-6e69c5ff-9660-4009-8611-e1354bb35225",
+          "status": "not-checked",
+          "text": "–Voiceover: heard by an independent listener. Not checked. Nobody has listened to this audio yet, so the spoken name, business, price, web address and call to action are not confirmed.Listen and compare with the script.Listen and check"
+        },
+        {
+          "id": "tokens",
+          "status": "pass",
+          "text": "Personalization filled in. No {{tokens}} in 1 text (overlays, scripts, captions)."
+        },
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+        },
+        {
+          "id": "recipientName",
+          "status": "pass",
+          "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        },
+        {
+          "id": "images",
+          "status": "pass",
+          "text": "Pictures are present. No picture layers are shown in this video."
+        },
+        {
+          "id": "media",
+          "status": "pass",
+          "text": "Video and picture files. 2 files can be read."
+        },
+        {
+          "id": "silent-6e69c5ff-9660-4009-8611-e1354bb35225",
+          "status": "pass",
+          "text": "Voiceover: not silent. Level 0.128 (RMS), peak 0.77."
+        },
+        {
+          "id": "overlap",
+          "status": "pass",
+          "text": "No overlapping narration. Fewer than two voiceovers."
+        },
+        {
+          "id": "timing",
+          "status": "pass",
+          "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.86."
+        },
+        {
+          "id": "overflow",
+          "status": "pass",
+          "text": "Voiceover: Speech fits its scene. Ends at 6.24 s of 12.50 s."
+        },
+        {
+          "id": "lang-6e69c5ff-9660-4009-8611-e1354bb35225",
+          "status": "pass",
+          "text": "Voiceover: written in English. The script uses the writing system of English."
+        }
+      ]
+    },
+    "cta": {
+      "contact": {
+        "id": "qa-cta",
+        "first": "Sarah",
+        "business": "Acme Dental",
+        "product": "Whitening",
+        "cta": "Book a free consultation"
+      },
+      "summary": "11 passed · 2 to look at · 1 not checked",
+      "relevant": [
+        {
+          "id": "personalizedContent",
+          "status": "warn",
+          "text": "!Personalized content is in the video. the call to action \"Book a free consultation\" is in the project details but not in any overlay, script or caption.Add it to a text layer or the spoken line, or clear the detail if this video does not use it."
+        },
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+        },
+        {
+          "id": "recipientName",
+          "status": "pass",
+          "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        }
+      ],
+      "all": [
+        {
+          "id": "personalizedContent",
+          "status": "warn",
+          "text": "!Personalized content is in the video. the call to action \"Book a free consultation\" is in the project details but not in any overlay, script or caption.Add it to a text layer or the spoken line, or clear the detail if this video does not use it."
+        },
+        {
+          "id": "paid",
+          "status": "warn",
+          "text": "!No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation.Use the free local voice, timing and translation to avoid charges."
+        },
+        {
+          "id": "listen-6e69c5ff-9660-4009-8611-e1354bb35225",
+          "status": "not-checked",
+          "text": "–Voiceover: heard by an independent listener. Not checked. Nobody has listened to this audio yet, so the spoken name, business, price, web address and call to action are not confirmed.Listen and compare with the script.Listen and check"
+        },
+        {
+          "id": "tokens",
+          "status": "pass",
+          "text": "Personalization filled in. No {{tokens}} in 1 text (overlays, scripts, captions)."
+        },
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+        },
+        {
+          "id": "recipientName",
+          "status": "pass",
+          "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        },
+        {
+          "id": "images",
+          "status": "pass",
+          "text": "Pictures are present. No picture layers are shown in this video."
+        },
+        {
+          "id": "media",
+          "status": "pass",
+          "text": "Video and picture files. 2 files can be read."
+        },
+        {
+          "id": "silent-6e69c5ff-9660-4009-8611-e1354bb35225",
+          "status": "pass",
+          "text": "Voiceover: not silent. Level 0.128 (RMS), peak 0.77."
+        },
+        {
+          "id": "overlap",
+          "status": "pass",
+          "text": "No overlapping narration. Fewer than two voiceovers."
+        },
+        {
+          "id": "timing",
+          "status": "pass",
+          "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.86."
+        },
+        {
+          "id": "overflow",
+          "status": "pass",
+          "text": "Voiceover: Speech fits its scene. Ends at 6.24 s of 12.50 s."
+        },
+        {
+          "id": "lang-6e69c5ff-9660-4009-8611-e1354bb35225",
+          "status": "pass",
+          "text": "Voiceover: written in English. The script uses the writing system of English."
+        }
+      ]
+    }
+  }
+}

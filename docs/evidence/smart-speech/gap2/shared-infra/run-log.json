@@ -1,0 +1,35 @@
+[
+  {
+    "t": "2026-12-31T03:56:08.126Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-31T03:56:21.250Z",
+    "k": "generated",
+    "v": {
+      "provider": "piper",
+      "seconds": 10.214
+    }
+  },
+  {
+    "t": "2026-12-31T03:56:29.223Z",
+    "k": "added to the audio mix"
+  },
+  {
+    "t": "2026-12-31T03:56:29.297Z",
+    "k": "modal done",
+    "v": {
+      "seconds": 10.214,
+      "audioElements": 0,
+      "requests": 2264
+    }
+  },
+  {
+    "t": "2026-12-31T03:56:58.352Z",
+    "k": "timeline done",
+    "v": {
+      "seconds": 4.113,
+      "requests": 2103
+    }
+  }
+]

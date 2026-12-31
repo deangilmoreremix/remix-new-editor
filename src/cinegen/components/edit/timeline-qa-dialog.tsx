@@ -60,6 +60,9 @@ export function TimelineQaDialog({ timeline, assets, overlays, setTimeline, onOp
     const cached = !!(await Promise.resolve(timingModelCached()).catch(() => false));
     const resolve = resolveRef.current;
     const name = resolve('{{firstName}}'), business = resolve('{{businessName}}');
+    // the contact's product and service (QA-004): a name the line never says is reported, the same as the guided modal's check
+    const known = (v: string) => (v.includes('{{') ? '' : v.trim());
+    const product = known(resolve('{{productName}}')), service = known(resolve('{{serviceName}}'));
     const valid: Record<string, string> = {};
     for (const c of tl.clips) {
       const e = heardRef.current[c.id]; const a = as.find((x) => x.id === c.assetId); const t = (c.tts ?? {}) as { text?: string; fallback?: string; personalized?: boolean };
@@ -67,7 +70,7 @@ export function TimelineQaDialog({ timeline, assets, overlays, setTimeline, onOp
     }
     setChecks(runTimelineQa({
       timeline: tl, assets: as, overlays: ov, resolveText: resolve, assetProbes: next, paid: paidReport(), timingCached: cached, timingMB: TIMING_MODEL_MB, heard: valid,
-      expectedSpoken: expectedFromFields({ name: name.includes('{{') ? undefined : name, business: business.includes('{{') ? undefined : business, website: resolve('{{website}}').includes('{{') ? undefined : resolve('{{website}}'), cta: resolve('{{callToAction}}').includes('{{') ? undefined : resolve('{{callToAction}}'), offer: resolve('{{offer}}').includes('{{') ? undefined : resolve('{{offer}}') }),
+      expectedSpoken: expectedFromFields({ name: name.includes('{{') ? undefined : name, business: business.includes('{{') ? undefined : business, website: resolve('{{website}}').includes('{{') ? undefined : resolve('{{website}}'), cta: resolve('{{callToAction}}').includes('{{') ? undefined : resolve('{{callToAction}}'), offer: resolve('{{offer}}').includes('{{') ? undefined : resolve('{{offer}}'), productService: [product, service].filter(Boolean).join(', '), serviceNames: service ? [service] : [] }),
       recipient: { name: name.includes('{{') ? undefined : name, business: business.includes('{{') ? undefined : business },
     }));
   }, []);

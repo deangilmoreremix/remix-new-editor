@@ -1,0 +1,36 @@
+{
+  "timelineHost": "src/cinegen/lib/occ/smart-speech.ts",
+  "modalHost": "src/features/personalization/shared/personalization/guided/useSpokenLine.ts",
+  "bothImportWindow": true,
+  "bothImportAudioGen": true,
+  "audioGenDispatchesThroughRegistry": true,
+  "windowImportsQa": true,
+  "windowImportsTiming": true,
+  "windowImportsFit": true,
+  "windowImportsTarget": true,
+  "timelineImports": [
+    "../../../lib/editor/agent/smartSpeechModal.js",
+    "../../../lib/editor/agent/audioGen.js",
+    "../../../features/personalization/shared/personalization/localAI/analysis/timelineIndex",
+    "../../../features/personalization/shared/personalization/localAI/analysis/sceneScript",
+    "../../../features/personalization/shared/personalization/localAI/analysis/narrationLlmRun",
+    "../../../features/personalization/shared/personalization/localAI/analysis/timelineAnalyze",
+    "../../../features/personalization/shared/personalization/localAI/analysis/indexCache"
+  ],
+  "modalImports": [
+    "../localAI/speech/trackTimingPlan",
+    "../localAI/alignment/timingAdjust",
+    "../localAI/speech/applySpeech",
+    "../localAI/speech/spokenCues",
+    "../localAI/analysis/sceneScript",
+    "../localAI/analysis/narrationLlmRun",
+    "../localAI/analysis/videoIndexBridge",
+    "../localAI/engine",
+    "../localAI/alignment/semanticAssets",
+    "../localAI/qa/transcriptDiff",
+    "../../../../../lib/editor/agent/smartSpeechModal.js",
+    "../../../../../lib/editor/agent/audioGen.js",
+    "../../../../../lib/editor/agent/speechTarget.js",
+    "../../../../../lib/editor/agent/speechFit.js"
+  ]
+}

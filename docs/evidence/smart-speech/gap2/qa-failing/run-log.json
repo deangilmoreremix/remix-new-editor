@@ -1,0 +1,116 @@
+[
+  {
+    "t": "2026-12-31T03:51:17.220Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you type stays on your dev"
+  },
+  {
+    "t": "2026-12-31T03:51:23.285Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to thi"
+  },
+  {
+    "t": "2026-12-31T03:51:38.221Z",
+    "k": "good",
+    "v": [
+      {
+        "id": "recipientBusiness",
+        "status": "pass",
+        "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+      },
+      {
+        "id": "recipientName",
+        "status": "pass",
+        "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+      },
+      {
+        "id": "recipientMapping",
+        "status": "pass",
+        "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+      },
+      {
+        "id": "personalizedContent",
+        "status": "pass",
+        "text": "Personalized content is in the video. 4 project details (name, business, call to action, product) appear in an overlay, script or caption."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T03:51:42.337Z",
+    "k": "wrongName",
+    "v": [
+      {
+        "id": "personalizedContent",
+        "status": "warn",
+        "text": "!Personalized content is in the video. the name \"Marcus\" is in the project details but not in any overlay, script or caption.Add it to a text layer or the spoken line, or clear the detail if this video does not use it."
+      },
+      {
+        "id": "recipientName",
+        "status": "review",
+        "text": "?Recipient name appears. \"Marcus\" is not in any overlay, script or caption. That is fine only if this video does not greet by name."
+      },
+      {
+        "id": "recipientBusiness",
+        "status": "pass",
+        "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+      },
+      {
+        "id": "recipientMapping",
+        "status": "pass",
+        "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T03:51:46.466Z",
+    "k": "product",
+    "v": [
+      {
+        "id": "personalizedContent",
+        "status": "warn",
+        "text": "!Personalized content is in the video. the product \"Root canal\" is in the project details but not in any overlay, script or caption.Add it to a text layer or the spoken line, or clear the detail if this video does not use it."
+      },
+      {
+        "id": "recipientBusiness",
+        "status": "pass",
+        "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+      },
+      {
+        "id": "recipientName",
+        "status": "pass",
+        "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+      },
+      {
+        "id": "recipientMapping",
+        "status": "pass",
+        "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T03:51:50.583Z",
+    "k": "cta",
+    "v": [
+      {
+        "id": "personalizedContent",
+        "status": "warn",
+        "text": "!Personalized content is in the video. the call to action \"Book a free consultation\" is in the project details but not in any overlay, script or caption.Add it to a text layer or the spoken line, or clear the detail if this video does not use it."
+      },
+      {
+        "id": "recipientBusiness",
+        "status": "pass",
+        "text": "Business name appears. \"Acme Dental\" is in the video text or speech."
+      },
+      {
+        "id": "recipientName",
+        "status": "pass",
+        "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+      },
+      {
+        "id": "recipientMapping",
+        "status": "pass",
+        "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+      }
+    ]
+  }
+]

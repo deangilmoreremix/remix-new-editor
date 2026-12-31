@@ -1,0 +1,94 @@
+{
+  "graph": {
+    "name": "Harbor Plumbing",
+    "about_source_url": "http://127.0.0.1:45901/graph/",
+    "phone": {
+      "value": "555-0141"
+    },
+    "videos": [],
+    "products": [],
+    "services": [],
+    "people": [
+      {
+        "name": "Dana Ortiz",
+        "role": "Owner",
+        "source_url": "http://127.0.0.1:PORT/graph/",
+        "method": "jsonld",
+        "confidence": 0.9
+      },
+      {
+        "name": "Lee Park",
+        "role": "Dispatcher",
+        "source_url": "http://127.0.0.1:PORT/graph/",
+        "method": "jsonld",
+        "confidence": 0.9
+      }
+    ],
+    "offers": [],
+    "ctas": [],
+    "testimonials": []
+  },
+  "nested": {
+    "name": "Corner Bakery",
+    "about_source_url": "http://127.0.0.1:45901/nested/",
+    "videos": [],
+    "products": [],
+    "services": [],
+    "people": [
+      {
+        "name": "Hannah Weiss",
+        "role": "Founder and head baker",
+        "source_url": "http://127.0.0.1:PORT/nested/",
+        "method": "jsonld",
+        "confidence": 0.9
+      },
+      {
+        "name": "Omar Haddad",
+        "role": "Sous chef",
+        "source_url": "http://127.0.0.1:PORT/nested/",
+        "method": "jsonld",
+        "confidence": 0.9
+      }
+    ],
+    "offers": [],
+    "ctas": [],
+    "testimonials": []
+  },
+  "microdata": {
+    "name": "Pawsh Grooming",
+    "about_source_url": "http://127.0.0.1:45901/microdata/",
+    "videos": [],
+    "products": [],
+    "services": [],
+    "people": [
+      {
+        "name": "Priya Raman",
+        "role": "Owner and head groomer",
+        "source_url": "http://127.0.0.1:PORT/microdata/",
+        "method": "microdata",
+        "confidence": 0.8
+      },
+      {
+        "name": "Tom Reyes",
+        "role": "Groomer",
+        "source_url": "http://127.0.0.1:PORT/microdata/",
+        "method": "microdata",
+        "confidence": 0.8
+      }
+    ],
+    "offers": [],
+    "ctas": [],
+    "testimonials": []
+  },
+  "none": {
+    "name": "Plain Cafe",
+    "about_source_url": "http://127.0.0.1:45901/none/",
+    "videos": [],
+    "products": [],
+    "services": [],
+    "people": [],
+    "offers": [],
+    "ctas": [],
+    "testimonials": []
+  }
+}
