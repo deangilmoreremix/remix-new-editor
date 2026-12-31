@@ -29,6 +29,4 @@ Footage's own sound (`VIDEO=1`), 600 ms stall: before -0.258 per 50 ms, after -0
 seek while paused then play = full level, seek while playing = no silent 10 ms bin. Raw 10 ms samples: `evidence/duck/*.json`.
 
 ## Not done / caveats
-- Footage whose own `Loop`/freeze "hold" extends the line past the picture keeps Remotion's per-frame volume (its frames are looped frames); the stall step can still occur there.
-- A fresh tab still needs a user gesture before any Web Audio plays (browser autoplay policy); Remotion's Player already resumes the shared context on the first click/key.
-- Files over 80 MB, or ones the browser cannot decode, play through the old path.
+Closed in `slice-duck2.md` (footage hold loop/freeze, files over 80 MB or undecodable, export parity, volume slider, restart dropouts). What is still open is listed there.

@@ -568,8 +568,21 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       const rate = videoPlaybackRate(settings)
       const freeze = videoFreezeFrames(settings)
       // Live Player: the sound comes from the envelope engine (audio-thread gain), so the picture's own element stays silent. Never while exporting.
-      const envOn = videoEnvelope && !hold
+      const envOn = videoEnvelope
       const dur = settings.durationInFrames
+      // A line longer than the picture: 'freeze' holds the last picture in silence (the sound stops where the picture does); 'loop' plays the
+      // picture, and so its sound, again from the start. The sound of each pass is its own envelope window, in composition frames.
+      const holdSound = (o: { startFrame: number; endFrame: number; trimFrames?: number; mediaRate?: number }): React.ReactNode => {
+        if (!hold) return videoSound(o)
+        const H = hold.fromFrame
+        if (hold.kind === 'freeze') return o.startFrame < Math.min(o.endFrame, H) ? videoSound({ ...o, endFrame: Math.min(o.endFrame, H) }) : null
+        const passes: React.ReactNode[] = []
+        for (let k = 0; k * H < dur; k++) {
+          const s0 = o.startFrame + k * H, e0 = Math.min(o.endFrame + k * H, (k + 1) * H, dur)
+          if (s0 < e0) passes.push(<React.Fragment key={`pass${k}`}>{videoSound({ ...o, startFrame: s0, endFrame: e0 })}</React.Fragment>)
+        }
+        return passes
+      }
       const videoEl = (trimBefore: number, volume: number | ((f: number) => number)) => (
         <Video
           // Remote CDNs without CORS (e.g. the AI-viral demo library) are
@@ -586,6 +599,20 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
+      // The footage's own sound as envelope windows, in composition frames. Kept OUTSIDE the Loop / Sequences that draw the picture, which
+      // remount their children on every pass (a remount is an audible dropout); the windows already carry every pass of a 'loop' hold.
+      const mainSound = (): React.ReactNode => {
+        if (!envOn) return null
+        const segs = planVideoSegments(settings)
+        if (segs.length) return segs.map((s, i) => <React.Fragment key={`snd${i}`}>{holdSound({ startFrame: s.from, endFrame: s.from + s.length, trimFrames: s.trimBefore, mediaRate: s.rate })}</React.Fragment>)
+        if (freeze) {
+          const at = Math.min(freeze.start, Math.max(0, dur - 1))
+          const resumeFrom = trim + Math.round(at * rate)
+          const after = at + freeze.hold
+          return <>{at > 0 && holdSound({ startFrame: 0, endFrame: at, trimFrames: trim, mediaRate: rate })}{holdSound({ startFrame: after, endFrame: dur, trimFrames: resumeFrom, mediaRate: rate })}</>
+        }
+        return holdSound({ startFrame: 0, endFrame: dur, trimFrames: trim, mediaRate: rate })
+      }
       const playMain = (): React.JSX.Element => {
       const segments = planVideoSegments(settings)
       if (segments.length) {
@@ -607,7 +634,6 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 />
               </Sequence>
             ))}
-            {envOn && segments.map((s, i) => <React.Fragment key={`snd${i}`}>{videoSound({ startFrame: s.from, endFrame: s.from + s.length, trimFrames: s.trimBefore, mediaRate: s.rate })}</React.Fragment>)}
           </>
         )
       }
@@ -621,17 +647,15 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             {at > 0 && <Sequence from={0} durationInFrames={at} name="Footage">{videoEl(trim, (f: number) => videoGainAt(settings, f))}</Sequence>}
             <Sequence from={at} durationInFrames={freeze.hold} name="Freeze frame"><Freeze frame={0}>{videoEl(resumeFrom, 0)}</Freeze></Sequence>
             <Sequence from={after} name="Footage after freeze">{videoEl(resumeFrom, (f: number) => videoGainAt(settings, f + after))}</Sequence>
-            {envOn && at > 0 && videoSound({ startFrame: 0, endFrame: at, trimFrames: trim, mediaRate: rate })}
-            {envOn && videoSound({ startFrame: after, endFrame: dur, trimFrames: resumeFrom, mediaRate: rate })}
           </>
         )
       }
-      return <>{videoEl(trim, (f: number) => videoGainAt(settings, f))}{envOn && videoSound({ startFrame: 0, endFrame: dur, trimFrames: trim, mediaRate: rate })}</>
+      return videoEl(trim, (f: number) => videoGainAt(settings, f))
       }
       const mainVideo = playMain()
       // A line that is longer than the picture: the picture is held on its last frame, or played again from the start (set in the Smart Speech window).
       // The preview and the export both draw this, so the extra seconds look the same in both.
-      if (hold?.kind === 'loop') return <Loop durationInFrames={hold.fromFrame}>{mainVideo}</Loop>
+      if (hold?.kind === 'loop') return <><Loop durationInFrames={hold.fromFrame}>{mainVideo}</Loop>{mainSound()}</>
       if (hold?.kind === 'freeze') {
         return (
           <>
@@ -639,10 +663,11 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             <Sequence from={hold.fromFrame} layout="none">
               <Freeze frame={hold.fromFrame - 1}>{videoEl(trim, 0)}</Freeze>
             </Sequence>
+            {mainSound()}
           </>
         )
       }
-      return mainVideo
+      return <>{mainVideo}{mainSound()}</>
     }
     if (mediaFailed && posterUrl) {
       return (

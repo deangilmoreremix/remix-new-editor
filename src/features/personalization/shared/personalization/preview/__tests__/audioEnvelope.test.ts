@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contextTimeFor, maxStep, mixPlanKey, planEnvelope, planSource, sampleGainCurve, timelineSecondsAt } from '../audioEnvelope'
+import { contextTimeFor, maxStep, mixPlanKey, planEnvelope, planSource, sampleGainCurve, timelineSecondsAt, holdSteps } from '../audioEnvelope'
 import { newAudioTrack, trackGainAt, type AudioMixSettings } from '../audioMix'
 
 const fps = 30, frames = 300
@@ -58,5 +58,29 @@ describe('audio envelope (live ducking)', () => {
     expect(mixPlanKey({ ...mix })).toBe(k)
     expect(mixPlanKey({ ...mix, ducking: { ...mix.ducking!, depth: 0.5 } })).not.toBe(k)
     expect(mixPlanKey({ ...mix, videoVolume: 0.4 })).not.toBe(k)
+  })
+})
+
+describe('holdSteps (per-frame hold, the export\'s own timing)', () => {
+  const fps = 30
+  const gain = (f: number) => (f < 10 ? 1 : f < 20 ? 1 - (f - 10) * 0.05 : 0.5)
+  const plan = planEnvelope({ gainAt: gain, fps, startFrame: 0, endFrame: 40, nowSec: 0, anchor: 2, rate: 1 })!
+
+  it('holds each frame gain from that frame\'s own audio time (no half-frame lead)', () => {
+    const steps = holdSteps(plan, fps, 2)
+    expect(steps[0]).toEqual({ time: 2, value: 1 })
+    const s = steps.find((x) => Math.abs(x.value - 0.95) < 1e-6)!
+    expect(s.time).toBeCloseTo(2 + 11 / fps, 9)
+    // between two steps the value is the earlier one: sampled at frame f + 0.5 it equals gain(f)
+    const at = (t: number) => steps.filter((x) => x.time <= t + 1e-9).at(-1)!.value
+    for (let f = 0; f < 39; f++) expect(at(2 + (f + 0.5) / fps)).toBeCloseTo(gain(f), 6)
+  })
+
+  it('drops repeated values and follows the playback rate', () => {
+    const steps = holdSteps(plan, fps, 0)
+    expect(steps.length).toBeLessThan(plan.curve.length)
+    expect(steps.every((x, i) => i === 0 || x.value !== steps[i - 1].value)).toBe(true)
+    const fast = holdSteps(plan, fps, 0, 2)
+    expect(fast[1].time).toBeCloseTo(steps[1].time / 2, 9)
   })
 })
