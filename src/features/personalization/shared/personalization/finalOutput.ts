@@ -60,16 +60,18 @@ export function chooseFinalOutputPath(input: {
 export const PERSONALIZATION_COMPOSITION_ID = 'PersonalizationComposition'
 
 /** Video codecs the browser export engine can ask the renderer for. */
-export type WebRenderVideoCodec = 'h264' | 'vp9' | 'vp8'
+export type WebRenderVideoCodec = 'h264' | 'h265' | 'vp9' | 'vp8' | 'av1'
 
 /** Container the chosen codec is written into. */
-export type WebRenderContainer = 'mp4' | 'webm'
+export type WebRenderContainer = 'mp4' | 'webm' | 'mkv' | 'mov'
 
 /** What the browser reported it can encode. */
 export interface WebRenderCodecSupport {
   h264?: boolean
+  h265?: boolean
   vp9?: boolean
   vp8?: boolean
+  av1?: boolean
 }
 
 /** The concrete render profile the export engine will use. */
@@ -80,27 +82,65 @@ export interface WebRenderProfile {
   label: string
 }
 
-/** Preference order: best compatibility/quality first, VP8 last. */
-const CODEC_PREFERENCE: WebRenderVideoCodec[] = ['h264', 'vp9', 'vp8']
+export const WEB_RENDER_VIDEO_CODECS: readonly WebRenderVideoCodec[] = ['h264', 'h265', 'vp9', 'vp8', 'av1']
+export const WEB_RENDER_CONTAINERS: readonly WebRenderContainer[] = ['mp4', 'webm', 'mkv', 'mov']
+
+/**
+ * Which codecs each container can hold (the installed @remotion/web-renderer's `getSupportedVideoCodecsForContainer`; a unit test keeps
+ * this table equal to it). This is a file-format rule, independent of the browser.
+ */
+export const CONTAINER_VIDEO_CODECS: Record<WebRenderContainer, readonly WebRenderVideoCodec[]> = {
+  mp4: ['h264', 'h265', 'vp8', 'vp9', 'av1'],
+  webm: ['vp8', 'vp9', 'av1'],
+  mkv: ['h264', 'h265', 'vp8', 'vp9', 'av1'],
+  mov: ['h264', 'h265', 'vp8', 'vp9', 'av1'],
+}
+
+export function containerHoldsCodec(container: WebRenderContainer, codec: WebRenderVideoCodec): boolean {
+  return CONTAINER_VIDEO_CODECS[container].includes(codec)
+}
+
+/** Preference order when nothing is requested: best compatibility first (H.264 plays everywhere), then VP9, VP8, AV1, HEVC. */
+const CODEC_PREFERENCE: WebRenderVideoCodec[] = ['h264', 'vp9', 'vp8', 'av1', 'h265']
 
 /** File extension for each container. */
 export const WEB_RENDER_EXTENSION: Record<WebRenderContainer, string> = {
   mp4: 'mp4',
   webm: 'webm',
+  mkv: 'mkv',
+  mov: 'mov',
 }
 
 /** MIME type for each container. */
 export const WEB_RENDER_MIME_TYPE: Record<WebRenderContainer, string> = {
   mp4: 'video/mp4',
   webm: 'video/webm',
+  mkv: 'video/x-matroska',
+  mov: 'video/quicktime',
 }
 
-/** Human label for each supported video codec. */
-const CODEC_LABEL: Record<WebRenderVideoCodec, string> = {
-  h264: 'MP4 (H.264)',
-  vp9: 'WebM (VP9)',
-  vp8: 'WebM (VP8)',
+/** Codec name as people know it. */
+export const WEB_RENDER_CODEC_NAME: Record<WebRenderVideoCodec, string> = {
+  h264: 'H.264',
+  h265: 'HEVC (H.265)',
+  vp9: 'VP9',
+  vp8: 'VP8',
+  av1: 'AV1',
 }
+const CONTAINER_NAME: Record<WebRenderContainer, string> = { mp4: 'MP4', webm: 'WebM', mkv: 'MKV', mov: 'MOV' }
+
+/** e.g. 'MP4 (H.264)', 'WebM (AV1)'. */
+export function webRenderProfileLabel(container: WebRenderContainer, codec: WebRenderVideoCodec): string {
+  return `${CONTAINER_NAME[container]} (${WEB_RENDER_CODEC_NAME[codec]})`
+}
+
+/** The container a codec goes into when the person did not pick one (what Remotion itself defaults to). */
+export function defaultContainerForCodec(codec: WebRenderVideoCodec): WebRenderContainer {
+  return codec === 'vp9' || codec === 'vp8' ? 'webm' : 'mp4'
+}
+
+/** Label used in "cannot encode ..." messages: H.264 and VP9/VP8 keep their usual format name, HEVC and AV1 are named by codec (they fit several containers). */
+const codecLabelFor = (codec: WebRenderVideoCodec): string => (codec === 'h265' || codec === 'av1' ? WEB_RENDER_CODEC_NAME[codec] : webRenderProfileLabel(defaultContainerForCodec(codec), codec))
 
 /**
  * Pick the render profile this browser can actually encode.
@@ -115,17 +155,14 @@ export function preferredWebRenderProfile(
 ): WebRenderProfile {
   for (const codec of CODEC_PREFERENCE) {
     if (supported[codec] === true) {
-      return {
-        container: codec === 'h264' ? 'mp4' : 'webm',
-        videoCodec: codec,
-        label: CODEC_LABEL[codec],
-      }
+      const container = defaultContainerForCodec(codec)
+      return { container, videoCodec: codec, label: webRenderProfileLabel(container, codec) }
     }
   }
   // Nothing is supported: report the preferred profile anyway. The caller is
   // expected to check `canRenderMediaOnWeb()` first and surface
   // `webRenderUnsupportedMessage()` instead of rendering.
-  return { container: 'mp4', videoCodec: 'h264', label: CODEC_LABEL.h264 }
+  return { container: 'mp4', videoCodec: 'h264', label: webRenderProfileLabel('mp4', 'h264') }
 }
 
 /**
@@ -150,11 +187,11 @@ export function webRenderOutputName(extension: string = WEB_RENDER_EXTENSION.mp4
 
 /** Container a video codec must be written into. */
 export function containerForVideoCodec(codec: WebRenderVideoCodec): WebRenderContainer {
-  return codec === 'h264' ? 'mp4' : 'webm'
+  return defaultContainerForCodec(codec)
 }
 
 /** Preference order for the export: universally playable first. */
-const VIDEO_CANDIDATES: WebRenderVideoCodec[] = ['h264', 'vp9', 'vp8']
+const VIDEO_CANDIDATES: WebRenderVideoCodec[] = CODEC_PREFERENCE
 
 /** Preference order for the audio track inside a container. */
 const AUDIO_CANDIDATES: WebExportAudioCodec[] = ['aac', 'opus', 'vorbis']
@@ -166,6 +203,8 @@ export type WebExportAudioCodec = 'aac' | 'opus' | 'vorbis'
 export interface WebExportAudioSupport {
   mp4: string[]
   webm: string[]
+  mkv?: string[]
+  mov?: string[]
 }
 
 /** The fully resolved export plan: everything `renderMediaOnWeb()` needs. */
@@ -197,9 +236,12 @@ export function chooseWebExportProfile(input: {
   video: WebRenderCodecSupport
   audio: WebExportAudioSupport
   requestedVideoCodec?: WebRenderVideoCodec | null
+  /** The file container the person picked (MP4, WebM, MKV, MOV). Absent: the one the codec normally goes into. */
+  requestedContainer?: WebRenderContainer | null
   requestedAudioCodec?: string | null
 }): WebExportPlan {
   const requestedCodec = input.requestedVideoCodec ?? null
+  const requestedContainer = input.requestedContainer ?? null
   const requestedAudioInput = input.requestedAudioCodec ?? null
   const requestedAudio: WebExportAudioCodec | null =
     requestedAudioInput && AUDIO_CANDIDATES.includes(requestedAudioInput as WebExportAudioCodec)
@@ -207,8 +249,7 @@ export function chooseWebExportProfile(input: {
       : null
 
   const videoSupported = (codec: WebRenderVideoCodec): boolean => input.video[codec] === true
-  const audioFor = (container: WebRenderContainer): string[] =>
-    (container === 'mp4' ? input.audio.mp4 : input.audio.webm) ?? []
+  const audioFor = (container: WebRenderContainer): string[] => input.audio[container] ?? []
 
   const encodable = VIDEO_CANDIDATES.filter(videoSupported)
 
@@ -216,9 +257,9 @@ export function chooseWebExportProfile(input: {
   if (encodable.length === 0) {
     const attempted = requestedCodec
       ? {
-          container: containerForVideoCodec(requestedCodec),
+          container: requestedContainer ?? containerForVideoCodec(requestedCodec),
           videoCodec: requestedCodec,
-          label: CODEC_LABEL[requestedCodec],
+          label: codecLabelFor(requestedCodec),
         }
       : undefined
     return {
@@ -231,6 +272,19 @@ export function chooseWebExportProfile(input: {
     }
   }
 
+  // A codec the chosen container cannot hold is a file-format rule, not a browser limit: say which containers can.
+  if (requestedCodec && requestedContainer && !containerHoldsCodec(requestedContainer, requestedCodec)) {
+    const holders = WEB_RENDER_CONTAINERS.filter((c) => containerHoldsCodec(c, requestedCodec)).map((c) => CONTAINER_NAME[c]).join(', ')
+    return {
+      profile: preferredWebRenderProfile(input.video),
+      audioCodec: null,
+      muted: true,
+      warning: null,
+      error: `${CONTAINER_NAME[requestedContainer]} cannot hold ${WEB_RENDER_CODEC_NAME[requestedCodec]} video. ${WEB_RENDER_CODEC_NAME[requestedCodec]} can be saved as ${holders}.`,
+      errorReason: 'unsupported-codec',
+    }
+  }
+
   // An explicitly requested codec this browser cannot encode is an error, not a
   // silent downgrade — the message names the alternative we can produce.
   if (requestedCodec && !videoSupported(requestedCodec)) {
@@ -240,26 +294,41 @@ export function chooseWebExportProfile(input: {
       audioCodec: null,
       muted: true,
       warning: null,
-      error: `This browser cannot encode ${CODEC_LABEL[requestedCodec]}. Supported alternative: ${alternative.label} — we can produce that instead.`,
+      error: `This browser cannot encode ${codecLabelFor(requestedCodec)}.${codecBrowserNote(requestedCodec)} Supported alternative: ${alternative.label} — we can produce that instead.`,
       errorReason: 'unsupported-codec',
     }
   }
 
+  // Which codecs can go into the requested container (all of them when none was picked).
+  const fitsContainer = (codec: WebRenderVideoCodec): boolean => !requestedContainer || containerHoldsCodec(requestedContainer, codec)
   const candidates = requestedCodec
     ? [requestedCodec, ...VIDEO_CANDIDATES.filter((codec) => codec !== requestedCodec)]
     : VIDEO_CANDIDATES
-  const ordered = candidates.filter(videoSupported)
+  const ordered = candidates.filter((codec) => videoSupported(codec) && fitsContainer(codec))
 
-  // Prefer a container that can also carry the audio track.
+  if (ordered.length === 0 && requestedContainer) {
+    const alternative = preferredWebRenderProfile(input.video)
+    return {
+      profile: alternative,
+      audioCodec: null,
+      muted: true,
+      warning: null,
+      error: `This browser cannot encode any video codec that ${CONTAINER_NAME[requestedContainer]} can hold. Supported alternative: ${alternative.label} — we can produce that instead.`,
+      errorReason: 'unsupported-codec',
+    }
+  }
+
+  // Prefer a container that can also carry the audio track (only when the container was not chosen).
+  const containerOf = (codec: WebRenderVideoCodec): WebRenderContainer => requestedContainer ?? containerForVideoCodec(codec)
   const withAudio = ordered.filter((codec) =>
-    AUDIO_CANDIDATES.some((audio) => audioFor(containerForVideoCodec(codec)).includes(audio)),
+    AUDIO_CANDIDATES.some((audio) => audioFor(containerOf(codec)).includes(audio)),
   )
-  const videoCodec = withAudio[0] ?? ordered[0]
-  const container = containerForVideoCodec(videoCodec)
+  const videoCodec = requestedCodec && ordered[0] === requestedCodec ? requestedCodec : (withAudio[0] ?? ordered[0])
+  const container = containerOf(videoCodec)
   const profile: WebRenderProfile = {
     container,
     videoCodec,
-    label: CODEC_LABEL[videoCodec],
+    label: webRenderProfileLabel(container, videoCodec),
   }
 
   const availableAudio = audioFor(container)
@@ -284,3 +353,31 @@ export function chooseWebExportProfile(input: {
     errorReason: 'unsupported-codec',
   }
 }
+
+/** Why a browser typically cannot encode a codec, so the message says what to do (not only "unsupported"). */
+function codecBrowserNote(codec: WebRenderVideoCodec): string {
+  if (codec === 'h265') return ' Most desktop browsers have no HEVC encoder (Chrome only offers one with hardware support, Firefox none); Safari on a recent Mac can.'
+  if (codec === 'av1') return ' AV1 encoding needs a recent Chrome, Edge or Firefox.'
+  return ''
+}
+
+/**
+ * Transparent output: the renderer keeps alpha only for VP8 and VP9 (`canRenderMediaOnWeb` raises `transparent-video-unsupported` for every other
+ * codec), and only the WebM and MKV (Matroska) containers can store the alpha plane. H.264 has no alpha channel at all, and this renderer
+ * has no HEVC-with-alpha path (Chromium cannot encode HEVC alpha, and the check above rejects it), so an MP4 or MOV cannot be transparent here.
+ */
+export const TRANSPARENT_VIDEO_CODECS: readonly WebRenderVideoCodec[] = ['vp9', 'vp8']
+export const TRANSPARENT_CONTAINERS: readonly WebRenderContainer[] = ['webm', 'mkv']
+export const TRANSPARENT_MP4_MESSAGE = 'MP4 cannot hold a transparent picture here. H.264 has no alpha channel at all, browsers cannot encode HEVC with alpha, and the in-browser renderer refuses alpha in MP4 and MOV (it only writes alpha as VP9 or VP8 in WebM or MKV). Choose WebM (VP9 with alpha) instead, which keeps your text, logo and shapes over nothing.'
+
+/** Why a transparent video cannot use this codec/container, or null when it can. */
+export function transparentBlocker(codec: WebRenderVideoCodec | null, container: WebRenderContainer | null): string | null {
+  if (container && !TRANSPARENT_CONTAINERS.includes(container)) {
+    return container === 'mp4' || container === 'mov' ? TRANSPARENT_MP4_MESSAGE.replace('MP4 cannot', `${container === 'mov' ? 'MOV' : 'MP4'} cannot`) : `${container} cannot hold a transparent picture.`
+  }
+  if (codec && !TRANSPARENT_VIDEO_CODECS.includes(codec)) {
+    return codec === 'h264' ? TRANSPARENT_MP4_MESSAGE : `${WEB_RENDER_CODEC_NAME[codec]} cannot carry a transparent picture in this renderer (only VP9 and VP8 can). Use WebM (VP9).`
+  }
+  return null
+}
+

@@ -205,3 +205,7 @@ The GIF is 1.3% longer than the video because the GIF's delay unit is 10 ms and 
 
 ### Still not verified after Round 9
 Safari, Firefox and WebKit for any of the above; a real GPU / hardware encoder; listening to the audio (everything is numeric); source clips with real human speech (the "speech-like" signal is a synthetic carrier); a source clip whose own frame rate differs from 30 fps (the 30 fps clip was exported at 24, 30 and 60 fps project rates, and only the 24, 25, 30 and 60 fps end-card cases use image sources); sources whose own audio is mono vs stereo; long projects (over 30 s), where memory growth would matter; cancelling during the library-animation second pass; a cancel followed by closing the tab.
+
+## Codecs, containers, exact bitrate (slice codecs)
+
+See `slice-codecs.md` and `evidence/codecs/` (capability matrix, export matrix decoded with ffprobe/ffmpeg, bitrate fidelity, alpha check over magenta, batch matrix).

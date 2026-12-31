@@ -1,0 +1,136 @@
+{
+  "renderer": {
+    "mp4": {
+      "video": [
+        "h264",
+        "vp8",
+        "vp9",
+        "av1"
+      ],
+      "audio": [
+        "aac",
+        "opus",
+        "mp3",
+        "pcm-s16",
+        "flac"
+      ],
+      "supportedVideo": [
+        "h264",
+        "h265",
+        "vp8",
+        "vp9",
+        "av1"
+      ]
+    },
+    "webm": {
+      "video": [
+        "vp8",
+        "vp9",
+        "av1"
+      ],
+      "audio": [
+        "opus"
+      ],
+      "supportedVideo": [
+        "vp8",
+        "vp9",
+        "av1"
+      ]
+    },
+    "mkv": {
+      "video": [
+        "h264",
+        "vp8",
+        "vp9",
+        "av1"
+      ],
+      "audio": [
+        "aac",
+        "opus",
+        "mp3",
+        "pcm-s16",
+        "flac"
+      ],
+      "supportedVideo": [
+        "h264",
+        "h265",
+        "vp8",
+        "vp9",
+        "av1"
+      ]
+    },
+    "mov": {
+      "video": [
+        "h264",
+        "vp8",
+        "vp9",
+        "av1"
+      ],
+      "audio": [
+        "aac",
+        "opus",
+        "mp3",
+        "pcm-s16",
+        "flac"
+      ],
+      "supportedVideo": [
+        "h264",
+        "h265",
+        "vp8",
+        "vp9",
+        "av1"
+      ]
+    }
+  },
+  "rawVideoEncoder": {
+    "h264": {
+      "discard/no-preference": true,
+      "discard/prefer-software": true,
+      "discard/prefer-hardware": false,
+      "keep/no-preference": false,
+      "keep/prefer-software": false,
+      "keep/prefer-hardware": false
+    },
+    "h265": {
+      "discard/no-preference": false,
+      "discard/prefer-software": false,
+      "discard/prefer-hardware": false,
+      "keep/no-preference": false,
+      "keep/prefer-software": false,
+      "keep/prefer-hardware": false
+    },
+    "hevc2": {
+      "discard/no-preference": false,
+      "discard/prefer-software": false,
+      "discard/prefer-hardware": false,
+      "keep/no-preference": false,
+      "keep/prefer-software": false,
+      "keep/prefer-hardware": false
+    },
+    "vp8": {
+      "discard/no-preference": true,
+      "discard/prefer-software": true,
+      "discard/prefer-hardware": false,
+      "keep/no-preference": false,
+      "keep/prefer-software": false,
+      "keep/prefer-hardware": false
+    },
+    "vp9": {
+      "discard/no-preference": true,
+      "discard/prefer-software": true,
+      "discard/prefer-hardware": false,
+      "keep/no-preference": false,
+      "keep/prefer-software": false,
+      "keep/prefer-hardware": false
+    },
+    "av1": {
+      "discard/no-preference": true,
+      "discard/prefer-software": true,
+      "discard/prefer-hardware": false,
+      "keep/no-preference": false,
+      "keep/prefer-software": false,
+      "keep/prefer-hardware": false
+    }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+}

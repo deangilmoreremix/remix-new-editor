@@ -1,0 +1,367 @@
+{
+  "h264-mp4": {
+    "requested": {
+      "videoCodec": "h264",
+      "container": "mp4"
+    },
+    "ok": true,
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 5775,
+    "bytes": 84180,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "h265-mp4": {
+    "requested": {
+      "videoCodec": "h265",
+      "container": "mp4"
+    },
+    "ok": false,
+    "error": "This browser cannot encode HEVC (H.265). Most desktop browsers have no HEVC encoder (Chrome only offers one with hardware support, Firefox none); Safari on a recent Mac can. Supported alternative: MP4 (H.264) — we can produce that instead.",
+    "reason": "unsupported-codec",
+    "ms": 1
+  },
+  "vp9-webm": {
+    "requested": {
+      "videoCodec": "vp9",
+      "container": "webm"
+    },
+    "ok": true,
+    "ext": "webm",
+    "mime": "video/webm",
+    "warning": null,
+    "ms": 6358,
+    "bytes": 79641,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "vp8-webm": {
+    "requested": {
+      "videoCodec": "vp8",
+      "container": "webm"
+    },
+    "ok": true,
+    "ext": "webm",
+    "mime": "video/webm",
+    "warning": null,
+    "ms": 6431,
+    "bytes": 166060,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "av1-mp4": {
+    "requested": {
+      "videoCodec": "av1",
+      "container": "mp4"
+    },
+    "ok": true,
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 6727,
+    "bytes": 66752,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "av1-webm": {
+    "requested": {
+      "videoCodec": "av1",
+      "container": "webm"
+    },
+    "ok": true,
+    "ext": "webm",
+    "mime": "video/webm",
+    "warning": null,
+    "ms": 5012,
+    "bytes": 34942,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "h264-mkv": {
+    "requested": {
+      "videoCodec": "h264",
+      "container": "mkv"
+    },
+    "ok": true,
+    "ext": "mkv",
+    "mime": "video/x-matroska",
+    "warning": null,
+    "ms": 5280,
+    "bytes": 52921,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "vp9-mkv": {
+    "requested": {
+      "videoCodec": "vp9",
+      "container": "mkv"
+    },
+    "ok": true,
+    "ext": "mkv",
+    "mime": "video/x-matroska",
+    "warning": null,
+    "ms": 4970,
+    "bytes": 80176,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "av1-mkv": {
+    "requested": {
+      "videoCodec": "av1",
+      "container": "mkv"
+    },
+    "ok": true,
+    "ext": "mkv",
+    "mime": "video/x-matroska",
+    "warning": null,
+    "ms": 4578,
+    "bytes": 35477,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "h264-mov": {
+    "requested": {
+      "videoCodec": "h264",
+      "container": "mov"
+    },
+    "ok": true,
+    "ext": "mov",
+    "mime": "video/quicktime",
+    "warning": null,
+    "ms": 4610,
+    "bytes": 84092,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "h265-mov": {
+    "requested": {
+      "videoCodec": "h265",
+      "container": "mov"
+    },
+    "ok": false,
+    "error": "This browser cannot encode HEVC (H.265). Most desktop browsers have no HEVC encoder (Chrome only offers one with hardware support, Firefox none); Safari on a recent Mac can. Supported alternative: MP4 (H.264) — we can produce that instead.",
+    "reason": "unsupported-codec",
+    "ms": 1
+  },
+  "vp9-mp4": {
+    "requested": {
+      "videoCodec": "vp9",
+      "container": "mp4"
+    },
+    "ok": true,
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 5186,
+    "bytes": 111450,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "h264-webm-invalid": {
+    "requested": {
+      "videoCodec": "h264",
+      "container": "webm"
+    },
+    "ok": false,
+    "error": "WebM cannot hold H.264 video. H.264 can be saved as MP4, MKV, MOV.",
+    "reason": "unsupported-codec",
+    "ms": 1
+  },
+  "h264-mp4-500k": {
+    "requested": {
+      "videoCodec": "h264",
+      "container": "mp4",
+      "videoBitrate": 500000
+    },
+    "ok": true,
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 5208,
+    "bytes": 72579,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "h264-mp4-2000k": {
+    "requested": {
+      "videoCodec": "h264",
+      "container": "mp4",
+      "videoBitrate": 2000000
+    },
+    "ok": true,
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 5372,
+    "bytes": 88897,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "h264-mp4-8000k": {
+    "requested": {
+      "videoCodec": "h264",
+      "container": "mp4",
+      "videoBitrate": 8000000
+    },
+    "ok": true,
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 4424,
+    "bytes": 88937,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "vp9-webm-1000k": {
+    "requested": {
+      "videoCodec": "vp9",
+      "container": "webm",
+      "videoBitrate": 1000000
+    },
+    "ok": true,
+    "ext": "webm",
+    "mime": "video/webm",
+    "warning": null,
+    "ms": 4426,
+    "bytes": 160313,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "av1-mp4-1000k": {
+    "requested": {
+      "videoCodec": "av1",
+      "container": "mp4",
+      "videoBitrate": 1000000
+    },
+    "ok": true,
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 4155,
+    "bytes": 67367,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "transparent-webm-vp9": {
+    "requested": {
+      "transparent": true,
+      "videoCodec": "vp9",
+      "container": "webm"
+    },
+    "ok": true,
+    "ext": "webm",
+    "mime": "video/webm",
+    "warning": null,
+    "ms": 4115,
+    "bytes": 71454,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "transparent-webm-vp8": {
+    "requested": {
+      "transparent": true,
+      "videoCodec": "vp8",
+      "container": "webm"
+    },
+    "ok": true,
+    "ext": "webm",
+    "mime": "video/webm",
+    "warning": null,
+    "ms": 4287,
+    "bytes": 279712,
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "frames": 150
+  },
+  "transparent-mkv-vp9": {
+    "requested": {
+      "transparent": true,
+      "videoCodec": "vp9",
+      "container": "mkv"
+    },
+    "ok": false,
+    "error": "Color/alpha splitter worker error.",
+    "reason": "render-failed",
+    "ms": 84
+  },
+  "transparent-mp4-vp9-forced": {
+    "requested": {
+      "transparent": true,
+      "videoCodec": "vp9",
+      "container": "mp4",
+      "__forceUnguarded": true
+    },
+    "ok": false,
+    "error": "MP4 cannot hold a transparent picture here: H.264 has no alpha channel, and the in-browser renderer has no HEVC-with-alpha path (browsers cannot encode HEVC with alpha). Use WebM (VP9, with alpha) or MKV (VP9), or use a PNG still for a transparent picture.",
+    "reason": "unsupported-codec",
+    "ms": 0
+  },
+  "transparent-mp4-h264": {
+    "requested": {
+      "transparent": true,
+      "videoCodec": "h264",
+      "container": "mp4"
+    },
+    "ok": false,
+    "error": "MP4 cannot hold a transparent picture here: H.264 has no alpha channel, and the in-browser renderer has no HEVC-with-alpha path (browsers cannot encode HEVC with alpha). Use WebM (VP9, with alpha) or MKV (VP9), or use a PNG still for a transparent picture.",
+    "reason": "unsupported-codec",
+    "ms": 0
+  },
+  "transparent-mp4-h265": {
+    "requested": {
+      "transparent": true,
+      "videoCodec": "h265",
+      "container": "mp4"
+    },
+    "ok": false,
+    "error": "MP4 cannot hold a transparent picture here: H.264 has no alpha channel, and the in-browser renderer has no HEVC-with-alpha path (browsers cannot encode HEVC with alpha). Use WebM (VP9, with alpha) or MKV (VP9), or use a PNG still for a transparent picture.",
+    "reason": "unsupported-codec",
+    "ms": 0
+  },
+  "transparent-webm-av1": {
+    "requested": {
+      "transparent": true,
+      "videoCodec": "av1",
+      "container": "webm"
+    },
+    "ok": false,
+    "error": "AV1 cannot carry a transparent picture in this renderer (only VP9 and VP8 can). Use WebM (VP9).",
+    "reason": "unsupported-codec",
+    "ms": 0
+  }
+}
