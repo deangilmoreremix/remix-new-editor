@@ -1,0 +1,1120 @@
+{
+ "editor": {
+  "frameW": 913.328125,
+  "k": 2.102201768942569,
+  "out": [
+   {
+    "text": "The International Association of Certifi",
+    "l": 40,
+    "r": 1635.5,
+    "t": 663.5,
+    "b": 726.6,
+    "fs": 25.1565,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "and Air Conditioning Contractors of Grea",
+    "l": 40,
+    "r": 1633.4,
+    "t": 722.8,
+    "b": 785.8,
+    "fs": 25.1565,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Fast, friendly repairs",
+    "l": 40,
+    "r": 309,
+    "t": 934.9,
+    "b": 966.5,
+    "fs": 12.7918,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "Call us today",
+    "l": 40,
+    "r": 206.2,
+    "t": 985.4,
+    "b": 1017,
+    "fs": 12.7918,
+    "fw": "900",
+    "st": "italic",
+    "mt": "10.2335px"
+   },
+   {
+    "text": "Book this week",
+    "l": 40,
+    "r": 235.3,
+    "t": 1036,
+    "b": 1067.5,
+    "fs": 12.7918,
+    "fw": "900",
+    "st": "italic",
+    "mt": "10.2335px"
+   }
+  ]
+ },
+ "editorChain": [
+  {
+   "tag": "DIV",
+   "al": null,
+   "top": 937,
+   "h": 29,
+   "fs": "12.7918px",
+   "lh": "13.8152px",
+   "ff": "\"Personalization Sans\", Inter,",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": null,
+   "top": 937,
+   "h": 130.1,
+   "fs": "12.7918px",
+   "lh": "13.8152px",
+   "ff": "\"Personalization Sans\", Inter,",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": "Move Headline",
+   "top": 937,
+   "h": 130.1,
+   "fs": "16px",
+   "lh": "24px",
+   "ff": "\"Times New Roman\"",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": "Video overlay stage",
+   "top": 0,
+   "h": 1080,
+   "fs": "16px",
+   "lh": "24px",
+   "ff": "\"Times New Roman\"",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  }
+ ],
+ "editorStageW": {
+  "stageW": 913.328125,
+  "stageH": 513.734375,
+  "headlineBoxTop": 445.734375,
+  "headlineBoxH": 61.875,
+  "headlineBoxLeft": 19.03125
+ },
+ "step3Headline": "",
+ "step4": {
+  "frameW": 913.328125,
+  "k": 1.1824884950301953,
+  "out": [
+   {
+    "text": "The",
+    "l": 23.1,
+    "r": 122.7,
+    "t": 858.4,
+    "b": 922.3,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "International",
+    "l": 133.8,
+    "r": 461.7,
+    "t": 858.4,
+    "b": 922.3,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Association",
+    "l": 472.8,
+    "r": 779.3,
+    "t": 858.4,
+    "b": 922.3,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "of",
+    "l": 790.4,
+    "r": 843.7,
+    "t": 858.4,
+    "b": 922.3,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Certified",
+    "l": 23.1,
+    "r": 250.7,
+    "t": 917.7,
+    "b": 981.5,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Heating,",
+    "l": 261.8,
+    "r": 481.7,
+    "t": 917.7,
+    "b": 981.5,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Ventilation,",
+    "l": 492.8,
+    "r": 790.5,
+    "t": 917.7,
+    "b": 981.5,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "and",
+    "l": 23.1,
+    "r": 120,
+    "t": 976.9,
+    "b": 1040.8,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Air",
+    "l": 131,
+    "r": 207.4,
+    "t": 976.9,
+    "b": 1040.8,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Conditioning",
+    "l": 218.5,
+    "r": 550.4,
+    "t": 976.9,
+    "b": 1040.8,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Contractors",
+    "l": 561.4,
+    "r": 870.2,
+    "t": 976.9,
+    "b": 1040.8,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "of",
+    "l": 23.1,
+    "r": 76.5,
+    "t": 1036.1,
+    "b": 1100,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Greater",
+    "l": 87.5,
+    "r": 281.4,
+    "t": 1036.1,
+    "b": 1100,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Metro",
+    "l": 292.5,
+    "r": 445.2,
+    "t": 1036.1,
+    "b": 1100,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Springfield.",
+    "l": 456.2,
+    "r": 759.6,
+    "t": 1036.1,
+    "b": 1100,
+    "fs": 53,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Fast,",
+    "l": 23.1,
+    "r": 171.1,
+    "t": 532.8,
+    "b": 606.6,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "friendly",
+    "l": 182,
+    "r": 415.7,
+    "t": 532.8,
+    "b": 606.6,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "repairs",
+    "l": 426.6,
+    "r": 635.9,
+    "t": 532.8,
+    "b": 606.6,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "Call",
+    "l": 23.1,
+    "r": 136.1,
+    "t": 647.2,
+    "b": 721,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "us",
+    "l": 147,
+    "r": 219.9,
+    "t": 647.2,
+    "b": 721,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "today",
+    "l": 230.8,
+    "r": 399.6,
+    "t": 647.2,
+    "b": 721,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "Book",
+    "l": 23.1,
+    "r": 171.9,
+    "t": 761.6,
+    "b": 835.4,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "this",
+    "l": 182.8,
+    "r": 295.9,
+    "t": 761.6,
+    "b": 835.4,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "week",
+    "l": 306.8,
+    "r": 465.5,
+    "t": 761.6,
+    "b": 835.4,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "The International Association of",
+    "l": 23.1,
+    "r": 843.6,
+    "t": 835,
+    "b": 898.8,
+    "fs": 44.7226,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Certified Heating, Ventilation,",
+    "l": 23.1,
+    "r": 788.1,
+    "t": 894.2,
+    "b": 958,
+    "fs": 44.7226,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "and Air Conditioning Contractors",
+    "l": 23.1,
+    "r": 870.1,
+    "t": 953.4,
+    "b": 1017.3,
+    "fs": 44.7226,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "of Greater Metro Springfield.",
+    "l": 23.1,
+    "r": 759.5,
+    "t": 1012.6,
+    "b": 1076.5,
+    "fs": 44.7226,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Fast, friendly repairs",
+    "l": 23.1,
+    "r": 632.4,
+    "t": 505.3,
+    "b": 578.6,
+    "fs": 51.4732,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "Call us today",
+    "l": 23.1,
+    "r": 399.6,
+    "t": 619.7,
+    "b": 693,
+    "fs": 51.4732,
+    "fw": "900",
+    "st": "italic",
+    "mt": "41.1785px"
+   },
+   {
+    "text": "Book this week",
+    "l": 23.1,
+    "r": 465.4,
+    "t": 734.1,
+    "b": 807.5,
+    "fs": 51.4732,
+    "fw": "900",
+    "st": "italic",
+    "mt": "41.1785px"
+   }
+  ]
+ },
+ "step4Chain": [
+  {
+   "tag": "SPAN",
+   "al": null,
+   "top": 537.7,
+   "h": 65.7,
+   "fs": "61px",
+   "lh": "65.88px",
+   "ff": "\"Personalization Sans\", Inter,",
+   "tr": "matrix(1, 0, 0, 1, 0, 27.45)",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": null,
+   "top": 510.4,
+   "h": 65.7,
+   "fs": "61px",
+   "lh": "65.88px",
+   "ff": "\"Personalization Sans\", Inter,",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": null,
+   "top": 510.4,
+   "h": 294.6,
+   "fs": "61px",
+   "lh": "65.88px",
+   "ff": "\"Personalization Sans\", Inter,",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": null,
+   "top": 510.4,
+   "h": 1347,
+   "fs": "16px",
+   "lh": "24px",
+   "ff": "\"Times New Roman\"",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": null,
+   "top": 1.5,
+   "h": 1347,
+   "fs": "16px",
+   "lh": "24px",
+   "ff": "\"Times New Roman\"",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": null,
+   "top": 1.5,
+   "h": 1347,
+   "fs": "16px",
+   "lh": "24px",
+   "ff": "\"Times New Roman\"",
+   "tr": "matrix(0.843822, 0, 0, 0.843822, 0, 0)",
+   "mt": "-105.42px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": null,
+   "top": 1.5,
+   "h": 1347,
+   "fs": "16px",
+   "lh": "24px",
+   "ff": "\"Times New Roman\"",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": null,
+   "top": 1.2,
+   "h": 1347.6,
+   "fs": "16px",
+   "lh": "24px",
+   "ff": "\"Times New Roman\"",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": null,
+   "top": 1.2,
+   "h": 1347.6,
+   "fs": "16px",
+   "lh": "24px",
+   "ff": "\"Times New Roman\"",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": null,
+   "top": 1.2,
+   "h": 1347.6,
+   "fs": "16px",
+   "lh": "24px",
+   "ff": "\"Times New Roman\"",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": "Live preview of your video",
+   "top": 1.2,
+   "h": 1347.6,
+   "fs": "16px",
+   "lh": "24px",
+   "ff": "\"Times New Roman\"",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": null,
+   "top": 1.2,
+   "h": 1347.6,
+   "fs": "16px",
+   "lh": "24px",
+   "ff": "\"Times New Roman\"",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  },
+  {
+   "tag": "DIV",
+   "al": "Video overlay stage",
+   "top": 0,
+   "h": 1350,
+   "fs": "16px",
+   "lh": "24px",
+   "ff": "\"Times New Roman\"",
+   "tr": "none",
+   "mt": "0px",
+   "pt": "0px"
+  }
+ ],
+ "step4Handles": [
+  {
+   "label": "Move Logo",
+   "left": 19.6,
+   "right": 220.4,
+   "top": 23.8,
+   "bottom": 224.6
+  },
+  {
+   "label": "Move Business name",
+   "left": 19.6,
+   "right": 839.8,
+   "top": 708.1,
+   "bottom": 908.4
+  },
+  {
+   "label": "Move Headline",
+   "left": 19.6,
+   "right": 839.8,
+   "top": 431.3,
+   "bottom": 680.4
+  }
+ ],
+ "gateBefore": {
+  "status": "Needs adjustment",
+  "score": "Score 38/100",
+  "issues": []
+ },
+ "gatePanel": {
+  "status": "Needs adjustment",
+  "score": "Score 38/100",
+  "issues": [
+   {
+    "code": "text-overflow",
+    "sev": "adjust",
+    "text": "ADJUST / Text wraps onto 4 lines. Shorten the text. / Too many lines of text crowd the picture. Suggested fix: Shorten the text or make it a"
+   },
+   {
+    "code": "low-contrast",
+    "sev": "adjust",
+    "text": "ADJUST / Text is hard to read at 0.0 s (contrast 3.0:1). / Light text on light footage (or dark on dark) is hard to read. Suggested fix: Add"
+   },
+   {
+    "code": "low-contrast",
+    "sev": "adjust",
+    "text": "ADJUST / Text is hard to read at 0.0 s (contrast 2.3:1). / Light text on light footage (or dark on dark) is hard to read. Suggested fix: Add"
+   },
+   {
+    "code": "subject-unknown",
+    "sev": "review",
+    "text": "REVIEW / The subject area of the footage is not marked, so text and images cannot be checked against it. Mark where the subject is. / This c"
+   },
+   {
+    "code": "baked-in-unknown",
+    "sev": "review",
+    "text": "REVIEW / Nobody has checked this video for text, logos or watermarks already baked into it. Overlays cannot remove them — check the preview."
+   },
+   {
+    "code": "rights-unverified",
+    "sev": "review",
+    "text": "REVIEW / No licence or ownership record exists for this clip, so commercial use is not verified. / This could not be fully checked automatic"
+   },
+   {
+    "code": "text-contrast-bright",
+    "sev": "review",
+    "text": "REVIEW / This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, 3:1 recommended). / On bright footage this colou"
+   },
+   {
+    "code": "reading-speed",
+    "sev": "review",
+    "text": "REVIEW / 15 words on screen for 3.5 s is quick to read; about 5.0 s is comfortable. / Viewers need a little longer to read this. Suggested f"
+   },
+   {
+    "code": "text-contrast-bright",
+    "sev": "review",
+    "text": "REVIEW / This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, 3:1 recommended). / On bright footage this colou"
+   },
+   {
+    "code": "design-collision",
+    "sev": "adjust",
+    "text": "ADJUST / While the end card fades in, “The International Association of Cert…” still shows through a picture (34% of the smaller line, both "
+   },
+   {
+    "code": "design-collision",
+    "sev": "adjust",
+    "text": "ADJUST / While the end card fades in, “repairs” still shows through a picture (47% of the smaller line, both at least 30% visible). Move you"
+   }
+  ]
+ },
+ "gatePanelText": "LAYOUT QUALITY CHECK | NEEDS ADJUSTMENT | SCORE 38/100 | A layout problem was found. You can still export if the layout is intentional. | Readability measured on 12 frames. No subject area is marked, so overlays are not checked against the subject. | ADJUST | Text wraps onto 4 lines. Shorten the text. | Too many lines of text crowd the picture. Suggested fix: Shorten the text or make it a little smaller. | Business name · 0:00.0–0:03.5 s | SHOW | APPLY CORRECTION | ADJUST | Text is hard to read at 0.0 s (contrast 3.0:1). | Light text on light footage (or dark on dark) is hard to read. Suggested fix: Add a soft dark band behind the text, or switch to a colour that is clearer on every part of the footage behind it. The correction never makes text harder to read. | Business name · 0:00.0–0:03.5 s | SHOW | APPLY CORRECTION | ADJUST | Text is hard to read at 0.0 s (contrast 2.3:1). | Light text on light footage (or dark on dark) is hard to read. Suggested fix: Add a soft dark band behind the text, or switch to a colour that is clearer on every part of the footage behind it. The correction never makes text harder to read. | Headline · 0:00.0–0:03.5 s | SHOW | APPLY CORRECTION | REVIEW | The subject area of the footage is not marked, so text and images cannot be checked against it. Mark where the subject is. | This could not be fully checked automatically. Suggested fix: Look at the preview and decide. | REVIEW | Nobody has checked this video for text, logos or watermarks already baked into it. Overlays cannot remove them — check the preview. | This could not be fully checked automatically. Suggested fix: Look at the preview and decide. | REVIEW | No licence or ownership record exists for this clip, so commercial use is not verified. | This could not be fully checked automatic",
+ "applyCount": 1,
+ "step4After": {
+  "frameW": 913.328125,
+  "k": 1.1824884950301953,
+  "out": [
+   {
+    "text": "The",
+    "l": 23.1,
+    "r": 111.4,
+    "t": 858.7,
+    "b": 915.6,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "International",
+    "l": 121.2,
+    "r": 412.1,
+    "t": 858.7,
+    "b": 915.6,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Association",
+    "l": 421.9,
+    "r": 693.7,
+    "t": 858.7,
+    "b": 915.6,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "of",
+    "l": 703.5,
+    "r": 750.8,
+    "t": 858.7,
+    "b": 915.6,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Certified",
+    "l": 760.6,
+    "r": 962.4,
+    "t": 858.7,
+    "b": 915.6,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Heating,",
+    "l": 23.1,
+    "r": 218.2,
+    "t": 911.3,
+    "b": 968.1,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Ventilation,",
+    "l": 228,
+    "r": 492,
+    "t": 911.3,
+    "b": 968.1,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "and",
+    "l": 501.8,
+    "r": 587.7,
+    "t": 911.3,
+    "b": 968.1,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Air",
+    "l": 597.5,
+    "r": 665.2,
+    "t": 911.3,
+    "b": 968.1,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Conditioning",
+    "l": 675,
+    "r": 969.3,
+    "t": 911.3,
+    "b": 968.1,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Contractors",
+    "l": 23.1,
+    "r": 297,
+    "t": 963.8,
+    "b": 1020.6,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "of",
+    "l": 306.8,
+    "r": 354.1,
+    "t": 963.8,
+    "b": 1020.6,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Greater",
+    "l": 363.9,
+    "r": 535.8,
+    "t": 963.8,
+    "b": 1020.6,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Metro",
+    "l": 545.6,
+    "r": 681,
+    "t": 963.8,
+    "b": 1020.6,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Springfield.",
+    "l": 690.8,
+    "r": 959.8,
+    "t": 963.8,
+    "b": 1020.6,
+    "fs": 47,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Fast,",
+    "l": 23.1,
+    "r": 171.1,
+    "t": 532.8,
+    "b": 606.6,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "friendly",
+    "l": 182,
+    "r": 415.7,
+    "t": 532.8,
+    "b": 606.6,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "repairs",
+    "l": 426.6,
+    "r": 635.9,
+    "t": 532.8,
+    "b": 606.6,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "Call",
+    "l": 23.1,
+    "r": 136.1,
+    "t": 647.2,
+    "b": 721,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "us",
+    "l": 147,
+    "r": 219.9,
+    "t": 647.2,
+    "b": 721,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "today",
+    "l": 230.8,
+    "r": 399.6,
+    "t": 647.2,
+    "b": 721,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "Book",
+    "l": 23.1,
+    "r": 171.9,
+    "t": 761.6,
+    "b": 835.4,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "this",
+    "l": 182.8,
+    "r": 295.9,
+    "t": 761.6,
+    "b": 835.4,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "week",
+    "l": 306.8,
+    "r": 465.5,
+    "t": 761.6,
+    "b": 835.4,
+    "fs": 61,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "The International Association of Certifi",
+    "l": 23.1,
+    "r": 961.9,
+    "t": 838,
+    "b": 894.7,
+    "fs": 39.6596,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Heating, Ventilation, and Air Conditioni",
+    "l": 23.1,
+    "r": 964.8,
+    "t": 890.5,
+    "b": 947.2,
+    "fs": 39.6596,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Contractors of Greater Metro Springfield",
+    "l": 23.1,
+    "r": 959.3,
+    "t": 943,
+    "b": 999.7,
+    "fs": 39.6596,
+    "fw": "800",
+    "st": "normal",
+    "mt": "0px"
+   },
+   {
+    "text": "Fast, friendly repairs",
+    "l": 23.1,
+    "r": 632.4,
+    "t": 505.3,
+    "b": 578.6,
+    "fs": 51.4732,
+    "fw": "900",
+    "st": "italic",
+    "mt": "0px"
+   },
+   {
+    "text": "Call us today",
+    "l": 23.1,
+    "r": 399.6,
+    "t": 619.7,
+    "b": 693,
+    "fs": 51.4732,
+    "fw": "900",
+    "st": "italic",
+    "mt": "41.1785px"
+   },
+   {
+    "text": "Book this week",
+    "l": 23.1,
+    "r": 465.4,
+    "t": 734.1,
+    "b": 807.5,
+    "fs": 51.4732,
+    "fw": "900",
+    "st": "italic",
+    "mt": "41.1785px"
+   }
+  ]
+ },
+ "step4AfterHandles": [
+  {
+   "label": "Move Logo",
+   "left": 19.6,
+   "right": 220.4,
+   "top": 23.8,
+   "bottom": 224.6
+  },
+  {
+   "label": "Move Business name",
+   "left": 19.6,
+   "right": 839.8,
+   "top": 710.6,
+   "bottom": 843.9
+  },
+  {
+   "label": "Move Headline",
+   "left": 19.6,
+   "right": 839.8,
+   "top": 431.3,
+   "bottom": 680.4
+  }
+ ],
+ "gateAfter": {
+  "status": "Needs adjustment",
+  "score": "Score 78/100",
+  "issues": [
+   {
+    "code": "low-contrast",
+    "sev": "adjust",
+    "text": "ADJUST / Text is hard to read at 0.0 s (contrast 2.5:1). / Light text on light footage (or dark on dark) is hard to read. Suggested fix: Add"
+   },
+   {
+    "code": "subject-unknown",
+    "sev": "review",
+    "text": "REVIEW / The subject area of the footage is not marked, so text and images cannot be checked against it. Mark where the subject is. / This c"
+   },
+   {
+    "code": "baked-in-unknown",
+    "sev": "review",
+    "text": "REVIEW / Nobody has checked this video for text, logos or watermarks already baked into it. Overlays cannot remove them — check the preview."
+   },
+   {
+    "code": "rights-unverified",
+    "sev": "review",
+    "text": "REVIEW / No licence or ownership record exists for this clip, so commercial use is not verified. / This could not be fully checked automatic"
+   },
+   {
+    "code": "text-contrast-bright",
+    "sev": "review",
+    "text": "REVIEW / This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, 3:1 recommended). / On bright footage this colou"
+   },
+   {
+    "code": "reading-speed",
+    "sev": "review",
+    "text": "REVIEW / 15 words on screen for 3.5 s is quick to read; about 5.0 s is comfortable. / Viewers need a little longer to read this. Suggested f"
+   },
+   {
+    "code": "text-contrast-bright",
+    "sev": "review",
+    "text": "REVIEW / This text may be hard to read on bright footage (contrast 1.5:1 in the worst case, 3:1 recommended). / On bright footage this colou"
+   }
+  ]
+ },
+ "gateStopped": true,
+ "gateStopText": "layout problem was found. You can still export if the layout is intentional. | Readability measured on 12 frames. No subject area is marked, so overlays are not checked against the subject. | ADJUST | Text is hard to read at 0.0 s (contrast 2.5:1). | Light text on light footage (or dark on dark) is hard to read. Sugges",
+ "file": "../../evidence/stage2/45-short/export.mp4"
+}

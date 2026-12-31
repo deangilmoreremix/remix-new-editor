@@ -188,3 +188,21 @@ w.__stills = async (o: { aspect?: string; scale?: number; frame?: number }) => {
   const jpg: Blob = await new Promise((res) => cv.toBlob((b) => res(b!), 'image/jpeg', 0.92))
   return { ok: true, width: r.width, height: r.height, png, jpg: await b64(jpg), type: r.blob.type }
 }
+
+// Codec slice: a real batch driven by the customer's saved export settings (the production default render reads them through resolveExportOptions).
+w.__batchPrefs = async (o: { n: number; prefs: Record<string, unknown>; aspect?: string; seconds?: number }) => {
+  const { setExportPrefs, resetExportPrefs } = await import('../../../src/features/personalization/shared/personalization/exportPrefs')
+  resetExportPrefs(); setExportPrefs(o.prefs as never)
+  resetBrandFontCache()
+  const blobs = memoryBlobStore()
+  const q = new BatchPersonalizationQueue<any>({ processor: overlayVideoProcessor({ template: template(o.aspect ?? '16:9', o.seconds ?? 2), batchId: 'codec', blobs }), concurrency: 1, maxRetries: 0 })
+  q.add(records(o.n)); q.start(); await settle(q)
+  const files: any[] = []
+  for (const j of q.getJobs()) {
+    if (j.status !== 'done') { files.push({ status: j.status, error: (j as any).error ?? null }); continue }
+    const r: any = j.result; const b = await blobs.get(r.videoKey)
+    files.push({ status: 'done', extension: r.extension, mimeType: r.mimeType ?? null, bytes: b?.size ?? 0, b64: b ? await b64(b) : '' })
+  }
+  resetExportPrefs()
+  return { counts: q.counts(), files }
+}

@@ -1,0 +1,17 @@
+q33-masonry-urlbg 16:9 ov=0 xscale=2 WORST f21 0% fallbacks=[] | 21:0 60:0 | TEXT(px>40/meanSAD) 21:0px/0.08 60:0px/0.07
+q33-masonry-urlbg 9:16 ov=0 xscale=2 WORST f21 0% fallbacks=[] | 21:0 60:0 | TEXT(px>40/meanSAD) 21:0px/0.21 60:0px/0.02
+q33-masonry-urlbg 1:1 ov=0 xscale=2 WORST f21 0% fallbacks=[] | 21:0 60:0 | TEXT(px>40/meanSAD) 21:0px/0.00 60:0px/0.00
+q33-masonry-urlbg 4:5 ov=0 xscale=2 WORST f21 0% fallbacks=[] | 21:0 60:0 | TEXT(px>40/meanSAD) 21:0px/0.30 60:0px/0.10
+q33-masonry-urlbg 4:3 ov=0 xscale=2 WORST f21 0% fallbacks=[] | 21:0 60:0 | TEXT(px>40/meanSAD) 21:0px/0.00 60:0px/0.00
+q33-masonry-urlbg 21:9 ov=0 xscale=2 WORST f21 0% fallbacks=[] | 21:0 60:0 | TEXT(px>40/meanSAD) 21:0px/0.39 60:0px/0.40
+q33-masonry-urlbg 16:9 ov=0 xscale=0.5 WORST f60 0.01% fallbacks=[] | 21:0 60:0.01 | TEXT(px>40/meanSAD) 21:0px/0.28 60:0px/0.27
+q33-masonry-urlbg 9:16 ov=0 xscale=0.5 WORST f21 0% fallbacks=[] | 21:0 60:0 | TEXT(px>40/meanSAD) 21:0px/0.06 60:0px/0.06
+q33-masonry-urlbg 1:1 ov=0 xscale=0.5 WORST f21 0.01% fallbacks=[] | 21:0.01 60:0 | TEXT(px>40/meanSAD) 21:0px/0.26 60:0px/0.26
+q33-masonry-urlbg 4:5 ov=0 xscale=0.5 WORST f21 0.02% fallbacks=[] | 21:0.02 60:0.01 | TEXT(px>40/meanSAD) 21:0px/0.05 60:0px/0.02
+q33-masonry-urlbg 4:3 ov=0 xscale=0.5 WORST f60 0.01% fallbacks=[] | 21:0 60:0.01 | TEXT(px>40/meanSAD) 21:0px/0.19 60:0px/0.19
+q33-masonry-urlbg 21:9 ov=0 xscale=0.5 WORST f60 0.01% fallbacks=[] | 21:0 60:0.01 | TEXT(px>40/meanSAD) 21:0px/0.23 60:0px/0.24
+q33-masonry-dots 16:9 ov=0 xscale=2 WORST f21 0.13% fallbacks=[] | 21:0.13 60:0.06 | TEXT(px>40/meanSAD) 21:0px/0.01 60:0px/0.01
+q33-masonry-dots 1:1 ov=0 xscale=2 WORST f21 0.15% fallbacks=[] | 21:0.15 60:0.07 | TEXT(px>40/meanSAD) 21:0px/0.01 60:0px/0.00
+q33-masonry-dots 16:9 ov=0 xscale=0.5 WORST f60 0.56% fallbacks=[] | 21:0.36 60:0.56 | TEXT(px>40/meanSAD) 21:0px/0.28 60:0px/0.27
+q33-masonry-dots 1:1 ov=0 xscale=0.5 WORST f60 0.61% fallbacks=[] | 21:0.49 60:0.61 | TEXT(px>40/meanSAD) 21:0px/0.26 60:0px/0.26
+DONE

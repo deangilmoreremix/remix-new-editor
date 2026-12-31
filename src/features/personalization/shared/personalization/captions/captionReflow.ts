@@ -16,7 +16,7 @@
 import { MIN_CAPTION_SIZE, type CaptionCue, type CaptionSettings } from '../preview/captions'
 import type { PreviewInputProps, PreviewLayer } from '../preview/types'
 import type { BrandFonts } from '../templates/brandFont'
-import { fitCaptionLine } from './captionFit'
+import { clampBlockTop, fitCaptionLine } from './captionFit'
 import { layerBlockers } from './captionBlockers'
 import { clearStudioPosition, rectsOverlap, studioBandRect, type Rect } from './studioClearance'
 import { studioMeasurer } from './studioMeasure'
@@ -55,7 +55,7 @@ export function plainCaptionBand(c: CaptionSettings, width: number, height: numb
   const h = lay.heightPx + fit.padY
   const edge = Math.round(height * 0.07)
   let top: number
-  if (centreY !== undefined) top = centreY * height - h / 2
+  if (centreY !== undefined) top = clampBlockTop(centreY * height - h / 2, h, height)
   else if (st.position === 'top') top = edge
   else if (st.position === 'middle') top = height / 2 - fontPx
   else top = height - edge - h

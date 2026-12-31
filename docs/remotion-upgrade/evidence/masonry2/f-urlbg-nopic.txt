@@ -1,0 +1,6 @@
+q33-masonry-urlbg 16:9 ov=0 nopic WORST f15 0.32% fallbacks=[] | 15:0.32 18:0.14 21:0.28 24:0.18 30:0.24 60:0.11 | TEXT(px>40/meanSAD) 15:0px/0.15 18:0px/0.11 21:0px/0.18 24:0px/0.10 30:132px/0.89 60:0px/0.14
+q33-masonry-urlbg 9:16 ov=0 nopic WORST f18 0.12% fallbacks=[] | 15:0.05 18:0.12 21:0.1 24:0.09 30:0.1 60:0.07 | TEXT(px>40/meanSAD) 15:0px/0.71 18:0px/0.53 21:0px/0.49 24:0px/0.86 30:0px/0.46 60:0px/0.48
+q33-masonry-urlbg 1:1 ov=0 nopic WORST f30 0.64% fallbacks=[] | 15:0.52 18:0.51 21:0.63 24:0.58 30:0.64 60:0.45 | TEXT(px>40/meanSAD) 15:0px/0.18 18:0px/0.16 21:0px/0.22 24:0px/0.15 30:0px/0.37 60:0px/0.15
+q33-masonry-urlbg 4:5 ov=0 nopic WORST f18 0.73% fallbacks=[] | 15:0.58 18:0.73 21:0.7 24:0.63 30:0.68 60:0.59 | TEXT(px>40/meanSAD) 15:0px/0.54 18:0px/0.51 21:0px/0.52 24:0px/0.71 30:0px/0.50 60:0px/0.28
+q33-masonry-urlbg 4:3 ov=0 nopic WORST f21 0.67% fallbacks=[] | 15:0.56 18:0.55 21:0.67 24:0.6 30:0.66 60:0.46 | TEXT(px>40/meanSAD) 15:89px/0.66 18:0px/0.13 21:0px/0.22 24:0px/0.12 30:0px/0.36 60:0px/0.15
+q33-masonry-urlbg 21:9 ov=0 nopic WORST f21 0.19% fallbacks=[] | 15:0.14 18:0.17 21:0.19 24:0.17 30:0.15 60:0.06 | TEXT(px>40/meanSAD) 15:0px/0.26 18:78px/0.54 21:0px/0.16 24:0px/0.15 30:0px/0.27 60:0px/0.26

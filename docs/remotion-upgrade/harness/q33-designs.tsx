@@ -29,7 +29,7 @@ function raster(w: number, h: number, hue: number): string {
 let pics: string[] | null = null
 const picture = (i: number) => { const photo = (globalThis as { __photoUrl?: string }).__photoUrl; if (photo) return photo; if (!pics) pics = [0, 60, 120, 200, 260, 320].map((h) => raster(480, 360, h)); return pics[i % pics.length] }
 
-export type Variant = 'border' | 'shadow' | 'urlbg' | 'filter' | 'all' | 'plain' | 'dash' | 'clip' | 'tile' | 'blend' | 'cardbs' | 'cardclip' | 'cardblend'
+export type Variant = 'border' | 'shadow' | 'urlbg' | 'filter' | 'all' | 'plain' | 'dash' | 'clip' | 'tile' | 'blend' | 'cardbs' | 'cardclip' | 'cardblend' | 'dots'
 
 function content(variant: Variant, i: number, label: string, fontPx: number, textColor: string, showLabel: boolean, k: number): { content: React.ReactNode; gradient?: string; cardStyle?: React.CSSProperties } {
   const abs: React.CSSProperties = { position: 'absolute' }
@@ -37,6 +37,8 @@ function content(variant: Variant, i: number, label: string, fontPx: number, tex
   const text = showLabel ? <div style={{ ...abs, left: '8%', right: '8%', bottom: '10%', fontSize: fontPx, fontWeight: 800, color: textColor, textShadow: `0 ${u(2)}px ${u(8)}px rgba(0,0,0,.6)`, lineHeight: 1.1 }}>{label}</div> : null
   if (variant === 'border') return { content: <><Img src={picture(i)} style={{ ...abs, inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /><div style={{ ...abs, inset: 0, boxSizing: 'border-box', border: `${u(6)}px solid rgba(255,255,255,.9)`, borderRadius: u(14) }} /><div style={{ ...abs, left: '18%', top: '18%', width: '40%', height: '30%', boxSizing: 'border-box', border: `${u(3)}px solid #fbbf24`, borderLeftWidth: u(8), borderRadius: u(10), background: 'rgba(0,0,0,.25)' }} />{text}</> }
   // slice final38: dashed / dotted borders (rounded, square, thin, wide) over a picture
+  // slice masonry2: dotted borders of 1-5 px (rounded; the sixth box is a square 5 px one) on child boxes over the picture
+  if (variant === 'dots') return { content: <><Img src={picture(i)} style={{ ...abs, inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />{[1, 2, 3, 4, 5, 5].map((bw, j) => <div key={j} style={{ ...abs, left: `${6 + (j % 3) * 30}%`, top: `${8 + Math.floor(j / 3) * 30}%`, width: '26%', height: '22%', boxSizing: 'border-box', border: `${u(bw)}px dotted ${j % 2 ? '#fbbf24' : '#ffffff'}`, borderRadius: j === 5 ? 0 : u(10 + bw) }} />)}{text}</> }
   if (variant === 'dash') return { content: <><Img src={picture(i)} style={{ ...abs, inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /><div style={{ ...abs, inset: '6%', boxSizing: 'border-box', border: `${u(3)}px dashed rgba(255,255,255,.95)`, borderRadius: u(14) }} /><div style={{ ...abs, left: '16%', top: '16%', width: '44%', height: '28%', boxSizing: 'border-box', border: `${u(4)}px dotted #fbbf24`, borderRadius: u(12), background: 'rgba(0,0,0,.25)' }} /><div style={{ ...abs, right: '14%', top: '14%', width: '22%', height: '22%', boxSizing: 'border-box', border: `${u(2)}px dashed #34d399` }} />{text}</> }
   // slice final38: clip-path shapes (polygon, circle, inset, path()), tiled / layered gradients, child mix-blend-mode, card-level border + shadow, card-level clip-path + shadow
   if (variant === 'clip') return { content: <><Img src={picture(i)} style={{ ...abs, inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /><div style={{ ...abs, left: '8%', top: '10%', width: '38%', height: '34%', background: `hsl(${i * 50},85%,55%)`, clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)' }} /><div style={{ ...abs, left: '52%', top: '10%', width: '36%', height: '30%', background: '#fbbf24', clipPath: 'circle(50% at 50% 50%)' }} /><div style={{ ...abs, left: '10%', top: '52%', width: '40%', height: '28%', background: '#34d399', clipPath: 'inset(8% 12% round 14px)' }} /><div style={{ ...abs, left: '54%', top: '48%', width: '34%', height: '30%', background: '#f472b6', clipPath: 'path("M 0 0 L 80 0 Q 100 40 60 90 L 0 70 Z")' }} />{text}</> }
@@ -79,7 +81,7 @@ function makeDesign(variant: Variant): React.FC<DesignAdapterProps> {
 }
 
 export function registerQ33Designs(): void {
-  for (const v of ['plain', 'border', 'shadow', 'urlbg', 'filter', 'all', 'dash', 'clip', 'tile', 'blend', 'cardbs', 'cardclip', 'cardblend'] as Variant[]) {
+  for (const v of ['plain', 'border', 'shadow', 'urlbg', 'filter', 'all', 'dash', 'clip', 'tile', 'blend', 'cardbs', 'cardclip', 'cardblend', 'dots'] as Variant[]) {
     const t: RemotionDesignTemplate = {
       id: `q33-masonry-${v}`, name: `q33 masonry ${v}`, description: 'harness only', category: 'full-scene',
       source: { repository: 'harness', repositoryUrl: 'https://example.invalid', sourcePath: 'q33', license: 'MIT', attribution: 'harness' } as RemotionDesignTemplate['source'],

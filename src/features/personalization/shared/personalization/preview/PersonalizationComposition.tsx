@@ -50,6 +50,8 @@ import { LottieLayer } from './LottieLayer'
 import { hasFocus } from './focusTrack'
 import { FocusBackdrop } from './FocusBackdrop'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
+import { LiveEnvelopeAudio, useEnvelopeEngineFor } from './LiveEnvelopeAudio'
+import { mixPlanKey } from './audioEnvelope'
 import { TextBackgroundBox } from './TextBackgroundBox'
 import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpacity } from './textTypography'
 import { audioClockLeadFrames } from './audioClock'
@@ -506,6 +508,14 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   const mixTracks = effectiveTracks(settings, audioUrl)
   // Live preview: shape the gain at the frame the SOUND is at (see audioClock.ts); exports are unchanged (lead 0 while rendering).
   const audioLead = useAudioLead(settings.fps)
+  const videoSoundSrc = videoUrl ? toPlayablePreviewMediaUrl(videoUrl) : null
+  const videoEnvelope = useEnvelopeEngineFor(videoSoundSrc)
+  // The video's own sound as an audio-thread envelope (live Player only); `fallback` is what plays when the engine is not in use.
+  const videoSound = (o: { startFrame: number; endFrame: number; trimFrames?: number; mediaRate?: number }, fallback: React.ReactNode = null) => videoSoundSrc ? (
+    <LiveEnvelopeAudio src={videoSoundSrc} fps={settings.fps} startFrame={o.startFrame} endFrame={o.endFrame} trimFrames={o.trimFrames} mediaRate={o.mediaRate}
+      gainAt={(f: number) => videoGainAt(settings, f)} planKey={mixKey} fallback={fallback} />
+  ) : null
+  const mixKey = React.useMemo(() => mixPlanKey(settings), [settings.audioTracks, settings.ducking, settings.audioDuck, settings.mixLimiter, settings.videoVolume, settings.videoMuted, settings.videoFadeIn, settings.videoFadeOut, settings.audioSolo, settings.fps, settings.durationInFrames]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A shape whose `maskTarget` is the main picture / footage clips it to the shape's outline (same clip the video layers get).
   const maskMain = (el: React.ReactNode): React.ReactNode => {
@@ -521,7 +531,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <>
           <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} />
-          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
+          {videoSound({ startFrame: 0, endFrame: settings.durationInFrames }, <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />)}
         </>
       )
     }
@@ -540,7 +550,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <>
           <FocusBackdrop videoUrl={videoUrl} width={compW} height={compH} videoFocus={settings.videoFocus} videoFocusTrack={settings.videoFocusTrack} filter={lookCss} />
-          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
+          {videoSound({ startFrame: 0, endFrame: settings.durationInFrames }, <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />)}
         </>
       )
     }
@@ -557,13 +567,29 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       const trim = trimBeforeFrames(settings)
       const rate = videoPlaybackRate(settings)
       const freeze = videoFreezeFrames(settings)
+      // Live Player: the sound comes from the envelope engine (audio-thread gain), so the picture's own element stays silent. Never while exporting.
+      const envOn = videoEnvelope
+      const dur = settings.durationInFrames
+      // A line longer than the picture: 'freeze' holds the last picture in silence (the sound stops where the picture does); 'loop' plays the
+      // picture, and so its sound, again from the start. The sound of each pass is its own envelope window, in composition frames.
+      const holdSound = (o: { startFrame: number; endFrame: number; trimFrames?: number; mediaRate?: number }): React.ReactNode => {
+        if (!hold) return videoSound(o)
+        const H = hold.fromFrame
+        if (hold.kind === 'freeze') return o.startFrame < Math.min(o.endFrame, H) ? videoSound({ ...o, endFrame: Math.min(o.endFrame, H) }) : null
+        const passes: React.ReactNode[] = []
+        for (let k = 0; k * H < dur; k++) {
+          const s0 = o.startFrame + k * H, e0 = Math.min(o.endFrame + k * H, (k + 1) * H, dur)
+          if (s0 < e0) passes.push(<React.Fragment key={`pass${k}`}>{videoSound({ ...o, startFrame: s0, endFrame: e0 })}</React.Fragment>)
+        }
+        return passes
+      }
       const videoEl = (trimBefore: number, volume: number | ((f: number) => number)) => (
         <Video
           // Remote CDNs without CORS (e.g. the AI-viral demo library) are
           // streamed through the same-origin /api/media/remote proxy.
           src={src}
           muted={false}
-          volume={volume}
+          volume={envOn ? 0 : volume}
           // Trim and speed are plain settings, so the preview and the browser export play the same stretch of the source.
           trimBefore={trimBefore || undefined}
           playbackRate={rate}
@@ -573,6 +599,20 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
+      // The footage's own sound as envelope windows, in composition frames. Kept OUTSIDE the Loop / Sequences that draw the picture, which
+      // remount their children on every pass (a remount is an audible dropout); the windows already carry every pass of a 'loop' hold.
+      const mainSound = (): React.ReactNode => {
+        if (!envOn) return null
+        const segs = planVideoSegments(settings)
+        if (segs.length) return segs.map((s, i) => <React.Fragment key={`snd${i}`}>{holdSound({ startFrame: s.from, endFrame: s.from + s.length, trimFrames: s.trimBefore, mediaRate: s.rate })}</React.Fragment>)
+        if (freeze) {
+          const at = Math.min(freeze.start, Math.max(0, dur - 1))
+          const resumeFrom = trim + Math.round(at * rate)
+          const after = at + freeze.hold
+          return <>{at > 0 && holdSound({ startFrame: 0, endFrame: at, trimFrames: trim, mediaRate: rate })}{holdSound({ startFrame: after, endFrame: dur, trimFrames: resumeFrom, mediaRate: rate })}</>
+        }
+        return holdSound({ startFrame: 0, endFrame: dur, trimFrames: trim, mediaRate: rate })
+      }
       const playMain = (): React.JSX.Element => {
       const segments = planVideoSegments(settings)
       if (segments.length) {
@@ -584,7 +624,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 <Video
                   src={src}
                   muted={false}
-                  volume={(f: number) => videoGainAt(settings, f + s.from)}
+                  volume={envOn ? 0 : (f: number) => videoGainAt(settings, f + s.from)}
                   trimBefore={s.trimBefore || undefined}
                   playbackRate={s.rate}
                   onError={handleMediaError}
@@ -615,7 +655,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       const mainVideo = playMain()
       // A line that is longer than the picture: the picture is held on its last frame, or played again from the start (set in the Smart Speech window).
       // The preview and the export both draw this, so the extra seconds look the same in both.
-      if (hold?.kind === 'loop') return <Loop durationInFrames={hold.fromFrame}>{mainVideo}</Loop>
+      if (hold?.kind === 'loop') return <><Loop durationInFrames={hold.fromFrame}>{mainVideo}</Loop>{mainSound()}</>
       if (hold?.kind === 'freeze') {
         return (
           <>
@@ -623,10 +663,11 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             <Sequence from={hold.fromFrame} layout="none">
               <Freeze frame={hold.fromFrame - 1}>{videoEl(trim, 0)}</Freeze>
             </Sequence>
+            {mainSound()}
           </>
         )
       }
-      return mainVideo
+      return <>{mainVideo}{mainSound()}</>
     }
     if (mediaFailed && posterUrl) {
       return (
@@ -805,6 +846,17 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
         if (!isAudible(track, settings.audioSolo)) return null
         return (
           <React.Fragment key={track.id}>
+          {/* Live Player: the gain is an audio-thread envelope of the plan (audioEnvelope.ts), so a stalled main thread cannot collapse a duck/fade ramp into one step. Export and fallback: Remotion's <Audio> below. */}
+          <LiveEnvelopeAudio
+            src={toPlayablePreviewMediaUrl(track.url)}
+            fps={settings.fps}
+            startFrame={w.startFrame}
+            endFrame={w.endFrame ?? settings.durationInFrames}
+            trimFrames={w.trimFrames}
+            loop={track.loop === true}
+            gainAt={(f: number) => trackGainAt(track, f, settings.fps, settings.durationInFrames, settings.audioSolo, { ...settings, audioTracks: mixTracks })}
+            planKey={mixKey}
+            fallback={<>
           <WarmAudio src={toPlayablePreviewMediaUrl(track.url)} untilFrame={w.startFrame + settings.fps} startFrame={w.startFrame} />
           <Sequence from={w.startFrame} durationInFrames={w.endFrame !== undefined ? w.endFrame - w.startFrame : undefined} layout="none">
             <Audio
@@ -816,6 +868,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               volume={(localFrame: number) => trackGainAt(track, localFrame + w.startFrame + audioLead, settings.fps, settings.durationInFrames, settings.audioSolo, { ...settings, audioTracks: mixTracks })}
             />
           </Sequence>
+            </>}
+          />
           </React.Fragment>
         )
       })}
