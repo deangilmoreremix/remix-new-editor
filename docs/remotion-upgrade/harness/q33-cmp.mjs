@@ -12,6 +12,9 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const page = await browser.newPage({ viewport: { width: 2000, height: 1200 } })
 page.on('console', (m) => { if (m.text().startsWith('DBG')) console.log(m.text()) }); page.on('pageerror', (e) => console.error('PAGEERR', e.message))
 await page.goto(`http://localhost:${process.env.PORT}/`, { waitUntil: 'networkidle' }); await page.waitForFunction(() => window.__ready === true)
+if (flags.includes('snaptile')) await page.evaluate(() => window.__masonryCardTile('snapped'))
+if (flags.includes('nopic')) await page.evaluate(() => window.__masonryProbePic(false))
+if (flags.includes('noprobe')) await page.evaluate(() => window.__masonryEdgeProbe(false))
 if (flags.includes('dom')) await page.evaluate(() => window.__masonryCanvas(false))
 for (const f of flags) { if (f.startsWith('bgtile=')) await page.evaluate((m) => window.__masonryBgTile(m), f.slice(7));  if (f === 'tsfix=off') await page.evaluate(() => window.__tsFix(false)); if (f === 'norich') await page.evaluate(() => window.__masonryRich(false)); if (f.startsWith('snap=')) await page.evaluate((m) => window.__masonryTextSnap(m), f.slice(5)); if (f.startsWith('imgstage=')) await page.evaluate((m) => window.__masonryImgStage(m === 'on'), f.slice(9)); if (f.startsWith('box=')) await page.evaluate((m) => window.__masonryLocalBox(m), f.slice(4)) }
 await page.evaluate((d) => { window.__mu = []; window.__bgDbg = d }, flags.includes('bgdbg'))

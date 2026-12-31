@@ -1,0 +1,5 @@
+trans frac 0 left px100 1.000 top px100 1.000  right px299/300 1.000 0.000 bottom px299/300 1.000 0.000
+trans frac 0.2 left px100 0.800 top px100 0.753  right px299/300 1.000 0.200 bottom px299/300 1.000 0.251
+trans frac 0.4 left px100 0.600 top px100 0.502  right px299/300 1.000 0.400 bottom px299/300 1.000 0.502
+trans frac 0.6 left px100 0.404 top px100 0.502  right px299/300 1.000 0.596 bottom px299/300 1.000 0.502
+trans frac 0.8 left px100 0.204 top px100 0.251  right px299/300 1.000 0.796 bottom px299/300 1.000 0.753
