@@ -128,15 +128,22 @@ export function CinematicVideoHero() {
 
   // Product walkthrough in a frame on the right: muted, looping, playsInline, poster, eager (it is in the first screen).
   // Reduced motion: createLandingVideo renders the poster image only.
+  // The frame is `hidden md:block`, so below 768px nothing is created: a hidden video would still download its poster and
+  // start streaming (measured on smartvid.app at 390px: p-hero-v1.mp4 requested although the frame was display:none).
   const panel = section.querySelector('[data-testid="hero-product-video"]');
-  if (panel) {
+  const wide = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 768px)') : null;
+  const mountPanelVideo = () => {
+    if (!panel || panel.firstChild) return;
     panel.appendChild(createLandingVideo({
       name: 'p-hero-v1',
       label: 'SmartVideo in use: a prompt typed in Video Studio, then the studios wall (a walkthrough of the app, not a live generation)',
       eager: true,
       className: 'aspect-video rounded-2xl border border-cyan-400/20 shadow-2xl shadow-cyan-400/10',
     }));
-  }
+  };
+  const onWide = (e) => { if (e.matches) mountPanelVideo(); };
+  if (!wide || wide.matches) mountPanelVideo();
+  else if (wide.addEventListener) wide.addEventListener('change', onWide);
 
   /* ------------------------------------------------------------------ primary + secondary CTAs */
 
@@ -187,6 +194,7 @@ export function CinematicVideoHero() {
   });
 
   section.cleanup = () => {
+    if (wide && wide.removeEventListener) wide.removeEventListener('change', onWide);
     wall.cleanup();
   };
 
