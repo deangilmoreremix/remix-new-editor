@@ -11,6 +11,6 @@
  "worstDropPer50ms": -0.075,
  "worstDropAt": 3.95,
  "expectedSmoothDropPer50ms": -0.07,
- "binsOnTheRamp50ms": 10,
+ "binsOnTheRamp50ms": 9,
  "expectedBinsOnTheRamp": 10
 }

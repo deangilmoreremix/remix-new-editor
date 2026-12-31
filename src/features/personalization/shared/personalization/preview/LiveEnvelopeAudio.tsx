@@ -26,7 +26,14 @@ type InternalsLike = {
   usePlaybackRate?: () => { playbackRate?: number } | number
   useBuffering?: () => boolean
 }
-const internals = (): InternalsLike => ((RemotionNs as unknown as { Internals?: InternalsLike }).Internals ?? {})
+const internals = (): InternalsLike => { try { return (RemotionNs as unknown as { Internals?: InternalsLike }).Internals ?? {} } catch { return {} } }
+
+/** Strict test mocks of `remotion` throw on a missing export, so read it defensively. */
+function useIsRenderingSafe(): boolean {
+  let hook: (() => { isRendering?: boolean }) | undefined
+  try { hook = (RemotionNs as unknown as { useRemotionEnvironment?: () => { isRendering?: boolean } }).useRemotionEnvironment } catch { hook = undefined }
+  return hook ? Boolean(hook().isRendering) : false
+}
 
 const MAX_BYTES = 80 * 1024 * 1024
 const decoded = new Map<string, { ctx: BaseAudioContext; promise: Promise<AudioBuffer> }>()
@@ -53,8 +60,7 @@ function markFailed(src: string) { if (!failedSrcs.has(src)) { failedSrcs.add(sr
 function useEngineAvailable(): boolean {
   const I = internals()
   const shared = I.SharedAudioContext ? React.useContext(I.SharedAudioContext) : null
-  const env = (RemotionNs as unknown as { useRemotionEnvironment?: () => { isRendering?: boolean } }).useRemotionEnvironment
-  const rendering = env ? Boolean(env().isRendering) : false
+  const rendering = useIsRenderingSafe()
   const legacy = typeof globalThis !== 'undefined' && (globalThis as { __PZ_LEGACY_LIVE_AUDIO__?: boolean }).__PZ_LEGACY_LIVE_AUDIO__ === true
   return !rendering && !legacy && Boolean(shared?.audioContext && shared.gainNode)
 }
@@ -93,8 +99,7 @@ export const LiveEnvelopeAudio: React.FC<LiveEnvelopeAudioProps> = (p) => {
   const buffering = I.useBuffering ? I.useBuffering() : false
   const rawRate = I.usePlaybackRate ? I.usePlaybackRate() : 1
   const rate = typeof rawRate === 'number' ? rawRate : rawRate?.playbackRate ?? 1
-  const env = (RemotionNs as unknown as { useRemotionEnvironment?: () => { isRendering?: boolean } }).useRemotionEnvironment
-  const rendering = env ? Boolean(env().isRendering) : false
+  const rendering = useIsRenderingSafe()
   const ctx = shared?.audioContext ?? null
   const legacy = typeof globalThis !== 'undefined' && (globalThis as { __PZ_LEGACY_LIVE_AUDIO__?: boolean }).__PZ_LEGACY_LIVE_AUDIO__ === true
   const engine = !rendering && !legacy && Boolean(ctx && shared?.gainNode)
