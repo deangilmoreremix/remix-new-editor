@@ -19,6 +19,8 @@ export interface BatchPanelEngine {
     renderRows(batchId: string, p: { next: number } | { rowIndexes: number[] }): { ok: boolean; error?: string }
   }
   adopt(batchId: string): Promise<boolean>
+  /** Plain-language reason a stored batch could not be re-opened (for example its master video was deleted), or null. */
+  problem?(batchId: string): string | null
 }
 
 export interface BulkBatchPanelProps {
@@ -111,7 +113,7 @@ export function BulkBatchPanel({ store, engine, onOpenProject, pollMs = 1500, ma
   /** Controls act on a batch the host holds; one that was finished before a reload is loaded back first (nothing renders by itself). */
   const act = async (batchId: string, run: (e: BatchPanelEngine) => { ok: boolean; error?: string }) => {
     if (!engine) return setNote('Batch controls are not available here.')
-    if (!engine.control.has(batchId) && !(await engine.adopt(batchId))) return setNote('That batch could not be reopened. Another batch may be rendering.')
+    if (!engine.control.has(batchId) && !(await engine.adopt(batchId))) return setNote(engine.problem?.(batchId) ?? 'That batch could not be reopened. Another batch may be rendering.')
     const r = run(engine)
     setNote(r.ok ? '' : r.error ?? 'That did not start.')
     void refresh()
@@ -122,13 +124,16 @@ export function BulkBatchPanel({ store, engine, onOpenProject, pollMs = 1500, ma
     <div data-bulk-batch-panel="" style={{ marginTop: 6, borderTop: '1px solid #27272a', paddingTop: 6 }}>
       {views.map((v, index) => {
         const busy = v.rendering > 0
+        // A batch the host could not re-open (its master video was deleted) would otherwise sit at "rendering or waiting" for ever.
+        const stuck = v.rendering + v.waiting > 0 && engine && !engine.control.has(v.batchId) ? engine.problem?.(v.batchId) ?? null : null
         return (
           <details key={v.batchId} open={index === 0} data-bulk-batch={v.batchId} style={{ marginBottom: 4 }}>
             <summary style={{ cursor: 'pointer', color: '#e4e4e7' }}>
               Bulk Create batch {new Date(v.createdAt).toLocaleString()}: <span data-count="projects">{v.projects} projects created</span> · <span data-count="rendered">{v.rendered} videos rendered</span>
-              {v.rendering + v.waiting > 0 ? ` · ${v.rendering + v.waiting} rendering or waiting` : ''}{v.awaiting > 0 ? ` · ${v.awaiting} not rendered yet` : ''}
+              {v.rendering + v.waiting > 0 ? ` · ${v.rendering + v.waiting} ${stuck ? 'cannot continue' : 'rendering or waiting'}` : ''}{v.awaiting > 0 ? ` · ${v.awaiting} not rendered yet` : ''}
               {v.failed > 0 ? ` · ${v.failed} failed` : ''}{v.cancelled > 0 ? ` · ${v.cancelled} cancelled` : ''}
             </summary>
+            {stuck && <div role="alert" data-batch-problem="" style={{ color: '#fca5a5', margin: '4px 0' }}>{stuck}</div>}
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '4px 0' }}>
               {busy && <button type="button" style={btn} onClick={() => { void act(v.batchId, (e) => e.control.cancel(v.batchId)) }}>Cancel</button>}
               {!busy && v.awaiting > 0 && (

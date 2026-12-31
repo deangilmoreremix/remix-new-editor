@@ -4,7 +4,7 @@
  * faked. The real renderer and IndexedDB are exercised by tools/postmill-render-harness/pm17-run.mjs, not here.
  */
 import { describe, expect, it, vi } from 'vitest'
-import { createPostmillHostEngine, type PostmillHostEngineOptions } from '../postmillHostEngine'
+import { createPostmillHostEngine, MASTER_GONE_TEXT, type PostmillHostEngineOptions } from '../postmillHostEngine'
 import { countBatch, createMemoryBatchStore, type BatchStore } from '../bulkBatchStore'
 import { buildUsageReport } from '../bulkZipExport'
 import { createBulkGenerate, type ApprovedGeneration, type ModelCatalogLike } from '../bulkGeneration'
@@ -25,7 +25,7 @@ const WINDOW = { name: 'postmill-window' }
 const last = <T,>(a: T[]): T | undefined => a[a.length - 1]
 const mp4 = (label: string) => new Blob([`video:${label}`], { type: 'video/mp4' })
 
-async function rig(store: BatchStore, o: { exported?: string[]; fail?: (label: string) => string | null; hold?: (label: string, signal: AbortSignal) => Promise<void> | null; extra?: readonly string[]; saveProjects?: PostmillHostEngineOptions['saveProjects']; generate?: PostmillHostEngineOptions['generate']; spend?: { approved: true; maxJobs: number; maxSpendUsd: number } } = {}) {
+async function rig(store: BatchStore, o: { exported?: string[]; fail?: (label: string) => string | null; hold?: (label: string, signal: AbortSignal) => Promise<void> | null; extra?: readonly string[]; masters?: Array<{ id: string; label: string }>; gone?: boolean; saveProjects?: PostmillHostEngineOptions['saveProjects']; generate?: PostmillHostEngineOptions['generate']; spend?: { approved: true; maxJobs: number; maxSpendUsd: number } } = {}) {
   const keys = await edKeys()
   const posted: Array<{ to: unknown; origin: string; message: BridgeMessage }> = []
   const exported = o.exported ?? []
@@ -33,8 +33,8 @@ async function rig(store: BatchStore, o: { exported?: string[]; fail?: (label: s
   const options: PostmillHostEngineOptions = {
     verifier: { apps: { smartvid: { origins: [POSTMILL], key: keys.verify } } },
     issueToken: async () => ({ token: 'unused', expiresAt: Date.now() + 60_000 }),
-    masters: [{ id: 'm1', label: 'Master' }],
-    resolveMaster: async (id) => (id === 'm1' ? master : null),
+    masters: o.masters ?? [{ id: 'm1', label: 'Master' }],
+    resolveMaster: async (id) => (id === 'm1' && !o.gone ? master : null),
     store, ownerId: `owner-${Math.random().toString(36).slice(2, 6)}`,
     extraAllowedOrigins: o.extra,
     exportVideo: async ({ inputProps, signal }) => {
@@ -455,6 +455,43 @@ describe('projects per row, approval and reload (Bulk Create gaps P1 and P2)', (
     expect(saved2).toEqual([]) // every project already exists in the record
     const after = (await store.loadBatch('batch_0123456789'))!
     expect(after.items.map((i) => i.status)).toEqual(['done', 'done', 'done', 'queued'])
+  })
+
+  it('a stored batch resumes when its master is no longer in the catalog (a 50+ row batch pushes the master out of the newest-50 list)', async () => {
+    const store = createMemoryBatchStore()
+    const first = await rig(store, { saveProjects: saver([]), hold: (label) => (label === 'Charlie' ? new Promise(() => {}) : null) })
+    await first.start(payload(3))
+    for (let i = 0; i < 200 && first.exported.length < 3; i++) await new Promise((r) => setTimeout(r, 5))
+    await new Promise((r) => setTimeout(r, 30))
+    await first.engine.flush()
+    // The reloaded page's catalog no longer lists m1 (resolveMaster still finds the saved row by id).
+    const second = await rig(store, { saveProjects: saver([]), masters: [{ id: 'some-bulk-project', label: 'A bulk row' }] })
+    const report = await second.engine.resumeUnfinished({ reattach: (meta) => ({ source: null, origin: meta.origin }) })
+    expect(report.resumed?.batchId).toBe('batch_0123456789')
+    await second.engine.whenIdle(); await second.engine.flush()
+    expect(second.exported.map((e) => e.split('|')[0])).toEqual(['Charlie'])
+    expect(second.engine.problem('batch_0123456789')).toBeNull()
+    // The exception is only for the batch being re-opened: a NEW batch on a master the catalog does not list is still refused.
+    await second.start(startPayload({ masterId: 'm1', rows: rowsOf(['Zed']), fieldMap: { ...FIELDS }, aspectRatios: ['16:9'] }), 'batch_other_000001')
+    expect(last(second.of('error'))?.payload).toMatchObject({ code: 'unknown-master' })
+  })
+
+  it('a stored batch whose master was deleted does not resume, says so in plain words, and renders and uploads nothing', async () => {
+    const store = createMemoryBatchStore()
+    const first = await rig(store, { saveProjects: saver([]), hold: (label) => (label === 'Charlie' ? new Promise(() => {}) : null) })
+    await first.start(payload(3))
+    for (let i = 0; i < 200 && first.exported.length < 3; i++) await new Promise((r) => setTimeout(r, 5))
+    await new Promise((r) => setTimeout(r, 30))
+    await first.engine.flush()
+    const second = await rig(store, { saveProjects: saver([]), masters: [], gone: true })
+    const report = await second.engine.resumeUnfinished({ reattach: (meta) => ({ source: null, origin: meta.origin }) })
+    expect(report.resumed).toBeNull()
+    expect(report.skipped).toEqual([{ batchId: 'batch_0123456789', reason: MASTER_GONE_TEXT }])
+    expect(second.engine.problem('batch_0123456789')).toBe(MASTER_GONE_TEXT)
+    expect(second.engine.control.has('batch_0123456789')).toBe(false)
+    expect(await second.engine.adopt('batch_0123456789')).toBe(false)   // Render next / Retry get the same answer
+    expect(second.exported).toEqual([])
+    expect(second.uploads).toEqual([])
   })
 
   it('adopt() loads a stored finished batch for Render next, which renders only the asked rows once', async () => {

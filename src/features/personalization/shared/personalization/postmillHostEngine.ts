@@ -30,6 +30,7 @@ import { buildFactoryProjects, type FactoryMode, type FactoryProject, type Field
 import type { GenerationUsage } from './bulkGeneration'
 import { exportPersonalizedVideo } from './webExport'
 import { settingsForAspect } from './exportAllAspects'
+import { withTextColumns } from './preview/textColumn'
 import type { PreviewInputProps } from './preview/types'
 import {
   type BatchPersistence, type BatchRecord, type BatchStore, type RecoverReport,
@@ -74,6 +75,9 @@ export interface PostmillHostEngineOptions {
   now?: () => number
 }
 
+/** Said in the batch panel when a stored batch cannot continue because the saved video it was made from no longer exists. */
+export const MASTER_GONE_TEXT = 'The saved video this batch was made from has been deleted, so its remaining videos cannot be rendered. The projects and videos already made are kept.'
+
 export interface ResumeReport {
   resumed: { batchId: string; pendingItems: number; doneItems: number; recovery: RecoverReport } | null
   skipped: Array<{ batchId: string; reason: string }>
@@ -95,6 +99,19 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
   /** Messages the engine feeds itself (a resumed batch). Matched by object identity, so a real window message can never be one. */
   const internal = new WeakMap<object, VerifyResult>()
   let pending: Built | null = null
+  /**
+   * While a stored batch is being re-opened its master must be accepted even when the catalog no longer lists it: the catalog is the
+   * customer's newest MAX_MASTERS saved projects, and a 50+ row Bulk Create adds that many newer projects (the batch's own rows), which
+   * pushes the master out of the list. Without this the runner answers `unknown-master`, the answer goes to nobody (no dialog after a
+   * reload) and the batch never resumes. Only the one batch's master is added, only for the duration of the re-open.
+   */
+  let resumingMaster: { id: string; label: string } | null = null
+  /**
+   * Why a stored batch could not be re-opened, by batch id, for the batch panel to say in plain words (the runner's own error goes to the
+   * dialog window, and after a reload there is none). Today the only reason is that the master video was deleted.
+   */
+  const problems = new Map<string, string>()
+  let masterMissing = false
 
   const verifier: HostVerifier = {
     isOriginAllowed: (origin) => inner.isOriginAllowed(origin),
@@ -220,15 +237,19 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
   const runtime: HostRuntime<PreviewInputProps> = {
     verifier,
     issueToken: o.issueToken,
-    masters: o.masters,
-    resolveMaster: o.resolveMaster,
+    get masters() { return resumingMaster && !o.masters.some((m) => m.id === resumingMaster!.id) ? [...o.masters, resumingMaster] : o.masters },
+    resolveMaster: async (id, appId) => {
+      const found = await o.resolveMaster(id, appId)
+      if (found === null && resumingMaster?.id === id) masterMissing = true
+      return found
+    },
     buildProjects: (masterId, master, rows, map, meta) => {
       const result = buildFactoryProjects(masterId, master, rows, map, o.extraAllowedOrigins ? { extraAllowedOrigins: o.extraAllowedOrigins } : {})
       // createQueue is called right after this, synchronously, for the same batch.
       pending = { ctx: starts.get(rows) ?? null, masterId, rows, map, projects: result.projects, mode: meta?.mode ?? 'free', ...(meta?.generation ? { generation: meta.generation as GenerationUsage } : {}) }
       return result
     },
-    reshapeAspect: (inputProps, aspect: VideoAspect) => ({ ...inputProps, settings: settingsForAspect(inputProps.settings, aspect) }),
+    reshapeAspect: (inputProps, aspect: VideoAspect) => ({ ...inputProps, settings: withTextColumns(settingsForAspect(inputProps.settings, aspect)) }),
     createQueue: (options) => {
       const built = pending
       pending = null
@@ -278,8 +299,14 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
     starts.set(message.payload.rows, { ...meta, payload: message.payload, resume: batch })
     const data = {}
     internal.set(data, { ok: true, message: message as never, claims: null, origin: meta.origin })
-    await host.handleEvent({ origin: meta.origin, data, source: target.source })
-    if (!host.control.has(meta.batchId)) return null
+    resumingMaster = { id: batch.masterId, label: 'Saved master' }
+    masterMissing = false
+    try { await host.handleEvent({ origin: meta.origin, data, source: target.source }) } finally { resumingMaster = null }
+    if (!host.control.has(meta.batchId)) {
+      if (masterMissing) problems.set(meta.batchId, MASTER_GONE_TEXT)
+      return null
+    }
+    problems.delete(meta.batchId)
     return { batchId: meta.batchId, pendingItems: batch.items.filter((i) => i.status === 'queued').length, doneItems: batch.items.filter((i) => i.status === 'done').length, recovery: recovered.report }
   }
 
@@ -288,6 +315,8 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
     attach: (win: Parameters<RenderBridgeHost['attach']>[0]) => host.attach(win),
     /** Resolves when every write the batches have made so far is stored. */
     async flush(): Promise<void> { await Promise.all([...persistences.values()].map((p) => p.flush())) },
+    /** Plain-language reason a stored batch could not be re-opened (null when it was, or was never tried). */
+    problem: (batchId: string): string | null => problems.get(batchId) ?? null,
     persistence: (batchId: string) => persistences.get(batchId) ?? null,
     persistenceErrors: () => [...persistences.values()].flatMap((p) => p.errors()),
     /**
@@ -309,7 +338,7 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
         const target = opts.reattach(meta)
         if (!target) { report.skipped.push({ batchId: s.batchId, reason: 'no window to report to' }); continue }
         const done = await reopen(s.batchId, target, approvedRowsOf(loaded))
-        if (!done) continue
+        if (!done) { report.skipped.push({ batchId: s.batchId, reason: problems.get(s.batchId) ?? 'could not be re-opened' }); continue }
         report.resumed = done
         break
       }

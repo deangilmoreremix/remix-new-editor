@@ -64,6 +64,24 @@ describe('BulkBatchPanel', () => {
     expect(engine.control.renderRows).toHaveBeenCalledWith('b1', { next: 5 })
   })
 
+  it('says in plain words that a batch cannot continue when the host could not re-open it (its master video was deleted), instead of a dead "rendering or waiting"', async () => {
+    const b = batch([item(0, 'done'), item(1, 'queued'), item(2, 'queued')], [project(0), project(1), project(2)])
+    const text = 'The saved video this batch was made from has been deleted, so its remaining videos cannot be rendered. The projects and videos already made are kept.'
+    const engine = { adopt: vi.fn(async () => false), problem: vi.fn(() => text), control: { has: vi.fn(() => false), cancel: vi.fn(), retry: vi.fn(), renderRows: vi.fn(() => ({ ok: true })) } }
+    const { el } = await mount(storeOf(b), engine)
+    expect(el.querySelector('[data-batch-problem]')?.textContent).toBe(text)
+    expect(el.textContent).toContain('2 cannot continue')
+    expect(el.textContent).not.toContain('rendering or waiting')
+  })
+
+  it('a batch the host holds (or has no problem) keeps the usual "rendering or waiting" count', async () => {
+    const b = batch([item(0, 'queued')], [project(0)])
+    const engine = { adopt: vi.fn(async () => true), problem: vi.fn(() => null), control: { has: vi.fn(() => true), cancel: vi.fn(), retry: vi.fn(), renderRows: vi.fn(() => ({ ok: true })) } }
+    const { el } = await mount(storeOf(b), engine)
+    expect(el.querySelector('[data-batch-problem]')).toBeNull()
+    expect(el.textContent).toContain('1 rendering or waiting')
+  })
+
   it('shows nothing when there is no stored batch', async () => {
     const { el } = await mount({ listBatches: async () => [], loadBatch: async () => null }, null)
     expect(el.querySelector('[data-bulk-batch-panel]')).toBeNull()
