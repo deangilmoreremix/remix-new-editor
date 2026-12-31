@@ -34,6 +34,8 @@ export function findHelp(start) {
   let firstPlain = null; // a control's own title is only used when no ancestor has written copy
   for (let i = 0; el && i < 6; i++, el = el.parentElement) {
     if (el.closest(SKIP)) return null;
+    // An embedded studio covers most of the page: a card for the frame itself would sit on the Menu tab while the person works inside it.
+    if (el.tagName === 'IFRAME') return null;
     // Sidebar items and Apps hub cards carry their route id: show that studio's own description.
     const cardId = el.dataset.sidebarItem || (el.dataset.studioRoot === undefined ? el.dataset.studio : '');
     const studio = cardId ? studioEntry(cardId) : null;
