@@ -1,0 +1,401 @@
+{
+  "hero": {
+    "title": "Personalize a video, start to finish",
+    "seconds": 104
+  },
+  "groups": [
+    {
+      "key": "find",
+      "title": "Find the business",
+      "summary": "Search a map or paste a website, and the logo, photos, colors, offers and contact details come back sorted.",
+      "seconds": 107,
+      "features": [
+        {
+          "key": "find-local-business",
+          "title": "Find a local business",
+          "summary": "Search by business type and place, then use a result in one click.",
+          "seconds": 21,
+          "shots": 3
+        },
+        {
+          "key": "website-discovery",
+          "title": "Read a business website",
+          "summary": "Paste a website. The logo, photos, colors, offers and contact details come back, with no AI credits used.",
+          "seconds": 25,
+          "shots": 2
+        },
+        {
+          "key": "found-content-tabs",
+          "title": "Everything found, in tabs",
+          "summary": "Services, offers, brand, hours, reviews and questions, each with the page it came from.",
+          "seconds": 19,
+          "shots": 5
+        },
+        {
+          "key": "photo-picker",
+          "title": "Choose which photos to use",
+          "summary": "Photos are grouped by logo, people, products and places. Pick what goes on the video.",
+          "seconds": 29,
+          "shots": 3
+        },
+        {
+          "key": "bulk-businesses",
+          "title": "Prepare many businesses at once",
+          "summary": "Turn one search into a list of prospects and prepare them together.",
+          "seconds": 15,
+          "shots": 2
+        },
+        {
+          "key": "practice-sales-call",
+          "title": "Practice the sales call",
+          "summary": "Rehearse your pitch to a business before you contact it. Nobody is contacted.",
+          "seconds": 6,
+          "shots": 1
+        }
+      ]
+    },
+    {
+      "key": "video",
+      "title": "Pick the video",
+      "summary": "Start from the demo library, a motion template or your own upload, with suggestions picked for the business.",
+      "seconds": 100,
+      "features": [
+        {
+          "key": "demo-gallery",
+          "title": "Hundreds of demo videos",
+          "summary": "Browse by industry, style and shape, then personalize any clip.",
+          "seconds": 20,
+          "shots": 3
+        },
+        {
+          "key": "recommended-videos",
+          "title": "Videos recommended for this business",
+          "summary": "Demo videos are ranked for the business you found, with the reason for each.",
+          "seconds": 11,
+          "shots": 1
+        },
+        {
+          "key": "motion-templates",
+          "title": "Motion templates",
+          "summary": "Choose a motion recipe as the video to brand.",
+          "seconds": 9,
+          "shots": 2
+        },
+        {
+          "key": "upload-video",
+          "title": "Use your own video",
+          "summary": "Upload a clip of your own. Your business details stay in place.",
+          "seconds": 7,
+          "shots": 1
+        },
+        {
+          "key": "replace-person",
+          "title": "Replace the person",
+          "summary": "An optional AI step that puts a different person in the video. It uses credits, and only starts when you say so.",
+          "seconds": 18,
+          "shots": 2
+        }
+      ]
+    },
+    {
+      "key": "brand",
+      "title": "Personalize automatically",
+      "summary": "Brand colors, wording and layout are filled in from the website, and you approve every suggestion.",
+      "seconds": 113,
+      "features": [
+        {
+          "key": "prepare-from-website",
+          "title": "Fill the video from the website",
+          "summary": "Logo, fonts, headline, opening scene and call to action are suggested together. You tick what to use.",
+          "seconds": 14,
+          "shots": 3
+        },
+        {
+          "key": "business-details",
+          "title": "Details filled in for you",
+          "summary": "Name, rating, call to action and phone come from the website. Edit any of them.",
+          "seconds": 13,
+          "shots": 2
+        },
+        {
+          "key": "brand-colors",
+          "title": "Brand colors from the site",
+          "summary": "The website palette becomes your primary, accent and text colors.",
+          "seconds": 15,
+          "shots": 2
+        },
+        {
+          "key": "layouts",
+          "title": "Five ready-made layouts",
+          "summary": "Introduction, product, service, offer or ending: preview each on your own video.",
+          "seconds": 15,
+          "shots": 2
+        },
+        {
+          "key": "personalization-types",
+          "title": "Choose what to personalize",
+          "summary": "Thirteen kinds of personalization, marked free, experimental or paid.",
+          "seconds": 17,
+          "shots": 2
+        }
+      ]
+    },
+    {
+      "key": "voice",
+      "title": "Voice and languages",
+      "summary": "Spoken lines, a new name in the script, other languages, a talking photo and whole contact lists.",
+      "seconds": 88,
+      "features": [
+        {
+          "key": "spoken-lines",
+          "title": "Spoken lines from real facts",
+          "summary": "Introductions, offers and full scripts written from the website, ready to be voiced.",
+          "seconds": 16,
+          "shots": 2
+        },
+        {
+          "key": "transcript-variables",
+          "title": "Swap words in the transcript",
+          "summary": "Transcribe the video, then choose which spoken words change for each customer.",
+          "seconds": 13,
+          "shots": 1
+        },
+        {
+          "key": "dub-languages",
+          "title": "Dub into another language",
+          "summary": "Choose a language for the video. The paid option shows its price before it starts.",
+          "seconds": 19,
+          "shots": 1
+        },
+        {
+          "key": "talking-photo",
+          "title": "Talking photo",
+          "summary": "Make a photo speak your script. A free practice preview with a simple cartoon-style mouth.",
+          "seconds": 16,
+          "shots": 1
+        },
+        {
+          "key": "lip-sync",
+          "title": "Lip sync",
+          "summary": "Match the speaker’s lips to new speech. A paid option that you switch on yourself.",
+          "seconds": 13,
+          "shots": 1
+        },
+        {
+          "key": "batch-personalization",
+          "title": "One video, many customers",
+          "summary": "Prepare a personalized line for every name on a list.",
+          "seconds": 18,
+          "shots": 1
+        }
+      ]
+    },
+    {
+      "key": "captions",
+      "title": "Captions and wording",
+      "summary": "Animated captions you can restyle, and wording ideas written from real business facts.",
+      "seconds": 71,
+      "features": [
+        {
+          "key": "suggest-wording",
+          "title": "Wording ideas",
+          "summary": "Headlines, taglines and calls to action written from the business’s own facts.",
+          "seconds": 12,
+          "shots": 2
+        },
+        {
+          "key": "free-content",
+          "title": "Free scripts and descriptions",
+          "summary": "A script, a description and a call to action, written on your device from the website.",
+          "seconds": 12,
+          "shots": 2
+        },
+        {
+          "key": "caption-studio",
+          "title": "Caption Studio",
+          "summary": "Open the full caption editor for timing and style, or import a subtitle file.",
+          "seconds": 15,
+          "shots": 2
+        }
+      ]
+    },
+    {
+      "key": "design",
+      "title": "Designs and animation",
+      "summary": "Hundreds of animated designs, opening and closing scenes, shapes and graphics in the brand colors.",
+      "seconds": 98,
+      "features": [
+        {
+          "key": "recommended-designs",
+          "title": "Designs for your goal",
+          "summary": "Say what the video is for and get matching animated designs.",
+          "seconds": 14,
+          "shots": 2
+        },
+        {
+          "key": "animation-library",
+          "title": "500+ animations",
+          "summary": "Headlines, lower thirds, logo reveals, charts and transitions, all in your brand colors.",
+          "seconds": 22,
+          "shots": 3
+        },
+        {
+          "key": "opening-closing-scenes",
+          "title": "Opening and closing scenes",
+          "summary": "Start and end the video with an animated scene that uses your logo and offer.",
+          "seconds": 20,
+          "shots": 2
+        },
+        {
+          "key": "shapes-graphics",
+          "title": "Shapes, badges and charts",
+          "summary": "Add badges, shapes and simple charts to the video.",
+          "seconds": 10,
+          "shots": 2
+        },
+        {
+          "key": "lottie-animations",
+          "title": "Lottie animations",
+          "summary": "Drop in a Lottie file or start from a sample.",
+          "seconds": 10,
+          "shots": 2
+        }
+      ]
+    },
+    {
+      "key": "editor",
+      "title": "Edit on the video",
+      "summary": "Click text on the video, retype it, drag it, time it, grade it and balance the sound.",
+      "seconds": 95,
+      "features": [
+        {
+          "key": "compare-preview",
+          "title": "Before and after",
+          "summary": "Watch the original and your personalized version side by side.",
+          "seconds": 13,
+          "shots": 2
+        },
+        {
+          "key": "layer-editor",
+          "title": "Edit directly on the video",
+          "summary": "Click a layer, retype it, drag it, and undo any time.",
+          "seconds": 24,
+          "shots": 2
+        },
+        {
+          "key": "timeline",
+          "title": "Timeline",
+          "summary": "Choose when each layer appears and leaves.",
+          "seconds": 41,
+          "shots": 2
+        },
+        {
+          "key": "image-styles",
+          "title": "Image styles",
+          "summary": "Polaroid, spotlight, circle, collage and more, applied to your logo or photos.",
+          "seconds": 18,
+          "shots": 1
+        },
+        {
+          "key": "color-look",
+          "title": "Color and look",
+          "summary": "Grade the footage and add film looks or light leaks.",
+          "seconds": 15,
+          "shots": 2
+        },
+        {
+          "key": "footage-timing",
+          "title": "Speed, trim and freeze",
+          "summary": "Change the speed, pick the start point or hold on a frame.",
+          "seconds": 9,
+          "shots": 2
+        },
+        {
+          "key": "audio-mix",
+          "title": "Audio mix",
+          "summary": "Add music and voiceover, balance the levels, and duck music under speech.",
+          "seconds": 13,
+          "shots": 2
+        },
+        {
+          "key": "brand-kit-templates",
+          "title": "Brand kit and saved looks",
+          "summary": "Apply your brand in one click and save a look to reuse.",
+          "seconds": 12,
+          "shots": 2
+        },
+        {
+          "key": "picture-in-picture",
+          "title": "Picture in picture",
+          "summary": "Lay a second video over the first.",
+          "seconds": 7,
+          "shots": 1
+        },
+        {
+          "key": "quick-tour-shortcuts",
+          "title": "Quick tour and shortcuts",
+          "summary": "A short guided tour and keyboard shortcuts are built into the editor.",
+          "seconds": 18,
+          "shots": 2
+        },
+        {
+          "key": "advanced-editing",
+          "title": "Advanced Editing",
+          "summary": "Every asset, setting and overlay in one full workspace.",
+          "seconds": 24,
+          "shots": 4
+        }
+      ]
+    },
+    {
+      "key": "finish",
+      "title": "Check and export",
+      "summary": "Checks for readability, placement and crops, then a render in every shape from your own browser.",
+      "seconds": 76,
+      "features": [
+        {
+          "key": "layout-check",
+          "title": "Layout check",
+          "summary": "Finds text that is hard to read or badly placed, and fixes it.",
+          "seconds": 11,
+          "shots": 2
+        },
+        {
+          "key": "quality-check",
+          "title": "Final quality check",
+          "summary": "Checks the text, media, timing and sound before you export, and says what to fix.",
+          "seconds": 13,
+          "shots": 2
+        },
+        {
+          "key": "safe-zones",
+          "title": "Social safe zones",
+          "summary": "See where each app covers the video, and keep areas clear.",
+          "seconds": 16,
+          "shots": 2
+        },
+        {
+          "key": "export-settings",
+          "title": "Export settings",
+          "summary": "Choose the resolution, frame rate and format, up to 4K, GIF or a still image.",
+          "seconds": 18,
+          "shots": 2
+        },
+        {
+          "key": "video-shapes",
+          "title": "Every video shape",
+          "summary": "Wide, vertical, square or portrait from the same project.",
+          "seconds": 24,
+          "shots": 3
+        },
+        {
+          "key": "approve-render",
+          "title": "Approve and render",
+          "summary": "Approve the layout and render the branded video in your browser. No credits used.",
+          "seconds": 23,
+          "shots": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+node_modules/
+src/cards/
+src/cards_orig/
+src/lib/
+public/

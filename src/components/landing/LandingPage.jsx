@@ -204,12 +204,15 @@ export default async function LandingPage() {
     const studioDemos = createLazySection(() => import('./sections/StudioDemosSection.jsx'), 'studio-demos', {}, 3);
     // Timeline Editor feature demos: one clip per feature with the guide's explanation (same look as the studio demos).
     const timelineDemos = createLazySection(() => import('./sections/TimelineEditorShowcase.jsx'), 'timeline-editor-demos', {}, 2);
+    // The Personalization modal: hero film, group films and one clip per feature.
+    const personalizationShowcase = createLazySection(() => import('./sections/PersonalizationShowcaseSection.jsx'), 'personalization-showcase', {}, 2);
     const personalizationTour = createLazySection(() => import('./sections/PersonalizationTourSection.jsx'), 'personalization-tour', {}, 4);
     // NEW: video analytics & Retarget walkthrough (click-to-play, additive).
     const videoAnalytics = createLazySection(() => import('./sections/VideoAnalyticsRetargetSection.jsx'), 'video-analytics', {}, 4);
     container.appendChild(personalizedStats); // NEW: right under the hero, where personalized video is explained
     container.appendChild(scrollingStrip);
     container.appendChild(hookSection);
+    container.appendChild(personalizationShowcase);
     container.appendChild(personalizedReels); // before/after personalization, high on the page
     container.appendChild(freeStyles); // what the Personalization modal can mix, rendered free in the browser
     container.appendChild(productDemo);     // NEW

@@ -1,0 +1,2258 @@
+{
+ "Basic3DScene": [
+  [
+   "Position the idea",
+   "Find the business"
+  ],
+  [
+   "Rotate the view",
+   "Pick the video"
+  ],
+  [
+   "Spin the frame",
+   "Make it theirs"
+  ],
+  [
+   "See everything",
+   "Preview and approve"
+  ],
+  [
+   "'OVERVIEW'",
+   "'STEP 04'"
+  ]
+ ],
+ "CursorFlyover": [
+  [
+   "app.example.com/overview",
+   "Personalize this demo"
+  ],
+  [
+   "'Overview'",
+   "'Find'"
+  ],
+  [
+   ">Overview<",
+   ">Find your business<"
+  ],
+  [
+   "'Traffic'",
+   "'Photos'"
+  ],
+  [
+   "'Revenue'",
+   "'Brand'"
+  ],
+  [
+   "'Cohorts'",
+   "'Offers'"
+  ],
+  [
+   "'Alerts'",
+   "'Reviews'"
+  ],
+  [
+   "['12.4k', '+38%', '4.1s']",
+   "['11', '5', '4.8']"
+  ],
+  [
+   "METRIC {i + 1}",
+   "{['PHOTOS', 'ITEMS', 'RATING'][i]}"
+  ]
+ ],
+ "SlowPushIn": [
+  [
+   "          10x\n",
+   "          4 steps\n"
+  ],
+  [
+   "FASTER THAN BASELINE",
+   "FROM WEBSITE TO FINISHED VIDEO"
+  ]
+ ],
+ "Terminal3D": [
+  [
+   "~/workspace — zsh",
+   "Find the business"
+  ],
+  [
+   "$ git status -sb",
+   "> read emberandoak.example.com"
+  ],
+  [
+   " M src/timeline.ts",
+   "+ logo, 8 photos"
+  ],
+  [
+   " M src/camera.ts",
+   "+ colors, fonts, slogan"
+  ],
+  [
+   "?? fx/b01.js",
+   "+ hours, offers, reviews"
+  ],
+  [
+   "'dev server'",
+   "'Fill the video'"
+  ],
+  [
+   "$ npm run dev",
+   "> personalize"
+  ],
+  [
+   "vite v5.2.0  ready in 312 ms",
+   "headline   Fire-grilled. Hand-built."
+  ],
+  [
+   "➜  local:   http://localhost:3000",
+   "call       (555) 010-0142"
+  ],
+  [
+   "➜  network: 192.0.2.10:3000",
+   "tagline    4.8 stars, 120 reviews"
+  ],
+  [
+   "watching 148 modules",
+   "ready to preview"
+  ],
+  [
+   "$ tail -f server.log",
+   "> check the layout"
+  ],
+  [
+   "'logs'",
+   "'Final checks'"
+  ],
+  [
+   "12:04:11 GET /api/render 200 41ms",
+   "text        easy to read"
+  ],
+  [
+   "12:04:12 POST /api/queue 201 88ms",
+   "placement   inside the safe area"
+  ],
+  [
+   "12:04:14 worker#3 frame 240/270",
+   "sound       levels balanced"
+  ],
+  [
+   "12:04:15 done → out/final.mp4",
+   "ready to approve"
+  ],
+  [
+   "## main...origin/main",
+   "found on the website:"
+  ]
+ ],
+ "AvatarGridRadialBuildColorize": [
+  [
+   "Let's bring them back in",
+   "One video for every customer"
+  ],
+  [
+   "'Active'",
+   "'Ready'"
+  ],
+  [
+   "'Pending'",
+   "'In review'"
+  ],
+  [
+   "'Inactive'",
+   "'Needs a look'"
+  ],
+  [
+   ">Active",
+   ">Ready"
+  ],
+  [
+   ">Pending",
+   ">In review"
+  ],
+  [
+   ">Inactive",
+   ">Needs a look"
+  ],
+  [
+   "One video for every customer",
+   "One for each customer"
+  ]
+ ],
+ "OscilloscopeStreamV2": [
+  [
+   "Requests per second",
+   "Audio mix"
+  ],
+  [
+   "api-gateway · production · last 60 s",
+   "Voice, music and original sound"
+  ],
+  [
+   "req/s · live",
+   "level"
+  ],
+  [
+   "text=\"OSCILLOSCOPE STREAM V2\"",
+   "text=\"\""
+  ]
+ ],
+ "CounterConfetti": [
+  [
+   "p * 1000",
+   "p * 543"
+  ],
+  [
+   "METRIC THIS WEEK",
+   "ANIMATIONS TO ADD"
+  ]
+ ],
+ "CycleGlassNodeMorph": [
+  [
+   "'SENSE'",
+   "'FIND'"
+  ],
+  [
+   "'MODEL'",
+   "'BRAND'"
+  ],
+  [
+   "'ACT'",
+   "'RENDER'"
+  ],
+  [
+   "CONTEXT",
+   "WEBSITE"
+  ],
+  [
+   "SYSTEM LOOP",
+   "FOUR STEPS"
+  ],
+  [
+   "SUBJECT",
+   "YOUR VIDEO"
+  ],
+  [
+   "label=\"SENSE\"",
+   "label=\"FIND\""
+  ],
+  [
+   "label=\"MODEL\"",
+   "label=\"BRAND\""
+  ],
+  [
+   "label=\"ACT\"",
+   "label=\"RENDER\""
+  ]
+ ],
+ "NeedleSweepSelftest": [
+  [
+   "text=\"NEEDLE SWEEP SELF-TEST\"",
+   "text=\"\""
+  ]
+ ],
+ "HatchDepth": [
+  [
+   "'SERIES_A', w: 0.85",
+   "'SCENES', w: 0.95"
+  ],
+  [
+   "'SERIES_B', w: 0.55",
+   "'CHARTS', w: 0.85"
+  ],
+  [
+   "'GROUP_C', w: 0.95",
+   "'HEADLINES', w: 0.76"
+  ],
+  [
+   "'GROUP_D', w: 0.4",
+   "'TRANSITIONS', w: 0.32"
+  ],
+  [
+   "'OTHER_E', w: 0.7",
+   "'MOTION', w: 0.175"
+  ],
+  [
+   "{Math.round(w * 420 * grow)}K",
+   "{Math.round(w * 137 * grow)}"
+  ],
+  [
+   "METRICS",
+   "ANIMATION LIBRARY"
+  ],
+  [
+   "TOTAL 875K{NBSP2}AVG 1.02M",
+   "543 IN TOTAL"
+  ]
+ ],
+ "OdometerDigitRoll": [
+  [
+   "text=\"ODOMETER DIGIT ROLL\"",
+   "text=\"\""
+  ],
+  [
+   "[9, 9, 9, 8]",
+   "[1, 5, 0, 0]"
+  ],
+  [
+   "ch=\"%\"",
+   "ch=\"s\""
+  ],
+  [
+   "<div style={{ width: 520, height: 22, background: G.bar, borderRadius: 11 }} />",
+   "<div style={{ color: G.mid, fontSize: 44, fontWeight: 700, fontFamily: 'Inter, Helvetica, Arial, sans-serif' }}>Trim it to the exact length</div>"
+  ],
+  [
+   "<div style={{ width: 320, height: 14, background: G.line, borderRadius: 7 }} />",
+   ""
+  ],
+  [
+   "'#000000'",
+   "G.mid"
+  ]
+ ],
+ "ConfettiCrossfire": [
+  [
+   "text=\"CONFETTI CROSSFIRE\"",
+   "text=\"\""
+  ],
+  [
+   "          98.5%",
+   "          Approved"
+  ]
+ ],
+ "ParticleSandFill": [
+  [
+   "text=\"PARTICLE SAND FILL\"",
+   "text=\"\""
+  ],
+  [
+   "label: '238'",
+   "label: 'Music'"
+  ],
+  [
+   "label: '336'",
+   "label: 'Voice'"
+  ],
+  [
+   "label: '182'",
+   "label: 'Effects'"
+  ],
+  [
+   "label: '294'",
+   "label: 'Original'"
+  ]
+ ],
+ "RingDiagramAnnotationReveal": [
+  [
+   "EXPLANATION",
+   "EACH ONE LABELED"
+  ],
+  [
+   "SUPPORTING DETAIL",
+   "FREE, BETA OR PAID"
+  ],
+  [
+   "CONTENT",
+   "THIRTEEN KINDS"
+  ],
+  [
+   "SUBJECT",
+   "VIDEO"
+  ]
+ ],
+ "TimelineTravel": [
+  [
+   "text=\"TIMELINE TRAVEL\"",
+   "text=\"\""
+  ],
+  [
+   "'v1.0'",
+   "'0 s'"
+  ],
+  [
+   "'v2.0'",
+   "'5 s'"
+  ],
+  [
+   "'v3.0'",
+   "'10 s'"
+  ],
+  [
+   "'Today'",
+   "'15 s'"
+  ]
+ ],
+ "AssembleThenTypeFlyin": [
+  [
+   "The headline for",
+   "Your brand on"
+  ],
+  [
+   "your product here",
+   "every video"
+  ],
+  [
+   "GET STARTED",
+   "ORDER ONLINE"
+  ],
+  [
+   "app.example.com",
+   "emberandoak"
+  ],
+  [
+   "Acme ",
+   "Ember "
+  ],
+  [
+   "Studio",
+   "& Oak"
+  ],
+  [
+   "DOCS",
+   "MENU"
+  ],
+  [
+   "A PRODUCT OF ACME · ACME LABS, INC.",
+   "LOGO, COLORS AND OFFER FROM THE WEBSITE"
+  ],
+  [
+   "@USERNAME",
+   "{UP}"
+  ],
+  [
+   "KINETIC TYPE · 04",
+   "LAYOUT · 04"
+  ],
+  [
+   "H1 · UI-SERIF / GEORGIA",
+   "HEADLINE · FROM THE WEBSITE"
+  ],
+  [
+   "'WORK'",
+   "'VIDEO'"
+  ],
+  [
+   ">WORK<",
+   ">VIDEO<"
+  ],
+  [
+   "'sample'",
+   "'offer!'"
+  ],
+  [
+   "'@USERNAME'",
+   "'{UP}'"
+  ]
+ ],
+ "ScanlineAnnotateFocus": [
+  [
+   "The headline for",
+   "Your brand on"
+  ],
+  [
+   "your product here",
+   "every video"
+  ],
+  [
+   "GET STARTED",
+   "ORDER ONLINE"
+  ],
+  [
+   "app.example.com",
+   "emberandoak"
+  ],
+  [
+   "Acme ",
+   "Ember "
+  ],
+  [
+   "Studio",
+   "& Oak"
+  ],
+  [
+   "DOCS",
+   "MENU"
+  ],
+  [
+   "A PRODUCT OF ACME · ACME LABS, INC.",
+   "LOGO, COLORS AND OFFER FROM THE WEBSITE"
+  ],
+  [
+   "KINETIC TYPE · 04",
+   "LAYOUT · 04"
+  ],
+  [
+   "H1 · UI-SERIF / GEORGIA",
+   "HEADLINE · FROM THE WEBSITE"
+  ],
+  [
+   ">sample<",
+   ">offer<"
+  ],
+  [
+   "LOGO · MARK + WORDMARK",
+   "LOGO · FOUND"
+  ],
+  [
+   "MODULE · KINETIC TYPE",
+   "OFFER · FOUND"
+  ],
+  [
+   "H1 · SERIF DISPLAY",
+   "HEADLINE · FOUND"
+  ],
+  [
+   "CTA · PRIMARY + GHOST",
+   "CALL TO ACTION · FOUND"
+  ],
+  [
+   "FOOTER · LEGAL",
+   "DETAILS · FOUND"
+  ],
+  [
+   "SOCIAL · BRAND VOICE",
+   "SOCIAL · FOUND"
+  ],
+  [
+   "ANALYSIS · COMPLETE",
+   "WEBSITE · READ"
+  ],
+  [
+   "@USERNAME",
+   "{UP}"
+  ]
+ ],
+ "ScanlineAssembleFlyin": [
+  [
+   "The headline for",
+   "Your brand on"
+  ],
+  [
+   "your product here",
+   "every video"
+  ],
+  [
+   "GET STARTED",
+   "ORDER ONLINE"
+  ],
+  [
+   "app.example.com",
+   "emberandoak"
+  ],
+  [
+   "Acme ",
+   "Ember "
+  ],
+  [
+   "Studio",
+   "& Oak"
+  ],
+  [
+   "DOCS",
+   "MENU"
+  ],
+  [
+   "A PRODUCT OF ACME · ACME LABS, INC.",
+   "LOGO, COLORS AND OFFER FROM THE WEBSITE"
+  ],
+  [
+   "KINETIC TYPE · 04",
+   "LAYOUT · 04"
+  ],
+  [
+   "H1 · UI-SERIF / GEORGIA",
+   "HEADLINE · FROM THE WEBSITE"
+  ],
+  [
+   ">sample<",
+   ">offer<"
+  ],
+  [
+   "ASSEMBLY · COMPLETE",
+   "VIDEO · READY"
+  ],
+  [
+   "@USERNAME",
+   "{UP}"
+  ]
+ ],
+ "AuroraBloomBgFlip": [
+  [
+   "For many years",
+   "One video for everyone"
+  ],
+  [
+   "everything changed",
+   "became one for each"
+  ]
+ ],
+ "BrandFrameSnap": [
+  [
+   "DESIGN",
+   "BEFORE"
+  ],
+  [
+   "DEV MODE",
+   "BRANDED"
+  ]
+ ],
+ "DashboardGlowHighlightPill": [
+  [
+   "0x8f...c2",
+   "4K"
+  ],
+  [
+   ">Focus Mode<",
+   ">Export settings<"
+  ],
+  [
+   "All panels share one unified workspace layout. Changes in one panel are reflected in the others,",
+   "Pick the size, frame rate and format. The branded render runs in your browser,"
+  ],
+  [
+   "keeping context in one place",
+   "with no credits used"
+  ],
+  [
+   "Choose how panels are arranged:",
+   "Choose a format:"
+  ],
+  [
+   "● Standard",
+   "● MP4"
+  ],
+  [
+   "Placeholder body copy for option one. The selected option directly determines the layout of each panel — simple and predictable.",
+   "Plays everywhere. Choose 720p, 1080p or 4K at 24, 30 or 60 frames."
+  ],
+  [
+   "○ Pro",
+   "○ GIF or still"
+  ],
+  [
+   "Placeholder body copy for option two, written a little longer so the block keeps its shape. Replace both with your own wording.",
+   "Save a short loop, or a single frame as a PNG or JPEG picture."
+  ],
+  [
+   "            Confirm",
+   "            Render"
+  ],
+  [
+   "            {/* 顶栏 */}",
+   "            <div style={{ position: 'absolute', inset: 0, zIndex: 5 }}><ScreenFill w={'100%' as any} h={'100%' as any} k=\"editor-l\" /></div>"
+  ]
+ ],
+ "LineUnfoldPanel": [
+  [
+   "text=\"LINE UNFOLD PANEL\"",
+   "text=\"\""
+  ],
+  [
+   "LINE UNFOLD PANEL",
+   "CHECK THE LAYOUT"
+  ]
+ ],
+ "AnimeImpact": [
+  [
+   "IMPACT",
+   "STAND OUT"
+  ]
+ ],
+ "SpotlightSweepReveal": [
+  [
+   "SPOTLIGHT\\nON",
+   "YOUR\\nBRAND"
+  ]
+ ],
+ "LineBoil": [
+  [
+   "text=\"LINE BOIL\"",
+   "text=\"\""
+  ],
+  [
+   "ALIVE",
+   "ANIMATED"
+  ],
+  [
+   "boil on",
+   "motion on"
+  ],
+  [
+   "boil off",
+   "motion off"
+  ]
+ ],
+ "RadialRipplePhoneChips": [
+  [
+   "Feature one",
+   "Logo and offer"
+  ],
+  [
+   "Feature detail",
+   "One-tap call"
+  ]
+ ],
+ "RisoMisregistrationHit": [
+  [
+   "IMPACT",
+   "ON BRAND"
+  ]
+ ],
+ "ScoreSlam": [
+  [
+   "text=\"SCORE SLAM\"",
+   "text=\"\""
+  ],
+  [
+   "+247%",
+   "582"
+  ],
+  [
+   "QUARTERLY GROWTH",
+   "DEMO VIDEOS"
+  ]
+ ],
+ "StreamResponse": [
+  [
+   "Indexed the workspace",
+   "Read the website"
+  ],
+  [
+   "Mapped the authentication flow",
+   "Found the logo and photos"
+  ],
+  [
+   "Checked recent error traces",
+   "Matched the brand colors"
+  ],
+  [
+   "No blockers",
+   "4 colors"
+  ],
+  [
+   "Matched API contracts to handlers",
+   "Wrote the headline ideas"
+  ],
+  [
+   "Verified permission boundaries",
+   "Filled in phone and hours"
+  ],
+  [
+   "Cross-checked release notes",
+   "Picked a layout"
+  ],
+  [
+   "Prepared an implementation plan",
+   "Ready to preview"
+  ],
+  [
+   "Ask Atlas",
+   "{NAME}"
+  ],
+  [
+   "Workspace agent",
+   "Prepare from website"
+  ],
+  [
+   "Review this codebase and identify the safest implementation path",
+   "Prepare this video from emberandoak.example.com"
+  ],
+  [
+   "Result summary",
+   "What was found"
+  ],
+  [
+   "The codebase is ready for a focused, low-risk implementation.",
+   "Logo, photos, colors, offer and contact details are ready to use."
+  ],
+  [
+   "Analysis complete",
+   "You choose what to apply"
+  ]
+ ],
+ "PanelToCanvasMaterialize": [
+  [
+   "Add all to canvas",
+   "Use 7 assets"
+  ]
+ ],
+ "ChipGridSingleSelectBlackout": [
+  [
+   "OPTION GROUP",
+   "WHAT IS THIS VIDEO FOR?"
+  ],
+  [
+   "Option one plan",
+   "Introduce us"
+  ],
+  [
+   "Option two plan",
+   "Promote an offer"
+  ],
+  [
+   "Option three long name",
+   "Show a product"
+  ],
+  [
+   "Option four",
+   "Brand moment"
+  ],
+  [
+   "Option five variant",
+   "Stand out"
+  ],
+  [
+   "18% off  ·  42.00  →  34.44",
+   "Matching designs, ready to add"
+  ]
+ ],
+ "ChipLiftToUserPill": [
+  [
+   "Casey Doe",
+   "Ember & Oak"
+  ],
+  [
+   "Starting with Casey",
+   "Starting with one business"
+  ]
+ ],
+ "CursorCastEnsemble": [
+  [
+   "Our customers love it",
+   "Fire-grilled. Hand-built."
+  ],
+  [
+   "'Lisa'",
+   "'Logo'"
+  ],
+  [
+   "'Lucas'",
+   "'Photo'"
+  ],
+  [
+   "'Marta'",
+   "'Offer'"
+  ],
+  [
+   "'Niko'",
+   "'Colors'"
+  ],
+  [
+   "'Rita'",
+   "'Phone'"
+  ]
+ ],
+ "GlassPillDictationTyping": [
+  [
+   "Speak or type here",
+   "Free fries Tuesday"
+  ]
+ ],
+ "HashtagToPillMaterialize": [
+  [
+   "My favorite bands",
+   "Say their name"
+  ],
+  [
+   "music",
+   "first name"
+  ],
+  [
+   "I want to share a few of my favorite bands",
+   "Pick the words that change for each"
+  ],
+  [
+   "and the song that I always listen when driving",
+   "customer: a name, a business, an offer."
+  ],
+  [
+   "to home. Welcome. Bring headphones.",
+   "The rest of the line stays the same."
+  ],
+  [
+   "first name",
+   "name"
+  ],
+  [
+   "#name",
+   "#name"
+  ]
+ ],
+ "CursorPerformancePunchIn": [
+  [
+   "Deploy",
+   "Apply"
+  ]
+ ],
+ "PickerCarouselFeatureCycle": [
+  [
+   "'Data Cleanup'",
+   "'Spoken Lines'"
+  ],
+  [
+   "'Direct Message'",
+   "'Translation'"
+  ],
+  [
+   "'Smart Segments'",
+   "'Captions'"
+  ],
+  [
+   "'Batch Actions'",
+   "'Batch Videos'"
+  ],
+  [
+   "'Reward Program'",
+   "'Brand Colors'"
+  ],
+  [
+   "'Automated Flows'",
+   "'Lip Sync'"
+  ],
+  [
+   "'Variant Testing'",
+   "'Talking Photo'"
+  ],
+  [
+   "          AI\n",
+   "          ✦\n"
+  ]
+ ],
+ "SegmentedThumbHero": [
+  [
+   "          Ask\n",
+   "          Simple\n"
+  ],
+  [
+   "          Computer\n",
+   "          Advanced\n"
+  ],
+  [
+   "color: active ? G.ink : G.mid",
+   "color: active ? '#0b0b0b' : '#77777a'"
+  ]
+ ],
+ "DatavizLandscapeOpen": [
+  [
+   "'OKR-1024'",
+   "'LOGO'"
+  ],
+  [
+   "'TEAM-4417'",
+   "'PHOTOS'"
+  ],
+  [
+   "'KR-2093'",
+   "'COLORS'"
+  ],
+  [
+   "'SYNC-3308'",
+   "'OFFERS'"
+  ],
+  [
+   "'OBJ-2471'",
+   "'HOURS'"
+  ],
+  [
+   "'PLAN-9124'",
+   "'REVIEWS'"
+  ],
+  [
+   "'GOAL-7752'",
+   "'CONTACT'"
+  ]
+ ],
+ "Fracture": [
+  [
+   "REASSEMBLE",
+   "PERSONALIZE"
+  ]
+ ],
+ "LetterspaceMaterialize": [
+  [
+   "const WORD = 'SUPERHUMAN'",
+   "const WORD = 'PERSONAL'"
+  ],
+  [
+   "  U: 'M 12 5",
+   "  O: 'M 39 5 C 2 5, 2 59, 39 59 C 76 59, 76 5, 39 5',\n  L: 'M 12 5 L 12 59 L 62 59',\n  U: 'M 12 5"
+  ]
+ ],
+ "OrbitRingTitleOpen": [
+  [
+   "让镜头卡替你想好每一个动效",
+   "One video. Every customer."
+  ],
+  [
+   "VIDEO-SHOTCRAFT",
+   "{UP}"
+  ],
+  [
+   "SESSIONS",
+   "DESIGNS"
+  ],
+  [
+   "GO LIVE",
+   "APPROVED"
+  ],
+  [
+   "212",
+   "146"
+  ],
+  [
+   "HL_START = 8",
+   "HL_START = 11"
+  ],
+  [
+   "style={charStyle(HL_START + j)}",
+   "style={{ ...charStyle(HL_START + j), color: '#0b0b0b', position: 'relative', zIndex: 1 }}"
+  ]
+ ],
+ "SpotlightHeroCard": [
+  [
+   "One card,",
+   "One website,"
+  ],
+  [
+   "one project.",
+   "one video."
+  ]
+ ],
+ "StrokeSegmentBuild": [
+  [
+   "text=\"STROKE SEGMENT BUILD\"",
+   "text=\"\""
+  ],
+  [
+   "STROKE SEGMENT BUILD",
+   "CHECKED, APPROVED, AND READY TO"
+  ],
+  [
+   "background: G.ink",
+   "background: G.bg"
+  ],
+  [
+   "stroke={G.panel}",
+   "stroke={G.ink}"
+  ]
+ ],
+ "TextAsMask": [
+  [
+   ">SCALE<",
+   ">BRAND<"
+  ],
+  [
+   "TEXT AS MASK",
+   "YOUR LOGO, COLORS AND PHOTOS"
+  ],
+  [
+   "background: G.ink",
+   "background: G.bg"
+  ]
+ ],
+ "LogoStingButton": [
+  [
+   "ACME",
+   "{NAME}"
+  ]
+ ],
+ "GrainDissolve": [
+  [
+   "{ ACME. Now Live }",
+   "{ Rendered. Free. }"
+  ],
+  [
+   "            ACME",
+   "            {NAME}"
+  ]
+ ],
+ "LogoShrinkWordmarkLockup": [
+  [
+   "'BRAND'",
+   "'{BIG}'"
+  ],
+  [
+   "BUILD. SHIP. REPEAT.",
+   "FIND. PERSONALIZE. RENDER."
+  ]
+ ],
+ "NeonTripleMarquee": [
+  [
+   "BETTER",
+   "FIND IT"
+  ],
+  [
+   "FASTER",
+   "BRAND IT"
+  ],
+  [
+   "STRONGER",
+   "SEND IT"
+  ]
+ ],
+ "OutroGroupPhotoLaunch": [
+  [
+   "AI Foundation Lab",
+   "{NAME}"
+  ],
+  [
+   "Team Research Console",
+   "Personalized video, made simple"
+  ]
+ ],
+ "UiStripAwayOutro": [
+  [
+   "Publish",
+   "Approve"
+  ],
+  [
+   "WORDMARK",
+   "{UP}"
+  ]
+ ],
+ "QuadSplitParallelScenes": [
+  [
+   "'Tab One', 'Tab Two', 'Tab Three', 'Tab Four', 'Tab Five', 'Tab Six'",
+   "'Find', 'Video', 'Brand', 'Voice', 'Edit', 'Export'"
+  ],
+  [
+   "Placeholder headline text",
+   "Fire-grilled. Hand-built."
+  ],
+  [
+   "and a second line of copy",
+   "Order online today"
+  ],
+  [
+   "'One', 'clear', 'message'",
+   "'Four', 'easy', 'steps'"
+  ],
+  [
+   "You · just now",
+   "Layout check"
+  ],
+  [
+   "All good!",
+   "All good!"
+  ],
+  [
+   "Leave your comment...",
+   "Checking the layout"
+  ],
+  [
+   "Section label",
+   "Personalize"
+  ]
+ ],
+ "JumpCutPunchIn": [
+  [
+   "text=\"JUMP CUT PUNCH-IN\"",
+   "text=\"\""
+  ]
+ ],
+ "SakugaTimingShift": [
+  [
+   "text=\"SAKUGA TIMING SHIFT\"",
+   "text=\"\""
+  ],
+  [
+   "on 3s",
+   "trim"
+  ],
+  [
+   "on 1s",
+   "speed"
+  ]
+ ],
+ "SmearMultiples": [
+  [
+   "text=\"SMEAR MULTIPLES\"",
+   "text=\"\""
+  ]
+ ],
+ "SpectrumMorphUi": [
+  [
+   "LAUNCH WEEK",
+   "HEAR IT TOO"
+  ]
+ ],
+ "TrailerBumper": [
+  [
+   "THE LAUNCH",
+   "{UP}"
+  ]
+ ],
+ "CardFlipReveal": [
+  [
+   "text=\"CARD FLIP REVEAL\"",
+   "text=\"\""
+  ],
+  [
+   "['4.9×', '−38%', '99.9%']",
+   "['543', '146', '582']"
+  ]
+ ],
+ "CardFlockTumble": [
+  [
+   "FASTER",
+   "PERSONAL"
+  ],
+  [
+   "STRONGER",
+   "PERSONAL"
+  ],
+  [
+   "title: 'Inbox'",
+   "title: 'Find'"
+  ],
+  [
+   "title: 'List view'",
+   "title: 'Edit'"
+  ],
+  [
+   "title: 'Home'",
+   "title: 'Export'"
+  ]
+ ],
+ "CubeNavigation": [
+  [
+   "OVERVIEW",
+   "FIND"
+  ],
+  [
+   "METRICS",
+   "VIDEO"
+  ],
+  [
+   "TIMELINE",
+   "BRAND"
+  ],
+  [
+   "ASSETS",
+   "VOICE"
+  ],
+  [
+   "SETTINGS",
+   "EDIT"
+  ],
+  [
+   "EXPORT",
+   "RENDER"
+  ]
+ ],
+ "GradientTransition": [
+  [
+   "LINEAR",
+   "PRIMARY"
+  ],
+  [
+   "RADIAL",
+   "ACCENT"
+  ],
+  [
+   "CONIC",
+   "TEXT COLOR"
+  ],
+  [
+   "hsl(0,85%,60%), hsl(60,85%,60%), hsl(120,75%,55%), hsl(180,80%,55%)",
+   "T_ACCENT_X, #0b0b0b, T_ACCENT2_X, #0b0b0b"
+  ],
+  [
+   "hsl(240,85%,62%), hsl(300,85%,60%), hsl(0,85%,60%)",
+   "T_ACCENT_X, #0b0b0b, T_ACCENT_X"
+  ]
+ ],
+ "LineCarryTransition": [
+  [
+   "Scene A",
+   "Personalize"
+  ],
+  [
+   "Scene B",
+   "Preview"
+  ]
+ ],
+ "BarnDoorSplit": [
+  [
+   "text=\"BARN DOOR SPLIT\"",
+   "text=\"\""
+  ]
+ ],
+ "PaperPlaneMessenger": [
+  [
+   "Send ➤",
+   "Share ➤"
+  ]
+ ],
+ "WhiteFlashLogoSimplifyCut": [
+  [
+   "BRAND",
+   "{BIG}"
+  ]
+ ],
+ "BlurSlide": [
+  [
+   "Your headline goes here",
+   "Fire-grilled. Hand-built."
+  ],
+  [
+   "Short supporting subtitle for placeholders",
+   "A headline that sounds like the business"
+  ]
+ ],
+ "BraceExpand": [
+  [
+   "Your title",
+   "first name"
+  ]
+ ],
+ "BrandInkOpen": [
+  [
+   "AI Foundation Lab",
+   "{NAME}"
+  ],
+  [
+   "TEAM RESEARCH CONSOLE",
+   "PERSONALIZED VIDEO"
+  ]
+ ],
+ "CelFlashStomp": [
+  [
+   "'SHIP'",
+   "'FIND'"
+  ],
+  [
+   "'FASTER'",
+   "'BRAND'"
+  ],
+  [
+   "'TODAY'",
+   "'RENDER'"
+  ],
+  [
+   "text=\"CEL FLASH STOMP\"",
+   "text=\"\""
+  ]
+ ],
+ "FlyingWords": [
+  [
+   "'Motion'",
+   "'Logo'"
+  ],
+  [
+   "'Layout'",
+   "'Photos'"
+  ],
+  [
+   "'Camera'",
+   "'Colors'"
+  ],
+  [
+   "'Stagger'",
+   "'Fonts'"
+  ],
+  [
+   "'Easing'",
+   "'Headline'"
+  ],
+  [
+   "'Beat'",
+   "'Offer'"
+  ],
+  [
+   "'Keyframe'",
+   "'Rating'"
+  ],
+  [
+   "'Blur'",
+   "'Phone'"
+  ],
+  [
+   "'Scale'",
+   "'Hours'"
+  ],
+  [
+   "'Transform'",
+   "'Slogan'"
+  ],
+  [
+   "'Rotate'",
+   "'Products'"
+  ],
+  [
+   "'Parallax'",
+   "'Services'"
+  ],
+  [
+   "'Opacity'",
+   "'Reviews'"
+  ],
+  [
+   "'Depth'",
+   "'Email'"
+  ],
+  [
+   "'Tween'",
+   "'Events'"
+  ],
+  [
+   "'Loop'",
+   "'Menu'"
+  ],
+  [
+   "'Spring'",
+   "'Booking'"
+  ],
+  [
+   "'Delay'",
+   "'Address'"
+  ],
+  [
+   "'Fade'",
+   "'Website'"
+  ],
+  [
+   "'Composite'",
+   "'Social'"
+  ],
+  [
+   "'Grid'",
+   "'Team'"
+  ],
+  [
+   "'Pivot'",
+   "'Brand'"
+  ]
+ ],
+ "GlitchCycle": [
+  [
+   "INITIALIZING",
+   "READING WEBSITE"
+  ],
+  [
+   "LOADING ASSETS",
+   "FINDING PHOTOS"
+  ],
+  [
+   "COMPILING SHADERS",
+   "MATCHING COLORS"
+  ],
+  [
+   "READY TO SHIP",
+   "READY TO PREVIEW"
+  ]
+ ],
+ "GradientWordSweep": [
+  [
+   "Supercharged",
+   "Personalized"
+  ],
+  [
+   "performance",
+   "video"
+  ],
+  [
+   "with rock-solid reliability",
+   "for every customer"
+  ]
+ ],
+ "LeadWordZoomAssemble": [
+  [
+   "Introducing Lumen Deck",
+   "Introducing Caption Studio"
+  ],
+  [
+   "'Lumen'",
+   "'Caption'"
+  ],
+  [
+   "One shot card, one motion recipe — copy, paste, render.",
+   "Time it, style it, or import your own subtitles."
+  ]
+ ],
+ "MarkerUnderlineTitle": [
+  [
+   "Meet the",
+   "The easy, "
+  ],
+  [
+   "            new\n",
+   "            free\n"
+  ],
+  [
+   "Notion AI",
+   "way to render"
+  ]
+ ],
+ "OutlineWordFill": [
+  [
+   "            Faster",
+   "            Yours"
+  ]
+ ],
+ "PaperTitleCard": [
+  [
+   "'All'",
+   "'Every'"
+  ],
+  [
+   "  { text: 'your' },\n",
+   ""
+  ],
+  [
+   "'team’s'",
+   "'version,'"
+  ],
+  [
+   "'research,'",
+   "'from'"
+  ],
+  [
+   "'place'",
+   "'video'"
+  ],
+  [
+   "  { text: 'to' },\n",
+   ""
+  ],
+  [
+   "  { text: 'go.' },\n",
+   ""
+  ],
+  [
+   "of 31 fetched today",
+   "ready-made layouts to start from"
+  ]
+ ],
+ "PillChipSlotCycleHandled": [
+  [
+   "w: 'Sales', e: '⚡'",
+   "w: 'Logo', e: '✦'"
+  ],
+  [
+   "w: 'Workflow', e: '📈'",
+   "w: 'Colors', e: '●'"
+  ],
+  [
+   "w: 'Admin', e: '⚙️'",
+   "w: 'Offer', e: '%'"
+  ],
+  [
+   "w: 'Reports', e: '📄'",
+   "w: 'Photos', e: '▣'"
+  ],
+  [
+   "Handled",
+   "Placed"
+  ]
+ ],
+ "PillSlotCycle": [
+  [
+   "Ask a question",
+   "find a business"
+  ],
+  [
+   "Find in Drive",
+   "read a website"
+  ],
+  [
+   "Find in Slack",
+   "match the brand"
+  ],
+  [
+   "Summarize",
+   "add a voice"
+  ],
+  [
+   "Improve writing",
+   "write captions"
+  ],
+  [
+   "Draft an agenda",
+   "check the layout"
+  ],
+  [
+   "One AI tool to",
+   "One window to"
+  ],
+  [
+   "background: '#fff'",
+   "background: T_ACCENT"
+  ],
+  [
+   "fontSize: 64,\n      color: G.ink,\n      whiteSpace: 'nowrap',\n      ...style",
+   "fontSize: 64,\n      color: T_DARK,\n      whiteSpace: 'nowrap',\n      ...style"
+  ]
+ ],
+ "Scramble": [
+  [
+   "TEMPLATE MOTION DEMO",
+   "WEBSITE TO VIDEO FAST"
+  ]
+ ],
+ "SplitFlapFlip": [
+  [
+   "SHIP FASTER",
+   "NOW SHOWING"
+  ]
+ ],
+ "TextColumnConverge": [
+  [
+   "LAUNCHER DESIGN",
+   "LOWER THIRDS"
+  ],
+  [
+   "COMPACT MODE",
+   "LOGO REVEALS"
+  ],
+  [
+   "HOTKEY RECORDER",
+   "TRANSITIONS"
+  ],
+  [
+   "HOTKEY TYPES",
+   "CALLOUTS"
+  ],
+  [
+   "VOICE FEATURES",
+   "BACKGROUNDS"
+  ],
+  [
+   "SETTINGS DESIGN",
+   "HEADLINES"
+  ],
+  [
+   "AI CHAT",
+   "CHARTS"
+  ],
+  [
+   "FILE SEARCH",
+   "SCENES"
+  ],
+  [
+   "'NEW'",
+   "'ADD'"
+  ],
+  [
+   "COMING 2026",
+   "IN ONE LIBRARY"
+  ],
+  [
+   ">NEW<",
+   ">ADD<"
+  ],
+  [
+   "'RAYCAST'",
+   "'DESIGNS'"
+  ],
+  [
+   "const FS = 42",
+   "const FS = 84"
+  ],
+  [
+   "NEW_LEFT_EDGE = 618",
+   "NEW_LEFT_EDGE = 340"
+  ],
+  [
+   "WORD_RIGHT_EDGE = 1302",
+   "WORD_RIGHT_EDGE = 1580"
+  ]
+ ],
+ "TitleDemoteToLabel": [
+  [
+   "Running Subagents",
+   "Applying your brand"
+  ],
+  [
+   "Select the Answer",
+   "Choose a layout"
+  ]
+ ],
+ "SplitTextStagger": [
+  [
+   "text=\"SPLIT TEXT STAGGER\"",
+   "text=\"\""
+  ],
+  [
+   "MOTION SYSTEM",
+   "MADE FOR THEM"
+  ]
+ ],
+ "LetterDropPhysics": [
+  [
+   "GRAVITY",
+   "ADD LOGO"
+  ]
+ ],
+ "FontWeightPump": [
+  [
+   "PUMP IT UP",
+   "SAY IT LOUD"
+  ]
+ ],
+ "TypewriterErrorRetype": [
+  [
+   "just a dashboard",
+   "just a template"
+  ],
+  [
+   "your command center",
+   "your next customer"
+  ]
+ ],
+ "TypingCodeBlock": [
+  [
+   "LINE FADE-IN",
+   "ONE SCRIPT"
+  ],
+  [
+   "CHAR TYPING",
+   "THEIR VERSION"
+  ],
+  [
+   "[['const ', K], ['app', ID], [' = ', PU], ['createApp', FN], ['();', ID]]",
+   "[['Hi ', ID], ['Sarah', FN], [', this is ', ID], ['Ember', K]]"
+  ],
+  [
+   "[['app', ID], ['.', PU], ['use', FN], ['(', ID], ['router', ID], [');', ID]]",
+   "[['Free fries ', ST], ['this Tuesday', ID]]"
+  ],
+  [
+   "[['app', ID], ['.', PU], ['mount', FN], ['(', ID], [\"'#root'\", ST], [');', ID]]",
+   "[['Order online today', PU]]"
+  ],
+  [
+   "// ready",
+   "ready to send"
+  ]
+ ],
+ "VerticalWordRollBlurCycle": [
+  [
+   "'Apps'",
+   "'Sarah'"
+  ],
+  [
+   "'Teams'",
+   "'Miguel'"
+  ],
+  [
+   "'Data'",
+   "'Priya'"
+  ],
+  [
+   "'Everyone'",
+   "'Everyone'"
+  ],
+  [
+   "Built for",
+   "Made for"
+  ]
+ ],
+ "WordRelayFilmstrip": [
+  [
+   "'researches', 'builds', 'codes'",
+   "'finds', 'brands', 'renders'"
+  ],
+  [
+   ">Computer<",
+   ">One window<"
+  ],
+  [
+   ">Computer <",
+   ">x<"
+  ]
+ ],
+ "WordRelayGeometry": [
+  [
+   "Faster",
+   "Trim"
+  ],
+  [
+   "Better",
+   "Speed"
+  ],
+  [
+   "Stronger",
+   "Freeze"
+  ]
+ ],
+ "CountdownArcScatter": [
+  [
+   "'min'",
+   "'layouts'"
+  ],
+  [
+   "'install'",
+   "'try'"
+  ],
+  [
+   "[59, 130, 246]",
+   "{RGB}"
+  ],
+  [
+   "const INK = '#17181c'",
+   "const INK = '#17181c'"
+  ]
+ ],
+ "AvatarBracketCarousel": [
+  [
+   "'Writer'",
+   "'Host'"
+  ],
+  [
+   "teammates",
+   "spokesperson"
+  ],
+  [
+   "'Designer'",
+   "'Owner'"
+  ],
+  [
+   "'Support'",
+   "'Guide'"
+  ],
+  [
+   "'Analyst'",
+   "'Expert'"
+  ]
+ ],
+ "BezierSourceConvergeMerge": [
+  [
+   "'S1'",
+   "'Logo'"
+  ],
+  [
+   "'S2'",
+   "'Photo'"
+  ],
+  [
+   "'S3'",
+   "'Color'"
+  ],
+  [
+   "'S4'",
+   "'Offer'"
+  ],
+  [
+   "Four sources unified",
+   "One branded video"
+  ]
+ ],
+ "ClonerDepthEcho": [
+  [
+   "text=\"CLONER DEPTH ECHO\"",
+   "text=\"\""
+  ]
+ ],
+ "DocParkLeftPillDeal": [
+  [
+   "Quick Start",
+   "Opening scene"
+  ],
+  [
+   "Start matches their preference",
+   "Start with their logo"
+  ],
+  [
+   "Bundle Plan",
+   "Your message"
+  ],
+  [
+   "Plan fits their weekday usage",
+   "Message fits their offer"
+  ],
+  [
+   "Starter Kit",
+   "Closing scene"
+  ],
+  [
+   "Kit is their top repeat item",
+   "Close with one clear action"
+  ]
+ ],
+ "DocumentTypewriterReveal": [
+  [
+   "Weekly Brief · 2026-W28",
+   "Script · Ember & Oak"
+  ]
+ ],
+ "DrawSvgTrace": [
+  [
+   "text=\"DRAW SVG TRACE\"",
+   "text=\"\""
+  ]
+ ],
+ "FloatingGlossyLabelPills": [
+  [
+   "Feature A",
+   "Quality check"
+  ],
+  [
+   "Feature B",
+   "Safe zones"
+  ],
+  [
+   "Feature C",
+   "Export settings"
+  ],
+  [
+   "Feature D",
+   "Approve"
+  ]
+ ],
+ "ListReveal": [
+  [
+   "'Dashboard'",
+   "'Logo and photos'"
+  ],
+  [
+   "'Projects'",
+   "'Products and prices'"
+  ],
+  [
+   "'Analytics'",
+   "'Opening hours'"
+  ],
+  [
+   "'Messages'",
+   "'Current offers'"
+  ],
+  [
+   "'Settings'",
+   "'Published reviews'"
+  ],
+  [
+   "'Sign out'",
+   "'Contact details'"
+  ]
+ ],
+ "ListStackPress": [
+  [
+   "Paper Radar",
+   "Business Finder"
+  ],
+  [
+   "Of 31 Fetched Today",
+   "Results near Tampa"
+  ]
+ ],
+ "MaskingTapeSlap": [
+  [
+   "text=\"MASKING TAPE SLAP\"",
+   "text=\"\""
+  ]
+ ],
+ "PlatformHingeRise": [
+  [
+   "CONTEXT",
+   "MUSIC"
+  ],
+  [
+   "OUTCOME",
+   "YOUR VIDEO"
+  ],
+  [
+   "SUBJECT",
+   "VOICE"
+  ]
+ ],
+ "ProductCardProgressiveAssemble": [
+  [
+   "Sample Product Title",
+   "The Oak Smash"
+  ],
+  [
+   "'Category', 'Subgroup', 'Detail'",
+   "'Burgers', 'Featured', 'In stock'"
+  ],
+  [
+   "$249",
+   "Offer"
+  ],
+  [
+   "$189",
+   "$12"
+  ],
+  [
+   "Placeholder copy for ",
+   "Pulled from the menu: "
+  ],
+  [
+   "a key highlight",
+   "name, price"
+  ],
+  [
+   " in the",
+   " and"
+  ],
+  [
+   "product body. ",
+   "the photo. "
+  ],
+  [
+   "Second highlight",
+   "Ready to place"
+  ],
+  [
+   " sits here on",
+   " on the"
+  ],
+  [
+   "the third line of neutral sample text.",
+   "video in one click."
+  ],
+  [
+   "textDecoration: cut ? 'line-through' : 'none'",
+   "textDecoration: 'none'"
+  ],
+  [
+   "            {/* 拉链 */}",
+   "            <div style={{ position: 'absolute', left: '-28%', top: '-19%', width: '156%', height: '139%', zIndex: 3 }}><ScreenFill w={'100%' as any} h={'100%' as any} k=\"burger\" /></div>"
+  ],
+  [
+   "'In stock'",
+   "'From $12'"
+  ]
+ ],
+ "ResearchCardStackScroll": [
+  [
+   "Sparse Attention Mechanisms for Long-Context Reasoning",
+   "The Oak Smash: hero product video"
+  ],
+  [
+   "Retrieval Drift in Multi-Hop Agent Pipelines",
+   "Free fries on Tuesdays: offer video"
+  ],
+  [
+   "On the Calibration of Preference Reward Models",
+   "Meet Ember & Oak: introduction"
+  ],
+  [
+   "Grid-Aligned Motion Priors for UI Animation",
+   "Burger & Vinyl Night: event video"
+  ],
+  [
+   "Cheap Verifiers Beat Expensive Samplers",
+   "Catering for 10 to 200: service video"
+  ],
+  [
+   "Structured Decoding Without Grammar Loss",
+   "Rated 4.8 by 120 reviewers"
+  ],
+  [
+   "Token-Budget Routing in Agent Fleets",
+   "Order online: closing scene"
+  ],
+  [
+   "Contrastive Layouts for Document Understanding",
+   "Hand-cut fries: product video"
+  ],
+  [
+   "Fast Approximate Re-Ranking at Query Time",
+   "Open Monday to Saturday"
+  ],
+  [
+   "Signal Propagation in Deep Residual Agents",
+   "Founded in 2014: our story"
+  ],
+  [
+   "A Note on Deterministic Replay of Motion",
+   "Book a table: call to action"
+  ],
+  [
+   "Depth-Ordered Compositing for Live Interfaces",
+   "The Ember Double: product video"
+  ],
+  [
+   "`A. Author, B. Writer, C. Reader · preprint:24${10 + i}.0${i % 9}${i % 7}`",
+   "'Video idea · from facts on the website'"
+  ],
+  [
+   "bg=\"#FAFAFA\"",
+   "bg=\"T_BG\""
+  ],
+  [
+   "rgba(0,0,0,.055)",
+   "rgba(255,255,255,.05)"
+  ],
+  [
+   "Latent Caching Reduces Tool-Call Latency by 41%",
+   "The Oak Smash: a close-up"
+  ]
+ ],
+ "RunwayGroundSkim": [
+  [
+   "title: 'Creative Refresh', sub: 'New logo exploration'",
+   "title: 'Logo', sub: 'Found on the website'"
+  ],
+  [
+   "title: 'New Bugs Per Week', sub: 'Bug tracker Dashboard'",
+   "title: 'Photos', sub: 'Sorted by type'"
+  ],
+  [
+   "title: 'Tiger Team Roadmap', sub: 'Roadmap Outline'",
+   "title: 'Offers', sub: 'With their dates'"
+  ],
+  [
+   "title: 'Design System', sub: 'Design Handbook Inspo'",
+   "title: 'Colors', sub: 'From the palette'"
+  ],
+  [
+   "title: 'Development Sprint Dashboard', sub: 'Dev Team Sprints'",
+   "title: 'Opening hours', sub: 'Day by day'"
+  ],
+  [
+   "title: 'CSS Bug Tracker', sub: 'Query Reports'",
+   "title: 'Reviews', sub: 'Used with permission'"
+  ],
+  [
+   "title: 'Platform', sub: 'System Health Monitor'",
+   "title: 'Services', sub: 'Ready to feature'"
+  ]
+ ],
+ "SkeletonReveal": [
+  [
+   "'Ana'",
+   "'Find'"
+  ],
+  [
+   "'Ben'",
+   "'Brand'"
+  ],
+  [
+   "'Kai'",
+   "'Voice'"
+  ],
+  [
+   "'Mia'",
+   "'Check'"
+  ],
+  [
+   "Morning! Kicking off the rebrand today",
+   "Everything the website says, in one place"
+  ],
+  [
+   "Logo drafts are ready for review",
+   "Logo and colors placed for you"
+  ],
+  [
+   "Nice — shipping the deck this afternoon",
+   "Spoken lines written from real facts"
+  ],
+  [
+   "Love it. Can we make it pink?",
+   "Text is easy to read. Ready to render"
+  ],
+  [
+   "width: 300, background: '#3a3a3a'",
+   "width: 300, background: '#e8e8e6'"
+  ]
+ ],
+ "SvgShapeMorph": [
+  [
+   "morphTo(shapeB)",
+   "add a shape"
+  ],
+  [
+   "morphTo(shapeA)",
+   "make it yours"
+  ]
+ ],
+ "ValueStaggerGradient": [
+  [
+   "scale: stagger([1, 0.35])  hue: stagger([200, 320])",
+   "music   voice   original sound"
+  ],
+  [
+   "\"pulse: stagger([.06, .42], { from: 'center' })\"",
+   "'music   voice   original sound'"
+  ]
+ ],
+ "BubbleSwarmTakeover": [
+  [
+   "Hallo!",
+   "Hallo!"
+  ]
+ ],
+ "InkBleedReveal": [
+  [
+   "BEFORE",
+   "ORIGINAL"
+  ]
+ ],
+ "ComicPanelSplit": [
+  [
+   "1,284",
+   "582"
+  ]
+ ],
+ "BeatStepListThemeCycle": [
+  [
+   "'modern', 'playful', 'expressive', 'seamless', 'intuitive'",
+   "'friendly', 'playful', 'confident', 'premium', 'calm'"
+  ]
+ ],
+ "IconFlipBloomLogo": [
+  [
+   "'perplexity'",
+   "'{NAME}'"
+  ]
+ ],
+ "BentoLightUp": [
+  [
+   "text=\"Features\"",
+   "text=\"\""
+  ]
+ ],
+ "BeforeAfterSliderScrub": [
+  [
+   "contrast(0.55) brightness(1.06) grayscale(1)",
+   "grayscale(1) brightness(0.55)"
+  ],
+  [
+   "left: 260, top: 100, padding: '10px 22px'",
+   "left: 260, top: 100, visibility: 'hidden', padding: '10px 22px'"
+  ],
+  [
+   "right: 60, top: 100, padding: '10px 22px'",
+   "right: 60, top: 100, visibility: 'hidden', padding: '10px 22px'"
+  ]
+ ],
+ "CircleMatchIris": [
+  [
+   "{num}%",
+   "{Math.round(num * 7 / Math.max(1, 78))}/7"
+  ],
+  [
+   "          background: G.ink",
+   "          background: G.panel"
+  ]
+ ],
+ "Carousel3D": [
+  [
+   "CARD 0{i + 1}",
+   "{['BEAUTY','FOOD','HOMES','FASHION','FITNESS','TRAVEL','SPORTS','MOTORS'][i % 8]}"
+  ]
+ ],
+ "WrightTripleCut": [
+  [
+   "rgba(255,255,255,${0.72 * glow})",
+   "rgba(255,255,255,${0.2 * glow})"
+  ]
+ ],
+ "TypeAndFilter": [
+  [
+   "const QUERY = 'nano-lab'",
+   "const QUERY = 'edit text'"
+  ]
+ ],
+ "PopBurstConfirm": [
+  [
+   "color: '#ffffff',",
+   "color: '#0b0b0b',"
+  ],
+  [
+   "Deployed",
+   "Approved"
+  ]
+ ]
+}

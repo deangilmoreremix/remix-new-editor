@@ -1,0 +1,10 @@
+// node review.mjs <out> <frac> [film…]: one still per shot, in film order, with captions
+import { bundle } from '@remotion/bundler'; import { getCompositions, openBrowser, renderStill } from '@remotion/renderer'; import fs from 'fs'; import path from 'path';
+const [out, frac, ...ids] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true }); const env = { REMOTION_APP: process.env.REMOTION_APP };
+const url = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public'), symlinkPublicDir: true });
+const chrome = '/usr/bin/google-chrome'; const chromiumOptions = { gl: 'swangle' }; const b = await openBrowser('chrome', { browserExecutable: chrome, chromiumOptions });
+const comps = await getCompositions(url, { envVariables: env, puppeteerInstance: b, browserExecutable: chrome }); const dur = Object.fromEntries(comps.map((c) => [c.id, c.durationInFrames]));
+const films = {}; let cur; for (const m of fs.readFileSync('src/films.ts', 'utf8').matchAll(/^  (\w+): \{|\['live', '([^']+)', ('[^']*'|"[^"]*")\]|\['(\w+)', ('[^']*'|"[^"]*")\]/gm)) { if (m[1]) films[cur = m[1]] = []; else films[cur].push(m[2] ? [`live-${m[2]}`, 150] : [m[4], Math.max(78, Math.min(156, dur[m[4]]))]); }
+for (const [id, shots] of Object.entries(films)) { if (ids.length && !ids.includes(id)) continue; let at = 0; const c = comps.find((x) => x.id === `film-${id}`); const total = shots.reduce((n, s) => n + s[1], 0); if (total !== c.durationInFrames) console.log('LEN MISMATCH', id, total, c.durationInFrames); console.log(id, shots.length, 'shots', (total / 30).toFixed(1), 's');
+  for (const [i, [n, len]] of shots.entries()) { try { await renderStill({ composition: c, serveUrl: url, output: `${out}/${id}-${String(i + 1).padStart(2, '0')}-${n}.jpeg`, imageFormat: 'jpeg', frame: at + Math.round(len * Number(frac)), scale: 0.25, envVariables: env, puppeteerInstance: b, browserExecutable: chrome, chromiumOptions, timeoutInMilliseconds: 60000 }); } catch (e) { console.log('ERR', id, n, String(e).slice(0, 200)); } at += len; } }
+await b.close({ silent: true }); process.exit(0);
