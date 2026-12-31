@@ -29,7 +29,7 @@ const norm = (w) => String(w).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 /** Start of the first word of `phrase` in a [{word,startSec}] list, searching in order from `from` (so repeated words resolve to the right place). */
 function phraseStart(words, phrase, from = 0) {
   const p = phrase.split(/\s+/).map(norm);
-  for (let i = from; i < words.length; i++) { let ok = true; for (let k = 0; k < p.length && ok; k++) ok = !!words[i + k] && norm(words[i + k].word) === p[k]; if (ok) return { index: i, startSec: words[i].startSec }; }
+  for (let i = from; i < words.length; i++) { if (p.length > 1 && norm(words[i].word) === p.join('')) return { index: i, startSec: words[i].startSec }; /* Whisper wrote the two words as one */ let ok = true; for (let k = 0; k < p.length && ok; k++) ok = !!words[i + k] && norm(words[i + k].word) === p[k]; if (ok) return { index: i, startSec: words[i].startSec }; }
   return null;
 }
 
@@ -48,16 +48,24 @@ test('Timed voice drives animated text, the logo picture and the call to action 
   const page = await context.newPage();
   watchPage(page, note);
   const root = await openPersonalizationModal(page, APP, note);
-  // ---- the picture: the app's own logo upload (a hidden file input of the modal) ----
-  // Uploads go to the app's storage service (Supabase), which this sandbox does not reach, so a file upload leaves the logo layer without a picture. The same
-  // picture is added through the modal's own "Add Logo URL" box instead: the browser fetches it from an address that this test answers with the PNG.
+  // ---- the picture ----
+  // A file upload goes to the app's storage service (Supabase), which this sandbox does not reach, so an uploaded logo never gets a picture. The same picture is added through
+  // the app's own "Paste logo URL" box instead (Advanced editing > 2 Assets > Logo): the browser fetches it from an address that this test answers with the PNG, the app keeps the
+  // URL as the brand logo and the logo layer shows it. Nothing is uploaded.
   const LOGO_URL = 'https://logo.example.test/maple-dental-logo.png';
-  await context.route(LOGO_URL, (route) => route.fulfill({ status: 200, headers: { 'content-type': 'image/png', 'access-control-allow-origin': '*' }, body: fs.readFileSync(logo) }));
+  let logoHits = 0;
+  await context.route(LOGO_URL, (route) => { logoHits++; return route.fulfill({ status: 200, headers: { 'content-type': 'image/png', 'access-control-allow-origin': '*' }, body: fs.readFileSync(logo) }); });
+  await page.getByRole('button', { name: /advanced editing/i }).first().click();
+  await page.locator('[data-testid="pz-tab-assets"], #pz-tab-assets').first().click({ timeout: 30000 });
   let urlBox = page.getByPlaceholder('Paste logo URL and press Enter');
   if (!(await urlBox.count()) || !(await urlBox.first().isVisible().catch(() => false))) await page.getByText('Add Logo URL').first().click({ timeout: 8000 }).catch(() => {});
   urlBox = page.getByPlaceholder('Paste logo URL and press Enter');
-  if (await urlBox.count()) { await urlBox.first().fill(LOGO_URL); await urlBox.first().press('Enter'); await page.waitForTimeout(3000); R.logoAdded = 'logo URL box'; } else R.logoAdded = 'no logo URL box found';
+  if (await urlBox.count()) { await urlBox.first().fill(LOGO_URL); await urlBox.first().press('Enter'); await page.waitForTimeout(3000); R.logoAdded = 'Advanced editing > Assets > Paste logo URL'; } else R.logoAdded = 'no logo URL box found';
   note('logo', R.logoAdded);
+  await page.screenshot({ path: path.join(OUT, 'logo-added.png') }).catch(() => {});
+  await page.getByRole('button', { name: /simple mode/i }).first().click({ timeout: 10000 }); // back to the guided steps (the logo stays in the project)
+  await page.waitForTimeout(1500);
+  R.logoUrlRequestedByBrowser = logoHits;
   await root.getByRole('button', { name: /^continue/i }).first().click();
   await root.getByRole('tab', { name: /^upload$/i }).first().click({ timeout: 60000 });
   await root.locator('#guided-video-upload').waitFor({ timeout: 60000 });
@@ -136,6 +144,12 @@ test('Timed voice drives animated text, the logo picture and the call to action 
     execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', String(L.onsetSec + 0.9), '-i', mp4, '-frames:v', '1', '-vf', `crop=iw*${(x1 - x0 + 0.04).toFixed(3)}:ih*${(y1 - y0 + 0.04).toFixed(3)}:iw*${Math.max(0, x0 - 0.02).toFixed(3)}:ih*${Math.max(0, y0 - 0.02).toFixed(3)},scale=iw*2:ih*2`, png]);
     try { execFileSync('node', ['scripts/speech-live/ocr-frames.mjs', LANGDIR, path.join(TMP, `${band}-ocr.json`), png], { stdio: 'ignore', env: { ...process.env, OCR_LANG: 'eng' } }); names[band] = JSON.parse(fs.readFileSync(path.join(TMP, `${band}-ocr.json`), 'utf8'))[0].text; } catch (e) { names[band] = ''; }
   }
+  // a band with no letters in it may be the picture: the test logo is a solid orange square (0xff7a00), so its mean colour tells it apart from the dark video
+  const orange = {};
+  for (const band of Object.keys(names)) {
+    try { const px = execFileSync('ffmpeg', ['-v', 'error', '-i', path.join(OUT, `${band}.png`), '-vf', 'scale=1:1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 20 }); orange[band] = { r: px[0], g: px[1], b: px[2] }; } catch { /* no crop */ }
+  }
+  R.bandMeanColour = orange;
   R.bandText = names; note('bands', names);
   // the app's own retimed word cues (the Captions panel of step 4): native times in the exported file's time
   const wanted = { headline: HEAD, offer: OFFER, cta: CTA, businessName: BIZ };
@@ -144,12 +158,16 @@ test('Timed voice drives animated text, the logo picture and the call to action 
     const text = names[band] || '';
     const score = (t) => t.toLowerCase().split(' ').filter((w) => w.length > 3 && text.toLowerCase().includes(w)).length;
     const best = Object.entries(wanted).map(([k, t]) => [k, score(t)]).sort((a, b) => b[1] - a[1])[0];
-    const layer = text && best && best[1] > 0 ? best[0] : null;
+    const c = orange[band];
+    const isPicture = !!c && c.r > 140 && c.g > 50 && c.g < 190 && c.b < 90 && c.r - c.b > 90; // orange logo square (the frame behind it is dark grey)
+    const layer = text && best && best[1] > 0 ? best[0] : (isPicture && LAYOUT === 'business-introduction' ? 'logo' : null);
     const phrase = layer ? (PHRASE[layer] ?? wanted[layer]) : null;
     const hw = phrase ? phraseStart(wh.words, phrase, 0) : null;
-    const cue = layer ? (R.captionCues || []).find((c) => c.text.toLowerCase().replace(/[^a-z ]/g, '').startsWith(wanted[layer].toLowerCase().split(' ')[0])) : null;
-    rows.push({ band, ocrText: text, layer, phrase, region: L.region, nativeCueStartSec: cue?.start ?? null, whisperWordStartSec: hw?.startSec ?? null, appPlacedAtSec: layer ? placed[layer] ?? null : null, measuredOnsetSec: L.onsetSec,
-      onsetVsNativeMs: cue && L.onsetSec != null ? Math.round((L.onsetSec - cue.start) * 1000) : null, onsetVsWhisperMs: hw && L.onsetSec != null ? Math.round((L.onsetSec - hw.startSec) * 1000) : null,
+    const cue = layer && wanted[layer] ? (R.captionCues || []).find((c) => c.text.toLowerCase().replace(/[^a-z ]/g, '').startsWith(wanted[layer].toLowerCase().split(' ')[0])) : null;
+    const nativeWord = layer === 'logo' ? timing.words.find((w) => norm(w.word) === norm(BIZ.split(' ')[0])) : null; // the logo has no caption cue: its own word is the HeadTTS word time of the business name
+    const nat = cue?.start ?? nativeWord?.startSec ?? null;
+    rows.push({ band, ocrText: text, layer, phrase, region: L.region, nativeCueStartSec: nat, whisperWordStartSec: hw?.startSec ?? null, appPlacedAtSec: layer ? placed[layer] ?? null : null, measuredOnsetSec: L.onsetSec,
+      onsetVsNativeMs: nat != null && L.onsetSec != null ? Math.round((L.onsetSec - nat) * 1000) : null, onsetVsWhisperMs: hw && L.onsetSec != null ? Math.round((L.onsetSec - hw.startSec) * 1000) : null,
       entranceMs: L.entranceMs ?? null, entranceFrames: L.entranceFrames ?? null, firstFramePixels: L.firstFramePixels ?? null, steadyPixels: L.steadyPixels ?? null, curveAfterOnset: L.curveAfterOnset ?? null });
   }
   R.rows = rows; note('rows', rows);
@@ -161,6 +179,12 @@ test('Timed voice drives animated text, the logo picture and the call to action 
     if (r.onsetVsNativeMs != null) { expect(r.onsetVsNativeMs, `${r.layer}: not before its words`).toBeGreaterThanOrEqual(-400); expect(r.onsetVsNativeMs, `${r.layer}: within 0.9 s after its words begin`).toBeLessThanOrEqual(900); }
     // text and logo layers ramp in (slide / pop / word reveal); the call to action appears as a button at once and then pulses (cta-pulse)
     if (r.layer === 'cta') { const c = r.curveAfterOnset || []; expect(Math.max(...c) / Math.max(1, c[0]), 'the call to action pulses after it appears').toBeGreaterThan(1.05); } else expect(r.entranceFrames, `${r.layer} comes in over several frames (an entrance animation)`).toBeGreaterThanOrEqual(2);
+  }
+  if (LAYOUT === 'business-introduction') {
+    const logoRow = named.find((r) => r.layer === 'logo');
+    expect(logoRow, `the picture band was found in the MP4: ${JSON.stringify(R.bandMeanColour)}`).toBeTruthy();
+    expect(R.render.warning || '', 'the pre-render check no longer says the logo has no picture').not.toMatch(/has no picture/i);
+    expect(logoRow.steadyPixels, 'the picture fills a solid block (a real image, not an empty frame)').toBeGreaterThan(1500);
   }
   if (LAYOUT === 'special-offer') {
     const seq = ['headline', 'offer', 'cta'].map((l) => named.find((r) => r.layer === l)?.measuredOnsetSec);

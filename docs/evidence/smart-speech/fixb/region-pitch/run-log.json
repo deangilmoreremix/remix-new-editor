@@ -1,0 +1,194 @@
+[
+ {
+  "t": "2026-12-31T17:48:52.128Z",
+  "k": "console.error",
+  "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+ },
+ {
+  "t": "2026-12-31T17:48:52.455Z",
+  "k": "http 403",
+  "v": "http://127.0.0.1:3651/functions/v1/muapi-proxy"
+ },
+ {
+  "t": "2026-12-31T17:48:53.987Z",
+  "k": "worker",
+  "v": "blob:http://127.0.0.1:3651/5ce1355e-df68-466c-b7e3-2eb7602ee0d4"
+ },
+ {
+  "t": "2026-12-31T17:48:54.679Z",
+  "k": "worker",
+  "v": "blob:http://127.0.0.1:3651/76fecf40-1b95-4b13-bf2f-fae154be2669"
+ },
+ {
+  "t": "2026-12-31T17:48:56.386Z",
+  "k": "requestfailed",
+  "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+ },
+ {
+  "t": "2026-12-31T17:48:57.399Z",
+  "k": "requestfailed",
+  "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+ },
+ {
+  "t": "2026-12-31T17:48:59.570Z",
+  "k": "requestfailed",
+  "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+ },
+ {
+  "t": "2026-12-31T17:49:03.635Z",
+  "k": "requestfailed",
+  "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+ },
+ {
+  "t": "2026-12-31T17:49:04.549Z",
+  "k": "http 500",
+  "v": "http://127.0.0.1:3651/api/personalization/business-profiles"
+ },
+ {
+  "t": "2026-12-31T17:49:04.769Z",
+  "k": "http 500",
+  "v": "http://127.0.0.1:3651/api/personalization/project?list=true&sourceId=remix-image"
+ },
+ {
+  "t": "2026-12-31T17:49:04.847Z",
+  "k": "worker",
+  "v": "http://127.0.0.1:3651/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+ },
+ {
+  "t": "2026-12-31T17:49:04.986Z",
+  "k": "modal open"
+ },
+ {
+  "t": "2026-12-31T17:49:06.999Z",
+  "k": "http 500",
+  "v": "http://127.0.0.1:3651/api/personalization/project"
+ },
+ {
+  "t": "2026-12-31T17:49:09.954Z",
+  "k": "pitch controls per engine",
+  "v": {
+   "local": {
+    "pitchSliders": 0,
+    "pitchWords": false
+   },
+   "head": {
+    "pitchSliders": 0,
+    "pitchWords": false
+   },
+   "piper": {
+    "pitchSliders": 0,
+    "pitchWords": false
+   },
+   "multi": {
+    "pitchSliders": 0,
+    "pitchWords": false
+   },
+   "sherpa": {
+    "pitchSliders": 0,
+    "pitchWords": false
+   },
+   "minimax": {
+    "pitchSliders": 1,
+    "pitchWords": true
+   }
+  }
+ },
+ {
+  "t": "2026-12-31T17:49:11.367Z",
+  "k": "region options",
+  "v": [
+   "ar-JO",
+   "ca-ES",
+   "cs-CZ",
+   "cy-GB",
+   "da-DK",
+   "de-DE",
+   "en-GB",
+   "en-US",
+   "es-ES",
+   "es-MX",
+   "fa-IR",
+   "fi-FI",
+   "fr-FR",
+   "hi-IN",
+   "hu-HU",
+   "is-IS",
+   "it-IT",
+   "ja-JP",
+   "ka-GE",
+   "kk-KZ",
+   "lb-LU",
+   "ne-NP",
+   "nl-BE",
+   "nl-NL",
+   "no-NO",
+   "pl-PL",
+   "pt-BR",
+   "pt-PT",
+   "ro-RO",
+   "ru-RU",
+   "sk-SK",
+   "sl-SI",
+   "sr-RS",
+   "sv-SE",
+   "sw-CD",
+   "tr-TR",
+   "uk-UA",
+   "vi-VN",
+   "zh-CN"
+  ]
+ },
+ {
+  "t": "2026-12-31T17:49:11.467Z",
+  "k": "region en-GB",
+  "v": [
+   "piper:en_GB-alan-low",
+   "piper:en_GB-alan-medium",
+   "piper:en_GB-alba-medium",
+   "piper:en_GB-aru-medium",
+   "piper:en_GB-cori-high",
+   "piper:en_GB-cori-medium",
+   "piper:en_GB-jenny_dioco-medium",
+   "piper:en_GB-northern_english_male-medium",
+   "piper:en_GB-semaine-medium",
+   "piper:en_GB-southern_english_female-low",
+   "piper:en_GB-vctk-medium"
+  ]
+ },
+ {
+  "t": "2026-12-31T17:49:12.261Z",
+  "k": "dialog",
+  "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+ },
+ {
+  "t": "2026-12-31T17:49:12.367Z",
+  "k": "worker",
+  "v": "http://127.0.0.1:3651/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+ },
+ {
+  "t": "2026-12-31T17:49:25.274Z",
+  "k": "region es-MX",
+  "v": [
+   "piper:es_MX-ald-medium",
+   "piper:es_MX-claude-high"
+  ]
+ },
+ {
+  "t": "2026-12-31T17:49:25.713Z",
+  "k": "dialog",
+  "v": "The Piper voice es_MX-ald-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you "
+ },
+ {
+  "t": "2026-12-31T17:49:26.123Z",
+  "k": "region pt-BR",
+  "v": [
+   "piper:pt_BR-edresson-low",
+   "piper:pt_BR-faber-medium"
+  ]
+ },
+ {
+  "t": "2026-12-31T17:49:32.226Z",
+  "k": "dialog",
+  "v": "The Piper voice pt_BR-edresson-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text yo"
+ }
+]

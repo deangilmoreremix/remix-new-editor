@@ -1,0 +1,140 @@
+{
+ "regions": [
+  {
+   "region": "en-GB",
+   "rows": 11,
+   "voices": [
+    "piper:en_GB-alan-low",
+    "piper:en_GB-alan-medium",
+    "piper:en_GB-alba-medium",
+    "piper:en_GB-aru-medium",
+    "piper:en_GB-cori-high",
+    "piper:en_GB-cori-medium",
+    "piper:en_GB-jenny_dioco-medium",
+    "piper:en_GB-northern_english_male-medium",
+    "piper:en_GB-semaine-medium",
+    "piper:en_GB-southern_english_female-low",
+    "piper:en_GB-vctk-medium"
+   ],
+   "previewed": "piper:en_GB-alan-low",
+   "language": "en",
+   "seconds": 4.592,
+   "meanDb": -17.5,
+   "expectedText": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "region": "es-MX",
+   "rows": 2,
+   "voices": [
+    "piper:es_MX-ald-medium",
+    "piper:es_MX-claude-high"
+   ],
+   "previewed": "piper:es_MX-ald-medium",
+   "language": "es",
+   "seconds": 4.592,
+   "meanDb": -17.5,
+   "expectedText": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing."
+  },
+  {
+   "region": "pt-BR",
+   "rows": 2,
+   "voices": [
+    "piper:pt_BR-edresson-low",
+    "piper:pt_BR-faber-medium"
+   ],
+   "previewed": "piper:pt_BR-edresson-low",
+   "language": "pt",
+   "seconds": 4.411791,
+   "meanDb": -16.5,
+   "expectedText": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing."
+  }
+ ],
+ "pitch": {
+  "local": {
+   "pitchSliders": 0,
+   "pitchWords": false
+  },
+  "head": {
+   "pitchSliders": 0,
+   "pitchWords": false
+  },
+  "piper": {
+   "pitchSliders": 0,
+   "pitchWords": false
+  },
+  "multi": {
+   "pitchSliders": 0,
+   "pitchWords": false
+  },
+  "sherpa": {
+   "pitchSliders": 0,
+   "pitchWords": false
+  },
+  "minimax": {
+   "pitchSliders": 1,
+   "pitchWords": true
+  }
+ },
+ "regionOptions": [
+  "ar-JO",
+  "ca-ES",
+  "cs-CZ",
+  "cy-GB",
+  "da-DK",
+  "de-DE",
+  "en-GB",
+  "en-US",
+  "es-ES",
+  "es-MX",
+  "fa-IR",
+  "fi-FI",
+  "fr-FR",
+  "hi-IN",
+  "hu-HU",
+  "is-IS",
+  "it-IT",
+  "ja-JP",
+  "ka-GE",
+  "kk-KZ",
+  "lb-LU",
+  "ne-NP",
+  "nl-BE",
+  "nl-NL",
+  "no-NO",
+  "pl-PL",
+  "pt-BR",
+  "pt-PT",
+  "ro-RO",
+  "ru-RU",
+  "sk-SK",
+  "sl-SI",
+  "sr-RS",
+  "sv-SE",
+  "sw-CD",
+  "tr-TR",
+  "uk-UA",
+  "vi-VN",
+  "zh-CN"
+ ],
+ "network": {
+  "total": 2214,
+  "hosts": [
+   "127.0.0.1:3651",
+   "cdn.jsdelivr.net",
+   "cdn.muapi.ai",
+   "fonts.googleapis.com",
+   "fonts.gstatic.com",
+   "huggingface.co",
+   "placeholder.supabase.co",
+   "us.aws.cdn.hf.co",
+   "wise-yeti-37.clerk.accounts.dev"
+  ],
+  "paid": [],
+  "unknownHosts": [
+   "wise-yeti-37.clerk.accounts.dev",
+   "cdn.muapi.ai",
+   "placeholder.supabase.co"
+  ],
+  "ok": false
+ }
+}

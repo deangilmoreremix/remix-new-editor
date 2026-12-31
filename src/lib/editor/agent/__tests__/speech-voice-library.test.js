@@ -9,7 +9,7 @@ vi.mock('../speechTiming.js', () => ({
 
 import { openSmartSpeechModal } from '../smartSpeechModal.js';
 import * as L from '../speechVoiceLibrary.js';
-import { listVoices } from '../speechRegistry.js';
+import { listVoices, providerDef } from '../speechRegistry.js';
 
 const memory = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
 const click = (el, sel) => { const n = el.querySelector(sel); if (!n) throw new Error(`missing ${sel}`); n.click(); };
@@ -221,5 +221,55 @@ describe('voice and language for each line (modes)', () => {
     await wait(20);
     expect(generate).not.toHaveBeenCalled();
     expect(el.querySelector('.speech-modal__errors').textContent).toMatch(/does not (speak|offer) Spanish/);
+  });
+});
+
+describe('region filter (ENG-079): taken only from each voice\'s own locale, no accent quality is implied', () => {
+  const all = listVoices();
+  it('lists the voices of a region (Piper and any other engine that names the locale) and nothing else, and offers only regions that exist', () => {
+    for (const code of ['en-GB', 'es-MX', 'pt-BR', 'pt-PT', 'es-ES', 'fr-FR', 'en-US']) {
+      const got = L.filterVoices(all, { locale: code });
+      expect(got.length, code).toBeGreaterThan(0);
+      expect(got.every((v) => L.regionCode(v.locale) === code) && got.some((v) => v.provider === 'piper'), code).toBe(true);
+    }
+    expect(L.filterVoices(all, { locale: 'en_GB' }).map((v) => v.key)).toEqual(L.filterVoices(all, { locale: 'en-GB' }).map((v) => v.key)); // en_GB and en-GB are one region
+    expect(L.filterVoices(all, { locale: 'es-MX' }).every((v) => v.languages.includes('es'))).toBe(true);
+    expect(L.filterVoices(all, { locale: 'en-gb' }).map((v) => v.key)).toEqual(L.filterVoices(all, { locale: 'en-GB' }).map((v) => v.key)); // case does not matter
+    expect(L.filterVoices(all, { locale: 'xx-YY' })).toEqual([]);
+    expect(L.regionCode('en_GB')).toBe('en-GB'); expect(L.regionCode('en-gb')).toBe('en-GB'); expect(L.regionCode('es')).toBe(''); expect(L.regionCode(undefined)).toBe('');
+    expect(L.facets(all).locales.every((c) => /^[a-z]{2,3}-[A-Z]{2,3}$/.test(c))).toBe(true); // one spelling per region, no bare language codes
+    expect(new Set(L.facets(all).locales).size).toBe(L.facets(all).locales.length);
+    expect(L.facets(all).locales).toEqual(expect.arrayContaining(['en-GB', 'en-US', 'es-MX', 'pt-BR', 'pt-PT', 'fr-FR', 'fr-FR']));
+  });
+  it('the window has a Region filter that narrows the list to the chosen region', () => {
+    const { el } = kit();
+    open(el);
+    pick(el, '[data-vl-f="provider"]', 'piper');
+    for (const [code, prefix] of [['en-GB', 'piper:en_GB-'], ['es-MX', 'piper:es_MX-'], ['pt-BR', 'piper:pt_BR-']]) {
+      pick(el, '[data-vl-f="locale"]', code);
+      expect(rows(el).length, code).toBeGreaterThan(0);
+      expect(rows(el).every((k) => k.startsWith(prefix)), code).toBe(true);
+    }
+    pick(el, '[data-vl-f="locale"]', '');
+    expect(rows(el).length).toBe(30);
+  });
+});
+
+describe('pitch control (LIB-022): shown only where an engine really takes a pitch', () => {
+  it('the free engines expose no pitch input in the window; only the paid MiniMax engine does', () => {
+    const m = openSmartSpeechModal({ storage: memory(), hasKey: () => true });
+    const el = m.el;
+    const free = ['local', 'head', 'piper', 'multi', 'sherpa'];
+    for (const id of free) {
+      el.querySelector(`[data-provider="${id}"]`).click();
+      expect(m.draft.provider, id).toBe(id);
+      expect(el.querySelector('[data-k="pitch"]'), `${id} must not show a pitch slider`).toBeNull();
+      expect(el.querySelector('[data-out="pitch"]'), id).toBeNull();
+      expect(providerDef(id).settings.pitch, id).toBe(false);
+      expect(providerDef(id).capabilities.pitch, id).toBe(false);
+    }
+    el.querySelector('[data-provider="minimax"]').click();
+    expect(el.querySelector('[data-k="pitch"]')).not.toBeNull();
+    m.close();
   });
 });

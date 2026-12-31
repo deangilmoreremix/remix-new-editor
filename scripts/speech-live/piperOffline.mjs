@@ -29,7 +29,15 @@ fs.mkdirSync(CACHE, { recursive: true });
 
 async function cached(url, name) {
   const f = path.join(CACHE, name);
-  if (!fs.existsSync(f)) { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); }
+  if (!fs.existsSync(f)) {
+    // the shared model host answers 429 when asked quickly: wait and try again (up to 6 times) instead of stopping the whole run
+    for (let attempt = 1; ; attempt++) {
+      let r;
+      try { r = await fetch(url); if (r.ok) { fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); break; } } catch (e) { if (attempt >= 6) throw e; r = { status: 0 }; } // a dropped connection is retried like a 429
+      if (![0, 429, 500, 502, 503, 504].includes(r.status) || attempt >= 6) throw new Error(`${r.status} ${url}`);
+      await new Promise((res) => setTimeout(res, 15000 * attempt));
+    }
+  }
   return f;
 }
 
@@ -110,11 +118,11 @@ async function one(row, ort, keepModel = false) {
   return row_;
 }
 
-assertFreeMB(1500, 'the Piper bench');
+assertFreeMB(Number(process.env.PIPER_NEED_MB || 1500), 'the Piper bench');
 const ort = (await import('onnxruntime-node')).default ?? (await import('onnxruntime-node'));
 let rows;
 if (flag('disabled')) { const { VOICE_STATUS } = await import('../../src/lib/editor/agent/speechVoiceStatus.js'); const dis = Object.keys(VOICE_STATUS.disabled).filter((k) => k.startsWith('piper:')).map((k) => k.slice(6)); rows = PIPER_VOICE_ROWS.filter((r) => dis.includes(r[0])); }
 else if (opt('language')) rows = PIPER_VOICE_ROWS.filter((r) => r[1] === opt('language'));
 else rows = PIPER_VOICE_ROWS.filter((r) => args.includes(r[0]));
 const repeat = Number(opt('repeat', 1));
-for (const r of rows) for (let i = 0; i < repeat; i++) { const o = await one(r, ort, i < repeat - 1); console.log(JSON.stringify({ ...o, run: i + 1 })); }
+for (const r of rows) for (let i = 0; i < repeat; i++) { let o; try { o = await one(r, ort, i < repeat - 1); } catch (e) { o = { key: r[0], error: `harness: ${String(e.message).slice(0, 140)}`, harness: true }; } console.log(JSON.stringify({ ...o, run: i + 1 })); }
