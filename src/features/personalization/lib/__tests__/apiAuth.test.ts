@@ -3,7 +3,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { installPersonalizationApiAuth, resetClerkWaitForTests } from '../apiAuth'
 
 describe('personalization api auth', () => {
-  const native = vi.fn(async () => new Response('{}'))
+  // Like the browser: a request whose signal is already aborted rejects at once.
+  const native = vi.fn(async (_input?: unknown, init?: RequestInit) => { if (init?.signal?.aborted) throw new DOMException('Aborted', 'AbortError'); return new Response('{}') })
   let wrapped: typeof fetch
   beforeAll(() => { window.fetch = native as unknown as typeof fetch; installPersonalizationApiAuth(); wrapped = window.fetch })
   beforeEach(() => { resetClerkWaitForTests(); native.mockClear(); delete (window as any).Clerk })
@@ -25,5 +26,23 @@ describe('personalization api auth', () => {
     expect(Date.now() - t).toBeLessThan(500)
     const init = (native.mock.calls[0] as any[])[1]
     expect(new Headers(init.headers).has('authorization')).toBe(false)
+  })
+
+  it('stops waiting for Clerk when the request is aborted, and the aborted request is not sent', async () => {
+    const ctl = new AbortController()
+    const t = Date.now()
+    const p = wrapped('/api/personalization/business-profiles', { signal: ctl.signal })
+    setTimeout(() => ctl.abort(), 100)
+    await expect(p).rejects.toMatchObject({ name: 'AbortError' })
+    expect(Date.now() - t).toBeLessThan(1500)
+    const init = (native.mock.calls[0] as any[])?.[1]
+    expect(init?.headers && new Headers(init.headers).has('authorization')).toBeFalsy()
+  })
+
+  it('an already-aborted request does not wait for Clerk', async () => {
+    const ctl = new AbortController(); ctl.abort()
+    const t = Date.now()
+    await expect(wrapped('/api/personalization/business-profiles', { signal: ctl.signal })).rejects.toMatchObject({ name: 'AbortError' })
+    expect(Date.now() - t).toBeLessThan(500)
   })
 })
