@@ -2,7 +2,7 @@ import re
 # reuse the downsell section renderer
 src=open('/home/user/remix-new-editor/docs/vsl/downsell-pipeline/build.py').read()
 exec(src.split('D={')[0]+'CSS='+src.split('\nCSS=')[1].split('for key in (sys.argv')[0])
-d_={'clips':['M:40','M:24','M:38','M:9','M:30','M:25','I:98','M:19','M:35','M:11','M:12','M:36','M:22','M:10','M:23','M:27','M:34','M:26','M:39','M:29','M:32','M:37','I:104','M:138']}
+d_={'clips':['M:40','M:24','M:38','M:9','M:30','M:25','I:98','M:19','M:35','M:11','M:12','M:36','M:22','M:9','M:23','M:27','M:34','M:26','M:39','M:29','M:32','M:37','I:104','M:138']}
 md=open(R+'/docs/vsl/b1-bundle-webinar-script.md').read()
 S_={}
 for b in re.split(r'\n## ',md)[1:]:
