@@ -36,21 +36,34 @@ const INLINE_FORMATTING = new Set('b strong em i u s small mark code abbr sup su
 /** A match that touches a boundary is only trusted when the boundary is the end of the match's own element. If the text goes on across a
  *  boundary that opens or closes a CHILD element ("sales@acme.co" + <span>m</span>, "john." + <span>smith</span>), the address could be longer
  *  or start earlier than what is written here, so it is refused. The match's own element edge ("<span>iana@iana.org</span>", or the address
- *  being the last thing in its paragraph) is always fine: the neighbouring words are separate fields. */
-function standsAlone(text: string, start: number, end: number, edge: EdgeRule = EMAIL_EDGE): boolean {
-  let depth = 0, i = end
+ *  being the last thing in its paragraph) is always fine: the neighbouring words are separate fields.
+ *  An address may also continue with a "." (before or after markup) and a further label: "sales@acme.com" + <span>.au</span>, "acme.com." +
+ *  <span>au</span> and "acme.com" + <span>.</span> + <span>au</span> all refuse (deliberate misses: the address could be longer than written).
+ *  `open`/`unmatched` describe markers INSIDE the match (decoded "[at]"/"[dot]" forms can span elements): `open` elements opened inside it and
+ *  not closed, `unmatched` elements closed inside it that opened before it. Their edges are inside the match, not the match's own element edge. */
+function standsAlone(text: string, start: number, end: number, edge: EdgeRule = EMAIL_EDGE, open = 0, unmatched = 0): boolean {
+  let depth = open, i = end, crossed = false
   if (edge.spaced) { let k = i; while (text[k] === ' ') k++; if (MARKERS.test(text[k] ?? '')) i = k }
-  while (MARKERS.test(text[i] ?? '')) {
-    if (text[i] === OPEN) depth++
-    else if (depth === 0) return leftStandsAlone(text, start, edge)
-    else depth--
-    i++
+  // true when the markers end on the match's own closing edge
+  const walk = (): boolean => {
+    while (MARKERS.test(text[i] ?? '')) {
+      if (text[i] === OPEN) { depth++; crossed = true }
+      else if (depth === 0) return true
+      else { depth--; crossed = true }
+      i++
+    }
+    return false
   }
-  if (i > end && edge.right.test(text.slice(i, i + 2))) return false
-  return leftStandsAlone(text, start, edge)
+  if (walk()) return leftStandsAlone(text, start, edge, unmatched)
+  if (crossed && edge.right.test(text.slice(i, i + 2))) return false
+  if (edge.dot && text[i] === '.') {
+    i++
+    if (!walk() && crossed && /^[\p{L}\p{N}]/u.test(text[i] ?? '')) return false
+  }
+  return leftStandsAlone(text, start, edge, unmatched)
 }
-function leftStandsAlone(text: string, start: number, edge: EdgeRule): boolean {
-  let depth = 0, i = start - 1, ownEdge = false
+function leftStandsAlone(text: string, start: number, edge: EdgeRule, unmatched = 0): boolean {
+  let depth = unmatched, i = start - 1, ownEdge = false
   if (edge.spaced) { let k = i; while (text[k] === ' ') k-- ; if (k >= 0 && MARKERS.test(text[k])) i = k }
   while (i >= 0 && MARKERS.test(text[i])) {
     if (text[i] === CLOSE) depth++
@@ -67,10 +80,24 @@ function leftStandsAlone(text: string, start: number, edge: EdgeRule): boolean {
   return i === start - 1 || !edge.left.test(text[i] ?? '')
 }
 /** What may not touch a match across a CHILD element edge: `right` is tested on the two characters after it, `left` on the one before it.
+ *  `dot` (addresses only): a "." after the match, with markup before or after it, followed by a letter or digit is a continuation.
  *  `spaced` (phones only) looks past spaces to a boundary marker, so "<span> 212 ...</span>" is judged like "<span>212 ...</span>". `ownLeft` (phones only) is tested on the text before the match's own element when that element starts right at the match. */
-interface EdgeRule { right: RegExp; left: RegExp; ownLeft?: RegExp; spaced?: boolean }
-const EMAIL_EDGE: EdgeRule = { right: /^(?:[\p{L}\p{N}_@-]|\.[\p{L}\p{N}])/u, left: /[\p{L}\p{N}._%+-]/u }
+interface EdgeRule { right: RegExp; left: RegExp; ownLeft?: RegExp; spaced?: boolean; dot?: boolean }
+const EMAIL_EDGE: EdgeRule = { right: /^(?:[\p{L}\p{N}_@-]|\.[\p{L}\p{N}])/u, left: /[\p{L}\p{N}._%+-]/u, dot: true }
 const PHONE_EDGE: EdgeRule = { right: /^[\d)-]/, left: /[\p{L}\d+(.-]/u, ownLeft: /(?:\+\s?\d{0,4}|[(+-])\s?$/, spaced: true }
+/** A phone written in plain text right after an international prefix ("+44 2079460123", "00 44 2079460123") is the national part of a
+ *  non-North-American number: refused rather than published without its country code. Country code 1 ("001 212 555 0100") is the one that
+ *  is still read, as before. */
+const INTL_PREFIX = /(?:\+|(?<![\d])00)\s?(?!1\s?$)\d{1,4}\s?$/
+
+/** Markers inside a decoded match: elements opened and not closed inside it, elements closed inside it that opened before it, and whether every
+ *  piece between the "[at]"/"[dot]" tokens (the local part and each label) sits inside one element, with markers only around the tokens. */
+function spanShape(span: string): { open: number; unmatched: number; intact: boolean } {
+  let open = 0, unmatched = 0
+  for (const ch of span) { if (ch === OPEN) open++; else if (ch === CLOSE) { if (open) open--; else unmatched++ } }
+  const TOKEN = /[\s\u2063\u2064]*[\[\(\{][\s\u2063\u2064]*(?:at|dot)[\s\u2063\u2064]*[\]\)\}][\s\u2063\u2064]*/gi
+  return { open, unmatched, intact: span.split(TOKEN).every((piece) => !MARKERS.test(piece)) }
+}
 
 const GENERIC_TLDS = new Set(`com org net edu gov mil int info biz name pro mobi asia tel travel jobs museum coop aero cat xxx app dev io ai co me tv cc ws fm ly gl sh ac ag gg im is it
  online site store shop tech website space club live life world today news blog email cloud digital studio design agency media network systems solutions services company group team works zone city center plus ltd inc llc
@@ -139,7 +166,8 @@ function decodeMatches(text: string): Array<{ address: string; index: number; en
   return out
 }
 
-const normEmail = (e: string) => e.trim().toLowerCase().replace(/^mailto:/i, '').split('?')[0]
+// Trimmed after the prefix and query are removed, so "mailto: info@acme.com" and "mailto:info@acme.com" are one address, validated and stored alike.
+const normEmail = (e: string) => e.trim().toLowerCase().replace(/^mailto:/i, '').split('?')[0].trim()
 export const normPhone = (p: string): string => {
   const d = p.replace(/\D/g, '')
   return d.length === 11 && d.startsWith('1') ? d.slice(1) : d
@@ -308,9 +336,11 @@ export function extractFromHtml(html: string, pageUrl: string): PageExtraction {
     if (standsAlone(fullText, m.index, m.index + m[0].length)) addEmail(m[0], 'page-text', ctxText.includes(m[0]) ? 0.8 : 0.65)
   }
   for (const m of decodeMatches(plainText)) {
-    if (standsAlone(fullText, origin[m.index], origin[m.end])) addEmail(m.address, 'obfuscated-decoded', 0.7)
+    const from = origin[m.index], to = origin[m.end], shape = spanShape(fullText.slice(from, to))
+    if (shape.intact && standsAlone(fullText, from, to, EMAIL_EDGE, shape.open, shape.unmatched)) addEmail(m.address, 'obfuscated-decoded', 0.7)
   }
   for (const m of fullText.matchAll(PHONE_RE)) {
+    if (INTL_PREFIX.test(fullText.slice(Math.max(0, m.index - 8), m.index))) continue
     if (standsAlone(fullText, m.index, m.index + m[0].length, PHONE_EDGE)) addPhone(m[0], 'page-text', ctxText.includes(m[0]) ? 0.7 : 0.55)
   }
   $('address').each((_, el) => {

@@ -502,3 +502,105 @@ describe('contact extraction never stitches text together', () => {
     expect(Object.keys(ex.socials)).toEqual(['instagram'])
   })
 })
+
+describe('contact extraction invariant: never an address or phone the page does not literally say', () => {
+  const run = (html: string) => extractFromHtml(`<html><body>${html}</body></html>`, 'https://acme.example/')
+  const emailsOf = (html: string) => run(html).emails.map((e) => e.value)
+  const phonesOf = (html: string) => run(html).phones.map((p) => p.value)
+
+  /** The readable text of every single element: its own text, with inline formatting (b, em ...) read through and every other child element
+   *  replaced by a separator, so text from two sibling elements is never one string. Plus the values a page states explicitly (mailto:, tel:, JSON-LD). */
+  function allowedForms(html: string) {
+    const $ = cheerio.load(`<html><body>${html}</body></html>`)
+    const inline = new Set('b strong em i u s small mark code abbr sup sub font del ins cite q kbd samp var tt big bdi bdo wbr time data'.split(' '))
+    const unitOf = (node: any): string => (node.children ?? []).map((c: any) => c.type === 'text' ? c.data : c.type === 'tag' ? (inline.has(c.name) ? unitOf(c) : '\u0000') : '').join('')
+    const units: string[] = []
+    $('*').each((_, el) => { units.push(unitOf(el).toLowerCase()) })
+    const explicit = new Set<string>()
+    $('a[href]').each((_, a) => {
+      const h = ($(a).attr('href') ?? '').trim()
+      if (/^mailto:/i.test(h)) explicit.add(h.replace(/^mailto:/i, '').split('?')[0].trim().toLowerCase())
+      if (/^tel:/i.test(h)) explicit.add(decodeURIComponent(h).replace(/^tel:/i, '').trim())
+    })
+    // "[at]" / "[dot]" may be wrapped in markup, so decoded forms are read from an element's whole text with every child element set off by spaces
+    const flat = (node: any): string => (node.children ?? []).map((c: any) => c.type === 'text' ? c.data : c.type === 'tag' ? ` ${flat(c)} ` : '').join('')
+    const decoded = new Set<string>()
+    $('*').each((_, el) => { for (const d of decodeTextObfuscation(flat(el).replace(/\s+/g, ' '))) decoded.add(d) })
+    return { units, explicit, decoded }
+  }
+  /** Every returned value is a contiguous piece of one element's text, or an explicit mailto/tel/"[at]/[dot]" form. */
+  function expectOnlyLiteral(html: string) {
+    const { units, explicit, decoded } = allowedForms(html)
+    for (const v of emailsOf(html)) expect(units.some((u) => u.includes(v)) || explicit.has(v) || decoded.has(v), `email ${v} in ${html}`).toBe(true)
+    for (const v of phonesOf(html)) expect(units.some((u) => u.includes(v.toLowerCase())) || explicit.has(v), `phone ${v} in ${html}`).toBe(true)
+  }
+
+  // [html, intended emails, intended phones]: the full value when the page says it plainly, nothing when markup could hide part of it.
+  const TABLE: Array<[string, string[], string[]]> = [
+    ['<p>info@acme.com</p>', ['info@acme.com'], []],
+    ['<p>Write to info@acme.com.</p>', ['info@acme.com'], []],
+    ['<span>contact</span><span>iana@iana.org</span><span>postal</span>', ['iana@iana.org'], []],
+    ['<p>john.<b>smith</b>@acme.com</p>', ['john.smith@acme.com'], []],
+    ['<a href="mailto:sales@acme.com"><span>sales</span>@<span>acme.com</span></a>', ['sales@acme.com'], []],
+    ['<p>john.<span>smith</span>@acme.com</p>', [], []],
+    ['<p>sales@acme.co<span>m</span></p>', [], []],
+    ['<div><span>Office</span>info@acme.com</div>', [], []],
+    ['sales <span>[at]</span> acme <span>[dot]</span> org', ['sales@acme.org'], []],
+    ['sales [at] acme [dot] co<span>m</span>', [], []],
+    ['sales [at] acme [dot] <span>co</span>m', [], []],
+    ['sales [at] acme [dot] <span>co</span><span>m</span>', [], []],
+    ['sa<span>les</span> [at] acme [dot] com', [], []],
+    ['sales [at] acme [dot] com.<span>au</span>', [], []],
+    ['sales@acme.com<span>.au</span>', [], []],
+    ['sales@acme.com.<span>au</span>', [], []],
+    ['sales@acme.com<span>.</span>au', [], []],
+    ['<a href="mailto: info@acme.com">a</a><a href="mailto:info@acme.com">b</a>', ['info@acme.com'], []],
+    ['Call 2079460123 now', [], ['2079460123']],
+    ['<span>+1 212 555 0100</span>', [], ['+1 212 555 0100']],
+    ['001 212 555 0100', [], ['1 212 555 0100']],
+    ['+44 2079460123', [], []],
+    ['00 44 2079460123', [], []],
+    ['00442079460123', [], []],
+    ['+442079460123', [], []],
+    ['<p>+44<span> 20 7946 0123</span></p>', [], []],
+    ['(<span>212</span>) 555 0100', [], []],
+    ['<li>212 555 0100</li><li>312 555 0100</li>', [], ['212 555 0100', '312 555 0100']],
+    ['<a href="tel:+442079460123">call</a>', [], ['+442079460123']],
+  ]
+  it.each(TABLE)('%s', (html, emails, phones) => {
+    expect(emailsOf(html)).toEqual(emails)
+    expect(phonesOf(html)).toEqual(phones)
+    expectOnlyLiteral(html)
+  })
+
+  // DELIBERATE MISSES. Each of these used to give an address on the base branch and gives nothing now, because the markup could hide part of the
+  // address: refusing is safe, publishing "sales@acme.co" for "sales@acme.com" or "sales@acme.com" for "sales@acme.com.au" is not.
+  it('misses (on purpose) a decoded address whose label or tail is split by markup', () => {
+    expect(emailsOf('sales [at] acme [dot] co<span>m</span>')).toEqual([])
+    expect(emailsOf('sa<span>les</span> [at] acme [dot] com')).toEqual([])
+    expect(emailsOf('sales [at] acme [dot] com<span>.au</span>')).toEqual([])
+  })
+  it('misses (on purpose) an address that continues with a dot and another label across markup', () => {
+    expect(emailsOf('sales@acme.com<span>.au</span>')).toEqual([])
+    expect(emailsOf('sales@acme.com.<span>au</span>')).toEqual([])
+    // a sentence-ending dot is still just a dot
+    expect(emailsOf('<p>Mail sales@acme.com.</p><p>au</p>')).toEqual(['sales@acme.com'])
+  })
+  it('misses (on purpose) a label in its own element in front of the address: nothing says where the word ends', () => {
+    // the merge base published the stitched "officeinfo@acme.com"; refusing is the safe choice
+    expect(emailsOf('<div><span>Office</span>info@acme.com</div>')).toEqual([])
+  })
+  it('reads one "mailto: " address once, however it is written', () => {
+    expect(emailsOf('<a href="mailto: info@acme.com">a</a><a href="mailto:info@acme.com">b</a>')).toEqual(['info@acme.com'])
+    expect(emailsOf('<a href="mailto: Info@Acme.com?subject=Hi">a</a>')).toEqual(['info@acme.com'])
+  })
+  it('does not read the national part of an international number written in one text run', () => {
+    expect(phonesOf('+44 2079460123')).toEqual([])
+    expect(phonesOf('00 44 2079460123')).toEqual([])
+    expect(phonesOf('0044 212 555 0100')).toEqual([])
+    // North American numbers are untouched, with or without a country code 1
+    expect(phonesOf('Call +1 (212) 555-0100 now')).toEqual(['+1 (212) 555-0100'])
+    expect(phonesOf('001 212 555 0100')).toEqual(['1 212 555 0100']) // as on the merge base
+    expect(phonesOf('tel 212-555-0100')).toEqual(['212-555-0100'])
+  })
+})
