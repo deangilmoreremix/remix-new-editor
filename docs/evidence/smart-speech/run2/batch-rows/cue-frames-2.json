@@ -1,0 +1,419 @@
+{
+  "video": "r2.mp4",
+  "transcript": " Hi Bartholomew, welcome to Wellington Heating and Plumbing. We have a boiler service discount this winter. Book online now.",
+  "words": [
+    {
+      "word": "Hi",
+      "startSec": 0.52,
+      "endSec": 0.7
+    },
+    {
+      "word": "Bartholomew,",
+      "startSec": 0.7,
+      "endSec": 1.36
+    },
+    {
+      "word": "welcome",
+      "startSec": 1.86,
+      "endSec": 2.12
+    },
+    {
+      "word": "to",
+      "startSec": 2.12,
+      "endSec": 2.32
+    },
+    {
+      "word": "Wellington",
+      "startSec": 2.32,
+      "endSec": 2.72
+    },
+    {
+      "word": "Heating",
+      "startSec": 2.72,
+      "endSec": 3.08
+    },
+    {
+      "word": "and",
+      "startSec": 3.08,
+      "endSec": 3.28
+    },
+    {
+      "word": "Plumbing.",
+      "startSec": 3.28,
+      "endSec": 3.6
+    },
+    {
+      "word": "We",
+      "startSec": 3.76,
+      "endSec": 3.88
+    },
+    {
+      "word": "have",
+      "startSec": 3.88,
+      "endSec": 3.98
+    },
+    {
+      "word": "a",
+      "startSec": 3.98,
+      "endSec": 4.2
+    },
+    {
+      "word": "boiler",
+      "startSec": 4.2,
+      "endSec": 4.62
+    },
+    {
+      "word": "service",
+      "startSec": 4.62,
+      "endSec": 5.06
+    },
+    {
+      "word": "discount",
+      "startSec": 5.06,
+      "endSec": 5.32
+    },
+    {
+      "word": "this",
+      "startSec": 5.32,
+      "endSec": 5.64
+    },
+    {
+      "word": "winter.",
+      "startSec": 5.64,
+      "endSec": 5.92
+    },
+    {
+      "word": "Book",
+      "startSec": 6.2,
+      "endSec": 6.48
+    },
+    {
+      "word": "online",
+      "startSec": 6.48,
+      "endSec": 6.94
+    },
+    {
+      "word": "now.",
+      "startSec": 6.94,
+      "endSec": 7.2
+    }
+  ],
+  "cues": [
+    {
+      "kind": "headline",
+      "startSec": 1.75,
+      "spoken": "Welcome",
+      "show": [
+        "Welcome"
+      ],
+      "region": [
+        0,
+        0.3,
+        0.6,
+        0.5
+      ],
+      "heardAt": {
+        "word": "welcome",
+        "startSec": 1.86,
+        "endSec": 2.12
+      },
+      "offsetSec": -0.11,
+      "appearsAt": 1.95,
+      "appearsAfterCueSec": 0.2,
+      "stableBefore": true,
+      "before": {
+        "file": "cue0-headline-before.png",
+        "text": "HEATING /"
+      },
+      "after": {
+        "file": "cue0-headline-after.png",
+        "text": "HEATING / Welcome"
+      },
+      "afterT": 2.95,
+      "shownAfter": [
+        "Welcome"
+      ],
+      "shownBefore": [],
+      "pixelChange": 25.61,
+      "curve": [
+        {
+          "t": 1.15,
+          "diff": 0
+        },
+        {
+          "t": 1.35,
+          "diff": 0
+        },
+        {
+          "t": 1.55,
+          "diff": 0
+        },
+        {
+          "t": 1.75,
+          "diff": 0
+        },
+        {
+          "t": 1.95,
+          "diff": 10.51
+        },
+        {
+          "t": 2.15,
+          "diff": 10.51
+        },
+        {
+          "t": 2.35,
+          "diff": 10.51
+        },
+        {
+          "t": 2.55,
+          "diff": 10.51
+        },
+        {
+          "t": 2.75,
+          "diff": 13.38
+        },
+        {
+          "t": 2.95,
+          "diff": 13.38
+        },
+        {
+          "t": 3.15,
+          "diff": 10.76
+        },
+        {
+          "t": 3.35,
+          "diff": 23.48
+        },
+        {
+          "t": 3.55,
+          "diff": 23.48
+        },
+        {
+          "t": 3.75,
+          "diff": 23.48
+        },
+        {
+          "t": 3.95,
+          "diff": 25.43
+        },
+        {
+          "t": 4.15,
+          "diff": 25.61
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "kind": "offer",
+      "startSec": 3.9166666666666665,
+      "spoken": "boiler",
+      "show": [
+        "boiler"
+      ],
+      "region": [
+        0.1,
+        0.5,
+        0.9,
+        0.64
+      ],
+      "heardAt": {
+        "word": "boiler",
+        "startSec": 4.2,
+        "endSec": 4.62
+      },
+      "offsetSec": -0.28,
+      "appearsAt": 4.12,
+      "appearsAfterCueSec": 0.2,
+      "stableBefore": true,
+      "before": {
+        "file": "cue1-offer-before.png",
+        "text": ""
+      },
+      "after": {
+        "file": "cue1-offer-after.png",
+        "text": "boiler service discount this winte"
+      },
+      "afterT": 5.12,
+      "shownAfter": [
+        "boiler"
+      ],
+      "shownBefore": [],
+      "pixelChange": 30.05,
+      "curve": [
+        {
+          "t": 3.32,
+          "diff": 0
+        },
+        {
+          "t": 3.52,
+          "diff": 0
+        },
+        {
+          "t": 3.72,
+          "diff": 0
+        },
+        {
+          "t": 3.92,
+          "diff": 0
+        },
+        {
+          "t": 4.12,
+          "diff": 16.21
+        },
+        {
+          "t": 4.32,
+          "diff": 25.77
+        },
+        {
+          "t": 4.52,
+          "diff": 29.21
+        },
+        {
+          "t": 4.72,
+          "diff": 29.71
+        },
+        {
+          "t": 4.92,
+          "diff": 29.78
+        },
+        {
+          "t": 5.12,
+          "diff": 30.05
+        },
+        {
+          "t": 5.32,
+          "diff": 30.05
+        },
+        {
+          "t": 5.52,
+          "diff": 30.05
+        },
+        {
+          "t": 5.72,
+          "diff": 30.05
+        },
+        {
+          "t": 5.92,
+          "diff": 30.05
+        },
+        {
+          "t": 6.12,
+          "diff": 30.05
+        },
+        {
+          "t": 6.32,
+          "diff": 30.05
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "kind": "cta",
+      "startSec": 6.083333333333333,
+      "spoken": "Book",
+      "show": [
+        "Book"
+      ],
+      "region": [
+        0.25,
+        0.72,
+        0.75,
+        0.9
+      ],
+      "heardAt": {
+        "word": "Book",
+        "startSec": 6.2,
+        "endSec": 6.48
+      },
+      "offsetSec": -0.12,
+      "appearsAt": 6.28,
+      "appearsAfterCueSec": 0.2,
+      "stableBefore": true,
+      "before": {
+        "file": "cue2-cta-before.png",
+        "text": ""
+      },
+      "after": {
+        "file": "cue2-cta-after.png",
+        "text": "Book online now"
+      },
+      "afterT": 7.28,
+      "shownAfter": [
+        "Book"
+      ],
+      "shownBefore": [],
+      "pixelChange": 43.82,
+      "curve": [
+        {
+          "t": 5.48,
+          "diff": 0
+        },
+        {
+          "t": 5.68,
+          "diff": 0
+        },
+        {
+          "t": 5.88,
+          "diff": 0
+        },
+        {
+          "t": 6.08,
+          "diff": 0
+        },
+        {
+          "t": 6.28,
+          "diff": 29.45
+        },
+        {
+          "t": 6.48,
+          "diff": 41.54
+        },
+        {
+          "t": 6.68,
+          "diff": 42.35
+        },
+        {
+          "t": 6.88,
+          "diff": 41.53
+        },
+        {
+          "t": 7.08,
+          "diff": 39.28
+        },
+        {
+          "t": 7.28,
+          "diff": 38.54
+        },
+        {
+          "t": 7.48,
+          "diff": 39.98
+        },
+        {
+          "t": 7.68,
+          "diff": 41.69
+        },
+        {
+          "t": 7.88,
+          "diff": 42.99
+        },
+        {
+          "t": 8.08,
+          "diff": 43.82
+        },
+        {
+          "t": 8.28,
+          "diff": 42.47
+        },
+        {
+          "t": 8.48,
+          "diff": 40.95
+        },
+        {
+          "t": 8.68,
+          "diff": 38.9
+        }
+      ],
+      "verdict": "PASS"
+    }
+  ]
+}

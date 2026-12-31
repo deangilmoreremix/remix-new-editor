@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import type { AudioTrack } from '../preview/audioMix'
 import { buildTrackTimingPlan, publishTrackPlan } from '../localAI/speech/trackTimingPlan'
-import { applyPauses, estimateOffset, planPauses, shiftWords } from '../localAI/alignment/timingAdjust'
+import { applyPauses, estimateOffset, planPauses, retime, shiftWords } from '../localAI/alignment/timingAdjust'
 import { matchSemantic } from '../localAI/alignment/sceneMatch'
 import { currentSceneBounds, sceneLabel } from '../localAI/analysis/videoIndexBridge'
-import { transcribeAudioUrl } from '../../../../../lib/editor/agent/speechTiming.js'
+import { buildTtsTiming, transcribeAudioUrl } from '../../../../../lib/editor/agent/speechTiming.js'
 import { decodeToMono, encodeWav16 } from '../../../../../lib/audio/pcm.js'
 import { C, chipStyle, hintStyle, inputStyle, secondaryButtonStyle } from './tokens'
 
@@ -69,6 +69,19 @@ export function SyncPreview({ track, onChange }: { track: AudioTrack; onChange: 
         ? `Measured on ${est.matched} of ${est.total} words: the timing is within ${Math.abs(est.offsetSec).toFixed(2)} s of the audio (largest difference ${est.residualSec.toFixed(2)} s). Nothing to correct.`
         : `Measured on ${est.matched} of ${est.total} words: the words are ${Math.abs(est.offsetSec).toFixed(2)} s ${est.offsetSec > 0 ? 'earlier' : 'later'} than the audio (largest difference after that ${est.residualSec.toFixed(2)} s).`)
       setMeasured(est.offsetSec)
+    } catch (e) { setNote(`Could not measure: ${(e as Error)?.message || 'the audio could not be read'}.`) } finally { setBusy(false) }
+  }
+  // Measures the words again with the recogniser. Timing the person approved (or moved by hand) is NOT replaced by it (retime), which the note says.
+  const remeasure = async () => {
+    setBusy(true); setNote('Measuring the words again…')
+    try {
+      if (!globalThis.confirm?.(`To measure the words again, the speech recogniser Whisper base (about ${TIMING_MB} MB) is downloaded once to this browser. The audio stays on this device. Download it?`)) { setNote('Nothing was measured: the recogniser was not downloaded.'); return }
+      const timing = await buildTtsTiming({ url: track.url, script: info.script, language: info.language, confirmDownload: async () => true })
+      if (!timing?.words?.length || !timing.verified) { setNote('The timing could not be measured (the recogniser did not load or heard nothing). The timing stays as it is.'); return }
+      const decision = retime(info, { source: timing.source, verified: true, confidence: timing.confidence, words: timing.words }, { audioChanged: false })
+      if (decision.kept) { setNote(decision.note); return }
+      onChange({ speech: decision.info })
+      setNote(`Measured again (${timing.source}, confidence ${Number(timing.confidence).toFixed(2)}): the words now follow the new measurement. Use "Make captions from the speech" to move the captions with them.`)
     } catch (e) { setNote(`Could not measure: ${(e as Error)?.message || 'the audio could not be read'}.`) } finally { setBusy(false) }
   }
   const correct = () => {
@@ -138,6 +151,7 @@ export function SyncPreview({ track, onChange }: { track: AudioTrack; onChange: 
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
         <button type="button" data-testid="sync-approve" aria-pressed={!!info.approved} onClick={approve} disabled={!info.verified} style={{ ...chipStyle(!!info.approved), minHeight: 24, fontSize: 10 }}>{info.approved ? 'Approved' : 'Approve timing'}</button>
         <button type="button" data-testid="sync-measure" disabled={busy} onClick={() => void measure()} style={{ ...secondaryButtonStyle, minHeight: 24, fontSize: 10 }}>Measure offset (downloads Whisper, {TIMING_MB} MB)</button>
+        <button type="button" data-testid="sync-remeasure" disabled={busy || !info.verified} onClick={() => void remeasure()} title="Measure every word again. Approved timing, or words you moved by hand, are kept." style={{ ...secondaryButtonStyle, minHeight: 24, fontSize: 10 }}>Measure words again</button>
         {measuredOffset !== null && Math.abs(measuredOffset) >= 0.03 && <button type="button" data-testid="sync-correct" onClick={correct} style={{ ...secondaryButtonStyle, minHeight: 24, fontSize: 10, borderColor: C.cyan, color: C.cyan }}>Correct by {measuredOffset > 0 ? '+' : ''}{measuredOffset.toFixed(2)} s</button>}
         <button type="button" data-testid="sync-pauses" disabled={busy} onClick={() => void pauses()} style={{ ...secondaryButtonStyle, minHeight: 24, fontSize: 10 }}>Add natural pauses</button>
         <label style={{ ...hintStyle, margin: 0, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10 }}>Move all words by

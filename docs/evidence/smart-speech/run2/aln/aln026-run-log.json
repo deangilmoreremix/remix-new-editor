@@ -1,0 +1,131 @@
+[
+  {
+    "t": "2026-12-31T06:25:59.928Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-31T06:26:00.326Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3631/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-31T06:26:01.480Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3631/633d05b3-36c6-4098-aa42-ad86bd6f5293"
+  },
+  {
+    "t": "2026-12-31T06:26:02.075Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3631/e4a2ec89-1e23-4fb5-81a0-b6d7c66d8601"
+  },
+  {
+    "t": "2026-12-31T06:26:08.260Z",
+    "k": "console.log",
+    "v": "[native-video] renderer playback backend: HTML video"
+  },
+  {
+    "t": "2026-12-31T06:26:08.590Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/storage/v1/object/uploads/smartvideo/anonymous/1798698368366_1qc8vs3o.mp4 net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T06:26:09.131Z",
+    "k": "http 404",
+    "v": "http://127.0.0.1:3631/api/timeline-llm"
+  },
+  {
+    "t": "2026-12-31T06:26:17.373Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-31T06:26:17.387Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3631/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T06:26:21.469Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-31T06:26:21.492Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3631/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T06:26:31.525Z",
+    "k": "quality check closed",
+    "v": "Quality check: the speech you just added 8 passed · 1 to look at · 2 not checked No contact is selected for the preview, so any {{placeholder}} counts as unfilled. Checked against the timeline as it i"
+  },
+  {
+    "t": "2026-12-31T06:26:31.746Z",
+    "k": "before",
+    "v": {
+      "scenes": [
+        "0.50-4.00 LOCKED",
+        "4.00-8.50"
+      ],
+      "speech": [
+        "0.00-4.62"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-31T06:27:11.629Z",
+    "k": "quality check closed",
+    "v": "Quality check: the speech you just added 8 passed · 1 to look at · 2 not checked No contact is selected for the preview, so any {{placeholder}} counts as unfilled. Checked against the timeline as it i"
+  },
+  {
+    "t": "2026-12-31T06:27:14.187Z",
+    "k": "after (locked)",
+    "v": {
+      "scenes": [
+        "0.50-4.00 LOCKED",
+        "4.00-8.50"
+      ],
+      "speech": [
+        "0.00-8.91"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-31T06:27:56.022Z",
+    "k": "quality check closed",
+    "v": "Quality check: the speech you just added 8 passed · 1 to look at · 2 not checked No contact is selected for the preview, so any {{placeholder}} counts as unfilled. Checked against the timeline as it i"
+  },
+  {
+    "t": "2026-12-31T06:27:57.094Z",
+    "k": "after (unlocked control)",
+    "v": {
+      "scenes": [
+        "0.50-4.00",
+        "4.00-8.50"
+      ],
+      "speech": [
+        "0.00-8.91"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-31T06:27:57.158Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3631/src/lib/captionStudio/transcribe.worker.js?worke"
+  },
+  {
+    "t": "2026-12-31T06:27:57.159Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3631/633d05b3-36c6-4098-aa42-ad86bd6f5293"
+  },
+  {
+    "t": "2026-12-31T06:27:57.166Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3631/e4a2ec89-1e23-4fb5-81a0-b6d7c66d8601"
+  },
+  {
+    "t": "2026-12-31T06:27:57.166Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3631/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+  }
+]

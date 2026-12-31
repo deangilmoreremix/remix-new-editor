@@ -1,0 +1,108 @@
+{
+  "scenes": [
+    "Scene 1 · 0:00.0–0:03.8 · 3.8s · unknown · silent Cut confidence: High (100%) Narration: Quiet opening: a good place to introduce the business. From the busines",
+    "Scene 2 · 0:03.8–0:07.8 · 4.0s · unknown · silent Cut confidence: High (100%) Narration: No sound in this scene, so narration will not clash with anything. Noth",
+    "Scene 3 · 0:07.8–0:11.8 · 4.0s · unknown · silent Cut confidence: High (100%) Narration: No sound in this scene, so narration will not clash with anything. Noth",
+    "Scene 4 · 0:11.8–0:15.8 · 4.0s · unknown · silent Cut confidence: High (100%) Narration: No sound in this scene, so narration will not clash with anything. Noth",
+    "Scene 5 · 0:15.8–0:20.0 · 4.3s · unknown · silent Cut confidence: High (100%) Narration: Quiet ending: a good place for the call to action. Nothing was found in"
+  ],
+  "dialogs": [
+    "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you type stays on your dev",
+    "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to thi",
+    "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  ],
+  "status": "Added to the audio mix as a voiceover. The video was made 14.77 s longer so the whole line is heard (the generated speech is 19.75 s long). Removed 3.73s of silence. Speed 1.25x (limit 1.25x). Stretched 1.25x with the pitch kept (limit 1.25x). Stretched 1.25x with the pitch kept (limit 1.25x). Narration is 14.75s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 14.8s longer (the length is fixed now). Or shorten the line by about 75% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. Scenes: sentence 1 in scene 1 (runs across scene 1 and scene 2), sentence 2 in scene 2 (runs across scene 2 and scene 3), sentence 3 in scene 3 (runs across scene 3 and scene 4), sentence 4 in scene 4 (runs across scene 4 and scene 5), sentence 5 in scene 5; “Acme Dental” in scene 1. Captions were created from the spoken words. 2 on-screen items now appear when spoken: logo at 0.53 s, businessName at 0.53 s.",
+  "sync": {
+    "sentences": [
+      {
+        "sentence": 0,
+        "scene": "scene-1",
+        "straddles": "true",
+        "text": "Sentence 1 (“Welcome to Acme Dental your friendly local clini…”, 0.27 s to 4.38 s) is heard in scene 1; it runs across scene 1 and scene 2."
+      },
+      {
+        "sentence": 1,
+        "scene": "scene-2",
+        "straddles": "true",
+        "text": "Sentence 2 (“Our teeth whitening makes your smile noticeably …”, 4.48 s to 7.97 s) is heard in scene 2; it runs across scene 2 and scene 3."
+      },
+      {
+        "sentence": 2,
+        "scene": "scene-3",
+        "straddles": "true",
+        "text": "Sentence 3 (“We also straighten teeth with modern clear brace…”, 8.03 s to 11.90 s) is heard in scene 3; it runs across scene 3 and scene 4."
+      },
+      {
+        "sentence": 3,
+        "scene": "scene-4",
+        "straddles": "true",
+        "text": "Sentence 4 (“Missing a tooth then ask us about our strong den…”, 12.02 s to 16.18 s) is heard in scene 4; it runs across scene 4 and scene 5."
+      },
+      {
+        "sentence": 4,
+        "scene": "scene-5",
+        "straddles": "false",
+        "text": "Sentence 5 (“Contact us today to book your visit and we will …”, 16.37 s to 19.65 s) is heard in scene 5."
+      }
+    ]
+  },
+  "plan": {
+    "startSec": 0,
+    "scenes": [
+      {
+        "id": "scene-1",
+        "startFrame": 0,
+        "endFrame": 113,
+        "words": 14,
+        "captions": 2,
+        "cues": 1
+      },
+      {
+        "id": "scene-2",
+        "startFrame": 113,
+        "endFrame": 233,
+        "words": 15,
+        "captions": 3,
+        "cues": 0
+      },
+      {
+        "id": "scene-3",
+        "startFrame": 233,
+        "endFrame": 353,
+        "words": 15,
+        "captions": 3,
+        "cues": 0
+      },
+      {
+        "id": "scene-4",
+        "startFrame": 353,
+        "endFrame": 473,
+        "words": 16,
+        "captions": 3,
+        "cues": 0
+      },
+      {
+        "id": "scene-5",
+        "startFrame": 473,
+        "endFrame": 600,
+        "words": 19,
+        "captions": 3,
+        "cues": 0
+      }
+    ]
+  },
+  "trackStartSec": 0,
+  "hosts": [
+    "",
+    "127.0.0.1:3631",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev"
+  ],
+  "paid": []
+}
