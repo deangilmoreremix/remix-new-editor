@@ -18,12 +18,32 @@ export interface PageExtraction {
 
 // An address is only taken when it stands alone: no address character right before it and no letter, digit, "_" or "-" right after the TLD.
 // Without that the greedy TLD swallowed a neighbouring word ("contact iana@iana.org" + "postal" read as contactiana@iana.orgpostal).
-const EMAIL_RE = /(?<![\p{L}\p{N}_.%+'-])[a-z0-9_][a-z0-9._%+'-]{0,63}@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,24}(?![\p{L}\p{N}_@-])/giu
+// An apostrophe right before it is a quote mark ('info@acme.com') unless it follows a name character (O'brien@...).
+const EMAIL_RE = /(?<![\p{L}\p{N}_.%+-]|[\p{L}\p{N}_.%+-]')[a-z0-9_][a-z0-9._%+'-]{0,63}@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,24}(?![\p{L}\p{N}_@-])/giu
 const JUNK_EMAIL = /(@(example|domain|email|test|yourdomain|sentry|wixpress|sentry-next)\.|\.(png|jpe?g|gif|webp|svg|css|js)$|^(user|name|you|your|email|test)@|u003e)/i
 const PHONE_RE = /(?:\+?1[\s.\-]?)?\(?(?<![\d])\b[2-9]\d{2}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}(?!\d)\b/g
 
 // U+2063 INVISIBLE SEPARATOR: not whitespace, a letter or a digit, so no pattern here matches across it.
 const BOUNDARY = '\u2063'
+// A boundary that is only kept when the text on both sides does not run on as one address ("john." + "smith@" or "@" + "acme"). See resolveBoundaries.
+const SOFT_BOUNDARY = '\u2064'
+// Inline wrappers that never split a word or an address: <a>john.<b>smith</b>@acme.com</a> is still one address.
+const INLINE_FORMATTING = new Set('b strong em i u s small mark code abbr sup sub font del ins cite q kbd samp var tt big bdi bdo wbr time data'.split(' '))
+// Inline containers (spans, links) whose boundary is soft: separate fields stay separate, a token cut by a "." "@" "-" "_" "+" "%" or "'" stays whole.
+const SOFT_CONTAINERS = new Set(['span', 'a', 'label'])
+const TOKEN_CHAR = /[a-z0-9._%+'@-]/i
+const TOKEN_PUNCT = /[._%+'@-]/
+
+/** Turns the markers into real separators. A soft marker vanishes only where both neighbours are address characters and at least one is
+ *  punctuation of an address ("john." | "smith", "smith" | "@acme", "@" | "acme", "acme" | ".com"); letter next to letter ("contact" | "iana")
+ *  and everything beside whitespace stays separated. A hard marker always separates. */
+function resolveBoundaries(text: string): string {
+  return text.replace(/[\u2063\u2064]+/g, (run, at: number, whole: string) => {
+    if (run.includes(BOUNDARY)) return BOUNDARY
+    const before = whole[at - 1] ?? '', after = whole[at + run.length] ?? ''
+    return TOKEN_CHAR.test(before) && TOKEN_CHAR.test(after) && (TOKEN_PUNCT.test(before) || TOKEN_PUNCT.test(after)) ? '' : BOUNDARY
+  })
+}
 
 const GENERIC_TLDS = new Set(`com org net edu gov mil int info biz name pro mobi asia tel travel jobs museum coop aero cat xxx app dev io ai co me tv cc ws fm ly gl sh ac ag gg im is it
  online site store shop tech website space club live life world today news blog email cloud digital studio design agency media network systems solutions services company group team works zone city center plus ltd inc llc
@@ -70,7 +90,8 @@ export function decodeCloudflareEmail(hex: string): string | null {
 /** "name [at] site [dot] com", "name(at)site(dot)com" → "name@site.com". Brackets/parens required, and the domain must be spelled with [dot]
  *  too: "name [at] example.com" is left alone, because nothing on the page says where the name ends and the sentence goes on. */
 export function decodeTextObfuscation(text: string): string[] {
-  const OBF = /([a-z0-9][a-z0-9._%+'-]{0,63})\s*[\[\(\{]\s*at\s*[\]\)\}]\s*((?:[a-z0-9-]+\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*)+[a-z]{2,24})(?![\p{L}\p{N}_-])/giu
+  // Labels after the last [dot] may be written out ("acme [dot] com.au"): they are kept, and a match that stops short of one is refused.
+  const OBF = /([a-z0-9][a-z0-9._%+'-]{0,63})\s*[\[\(\{]\s*at\s*[\]\)\}]\s*((?:[a-z0-9-]+\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*)+[a-z]{2,24}(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*)(?![\p{L}\p{N}_-]|\.[\p{L}\p{N}])/giu
   const out: string[] = []
   for (const m of text.matchAll(OBF)) {
     const addr = `${m[1]}@${m[2].replace(/\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*/gi, '.')}`
@@ -225,17 +246,23 @@ export function extractFromHtml(html: string, pageUrl: string): PageExtraction {
   // Visible text (scripts/styles removed). Footer / address / contact blocks rank higher.
   $('script, style, noscript, template').remove()
   // cheerio's text() joins neighbouring elements with nothing between them, which ran "contact", an address and "postal" into one word.
-  // Every element boundary gets a separator that no address or phone pattern can cross, so a match can only come from one run of text.
-  $('*').each((_, el) => { $(el).prepend(BOUNDARY).append(BOUNDARY) })
+  // Block-level boundaries (and <br>) get a separator no address or phone pattern can cross. Spans and links get a soft one that drops out
+  // when the text on both sides is one address; inline formatting (b, strong, em ...) never splits anything.
+  $('*').each((_, el) => {
+    const tag = (el as { tagName?: string }).tagName?.toLowerCase() ?? ''
+    if (INLINE_FORMATTING.has(tag)) return
+    const mark = SOFT_CONTAINERS.has(tag) ? SOFT_BOUNDARY : BOUNDARY
+    $(el).prepend(mark).append(mark)
+  })
   $('br').replaceWith(BOUNDARY)
-  const fullText = ($('body').length ? $('body').text() : $.root().text()).replace(/\s+/g, ' ')
+  const fullText = resolveBoundaries($('body').length ? $('body').text() : $.root().text()).replace(/\s+/g, ' ')
   const contextual = $('footer, address, [class*="contact"], [id*="contact"], [class*="footer"]').text()
-  const ctxText = contextual.replace(/\s+/g, ' ')
+  const ctxText = resolveBoundaries(contextual).replace(/\s+/g, ' ')
   for (const m of fullText.matchAll(EMAIL_RE)) addEmail(m[0], 'page-text', ctxText.includes(m[0]) ? 0.8 : 0.65)
   for (const e of decodeTextObfuscation(fullText)) addEmail(e, 'obfuscated-decoded', 0.7)
   for (const m of fullText.matchAll(PHONE_RE)) addPhone(m[0], 'page-text', ctxText.includes(m[0]) ? 0.7 : 0.55)
   $('address').each((_, el) => {
-    const t = $(el).text().replace(new RegExp(BOUNDARY, 'g'), ' ').replace(/\s+/g, ' ').trim()
+    const t = $(el).text().replace(/[\u2063\u2064]/g, ' ').replace(/\s+/g, ' ').trim()
     if (/\d{1,6}\s+\S+.*\b[A-Z]{2}\b\s*\d{5}/.test(t)) put(addresses, t.toLowerCase(), { value: t, sourceUrl: pageUrl, confidence: 0.7, method: 'page-text' })
   })
 

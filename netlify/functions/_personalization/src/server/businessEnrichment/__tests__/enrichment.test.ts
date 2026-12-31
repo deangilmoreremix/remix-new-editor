@@ -313,6 +313,38 @@ describe('contact extraction never stitches text together', () => {
     expect(phonesOf('<p>Call</p><p>212</p><p>555</p><p>0100</p>')).toEqual([])
     expect(phonesOf('<footer><span>Tel</span><span>(212) 555-0100</span></footer>').map((p) => p.replace(/\D/g, ''))).toEqual(['2125550100'])
   })
+  it('keeps an address whole when inline markup sits inside it', () => {
+    expect(emailsOf('<p><a>john.<b>smith</b>@acme.example.com</a></p>')).toEqual(['john.smith@acme.example.com'])
+    expect(emailsOf('<p>john.smith@<span>acme</span>.com.au</p>')).toEqual(['john.smith@acme.com.au'])
+    expect(emailsOf('<p>info@<span>acme</span>.com.au</p>')).toEqual(['info@acme.com.au'])
+    expect(emailsOf('<p>hello@<span>shop</span>.com.au</p>')).toEqual(['hello@shop.com.au'])
+    expect(emailsOf('<p><strong>john</strong>.<em>smith</em>@<i>biz</i>.org</p>')).toEqual(['john.smith@biz.org'])
+    expect(emailsOf('<p><a href="mailto:john.smith@biz.example.org">john.<b>smith</b>@biz.example.org</a></p>')).toEqual(['john.smith@biz.example.org'])
+  })
+  it('still separates at block boundaries, <br> and sibling fields', () => {
+    expect(emailsOf('<p>contact</p><p>iana@iana.org</p><p>postal</p>')).toEqual(['iana@iana.org'])
+    expect(emailsOf('contact<br>iana@iana.org<br>postal')).toEqual(['iana@iana.org'])
+    expect(emailsOf('<table><tr><td>contact</td><td>iana@iana.org</td><td>postal</td></tr></table>')).toEqual(['iana@iana.org'])
+    expect(emailsOf('<a>contact</a><a>iana@iana.org</a><a>postal</a>')).toEqual(['iana@iana.org'])
+    expect(emailsOf('<span>contact</span><span>iana@iana.example</span><span>postal</span>')).toEqual(['iana@iana.example'])
+    expect(emailsOf('<p>Mail</p><p>a@b.org</p><p>x@y.org</p>')).toEqual(['a@b.org', 'x@y.org'])
+  })
+  it('keeps the full domain when only part of an obfuscated address is spelled out', () => {
+    expect(decodeTextObfuscation('sales [at] acme [dot] com.au')).toEqual(['sales@acme.com.au'])
+    expect(decodeTextObfuscation('sales [at] acme [dot] co.uk')).toEqual(['sales@acme.co.uk'])
+    expect(decodeTextObfuscation('sales [at] joes [dot] com')).toEqual(['sales@joes.com'])
+    expect(decodeTextObfuscation('Write sales [at] joes [dot] com. Thanks')).toEqual(['sales@joes.com'])
+    expect(emailsOf('<p>sales [at] acme [dot] com.au</p>')).toEqual(['sales@acme.com.au'])
+  })
+  it('takes a single-quoted address and still reads O\'brien@... whole', () => {
+    expect(emailsOf("<p>Email 'info@acme.example.com'</p>")).toEqual(['info@acme.example.com'])
+    expect(emailsOf("<p>Email: <b>'info@acme.example.com'</b>.</p>")).toEqual(['info@acme.example.com'])
+    expect(emailsOf("<p>o'brien@acme.example.com</p>")).toEqual(["o'brien@acme.example.com"])
+  })
+  it('does not decode "[at]" alone', () => {
+    expect(decodeTextObfuscation('sales [at] biz.example.com')).toEqual([])
+    expect(decodeTextObfuscation('sales [at] acme.com.au')).toEqual([])
+  })
   it('socials come from links only, never from adjacent text', () => {
     const ex = extractFromHtml('<html><body><p>follow</p><span>instagram.com/</span><span>acme</span><a href="https://instagram.com/acme/">ig</a></body></html>', 'https://x.example/')
     expect(ex.socials.instagram?.value).toBe('https://instagram.com/acme')
