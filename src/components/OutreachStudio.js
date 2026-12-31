@@ -28,7 +28,7 @@ import { detectCapabilities, summarizeCapabilities, compatWarnings } from '../li
 import { withRetry } from '../lib/outreach/retry.js';
 import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
-import { summarizeLoaded, combineMeasured, measuredText, NOT_MEASURED, QUARTILES } from '../lib/outreach/campaignStats.js';
+import { summarizeLoaded, combineMeasured, measuredText, totalText, NO_CAMPAIGNS, NOT_MEASURED, QUARTILES } from '../lib/outreach/campaignStats.js';
 import { createEngagementReport } from './outreach/EngagementReport.js';
 import { campaignsForReport } from '../lib/outreach/engagementReport.js';
 import { createEyeCheck } from './outreach/EyeContactReport.js';
@@ -4952,6 +4952,7 @@ export function OutreachStudio() {
     card2.setAttribute('data-outreach-reach', '');
     card2.appendChild(el('div', 'text-sm font-bold', 'How far prospects watched'));
     // No campaign has loaded numbers: this is "not measured", not "nobody opened their link".
+    if (!t.measuredCampaigns && !t.totalCampaigns) { card2.appendChild(el('p', 'text-xs text-white/55', `${NO_CAMPAIGNS}: appears once you have a campaign and prospects open their links.`)); return card2; }
     if (!t.measuredCampaigns) { card2.appendChild(el('p', 'text-xs text-white/55', `${NOT_MEASURED}: the numbers for ${t.totalCampaigns ? 'your campaigns have' : 'a campaign have'} not loaded.`)); return card2; }
     if (!t.opened && !t.watched) { card2.appendChild(el('p', 'text-xs text-white/55', 'Appears once prospects open their links.')); return card2; }
     if (!t.hasProgress) { card2.appendChild(el('p', 'text-xs text-white/55', 'How far each prospect watched is not available for this account yet.')); }
@@ -4990,7 +4991,7 @@ export function OutreachStudio() {
       const partial = label === 'Watched' || label === 'Button clicks';
       const f = el('div', 'rounded-2xl border border-white/10 bg-panel-bg p-4');
       f.setAttribute('data-outreach-total', label);
-      f.append(el('div', 'text-2xl font-black', measuredText(value)), el('div', 'text-xs text-secondary', partial && all.length && combined.measuredCampaigns < all.length ? `${label} (${combined.measuredCampaigns} of ${all.length} campaigns measured)` : label));
+      f.append(el('div', 'text-2xl font-black', partial ? totalText(value, all.length) : measuredText(value)), el('div', 'text-xs text-secondary', partial && all.length && combined.measuredCampaigns < all.length ? `${label} (${combined.measuredCampaigns} of ${all.length} campaigns measured)` : label));
       totals.appendChild(f);
     }
     wrap.appendChild(totals);
