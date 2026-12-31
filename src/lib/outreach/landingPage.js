@@ -6,10 +6,22 @@
 // the presenter) instead of one video file, and each contact's link carries both the page's
 // tokens (firstname, company, role…) and the player's.
 
+import { IMAGE_TOKEN_DEFS } from '../../components/personalize/tokenSchema.js';
+import { FOCUS_SUFFIX, LUMINANCE_SUFFIX } from '../editor/personalize/perContact.js';
 
 const WATCH_PATH = /^\/watch\/([A-Za-z0-9_-]{8,32})\/?$/;
+// The exact personal-link parameters the campaign player reads (personalLink / personalVariables write them): the name and company tokens, the website, the job title, every image token
+// the token schema lists (websiteShotUrl, logoUrl, ...; also by alias) and each image's crop focus (`<token>__f`) and brightness (`<token>__l`). An EXPLICIT list: a parameter that merely
+// ends in `Url` (returnUrl, nextUrl, ...) is not one of them. `email` and the contact id `c` are handled by the callers, never listed here.
+const PLAYER_TEXT_PARAMS = ['firstName', 'lastName', 'fullName', 'company', 'website', 'jobTitle'];
+export const PLAYER_PARAM_NAMES = new Set([
+  ...PLAYER_TEXT_PARAMS,
+  ...IMAGE_TOKEN_DEFS.flatMap((d) => [d.key, ...(d.aliases || [])]).flatMap((k) => [k, `${k}${FOCUS_SUFFIX}`, `${k}${LUMINANCE_SUFFIX}`]),
+]);
+/** True when `name` is a link parameter the campaign player reads (and so one that may be forwarded to it). */
+export const isPlayerParam = (name) => PLAYER_PARAM_NAMES.has(String(name));
 // Query keys the page passes on to the player (the personal link's contact id and tokens).
-const PASS = /^(c|firstName|lastName|fullName|company|email|website|jobTitle|websiteShotUrl|[A-Za-z]+Url(Focus|Lum)?)$/;
+const PASS = (k) => k === 'c' || k === 'email' || isPlayerParam(k);
 
 /** The campaign id when a page's video URL is an outreach player on this site, else null. */
 export function outreachCampaignId(videoUrl, origin = globalThis.location?.origin || '') {
@@ -29,7 +41,7 @@ export function outreachPlayerSrc(videoUrl, search = globalThis.location?.search
   if (!id) return null;
   const out = new URL(`/watch/${id}`, origin || 'https://invalid.local');
   out.searchParams.set('embed', '1');
-  for (const [k, v] of new URLSearchParams(search)) if (PASS.test(k) && v) out.searchParams.set(k, v.slice(0, 2048));
+  for (const [k, v] of new URLSearchParams(search)) if (PASS(k) && v) out.searchParams.set(k, v.slice(0, 2048));
   for (const k of ['consent', 'preview']) if (extra && typeof extra[k] === 'string' && /^[a-z0-9]{1,8}$/i.test(extra[k])) out.searchParams.set(k, extra[k]);
   return origin ? out.toString() : `${out.pathname}${out.search}`;
 }
