@@ -17,7 +17,7 @@ import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dism
 import { registerTokenSource, registerVariableSource, backgroundNote, GREETING_LIMIT } from '../../lib/outreach/draft.js';
 import { picturesFor, itemForPicture, categoryLabel, logoFormat } from '../../lib/outreach/research/pictures.js';
 import { thumbFontFamily } from '../../lib/outreach/thumbnail.js';
-import { publishedPageUrl } from '../../lib/outreach/pageShare.js';
+import { publishedPageUrl, publishedLinkLookup } from '../../lib/outreach/pageShare.js';
 import { googleFontName } from '../../lib/outreach/webFonts.js';
 import { SLOTS, slotKey, chosenSlots, sceneValues, suggestSlots } from '../../lib/outreach/research/scenes.js';
 import { createScenesPanel } from './ScenesPanel.js';
@@ -453,7 +453,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     }
     // Preview every prospect's message (nothing is sent, nothing is changed): lines that need a missing detail are left out for that prospect.
     const prev = button(state.drafts ? 'Hide message preview' : 'Preview all messages', { small: true }); prev.setAttribute('data-outreach-research-drafts', ''); prev.addEventListener('click', () => { state.drafts = !state.drafts; rerender(); }); root.appendChild(prev);
-    if (state.drafts) { const links = new Map((d.campaign?.links || []).map((l) => [String(l.contactId), publishedPageUrl(d, l) || l.pageLink || l.link])); const rows = prepareDrafts({ draft: d, linkFor: (c) => links.get(String(c.id)) || '', template: state.intro ? INTRO_EMAIL : null }); const cnt = draftCounts(rows);
+    if (state.drafts) { const published = publishedLinkLookup(d); const links = new Map((d.campaign?.links || []).map((l) => [String(l.contactId), publishedPageUrl(d, l, published) || l.pageLink || l.link])); const rows = prepareDrafts({ draft: d, linkFor: (c) => links.get(String(c.id)) || '', template: state.intro ? INTRO_EMAIL : null }); const cnt = draftCounts(rows);
       const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 p-3 text-xs'); box.setAttribute('data-outreach-research-drafts-box', '');
       box.appendChild(el('p', 'text-white/70', `${cnt.total} messages: ${cnt.ready} could be sent now · ${cnt.blocked} missing an address or link · ${cnt.withLeftOut} with a line left out because a detail is unknown. Nothing is sent from here.`));
       const useIntro = button(state.intro ? 'Previewing the introduction email' : 'Preview the introduction email', { small: true }); useIntro.setAttribute('data-outreach-research-intro-email', ''); useIntro.addEventListener('click', () => { state.intro = !state.intro; rerender(); }); box.appendChild(useIntro);

@@ -15,7 +15,7 @@ import { practiceFromStudio } from '../lib/smartsalesStudioPractice.js';
 import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { thumbnailTag } from '../lib/outreach/thumbnailTrack.js';
-import { publishedPageUrl, withPreviewThumb } from '../lib/outreach/pageShare.js';
+import { publishedPageUrl, publishedLinkLookup, withPreviewThumb } from '../lib/outreach/pageShare.js';
 import { emailFor, mailtoUrl, mailMergeCsv, gmailUrl, outlookUrl, linkedinMessage, csvCell } from '../lib/outreach/email.js';
 import { WRITER_LANGUAGES } from '../lib/outreach/aiWriter.js';
 import { renderProspectTable } from './outreach/ProspectTable.js';
@@ -4264,7 +4264,18 @@ export function OutreachStudio() {
   // A prospect's own published page wins over the campaign page; otherwise the campaign page, otherwise the player page.
   // After the owner publishes personal landing pages (Draft pages card), a prospect's link is their published page (/p/<page>?c=<contact>); before that it is unchanged.
   // `pageOf` is the address itself; `linkOf` is what is copied and sent: a plain /watch/ link also carries the prospect's own thumbnail so their social preview shows it (withPreviewThumb).
-  const pageOf = (l) => draft.prospectPages?.[l.contactId]?.link || publishedPageUrl(draft, l) || l.pageLink || l.link;
+  // The published-link lookup is built once and reused for every prospect in one synchronous pass (a render, a CSV, a copy-all), then dropped: it is keyed on the identity of the draft pieces it
+  // reads, cleared on the next microtask and at the start of every render(), so a page that was just unpublished or held is never served from an old copy.
+  let publishedMemo = null;
+  const publishedLookup = () => {
+    const k = [draft, draft.personalPages, draft.contacts, draft.campaign?.links, draft.campaign?.page];
+    if (!publishedMemo || publishedMemo.k.some((x, i) => x !== k[i])) {
+      publishedMemo = { k, map: publishedLinkLookup(draft) };
+      Promise.resolve().then(() => { publishedMemo = null; });
+    }
+    return publishedMemo.map;
+  };
+  const pageOf = (l) => draft.prospectPages?.[l.contactId]?.link || publishedPageUrl(draft, l, publishedLookup()) || l.pageLink || l.link;
   const linkOf = (l) => withPreviewThumb(pageOf(l), l);
   const contactOf = (l) => draft.contacts.find((c) => c.id === l.contactId) || { email: l.email, company: l.company };
   // Each prospect's link opens a page whose player shows THEIR thumbnail as its cover (the contact row's `image`; see setContactPosters).
@@ -5096,6 +5107,7 @@ export function OutreachStudio() {
   const VIEWS = { 1: () => renderRecord(), 2: () => renderVoice(), 3: () => renderCustomize(), 4: () => renderContacts(), 5: () => renderGenerate(), 6: () => renderCampaigns() };
 
   function render() {
+    publishedMemo = null;
     dropPreviewHandles();
     pushCardHandle?.destroy?.(); pushCardHandle = null;
     syncHostLine();

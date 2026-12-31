@@ -75,7 +75,7 @@ export function reviewEntryAfterBuild(prev, { transfer = {}, thumbnailUrl = '', 
   return { at: new Date(now).toISOString(), included, omitted, thumbnailUrl: thumb, ...(contentKey ? { contentKey: String(contentKey).slice(0, 60) } : {}), ...(same && prev.approvedAt ? { approvedAt: prev.approvedAt } : {}) };
 }
 
-// One prospect's review row (shared by pageReviewRows and publishedPageUrl, so a single contact never re-reads the whole list).
+// One prospect's review row (used by pageReviewRows; publishedLinkLookup applies the same rules to the published pages only).
 function rowFor(draft, st, master, c) {
   const id = String(c.id);
   const page = st.byId[id] || null;
@@ -101,21 +101,57 @@ export function pageReviewRows(draft) {
   return list(draft?.contacts).map((c) => rowFor(draft, st, master, c));
 }
 
+/** True when at least one stored page is marked published. Reads the raw state without cleaning or copying anything, so a campaign with no published pages exits before any work. */
+const anyPublished = (draft) => {
+  const by = draft?.personalPages?.byId;
+  if (!by || typeof by !== 'object') return false;
+  for (const k in by) if (by[k]?.status === 'published') return true;
+  return false;
+};
+
+/**
+ * Every prospect's published personal link, resolved ONCE: Map(contact id -> https page address). Only a page that is published AND ticked by a person AND still up to date AND not held
+ * (switched off, or in an unknown state) is in it; a prospect not in the map keeps their usual link. Build it once per batch (one review, one render, one export) and pass it to
+ * publishedPageUrl, so per-prospect resolution is a single map lookup. A campaign with no published page returns an empty map before any state is cleaned or copied.
+ * Never cached across calls: it is a pure function of the draft it is given, so it can never serve a page that is no longer published.
+ * @returns {Map<string,string>}
+ */
+export function publishedLinkLookup(draft) {
+  const out = new Map();
+  if (!anyPublished(draft)) return out;
+  const st = stateOf(draft); const master = masterIdOf(draft);
+  const links = new Map();
+  for (const l of list(draft?.campaign?.links)) { const k = String(l?.contactId); if (!links.has(k)) links.set(k, l); }
+  const seen = new Set();
+  for (const c of list(draft?.contacts)) {
+    const id = String(c?.id);
+    if (seen.has(id)) continue;   // the first contact with an id decides, as before
+    seen.add(id);
+    const page = st.byId[id];
+    if (!page || page.status !== 'published' || !page.url || !page.contactId) continue;
+    if (st.held[page.contactId]) continue;   // true (switched off) or 'unknown' (a request got no answer): never handed out
+    if (!/^https:\/\//i.test(page.url)) continue;
+    const link = links.get(id) || null;
+    const rev = st.review[id] || null;
+    const thumb = shareImageFor(link);
+    const moved = !master || page.pageId !== master || (link && String(link.contactId) !== page.contactId);
+    if (moved || !rev || String(rev.thumbnailUrl || '') !== thumb || !rev.approvedAt) continue;
+    out.set(id, page.url);
+  }
+  return out;
+}
+
 /**
  * The address a prospect is sent once their personal landing page is PUBLISHED: their own `/p/<page id>?c=<contact id>` page (forms, video reply), else '' (the caller keeps the
  * `/watch/` link exactly as before). Only a page that is published AND ticked by a person AND still up to date counts; a draft, an approved-but-unpublished page, an out-of-date
  * page and a link that is switched off (held, or in an unknown state) never do. `link` is the campaign link ({ contactId }) of that prospect.
+ * `lookup` is publishedLinkLookup(draft): pass it when resolving many prospects; left out, it is built for this one call (and costs nothing when no page is published).
  */
-export function publishedPageUrl(draft, link) {
+export function publishedPageUrl(draft, link, lookup) {
   const id = String(link?.contactId ?? '');
   if (!id) return '';
-  const c = list(draft?.contacts).find((x) => String(x.id) === id);
-  if (!c) return '';
-  const st = stateOf(draft);
-  const r = rowFor(draft, st, masterIdOf(draft), c);
-  if (!r.approved || r.pageStatus !== 'published' || !r.pageUrl || !r.contactId) return '';
-  if (st.held[r.contactId]) return '';   // true (switched off) or 'unknown' (a request got no answer): never handed out
-  return /^https:\/\//i.test(r.pageUrl) ? r.pageUrl : '';
+  if (!lookup && !anyPublished(draft)) return '';
+  return (lookup || publishedLinkLookup(draft)).get(id) || '';
 }
 
 /** Set (or clear) the human approval on rows that can be approved: a page exists and it is up to date. A published page keeps its status; a draft becomes 'approved' (or back to 'draft'). */

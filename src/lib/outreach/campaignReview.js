@@ -23,7 +23,7 @@ import { csvCell } from './research/review.js';
 import { failedProspects } from './prospectRetry.js';
 import { CONCURRENCY as LIPSYNC_PARALLEL } from './lipsync.js';
 import { GIF_MAX_BYTES } from './thumbnail.js';
-import { publishedPageUrl } from './pageShare.js';
+import { publishedPageUrl, publishedLinkLookup } from './pageShare.js';
 import { MIN_FREE_BYTES } from './preflight.js';
 
 const MB = 1048576;
@@ -198,7 +198,8 @@ const nameOf = (c) => [c?.firstName, c?.lastName].filter(Boolean).join(' ').trim
 function fnv(text) { let h = 0x811c9dc5; for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
 
 /** The address a prospect is sent: their own live page when there is one, else their PUBLISHED personal landing page (approved and live, never a draft or held one), else the page link, else the personal video link. */
-export const linkOfProspect = (draft, link) => draft?.prospectPages?.[String(link?.contactId)]?.link || publishedPageUrl(draft, link) || link?.pageLink || link?.link || '';
+/** `published` is publishedLinkLookup(draft), built once per batch by callers that loop over every prospect (buildReview does). */
+export const linkOfProspect = (draft, link, published) => draft?.prospectPages?.[String(link?.contactId)]?.link || publishedPageUrl(draft, link, published) || link?.pageLink || link?.link || '';
 
 /**
  * One row per contact, in the contact list's order.
@@ -210,10 +211,11 @@ export function buildReview(draft, { now = Date.now(), scriptText = null, requir
   const research = draft?.research || {};
   const pages = draft?.prospectPages || {};
   const links = new Map((draft?.campaign?.links || []).map((l) => [String(l.contactId), l]));
+  const published = publishedLinkLookup(draft);   // every prospect's published personal link, resolved once for this whole review
   const text = scriptText ?? [draft?.greeting, draft?.header, draft?.message].filter(Boolean).join(' ');
   const needPage = requirePage ?? !!(draft?.campaign?.page || Object.keys(pages).length);
   const failures = new Map(failedProspects(draft).map((f) => [f.contactId, f]));
-  const mail = new Map(prepareDrafts({ draft, linkFor: (c) => linkOfProspect(draft, links.get(String(c.id))) }).map((r) => [r.contactId, r]));
+  const mail = new Map(prepareDrafts({ draft, linkFor: (c) => linkOfProspect(draft, links.get(String(c.id)), published) }).map((r) => [r.contactId, r]));
   const personal = draft?.kind !== 'same' && tokensIn(draft?.greeting).length > 0;
   const website = draft?.background?.mode === 'website';
 
@@ -254,7 +256,7 @@ export function buildReview(draft, { now = Date.now(), scriptText = null, requir
     else {
       const entry = pages[id];
       if (entry && !entry.published) set('page', 'missing', 'Their page is still a draft');
-      else if (linkOfProspect(draft, l) && (entry?.link || l?.pageLink)) set('page', 'ok');
+      else if (linkOfProspect(draft, l, published) && (entry?.link || l?.pageLink)) set('page', 'ok');
       else set('page', 'missing', 'No page link yet');
     }
 
@@ -275,7 +277,7 @@ export function buildReview(draft, { now = Date.now(), scriptText = null, requir
     const fingerprint = fnv(stable({
       name: nameOf(c), email: c.email || '', company: c.company || '', website: c.website || '',
       checks: Object.fromEntries(CHECKS.map(([k]) => [k, checks[k].state])),
-      link: l?.link || '', pageLink: linkOfProspect(draft, l), thumb: l?.thumbnailUrl || '', still: l?.stillUrl || '',
+      link: l?.link || '', pageLink: linkOfProspect(draft, l, published), thumb: l?.thumbnailUrl || '', still: l?.stillUrl || '',
       approved: rec?.approved ? { ...rec.approved, approvedAt: undefined } : null, overrides: rec?.overrides || null, waived: Object.keys(waived).sort(),
       message: m ? [m.subject, m.text] : null,
     }));
@@ -288,7 +290,7 @@ export function buildReview(draft, { now = Date.now(), scriptText = null, requir
       id, name: nameOf(c), company: String(c.company || ''), email: String(c.email || ''), website: String(c.website || ''),
       status, base, checks, missingKeys, failedKeys, fingerprint, waivedKeys: Object.keys(waived).filter((k) => checks[k]?.state === 'waived'),
       decision: dec, hasRecord: !!rec, synced: !!rec && SYNCED.has(rec.status),
-      link: l?.link || '', pageLink: linkOfProspect(draft, l), thumbnailUrl: l?.thumbnailUrl || '', stillUrl: l?.stillUrl || '',
+      link: l?.link || '', pageLink: linkOfProspect(draft, l, published), thumbnailUrl: l?.thumbnailUrl || '', stillUrl: l?.stillUrl || '',
       reasons: CHECKS.map(([k]) => checks[k]).filter((x) => x.why && x.state !== 'ok').map((x) => x.why),
     };
   });
