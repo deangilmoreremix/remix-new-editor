@@ -20,6 +20,7 @@ import { MultiStepFormView } from './MultiStepForm.jsx';
 import { leadErrorText } from '../leadErrors.js';
 import { buttonHref } from './ctaKindPicker.js';
 import { buildCta } from '../enhance/ctaKinds.js';
+import { responsiveImage } from '../enhance/performance.js';
 import { HONEYPOT_STYLE } from './leadGuards.js';
 import { resolveAfterSubmit, scheduleRedirect, linkTarget, EDITOR_AFTER_ACTIONS } from '../afterSubmit.js';
 import { matchAfterRule } from '../enhance/sales.js';
@@ -961,11 +962,14 @@ export function ButtonCard({ columns, eyebrow, title, text, buttons }) {
   );
 }
 
-export function PageImage({ src, alt, rounded = 'yes', fit, focusX, focusY, ratio }) {
+export function PageImage({ src, alt, rounded = 'yes', fit, focusX, focusY, ratio, optimise }) {
   const url = safeImageUrl(src) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(String(src || '')) ? src : '');
   if (!url) return null;
   const look = imageLook({ fit, focusX, focusY, ratio });
-  return <img className={`pk-image${rounded === 'yes' ? ' pk-image--round' : ''}${look.className}`} src={url} alt={alt || ''} style={look.style} loading="lazy" decoding="async" {...look.size} />;
+  const resp = optimise === 'yes' || optimise === true ? responsiveImage(url) : null;
+  // Where the resize route does not exist (local dev) the picture falls back to its own link.
+  const fallbackToOriginal = (e) => { const el = e.currentTarget; if (el.getAttribute('src') !== url) { el.removeAttribute('srcset'); el.src = url; } };
+  return <img className={`pk-image${rounded === 'yes' ? ' pk-image--round' : ''}${look.className}`} src={resp?.src || url} {...(resp?.srcSet ? { srcSet: resp.srcSet, sizes: resp.sizes, onError: fallbackToOriginal } : {})} alt={alt || ''} style={look.style} loading="lazy" decoding="async" {...look.size} />;
 }
 
 /** Text with a tick list and a button next to a picture (e.g. "See it in action" with a laptop mock-up), or a banner with a photo behind it. */

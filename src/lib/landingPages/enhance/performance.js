@@ -8,14 +8,14 @@ export const SRCSET_WIDTHS = Object.freeze([320, 480, 640, 960, 1280, 1600]);
 /**
  * Hosts the Netlify Image CDN may fetch and resize (`/.netlify/images?url=…&w=…`). Keep in step with `remote_images`
  * in netlify.toml: a host listed here but not there would 404. Kept to the stock-photo hosts the media library offers,
- * never a wildcard, so the CDN cannot be used as an open image proxy.
+ * never a wildcard, so the CDN cannot be used as an open image proxy. The choice depends only on the URL (never on `window`),
+ * so the server and the browser render the same attributes. Where the route does not exist (local dev) the picture falls back to its own URL on error.
  */
 export const NETLIFY_IMAGE_HOSTS = Object.freeze(['upload.wikimedia.org', 'live.staticflickr.com', 'cdn.pixabay.com']);
-const onDeployedSite = (win = globalThis.window) => { const h = win?.location?.hostname; return Boolean(h) && h !== 'localhost' && h !== '127.0.0.1' && !h.endsWith('.local'); };
 
 /** Hosts whose URLs accept a width parameter. Others get one URL (no guessed variants). */
 const RESIZERS = [
-  { test: (u, win) => NETLIFY_IMAGE_HOSTS.includes(u.hostname) && onDeployedSite(win), at: (u, w) => `/.netlify/images?url=${encodeURIComponent(u.toString())}&w=${w}&q=80` },
+  { test: (u) => NETLIFY_IMAGE_HOSTS.includes(u.hostname), at: (u, w) => `/.netlify/images?url=${encodeURIComponent(u.toString())}&w=${w}&q=80` },
   { test: (u) => /(^|\.)images\.pexels\.com$/.test(u.hostname), at: (u, w) => { const n = new URL(u); n.searchParams.set('w', String(w)); n.searchParams.set('auto', 'compress'); return n.toString(); } },
   { test: (u) => /(^|\.)supabase\.co$/.test(u.hostname) && /\/storage\/v1\/object\/public\//.test(u.pathname), at: (u, w) => { const n = new URL(u.toString().replace('/object/public/', '/render/image/public/')); n.searchParams.set('width', String(w)); n.searchParams.set('quality', '80'); return n.toString(); } },
 ];
@@ -24,10 +24,10 @@ const RESIZERS = [
  * srcset/sizes for a picture, only when its host really serves resized versions; otherwise the plain URL with no
  * srcset (a wrong guess would 404). `sizes` defaults to full width on phones and a column on large screens.
  */
-export function responsiveImage(url, { sizes = '(max-width: 640px) 100vw, 640px', widths = SRCSET_WIDTHS, win = globalThis.window } = {}) {
+export function responsiveImage(url, { sizes = '(max-width: 640px) 100vw, 640px', widths = SRCSET_WIDTHS } = {}) {
   let u; try { u = new URL(String(url)); } catch { return { src: '', srcSet: '', sizes: '' }; }
   if (u.protocol !== 'https:') return { src: '', srcSet: '', sizes: '' };
-  const r = RESIZERS.find((x) => x.test(u, win));
+  const r = RESIZERS.find((x) => x.test(u));
   if (!r) return { src: u.toString(), srcSet: '', sizes: '' };
   return { src: r.at(u, 960), srcSet: widths.map((w) => `${r.at(u, w)} ${w}w`).join(', '), sizes };
 }

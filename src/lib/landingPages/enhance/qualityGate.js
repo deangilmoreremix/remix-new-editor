@@ -43,7 +43,8 @@ function* strings(value, key = '', depth = 0) {
 function* textsToCheck(props) {
   for (const [key, text] of strings(props)) {
     const t = text.trim();
-    if (t.length > 1 && (t[0] === '[' || t[0] === '{') && /[}\]]$/.test(t)) {
+    // Only the interactive-video cue list is stored as JSON text; ordinary visible text is always checked as written.
+    if (key === 'cues' && t.length > 1 && (t[0] === '[' || t[0] === '{') && /[}\]]$/.test(t)) {
       let parsed;
       try { parsed = JSON.parse(t); } catch { parsed = undefined; }
       if (parsed && typeof parsed === 'object') { yield* strings(parsed, key); continue; }
