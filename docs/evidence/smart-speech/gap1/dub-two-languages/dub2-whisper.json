@@ -1,0 +1,17 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "es__es",
+      "similarity": 0.9,
+      "expected": "Hola Sarah, bienvenida a ACME Dental, casualmente tu cita de hoy.",
+      "heard": "Hola Sara, bienvenida a Kminental, casualmente tu cita de hoy."
+    },
+    {
+      "lang": "fr__fr",
+      "similarity": 0.98,
+      "expected": "Bonjour Sarah, bienvenue chez ACME Dental, rendez-vous décontracté.",
+      "heard": "Bonjour Sarah, bienvenue chez Zacme Dental. Rendez-vous décontracté."
+    }
+  ]
+}
