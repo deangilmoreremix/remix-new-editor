@@ -204,7 +204,7 @@ export const editorConfig = {
       defaultProps: { variant: 'split', side: 'right', title: 'See it in [[action]]', text: 'Say what the picture shows in a sentence or two.', bullets: [{ text: 'First point' }, { text: 'Second point' }], buttonLabel: 'Watch the demo video', buttonUrl: '#video', button2Label: '', button2Url: '', image: '', imageAlt: '', background: '', points: [] },
       render: (p) => <C.Showcase {...p} />,
     },
-    PageImage: { label: 'Image', fields: { src: T('Image link (https)'), alt: T('Description for screen readers'), rounded: { type: 'radio', label: 'Rounded corners', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] }, ...imageLookFields }, defaultProps: { src: '', alt: '', rounded: 'yes', fit: 'cover', ratio: '', focusX: 50, focusY: 50 }, render: (p) => <C.PageImage {...p} /> },
+    PageImage: { label: 'Image', fields: { src: T('Image link (https)'), alt: T('Description for screen readers'), rounded: { type: 'radio', label: 'Rounded corners', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] }, ...imageLookFields, optimise: { type: 'radio', label: 'Smaller sizes for phones (only on hosts that support it)', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] } }, defaultProps: { src: '', alt: '', rounded: 'yes', fit: 'cover', ratio: '', focusX: 50, focusY: 50, optimise: 'no' }, render: (p) => <C.PageImage {...p} /> },
 
     Countdown: {
       label: 'Countdown to a deadline',

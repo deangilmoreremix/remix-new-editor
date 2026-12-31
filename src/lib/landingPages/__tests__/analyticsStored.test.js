@@ -27,7 +27,7 @@ describe('which stored event a click is', () => {
     expect(clickEvent(a[0], r)).toEqual({ kind: 'cta_click', componentId: 'button-1' });
     expect(clickEvent(a[1], r)).toEqual({ kind: 'booking_click', componentId: 'booking-2' });
     expect(clickEvent(a[2], r)).toEqual({ kind: 'cta_click', componentId: 'purchase-3' });
-    expect(clickEvent(a[3], r)).toBeNull();     // the video's own end-of-video button reports as a cue click
+    expect(clickEvent(a[3], r)).toEqual({ kind: 'cta_click', componentId: 'video-button' });     // the video slot's own timed button (live QA: it was never stored, so Analytics showed 0 button clicks)
     expect(clickEvent(a[4], r)).toBeNull();     // a plain text link is not a button
     expect(clickEvent(null, r)).toBeNull();
   });
