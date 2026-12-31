@@ -50,6 +50,8 @@ import { LottieLayer } from './LottieLayer'
 import { hasFocus } from './focusTrack'
 import { FocusBackdrop } from './FocusBackdrop'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
+import { LiveEnvelopeAudio, useEnvelopeEngineFor } from './LiveEnvelopeAudio'
+import { mixPlanKey } from './audioEnvelope'
 import { TextBackgroundBox } from './TextBackgroundBox'
 import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpacity } from './textTypography'
 import { audioClockLeadFrames } from './audioClock'
@@ -506,6 +508,14 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   const mixTracks = effectiveTracks(settings, audioUrl)
   // Live preview: shape the gain at the frame the SOUND is at (see audioClock.ts); exports are unchanged (lead 0 while rendering).
   const audioLead = useAudioLead(settings.fps)
+  const videoSoundSrc = videoUrl ? toPlayablePreviewMediaUrl(videoUrl) : null
+  const videoEnvelope = useEnvelopeEngineFor(videoSoundSrc)
+  // The video's own sound as an audio-thread envelope (live Player only); `fallback` is what plays when the engine is not in use.
+  const videoSound = (o: { startFrame: number; endFrame: number; trimFrames?: number; mediaRate?: number }, fallback: React.ReactNode = null) => videoSoundSrc ? (
+    <LiveEnvelopeAudio src={videoSoundSrc} fps={settings.fps} startFrame={o.startFrame} endFrame={o.endFrame} trimFrames={o.trimFrames} mediaRate={o.mediaRate}
+      gainAt={(f: number) => videoGainAt(settings, f)} planKey={mixKey} fallback={fallback} />
+  ) : null
+  const mixKey = React.useMemo(() => mixPlanKey(settings), [settings.audioTracks, settings.ducking, settings.audioDuck, settings.mixLimiter, settings.videoVolume, settings.videoMuted, settings.videoFadeIn, settings.videoFadeOut, settings.audioSolo, settings.fps, settings.durationInFrames]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A shape whose `maskTarget` is the main picture / footage clips it to the shape's outline (same clip the video layers get).
   const maskMain = (el: React.ReactNode): React.ReactNode => {
@@ -521,7 +531,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <>
           <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} />
-          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
+          {videoSound({ startFrame: 0, endFrame: settings.durationInFrames }, <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />)}
         </>
       )
     }
@@ -540,7 +550,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <>
           <FocusBackdrop videoUrl={videoUrl} width={compW} height={compH} videoFocus={settings.videoFocus} videoFocusTrack={settings.videoFocusTrack} filter={lookCss} />
-          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
+          {videoSound({ startFrame: 0, endFrame: settings.durationInFrames }, <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />)}
         </>
       )
     }
@@ -557,13 +567,16 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       const trim = trimBeforeFrames(settings)
       const rate = videoPlaybackRate(settings)
       const freeze = videoFreezeFrames(settings)
+      // Live Player: the sound comes from the envelope engine (audio-thread gain), so the picture's own element stays silent. Never while exporting.
+      const envOn = videoEnvelope && !hold
+      const dur = settings.durationInFrames
       const videoEl = (trimBefore: number, volume: number | ((f: number) => number)) => (
         <Video
           // Remote CDNs without CORS (e.g. the AI-viral demo library) are
           // streamed through the same-origin /api/media/remote proxy.
           src={src}
           muted={false}
-          volume={volume}
+          volume={envOn ? 0 : volume}
           // Trim and speed are plain settings, so the preview and the browser export play the same stretch of the source.
           trimBefore={trimBefore || undefined}
           playbackRate={rate}
@@ -584,7 +597,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 <Video
                   src={src}
                   muted={false}
-                  volume={(f: number) => videoGainAt(settings, f + s.from)}
+                  volume={envOn ? 0 : (f: number) => videoGainAt(settings, f + s.from)}
                   trimBefore={s.trimBefore || undefined}
                   playbackRate={s.rate}
                   onError={handleMediaError}
@@ -594,6 +607,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 />
               </Sequence>
             ))}
+            {envOn && segments.map((s, i) => <React.Fragment key={`snd${i}`}>{videoSound({ startFrame: s.from, endFrame: s.from + s.length, trimFrames: s.trimBefore, mediaRate: s.rate })}</React.Fragment>)}
           </>
         )
       }
@@ -607,10 +621,12 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             {at > 0 && <Sequence from={0} durationInFrames={at} name="Footage">{videoEl(trim, (f: number) => videoGainAt(settings, f))}</Sequence>}
             <Sequence from={at} durationInFrames={freeze.hold} name="Freeze frame"><Freeze frame={0}>{videoEl(resumeFrom, 0)}</Freeze></Sequence>
             <Sequence from={after} name="Footage after freeze">{videoEl(resumeFrom, (f: number) => videoGainAt(settings, f + after))}</Sequence>
+            {envOn && at > 0 && videoSound({ startFrame: 0, endFrame: at, trimFrames: trim, mediaRate: rate })}
+            {envOn && videoSound({ startFrame: after, endFrame: dur, trimFrames: resumeFrom, mediaRate: rate })}
           </>
         )
       }
-      return videoEl(trim, (f: number) => videoGainAt(settings, f))
+      return <>{videoEl(trim, (f: number) => videoGainAt(settings, f))}{envOn && videoSound({ startFrame: 0, endFrame: dur, trimFrames: trim, mediaRate: rate })}</>
       }
       const mainVideo = playMain()
       // A line that is longer than the picture: the picture is held on its last frame, or played again from the start (set in the Smart Speech window).
@@ -805,6 +821,17 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
         if (!isAudible(track, settings.audioSolo)) return null
         return (
           <React.Fragment key={track.id}>
+          {/* Live Player: the gain is an audio-thread envelope of the plan (audioEnvelope.ts), so a stalled main thread cannot collapse a duck/fade ramp into one step. Export and fallback: Remotion's <Audio> below. */}
+          <LiveEnvelopeAudio
+            src={toPlayablePreviewMediaUrl(track.url)}
+            fps={settings.fps}
+            startFrame={w.startFrame}
+            endFrame={w.endFrame ?? settings.durationInFrames}
+            trimFrames={w.trimFrames}
+            loop={track.loop === true}
+            gainAt={(f: number) => trackGainAt(track, f, settings.fps, settings.durationInFrames, settings.audioSolo, { ...settings, audioTracks: mixTracks })}
+            planKey={mixKey}
+            fallback={<>
           <WarmAudio src={toPlayablePreviewMediaUrl(track.url)} untilFrame={w.startFrame + settings.fps} startFrame={w.startFrame} />
           <Sequence from={w.startFrame} durationInFrames={w.endFrame !== undefined ? w.endFrame - w.startFrame : undefined} layout="none">
             <Audio
@@ -816,6 +843,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               volume={(localFrame: number) => trackGainAt(track, localFrame + w.startFrame + audioLead, settings.fps, settings.durationInFrames, settings.audioSolo, { ...settings, audioTracks: mixTracks })}
             />
           </Sequence>
+            </>}
+          />
           </React.Fragment>
         )
       })}
