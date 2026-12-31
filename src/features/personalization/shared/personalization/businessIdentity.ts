@@ -64,3 +64,12 @@ export function verifyBusinessIdentity(searched: SearchedBusiness | null | undef
     : 'The website did not state enough (name, phone, address) to check it against the business you picked.'
   return { verdict, signals, summary }
 }
+
+/**
+ * The check for the business that is selected now, or null when there is nothing to check. A record made from a typed website (`url:` id)
+ * carries the web address as a placeholder name: nobody picked that name, so it must not be compared with the one on the site.
+ */
+export function identityOfPick(business: (SearchedBusiness & { id: string }) | null | undefined, profile: BeamBusinessProfile | null | undefined): IdentityCheck | null {
+  if (!business || !profile || business.id.startsWith('url:')) return null
+  return verifyBusinessIdentity(business, profile)
+}

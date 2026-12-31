@@ -27,7 +27,7 @@ import { diffProfiles, isProfileStale } from '../savedProfile'
 import { ResumeProjectBanner } from '../ResumeProjectBanner'
 import { foundSocialLinks } from './foundSocialLinks'
 import { foundAssetCounts } from './foundAssetCounts'
-import { verifyBusinessIdentity } from '../businessIdentity'
+import { identityOfPick } from '../businessIdentity'
 import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote } from '../FinderEnhancements'
 
 // Simple mode has no client-asset section cards on screen, so the grid shows
@@ -570,7 +570,7 @@ export function StepFindBusiness({
               <div style={{ ...panelStyle, border: `1px solid ${C.cyanBorder}`, minWidth: 0 }}>
                 <FoundContentTabs
                   onEdit={isAnonymous ? undefined : editProfileFact}
-                  identity={!isAnonymous && selectedBusiness && discoveredProfile ? verifyBusinessIdentity({ name: selectedBusiness.name, phone: selectedBusiness.phone, address: selectedBusiness.address, city: selectedBusiness.city }, discoveredProfile) : null}
+                  identity={isAnonymous ? null : identityOfPick(selectedBusiness, discoveredProfile)}
                   profile={isAnonymous ? null : discoveredProfile}
                   photoCount={discoveredCount}
                   photosTabAlways={discoveredAssets.length > 0}

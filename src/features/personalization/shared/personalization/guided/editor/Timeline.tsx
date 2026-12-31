@@ -146,11 +146,14 @@ export function Timeline({
                   <button type="button" role="slider" aria-label={`${name} starts at ${formatSeconds(start, fps)}`} aria-valuemin={0} aria-valuemax={duration - 1} aria-valuenow={start}
                     aria-valuetext={formatSeconds(start, fps)} data-testid="timeline-start"
                     onPointerDown={(e) => begin(e, layer, 'start')} onKeyDown={(e) => key(e, layer, 'start')} style={{ ...handle, left: 0 }} />
-                  <Tip id="timelineBar" side="top">
-                    <button type="button" aria-label={`Retime ${name} on the timeline`} data-testid="timeline-move"
-                      onPointerDown={(e) => begin(e, layer, 'move')} onKeyDown={(e) => key(e, layer, 'move')}
-                      style={{ position: 'absolute', left: 8, right: 8, top: 0, bottom: 0, background: 'transparent', border: 'none', cursor: 'grab', touchAction: 'none' }} />
-                  </Tip>
+                  {/* Positioned outside the tooltip for the same reason as the keyframes below; the grid and flex stretch the button over the whole bar. */}
+                  <span style={{ position: 'absolute', left: 8, right: 8, top: 0, bottom: 0, display: 'grid' }}>
+                    <Tip id="timelineBar" side="top">
+                      <button type="button" aria-label={`Retime ${name} on the timeline`} data-testid="timeline-move"
+                        onPointerDown={(e) => begin(e, layer, 'move')} onKeyDown={(e) => key(e, layer, 'move')}
+                        style={{ flex: 1, minWidth: 0, padding: 0, background: 'transparent', border: 'none', cursor: 'grab', touchAction: 'none' }} />
+                    </Tip>
+                  </span>
                   <button type="button" role="slider" aria-label={`${name} ends at ${formatSeconds(end, fps)}`} aria-valuemin={0} aria-valuemax={duration - 1} aria-valuenow={end}
                     aria-valuetext={layer.endFrame === undefined ? 'until the end' : formatSeconds(end, fps)} data-testid="timeline-end"
                     onPointerDown={(e) => begin(e, layer, 'end')} onKeyDown={(e) => key(e, layer, 'end')} style={{ ...handle, right: 0 }} />
