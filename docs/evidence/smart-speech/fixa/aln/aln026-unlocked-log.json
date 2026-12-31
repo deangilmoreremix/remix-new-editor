@@ -1,0 +1,136 @@
+[
+  {
+    "t": "2026-12-31T17:02:58.017Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-31T17:02:58.332Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3641/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-31T17:03:00.010Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3641/3e59aff7-5d68-4fb9-9ac7-6f6f6ff8b325"
+  },
+  {
+    "t": "2026-12-31T17:03:01.292Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3641/7fe5cf13-d42d-471f-8126-b6dc9592e2f5"
+  },
+  {
+    "t": "2026-12-31T17:03:07.473Z",
+    "k": "console.log",
+    "v": "[native-video] renderer playback backend: HTML video"
+  },
+  {
+    "t": "2026-12-31T17:03:07.878Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/storage/v1/object/uploads/smartvideo/anonymous/1798736587657_p9w5j60h.mp4 net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T17:03:08.994Z",
+    "k": "http 404",
+    "v": "http://127.0.0.1:3641/api/timeline-llm"
+  },
+  {
+    "t": "2026-12-31T17:03:16.860Z",
+    "k": "before",
+    "v": {
+      "video": [
+        "0.50-4.00",
+        "4.00-8.50"
+      ],
+      "speech": [],
+      "raw": [
+        {
+          "id": "1cf38e59-6f67-4317-8b57-1e3c24b2ec97",
+          "start": 0.5,
+          "end": 4,
+          "locked": false
+        },
+        {
+          "id": "144d3ef4-91a6-40ff-8494-d94a4fa7fde7",
+          "start": 4,
+          "end": 8.5,
+          "locked": false
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-31T17:03:17.061Z",
+    "k": "\"Lock this scene's length\" when the window opens",
+    "v": false
+  },
+  {
+    "t": "2026-12-31T17:03:17.581Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-31T17:03:17.618Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3641/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T17:03:31.767Z",
+    "k": "fit panel",
+    "v": "Fit to the scene 3.5 s of room selected 2 clips (0.5–4.0 s) Video length Fixed: the video keeps its length Flexible: the last scene may grow to fit the line Lock this scene's length (never extend it) Fastest natural speech speed Never speed up 1.10× 1.25× (natural, default) 1.40× (hurried) 1.50× (fast) Speed override Automatic (only as much as needed) 1.00× (pitch kept) 1.10× (pitch kept) 1.20× (pitch kept) 1.30× (pitch kept) 1.50× (pitch kept) Stretch the sound if the voice cannot go faster Never stretch (pitch kept) Up to 1.10× (pitch kept) Up to 1.25× (default) (pitch kept) Up to 1.40× (pitch kept) Stretching uses SoundTouch (open source, LGPL-2.1, replaceable): licence. Longest the video may grow Not at all Up to 2 s longer Up to 5 s longer Up to 10 s longer If the line is longer than the picture Hold the last frame Play the video again Make the speech exactly this long (seconds, optional) Fitted: Sped up 1.25×, Stretched 1.25× (pitch kept), Scene extended 6.5 s · 3.5 s of room selected 2 clips (0.5–4.0 s). Speed 1.25x (limit 1.25x). Stretched 1.25x with the pitch kept (limit 1.25x). Last frame held 6.49s. This is an estimate: the voice speaks the line again at the new speed when you press Add, and a voice rarely shortens in exact proportion to its speed. The scene can end up a little longer than shown; the final figure is measured on the new audio. Timing not measured yet. Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything"
+  },
+  {
+    "t": "2026-12-31T17:03:31.767Z",
+    "k": "warnings",
+    "v": [
+      "5 s of room selected 2 clips (0.",
+      " Longest the video may grow Not at all Up to 2 s longer Up to 5 s longer Up to 10 s longer If the line is longer than the picture Hold the last frame Play the video again Make the speech exactly this long (seconds, optional) Fitted: Sped up 1.",
+      "5 s of room selected 2 clips (0.",
+      " The scene can end up a little longer than shown; the final figure is measured on the new audio."
+    ]
+  },
+  {
+    "t": "2026-12-31T17:03:32.232Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-31T17:03:32.281Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3641/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T17:04:42.990Z",
+    "k": "after",
+    "v": {
+      "video": [
+        "0.50-4.00",
+        "11.30-15.80",
+        "4.00-11.30"
+      ],
+      "speech": [
+        "0.50-11.32"
+      ],
+      "raw": [
+        {
+          "id": "1cf38e59-6f67-4317-8b57-1e3c24b2ec97",
+          "start": 0.5,
+          "end": 4,
+          "locked": false
+        },
+        {
+          "id": "144d3ef4-91a6-40ff-8494-d94a4fa7fde7",
+          "start": 11.3,
+          "end": 15.8,
+          "locked": false
+        },
+        {
+          "id": "bcd44a77-5755-4502-8091-d6c817be0b2e",
+          "start": 4,
+          "end": 11.3,
+          "locked": false
+        }
+      ]
+    }
+  }
+]

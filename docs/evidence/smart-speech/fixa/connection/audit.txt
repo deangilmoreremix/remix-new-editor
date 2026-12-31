@@ -1,0 +1,15 @@
+watched production modules: 193; reachable from the app: 193; unreachable: 0
+exit=0
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.12 /home/user/remix-new-editor/.claude/worktrees/fixa
+
+Warning: A vi.mock('../../src/components/demos/DemoRail.jsx') call in "/home/user/remix-new-editor/.claude/worktrees/fixa/src/test/setup.js" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.
+See: https://vitest.dev/guide/mocking/modules#how-it-works
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  16:46:02
+   Duration  14.32s (transform 258ms, setup 167ms, import 157ms, tests 25ms, environment 27.24s)
+
+Removed dead modules localAI/audio/editHistory.ts (no audio-edit undo UI; real undo lives in lib/outreach/editHistory.js) and localAI/face/VideoFaceTracker.ts (no importer) with videoFaceTracker.test.ts and the EditHistory test block.

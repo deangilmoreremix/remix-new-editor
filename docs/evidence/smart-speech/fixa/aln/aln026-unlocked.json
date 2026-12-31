@@ -1,0 +1,92 @@
+{
+  "mode": "unlocked",
+  "line": "Hi Sarah, welcome to Acme Dental. We have cared for local families for more than twenty years, and we would love to see you this week for a free whitening consultation, a gentle cleaning and a full checkup, so please call us today to book your visit.",
+  "before": {
+    "video": [
+      "0.50-4.00",
+      "4.00-8.50"
+    ],
+    "speech": [],
+    "raw": [
+      {
+        "id": "1cf38e59-6f67-4317-8b57-1e3c24b2ec97",
+        "start": 0.5,
+        "end": 4,
+        "locked": false
+      },
+      {
+        "id": "144d3ef4-91a6-40ff-8494-d94a4fa7fde7",
+        "start": 4,
+        "end": 8.5,
+        "locked": false
+      }
+    ]
+  },
+  "sceneLockBoxWhenOpened": false,
+  "sceneLockBoxAfterFlexible": false,
+  "fitPanel": "Fit to the scene 3.5 s of room selected 2 clips (0.5–4.0 s) Video length Fixed: the video keeps its length Flexible: the last scene may grow to fit the line Lock this scene's length (never extend it) Fastest natural speech speed Never speed up 1.10× 1.25× (natural, default) 1.40× (hurried) 1.50× (fast) Speed override Automatic (only as much as needed) 1.00× (pitch kept) 1.10× (pitch kept) 1.20× (pitch kept) 1.30× (pitch kept) 1.50× (pitch kept) Stretch the sound if the voice cannot go faster Never stretch (pitch kept) Up to 1.10× (pitch kept) Up to 1.25× (default) (pitch kept) Up to 1.40× (pitch kept) Stretching uses SoundTouch (open source, LGPL-2.1, replaceable): licence. Longest the video may grow Not at all Up to 2 s longer Up to 5 s longer Up to 10 s longer If the line is longer than the picture Hold the last frame Play the video again Make the speech exactly this long (seconds, optional) Fitted: Sped up 1.25×, Stretched 1.25× (pitch kept), Scene extended 6.5 s · 3.5 s of room selected 2 clips (0.5–4.0 s). Speed 1.25x (limit 1.25x). Stretched 1.25x with the pitch kept (limit 1.25x). Last frame held 6.49s. This is an estimate: the voice speaks the line again at the new speed when you press Add, and a voice rarely shortens in exact proportion to its speed. The scene can end up a little longer than shown; the final figure is measured on the new audio. Timing not measured yet. Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything",
+  "windowText": [
+    "5 s of room selected 2 clips (0.",
+    " Longest the video may grow Not at all Up to 2 s longer Up to 5 s longer Up to 10 s longer If the line is longer than the picture Hold the last frame Play the video again Make the speech exactly this long (seconds, optional) Fitted: Sped up 1.",
+    "5 s of room selected 2 clips (0.",
+    " The scene can end up a little longer than shown; the final figure is measured on the new audio."
+  ],
+  "qualityCheck": "Quality check: the speech you just added 8 passed · 1 to look at · 2 not checked No contact is selected for the preview, so any {{placeholder}} counts as unfilled. Checked against the timeline as it is now. ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. – Recipient named correctly. Not checked. No recipient or business name was given, so the video tex",
+  "status": "Added 10.82 s of narration (measured from the audio); the scene is 7.30 s longer, later clips moved by the same amount. After adding: the line ends at 11.32 s, 0.00 s before its scene ends (11.30 s). It fits.",
+  "after": {
+    "video": [
+      "0.50-4.00",
+      "11.30-15.80",
+      "4.00-11.30"
+    ],
+    "speech": [
+      "0.50-11.32"
+    ],
+    "raw": [
+      {
+        "id": "1cf38e59-6f67-4317-8b57-1e3c24b2ec97",
+        "start": 0.5,
+        "end": 4,
+        "locked": false
+      },
+      {
+        "id": "144d3ef4-91a6-40ff-8494-d94a4fa7fde7",
+        "start": 11.3,
+        "end": 15.8,
+        "locked": false
+      },
+      {
+        "id": "bcd44a77-5755-4502-8091-d6c817be0b2e",
+        "start": 4,
+        "end": 11.3,
+        "locked": false
+      }
+    ]
+  },
+  "scene1": {
+    "startBefore": 0.5,
+    "endBefore": 4,
+    "startAfter": 0.5,
+    "endAfter": 4
+  },
+  "videoEndBefore": 8.5,
+  "videoEndAfter": 15.8,
+  "videoClipsBefore": 2,
+  "videoClipsAfter": 3,
+  "sceneTwoStartBefore": 4,
+  "sceneTwoStartAfter": 11.3,
+  "boundaryMoved": true,
+  "speechLen": 10.816,
+  "hosts": [
+    "",
+    "127.0.0.1:3641",
+    "cdn.jsdelivr.net",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev"
+  ],
+  "paid": []
+}

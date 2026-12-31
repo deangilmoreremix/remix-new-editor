@@ -1,0 +1,87 @@
+{
+  "mode": "locked",
+  "line": "Hi Sarah, welcome to Acme Dental. We have cared for local families for more than twenty years, and we would love to see you this week for a free whitening consultation, a gentle cleaning and a full checkup, so please call us today to book your visit.",
+  "before": {
+    "video": [
+      "0.50-4.00 LOCKED",
+      "4.00-8.50"
+    ],
+    "speech": [],
+    "raw": [
+      {
+        "id": "e5940cb6-3a16-4fad-98b8-3db59f0f73ff",
+        "start": 0.5,
+        "end": 4,
+        "locked": true
+      },
+      {
+        "id": "b15d2457-e919-4667-9cc9-a6a6c1fa7f46",
+        "start": 4,
+        "end": 8.5,
+        "locked": false
+      }
+    ]
+  },
+  "sceneLockBoxWhenOpened": true,
+  "sceneLockBoxAfterFlexible": true,
+  "fitPanel": "Fit to the scene 3.5 s of room selected 2 clips (0.5–4.0 s) Video length Fixed: the video keeps its length Flexible: the last scene may grow to fit the line Lock this scene's length (never extend it) Fastest natural speech speed Never speed up 1.10× 1.25× (natural, default) 1.40× (hurried) 1.50× (fast) Speed override Automatic (only as much as needed) 1.00× (pitch kept) 1.10× (pitch kept) 1.20× (pitch kept) 1.30× (pitch kept) 1.50× (pitch kept) Stretch the sound if the voice cannot go faster Never stretch (pitch kept) Up to 1.10× (pitch kept) Up to 1.25× (default) (pitch kept) Up to 1.40× (pitch kept) Stretching uses SoundTouch (open source, LGPL-2.1, replaceable): licence. Make the speech exactly this long (seconds, optional) Needs review: Narration is 6.42s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 6.5s longer (the length is fixed now). Or shorten the line by about 65% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. Speed 1.25x (limit 1.25x). Stretched 1.25x with the pitch kept (limit 1.25x). Narration is 6.42s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 6.5s longer (the length is fixed now). Or shorten the line by about 65% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if ",
+  "windowText": [
+    "5 s of room selected 2 clips (0.",
+    "42s longer than the scene after every allowed adjustment.",
+    " Nothing was cut off.",
+    " Or approve the overflow by hand if the line is allowed to run past the scene.",
+    "42s longer than the scene after every allowed adjustment.",
+    " Nothing was cut off."
+  ],
+  "qualityCheck": "Quality check: the speech you just added 8 passed · 1 to look at · 2 not checked No contact is selected for the preview, so any {{placeholder}} counts as unfilled. Checked against the timeline as it is now. ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. – Recipient named correctly. Not checked. No recipient or business name was given, so the video tex",
+  "status": "1 scene locked: not moved, trimmed, split or lengthened. Added 10.84 s of narration (measured from the audio). After adding: the line ends at 11.34 s, 7.34 s after its scene ends (4.00 s). Check it.",
+  "after": {
+    "video": [
+      "0.50-4.00 LOCKED",
+      "4.00-8.50"
+    ],
+    "speech": [
+      "0.50-11.34"
+    ],
+    "raw": [
+      {
+        "id": "e5940cb6-3a16-4fad-98b8-3db59f0f73ff",
+        "start": 0.5,
+        "end": 4,
+        "locked": true
+      },
+      {
+        "id": "b15d2457-e919-4667-9cc9-a6a6c1fa7f46",
+        "start": 4,
+        "end": 8.5,
+        "locked": false
+      }
+    ]
+  },
+  "scene1": {
+    "startBefore": 0.5,
+    "endBefore": 4,
+    "startAfter": 0.5,
+    "endAfter": 4
+  },
+  "videoEndBefore": 8.5,
+  "videoEndAfter": 8.5,
+  "videoClipsBefore": 2,
+  "videoClipsAfter": 2,
+  "sceneTwoStartBefore": 4,
+  "sceneTwoStartAfter": 4,
+  "boundaryMoved": false,
+  "speechLen": 10.842,
+  "hosts": [
+    "",
+    "127.0.0.1:3641",
+    "cdn.jsdelivr.net",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev"
+  ],
+  "paid": []
+}
