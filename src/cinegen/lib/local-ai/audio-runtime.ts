@@ -171,9 +171,40 @@ const withAbort = <T,>(p: Promise<T>, signal: AbortSignal): Promise<T> => {
 type KokoroAudio = { audio: Float32Array; sampling_rate: number };
 type KokoroLike = {
   generate(text: string, o: { voice: string; speed: number }): Promise<KokoroAudio>;
-  tokenizer?: (text: string, o: { truncation: boolean }) => { input_ids: unknown };
+  tokenizer?: (text: string, o: { truncation: boolean }) => { input_ids: unknown } | Promise<{ input_ids: unknown }>;
   generate_from_ids?(ids: unknown, o: { voice: string; speed: number }): Promise<KokoroAudio>;
 };
+
+/**
+ * Kokoro in its own worker. The ONNX runtime's WebAssembly memory never shrinks while its thread lives (and its proxy worker could not be ended
+ * without breaking the next load), so releasing the voice here ENDS the worker: the browser then gives all of it back. The object looks like
+ * kokoro-js's KokoroTTS for kokoroRuntime; phonemes are tokenised inside the worker.
+ */
+function kokoroInWorker(repo: string, dtype: string, device: string, track: (e: unknown) => void, signal: AbortSignal): Promise<KokoroLike & { model: { dispose: () => Promise<void> } }> {
+  const worker = new Worker(new URL('../../../lib/editor/ml/kokoroSession.worker.js', import.meta.url), { type: 'module' });
+  let seq = 0; const pending = new Map<number, { ok: (v: never) => void; fail: (e: unknown) => void; on?: (e: unknown) => void }>();
+  const end = (why: unknown) => { worker.terminate(); for (const p of pending.values()) p.fail(why); pending.clear(); };
+  worker.onmessage = ({ data }: MessageEvent) => {
+    const p = pending.get(data.id); if (!p) return;
+    if (data.type === 'progress') { p.on?.(data.event); return; }
+    pending.delete(data.id);
+    if (data.type === 'done') p.ok(data.result); else p.fail(data.bare ? data.message : new Error(data.message));
+  };
+  worker.onerror = (e) => end(new Error(e.message || 'The voice worker stopped.'));
+  const call = <T,>(msg: Record<string, unknown>, on?: (e: unknown) => void) => new Promise<T>((ok, fail) => { const id = ++seq; pending.set(id, { ok: ok as never, fail, on }); worker.postMessage({ id, ...msg }); });
+  const onAbort = () => end(aborted());
+  if (signal.aborted) { end(aborted()); return Promise.reject(aborted()); }
+  signal.addEventListener('abort', onAbort, { once: true });
+  const spoken = (r: { audio: Float32Array; sampling_rate: number }) => r;
+  return call({ op: 'load', repo, dtype, device }, track).then(() => { signal.removeEventListener('abort', onAbort); return {
+    generate: (text: string, o: { voice: string; speed: number }) => call<KokoroAudio>({ op: 'generate', text, voice: o.voice, speed: o.speed }).then(spoken),
+    // the phonemes travel instead of the token ids (a tensor cannot cross threads); generate_from_ids tokenises them in the worker
+    tokenizer: (phonemes: string) => ({ input_ids: phonemes }),
+    generate_from_ids: (phonemes: unknown, o: { voice: string; speed: number }) => call<KokoroAudio>({ op: 'generateFromPhonemes', phonemes, voice: o.voice, speed: o.speed }).then(spoken),
+    model: { dispose: async () => { end(new Error('The voice was released.')); } },
+  }; }, (e) => { signal.removeEventListener('abort', onAbort); worker.terminate(); throw e; });
+}
+const kokoroWorkerOn = () => { try { return typeof Worker !== 'undefined' && localStorage.getItem('remix.models.kokoroWorker') !== '0'; } catch { return typeof Worker !== 'undefined'; } };
 export function kokoroRuntime(tts: KokoroLike & { model?: { dispose?: () => Promise<void> } }): ModelRuntime {
   return {
     async generate(req: GenerateRequest, io): Promise<RawAudio> {
@@ -190,7 +221,7 @@ export function kokoroRuntime(tts: KokoroLike & { model?: { dispose?: () => Prom
           if (!tts.tokenizer || !tts.generate_from_ids) throw new ManagerError('failed', 'This Kokoro build cannot speak from phonemes.');
           const { phonemize } = await import('../../../lib/editor/agent/kokoroPhonemizer.js');
           const ph = await phonemize(part, req.voice, { signal: io.signal });
-          a = await tts.generate_from_ids(tts.tokenizer(ph, { truncation: true }).input_ids, { voice: req.voice, speed: req.speed });
+          a = await tts.generate_from_ids((await tts.tokenizer(ph, { truncation: true })).input_ids, { voice: req.voice, speed: req.speed });
         } else {
           // Japanese / Mandarin voice: the JavaScript front end (lazy worker + dictionary, asked before its download) makes the phonemes
           if (!tts.tokenizer || !tts.generate_from_ids) throw new ManagerError('failed', 'This Kokoro build cannot speak from phonemes.');
@@ -198,7 +229,7 @@ export function kokoroRuntime(tts: KokoroLike & { model?: { dispose?: () => Prom
           const pieces: Float32Array[] = []; let rate = 24000;
           for (const ph of await phonemizeJaZh(part, req.voice, { signal: io.signal })) {
             if (io.signal.aborted) throw aborted();
-            const r = await tts.generate_from_ids(tts.tokenizer(ph, { truncation: true }).input_ids, { voice: req.voice, speed: req.speed });
+            const r = await tts.generate_from_ids((await tts.tokenizer(ph, { truncation: true })).input_ids, { voice: req.voice, speed: req.speed });
             rate = r.sampling_rate; pieces.push(r.audio, new Float32Array(Math.round(rate * 0.12)));
           }
           a = { audio: concatSamples(pieces), sampling_rate: rate };
@@ -224,6 +255,7 @@ function loadAudioModelOn(m: AudioModel, device: 'webgpu' | 'wasm', io: { signal
   return withAbortableFetch(io.signal, async () => {
     const track = progressTracker(m, io.onProgress);
     if (m.loader.kind === 'kokoro') {
+      if (kokoroWorkerOn()) return kokoroRuntime(await kokoroInWorker(m.loader.repo, m.loader.dtype as string, device, track as never, io.signal));
       const { KokoroTTS } = await import('kokoro-js');
       await transformers();
       // kokoro-js runs on its own nested Transformers.js 3.x (its own ONNX runtime), not the app's 4.x copy, and its exported `env` only has `wasmPaths`:

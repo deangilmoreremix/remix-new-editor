@@ -1,0 +1,57 @@
+{
+  "analyzeSec": 181.045,
+  "dubSec": 181.081,
+  "segTexts": [
+    "Hi Sarah, welcome to ACME Dental, casual your appointment today."
+  ],
+  "perLanguage": {
+    "es": {
+      "lines": [
+        "Hola Sarah, bienvenida a ACME Dental, casualmente tu cita de hoy."
+      ],
+      "probe": {
+        "v": "h264",
+        "a": "aac",
+        "w": 1080,
+        "h": 1080,
+        "duration": 12.027959
+      },
+      "vol": {
+        "mean": -26.8,
+        "max": -5.8
+      },
+      "videoStreamCopied": true,
+      "whisper": {
+        "lang": "es__es",
+        "similarity": 0.9,
+        "expected": "Hola Sarah, bienvenida a ACME Dental, casualmente tu cita de hoy.",
+        "heard": "Hola Sara, bienvenida a Kminental, casualmente tu cita de hoy.",
+        "id": "es"
+      }
+    },
+    "fr": {
+      "lines": [
+        "Bonjour Sarah, bienvenue chez ACME Dental, rendez-vous décontracté."
+      ],
+      "probe": {
+        "v": "h264",
+        "a": "aac",
+        "w": 1080,
+        "h": 1080,
+        "duration": 12.027959
+      },
+      "vol": {
+        "mean": -25.9,
+        "max": -6
+      },
+      "videoStreamCopied": true,
+      "whisper": {
+        "lang": "fr__fr",
+        "similarity": 0.98,
+        "expected": "Bonjour Sarah, bienvenue chez ACME Dental, rendez-vous décontracté.",
+        "heard": "Bonjour Sarah, bienvenue chez Zacme Dental. Rendez-vous décontracté.",
+        "id": "fr"
+      }
+    }
+  }
+}
