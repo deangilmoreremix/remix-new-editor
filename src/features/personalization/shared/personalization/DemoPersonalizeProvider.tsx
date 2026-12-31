@@ -112,6 +112,7 @@ import { importedAssetName } from './profileSuggestions'
 import { combineSameSite } from './profileMerge'
 import { jobFlagsFromStatus, NO_JOB_FLAGS, type DiscoveryJobFlags } from './discoveryJobNotes'
 import { assetsFromRefs, hostOf, refsFromAssets, restoreAssetRefs, restoreProfile, snapshotForSave, type RequestScope, type SavedBusinessProfile } from './savedProfile'
+import { pickForWebsite } from './businessIdentity'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
@@ -1919,6 +1920,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [businessSearchError, setBusinessSearchError] = useState<string | null>(null)
   const [businessSearchQuery, setBusinessSearchQuery] = useState<{ niche: string; location: string; radiusMiles: number } | null>(null)
   const [selectedBusiness, setSelectedBusiness] = useState<BusinessDiscoveryRecord | null>(null)
+  const selectedBusinessRef = useRef(selectedBusiness)
+  selectedBusinessRef.current = selectedBusiness
   const [websiteLookup, setWebsiteLookup] = useState<WebsiteLookupState>({ status: 'idle' })
   // The business the latest lookup belongs to, so a slow answer for a
   // previously selected business never lands on the current one.
@@ -5715,7 +5718,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     //     the OpenStreetMap record when the visitor picked a business, or from
     //     the pasted URL itself when they arrived with one. There is no second
     //     mapping, so both paths fill the same fields with the same rules.
-    selectBusiness(options?.business || businessRecordFromWebsite(website))
+    selectBusiness(options?.business || { ...businessRecordFromWebsite(website), picked: pickForWebsite(selectedBusinessRef.current, website) })
     autoImportPendingRef.current = true
     autoImportHoldSinceRef.current = null // a new business starts a fresh wait
     const workflowSession = businessSessionRef.current

@@ -108,7 +108,7 @@ export function Timeline({
     onChange(layer.id, applyTimelineEdit(layer, part, step, duration))
   }
 
-  const handle: React.CSSProperties = { position: 'absolute', top: 0, bottom: 0, width: 8, padding: 0, border: 'none', background: 'rgba(255,255,255,.55)', cursor: 'ew-resize', zIndex: 2, touchAction: 'none' }
+  const handle: React.CSSProperties = { position: 'absolute', top: 0, bottom: 0, width: 8, padding: 0, border: 'none', borderRadius: 5, background: 'rgba(255,255,255,.55)', cursor: 'ew-resize', zIndex: 2, touchAction: 'none' }
 
   return (
     <div data-testid="timeline" role="group" aria-label="Timeline" style={{ display: 'flex', flexDirection: 'column', gap: 4, border: `1px solid ${C.border}`, borderRadius: 12, padding: '8px 10px', background: C.panelSoft }}>
@@ -142,7 +142,7 @@ export function Timeline({
               </span>
               <div data-testid="timeline-track" style={{ position: 'relative', height: 22, background: 'rgba(255,255,255,.04)', borderRadius: 6 }}>
                 <div data-testid="timeline-bar" data-layer-id={layer.id} data-start={start} data-end={layer.endFrame === undefined ? '' : end}
-                  style={{ position: 'absolute', top: 0, bottom: 0, left: `${left}%`, width: `${width}%`, borderRadius: 6, background: selected ? C.cyanSoft : 'rgba(255,255,255,.12)', border: `1px solid ${selected ? C.cyan : C.borderStrong}`, boxSizing: 'border-box', overflow: 'hidden' }}>
+                  style={{ position: 'absolute', top: 0, bottom: 0, left: `${left}%`, width: `${width}%`, borderRadius: 6, background: selected ? C.cyanSoft : 'rgba(255,255,255,.12)', border: `1px solid ${selected ? C.cyan : C.borderStrong}`, boxSizing: 'border-box' }}>
                   <button type="button" role="slider" aria-label={`${name} starts at ${formatSeconds(start, fps)}`} aria-valuemin={0} aria-valuemax={duration - 1} aria-valuenow={start}
                     aria-valuetext={formatSeconds(start, fps)} data-testid="timeline-start"
                     onPointerDown={(e) => begin(e, layer, 'start')} onKeyDown={(e) => key(e, layer, 'start')} style={{ ...handle, left: 0 }} />
