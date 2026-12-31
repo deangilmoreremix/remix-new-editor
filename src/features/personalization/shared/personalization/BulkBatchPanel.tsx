@@ -154,7 +154,7 @@ export function BulkBatchPanel({ store, engine, onOpenProject, pollMs = 1500, ma
         // A batch the host could not re-open (its master video was deleted) would otherwise sit at "rendering or waiting" for ever.
         const stuck = v.rendering + v.waiting > 0 && engine && !engine.control.has(v.batchId) ? engine.problem?.(v.batchId) ?? null : null
         return (
-          <details key={v.batchId} open={index === 0} data-bulk-batch={v.batchId} style={{ marginBottom: 4 }}>
+          <details key={v.batchId} open={index === 0 || ((resumable || waitingLine) && !stuck)} data-bulk-batch={v.batchId} style={{ marginBottom: 4 }}>
             <summary style={{ cursor: 'pointer', color: '#e4e4e7' }}>
               Bulk Create batch {new Date(v.createdAt).toLocaleString()}: <span data-count="projects">{v.projects} projects created</span> · <span data-count="rendered">{v.rendered} videos rendered</span>
               {v.rendering + v.waiting > 0 ? ` · ${v.rendering + v.waiting} ${stuck ? 'cannot continue' : 'rendering or waiting'}` : ''}{v.awaiting > 0 ? ` · ${v.awaiting} not rendered yet` : ''}

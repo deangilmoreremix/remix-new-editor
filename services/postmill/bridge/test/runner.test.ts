@@ -137,6 +137,9 @@ describe('unauthenticated or invalid commands never reach the exporter', () => {
     const rig = await makeRig({ maxRows: 2 });
     await startedBatch(rig, startPayload({ rows: rows(3) }));
     expect(errors(rig)).toEqual(['too-many-rows']);
+    // plain words: how many rows were given, the limit, and what to do; nothing was created or rendered
+    expect(rig.posted.find((m) => m.message.type === 'error')?.message.payload.message).toBe('Your file has 3 rows. Personalized video batches are limited to 2 rows. Split the file into smaller files and run them one after another.');
+    expect(rig.exporter.calls).toHaveLength(0);
     const rig2 = await makeRig();
     await startedBatch(rig2, startPayload({ masterId: 'nope' }));
     expect(errors(rig2)).toEqual(['unknown-master']);

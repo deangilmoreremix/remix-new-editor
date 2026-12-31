@@ -365,7 +365,7 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
     const to = { target, appId: message.appId, batchId: message.batchId };
     if (batches.has(message.batchId)) return sendError(to, 'batch-exists', 'This batch was already started.');
     if ([...batches.values()].some((b) => b.running || b.saving)) return sendError(to, 'busy', 'Another batch is rendering. Wait for it to finish or cancel it.');
-    if (p.rows.length > maxRows) return sendError(to, 'too-many-rows', `At most ${maxRows} rows per batch.`);
+    if (p.rows.length > maxRows) return sendError(to, 'too-many-rows', `Your file has ${p.rows.length} rows. Personalized video batches are limited to ${maxRows} rows. Split the file into smaller files and run them one after another.`);
     if (!rt.masters.some((m) => m.id === p.masterId)) return sendError(to, 'unknown-master', 'That master video is not available.');
 
     const master = await rt.resolveMaster(p.masterId, message.appId);

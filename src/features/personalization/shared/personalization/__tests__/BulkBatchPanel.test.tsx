@@ -95,6 +95,17 @@ describe('BulkBatchPanel', () => {
     expect(engine.resume).toHaveBeenCalledWith('b1')
   })
 
+  it('an older unfinished batch is opened so its Resume button is in sight, not hidden in a collapsed section', async () => {
+    const newest = { ...batch([item(0, 'rendering')], [project(0)], { batchId: 'b-new' }), updatedAt: 9 }
+    const older = { ...batch([item(0, 'queued')], [project(0)], { batchId: 'b-old' }), updatedAt: 2 }
+    const store = { listBatches: async () => [{ batchId: 'b-new', updatedAt: 9, projects: 1 }, { batchId: 'b-old', updatedAt: 2, projects: 1 }], loadBatch: async (id: string) => (id === 'b-new' ? newest : older) }
+    const engine = heldEngine({ busy: vi.fn(() => true), running: vi.fn((id: string) => id === 'b-new') })
+    const { el } = await mount(store, engine)
+    const sections = [...el.querySelectorAll('details')]
+    expect(sections.map((d) => d.open)).toEqual([true, true])
+    expect(sections[1].querySelector('button[data-batch-resume]')).toBeTruthy()
+  })
+
   it('shows a Waiting line (and a way to cancel waiting) for a batch lined up behind the one that renders, and no Resume for the one that renders', async () => {
     const waiting = batch([item(0, 'queued')], [project(0)], { batchId: 'b2' })
     const engine = heldEngine({ busy: vi.fn(() => true), queued: vi.fn((id: string) => id === 'b2') })
