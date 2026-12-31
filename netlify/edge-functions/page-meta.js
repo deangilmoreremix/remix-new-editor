@@ -12,6 +12,8 @@
  *    instead of overriding them, so framing headers are rewritten here. Only
  *    the embed variant is relaxed; a normal page stays unframeable.
  */
+import { thumbnailOf, trustedThumbnail, trustedImageHosts } from './lib/previewThumb.js';
+
 const ID = /^[A-Za-z0-9_-]{8,32}$/;
 // A custom link name (VP-105): lowercase letters, digits and single hyphens, 3-60 characters. Looked up on the `slug` column.
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -40,19 +42,9 @@ const plain = (s) => String(s ?? '')
   .replace(/\{\{[^{}]*\}\}|\{\{[^{}]*$|\{\{|\}\}/g, '')
   .replace(/\[\[|\]\]/g, '').replace(/\s+/g, ' ').replace(/ +([,.!?;:])/g, '$1').trim();
 
-// A personal link's own thumbnail (VO-10 slice C): the same rules as variantThumbnail in src/lib/landingPages/enhance/variants.js (kept inline: edge functions import
-// nothing from src). A plain https still, at most 2048 characters (a longer one is refused, never cut), no credentials or secret in the address, never an animated GIF.
+// A personal link's own thumbnail (VO-10 slice C): the rules live in ./lib/previewThumb.js (https only, at most 2048 characters, no credentials or secret in the address, never an animated GIF).
 const CONTACT_ID = /^[A-Za-z0-9_-]{6,40}$/;
-const SECRET_QUERY = /[?&#](token|key|secret|sig|signature|password|apikey|access_token)=/i;
-export function thumbnailOf(v) {
-  if (typeof v !== 'string' || v.length > 2048 || !/^https:\/\/[^\s"'<>()\\]+$/i.test(v) || SECRET_QUERY.test(v)) return '';
-  try {
-    const u = new URL(v);
-    // Parameter names are checked after percent-decoding (`?%74oken=` is `token`), query and fragment alike (mirrors variantThumbnail in enhance/variants.js).
-    const names = [...u.searchParams.keys(), ...new URLSearchParams(String(u.hash || '').replace(/^#/, '')).keys()];
-    return u.username || u.password || /\.gif$/i.test(u.pathname) || names.some((k) => /^(token|key|secret|sig|signature|password|apikey|access_token)$/i.test(k.trim())) ? '' : v;
-  } catch { return ''; }
-}
+export { thumbnailOf };
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 // Public metadata must not carry an email address or a phone number (mirrors stripPii in src/lib/landingPages/enhance/publishing.js).
@@ -93,12 +85,14 @@ async function fetchRow(base, key, filter) {
  * contact that is on that page, and nothing for a revoked, held or unknown link). Best-effort: any failure gives the page's own picture.
  */
 async function personalThumbnail(origin, pageId, contactId) {
+  const hosts = trustedImageHosts({ supabaseUrl: Netlify.env.get('VITE_SUPABASE_URL') || Netlify.env.get('SUPABASE_URL') || '', origin });
   try {
     if (!ID.test(String(pageId || '')) || !CONTACT_ID.test(String(contactId || ''))) return '';
     const res = await fetch(`${origin}/.netlify/functions/landing-pages-server`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'contact', pageId, contactId }), signal: AbortSignal.timeout(2500) });
     if (!res.ok) return '';
     const body = await res.json();
-    return thumbnailOf(body?.variant?.poster);
+    // The owner-approved personal page's own poster first, else the picture the campaign made for this contact (the contact row's `image`, stored from the campaign link's thumbnail).
+    return trustedThumbnail(body?.variant?.poster, hosts) || trustedThumbnail(body?.tokens?.image, hosts);
   } catch { return ''; }
 }
 
