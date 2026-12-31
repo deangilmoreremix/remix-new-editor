@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "project_id": "smartvid-bundle-webinar",
+  "decisions": [
+    {
+      "decision_id": "d-001",
+      "stage": "idea",
+      "category": "pipeline_selection",
+      "subject": "Production pipeline",
+      "options_considered": [
+        {
+          "option_id": "hybrid",
+          "label": "hybrid",
+          "score": 0.9,
+          "reason": "Screen recordings and owner footage plus designed overlays and narration"
+        },
+        {
+          "option_id": "screen-demo",
+          "label": "screen-demo",
+          "score": 0.5,
+          "reason": "Covers the app walkthrough only",
+          "rejected_because": "No room for the sales story and b-roll"
+        }
+      ],
+      "selected": "hybrid",
+      "reason": "Source footage anchored with support layers",
+      "user_approved": false
+    }
+  ]
+}

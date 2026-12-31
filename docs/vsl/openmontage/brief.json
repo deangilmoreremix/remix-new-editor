@@ -1,0 +1,53 @@
+{
+  "version": "1.0",
+  "title": "SmartVideo AI bundle webinar replay",
+  "hook": "Grab a pen and write down the name of one business you'd love to work with.",
+  "key_points": [
+    "Find a business and make the video theirs",
+    "Create what they ask for next",
+    "Get it seen and get paid",
+    "Use the AI agents",
+    "Finish and publish",
+    "Bundle $397 one time against $545 separately; monthly page $49.97 for the four upgrades"
+  ],
+  "cta": "Click the button below",
+  "tone": "Energetic, plain-spoken recorded training; no fake live audience, chat or countdown",
+  "style": "Current approved look: dark ground, lime accent, bold headlines, burned-in captions",
+  "target_audience": "People selling video to local businesses, and business owners",
+  "target_platform": "generic",
+  "target_duration_seconds": 3000,
+  "reference_material": [
+    "docs/vsl/b1-bundle-webinar-script.md",
+    "Current bundle videos (54 and 53 minutes)",
+    "Owner muapi footage and completed app recordings"
+  ],
+  "metadata": {
+    "anchor_medium": "screen_recording",
+    "source_inventory": [
+      "app screen recordings and tours",
+      "owner muapi video and images",
+      "approved script"
+    ],
+    "support_layers": [
+      "narration (Kokoro am_michael)",
+      "captions",
+      "headlines and price cards",
+      "music",
+      "owner b-roll"
+    ],
+    "deliverable_mix": [
+      "lifetime bundle 16:9",
+      "monthly-page variant 16:9"
+    ],
+    "missing_capabilities": [
+      "No Kokoro tool in OpenMontage TTS; keeping the approved voice needs a custom script"
+    ],
+    "fallback_policy": "No voice, runtime or provider change without owner approval; no paid generation without OK",
+    "fixes_from_review": [
+      "Silent feature-list screens up to 29 s",
+      "Small app text on phones",
+      "Audio peaks above limit",
+      "Monthly variant shows front-end material"
+    ]
+  }
+}
