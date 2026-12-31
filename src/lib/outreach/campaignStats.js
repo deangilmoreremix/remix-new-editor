@@ -11,6 +11,11 @@ const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 export const NOT_MEASURED = 'Not measured';
 export const isMeasured = (v) => v !== null && v !== undefined && v !== '' && typeof v !== 'boolean' && Number.isFinite(Number(v));
 export const measuredText = (v) => (isMeasured(v) ? String(v) : NOT_MEASURED);
+// With no campaigns at all there is nothing to measure: say so, instead of "Not measured" (which means the numbers of existing
+// campaigns could not be loaded). `campaignCount` is how many campaigns exist; a real 0 still shows as 0, and with campaigns present
+// (loaded or not) the text is exactly measuredText.
+export const NO_CAMPAIGNS = 'No campaigns yet';
+export const totalText = (v, campaignCount) => (isMeasured(v) ? String(v) : Number(campaignCount) === 0 ? NO_CAMPAIGNS : NOT_MEASURED);
 export const QUARTILES = Object.freeze([25, 50, 75, 100]);
 
 /**

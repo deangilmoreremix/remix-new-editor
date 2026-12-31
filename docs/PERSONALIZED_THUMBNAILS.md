@@ -89,7 +89,7 @@ Rendering time only. Uploads, website discovery and hosting are not included and
 
 ## Browser support
 
-| Feature | Chromium (tested) | Firefox / Safari / Edge (not tested here) |
+| Feature | Chromium (tested) | Firefox 155 and WebKit (tested, see below); real Safari and Edge (not tested) |
 | --- | --- | --- |
 | Canvas rendering, PNG/JPEG export | works | expected to work |
 | WebP export | works | Safari may fall back to PNG |
@@ -100,6 +100,34 @@ Rendering time only. Uploads, website discovery and hosting are not included and
 | EXIF-rotated photos | upright natively (checked) | upright in current releases |
 
 Production build (`vite build`) passes. The wider test run has two failures that also fail on the starting commit.
+
+## Firefox and WebKit, run through the real designer
+
+The same real-browser scripts in `tests/e2e/thumbnail-demo/` now run in three engines. Pick one with `BROWSER=chromium|firefox|webkit` (Chromium is the default), for example `BROWSER=firefox node tests/e2e/thumbnail-demo/canvas.mjs --out /some/dir`. The engines are Playwright's own builds: **Firefox 155**, and **WebKit** (the engine Safari is built on, reporting a Safari 26 user agent). WebKit is **not Safari**: Safari has its own release schedule, media stack and settings, so this is engine evidence, not a Safari sign-off. Edge was not run (it is Chromium-based).
+
+| Script (what it checks) | Chromium | Firefox 155 | WebKit |
+| --- | --- | --- | --- |
+| `engine.mjs`: Outreach and Designer parity, render worker, GIF (valid, loops, first frame), no hang | pass | pass | pass |
+| `engine-prod.mjs`: the **production build's** render worker draws the same pixels as the page (5 templates, 1280x720) | pass (tiny anti-aliasing differences, mean 0.05 or less) | pass, 0 differing pixels | pass, 0 differing pixels |
+| `templates.mjs` (custom templates, bulk, library) | 40/40 | 40/40 | 40/40 |
+| `templates30.mjs` (all 30 layouts, 5 wordings, no clipped text) | 8/8 | 8/8 | 8/8 |
+| `frames.mjs` (best-frame picker, first and last frame) | 33/33 | 33/33 | 33/33 |
+| `gifremote.mjs` (GIF through the real UI with remote pictures) | 22/22 | 22/22 | 22/22 |
+| `canvas.mjs` (selection, groups, snapping, zoom, pan, shortcuts, export holds no editor controls) | 61/61 | 54/54 | 54/54 |
+| `assets.mjs` (website pictures and facts, crop, roles, approve and reject) | 40/40 | 40/40 | 40/40 |
+| `brand.mjs` (branding modes, palette, presets) | 51/51 | 51/51 | 51/51 |
+| `annotate.mjs` (device frames, arrows, scrolling and pulsing GIFs) | 43/43 | 43/43 | 43/43 |
+| `email.mjs` (snippet, click opens that contact's own page, hostile names escaped) | pass | pass | pass |
+| `credits.mjs` (30 templates and email GIFs with no hosted or AI request) | 1/1 | 1/1 | 1/1 |
+| `bulk.mjs` (6, 10 and 100 contacts, retry, bounded concurrency) | pass, 100 in 0.87 s | pass, 100 in 0.8 s | pass, 100 in 1.69 s |
+| `cutout.mjs` (free background removal, no outside request) | 1/1 | **not run: no WebGL here** (see below) | 1/1 |
+
+What these runs found and what changed because of them:
+
+- **Safari-engine video frames were blank.** A `<video>` that is not in the page draws as all-zero pixels onto a canvas in WebKit, so the GIF's video frames were all the same picture. The frame grabbers now keep their off-screen video in the page, hidden (`attachHidden` in `src/lib/thumbnailCore/video.js`, used by the Outreach grabber and by the Designer's best-frame scan) and remove it when done. After the change the real GIF has six different frames in all three engines.
+- **No WebGL means no cut-out and no face checks, and the page now says so plainly.** MediaPipe's browser runtime draws through WebGL even with its CPU delegate. Headless Firefox in this container has no WebGL, so the presenter cut-out cannot run there. The Designer now shows "The cut-out needs WebGL, which this browser has turned off or does not offer. Turn on hardware acceleration in the browser settings, or use Chrome, Edge or Safari." instead of the runtime's internal error, and the button works again afterwards. When every face check fails the best-frame scan says "Face checks are not available in this browser: frames were ranked by sharpness, light and contrast" instead of presenting picks as if faces had been checked. `cutout.mjs` and the cut-out step of `assets.mjs` check exactly this in a browser without WebGL and print a `SKIP`/`NOTE` line; the background removal itself was **not** verified in Firefox.
+- **Test-only gaps, not product defects.** WebKit reports a worker script error from the Vite dev server's unstripped TypeScript worker as a page error; the production build strips it, and `engine-prod.mjs` runs that build. WebKit's `ImageDecoder` reports a loop-forever GIF as repetition count -1 (the GIF's own bytes say loop forever; the test accepts -1 in WebKit only). The first-visit product tour overlay swallowed the email test's click in a fresh WebKit profile (the test now switches the tour off the way the others do). The pan check in Firefox started with the view already scrolled to its bottom edge, so it could not move further down; the test now allows for that and still checks the horizontal move exactly. The scrolling-website GIF check ignores a few stray pixels from palette rounding.
+- **Not run outside Chromium:** the touch-gesture section of `canvas.mjs` (it drives the Chrome DevTools Protocol, which only Chromium offers), the signed-in, Supabase-backed flows, and anything needing a real phone.
 
 ## WebKit engine check (WebKitGTK, not Safari)
 
@@ -129,7 +157,7 @@ Checking the deployed discovery service (`personalization-discovery`, the websit
 
 ## Known limits
 
-- **Firefox: not tested** (the sandbox cannot download it: every Mozilla host is refused). **Safari: not tested**; WebKitGTK (the WebKit engine, not Safari) was tested, see the WebKit section above. Edge and real phones: not tested. Chromium phone/tablet widths were checked by emulation.
+- **Firefox 155 and Playwright's WebKit** ran the real-designer scripts (section above); **real Safari, Edge and real phones were not tested**. WebKitGTK was also checked earlier with a separate harness (WebKit section below). Headless Firefox here has no WebGL, so the presenter cut-out and the face checks could not run in it. Chromium phone and tablet widths were checked by emulation.
 - OPFS, WebCodecs and OpenCV.js were not added: canvas, `requestVideoFrameCallback`-free seeking and MediaPipe cover the need, and the spec says to use them only where required.
 - Export history lives in this browser only. Saved designs sync to the account in remix-new-editor; OpenHiggsBolt has no signed-in Supabase client in the designer, so there they stay in the browser.
 - Each prospect's link shows their own thumbnail as the landing page's video cover. This reuses the existing per-contact `image` value (stored on the contact's own row, picture only, no name or email), so no database change was needed. The page's social-share preview (page-meta) stays generic for personal links by design.
@@ -248,7 +276,7 @@ In the text editor under Layers, **Insert a field** puts a contact's name, busin
 
 Saved designs without template details are still listed under **Saved designs to reuse**.
 
-Not checked: Firefox and Safari. Templates are stored with your saved designs, so they follow the same limits (200 per account, 10 versions of each name).
+Firefox and WebKit ran the custom-template flow (40/40 in each); real Safari was not checked. Templates are stored with your saved designs, so they follow the same limits (200 per account, 10 versions of each name).
 
 ## Video Pages: the contact's details, an animated cover and the share image
 
@@ -279,7 +307,7 @@ Open the **Video frames** tab and choose a video, or use the video the app alrea
 - **The design remembers the moment.** The tab shows "This design's video frame: 0:12 of intro.mp4". The frame itself is on the design either way. If the video had a web address, **Open that video** brings it back at that moment. If you chose a file from your computer, choose the same file again and the slider returns to the saved moment; a browser cannot reopen a file by its path. Choosing a video of a different length warns you.
 - Your video file is only read, never changed.
 
-Not checked: Firefox and Safari. Where a browser cannot report that a video frame is ready, the picture is drawn as soon as the browser says it has moved.
+Firefox and WebKit ran the frame checks (33/33 in each); real Safari was not checked. Where a browser cannot report that a video frame is ready, the picture is drawn as soon as the browser says it has moved.
 
 ## Bulk from your own template, across a reload
 

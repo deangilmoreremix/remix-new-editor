@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { summarizeCampaign, combineSummaries } from '../campaignStats.js';
+import { summarizeCampaign, combineSummaries, combineMeasured, summarizeLoaded, totalText, NO_CAMPAIGNS, NOT_MEASURED } from '../campaignStats.js';
 
 const row = (o) => ({ contactId: 'c', views: 1, plays: 1, completes: 0, ctaClicks: 0, leads: 0, progress: 0, ...o });
 
@@ -56,5 +56,24 @@ describe('combining without rounding twice', () => {
     expect(b.avgProgress).toBe(0);
     expect(combineSummaries([a, b]).avgProgress).toBe(0); // (0 + 1 + 0) / 3 = 0.33, not the 0.67 that two rounded averages give
     expect(combineSummaries([a, b]).progressSum).toBe(1);
+  });
+});
+
+describe('home tiles with and without campaigns', () => {
+  it('says "No campaigns yet" when there are no campaigns, never "Not measured"', () => {
+    const none = combineMeasured([]);
+    expect(none.totalCampaigns).toBe(0);
+    expect(totalText(none.watched, none.totalCampaigns)).toBe(NO_CAMPAIGNS);
+    expect(totalText(none.clicks, 0)).toBe('No campaigns yet');
+  });
+  it('keeps "Not measured" for existing campaigns whose numbers did not load', () => {
+    const failed = combineMeasured([summarizeLoaded(undefined), null]);
+    expect(failed.totalCampaigns).toBe(2);
+    expect(totalText(failed.watched, failed.totalCampaigns)).toBe(NOT_MEASURED);
+  });
+  it('keeps a genuine measured zero as 0', () => {
+    const zero = combineMeasured([summarizeLoaded([])]);
+    expect(totalText(zero.watched, zero.totalCampaigns)).toBe('0');
+    expect(totalText(0, 0)).toBe('0');
   });
 });

@@ -5,8 +5,11 @@
 // The logos are generated test marks (three solid colours each), NOT real business logos: no real logo can be fetched here.
 //   dev server on :3100, then:  node tests/e2e/thumbnail-demo/brand.mjs --out /some/dir     (PLAYWRIGHT_MODULE points at playwright)
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+import { routeDevWorker } from './harness/devWorker.mjs';
 const req = createRequire(import.meta.url);
-const { chromium } = req(process.env.PLAYWRIGHT_MODULE || 'playwright');
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = req(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const { createCanvas, loadImage } = req('@napi-rs/canvas');
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './brand-out'); const URL_ = arg('url', 'http://localhost:3100'); fs.mkdirSync(OUT, { recursive: true });
@@ -32,7 +35,7 @@ const hex2 = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const rgbOf = (h) => hex2(h);
 
-const b = await chromium.launch({ args: ['--no-sandbox'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {}));
 const init = () => { try { localStorage.setItem('smartvideo-tours-v1:guest', JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* storage blocked */ } };
 const ctx = await b.newContext({ viewport: { width: 1440, height: 1100 }, acceptDownloads: true }); await ctx.addInitScript(init);
 const page = await ctx.newPage(); page.setDefaultTimeout(25000);

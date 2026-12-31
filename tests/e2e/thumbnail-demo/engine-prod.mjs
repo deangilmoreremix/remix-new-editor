@@ -4,13 +4,15 @@
 //   npx vite build --outDir /tmp/dist-build && npx vite preview --outDir /tmp/dist-build --port 3200 &   (and the dev server on :3100)
 //   node tests/e2e/thumbnail-demo/engine-prod.mjs --dist /tmp/dist-build --out /tmp/out
 import fs from 'node:fs'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+// BROWSER=chromium (default) | firefox | webkit.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const DIST = arg('dist'); const OUT = arg('out', './engine-prod-out'); fs.mkdirSync(OUT, { recursive: true });
 const workerFile = fs.readdirSync(`${DIST}/assets`).find((f) => /^renderWorker-.*\.js$/.test(f));
 if (!workerFile) throw new Error('the build emitted no renderWorker chunk');
 const base = 'src/features/personalization/components/social-publishing/thumbnail/designer';
-const b = await chromium.launch({ args: ['--no-sandbox'] });
+const b = await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {});
 const dev = await (await b.newContext()).newPage();
 await dev.goto('http://localhost:3100/?dev#/thumbnail-demo', { waitUntil: 'domcontentloaded' }); await dev.waitForSelector('[data-testid=thumbnail-demo]', { timeout: 120000 });
 const ids = ['personal-greeting', 'website-spotlight', 'before-after', 'restaurant', 'agency-pitch'];

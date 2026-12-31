@@ -82,13 +82,16 @@ export function saveLocalOnboarding(userId, o, storage = globalThis.localStorage
 }
 
 // ---- Supabase (public.user_onboarding) -------------------------------------------------------
+// public.user_onboarding.step has a CHECK (step between 1 and 5) while the welcome has 6 steps: sending 6 is rejected with a 400.
+// The finished state is carried by completed_at, so the stored step is capped at what the table accepts.
+export const DB_MAX_STEP = 5;
 export const toRow = (o) => {
   const c = cleanOnboarding(o);
   return {
     goal: c.goal || null, team_size: c.team || null, videos_per_month: c.volume || null,
     company: c.company || null, website: normalizeWebsite(c.website) || c.website || null, job_title: c.jobTitle || null,
     heard_from: c.heard || null, heard_other: c.heard === 'other' ? c.heardOther || null : null,
-    step: c.step, completed_at: c.completedAt, first_video: c.firstVideo || null,
+    step: Math.min(c.step, DB_MAX_STEP), completed_at: c.completedAt, first_video: c.firstVideo || null,
   };
 };
 export const fromRow = (r) => cleanOnboarding({

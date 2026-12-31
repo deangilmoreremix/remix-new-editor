@@ -915,7 +915,7 @@
     },
     {
       "question": "Why does it say 'Not measured' instead of 0?",
-      "answer": "'Not measured' means there is no data for that number (not recorded, not loaded, a campaign whose numbers failed to load, or a database function that is not installed). It shows the same way on the Videos cards, the totals, the Results table, the prospect list, the comparison tables and the report, and as a blank cell in the CSV. Totals add up only the campaigns that loaded and say how many that was. 0 means it was measured and nothing happened. Rates show their counts, such as '50% (1 of 2)', and button clicks are never counted as bookings."
+      "answer": "'Not measured' means there is no data for that number (not recorded, not loaded, a campaign whose numbers failed to load, or a database function that is not installed). It shows the same way on the Videos cards, the totals, the Results table, the prospect list, the comparison tables and the report, and as a blank cell in the CSV. Totals add up only the campaigns that loaded and say how many that was. With no campaigns at all the home totals say 'No campaigns yet' instead. 0 means it was measured and nothing happened. Rates show their counts, such as '50% (1 of 2)', and button clicks are never counted as bookings."
     },
     {
       "question": "Why does a prospect's link change after I publish their personal page?",
