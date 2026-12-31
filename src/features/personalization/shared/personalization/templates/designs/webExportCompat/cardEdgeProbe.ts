@@ -14,7 +14,33 @@
  * embedded, two probes (a same-size white picture and a plain white background) give the picture's own edge factor, which the export multiplies in.
  */
 
+/** A decorated box inside the card (slice masonry2): its own background / border / radius, laid out where the live child is (numbers in the card's css px). */
+export interface ProbeChild {
+  /** layout box relative to the card's border box, css px (multiples of 1/64) */
+  left: number
+  top: number
+  width: number
+  height: number
+  /** the computed values to reproduce, ready for CSS (`url()` layers already point at embeddable data URLs) */
+  boxSizing: string
+  backgroundColor: string
+  backgroundImage: string
+  backgroundSize: string
+  backgroundPosition: string
+  backgroundRepeat: string
+  backgroundOrigin: string
+  backgroundClip: string
+  /** `width style color` per side, top right bottom left */
+  borders: [string, string, string, string]
+  /** the four corner radii (css strings, e.g. "10px" or "10px 4px"), top-left first, clockwise */
+  radii: [string, string, string, string]
+}
+
 export interface ProbeCard {
+  /** decorated boxes inside the card, in paint order: they are painted by the probe on top of the card's background */
+  children?: ProbeChild[]
+  /** true = the probe holds the children only (the card has no background of its own in the probe) */
+  bare?: boolean
   /** layout box of the (untransformed) card in the stage, css px (multiples of 1/64) */
   left: number
   top: number
@@ -32,6 +58,8 @@ export interface ProbeCard {
   /** natural size of the picture */
   imageWidth: number
   imageHeight: number
+  /** the stage's own scale (device px per css px, the export Scale setting); absent = 1. The card's layout numbers stay in css px. */
+  stageScale?: number
   /** whole-pixel bounds (device px) the factor canvas covers */
   boundsX: number
   boundsY: number
@@ -51,12 +79,45 @@ export function probeImageSize(w: number, h: number): { w: number; h: number } {
 /** Exact decimal form: the probe must lay the box out with the very numbers (1/64 px multiples, the full scale) the live card has. */
 const exact = (v: number): string => `${v}`
 
-/** The card's CSS in the probe (`background` is the whole shorthand), shifted by the whole-pixel origin of the layer bounds (an integer shift does not change the result: harness/zz-fo3.mjs). */
-export function probeCardCss(p: ProbeCard, background: string): string {
+/** The CSS of one child box in the probe (absolute inside the card; the numbers are written exactly, like the card's). */
+export function probeChildCss(c: ProbeChild): string {
   return [
     'position:absolute',
-    `left:${exact(p.left - p.boundsX)}px`,
-    `top:${exact(p.top - p.boundsY)}px`,
+    `left:${exact(c.left)}px`,
+    `top:${exact(c.top)}px`,
+    `width:${exact(c.width)}px`,
+    `height:${exact(c.height)}px`,
+    `box-sizing:${c.boxSizing}`,
+    `background-color:${c.backgroundColor}`,
+    `background-image:${c.backgroundImage}`,
+    `background-size:${c.backgroundSize}`,
+    `background-position:${c.backgroundPosition}`,
+    `background-repeat:${c.backgroundRepeat}`,
+    `background-origin:${c.backgroundOrigin}`,
+    `background-clip:${c.backgroundClip}`,
+    `border-top:${c.borders[0]}`,
+    `border-right:${c.borders[1]}`,
+    `border-bottom:${c.borders[2]}`,
+    `border-left:${c.borders[3]}`,
+    `border-top-left-radius:${c.radii[0]}`,
+    `border-top-right-radius:${c.radii[1]}`,
+    `border-bottom-right-radius:${c.radii[2]}`,
+    `border-bottom-left-radius:${c.radii[3]}`,
+  ].join(';')
+}
+
+/** Whether the probe stage is scaled (an export at a Scale other than 1): the card then sits in a wrapper scaled the way the renderer scales its stage. */
+export function stageScaled(p: ProbeCard): boolean {
+  return p.stageScale !== undefined && p.stageScale !== 1
+}
+
+/** The card's CSS in the probe (`background` is the whole shorthand), shifted by the whole-pixel origin of the layer bounds (an integer shift does not change the result: harness/zz-fo3.mjs). */
+export function probeCardCss(p: ProbeCard, background: string): string {
+  const scaled = stageScaled(p)
+  return [
+    'position:absolute',
+    `left:${exact(scaled ? p.left : p.left - p.boundsX)}px`,
+    `top:${exact(scaled ? p.top : p.top - p.boundsY)}px`,
     `width:${exact(p.width)}px`,
     `height:${exact(p.height)}px`,
     `border-radius:${p.borderRadius}`,
@@ -71,7 +132,11 @@ export function probeCardCss(p: ProbeCard, background: string): string {
 export function probeSvg(p: ProbeCard, background: string, stage = '#000'): string {
   const W = p.boundsW
   const H = p.boundsH
-  const body = `<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${stage}"><div style="${probeCardCss(p, background)}"></div></div>`
+  const kids = (p.children ?? []).map((c) => `<div style="${probeChildCss(c)}"></div>`).join('')
+  const card = `<div style="${probeCardCss(p, background)}">${kids}</div>`
+  // a scaled stage: the card keeps its css-px numbers inside a wrapper that is scaled by the stage scale and shifted by the whole device-px origin of the bounds
+  const inner = stageScaled(p) ? `<div style="position:absolute;left:0;top:0;width:0;height:0;transform:translate(${-p.boundsX}px,${-p.boundsY}px) scale(${p.stageScale});transform-origin:0 0">${card}</div>` : card
+  const body = `<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${stage}">${inner}</div>`
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${body}</foreignObject></svg>`
 }
 
@@ -81,7 +146,7 @@ export function probeImageBackground(p: ProbeCard, whiteImageUrl: string): strin
 }
 
 export function probeKey(p: ProbeCard): string {
-  return [p.left, p.top, p.width, p.height, p.scale, p.boundsX, p.boundsY, p.boundsW, p.boundsH].map(exact).join(',') + `|${p.borderRadius}|${p.overflow}|${p.size}|${p.position}|${p.repeat}|${p.imageWidth}x${p.imageHeight}`
+  return [p.left, p.top, p.width, p.height, p.scale, p.stageScale ?? 1, p.boundsX, p.boundsY, p.boundsW, p.boundsH].map(exact).join(',') + `|${p.borderRadius}|${p.overflow}|${p.size}|${p.position}|${p.repeat}|${p.imageWidth}x${p.imageHeight}|${p.bare ? 'bare' : ''}|` + (p.children ?? []).map((c) => `${probeChildCss(c).length}:${sampleHash(probeChildCss(c))}`).join(',')
 }
 
 /**
@@ -99,39 +164,63 @@ export function edgeFactorAlpha(withPicture: ArrayLike<number>, plain: ArrayLike
   return out
 }
 
-/** Largest picture (as a data URL, characters) embedded in a probe; a bigger one falls back to the white stand-in and the edge factor. */
+/** Largest data URL (characters) a probe embeds as is; a bigger picture is down-scaled and re-encoded first. */
 export const PROBE_PICTURE_MAX_CHARS = 600_000
-/** Largest picture (natural pixels) re-encoded as a data URL for a probe. */
+/** Largest picture (natural pixels) embedded without down-scaling. A bigger one is down-scaled to about this many pixels (aspect kept). */
 export const PROBE_PICTURE_MAX_PIXELS = 1_200_000
+/** Longest data URL (characters) the probe cache may hold in total; entries are evicted oldest first beyond it (bounds the memory of large pictures). */
+export const PROBE_CACHE_CHAR_BUDGET = 48_000_000
+/** Largest single embedded data URL (characters) after down-scaling: PNG when it fits, else JPEG at this size. */
+export const PROBE_PICTURE_HARD_CHARS = 6_000_000
 
-/** Whether the probe can carry this picture: a `data:` URL of bounded size (an SVG image cannot load anything else). */
+/** Whether the probe can carry this picture as is: a `data:` URL of bounded size (an SVG image cannot load anything else). */
 export function embeddableDataUrl(url: string): boolean {
   return /^data:image\//i.test(url) && url.length <= PROBE_PICTURE_MAX_CHARS
 }
 
+/** Size a big picture is down-scaled to: the natural size when it has at most `PROBE_PICTURE_MAX_PIXELS`, else the same aspect at about that many pixels. */
+export function embedSize(w: number, h: number): { w: number; h: number } {
+  const px = w * h
+  if (!(px > PROBE_PICTURE_MAX_PIXELS)) return { w, h }
+  const k = Math.sqrt(PROBE_PICTURE_MAX_PIXELS / px)
+  return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) }
+}
+
 const encoded = new Map<string, string | null>()
-/** The picture as a data URL a probe can embed (re-encoded from the decoded element for an http(s) / blob url), null when it is too big or tainted. */
+/**
+ * The picture as a data URL a probe can embed: a small data URL as is; any other picture (a big data URL, an http(s) / blob url) re-encoded from the decoded
+ * element, down-scaled to at most `PROBE_PICTURE_MAX_PIXELS` when it is larger (PNG, or JPEG q .95 when the PNG is over `PROBE_PICTURE_HARD_CHARS`).
+ * null when the pixels cannot be read (a cross-origin picture served without CORS taints the canvas: nothing can embed it).
+ */
 export function pictureDataUrl(url: string, img: HTMLImageElement): string | null {
   if (embeddableDataUrl(url)) return url
-  if (/^data:/i.test(url)) return null
-  if (encoded.has(url)) return encoded.get(url) ?? null
+  const cacheKey = url.length > 4096 ? `${url.length}:${url.slice(0, 64)}:${url.slice(-64)}` : url
+  if (encoded.has(cacheKey)) return encoded.get(cacheKey) ?? null
   let out: string | null = null
   try {
-    if (img.naturalWidth * img.naturalHeight <= PROBE_PICTURE_MAX_PIXELS) {
+    const nw = img.naturalWidth
+    const nh = img.naturalHeight
+    if (nw > 0 && nh > 0) {
+      const size = embedSize(nw, nh)
       const c = document.createElement('canvas')
-      c.width = img.naturalWidth
-      c.height = img.naturalHeight
+      c.width = size.w
+      c.height = size.h
       const x = c.getContext('2d')
       if (x) {
-        x.drawImage(img, 0, 0)
-        const d = c.toDataURL('image/png')
-        out = d.length <= PROBE_PICTURE_MAX_CHARS ? d : null
+        x.imageSmoothingEnabled = true
+        x.imageSmoothingQuality = 'high'
+        x.drawImage(img, 0, 0, size.w, size.h)
+        let d = c.toDataURL('image/png')
+        if (d.length > PROBE_PICTURE_HARD_CHARS) d = c.toDataURL('image/jpeg', 0.95)
+        out = d.length <= PROBE_PICTURE_HARD_CHARS ? d : null
       }
     }
   } catch {
+    // tainted canvas (SecurityError): the picture cannot be read, the caller keeps the canvas fallback
     out = null
   }
-  encoded.set(url, out)
+  if (encoded.size >= 8) { const first = encoded.keys().next().value; if (first !== undefined) encoded.delete(first) }
+  encoded.set(cacheKey, out)
   return out
 }
 
@@ -143,6 +232,8 @@ export interface ProbeResult {
 }
 
 interface Entry {
+  /** characters of embedded picture data this entry keeps alive (for the cache budget) */
+  chars: number
   img: HTMLImageElement
   plain: HTMLImageElement | null
   result: ProbeResult | null
@@ -152,6 +243,26 @@ interface Entry {
 const cache = new Map<string, Entry>()
 const whiteImages = new Map<string, string>()
 const CACHE_LIMIT = 48
+
+/** A cheap fingerprint of a long string (FNV-1a over at most ~4096 evenly spread characters; the length is part of the key too). */
+function sampleHash(s: string): string {
+  const step = Math.max(1, Math.floor(s.length / 4096))
+  let h = 0x811c9dc5
+  for (let i = 0; i < s.length; i += step) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0
+  return h.toString(36)
+}
+
+/** Drops the oldest entries beyond the entry limit or the character budget, never the entry just used. */
+function evictCache(keep: string): void {
+  let chars = 0
+  for (const e of cache.values()) chars += e.chars
+  for (const k of cache.keys()) {
+    if (cache.size <= CACHE_LIMIT && chars <= PROBE_CACHE_CHAR_BUDGET) break
+    if (k === keep) continue
+    chars -= cache.get(k)?.chars ?? 0
+    cache.delete(k)
+  }
+}
 
 let enabled = true
 /** Harness/test hook: false = no probe at all (the state before slice urlbg). */
@@ -207,20 +318,21 @@ function readCrop(im: HTMLImageElement, p: ProbeCard): { canvas: HTMLCanvasEleme
  */
 export function cardProbe(p: ProbeCard, pictureUrl: string | null, pending: HTMLImageElement[]): ProbeResult | null {
   if (!enabled || typeof document === 'undefined') return null
-  const real = pictureMode ? pictureUrl : null
-  const key = (real ? `P${real.length}:${real.slice(-48)}|` : 'F|') + probeKey(p)
+  // `bare`: the probe holds the card's decorated children only (no picture of the card, no stand-in)
+  const real = p.bare ? 'bare' : pictureMode ? pictureUrl : null
+  const key = (real ? `P${real.length}:${sampleHash(real)}|` : 'F|') + probeKey(p)
   let entry = cache.get(key)
   if (!entry) {
     if (real) {
-      entry = { img: svgImage(probeSvg(p, `url(${real}) ${p.position} / ${p.size} ${p.repeat}`, 'transparent')), plain: null, result: null, failed: false }
+      entry = { chars: real.length + (p.children ?? []).reduce((n, c) => n + c.backgroundImage.length, 0), img: svgImage(probeSvg(p, p.bare ? 'none' : `url(${real}) ${p.position} / ${p.size} ${p.repeat}`, 'transparent')), plain: null, result: null, failed: false }
     } else {
       const size = probeImageSize(p.imageWidth, p.imageHeight)
       const white = whiteImageUrl(size.w, size.h)
       if (!white) return null
-      entry = { img: svgImage(probeSvg(p, probeImageBackground(p, white))), plain: svgImage(probeSvg(p, '#fff')), result: null, failed: false }
+      entry = { chars: 0, img: svgImage(probeSvg(p, probeImageBackground(p, white))), plain: svgImage(probeSvg(p, '#fff')), result: null, failed: false }
     }
     cache.set(key, entry)
-    if (cache.size > CACHE_LIMIT) { const first = cache.keys().next().value; if (first !== undefined) cache.delete(first) }
+    evictCache(key)
   } else {
     // most recently used last
     cache.delete(key)
@@ -236,6 +348,9 @@ export function cardProbe(p: ProbeCard, pictureUrl: string | null, pending: HTML
     const a = readCrop(entry.img, p)
     if (!a) { entry.failed = true; return null }
     if (!entry.plain) {
+      // A browser that taints the canvas for a foreignObject image (Safari) gives no error at drawImage, only at the first read-back, which would otherwise
+      // happen much later, in the export's own getImageData / toBlob: read one pixel now so the card falls back to the canvas path (the catch below).
+      a.ctx.getImageData(0, 0, 1, 1)
       entry.result = { picture: a.canvas, factor: null }
       return entry.result
     }

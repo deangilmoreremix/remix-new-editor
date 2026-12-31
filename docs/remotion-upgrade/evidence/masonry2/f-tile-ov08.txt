@@ -1,0 +1,6 @@
+q33-masonry-tile 16:9 ov=0.8  WORST f60 0.24% fallbacks=[] | 12:0.13 21:0.17 30:0.15 60:0.24 | TEXT(px>40/meanSAD) 12:28px/0.18 21:0px/0.01 30:0px/0.01 60:0px/0.01
+q33-masonry-tile 9:16 ov=0.8  WORST f60 0.15% fallbacks=[] | 12:0.03 21:0.06 30:0.12 60:0.15 | TEXT(px>40/meanSAD) 12:0px/0.02 21:0px/0.01 30:0px/0.01 60:0px/0.00
+q33-masonry-tile 1:1 ov=0.8  WORST f60 0.3% fallbacks=[] | 12:0.17 21:0.24 30:0.21 60:0.3 | TEXT(px>40/meanSAD) 12:0px/0.01 21:0px/0.02 30:0px/0.02 60:0px/0.02
+q33-masonry-tile 4:5 ov=0.8  WORST f60 0.32% fallbacks=[] | 12:0.03 21:0.22 30:0.21 60:0.32 | TEXT(px>40/meanSAD) 12:0px/0.03 21:0px/0.01 30:0px/0.01 60:0px/0.00
+q33-masonry-tile 4:3 ov=0.8  WORST f21 0.23% fallbacks=[] | 12:0.11 21:0.23 30:0.17 60:0.22 | TEXT(px>40/meanSAD) 12:0px/0.01 21:0px/0.01 30:0px/0.02 60:0px/0.01
+q33-masonry-tile 21:9 ov=0.8  WORST f21 0.22% fallbacks=[] | 12:0.15 21:0.22 30:0.15 60:0.22 | TEXT(px>40/meanSAD) 12:0px/0.01 21:0px/0.01 30:0px/0.02 60:71px/0.38
