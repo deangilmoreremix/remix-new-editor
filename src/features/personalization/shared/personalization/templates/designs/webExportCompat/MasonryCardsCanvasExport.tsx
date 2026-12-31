@@ -16,7 +16,8 @@ import React from 'react'
 import { useDelayRender } from 'remotion'
 import { gradientLine, parseFirstTextShadow, parseLinearGradient, splitLineRuns, splitTopLevel } from './shatterCanvas'
 import { snapDeltaY } from './localSnap'
-import { cardProbe, pictureDataUrl, type ProbeCard, type ProbeResult } from './cardEdgeProbe'
+import { getExportRenderScale } from './exportRenderScale'
+import { cardProbe, pictureDataUrl, type ProbeCard, type ProbeChild, type ProbeResult } from './cardEdgeProbe'
 import { withRawCanvasText } from './textShadowAlpha'
 import { blinkGradientLine, backgroundLayers, final35Feature, backgroundTile, blinkSingleTile, plainGradientLayer, positionFractions, canvasBlendOperation, canvasFilter, canvasShadowBlur, insetShadowHole, parseBackgroundUrl, parseBorder, parseBoxShadows, shadowShape, tileStarts, unpaintableRich, isPlainTile, type BgLayerSpec, type BoxShadowSpec } from './richCardCanvas'
 import { strokeDashedBorder } from './dashedBorderCanvas'
@@ -131,6 +132,12 @@ interface PaintEnv {
   edgeFactor?: HTMLCanvasElement | null
   /** slice urlbg: the card's picture layer exactly as Chromium paints it (drawn under the card's content after the mask), null = none */
   cardPicture?: HTMLCanvasElement | null
+  /**
+   * Slice masonry2: decorated child boxes (background, `url()` tile, border, radius) that Chromium itself painted in a probe of the card, grouped in paint
+   * order. The first box of a group carries the group's layer (device px of the card layer, drawn where the box would be); the others carry null. The box's
+   * own background / border are then not painted by the canvas path.
+   */
+  childProbes?: Map<Element, HTMLCanvasElement | null>
 }
 
 function fillFor(ctx: Ctx, css: string, w: number, h: number, blinkLine = false): string | CanvasGradient | null {
@@ -468,13 +475,25 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
     const shadows = parseBoxShadows(cs.boxShadow) ?? []
     for (let i = shadows.length - 1; i >= 0; i--) if (!shadows[i].inset) paintOuterShadow(ctx, box, shapeRadius, shadows[i], env.scale)
   }
+  const probed = env.childProbes?.has(el) ?? false
+  if (probed) {
+    // slice masonry2: Chromium's own paint of this box (and the boxes that follow it in the same group), already clipped and anti-aliased
+    const layer = env.childProbes?.get(el)
+    if (layer) {
+      ctx.save()
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      ctx.globalAlpha = 1
+      ctx.drawImage(layer, 0, 0)
+      ctx.restore()
+    }
+  }
   const bgColor = cs.backgroundColor
-  if (bgColor && bgColor !== 'rgba(0, 0, 0, 0)' && bgColor !== 'transparent') {
+  if (!probed && bgColor && bgColor !== 'rgba(0, 0, 0, 0)' && bgColor !== 'transparent') {
     ctx.fillStyle = bgColor
     roundedPath(ctx, x, y, w, h, radius)
     ctx.fill()
   }
-  if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+  if (!probed && cs.backgroundImage && cs.backgroundImage !== 'none') {
     // layers are listed topmost first: paint the last one first
     const layers: BgLayerSpec[] = richEnabled ? backgroundLayers(cs) : [{ image: cs.backgroundImage, size: cs.backgroundSize, position: cs.backgroundPosition, repeat: cs.backgroundRepeat }]
     for (let li = layers.length - 1; li >= 0; li--) {
@@ -508,7 +527,7 @@ function paintBody(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, isCa
     const shadows = parseBoxShadows(cs.boxShadow) ?? []
     for (let i = shadows.length - 1; i >= 0; i--) if (shadows[i].inset) paintInsetShadow(ctx, box, shapeRadius, bw, shadows[i], env.scale)
   }
-  if (border && border !== 'unsupported') {
+  if (!probed && border && border !== 'unsupported') {
     // a uniform dashed / dotted border follows Blink's own dash rule (slice final38, `dashedBorderCanvas.ts`)
     if (border.dash) strokeDashedBorder(ctx, box, shapeRadius, border.widths.top, border.dash, border.color)
     else paintBorder(ctx, box, shapeRadius, border.widths, border.color)
@@ -781,7 +800,7 @@ function paintCardShadows(ctx: Ctx, el: HTMLElement, placement: ReturnType<typeo
  * url layer, a border, a scaled stage) or the probe is not ready (the picture is pushed to `pending` and the card is painted again once it has loaded).
  */
 function cardEdgeFactorFor(env: PaintEnv, el: HTMLElement, layout: LayoutBox, scale: number, k: number, bounds: { x: number; y: number; w: number; h: number }): ProbeResult | null {
-  if (!richEnabled || k !== 1 || !cardIsTransformed(scale)) return null
+  if (!richEnabled || !cardIsTransformed(scale)) return null
   const cs = getComputedStyle(el)
   const layers = backgroundLayers(cs)
   if (layers.length !== 1 || parseBorder(cs) !== null) return null
@@ -791,7 +810,7 @@ function cardEdgeFactorFor(env: PaintEnv, el: HTMLElement, layout: LayoutBox, sc
   const img = backgroundImage(env, url)
   if (!img) return null
   const card: ProbeCard = {
-    left: q64(layout.left), top: q64(layout.top), width: q64(layout.width), height: q64(layout.height), scale,
+    left: q64(layout.left), top: q64(layout.top), width: q64(layout.width), height: q64(layout.height), scale, stageScale: k,
     borderRadius: cs.borderRadius || '0px', overflow: cs.overflowX === cs.overflowY ? cs.overflowX : 'visible',
     size: layer.size, position: layer.position, repeat: layer.repeat,
     imageWidth: img.naturalWidth, imageHeight: img.naturalHeight,
@@ -800,6 +819,117 @@ function cardEdgeFactorFor(env: PaintEnv, el: HTMLElement, layout: LayoutBox, sc
   // the real picture rides in the probe only when the card paints nothing under it (a background colour would be drawn by the canvas path first)
   const plainCard = cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent'
   return cardProbe(card, plainCard ? pictureDataUrl(url, img) : null, env.pending)
+}
+
+/** The card of a children-only probe (no picture fields are used), or null when the card has a border (its children are laid out in the padding box). */
+function childProbeBase(el: HTMLElement, layout: LayoutBox, scale: number, k: number, bounds: { x: number; y: number; w: number; h: number }): ProbeCard | null {
+  if (!richEnabled || !childProbeEnabled || !cardIsTransformed(scale)) return null
+  const cs = getComputedStyle(el)
+  if (parseBorder(cs) !== null) return null
+  return {
+    left: q64(layout.left), top: q64(layout.top), width: q64(layout.width), height: q64(layout.height), scale, stageScale: k,
+    borderRadius: cs.borderRadius || '0px', overflow: cs.overflowX === cs.overflowY ? cs.overflowX : 'visible',
+    size: 'auto', position: '0% 0%', repeat: 'repeat', imageWidth: 1, imageHeight: 1,
+    boundsX: bounds.x, boundsY: bounds.y, boundsW: bounds.w, boundsH: bounds.h,
+  }
+}
+
+let childProbeEnabled = true
+/** Harness/test hook (slice masonry2): false = decorated child boxes are always painted by the canvas path (the state before). */
+export function setMasonryChildProbeEnabled(value: boolean): void {
+  childProbeEnabled = value
+}
+
+const MAX_PROBED_CHILDREN = 16
+const isBlank = (t: string | null): boolean => !t || !/\S/.test(t)
+
+/** A child that paints nothing of its own and changes nothing for its content (no clip, transform, opacity, filter, blend): the walk looks inside it. */
+function isInertContainer(el: HTMLElement, cs: CSSStyleDeclaration): boolean {
+  return (el.tagName === 'DIV' || el.tagName === 'SPAN') && cs.transform === 'none' && cs.filter === 'none' && cs.clipPath === 'none' && cs.mixBlendMode === 'normal'
+    && cs.opacity === '1' && cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.position !== 'fixed' && cs.position !== 'sticky'
+}
+
+/** Whether the element paints anything of its own (background, border, shadow, outline). */
+function paintsOwn(cs: CSSStyleDeclaration): boolean {
+  const widths = [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth]
+  return (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || cs.backgroundImage !== 'none' || widths.some((w) => parseFloat(w) > 0)
+    || cs.boxShadow !== 'none' || (parseFloat(cs.outlineWidth) > 0 && cs.outlineStyle !== 'none')
+}
+
+/**
+ * The ProbeChild of a decorated leaf box that the probe can reproduce exactly, or null (it stays with the canvas path): a plain `div` / `span` with no content,
+ * no transform / filter / clip-path / blend / shadow / opacity, whose `url()` pictures can be embedded. A picture that is still loading is pushed to `pending`.
+ */
+function probeChildFor(env: PaintEnv, el: HTMLElement, cs: CSSStyleDeclaration, card: DOMRect, k: number): ProbeChild | null {
+  if (el.tagName !== 'DIV' && el.tagName !== 'SPAN') return null
+  if (el.children.length > 0) return null
+  for (const n of Array.from(el.childNodes)) if (n.nodeType === Node.TEXT_NODE && !isBlank(n.textContent)) return null
+  if (cs.transform !== 'none' || cs.filter !== 'none' || cs.clipPath !== 'none' || cs.mixBlendMode !== 'normal' || cs.boxShadow !== 'none' || cs.opacity !== '1') return null
+  if (cs.position === 'fixed' || cs.position === 'sticky' || cs.display === 'none') return null
+  if (parseFloat(cs.outlineWidth) > 0 && cs.outlineStyle !== 'none') return null
+  const layers = backgroundLayers(cs)
+  const images: string[] = []
+  for (const layer of layers) {
+    const url = parseBackgroundUrl(layer.image)
+    if (!url) { images.push(layer.image); continue }
+    const img = backgroundImage(env, url)
+    const data = img ? pictureDataUrl(url, img) : null
+    if (!data) return null
+    images.push(`url(${data})`)
+  }
+  const r = el.getBoundingClientRect()
+  if (!(r.width > 0) || !(r.height > 0)) return null
+  const side = (w: string, st: string, c: string): string => `${w} ${st} ${c}`
+  return {
+    left: q64((r.left - card.left) / k), top: q64((r.top - card.top) / k), width: q64(r.width / k), height: q64(r.height / k),
+    boxSizing: 'border-box',
+    backgroundColor: cs.backgroundColor,
+    backgroundImage: images.length ? images.join(',') : 'none',
+    backgroundSize: cs.backgroundSize, backgroundPosition: cs.backgroundPosition, backgroundRepeat: cs.backgroundRepeat,
+    backgroundOrigin: cs.backgroundOrigin, backgroundClip: cs.backgroundClip,
+    borders: [side(cs.borderTopWidth, cs.borderTopStyle, cs.borderTopColor), side(cs.borderRightWidth, cs.borderRightStyle, cs.borderRightColor), side(cs.borderBottomWidth, cs.borderBottomStyle, cs.borderBottomColor), side(cs.borderLeftWidth, cs.borderLeftStyle, cs.borderLeftColor)],
+    radii: [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius],
+  }
+}
+
+/**
+ * Slice masonry2: the decorated boxes inside a scaled card (a `url()` contain tile, a dotted border, a tiled gradient ...) as Chromium paints them. The card's
+ * subtree is walked in paint order; each maximal run of reproducible leaf boxes with nothing the canvas paints in between becomes one probe (the card laid out
+ * with those boxes only, see `cardEdgeProbe.ts`). Returns the boxes that the canvas path must not paint itself (value = the run's layer on its first box, null
+ * on the others), or null when there is none or the probes are not ready (their images are in `env.pending`, the card is painted again once they loaded).
+ */
+function planChildProbes(env: PaintEnv, cardEl: HTMLElement, card: ProbeCard, k: number): Map<Element, HTMLCanvasElement | null> | null {
+  if (!richEnabled || !childProbeEnabled || !cardIsTransformed(card.scale)) return null
+  const cardRect = cardEl.getBoundingClientRect()
+  const runs: { el: HTMLElement; child: ProbeChild }[][] = []
+  let run: { el: HTMLElement; child: ProbeChild }[] = []
+  const flush = (): void => { if (run.length) { runs.push(run); run = [] } }
+  let count = 0
+  const walk = (parent: HTMLElement): void => {
+    for (const node of Array.from(parent.childNodes)) {
+      if (node.nodeType === Node.TEXT_NODE) { if (!isBlank(node.textContent)) flush(); continue }
+      if (!(node instanceof HTMLElement)) { flush(); continue }
+      const cs = getComputedStyle(node)
+      if (cs.display === 'none' || node.hasAttribute('data-export-group-marker') || node.hasAttribute('data-export-opacity-marker')) continue
+      if (!paintsOwn(cs)) {
+        if (node.children.length === 0 && isBlank(node.textContent)) continue // paints nothing at all
+        if (isInertContainer(node, cs)) { walk(node); continue }
+        flush()
+        continue
+      }
+      const child = count < MAX_PROBED_CHILDREN ? probeChildFor(env, node, cs, cardRect, k) : null
+      if (child) { run.push({ el: node, child }); count++ } else flush()
+    }
+  }
+  walk(cardEl)
+  flush()
+  const out = new Map<Element, HTMLCanvasElement | null>()
+  for (const r of runs) {
+    const result = cardProbe({ ...card, bare: true, children: r.map((x) => x.child) }, null, env.pending)
+    if (!result?.picture) continue
+    r.forEach((x, i) => out.set(x.el, i === 0 ? result.picture : null))
+  }
+  return out.size ? out : null
 }
 
 export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ rootRef, cardsRef, onUnsupported }) => {
@@ -825,10 +955,13 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
       }
       // A scaled stage (slice final28): the bitmap holds DEVICE pixels (css size = bitmap / k), so the renderer composites it 1:1; the cards are placed in the
       // stage's local space (snapping happens there) and painted under the stage scale.
-      const W = Math.round(root.offsetWidth * k)
-      const H = Math.round(root.offsetHeight * k)
-      canvas.style.width = `${W / k}px`
-      canvas.style.height = `${H / k}px`
+      // Slice masonry2: an export at a Scale other than 1 (the renderer composites the page at 1x and draws this canvas scaled by it): the bitmap is made at that
+      // scale too (kd = device px per local css px), so it is composited 1:1 instead of being resampled
+      const kd = k * getExportRenderScale()
+      const W = Math.round(root.offsetWidth * kd)
+      const H = Math.round(root.offsetHeight * kd)
+      canvas.style.width = `${W / kd}px`
+      canvas.style.height = `${H / kd}px`
       if (canvas.width !== W) canvas.width = W
       if (canvas.height !== H) canvas.height = H
       ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -840,7 +973,7 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
         const layout: LayoutBox = { left: (r.left - rr.left) / k, top: (r.top - rr.top) / k, width: r.width / k, height: r.height / k }
         const placement = cardPlacement(layout, card.scale)
         // the layer's whole-pixel bounds are in device pixels: the placement scaled by the stage scale
-        const bounds = layerBounds({ box: { left: placement.box.left * k, top: placement.box.top * k, width: placement.box.width * k, height: placement.box.height * k }, cx: placement.cx * k, cy: placement.cy * k, scale: card.scale }, LAYER_MARGIN, { width: W, height: H })
+        const bounds = layerBounds({ box: { left: placement.box.left * kd, top: placement.box.top * kd, width: placement.box.width * kd, height: placement.box.height * kd }, cx: placement.cx * kd, cy: placement.cy * kd, scale: card.scale }, LAYER_MARGIN, { width: W, height: H })
         if (!bounds) continue
         const layer = document.createElement('canvas')
         layer.width = bounds.w
@@ -848,14 +981,14 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
         const lctx = layer.getContext('2d')
         if (!lctx) continue
         lctx.translate(-bounds.x, -bounds.y)
-        lctx.scale(k, k)
+        lctx.scale(kd, kd)
         lctx.translate(placement.cx, placement.cy)
         lctx.scale(card.scale, card.scale)
         lctx.translate(-placement.cx, -placement.cy)
         const env: PaintEnv = {
           ctx: lctx,
           origin: { left: rr.left, top: rr.top },
-          scale: card.scale * k,
+          scale: card.scale * kd,
           k,
           unsupported: null,
           pending,
@@ -863,7 +996,10 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
           cardScale: card.scale,
           cardLocal: { left: layout.left, top: layout.top },
         }
-        const probe = cardEdgeFactorFor(env, card.el, layout, card.scale, k, bounds)
+        const probe = cardEdgeFactorFor(env, card.el, layout, card.scale, kd, bounds)
+        // slice masonry2: decorated child boxes (a url() tile, dotted borders, tiled gradients) as Chromium paints them
+        const probeBase = childProbeBase(card.el, layout, card.scale, kd, bounds)
+        env.childProbes = probeBase ? planChildProbes(env, card.el, probeBase, k) ?? undefined : undefined
         env.edgeFactor = probe?.factor ?? null
         env.cardPicture = probe?.picture ?? null
         paintElement(env, card.el, true)
@@ -895,7 +1031,7 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
           return []
         }
         if (cardClip) maskWithClip(lctx, cardClip, placement.box)
-        const cardFilter = cardCs ? canvasFilter(cardCs.filter, card.scale * k) : null
+        const cardFilter = cardCs ? canvasFilter(cardCs.filter, card.scale * kd) : null
         ctx.save()
         ctx.globalAlpha = Math.min(1, card.opacity)
         if (cardFilter && cardFilter !== 'none') {
@@ -905,13 +1041,13 @@ export const MasonryCardsCanvasExport: React.FC<MasonryCardsCanvasProps> = ({ ro
           grp.height = H
           const gctx = grp.getContext('2d')
           if (gctx) {
-            paintCardShadows(gctx, card.el, placement, k, card.scale, cardClip)
+            paintCardShadows(gctx, card.el, placement, kd, card.scale, cardClip)
             gctx.drawImage(layer, bounds.x, bounds.y)
             ctx.filter = cardFilter
             ctx.drawImage(grp, 0, 0)
           }
         } else {
-          if (richEnabled) paintCardShadows(ctx, card.el, placement, k, card.scale, cardClip)
+          if (richEnabled) paintCardShadows(ctx, card.el, placement, kd, card.scale, cardClip)
           ctx.drawImage(layer, bounds.x, bounds.y)
         }
         ctx.restore()
