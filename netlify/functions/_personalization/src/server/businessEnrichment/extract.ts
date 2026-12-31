@@ -73,7 +73,8 @@ function leftStandsAlone(text: string, start: number, edge: EdgeRule, unmatched 
   }
   if (ownEdge) {
     // The match is the whole start of its own element. A phone is still refused when the previous element ends with the start of the same number
-    // ("+44" | "2079460123", "(" | "212 555 0100"): publishing it would drop the country code or the opening digits.
+    // ("+44" | "2079460123", "0044" | "2079460123", "(" | "212 555 0100"): publishing it would drop the country code or the opening digits.
+    // The base branch read "0044" + "2079460123" as one 14-digit run and found no number.
     if (!edge.ownLeft) return true
     return !edge.ownLeft.test(text.slice(Math.max(0, i - 8), i + 1).replace(/[\u2063\u2064]/g, ''))
   }
@@ -84,7 +85,7 @@ function leftStandsAlone(text: string, start: number, edge: EdgeRule, unmatched 
  *  `spaced` (phones only) looks past spaces to a boundary marker, so "<span> 212 ...</span>" is judged like "<span>212 ...</span>". `ownLeft` (phones only) is tested on the text before the match's own element when that element starts right at the match. */
 interface EdgeRule { right: RegExp; left: RegExp; ownLeft?: RegExp; spaced?: boolean; dot?: boolean }
 const EMAIL_EDGE: EdgeRule = { right: /^(?:[\p{L}\p{N}_@-]|\.[\p{L}\p{N}])/u, left: /[\p{L}\p{N}._%+-]/u, dot: true }
-const PHONE_EDGE: EdgeRule = { right: /^[\d)-]/, left: /[\p{L}\d+(.-]/u, ownLeft: /(?:\+\s?\d{0,4}|[(+-])\s?$/, spaced: true }
+const PHONE_EDGE: EdgeRule = { right: /^[\d)-]/, left: /[\p{L}\d+(.-]/u, ownLeft: /(?:\+\s?\d{0,4}|[(+-]|(?<![\d])00\s?\d{1,4})\s?$/, spaced: true }
 /** A phone written in plain text right after an international prefix ("+44 2079460123", "00 44 2079460123") is the national part of a
  *  non-North-American number: refused rather than published without its country code. Country code 1 ("001 212 555 0100") is the one that
  *  is still read, as before. */

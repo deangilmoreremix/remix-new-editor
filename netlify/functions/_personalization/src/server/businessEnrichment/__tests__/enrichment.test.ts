@@ -563,6 +563,9 @@ describe('contact extraction invariant: never an address or phone the page does 
     ['00442079460123', [], []],
     ['+442079460123', [], []],
     ['<p>+44<span> 20 7946 0123</span></p>', [], []],
+    ['<p>0044<span>2079460123</span></p>', [], []],
+    ['<p>00 44<span> 2079460123</span></p>', [], []],
+    ['<span>+44 2079460123</span>', [], []],
     ['(<span>212</span>) 555 0100', [], []],
     ['<li>212 555 0100</li><li>312 555 0100</li>', [], ['212 555 0100', '312 555 0100']],
     ['<a href="tel:+442079460123">call</a>', [], ['+442079460123']],
@@ -598,6 +601,7 @@ describe('contact extraction invariant: never an address or phone the page does 
     expect(phonesOf('+44 2079460123')).toEqual([])
     expect(phonesOf('00 44 2079460123')).toEqual([])
     expect(phonesOf('0044 212 555 0100')).toEqual([])
+    expect(phonesOf('<p>0044<span>2079460123</span></p>')).toEqual([]) // the merge base joined the digits and found nothing
     // North American numbers are untouched, with or without a country code 1
     expect(phonesOf('Call +1 (212) 555-0100 now')).toEqual(['+1 (212) 555-0100'])
     expect(phonesOf('001 212 555 0100')).toEqual(['1 212 555 0100']) // as on the merge base
