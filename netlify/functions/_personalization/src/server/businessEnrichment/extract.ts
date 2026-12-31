@@ -24,27 +24,39 @@ const EMAIL_RE = /(?<![\p{L}\p{N}_.%+-]|[\p{L}\p{N}_.%+-]')[a-z0-9_+%-][a-z0-9._
 const JUNK_EMAIL = /(@(example|domain|email|test|yourdomain|sentry|wixpress|sentry-next)\.|\.(png|jpe?g|gif|webp|svg|css|js)$|^(user|name|you|your|email|test)@|u003e)/i
 const PHONE_RE = /(?:\+?1[\s.\-]?)?\(?(?<![\d])\b[2-9]\d{2}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}(?!\d)\b/g
 
-// U+2063 INVISIBLE SEPARATOR: not whitespace, a letter or a digit, so no pattern here matches across it.
-const BOUNDARY = '\u2063'
-// A boundary that is only kept when the text on both sides does not run on as one address ("john." + "smith@" or "@" + "acme"). See resolveBoundaries.
-const SOFT_BOUNDARY = '\u2064'
-// Inline wrappers that never split a word or an address: <a>john.<b>smith</b>@acme.com</a> is still one address.
+// Element boundaries are marked with invisible separators (not whitespace, letters or digits), so no pattern here ever matches across one:
+// OPEN (U+2063) where an element starts, CLOSE (U+2064) where it ends. An address or phone is only taken when it is one contiguous run of
+// characters inside a single text unit; nothing is ever re-joined across markup (a missed address is acceptable, a wrong one is not).
+const OPEN = '\u2063'
+const CLOSE = '\u2064'
+const MARKERS = /[\u2063\u2064]/
+// Inline formatting that never separates fields: <a>john.<b>smith</b>@acme.com</a> is still one address. Every other element is a boundary.
 const INLINE_FORMATTING = new Set('b strong em i u s small mark code abbr sup sub font del ins cite q kbd samp var tt big bdi bdo wbr time data'.split(' '))
-// Inline containers (spans, links) whose boundary is soft: separate fields stay separate, a token cut by a "." "@" "-" "_" "+" "%" or "'" stays whole.
-const SOFT_CONTAINERS = new Set(['span', 'a', 'label'])
-const TOKEN_CHAR = /[a-z0-9._%+'@-]/i
-const TOKEN_PUNCT = /[._%+'@-]/
 
-/** Turns the markers into real separators. A soft marker vanishes only where both neighbours are address characters and at least one is
- *  punctuation of an address ("john." | "smith", "smith" | "@acme", "@" | "acme", "acme" | ".com"); letter next to letter ("contact" | "iana")
- *  and everything beside whitespace stays separated. A hard marker always separates. A soft marker that stays is still a separator for every
- *  pattern here (it is not a letter, digit or space) but is kept distinct so settleSoftTail can tell it from a block boundary. */
-function resolveBoundaries(text: string): string {
-  return text.replace(/[\u2063\u2064]+/g, (run, at: number, whole: string) => {
-    if (run.includes(BOUNDARY)) return BOUNDARY
-    const before = whole[at - 1] ?? '', after = whole[at + run.length] ?? ''
-    return TOKEN_CHAR.test(before) && TOKEN_CHAR.test(after) && (TOKEN_PUNCT.test(before) || TOKEN_PUNCT.test(after)) ? '' : SOFT_BOUNDARY
-  })
+/** A match that touches a boundary is only trusted when the boundary is the end of the match's own element. If the text goes on across a
+ *  boundary that opens or closes a CHILD element ("sales@acme.co" + <span>m</span>, "john." + <span>smith</span>), the address could be longer
+ *  or start earlier than what is written here, so it is refused. The match's own element edge ("<span>iana@iana.org</span>", or the address
+ *  being the last thing in its paragraph) is always fine: the neighbouring words are separate fields. */
+function standsAlone(text: string, start: number, end: number): boolean {
+  let depth = 0, i = end
+  while (MARKERS.test(text[i] ?? '')) {
+    if (text[i] === OPEN) depth++
+    else if (depth === 0) return leftStandsAlone(text, start)
+    else depth--
+    i++
+  }
+  if (i > end && /^(?:[\p{L}\p{N}_@-]|\.[\p{L}\p{N}])/u.test(text.slice(i, i + 2))) return false
+  return leftStandsAlone(text, start)
+}
+function leftStandsAlone(text: string, start: number): boolean {
+  let depth = 0, i = start - 1
+  while (i >= 0 && MARKERS.test(text[i])) {
+    if (text[i] === CLOSE) depth++
+    else if (depth === 0) return true
+    else depth--
+    i--
+  }
+  return i === start - 1 || !/[\p{L}\p{N}._%+-]/u.test(text[i] ?? '')
 }
 
 const GENERIC_TLDS = new Set(`com org net edu gov mil int info biz name pro mobi asia tel travel jobs museum coop aero cat xxx app dev io ai co me tv cc ws fm ly gl sh ac ag gg im is it
@@ -67,38 +79,6 @@ export function isRealTld(tld: string): boolean {
   if (t.length === 2) return CC_TLDS.has(t)
   if (GENERIC_TLDS.has(t)) return true
   return !CORE_TLD_PREFIX.test(t)
-}
-
-// Strict: only a top-level domain on one of the two lists above. isRealTld also accepts unlisted names; this is for joining text across markup.
-const isKnownTld = (tld: string): boolean => {
-  const t = tld.toLowerCase()
-  return /^[a-z]{2,24}$/.test(t) && (t.length === 2 ? CC_TLDS.has(t) : GENERIC_TLDS.has(t))
-}
-
-/** An address that ends right before a soft boundary may have had its last label cut by inline markup ("acme.co<span>m</span>", or in
- *  several pieces: "co" | "m" | "pany"). Only the tail is looked at (a cut local part is a known gap: "contact" | "iana@..." must stay apart).
- *  The letters of every following fragment are collected, as long as only soft boundaries lie between them; a hard boundary, whitespace or
- *  anything that is not a letter ends the collection. The complete label is then judged once:
- *  - the collected letters make a listed top-level domain together with the last label ("co" + "m", "co" + "m" + "pany"): the joined address is returned;
- *  - they do not ("org" + "pos" + "tal", "com" + "au"): the address is returned as it is, provided its own top-level domain is real;
- *  - the join is listed but runs on into more domain, digits, "_", "-" or "@", or the address's own top-level domain is not real: null, because a
- *    shortened address that looks valid is worse than none.
- *  A hard boundary, whitespace or the end of the text after the match means the address is complete. */
-function settleSoftTail(address: string, text: string, end: number): string | null {
-  if (text[end] !== SOFT_BOUNDARY) return address
-  let pos = end, tail = ''
-  for (let frag = /^\u2064+(\p{L}+)/u.exec(text.slice(pos, pos + 80)); frag; frag = /^\u2064+(\p{L}+)/u.exec(text.slice(pos, pos + 80))) {
-    tail += frag[1]
-    pos += frag[0].length
-    if (tail.length > 24) break
-  }
-  if (!tail) return address
-  const tld = address.slice(address.lastIndexOf('.') + 1)
-  if (isKnownTld(tld + tail)) {
-    const next = text[pos] ?? ''
-    return /[\p{N}_@-]/u.test(next) || (next === '.' && /[a-z0-9]/i.test(text[pos + 1] ?? '')) ? null : address + tail
-  }
-  return isRealTld(tld) ? address : null
 }
 
 /** True for one plain address as written on a page: bounded local part, dotted domain and a real top-level domain. */
@@ -124,6 +104,13 @@ export function decodeCloudflareEmail(hex: string): string | null {
 /** "name [at] site [dot] com", "name(at)site(dot)com" → "name@site.com". Brackets/parens required, and the domain must be spelled with [dot]
  *  too: "name [at] example.com" is left alone, because nothing on the page says where the name ends and the sentence goes on. */
 export function decodeTextObfuscation(text: string): string[] {
+  return decodeMatches(text).map((m) => m.address)
+}
+
+/** The decoded addresses with the span of text each came from, so the caller can check where the match sits in the real page. */
+function decodeMatches(text: string): Array<{ address: string; index: number; end: number }> {
+  // Takes plain text in which every element boundary has already been turned into a space (see extractFromHtml): the bracketed forms are
+  // explicit, so reading "sales <span>[at]</span> acme <span>[dot]</span> org" as one address is safe.
   // Labels before a [dot] may be written with literal dots too ("support.acme [dot] com", "a.b.c [dot] org"); every label must be non-empty and
   // the whole address is checked label by label in isValidEmail (no leading or trailing hyphen, real top-level domain).
   // Labels after the last [dot] are ordinary domain labels (letters, digits, hyphens) and may be written out ("acme [dot] com.au",
@@ -131,10 +118,10 @@ export function decodeTextObfuscation(text: string): string[] {
   // and a match that stops short of a ".label" is refused.
   // Same start rule as EMAIL_RE: the whole local part is kept ("_sales [at] ..." is "_sales@..."), and a token that cannot be taken whole is refused.
   const OBF = /(?<![\p{L}\p{N}_.%+-]|[\p{L}\p{N}_.%+-]')([a-z0-9_+%-][a-z0-9._%+'-]{0,63})\s*[\[\(\{]\s*at\s*[\]\)\}]\s*((?:[a-z0-9-]+(?:\.[a-z0-9-]+)*\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*)(?![\p{L}\p{N}_-]|\.[\p{L}\p{N}])/giu
-  const out: string[] = []
+  const out: Array<{ address: string; index: number; end: number }> = []
   for (const m of text.matchAll(OBF)) {
-    const addr = settleSoftTail(`${m[1]}@${m[2].replace(/\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*/gi, '.')}`, text, m.index + m[0].length)
-    if (addr && isValidEmail(addr)) out.push(addr)
+    const addr = `${m[1]}@${m[2].replace(/\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*/gi, '.')}`
+    if (isValidEmail(addr)) out.push({ address: addr, index: m.index, end: m.index + m[0].length })
   }
   return out
 }
@@ -285,23 +272,31 @@ export function extractFromHtml(html: string, pageUrl: string): PageExtraction {
   // Visible text (scripts/styles removed). Footer / address / contact blocks rank higher.
   $('script, style, noscript, template').remove()
   // cheerio's text() joins neighbouring elements with nothing between them, which ran "contact", an address and "postal" into one word.
-  // Block-level boundaries (and <br>) get a separator no address or phone pattern can cross. Spans and links get a soft one that drops out
-  // when the text on both sides is one address; inline formatting (b, strong, em ...) never splits anything.
+  // Every element except inline formatting (b, strong, em ...) gets a marker at both ends, and <br> is an end plus a start.
   $('*').each((_, el) => {
-    const tag = (el as { tagName?: string }).tagName?.toLowerCase() ?? ''
-    if (INLINE_FORMATTING.has(tag)) return
-    const mark = SOFT_CONTAINERS.has(tag) ? SOFT_BOUNDARY : BOUNDARY
-    $(el).prepend(mark).append(mark)
+    if (INLINE_FORMATTING.has((el as { tagName?: string }).tagName?.toLowerCase() ?? '')) return
+    $(el).prepend(OPEN).append(CLOSE)
   })
-  $('br').replaceWith(BOUNDARY)
-  const fullText = resolveBoundaries($('body').length ? $('body').text() : $.root().text()).replace(/\s+/g, ' ')
-  const contextual = $('footer, address, [class*="contact"], [id*="contact"], [class*="footer"]').text()
-  const ctxText = resolveBoundaries(contextual).replace(/\s+/g, ' ')
-  for (const m of fullText.matchAll(EMAIL_RE)) {
-    const addr = settleSoftTail(m[0], fullText, m.index + m[0].length)
-    if (addr) addEmail(addr, 'page-text', ctxText.includes(m[0]) ? 0.8 : 0.65)
+  $('br').replaceWith(CLOSE + OPEN)
+  const marked = ($root: ReturnType<typeof $>) => $root.text().replace(/\s+/g, ' ')
+  const fullText = marked($('body').length ? $('body') : $.root())
+  const ctxText = marked($('footer, address, [class*="contact"], [id*="contact"], [class*="footer"]'))
+  // Decoding "[at]" / "[dot]" reads a second view with every boundary as a single space, so markup around the tokens does not matter.
+  // `origin` maps a position in that view back to the marked text, where the match must still stand alone ("[dot] co" + <span>m</span> is refused).
+  const origin: number[] = []
+  let plainText = ''
+  for (let i = 0; i < fullText.length; i++) {
+    const ch = MARKERS.test(fullText[i]) ? ' ' : fullText[i]
+    if (ch === ' ' && plainText.endsWith(' ')) continue
+    origin.push(i); plainText += ch
   }
-  for (const e of decodeTextObfuscation(fullText)) addEmail(e, 'obfuscated-decoded', 0.7)
+  origin.push(fullText.length)
+  for (const m of fullText.matchAll(EMAIL_RE)) {
+    if (standsAlone(fullText, m.index, m.index + m[0].length)) addEmail(m[0], 'page-text', ctxText.includes(m[0]) ? 0.8 : 0.65)
+  }
+  for (const m of decodeMatches(plainText)) {
+    if (standsAlone(fullText, origin[m.index], origin[m.end])) addEmail(m.address, 'obfuscated-decoded', 0.7)
+  }
   for (const m of fullText.matchAll(PHONE_RE)) addPhone(m[0], 'page-text', ctxText.includes(m[0]) ? 0.7 : 0.55)
   $('address').each((_, el) => {
     const t = $(el).text().replace(/[\u2063\u2064]/g, ' ').replace(/\s+/g, ' ').trim()

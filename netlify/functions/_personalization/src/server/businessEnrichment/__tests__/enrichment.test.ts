@@ -315,9 +315,8 @@ describe('contact extraction never stitches text together', () => {
   })
   it('keeps an address whole when inline markup sits inside it', () => {
     expect(emailsOf('<p><a>john.<b>smith</b>@acme.example.com</a></p>')).toEqual(['john.smith@acme.example.com'])
-    expect(emailsOf('<p>john.smith@<span>acme</span>.com.au</p>')).toEqual(['john.smith@acme.com.au'])
-    expect(emailsOf('<p>info@<span>acme</span>.com.au</p>')).toEqual(['info@acme.com.au'])
-    expect(emailsOf('<p>hello@<span>shop</span>.com.au</p>')).toEqual(['hello@shop.com.au'])
+    expect(emailsOf('<p>info@<i>acme</i>.com.au</p>')).toEqual(['info@acme.com.au'])
+    expect(emailsOf('<p>hello@<em>shop</em>.com.au</p>')).toEqual(['hello@shop.com.au'])
     expect(emailsOf('<p><strong>john</strong>.<em>smith</em>@<i>biz</i>.org</p>')).toEqual(['john.smith@biz.org'])
     expect(emailsOf('<p><a href="mailto:john.smith@biz.example.org">john.<b>smith</b>@biz.example.org</a></p>')).toEqual(['john.smith@biz.example.org'])
   })
@@ -367,35 +366,77 @@ describe('contact extraction never stitches text together', () => {
     expect(decodeTextObfuscation('x [at] acme [dot] org')).toEqual(['x@acme.org'])
     expect(decodeTextObfuscation('Write sales [at] acme [dot] org.')).toEqual(['sales@acme.org'])
   })
-  it('joins a final domain label that inline markup cut in two, but only when the result is a listed top-level domain', () => {
-    expect(emailsOf('<p>sales@acme.co<span>m</span></p>')).toEqual(['sales@acme.com'])
-    expect(emailsOf('<p>sales@acme.co<a>m</a> thanks</p>')).toEqual(['sales@acme.com'])
-    expect(emailsOf('<p>sales@acme.<span>co</span>m</p>')).toEqual(['sales@acme.com'])
-    expect(emailsOf('<p>sales@acme.<span>com</span></p>')).toEqual(['sales@acme.com'])
-    expect(emailsOf('<p>sales [at] acme [dot] co<span>m</span></p>')).toEqual(['sales@acme.com'])
-    // not a label join: the next word stays a separate word
-    expect(emailsOf('<span>contact</span><span>iana@iana.org</span><span>postal</span>')).toEqual(['iana@iana.org'])
-    expect(emailsOf('<p>info@acme.com<span>au</span></p>')).toEqual(['info@acme.com'])
-    expect(emailsOf('<p>info@acme.me<span>postal</span></p>')).toEqual(['info@acme.me'])
-    // a hard boundary after the match never joins
-    expect(emailsOf('<p>sales@acme.co</p><p>m</p>')).toEqual(['sales@acme.co'])
-    expect(emailsOf('sales@acme.co<br>m')).toEqual(['sales@acme.co'])
-    // the join runs on into more domain: refused rather than guessed
+  // DELIBERATE MISSES. Text is never re-joined across an element boundary: an address is only taken when it is one contiguous run of characters
+  // inside one text unit (or comes from a mailto: link, JSON-LD or microdata). A missed address is acceptable, a wrong or shortened one is not.
+  // Every input below used to yield an address on the base branch and now yields nothing from page text.
+  it('misses (on purpose) an address that a span, link or label cuts in two', () => {
+    expect(emailsOf('<p>john.<span>smith</span>@acme.com</p>')).toEqual([])
+    expect(emailsOf('<p>john.smith@<span>acme</span>.com.au</p>')).toEqual([])
+    expect(emailsOf('<p>info@<span>acme</span>.com.au</p>')).toEqual([])
+    expect(emailsOf('<p><span>john.</span>smith@acme.com</p>')).toEqual([])
+    expect(emailsOf('<p>sales@acme.co<span>m</span></p>')).toEqual([])
+    expect(emailsOf('<p>sales@acme.co<a>m</a> thanks</p>')).toEqual([])
+    expect(emailsOf('<p>sales@acme.<span>co</span>m</p>')).toEqual([])
+    expect(emailsOf('<p>sales@acme.<span>com</span></p>')).toEqual([])
+    expect(emailsOf('<p>sales@acme.co<span>m</span><span>pany</span></p>')).toEqual([])
     expect(emailsOf('<p>sales@acme.co<span>m</span>.au</p>')).toEqual([])
+    expect(emailsOf('<p>sales@acme.com<span>2.au</span></p>')).toEqual([])
+    expect(emailsOf('<p>sales@acme.com<span>.au</span></p>')).toEqual([])
   })
-  it('settles a final label that inline markup cut into several pieces only once all the pieces are read', () => {
-    // three fragments: "co" + "m" + "pany" is the listed domain "company"
-    expect(emailsOf('<p>sales@acme.co<span>m</span><span>pany</span></p>')).toEqual(['sales@acme.company'])
-    expect(emailsOf('<p>sales@acme.co<span>m</span><a>pany</a> thanks</p>')).toEqual(['sales@acme.company'])
-    // a hard boundary ends the label: only "co" + "m" is read, and "com" is listed with nothing running on
-    expect(emailsOf('<p>sales@acme.co<span>m</span></p><p>pany</p>')).toEqual(['sales@acme.com'])
-    expect(emailsOf('<p>sales@acme.co<span>m</span><br>pany</p>')).toEqual(['sales@acme.com'])
-    // the completed label is not listed: the address keeps its own real top-level domain, the rest is a separate word
-    expect(emailsOf('<p>iana@iana.org<span>pos</span><span>tal</span></p>')).toEqual(['iana@iana.org'])
-    expect(emailsOf('<p>iana@iana.org<span>postal</span></p>')).toEqual(['iana@iana.org'])
-    expect(emailsOf('<p>info@acme.com<span>au</span></p>')).toEqual(['info@acme.com'])
-    // the completed label is listed but runs on into more domain: refused
-    expect(emailsOf('<p>sales@acme.co<span>m</span><span>pany</span>.au</p>')).toEqual([])
+  it('refuses a match that could continue across a child element, on either side', () => {
+    // end side: the next element starts with a letter or digit, so "sales@acme.co" might be the start of a longer address
+    expect(emailsOf('<p>info@acme.com<span>au</span></p>')).toEqual([])
+    expect(emailsOf('<p>iana@iana.org<span>postal</span></p>')).toEqual([])
+    expect(emailsOf('<p>info@acme.me<span>postal</span></p>')).toEqual([])
+    expect(emailsOf('<p>sales@acme.co<span>m</span></p>')).toEqual([])
+    // start side: the text before the element ends with a letter, digit or address punctuation
+    expect(emailsOf('<p>john<span></span>smith@acme.com</p>')).toEqual([])
+    expect(emailsOf('<p>john.<span></span>smith@acme.com</p>')).toEqual([])
+    expect(emailsOf('<p>john-<i>x</i><span>y</span>smith@acme.com</p>')).toEqual([])
+    // a space (or any non-address character) next to the element is a real word break
+    expect(emailsOf('<p>info@acme.com <span>au</span></p>')).toEqual(['info@acme.com'])
+    expect(emailsOf('<p>info@acme.com<span> au</span></p>')).toEqual(['info@acme.com'])
+    expect(emailsOf('<p>Email: <span>x</span> info@acme.com</p>')).toEqual(['info@acme.com'])
+    expect(emailsOf('<p>info@acme.com<span>, thanks</span></p>')).toEqual(['info@acme.com'])
+  })
+  it('accepts a match that is the whole text of its own element, whatever its neighbours are', () => {
+    expect(emailsOf('<p>contact<span>iana@iana.org</span>postal</p>')).toEqual(['iana@iana.org'])
+    expect(emailsOf('<p>Email <a>info@acme.com</a>au</p>')).toEqual(['info@acme.com'])
+    expect(emailsOf('<span>info@acme.com</span><span>au</span>')).toEqual(['info@acme.com'])
+    expect(emailsOf('<p>info@acme.com</p><span>au</span>')).toEqual(['info@acme.com'])
+    expect(emailsOf('<p>Email: info@acme.com</p><p>Hello</p>')).toEqual(['info@acme.com'])
+    expect(emailsOf('<p>Email: <span>info@acme.com</span> today</p>')).toEqual(['info@acme.com'])
+    // the address is the last thing in its element: whatever follows is a different field
+    expect(emailsOf('<div><p>Email: info@acme.com</p></div><div>Hours</div>')).toEqual(['info@acme.com'])
+    expect(emailsOf('<p>Email: info@acme.com<img src="x.png"></p><p>Hello</p>')).toEqual(['info@acme.com'])
+  })
+  it('keeps two neighbouring addresses apart: each one is its own text unit', () => {
+    // base branch: "net" + "work" ran together into sales@acme.network
+    expect(emailsOf('<span>sales@acme.net</span><span>work@other.com</span>')).toEqual(['sales@acme.net', 'work@other.com'])
+    expect(emailsOf('<p>sales@acme.net</p><p>work@other.com</p>')).toEqual(['sales@acme.net', 'work@other.com'])
+    // inside one paragraph the first could continue into the span, so it is refused; the second is the whole span
+    expect(emailsOf('<p>sales@acme.net<span>work@other.com</span></p>')).toEqual(['work@other.com'])
+  })
+  it('reads a dotted domain with a digit label inside one text node as a plain address', () => {
+    expect(emailsOf('<p>sales@acme.com2.au</p>')).toEqual(['sales@acme.com2.au'])
+  })
+  it('still takes a mailto link whose text is split by elements', () => {
+    const ex = extractFromHtml('<html><body><a href="mailto:sales@acme.com"><span>sales</span>@<span>acme.com</span></a></body></html>', 'https://acme.com/')
+    expect(ex.emails.map((e) => [e.value, e.method])).toEqual([['sales@acme.com', 'mailto']])
+  })
+  it('decodes [at]/[dot] through markup, but never a label that markup cut', () => {
+    expect(emailsOf('<p>sales <span>[at]</span> acme <span>[dot]</span> org</p>')).toEqual(['sales@acme.org'])
+    expect(emailsOf('<p>sales<span>[at]</span>acme<span>[dot]</span>org</p>')).toEqual(['sales@acme.org'])
+    expect(emailsOf('<p>sales<span> [at] </span>acme<span> [dot] </span>org</p>')).toEqual(['sales@acme.org'])
+    expect(emailsOf('<p><b>sales</b> [at] <i>acme</i> [dot] <u>org</u></p>')).toEqual(['sales@acme.org'])
+    expect(emailsOf('<p>sales [at] acme [dot] org</p>')).toEqual(['sales@acme.org'])
+    expect(emailsOf('<p>Write sales (at) acme (dot) org today</p>')).toEqual(['sales@acme.org'])
+    expect(emailsOf('<p>sales <span>[at]</span> acme <span>[dot]</span> com.au</p>')).toEqual(['sales@acme.com.au'])
+    // the last label is cut by markup: nothing, rather than the shortened sales@acme.co
+    expect(emailsOf('<p>sales [at] acme [dot] co<span>m</span></p>')).toEqual([])
+    expect(emailsOf('<p>sales [at] acme [dot] org<span>postal</span></p>')).toEqual([])
+    // a whole element at the end is fine
+    expect(emailsOf('<p>sales [at] acme [dot] <span>org</span></p><p>postal</p>')).toEqual(['sales@acme.org'])
   })
   it('allows literal domain labels before an obfuscated dot', () => {
     expect(decodeTextObfuscation('sales [at] support.acme [dot] com')).toEqual(['sales@support.acme.com'])
