@@ -109,6 +109,17 @@ const anyPublished = (draft) => {
   return false;
 };
 
+// The campaign-player parameters of a prospect's own /watch/ link that their published /p/ page link keeps, because the page hands its address's player parameters to the embedded
+// player (outreachPlayerSrc): name and company tokens, the website, and the image tokens (website screenshot, its focus/luminance). `email` and every other field is never copied.
+// The page's contact IS the prospect's link contact (checked below), so `c` is already the player's contact id and is left as it is.
+const PLAYER_PARAMS = /^(firstName|lastName|fullName|company|website|jobTitle|websiteShotUrl|[A-Za-z]+Url(Focus|Lum)?)$/;
+function withPlayerParams(pageUrl, link) {
+  let from; let url;
+  try { from = new URL(String(link?.link || '')).searchParams; url = new URL(pageUrl); } catch { return pageUrl; }
+  for (const [k, v] of from) if (v && PLAYER_PARAMS.test(k) && !url.searchParams.has(k)) url.searchParams.set(k, v.slice(0, 2048));
+  return url.toString();
+}
+
 /**
  * Every prospect's published personal link, resolved ONCE: Map(contact id -> https page address). Only a page that is published AND ticked by a person AND still up to date AND not held
  * (switched off, or in an unknown state) is in it; a prospect not in the map keeps their usual link. Build it once per batch (one review, one render, one export) and pass it to
@@ -136,7 +147,7 @@ export function publishedLinkLookup(draft) {
     const thumb = shareImageFor(link);
     const moved = !master || page.pageId !== master || (link && String(link.contactId) !== page.contactId);
     if (moved || !rev || String(rev.thumbnailUrl || '') !== thumb || !rev.approvedAt) continue;
-    out.set(id, page.url);
+    out.set(id, withPlayerParams(page.url, link));
   }
   return out;
 }
