@@ -114,6 +114,11 @@ describe('images and video loading (VP-125..128)', () => {
     const r = responsiveImage('https://images.pexels.com/photos/1/x.jpeg'); expect(r.srcSet).toMatch(/320w/); expect(r.srcSet.split(',')).toHaveLength(6);
     expect(responsiveImage('https://abc.supabase.co/storage/v1/object/public/b/x.png').src).toContain('/render/image/public/');
     expect(responsiveImage('https://other.example/x.jpg')).toEqual({ src: 'https://other.example/x.jpg', srcSet: '', sizes: '' });
+    const live = { location: { hostname: 'smartvid.app' } };
+    const cdn = responsiveImage('https://upload.wikimedia.org/a/b.jpg', { win: live });
+    expect(cdn.src).toBe('/.netlify/images?url=' + encodeURIComponent('https://upload.wikimedia.org/a/b.jpg') + '&w=960&q=80'); expect(cdn.srcSet.split(',')).toHaveLength(6);
+    expect(responsiveImage('https://upload.wikimedia.org/a/b.jpg', { win: { location: { hostname: 'localhost' } } }).srcSet).toBe('');
+    expect(responsiveImage('https://evil.example/x.jpg', { win: live }).srcSet).toBe('');
     expect(responsiveImage('http://x/y.jpg').src).toBe(''); expect(responsiveImage('nope').src).toBe('');
   });
   it('hero is eager, the rest lazy, with dimensions to avoid layout shift', () => {

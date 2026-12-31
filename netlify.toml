@@ -168,6 +168,11 @@
 # Local demo / template clips and posters (public/media/**). The Remotion export runner is a sandboxed frame with an opaque origin,
 # so reading these (decoding frames into a canvas) is a cross-origin request and needs CORS (same reason as /assets/* and /hyperframes/*).
 # The Template videos library itself is hosted in the Supabase bucket demo-template-videos (public, CORS *), not here.
+# Netlify Image CDN: remote sources the Video Pages "Optimise this picture" option may resize (VP-128).
+# Keep in step with NETLIFY_IMAGE_HOSTS in src/lib/landingPages/enhance/performance.js. Exact hosts only, never a wildcard.
+[images]
+  remote_images = ["^https://upload\\.wikimedia\\.org/.*", "^https://live\\.staticflickr\\.com/.*", "^https://cdn\\.pixabay\\.com/.*"]
+
 [[headers]]
   for = "/media/*"
   [headers.values]
