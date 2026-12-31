@@ -106,6 +106,25 @@ export function parseAttribution(raw: unknown): Record<string, string | number> 
   return capAttribution(raw);
 }
 
+// Keys only the server may set on a reply's attribution. A visitor-supplied value under any of these is dropped, so a reply can
+// never be attributed to a contact (or lead) the server did not verify.
+export const RESERVED_ATTRIBUTION_KEYS = ["contactid", "contact_id", "leadid", "lead_id"] as const;
+
+/** The attribution stored with a reply: the visitor's campaign fields (UTM etc., capped) plus `contactId` set by the SERVER only.
+ *  `verifiedContactId` must already have been checked against landing_page_contacts for this page (null when `c` was absent or is
+ *  not one of the page owner's contacts). Any client-sent contactId / leadId key is removed first. `contactId` is the same key the
+ *  lead form stores in video_leads.source.contactId. Null when nothing is left. */
+export function replyAttribution(clientAttribution: Record<string, string | number> | null, verifiedContactId: string | null): Record<string, string | number> | null {
+  const rest: Record<string, string | number> = {};
+  for (const [k, v] of Object.entries(clientAttribution ?? {})) {
+    if (!(RESERVED_ATTRIBUTION_KEYS as readonly string[]).includes(k.toLowerCase())) rest[k] = v;
+  }
+  if (!verifiedContactId || !CONTACT_ID.test(verifiedContactId)) return Object.keys(rest).length ? rest : null;
+  const own = { contactId: verifiedContactId };
+  const room = ATTRIBUTION_MAX - `${JSON.stringify("contactId")}:${JSON.stringify(verifiedContactId)},`.length;
+  return { ...own, ...(capAttribution(rest, room) ?? {}) };
+}
+
 /** The path of a reply stored by the older design: <pageId>/<uuid>.webm|mp4, inside this page's own folder only. */
 export function isLegacyReplyPath(path: unknown, pageId: string): boolean {
   return typeof path === "string" && PAGE_ID.test(pageId) && path.startsWith(`${pageId}/`)
