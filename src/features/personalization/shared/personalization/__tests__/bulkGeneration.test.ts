@@ -267,3 +267,83 @@ describe('createStorageGenerationCache', () => {
     expect(second.ok && second.usage).toMatchObject({ providerCalls: 0, reused: 1, estimatedSpendUsd: 0 })
   })
 })
+
+describe('createBulkGenerate with a spend settler (the unused part of the approval goes back)', () => {
+  const ctx = (mode: 'hybrid' | 'full', rows = rowsOf(3), auth = 'auth-1') => ({ mode, rows, fieldMap: map, spend: { ...spend, authorizationId: auth }, signal: signal() })
+  function settler() {
+    const log: string[] = []
+    const closed = new Set<string>()
+    let spent = 0
+    return {
+      log, get spent() { return spent },
+      begin: (id: string) => { log.push(`begin ${id}`) },
+      charge: (id: string, usd: number) => { spent += usd; log.push(`charge ${id} ${usd}`) },
+      isClosed: (id: string) => closed.has(id),
+      finish: async (id: string) => { closed.add(id); log.push(`finish ${id}`) },
+    }
+  }
+
+  it('charges BEFORE each provider call (so a failed submit or a reload mid-request still counts) and closes after the paid step', async () => {
+    const s = settler()
+    const order: string[] = []
+    const provider: GenerationProvider = async () => { order.push(`call (charged so far ${s.spent})`); return { url: 'https://cdn.example.com/gen/1.png' } }
+    const generate = createBulkGenerate({ getApproved: () => hybridReq, catalog, provider, settle: s })
+    expect((await generate(ctx('hybrid'))).ok).toBe(true)
+    expect(order).toEqual(['call (charged so far 0.2)'])
+    expect(s.log).toEqual(['begin auth-1', 'charge auth-1 0.2', 'finish auth-1'])
+  })
+
+  it('a provider failure is a charge and still closes and settles', async () => {
+    const s = settler()
+    const { provider } = recorder(1)
+    const generate = createBulkGenerate({ getApproved: () => fullReq, catalog, provider, settle: s })
+    expect((await generate(ctx('full'))).ok).toBe(false)
+    expect(s.spent).toBeCloseTo(0.2)
+    expect(s.log.at(-1)).toBe('finish auth-1')
+  })
+
+  it('one approval covers one paid batch: a second paid run on the same authorization is refused before any call or charge', async () => {
+    const s = settler()
+    const { calls, provider } = recorder()
+    const generate = createBulkGenerate({ getApproved: () => fullReq, catalog, provider, settle: s })
+    expect((await generate(ctx('full'))).ok).toBe(true)
+    const before = calls.length
+    const again = await generate(ctx('full', rowsOf(3, { x: '1' })))
+    expect(again).toMatchObject({ ok: false, error: expect.stringMatching(/already used for a batch/) })
+    expect(calls).toHaveLength(before)
+    // a NEW approval (new authorization id) is a new paid batch
+    expect((await generate(ctx('full', rowsOf(3), 'auth-2'))).ok).toBe(true)
+  })
+
+  it('a run that sent nothing (blocked: no approved request) is closed too with nothing charged: the batch id is used up, so the whole reservation goes back', async () => {
+    const s = settler()
+    const { calls, provider } = recorder()
+    const generate = createBulkGenerate({ getApproved: () => null, catalog, provider, settle: s })
+    expect((await generate(ctx('hybrid'))).ok).toBe(false)
+    expect(calls).toHaveLength(0)
+    expect(s.spent).toBe(0)
+    expect(s.log).toEqual(['begin auth-1', 'finish auth-1'])
+    expect(s.isClosed('auth-1')).toBe(true)
+  })
+
+  it('finished from the cache: nothing is charged and the approval is closed (the whole reservation can go back)', async () => {
+    const s = settler()
+    const { provider } = recorder()
+    const cache = new Map<string, string>()
+    await createBulkGenerate({ getApproved: () => hybridReq, catalog, provider, cache })(ctx('hybrid'))
+    const generate = createBulkGenerate({ getApproved: () => hybridReq, catalog, provider, cache, settle: s })
+    expect((await generate(ctx('hybrid'))).ok).toBe(true)
+    expect(s.spent).toBe(0)
+    expect(s.log).toEqual(['begin auth-1', 'finish auth-1'])
+  })
+
+  it('is inert without a settler or without an authorization id (Free mode never reaches it)', async () => {
+    const s = settler()
+    const { provider } = recorder()
+    const generate = createBulkGenerate({ getApproved: () => hybridReq, catalog, provider, settle: s })
+    const noId = { mode: 'hybrid' as const, rows: rowsOf(3), fieldMap: map, spend: { maxJobs: 10, maxSpendUsd: 5 }, signal: signal() }
+    expect((await generate(noId)).ok).toBe(true)
+    expect(s.log).toEqual([])
+    await expect(createBulkGenerate({ getApproved: () => null, catalog, provider, settle: s })({ ...noId, mode: 'free' as never })).rejects.toThrow(/Free Personalization mode/)
+  })
+})

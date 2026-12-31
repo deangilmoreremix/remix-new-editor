@@ -203,6 +203,8 @@ export interface GenerateDeps {
   /** fingerprint -> url, kept by the caller across batches so a repeat start does not pay twice. */
   cache?: GenerationCache
   media?: MediaUrlOptions
+  /** Called synchronously right BEFORE each provider call (never for a cached result) with the unit price the person stated: the write-ahead charge. */
+  onProviderCall?: (unitCostUsd: number) => void
 }
 
 /**
@@ -238,6 +240,8 @@ export async function generateForBatch(
       const request = r as GenerationRequest & { fingerprint: string }
       const hit = cache?.get(request.fingerprint)
       if (hit) { usage.reused++; return { url: hit, costUsd: 0 } }
+      // Counted before the call: a failed submit, a reload in the middle of the request or a cancel all still count as spent.
+      deps.onProviderCall?.(unit)
       usage.providerCalls++
       usage.estimatedSpendUsd = usage.providerCalls * unit
       const result = await provider(request, input.signal)
@@ -284,18 +288,45 @@ export interface BulkGenerateOptions {
   cache?: GenerationCache
   /** Called with the usage of every run (also failed ones that made calls), for the batch record and the usage report. */
   onUsage?: (usage: GenerationUsage, ctx: { mode: 'hybrid' | 'full' }) => void
+  /**
+   * Gives back what the approved maximum did not use (bulkSpendSettle.ts). One authorization covers ONE paid batch: when its paid step is over
+   * (it made provider calls, finished from the cache, was refused or was cancelled) the authorization is closed and settled with what was
+   * charged, and a further paid run on it is refused until the person approves again.
+   */
+  settle?: {
+    begin(authorizationId: string): void
+    charge(authorizationId: string, usd: number): void
+    isClosed(authorizationId: string): boolean
+    finish(authorizationId: string): Promise<void>
+  }
 }
+
+export const SPEND_ALREADY_USED = 'This spend approval was already used for a batch. Approve again in SmartVideo to start another paid batch.'
 
 /** The bridge runner's `generate` hook. */
 export function createBulkGenerate(options: BulkGenerateOptions) {
   const cache: GenerationCache = options.cache ?? new Map<string, string>()
   return async (ctx: { mode: 'hybrid' | 'full'; rows: Row[]; fieldMap: FieldMapLike; spend: { maxJobs: number; maxSpendUsd: number; authorizationId?: string }; signal: AbortSignal }):
     Promise<{ ok: true; rows: Row[]; fieldMap: FieldMapLike; usage: GenerationUsage } | { ok: false; error: string }> => {
-    const outcome = await generateForBatch(
-      { mode: ctx.mode, rows: ctx.rows, fieldMap: ctx.fieldMap, approved: options.getApproved(), spend: ctx.spend, signal: ctx.signal },
-      { catalog: options.catalog, provider: options.provider, cache, media: options.media },
-    )
+    const id = ctx.spend.authorizationId
+    const settle = id ? options.settle : undefined
+    if (settle && id && settle.isClosed(id)) return { ok: false, error: SPEND_ALREADY_USED }
+    if (settle && id) settle.begin(id)
+    let outcome: GenerateOutcome
+    try {
+      outcome = await generateForBatch(
+        { mode: ctx.mode, rows: ctx.rows, fieldMap: ctx.fieldMap, approved: options.getApproved(), spend: ctx.spend, signal: ctx.signal },
+        { catalog: options.catalog, provider: options.provider, cache, media: options.media, ...(settle && id ? { onProviderCall: (unit: number) => settle.charge(id, unit) } : {}) },
+      )
+    } catch (e) {
+      // Something threw after a call may have been sent: the write-ahead charges stand, the authorization is closed and settled with them.
+      if (settle && id) await settle.finish(id).catch(() => undefined)
+      throw e
+    }
     if (outcome.usage) options.onUsage?.(outcome.usage, { mode: ctx.mode })
+    // The bridge runner starts a batch id once (a refused start also uses it up) and a token is bound to one batch id, so this authorization can
+    // start nothing else: whatever it did not spend (a refused or cancelled run spent nothing) is given back.
+    if (settle && id) await settle.finish(id).catch(() => undefined)
     return outcome.ok ? { ok: true, rows: outcome.rows, fieldMap: outcome.fieldMap, usage: outcome.usage } : { ok: false, error: outcome.error }
   }
 }

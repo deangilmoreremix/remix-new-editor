@@ -264,6 +264,55 @@ describe('postmill-bridge-token', () => {
         await ledger.reserve({ userId: 'user_9', ref: 'bridge:old', amountUsd: 0.5, source: 'bridge' });
         expect((await sweeper.sweep('user_9', { force: true })).released).toBe(0);
       });
+      describe('settling (the unused part of a batch reservation goes back)', () => {
+        const settle = (h, release, auth = entitled) => run(h, ev(auth, { release }));
+        const grant = async (h) => (await ask({ maxJobs: 6, maxSpendUsd: 2 }, h)).json.spend.authorizationId;
+        it('the cap is no longer used up by unused reservations, and an over-spend request is still refused', async () => {
+          on('20', '10');
+          const ledger = ledgerFor({ dailyUsd: 5, monthlyUsd: 50 });
+          const h = handler(clerk(user()), () => ledger);
+          const ids = [await grant(h), await grant(h)];
+          expect((await ask({ maxJobs: 6, maxSpendUsd: 2 }, h)).json.spendRefused).toBe('daily_cap'); // what the old behaviour did
+          for (const id of ids) expect((await settle(h, { authorizationId: id, spentUsd: 0.1 })).json).toMatchObject({ ok: true, releasedUsd: 1.9 });
+          expect((await ledger.usage('user_9')).day.reservedUsd).toBe(0.2);
+          expect((await ask({ maxJobs: 6, maxSpendUsd: 2 }, h)).json.spend).toMatchObject({ maxSpendUsd: 2 });
+          expect((await ask({ maxJobs: 6, maxSpendUsd: 10 }, h)).json.spendRefused).toBe('daily_cap');
+        });
+        it('is idempotent and cannot give back more than was reserved', async () => {
+          on('20', '10');
+          const ledger = ledgerFor();
+          const h = handler(clerk(user()), () => ledger);
+          const id = await grant(h);
+          expect((await settle(h, { authorizationId: id, spentUsd: 0.5 })).json).toMatchObject({ releasedUsd: 1.5, alreadySettled: false });
+          expect((await settle(h, { authorizationId: id, spentUsd: 0.5 })).json).toMatchObject({ releasedUsd: 0, alreadySettled: true });
+          expect((await settle(h, { authorizationId: id, spentUsd: 0 })).json).toMatchObject({ releasedUsd: 0, alreadySettled: true });
+          expect((await ledger.usage('user_9')).day.reservedUsd).toBe(0.5);
+          const id2 = await grant(h);
+          expect((await settle(h, { authorizationId: id2, spentUsd: 500 })).json).toMatchObject({ releasedUsd: 0 });
+          expect((await ledger.usage('user_9')).day.reservedUsd).toBe(2.5);
+        });
+        it('another customer cannot settle it (404, nothing changes), and a request without access is refused', async () => {
+          on('20', '10');
+          const ledger = ledgerFor();
+          const h = handler(clerk(user()), () => ledger);
+          const id = await grant(h);
+          const mallory = await settle(h, { authorizationId: id, spentUsd: 0 }, { userId: 'user_other', claims: { fea: 'u:smartvideo_full_access' } });
+          expect(mallory.statusCode).toBe(404);
+          expect((await settle(h, { authorizationId: id, spentUsd: 0 }, { userId: null })).statusCode).toBe(401);
+          expect((await settle(h, { authorizationId: id, spentUsd: 0 }, { userId: 'user_9', claims: {} })).statusCode).toBe(403);
+          expect((await ledger.usage('user_9')).day.reservedUsd).toBe(2);
+        });
+        it('a ledger that cannot be read answers 503 with nothing given back; a malformed body is a 400', async () => {
+          on('20', '10');
+          const ledger = ledgerFor();
+          const id = await grant(handler(clerk(user()), () => ledger));
+          const down = handler(clerk(user()), () => ({ settle: async () => { throw new Error('db down'); } }));
+          expect((await settle(down, { authorizationId: id, spentUsd: 0 })).statusCode).toBe(503);
+          expect((await settle(handler(clerk(user()), () => ledger), { authorizationId: id, spentUsd: -1 })).statusCode).toBe(400);
+          expect((await settle(handler(clerk(user()), () => ledger), { authorizationId: id, spentUsd: 0, ref: 'spend:x' })).statusCode).toBe(400);
+          expect((await ledger.usage('user_9')).day.reservedUsd).toBe(2);
+        });
+      });
       it('a render-only request touches no ledger at all', async () => {
         on();
         const spy = { reserve: async () => { throw new Error('must not be called'); } };

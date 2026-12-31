@@ -27,6 +27,9 @@
 //      With POSTMILL_AGENT_PAID_GENERATION=1, expired or abandoned AI-agent reservations of this customer are released first (release on read,
 //      host-core/src/agentReservations.ts), so an old unused one is not what makes a new batch pass a cap. Best effort: it never blocks a token.
 //
+//   6. Settling: the body `{ release: { authorizationId, spentUsd } }` (no appId/origin/batchId) closes that reservation when the batch is over and
+//      gives back the part that was not spent (host-core/src/bridgeSettle.ts). Same session and entitlement rules; the customer's own reservation only.
+//
 // Environment (Netlify):
 //   CLERK_SECRET_KEY (+ the Clerk settings used by _shared/clerkAuth.js)
 //   POSTMILL_BRIDGE_PRIVATE_KEY  Ed25519 private key, PKCS8 PEM (newlines may be written as \n). A DIFFERENT key from
@@ -45,6 +48,7 @@ import { grantSpend } from '../../services/postmill/bridge/src/spendPolicy.ts';
 import { createPostgrestLedgerStore, createSpendLedger, ledgerCapsFromEnv } from '../../services/postmill/host-core/src/spendLedger.ts';
 import { postgrestConfigFromEnv } from '../../services/postmill/host-core/src/postgrestStore.ts';
 import { createAgentSweeperFromEnv } from '../../services/postmill/host-core/src/config.ts';
+import { handleSettleRequest } from '../../services/postmill/host-core/src/bridgeSettle.ts';
 
 /** This host's id in the bridge. The other app ('go') has its own copy of this file with its own value. */
 export const BRIDGE_APP_ID = 'smartvid';
@@ -147,6 +151,10 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now(), getLe
 
     const body = parseBody(event);
     if (!body) return json(400, { error: 'bad_request' });
+    if (body.release !== undefined) {
+      const out = await handleSettleRequest(userId, body.release, () => getLedger());
+      return json(out.status, out.body);
+    }
     if (body.appId !== BRIDGE_APP_ID) return json(400, { error: 'wrong_app' });
     if (typeof body.origin !== 'string' || !origins.includes(body.origin)) return json(403, { error: 'origin_not_allowed' });
     if (typeof body.batchId !== 'string' || !BATCH_ID.test(body.batchId)) return json(400, { error: 'bad_batch_id' });
@@ -157,6 +165,7 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now(), getLe
     // The authorization id is the token id, so one batch's spend is traceable to one token.
     let spend = grantSpend(Object.fromEntries(PAID_ENV_KEYS.map((k) => [k, process.env[k]])), body.spend, jti);
     let spendRefused;
+    let reservedIn = null;
     if (spend) {
       // The running total comes first: a spend claim is signed only after its maximum fits this customer's daily and monthly caps.
       let ledger = null;
@@ -168,7 +177,7 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now(), getLe
         try {
           try { await getSweeper(ledger)?.sweep(userId); } catch (err) { console.error('[postmill-bridge-token] reservation sweep skipped:', err?.message); }
           const r = await ledger.reserve({ userId, ref: `bridge:${jti}`, amountUsd: spend.maxSpendUsd, source: 'bridge' });
-          if (!r.ok) { spend = null; spendRefused = r.code; }
+          if (!r.ok) { spend = null; spendRefused = r.code; } else reservedIn = ledger;
         } catch (err) {
           console.error('[postmill-bridge-token] ledger error:', err?.message);
           spend = null;
@@ -185,6 +194,8 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now(), getLe
       });
     } catch (err) {
       console.error('[postmill-bridge-token] cannot sign (check POSTMILL_BRIDGE_PRIVATE_KEY):', err.message);
+      // No token left the server, so nothing can spend against the reservation: give it back whole.
+      if (spend && reservedIn) await reservedIn.release(userId, `bridge:${jti}`).catch(() => false);
       return json(503, { error: 'not_configured' });
     }
     return json(200, { token, expiresAt: exp * 1000, ...(spend ? { spend } : {}), ...(spendRefused ? { spendRefused } : {}) });

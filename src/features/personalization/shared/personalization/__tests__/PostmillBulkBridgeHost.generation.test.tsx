@@ -6,6 +6,7 @@ import { generateKeyPairSync } from 'node:crypto'
 import { PostmillBulkBridgeHost, createTokenIssuer } from '../PostmillBulkBridgeHost'
 import { buildBridgeVerifierConfig } from '../postmillBridgeConfig'
 import { createApprovalStore } from '../bulkGenerationApproval'
+import { createSpendSettler } from '../bulkSpendSettle'
 import { createBulkGenerate, type ApprovedGeneration, type GenerationProvider, type ModelCatalogLike } from '../bulkGeneration'
 import type { PostmillMasterCatalog } from '../postmillMasters'
 import { createHandler as createTokenHandler } from '../../../../../../netlify/functions/postmill-bridge-token.js'
@@ -203,5 +204,97 @@ describe('handshake: the real token endpoint (paid generation on) -> capabilitie
     await r.host.whenIdle()
     expect(r.calls).toEqual([])
     expect(r.posted.filter((m) => m.type === 'row-done' && m.payload.status === 'done')).toHaveLength(3)
+  })
+})
+
+// The daily-cap fix: the unused part of a batch reservation goes back when the batch's paid step is over (bulkSpendSettle.ts, endpoint `{ release }`).
+describe('settling: the real token endpoint and ledger, the real settler, a Hybrid batch', () => {
+  const ENV = { POSTMILL_BRIDGE_PAID_GENERATION: '1', POSTMILL_BRIDGE_MAX_JOBS: '5', POSTMILL_BRIDGE_MAX_SPEND_USD: '2' }
+  const setup = (caps = { dailyUsd: 5, monthlyUsd: 100 }, who = 'user_1') => {
+    Object.assign(process.env, { CLERK_SECRET_KEY: 'sk', POSTMILL_BRIDGE_PRIVATE_KEY: PRIV, POSTMILL_URL: POSTMILL, ...ENV })
+    const ledger = createSpendLedger({ store: createInMemoryLedgerStore(), caps, now: Date.now })
+    let up = true
+    const handler = createTokenHandler({ now: () => Date.now(), getLedger: () => ledger })
+    const fetchImpl = (async (_u: string, init: RequestInit) => {
+      if (!up) throw new Error('offline')
+      const r = await handler({ httpMethod: 'POST', body: init.body as string, auth: { userId: who, claims: { fea: 'u:smartvideo_full_access' } } })
+      return { ok: r.statusCode === 200, status: r.statusCode, json: async () => JSON.parse(r.body) }
+    }) as unknown as typeof fetch
+    const store = new Map<string, string>()
+    const settler = createSpendSettler({ endpoint: '/e', getSessionToken: async () => 'jwt', fetchImpl, storage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => { store.set(k, v) } } })
+    const calls: string[] = []
+    let approved: ApprovedGeneration | null = hybrid
+    const generate = createBulkGenerate({ getApproved: () => approved, catalog: models, provider: async (r) => { calls.push(r.prompt); return { url: 'https://cdn.example.com/gen/1.png' } }, settle: settler })
+    const posted: Array<{ type: string; payload: Record<string, unknown> }> = []
+    const host = createRenderBridgeHost<FakeProps>({
+      verifier: createHostVerifier({ apps: config.apps }),
+      issueToken: createTokenIssuer({ endpoint: '/e', getSessionToken: async () => 'jwt', fetchImpl, getSpend: () => ({ maxJobs: 5, maxSpendUsd: 2 }), onSpendAnswer: (a) => { if (a.spend?.authorizationId) settler.open({ authorizationId: a.spend.authorizationId, maxSpendUsd: a.spend.maxSpendUsd }) }, beforeSpendRequest: () => settler.flush() }),
+      masters: [{ id: 'master-1', label: 'Master one' }], resolveMaster: async (mid) => ({ master: mid, fields: {} }),
+      buildProjects: fakeBuildProjects, reshapeAspect: (p, aspect) => ({ ...p, aspect }), createQueue: fakeQueueFactory<FakeProps>(), exportVideo: fakeExporter().exportVideo,
+      upload: async () => ({ url: 'https://cdn.example/v.mp4' }), generate, postTo: (_to, message) => { posted.push(message as never) },
+    })
+    const open = async (batch: string) => {
+      await host.handleEvent({ origin: POSTMILL, data: envelope('hello', { client: 'postmill-bulk-create', protocol: 1 }, { batchId: batch, appId: 'smartvid' }), source: {} })
+      const caps = [...posted].reverse().find((m) => m.type === 'capabilities')!
+      return { caps, start: () => host.handleEvent({ origin: POSTMILL, data: envelope('start-batch', startPayload({ mode: 'hybrid' }), { token: caps.payload.token as string, batchId: batch, appId: 'smartvid' }), source: {} }) }
+    }
+    return { ledger, settler, calls, posted, host, open, setApproved: (a: ApprovedGeneration | null) => { approved = a }, offline: () => { up = false }, online: () => { up = true } }
+  }
+
+  it('a Hybrid batch that made one 0.25 USD request leaves 0.25 reserved, not the approved 2 USD; the next approvals fit', async () => {
+    const t = setup({ dailyUsd: 5, monthlyUsd: 100 })
+    const b1 = await t.open('batch_aaaaaaaa1')
+    expect((await t.ledger.usage('user_1')).day.reservedUsd).toBe(2)
+    await b1.start(); await t.host.whenIdle()
+    expect(t.calls).toHaveLength(1)
+    expect((await t.ledger.usage('user_1')).day.reservedUsd).toBe(0.25)
+    // Before the fix a third dialog open (2 USD each) was refused here: 3 x 2 > 5. Now three batches fit with room to spare
+    // (the second and third reuse the asset the first one paid for, so they charge nothing and give back everything).
+    for (const id of ['batch_aaaaaaaa2', 'batch_aaaaaaaa3']) { const b = await t.open(id); expect(b.caps.payload.spendRefused).toBeUndefined(); await b.start(); await t.host.whenIdle() }
+    expect(t.calls).toHaveLength(1)
+    expect((await t.ledger.usage('user_1')).day.reservedUsd).toBe(0.25)
+    expect(t.settler.records()).toEqual([])
+  })
+
+  it('a paid batch refused before anything was sent (no approved request) still gives its whole reservation back', async () => {
+    const t = setup()
+    t.setApproved(null)
+    const b = await t.open('batch_bbbbbbbb1')
+    expect((await t.ledger.usage('user_1')).day.reservedUsd).toBe(2)
+    await b.start(); await t.host.whenIdle()
+    expect(t.calls).toHaveLength(0)
+    expect(t.posted.filter((m) => m.type === 'error').map((m) => m.payload.code)).toContain('generation-failed')
+    expect((await t.ledger.usage('user_1')).day.reservedUsd).toBe(0)
+  })
+
+  it('an over-spend request is still refused by the cap after earlier batches settled', async () => {
+    const t = setup({ dailyUsd: 2, monthlyUsd: 100 })
+    const b1 = await t.open('batch_cccccccc1'); await b1.start(); await t.host.whenIdle()
+    expect((await t.ledger.usage('user_1')).day.reservedUsd).toBe(0.25)
+    const b2 = await t.open('batch_cccccccc2') // asks for 2 USD, only 1.75 left of the day
+    expect(b2.caps.payload.spendRefused).toBe('daily_cap')
+    expect(b2.caps.payload.modes).toMatchObject({ hybrid: false, full: false })
+  })
+
+  it('offline when the batch ends: the amount stays reserved and recorded, and the next token request settles it first', async () => {
+    const t = setup({ dailyUsd: 5, monthlyUsd: 100 })
+    const b1 = await t.open('batch_dddddddd1')
+    t.offline()
+    await b1.start(); await t.host.whenIdle()
+    expect((await t.ledger.usage('user_1')).day.reservedUsd).toBe(2)
+    expect(t.settler.records()).toEqual([expect.objectContaining({ closed: true, spentUsd: 0.25 })])
+    t.online()
+    const b2 = await t.open('batch_dddddddd2')
+    expect(b2.caps.payload.spendAuthorization).toBeDefined()
+    expect((await t.ledger.usage('user_1')).day.reservedUsd).toBe(2.25) // 0.25 spent by batch 1, 2 reserved for batch 2
+  })
+
+  it('a different customer\'s settler cannot touch this customer\'s reservation', async () => {
+    const mine = setup(undefined, 'user_1')
+    const b = await mine.open('batch_eeeeeeee1')
+    const id = (b.caps.payload.spendAuthorization as { authorizationId: string }).authorizationId
+    const res = await createTokenHandler({ now: () => Date.now(), getLedger: () => mine.ledger })({ httpMethod: 'POST', body: JSON.stringify({ release: { authorizationId: id, spentUsd: 0 } }), auth: { userId: 'user_2', claims: { fea: 'u:smartvideo_full_access' } } })
+    expect(res.statusCode).toBe(404)
+    expect((await mine.ledger.usage('user_1')).day.reservedUsd).toBe(2)
   })
 })

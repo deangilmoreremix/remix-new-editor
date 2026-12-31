@@ -59,6 +59,10 @@ export interface LedgerCaps {
   monthlyUsd: number | null
 }
 
+export type SettleResult =
+  | { ok: true; /** USD given back by THIS call (0 when nothing was left to give back or it was already settled). */ releasedUsd: number; /** USD that stays counted as spent. */ keptUsd: number; alreadySettled: boolean; usage: LedgerUsage }
+  | { ok: false; code: 'invalid_amount' | 'unknown_reservation' | 'not_settleable'; message: string }
+
 export type ReserveResult =
   | { ok: true; duplicate: boolean; usage: LedgerUsage }
   | { ok: false; code: 'invalid_amount' | 'daily_cap' | 'monthly_cap'; message: string; usage?: LedgerUsage }
@@ -75,6 +79,7 @@ export const toCents = (usd: number) => Math.ceil(Math.round(usd * 1e6) / 1e4) /
 const dayKey = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 const monthKey = (ms: number) => new Date(ms).toISOString().slice(0, 7)
 const REF = /^[A-Za-z0-9_.:@-]{1,200}$/
+const SETTLED_SUFFIX = ':settled'
 
 export function ledgerCapsFromEnv(env: Record<string, string | undefined>): LedgerCaps | null {
   const num = (v: string | undefined) => {
@@ -170,6 +175,47 @@ export function createSpendLedger(deps: { store: SpendLedgerStore; caps: LedgerC
     /** This customer's unreleased reservations of one source, oldest first (used only by the agent reservation sweep). */
     async openEntries(userId: string, source: string, limit = 50): Promise<LedgerEntry[]> {
       return store.listUnreleased(userId, source, Math.max(1, Math.min(200, Math.floor(limit))))
+    },
+
+    /**
+     * Close a bridge reservation (source `bridge`, ref `bridge:<authorization id>`) once the batch that used it is over, giving back the part that was
+     * never spent. `spentUsd` is what the host reports it spent under that authorization (calls made x unit price; a provider call that failed counts
+     * as spent). It is rounded UP to whole cents and clamped to the reserved amount, so the ledger can never be left below what was reserved minus
+     * what was reported, and never gives back more than was reserved.
+     *
+     * No schema change: the entry itself is flipped to released (so `release` and the sweeps can never give its full amount back later) and a marker
+     * entry `<ref>:settled` records how much was given back. The marker insert is the exactly-once claim (unique on user and ref), so a repeated call,
+     * a retry and two tabs give back once; the second answer is `alreadySettled`. Order is claim, close, give back: a crash in between leaves the
+     * money reserved (over-counted for the rest of the period), never released twice. The entry is looked up by (customer, ref), so another
+     * customer's reservation is "unknown" here. A store error propagates (the caller answers 503 and the host tries again later).
+     */
+    async settle(input: { userId: string; ref: string; spentUsd: number }): Promise<SettleResult> {
+      const { userId, ref } = input
+      if (!userId || !REF.test(ref) || !ref.startsWith('bridge:') || ref.endsWith(SETTLED_SUFFIX)) return { ok: false, code: 'unknown_reservation', message: 'There is no such reservation.' }
+      if (typeof input.spentUsd !== 'number' || !Number.isFinite(input.spentUsd) || input.spentUsd < 0) return { ok: false, code: 'invalid_amount', message: 'The spent amount must be 0 or more.' }
+      const entry = await store.getEntry(userId, ref)
+      if (!entry) return { ok: false, code: 'unknown_reservation', message: 'There is no such reservation.' }
+      if (entry.source !== 'bridge') return { ok: false, code: 'not_settleable', message: 'That reservation is not a batch reservation.' }
+      const reserved = entry.amountUsd
+      const t = now()
+      const kept = Math.min(reserved, input.spentUsd === 0 ? 0 : toCents(input.spentUsd))
+      const unused = Math.max(0, Math.round((reserved - kept) * 100) / 100)
+      const settled = async (releasedUsd: number, already: boolean): Promise<SettleResult> => {
+        const marker = already ? await store.getEntry(userId, ref + SETTLED_SUFFIX) : null
+        const given = marker ? marker.amountUsd : releasedUsd
+        return { ok: true, releasedUsd: already ? 0 : releasedUsd, keptUsd: Math.max(0, Math.round((reserved - given) * 100) / 100), alreadySettled: already, usage: await usage(userId, t) }
+      }
+      if (entry.releasedAt) return settled(0, true)
+      if (unused > 0) {
+        const claimed = await store.insertEntry({ userId, ref: ref + SETTLED_SUFFIX, source: 'bridge', amountUsd: unused, createdAt: new Date(t).toISOString(), releasedAt: new Date(t).toISOString() })
+        if (!claimed) return settled(0, true)
+      }
+      if (!(await store.releaseEntry(userId, ref, new Date(t).toISOString()))) return settled(0, true)
+      if (unused > 0) {
+        const created = Date.parse(entry.createdAt)
+        for (const p of periods(created)) await move(userId, p.kind, p.key, -unused)
+      }
+      return settled(unused, false)
     },
 
     /** Give a reservation back (only when nothing was sent to the provider). Once per ref; false when unknown or already released. */
@@ -270,7 +316,7 @@ export function createPostgrestLedgerStore(cfg: LedgerPostgrestConfig, caller: C
       return Array.isArray(r.data) && r.data[0] ? toEntry(r.data[0]) : null
     },
     async insertEntry(e) {
-      const r = await caller('spend_ledger_entry', 'POST', { user_id: e.userId, ref: e.ref, source: e.source, amount_usd: e.amountUsd, created_at: e.createdAt }, 'return=minimal')
+      const r = await caller('spend_ledger_entry', 'POST', { user_id: e.userId, ref: e.ref, source: e.source, amount_usd: e.amountUsd, created_at: e.createdAt, ...(e.releasedAt ? { released_at: e.releasedAt } : {}) }, 'return=minimal')
       if (r.status === 409) return false
       if (!r.ok) throw failed('ledger entry', r.status)
       return true
