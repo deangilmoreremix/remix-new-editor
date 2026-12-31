@@ -1,0 +1,14 @@
+--- libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts
++++ libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts
+@@ -413,6 +413,11 @@ export class OrganizationRepository {
+         name: body.company,
+         allowTrial: true,
+         isTrailing: true,
++        // SmartVideo (SMARTVIDEO_SSO=1): organizations provisioned through the SSO provider skip the setup wizard.
++        // AI features stay gated on the customer's own provider key (AIOrgProviderConfig); nothing is supplied here.
++        ...(process.env.SMARTVIDEO_SSO === '1' && body.provider === 'GENERIC'
++          ? { setupCompletedAt: new Date() }
++          : {}),
+         users: {
+           create: {
+             roleRef: ownerRole ? { connect: { id: ownerRole.id } } : undefined,

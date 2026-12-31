@@ -1,0 +1,15 @@
+--- apps/frontend/src/components/launches/add.provider.component.tsx	2026-12-16 01:35:33.976309225 +0000
++++ apps/frontend/src/components/launches/add.provider.component.tsx	2026-12-17 11:57:54.460636755 +0000
+@@ -223,9 +224,10 @@
+           )
+         ).json();
+         modals.closeAll();
++        // SmartVideo (PUB-02): typed credentials (Bluesky app password) never go into the URL; see connect-handoff.ts.
+         gotoUrl(
+-          `/integrations/social/${identifier}?state=${url}&code=${btoa(
+-            JSON.stringify(data)
++          `/integrations/social/${identifier}?state=${url}&code=${stashConnectCredentials(
++            data
+           )}${onboarding ? '&onboarding=true' : ''}`
+         );
+       } catch {

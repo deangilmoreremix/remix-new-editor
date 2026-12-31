@@ -1,18 +1,18 @@
 import { hashArgs } from './hygiene';
-import type { ApprovalStore, PublishApproval, SpendAuthorization } from './types';
+import type { ApprovalStore, SpendAuthorization } from './types';
 
-type Doc = SpendAuthorization | PublishApproval;
+type Doc = SpendAuthorization;
 
 /**
  * Single-process approval store for tests and local development. NOT durable and NOT shared between processes: production needs
  * a store backed by the same database the approval UI writes to, with an atomic "mark used".
  *
  * `issue` is what the host's approval UI calls after the person clicked approve; the returned document is what the host puts in
- * the run's trusted request context (`publishApproval` / `spendAuthorization`).
+ * the run's trusted request context (`spendAuthorization`).
  */
 export function createInMemoryApprovalStore(now: () => number = Date.now): ApprovalStore & {
-  issue<T extends Doc>(kind: 'spend' | 'publish', doc: T): T;
-  isUsed(kind: 'spend' | 'publish', doc: Doc): boolean;
+  issue<T extends Doc>(kind: 'spend', doc: T): T;
+  isUsed(kind: 'spend', doc: Doc): boolean;
 } {
   const issued = new Map<string, { doc: Doc; used: boolean }>();
   const keyOf = (kind: string, doc: Doc) => `${kind}:${hashArgs(doc)}`;

@@ -99,8 +99,10 @@ export async function loadMasterCatalog(loaders: MasterLoaders = {}): Promise<Po
   return {
     masters,
     async resolve(masterId) {
-      // Only ids this catalog offered: the bridge also checks, but a master is a saved row, so be strict here too.
-      if (!seen.has(masterId)) return null
+      // The bridge only asks for an id it accepted: one this catalog offered, or the master of a stored batch being re-opened (the
+      // newest-50 list no longer holds it once the batch's own rows were saved). Either way the row is loaded by id, scoped to the
+      // signed-in person by the server, and must still pass projectToMaster.
+      if (!UUID.test(masterId)) return null
       try { return projectToMaster(await load(masterId)) } catch { return null }
     },
   }

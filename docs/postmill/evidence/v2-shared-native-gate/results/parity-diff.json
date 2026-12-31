@@ -1,0 +1,357 @@
+{
+ "routes": {
+  "only_upstream": [],
+  "only_patched": [
+   "GET /integrations/telegram/connect-word",
+   "POST /smartvideo/publish/reply/now",
+   "POST /smartvideo/publish/reply/preview"
+  ],
+  "common": 728
+ },
+ "providers": {
+  "only_upstream": [],
+  "only_patched": [
+   "social/akkoma@v1",
+   "social/friendica@v1",
+   "social/gotosocial@v1",
+   "social/mastodon@v1",
+   "social/telegram@v1"
+  ],
+  "common": 149
+ },
+ "inngest": {
+  "only_upstream": [],
+  "only_patched": [],
+  "common": 22,
+  "trigger_changes": {}
+ },
+ "agentLogic": {
+  "toolKeys": {
+   "only_upstream": [],
+   "only_patched": [],
+   "common": 37
+  },
+  "toolsCompared": 37,
+  "toolDiffs": {
+   "integrationSchema": {
+    "inputSchema": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -8,3 +8,3 @@",
+     "   \"platform\": {",
+     "-   \"description\": \"platform identifier (bluesky)\",",
+     "+   \"description\": \"platform identifier (akkoma, bluesky, friendica, gotosocial, mastodon, telegram)\",",
+     "    \"type\": \"string\""
+    ]
+   }
+  },
+  "top": {
+   "instructions": {
+    "plain": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -27,3 +27,3 @@",
+     " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+     "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+    ],
+    "ui_user": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -27,3 +27,3 @@",
+     " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+     "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+    ],
+    "mcp": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -27,3 +27,3 @@",
+     " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+     "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+    ],
+    "comms": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -34,3 +34,3 @@",
+     " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+     "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+    ],
+    "comms_pending": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -35,3 +35,3 @@",
+     " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+     "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+    ],
+    "agui_view": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -33,3 +33,3 @@",
+     " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+     "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+    ]
+   }
+  },
+  "subagentKeys": {
+   "only_upstream": [],
+   "only_patched": [],
+   "common": 4
+  },
+  "specialists": {
+   "content": {
+    "instructions": {
+     "plain": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -20,3 +20,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "ui_user": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -20,3 +20,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "mcp": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -20,3 +20,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -24,3 +24,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms_pending": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -24,3 +24,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "agui_view": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -20,3 +20,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ]
+    }
+   },
+   "media": {
+    "instructions": {
+     "plain": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -24,3 +24,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "ui_user": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -24,3 +24,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "mcp": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -24,3 +24,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -28,3 +28,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms_pending": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -28,3 +28,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "agui_view": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -24,3 +24,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ]
+    }
+   },
+   "analytics": {
+    "instructions": {
+     "plain": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -19,3 +19,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "ui_user": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -19,3 +19,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "mcp": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -19,3 +19,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -19,3 +19,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms_pending": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -19,3 +19,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "agui_view": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -19,3 +19,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ]
+    }
+   },
+   "ops": {
+    "instructions": {
+     "plain": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -22,3 +22,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "ui_user": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -22,3 +22,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "mcp": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -22,3 +22,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -26,3 +26,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms_pending": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -26,3 +26,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "agui_view": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -22,3 +22,3 @@",
+      " - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "-- A post is published only through the explicit approval flow. For a connected Bluesky account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky, Telegram, Mastodon, GoToSocial, Akkoma or Friendica account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      " - Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ]
+    }
+   }
+  },
+  "toolNameConstants_equal": true,
+  "supervisorToolNames_equal": true,
+  "guards": {
+   "gateSourceSame": true,
+   "firewallSourceSame": true,
+   "outwardTools_equal": true,
+   "readOnlyTools_equal": true,
+   "firewallDefaults_equal": true
+  },
+  "mcp_exposed_equal": true,
+  "toolMapIdentical": false
+ }
+}

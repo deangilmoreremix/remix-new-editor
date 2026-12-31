@@ -10,6 +10,8 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 export interface RouteRequestContext {
   request: Request
   waitUntil?: (promise: Promise<unknown>) => void
+  /** Set only by the function entry for a verified Postmill agent actor token on an allow-listed read route (_shared/postmillActorAuth.js). */
+  actorUserId?: string
   authPromise?: Promise<{ userId: string | null; sessionId: string | null }>
 }
 

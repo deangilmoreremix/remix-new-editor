@@ -494,3 +494,34 @@ describe('dialog gaps: a restarted or silent host, retry, retry all', () => {
     expect(await client.retryRow(0)).toEqual({ ok: false, error: 'Nothing to retry.' });
   });
 });
+
+describe('projects and approval through the client', () => {
+  const saveAll = async (ctx: { projects: Array<{ rowIndex: number }> }) => ctx.projects.map((p) => ({ rowIndex: p.rowIndex, projectId: `proj-${p.rowIndex}`, projectUrl: `https://smartvid.app/social?openBulkProject=proj-${p.rowIndex}` }));
+
+  it('shows every project at once with its link, rows not approved as awaiting, then renders the next ones on request', async () => {
+    const { rig, client } = await wire({ upload: true, saveProjects: saveAll as never });
+    client.connect();
+    await settle(rig);
+    expect(client.getState().capabilities?.features).toEqual(expect.arrayContaining(['projects', 'render-rows']));
+    expect((await client.startBatch(startPayload({ rows: rows(4), renderFirst: 1 }))).ok).toBe(true);
+    await settle(rig);
+    const s = client.getState();
+    expect(s.projects).toMatchObject({ total: 4, created: 4, failed: 0, saving: false });
+    expect(s.projects?.byRow[2]?.projectUrl).toBe('https://smartvid.app/social?openBulkProject=proj-2');
+    expect(s.rows.map((r) => `${r.rowIndex}:${r.status}`)).toEqual(['0:done', '1:awaiting', '2:awaiting', '3:awaiting']);
+    expect(s.counts).toMatchObject({ rendered: 1, awaiting: 3, queued: 0 });
+    expect((await client.renderRows({ next: 2 })).ok).toBe(true);
+    expect(client.getState().rows.map((r) => r.status)).toEqual(['done', 'queued', 'queued', 'awaiting']);
+    await settle(rig);
+    expect(client.getState().rows.map((r) => r.status)).toEqual(['done', 'done', 'done', 'awaiting']);
+    expect(rig.exporter.calls).toHaveLength(3);
+  });
+
+  it('refuses renderRows on a host without the feature and while running', async () => {
+    const { rig, client } = await wire({ upload: true });
+    client.connect();
+    await settle(rig);
+    const r = await client.renderRows({ next: 1 });
+    expect(r.ok).toBe(false);
+  });
+});

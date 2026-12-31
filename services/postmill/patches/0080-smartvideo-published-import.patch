@@ -1,0 +1,2756 @@
+diff -ruN a/apps/backend/src/api/api.module.ts b/apps/backend/src/api/api.module.ts
+--- a/apps/backend/src/api/api.module.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/api.module.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -27,6 +27,8 @@
+ import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
+ import { SmartVideoDeleteController } from '@postmill-ai/backend/api/routes/smartvideo-delete.controller';
+ import { SmartVideoNativeDeleteService } from '@postmill-ai/nestjs-libraries/smartvideo/publish/smartvideo-native-delete.service';
++import { SmartVideoImportController } from '@postmill-ai/backend/api/routes/smartvideo-import.controller';
++import { SmartVideoImportService } from '@postmill-ai/nestjs-libraries/smartvideo/import/smartvideo-import.service';
+ import { SettingsController } from '@postmill-ai/backend/api/routes/settings.controller';
+ import { LeaveOrganizationController } from '@postmill-ai/backend/api/routes/leave-organization.controller';
+ import { SetupController } from '@postmill-ai/backend/api/routes/setup.controller';
+@@ -138,6 +140,7 @@
+   SettingsController,
+   LeaveOrganizationController,
+   SmartVideoDeleteController,
++  SmartVideoImportController,
+   SetupController,
+   OrganizationsController,
+   SocialCommentsController,
+@@ -252,6 +255,7 @@
+     SessionCleanupService,
+     HealthService,
+     SmartVideoNativeDeleteService,
++    SmartVideoImportService,
+     AiDesignerGateway,
+     MediaStreamService,
+     SmartVideoNativePublishService,
+diff -ruN a/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts b/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts
+--- a/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -13,6 +13,8 @@
+ import { SmartVideoChannelsController } from '../smartvideo-channels.controller';
+ import { SmartVideoPublishController } from '../smartvideo-publish.controller';
+ import { SmartVideoActionController } from '../smartvideo-action.controller';
++import { SmartVideoDeleteController } from '../smartvideo-delete.controller';
++import { SmartVideoImportController } from '../smartvideo-import.controller';
+ import { CampaignsController } from '../campaigns.controller';
+ import { CalendarShareController } from '../calendar-share.controller';
+ import { SocialCommentsController } from '../social-comments.controller';
+@@ -149,6 +151,8 @@
+   { name: 'SmartVideoChannelsController', ctor: SmartVideoChannelsController },
+   { name: 'SmartVideoPublishController', ctor: SmartVideoPublishController },
+   { name: 'SmartVideoActionController', ctor: SmartVideoActionController },
++  { name: 'SmartVideoDeleteController', ctor: SmartVideoDeleteController },
++  { name: 'SmartVideoImportController', ctor: SmartVideoImportController },
+   { name: 'CampaignsController', ctor: CampaignsController },
+   { name: 'CalendarShareController', ctor: CalendarShareController },
+   { name: 'SocialCommentsController', ctor: SocialCommentsController },
+diff -ruN a/apps/backend/src/api/routes/smartvideo-import.controller.spec.ts b/apps/backend/src/api/routes/smartvideo-import.controller.spec.ts
+--- a/apps/backend/src/api/routes/smartvideo-import.controller.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/smartvideo-import.controller.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,72 @@
++// PORT-FIX-03 (patch 0080): the import routes are cookie-session routes of the signed-in organization behind the posts permission and a
++// throttle, take only the whitelisted keys, and delegate with the organization from the session (never from the body).
++import 'reflect-metadata';
++import { describe, expect, it, vi } from 'vitest';
++import { PATH_METADATA, METHOD_METADATA } from '@nestjs/common/constants';
++import { RequestMethod } from '@nestjs/common';
++import { plainToInstance } from 'class-transformer';
++import { validate } from 'class-validator';
++
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service', () => ({ AuditService: class {} }));
++vi.mock('@postmill-ai/nestjs-libraries/smartvideo/import/smartvideo-import.service', () => ({ SmartVideoImportService: class {} }));
++
++import { SmartVideoImportController } from './smartvideo-import.controller';
++import { readFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { SmartVideoImportNowDto, SmartVideoImportPreviewDto } from '@postmill-ai/nestjs-libraries/smartvideo/import/smartvideo-import.dto';
++import { REQUIRE_PERMISSION_KEY } from '@postmill-ai/backend/services/auth/rbac/require-permission.decorator';
++
++const proto = SmartVideoImportController.prototype as any;
++
++describe('SmartVideoImportController', () => {
++  it('is registered as an authenticated (cookie session + CSRF) controller', () => {
++    const mod = readFileSync(join(__dirname, '../api.module.ts'), 'utf8');
++    const list = /export const authenticatedController = \[([\s\S]*?)\];/.exec(mod)?.[1] ?? '';
++    expect(list).toContain('SmartVideoImportController');
++    expect(mod).toMatch(/providers: \[[\s\S]*SmartVideoImportService/);
++    expect(Reflect.getMetadata(PATH_METADATA, SmartVideoImportController)).toBe('/smartvideo/import');
++  });
++
++  it.each([['preview', '/preview', 20], ['now', '/now', 10]])('%s: POST %s, posts:create, throttled at %i per minute', (name, path, limit) => {
++    expect(Reflect.getMetadata(PATH_METADATA, proto[name])).toBe(path);
++    expect(Reflect.getMetadata(METHOD_METADATA, proto[name])).toBe(RequestMethod.POST);
++    expect(Reflect.getMetadata(REQUIRE_PERMISSION_KEY, proto[name])).toEqual({ resource: 'posts', action: 'create' });
++    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', proto[name])).toBe(limit);
++    expect(Reflect.getMetadata('THROTTLER:TTLdefault', proto[name])).toBe(60_000);
++  });
++
++  it('delegates with the organization and user of the session, not of the body', async () => {
++    const svc = { preview: vi.fn(async () => 'p'), importSelected: vi.fn(async () => 'i') };
++    const c = new SmartVideoImportController(svc as any);
++    const body = { integrationId: 'int-1', organizationId: 'org-evil' } as any;
++    await c.preview({ id: 'org-1' } as any, { id: 'u1' } as any, body);
++    await c.now({ id: 'org-1' } as any, { id: 'u1' } as any, { ...body, postIds: ['1'] });
++    expect(svc.preview.mock.calls[0].slice(0, 2)).toEqual(['org-1', { id: 'u1' }]);
++    expect(svc.importSelected.mock.calls[0].slice(0, 2)).toEqual(['org-1', { id: 'u1' }]);
++  });
++});
++
++describe('import DTOs', () => {
++  const check = async (cls: any, plain: object) => (await validate(plainToInstance(cls, plain), { whitelist: true, forbidNonWhitelisted: true })).length;
++
++  it('accept the documented shape', async () => {
++    expect(await check(SmartVideoImportPreviewDto, { integrationId: 'int-1' })).toBe(0);
++    expect(await check(SmartVideoImportPreviewDto, { integrationId: 'int-1', from: '2026-11-01T00:00:00.000Z', to: '2026-12-01', limit: 50 })).toBe(0);
++    expect(await check(SmartVideoImportNowDto, { integrationId: 'int-1', postIds: ['a'] })).toBe(0);
++  });
++
++  it.each([
++    [SmartVideoImportPreviewDto, {}],
++    [SmartVideoImportPreviewDto, { integrationId: 'int-1', limit: 51 }],
++    [SmartVideoImportPreviewDto, { integrationId: 'int-1', limit: 0 }],
++    [SmartVideoImportPreviewDto, { integrationId: 'int-1', from: 'yesterday' }],
++    [SmartVideoImportPreviewDto, { integrationId: 'int-1', organizationId: 'x' }],
++    [SmartVideoImportPreviewDto, { integrationId: 'int-1', providerIdentifier: 'x' }],
++    [SmartVideoImportNowDto, { integrationId: 'int-1', postIds: [] }],
++    [SmartVideoImportNowDto, { integrationId: 'int-1', postIds: Array.from({ length: 51 }, (_, i) => String(i)) }],
++    [SmartVideoImportNowDto, { integrationId: 'int-1', postIds: ['a'], text: 'forged' }],
++    [SmartVideoImportNowDto, { integrationId: 'int-1', postIds: [5] }],
++  ])('refuse %#', async (cls, plain) => {
++    expect(await check(cls, plain)).toBeGreaterThan(0);
++  });
++});
+diff -ruN a/apps/backend/src/api/routes/smartvideo-import.controller.ts b/apps/backend/src/api/routes/smartvideo-import.controller.ts
+--- a/apps/backend/src/api/routes/smartvideo-import.controller.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/smartvideo-import.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,64 @@
++import { Body, Controller, HttpCode, Post } from '@nestjs/common';
++import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
++import { Throttle } from '@nestjs/throttler';
++import { Organization, User } from '@prisma/client';
++import { GetOrgFromRequest } from '@postmill-ai/nestjs-libraries/user/org.from.request';
++import { GetUserFromRequest } from '@postmill-ai/nestjs-libraries/user/user.from.request';
++import { SmartVideoImportService } from '@postmill-ai/nestjs-libraries/smartvideo/import/smartvideo-import.service';
++import { SmartVideoImportNowDto, SmartVideoImportPreviewDto } from '@postmill-ai/nestjs-libraries/smartvideo/import/smartvideo-import.dto';
++import { RequirePermission } from '@postmill-ai/backend/services/auth/rbac/require-permission.decorator';
++
++/**
++ * SMARTVIDEO IMPORT OF PREVIOUSLY PUBLISHED POSTS (carried patch 0080, PORT-FIX-03). Customer-clicked and read-only against the network:
++ * the preview lists one connected account's own earlier posts without storing anything, the import stores exactly the posts the customer
++ * ticked as history (state PUBLISHED, creation method IMPORT; never queued, never published again). Cookie-session routes (CSRF enforced) in
++ * the caller's own organization, permission `posts:create`, throttled. The upstream automatic import on connect (Inngest
++ * `post-import-published`) stays closed; nothing here is reachable from a timer, workflow, queue or agent tool.
++ */
++@ApiTags('SmartVideo')
++@Controller('/smartvideo/import')
++export class SmartVideoImportController {
++  constructor(private _import: SmartVideoImportService) {}
++
++  @Post('/preview')
++  @HttpCode(200)
++  @ApiOperation({
++    summary: "List a connected account's earlier published posts (read only, nothing is stored).",
++    description:
++      'Authentication: the signed-in SmartSocial cookie session (CSRF token required), permission posts:create. Answers 409 IMPORT_UNSUPPORTED for an account whose network offers no listing (and for every MuAPI channel), 404 for an account of another organization, 422 for a bad date range (at most 365 days, no future end) or limit (1 to 50), and 409 reconnect_required, 429 rate_limited or 502 when the network refuses or fails (never an empty list in their place).',
++  })
++  @ApiResponse({ status: 200, description: 'The posts (text, media, hashtags, original date, link, whether already in SmartSocial). Engagement is always null: the networks do not return it with a listing.' })
++  @RequirePermission('posts', 'create')
++  @Throttle({ default: { limit: 20, ttl: 60_000 } })
++  preview(@GetOrgFromRequest() org: Organization, @GetUserFromRequest() user: User, @Body() body: SmartVideoImportPreviewDto) {
++    return this._import.preview(org.id, user, body);
++  }
++
++  @Post('/now')
++  @HttpCode(200)
++  @ApiOperation({
++    summary: 'Import the ticked earlier posts as history (marked Imported, never published again).',
++    description:
++      'Authentication: the signed-in SmartSocial cookie session (CSRF token required), permission posts:create. The body names the posts by the remote ids of the preview; the content is read from the network again, never taken from the request. Posts already in SmartSocial are skipped, so repeating a request adds nothing.',
++  })
++  @ApiResponse({
++    status: 200,
++    description: 'How many were stored and how many were already there.',
++    schema: {
++      type: 'object',
++      required: ['integrationId', 'requested', 'inserted', 'alreadyImported', 'notFound'],
++      properties: {
++        integrationId: { type: 'string' },
++        requested: { type: 'number' },
++        inserted: { type: 'number' },
++        alreadyImported: { type: 'number' },
++        notFound: { type: 'array', items: { type: 'string' } },
++      },
++    },
++  })
++  @RequirePermission('posts', 'create')
++  @Throttle({ default: { limit: 10, ttl: 60_000 } })
++  now(@GetOrgFromRequest() org: Organization, @GetUserFromRequest() user: User, @Body() body: SmartVideoImportNowDto) {
++    return this._import.importSelected(org.id, user, body);
++  }
++}
+diff -ruN a/apps/backend/src/inngest/functions/smartvideo-import.gate.spec.ts b/apps/backend/src/inngest/functions/smartvideo-import.gate.spec.ts
+--- a/apps/backend/src/inngest/functions/smartvideo-import.gate.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/inngest/functions/smartvideo-import.gate.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,25 @@
++// PORT-FIX-03 (patch 0080): the upstream automatic import stays CLOSED. Customers import earlier posts with the clicked preview + import
++// routes; nothing registers or enqueues the Inngest function.
++import { describe, expect, it } from 'vitest';
++import { readFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { SMARTVIDEO_ALLOWED_FUNCTION_IDS, isSmartvideoBlocked } from './smartvideo-function-gate';
++
++describe('post-import-published stays closed', () => {
++  it('is on the block-list and not on the allow-list', () => {
++    expect(isSmartvideoBlocked('post-import-published')).toBe(true);
++    expect(SMARTVIDEO_ALLOWED_FUNCTION_IDS.has('post-import-published')).toBe(false);
++  });
++
++  it('is not enqueued on connect and no new import function or cron exists', () => {
++    const root = join(__dirname, '../../../../..');
++    const svc = readFileSync(join(root, 'libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.ts'), 'utf8');
++    expect(svc).toMatch(/IMPORT_ON_CONNECT_ENABLED && type === 'social'/);
++    const idx = readFileSync(join(__dirname, 'index.ts'), 'utf8');
++    expect(idx.match(/post-import/g)?.length ?? 0).toBeLessThanOrEqual(2);
++    // the new service creates no Inngest function, no timer and no cron
++    const imp = readFileSync(join(root, 'libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts'), 'utf8');
++    const code = imp.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
++    expect(code).not.toMatch(/inngest|setInterval|setTimeout|cron|@Cron/i);
++  });
++});
+diff -ruN a/apps/frontend/src/components/launches/menu/menu.tsx b/apps/frontend/src/components/launches/menu/menu.tsx
+--- a/apps/frontend/src/components/launches/menu/menu.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/menu/menu.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -28,6 +28,10 @@
+ import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
+ import dayjs from 'dayjs';
+ import copy from 'copy-to-clipboard';
++import { Composer } from '@postmill-ai/frontend/components/composer/composer';
++import { ImportPublishedDialog } from '@postmill-ai/frontend/components/smartvideo/import-published/import-published.dialog';
++import { ImportPublishedMenuItem } from '@postmill-ai/frontend/components/smartvideo/import-published/import-published.menu-item';
++import { draftValuesOf, importEligibleAccounts } from '@postmill-ai/frontend/components/smartvideo/import-published/import-published';
+ 
+ export const Menu: FC<{
+   canEnable: boolean;
+@@ -58,7 +62,7 @@
+   const fetch = useFetch();
+   const router = useRouter();
+   const { extensionId } = useVariables();
+-  const { integrations, reloadCalendarView } = useCalendar();
++  const { integrations, reloadCalendarView, timezone, activeBrandId } = useCalendar();
+   const toast = useToaster();
+   const modal = useModals();
+   const [show, setShow] = useState<false | { x: number; y: number }>(false);
+@@ -224,6 +228,56 @@
+     [t, toast]
+   );
+ 
++  // PORT-FIX-03 (patch 0080): customer-clicked import of the posts this account already published. Read only until "Import selected".
++  const openImportPublished = useCallback(() => {
++    setShow(false);
++    const accounts = importEligibleAccounts(integrations);
++    modal.openModal({
++      id: 'import-published-modal',
++      withCloseButton: true,
++      closeOnEscape: true,
++      closeOnClickOutside: false,
++      title: '',
++      classNames: { modal: 'w-[100%] max-w-[min(860px,calc(100vw-24px))] text-textColor' },
++      children: (
++        <ImportPublishedDialog
++          accounts={accounts}
++          initialAccountId={id}
++          onClose={() => modal.closeAll()}
++          onImported={() => reloadCalendarView()}
++          onUseAsDraft={(post, account, withSource) => {
++            // An editable draft in the composer: no channel selected, no date chosen, nothing queued. Saving it is the person's own click.
++            modal.closeAll();
++            modal.openModal({
++              id: 'add-edit-modal',
++              closeOnClickOutside: false,
++              removeLayout: true,
++              closeOnEscape: false,
++              withCloseButton: false,
++              askClose: true,
++              fullScreen: true,
++              classNames: { modal: 'w-[100%] max-w-[1400px] text-textColor' },
++              children: (
++                <Composer
++                  onlyValues={draftValuesOf(post, account, withSource)}
++                  allIntegrations={integrations.map((p) => ({ ...p }))}
++                  reopenModal={() => router.push('/posts/post')}
++                  mutate={() => reloadCalendarView()}
++                  integrations={integrations}
++                  timezone={timezone}
++                  brandId={activeBrandId}
++                  date={dayjs()}
++                />
++              ),
++              size: '80%',
++              title: '',
++            });
++          }}
++        />
++      ),
++    });
++  }, [integrations, id, modal, reloadCalendarView, router, timezone, activeBrandId]);
++
+   const createPost = useCallback(
+     (integration: Integrations) => async () => {
+       setShow(false);
+@@ -359,6 +413,9 @@
+               </div>
+             </button>
+           )}
++          {canDisable && !findIntegration?.refreshNeeded && !findIntegration?.disabled && (
++            <ImportPublishedMenuItem providerIdentifier={findIntegration?.identifier} onClick={openImportPublished} />
++          )}
+           <button
+               type="button"
+               className="flex gap-[12px] items-center py-[8px] px-[10px] text-left bg-transparent border-0 text-textColor w-full"
+diff -ruN a/apps/frontend/src/components/smartvideo/import-published/import-published.dialog.spec.tsx b/apps/frontend/src/components/smartvideo/import-published/import-published.dialog.spec.tsx
+--- a/apps/frontend/src/components/smartvideo/import-published/import-published.dialog.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/import-published/import-published.dialog.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,141 @@
++// Patch 0080: the dialog, its filters, the hidden affordance and "Use as draft".
++import React from 'react';
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
++
++const mockFetch = vi.fn();
++const mockShow = vi.fn();
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => mockFetch }));
++vi.mock('@postmill-ai/react/toaster/toaster', () => ({ useToaster: () => ({ show: mockShow }) }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string, params?: Record<string, unknown>) =>
++    Object.entries(params || {}).reduce((text, [key, value]) => text.replace(`{{${key}}}`, String(value)), fallback),
++}));
++
++import { ImportPublishedDialog } from './import-published.dialog';
++import { ImportPublishedMenuItem } from './import-published.menu-item';
++
++const response = (body: any, ok = true, status = ok ? 200 : 400) => ({ ok, status, json: async () => body });
++const mk = (id: string, text: string, extra: Record<string, unknown> = {}) => ({
++  id, url: `https://m.example/@me/${id}`, text, title: null, hashtags: [], media: [], publishedAt: '2026-12-10T10:00:00.000Z', engagement: null, alreadyImported: false, ...extra,
++});
++const previewBody = (posts: any[], extra: Record<string, unknown> = {}) => ({
++  integrationId: 'int-1', provider: 'mastodon', account: { name: 'Me', handle: 'me' }, window: { from: 'a', to: 'b', limit: 50 }, posts, mayHaveMore: false, ...extra,
++});
++const accounts = [{ id: 'int-1', name: 'My Mastodon', identifier: 'mastodon' }, { id: 'int-2', name: 'My Bluesky', identifier: 'bluesky' }];
++
++describe('ImportPublishedDialog', () => {
++  beforeEach(() => vi.clearAllMocks());
++
++  it('requests nothing until the browse button is pressed, then lists posts without importing', async () => {
++    mockFetch.mockResolvedValue(response(previewBody([mk('1', 'Spring sale #promo', { hashtags: ['promo'] }), mk('2', 'Already here', { alreadyImported: true })])));
++    render(<ImportPublishedDialog accounts={accounts} initialAccountId="int-1" onUseAsDraft={vi.fn()} />);
++    expect(mockFetch).not.toHaveBeenCalled();
++    fireEvent.click(screen.getByRole('button', { name: 'Browse previously published posts' }));
++    await screen.findByText('Spring sale #promo');
++    expect(mockFetch).toHaveBeenCalledTimes(1);
++    expect(mockFetch.mock.calls[0][0]).toBe('/smartvideo/import/preview');
++    const body = JSON.parse(mockFetch.mock.calls[0][1].body);
++    expect(body).toMatchObject({ integrationId: 'int-1', limit: 50 });
++    // the already imported post is marked and cannot be ticked
++    const boxes = screen.getAllByRole('checkbox', { name: 'Select this post' }) as HTMLInputElement[];
++    expect(boxes[0].disabled).toBe(false);
++    expect(boxes[1].disabled).toBe(true);
++    expect(screen.getByText('Imported')).toBeTruthy();
++  });
++
++  it('filters the list by text, hashtag, media and already imported', async () => {
++    mockFetch.mockResolvedValue(response(previewBody([
++      mk('1', 'Spring sale', { hashtags: ['promo'], media: [{ type: 'image', path: 'https://m.example/a.png' }] }),
++      mk('2', 'Plain note', { alreadyImported: true }),
++    ])));
++    render(<ImportPublishedDialog accounts={accounts} onUseAsDraft={vi.fn()} />);
++    fireEvent.click(screen.getByRole('button', { name: 'Browse previously published posts' }));
++    await screen.findByText('Spring sale');
++    fireEvent.change(screen.getByLabelText('Search text'), { target: { value: 'plain' } });
++    expect(screen.queryByText('Spring sale')).toBeNull();
++    expect(screen.getByText('Plain note')).toBeTruthy();
++    fireEvent.change(screen.getByLabelText('Search text'), { target: { value: '' } });
++    fireEvent.click(screen.getByLabelText('Hide already imported'));
++    expect(screen.queryByText('Plain note')).toBeNull();
++    fireEvent.change(screen.getByLabelText('#hashtag'), { target: { value: '#promo' } });
++    expect(screen.getByText('Spring sale')).toBeTruthy();
++    fireEvent.change(screen.getByLabelText('#hashtag'), { target: { value: 'nope' } });
++    expect(screen.queryByText('Spring sale')).toBeNull();
++  });
++
++  it('imports exactly the ticked posts and marks them imported', async () => {
++    mockFetch
++      .mockResolvedValueOnce(response(previewBody([mk('1', 'One'), mk('2', 'Two')])))
++      .mockResolvedValueOnce(response({ integrationId: 'int-1', requested: 1, inserted: 1, alreadyImported: 0, notFound: [] }));
++    const onImported = vi.fn();
++    render(<ImportPublishedDialog accounts={accounts} onImported={onImported} onUseAsDraft={vi.fn()} />);
++    fireEvent.click(screen.getByRole('button', { name: 'Browse previously published posts' }));
++    await screen.findByText('One');
++    expect((screen.getByRole('button', { name: 'Import selected' }) as HTMLButtonElement).disabled).toBe(true);
++    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Select this post' })[1]);
++    fireEvent.click(screen.getByRole('button', { name: 'Import selected' }));
++    await waitFor(() => expect(onImported).toHaveBeenCalled());
++    expect(mockFetch.mock.calls[1][0]).toBe('/smartvideo/import/now');
++    expect(JSON.parse(mockFetch.mock.calls[1][1].body).postIds).toEqual(['2']);
++    expect(await screen.findByRole('status')).toBeTruthy();
++    expect((screen.getAllByRole('checkbox', { name: 'Select this post' })[1] as HTMLInputElement).disabled).toBe(true);
++  });
++
++  it('shows the honest error and no list when the network fails', async () => {
++    mockFetch.mockResolvedValue(response({ code: 'reconnect_required', message: 'Reconnect the account.' }, false, 409));
++    render(<ImportPublishedDialog accounts={accounts} onUseAsDraft={vi.fn()} />);
++    fireEvent.click(screen.getByRole('button', { name: 'Browse previously published posts' }));
++    expect((await screen.findByRole('alert')).textContent).toContain('Reconnect');
++    expect(screen.queryByTestId('import-published-list')).toBeNull();
++  });
++
++  it('says so when the range has no posts', async () => {
++    mockFetch.mockResolvedValue(response(previewBody([])));
++    render(<ImportPublishedDialog accounts={accounts} onUseAsDraft={vi.fn()} />);
++    fireEvent.click(screen.getByRole('button', { name: 'Browse previously published posts' }));
++    expect(await screen.findByTestId('import-published-none')).toBeTruthy();
++  });
++
++  it('blocks a range over 365 days before any request', () => {
++    render(<ImportPublishedDialog accounts={accounts} onUseAsDraft={vi.fn()} />);
++    fireEvent.change(screen.getByLabelText('From'), { target: { value: '2020-01-01' } });
++    expect(screen.getByRole('alert').textContent).toContain('365');
++    expect((screen.getByRole('button', { name: 'Browse previously published posts' }) as HTMLButtonElement).disabled).toBe(true);
++    expect(mockFetch).not.toHaveBeenCalled();
++  });
++
++  it('Use as draft hands ONE post to the composer callback with the source option, and does not import', async () => {
++    mockFetch.mockResolvedValue(response(previewBody([mk('1', 'Draft me')])));
++    const onUseAsDraft = vi.fn();
++    render(<ImportPublishedDialog accounts={accounts} onUseAsDraft={onUseAsDraft} />);
++    fireEvent.click(screen.getByRole('button', { name: 'Browse previously published posts' }));
++    await screen.findByText('Draft me');
++    fireEvent.click(screen.getByRole('button', { name: 'Use as draft' }));
++    expect(onUseAsDraft).toHaveBeenCalledTimes(1);
++    expect(onUseAsDraft.mock.calls[0][0]).toMatchObject({ id: '1', text: 'Draft me' });
++    expect(onUseAsDraft.mock.calls[0][1]).toEqual({ name: 'Me', handle: 'me' });
++    expect(onUseAsDraft.mock.calls[0][2]).toBe(true);
++    expect(mockFetch).toHaveBeenCalledTimes(1);
++  });
++
++  it('shows a plain message when no account offers the import', () => {
++    render(<ImportPublishedDialog accounts={[]} onUseAsDraft={vi.fn()} />);
++    expect(screen.getByTestId('import-published-empty')).toBeTruthy();
++    expect(screen.queryByRole('button', { name: 'Browse previously published posts' })).toBeNull();
++  });
++});
++
++describe('ImportPublishedMenuItem (hidden for unsupported providers)', () => {
++  it.each(['bluesky', 'mastodon', 'gotosocial', 'akkoma', 'friendica'])('shows for %s and calls back on click', (id) => {
++    const onClick = vi.fn();
++    render(<ImportPublishedMenuItem providerIdentifier={id} onClick={onClick} />);
++    fireEvent.click(screen.getByTestId('import-published-menu-item'));
++    expect(onClick).toHaveBeenCalledTimes(1);
++  });
++
++  it.each(['telegram', 'misskey', 'pixelfed', 'wordpress', 'x', 'threads', 'muapi-x', 'muapi-threads', 'muapi-instagram', undefined])('renders nothing for %s', (id) => {
++    const { container } = render(<ImportPublishedMenuItem providerIdentifier={id as any} onClick={vi.fn()} />);
++    expect(container.innerHTML).toBe('');
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/import-published/import-published.dialog.tsx b/apps/frontend/src/components/smartvideo/import-published/import-published.dialog.tsx
+--- a/apps/frontend/src/components/smartvideo/import-published/import-published.dialog.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/import-published/import-published.dialog.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,257 @@
++'use client';
++
++import { FC, useCallback, useMemo, useState } from 'react';
++import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { useToaster } from '@postmill-ai/react/toaster/toaster';
++import { Button } from '@postmill-ai/react/form/button';
++import type { FetchLike } from '@postmill-ai/frontend/components/smartvideo/native-publish/native-publish-now';
++import {
++  NO_IMPORT_FILTERS,
++  defaultImportRange,
++  filterImportable,
++  importBody,
++  importPublished,
++  importRangeProblem,
++  previewPublished,
++  providerIdOf,
++  selectableIds,
++  type ImportFilters,
++  type ImportPreview,
++  type ImportablePost,
++} from '@postmill-ai/frontend/components/smartvideo/import-published/import-published';
++
++type Account = { id: string; name?: string; display?: string | null; identifier?: string; providerIdentifier?: string };
++
++/**
++ * "Import published posts" for ONE connected account (patch 0080). Read only until the person ticks posts and presses "Import selected":
++ * the browse request lists the account's own earlier posts without storing anything; imported posts become history in the calendar
++ * (marked "Imported", never published again). "Use as draft" copies one post into the composer as an editable draft.
++ */
++export const ImportPublishedDialog: FC<{
++  accounts: Account[];
++  initialAccountId?: string;
++  onImported?: () => void;
++  onUseAsDraft: (post: ImportablePost, account: ImportPreview['account'], withSource: boolean) => void;
++  onClose?: () => void;
++}> = ({ accounts, initialAccountId, onImported, onUseAsDraft, onClose }) => {
++  const t = useT();
++  const fetch = useFetch() as unknown as FetchLike;
++  const toaster = useToaster();
++  const [accountId, setAccountId] = useState(initialAccountId && accounts.some((a) => a.id === initialAccountId) ? initialAccountId : accounts[0]?.id ?? '');
++  const [range, setRange] = useState(defaultImportRange());
++  const [loading, setLoading] = useState(false);
++  const [importing, setImporting] = useState(false);
++  const [error, setError] = useState<string | null>(null);
++  const [preview, setPreview] = useState<ImportPreview | null>(null);
++  const [selected, setSelected] = useState<Set<string>>(new Set());
++  const [filters, setFilters] = useState<ImportFilters>(NO_IMPORT_FILTERS);
++  const [withSource, setWithSource] = useState(true);
++  const [result, setResult] = useState<string | null>(null);
++
++  const account = accounts.find((a) => a.id === accountId);
++  const problem = importRangeProblem(range.from, range.to);
++  const problemText = problem
++    ? problem === 'too_long'
++      ? t('import_published_range_too_long', 'Choose a range of at most 365 days.')
++      : problem === 'future'
++        ? t('import_published_range_future', 'The end date cannot be in the future.')
++        : t('import_published_range_invalid', 'Choose a valid range: the start date must be before the end date.')
++    : null;
++
++  const visible = useMemo(() => (preview ? filterImportable(preview.posts, filters) : []), [preview, filters]);
++
++  const browse = useCallback(async () => {
++    if (!accountId || problem) return;
++    setLoading(true);
++    setError(null);
++    setResult(null);
++    setSelected(new Set());
++    const res = await previewPublished(fetch, importBody(accountId, range));
++    setLoading(false);
++    if (res.ok === false) {
++      setPreview(null);
++      setError(res.message);
++      return;
++    }
++    setPreview(res.data);
++  }, [accountId, fetch, problem, range]);
++
++  const toggle = (id: string) =>
++    setSelected((prev) => {
++      const next = new Set(prev);
++      if (next.has(id)) next.delete(id);
++      else next.add(id);
++      return next;
++    });
++
++  const importNow = useCallback(async () => {
++    if (!accountId || !selected.size) return;
++    setImporting(true);
++    setError(null);
++    const res = await importPublished(fetch, importBody(accountId, range), [...selected]);
++    setImporting(false);
++    if (res.ok === false) {
++      setError(res.message);
++      return;
++    }
++    const { inserted, alreadyImported, notFound } = res.data;
++    setResult(
++      t('import_published_result', '{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.', {
++        inserted,
++        existing: alreadyImported,
++        missing: notFound.length,
++      })
++    );
++    toaster.show(t('import_published_done', '{{count}} posts imported', { count: inserted }), 'success');
++    setSelected(new Set());
++    setPreview((p) => (p ? { ...p, posts: p.posts.map((x) => (selected.has(x.id) && !notFound.includes(x.id) ? { ...x, alreadyImported: true } : x)) } : p));
++    onImported?.();
++  }, [accountId, fetch, onImported, range, selected, t, toaster]);
++
++  if (!accounts.length) {
++    return (
++      <div className="flex flex-col gap-[12px] text-textColor" data-testid="import-published-empty">
++        <h2 className="text-[20px] font-[600]">{t('import_published_title', 'Import published posts')}</h2>
++        <p className="text-[14px] text-newTableText">{t('import_published_no_accounts', 'None of your connected accounts can list its earlier posts.')}</p>
++      </div>
++    );
++  }
++
++  const input = 'h-[36px] rounded-[8px] border border-newTableBorder bg-transparent px-[10px] text-[14px] text-textColor';
++
++  return (
++    <div className="flex flex-col gap-[16px] text-textColor" data-testid="import-published-dialog">
++      <div className="flex flex-col gap-[6px]">
++        <h2 className="text-[20px] font-[600]">{t('import_published_title', 'Import published posts')}</h2>
++        <p className="text-[14px] leading-[21px] text-newTableText">
++          {t('import_published_intro', 'Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.')}
++        </p>
++      </div>
++
++      <div className="flex flex-wrap items-end gap-[12px]">
++        <label className="flex flex-col gap-[4px] text-[13px]">
++          {t('import_published_account', 'Account')}
++          <select
++            className={input}
++            value={accountId}
++            onChange={(e) => {
++              setAccountId(e.target.value);
++              setPreview(null);
++              setSelected(new Set());
++              setResult(null);
++              setError(null);
++            }}
++          >
++            {accounts.map((a) => (
++              <option key={a.id} value={a.id}>
++                {a.name || a.display || a.id} ({providerIdOf(a)})
++              </option>
++            ))}
++          </select>
++        </label>
++        <label className="flex flex-col gap-[4px] text-[13px]">
++          {t('import_published_from', 'From')}
++          <input type="date" className={input} value={range.from} max={range.to} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} />
++        </label>
++        <label className="flex flex-col gap-[4px] text-[13px]">
++          {t('import_published_to', 'To')}
++          <input type="date" className={input} value={range.to} min={range.from} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
++        </label>
++        <Button onClick={browse} loading={loading} disabled={!!problem || !accountId}>
++          {t('import_published_browse', 'Browse previously published posts')}
++        </Button>
++      </div>
++      {problemText && <p role="alert" className="text-[13px] text-dangerText">{problemText}</p>}
++      {error && <p role="alert" className="text-[14px] text-dangerText">{error}</p>}
++      {result && <p role="status" className="text-[14px] text-(--positive)">{result}</p>}
++
++      {preview && (
++        <>
++          <div className="flex flex-wrap items-center gap-[12px]" data-testid="import-published-filters">
++            <input
++              type="search"
++              className={input}
++              placeholder={t('import_published_search', 'Search text')}
++              aria-label={t('import_published_search', 'Search text')}
++              value={filters.query}
++              onChange={(e) => setFilters((f) => ({ ...f, query: e.target.value }))}
++            />
++            <input
++              type="text"
++              className={input}
++              placeholder={t('import_published_hashtag', '#hashtag')}
++              aria-label={t('import_published_hashtag', '#hashtag')}
++              value={filters.hashtag}
++              onChange={(e) => setFilters((f) => ({ ...f, hashtag: e.target.value }))}
++            />
++            <label className="flex items-center gap-[6px] text-[13px]">
++              <input type="checkbox" checked={filters.withMedia} onChange={(e) => setFilters((f) => ({ ...f, withMedia: e.target.checked }))} />
++              {t('import_published_with_media', 'With media')}
++            </label>
++            <label className="flex items-center gap-[6px] text-[13px]">
++              <input type="checkbox" checked={filters.hideImported} onChange={(e) => setFilters((f) => ({ ...f, hideImported: e.target.checked }))} />
++              {t('import_published_hide_imported', 'Hide already imported')}
++            </label>
++            <label className="flex items-center gap-[6px] text-[13px]">
++              <input type="checkbox" checked={withSource} onChange={(e) => setWithSource(e.target.checked)} />
++              {t('import_published_with_source', 'Add the source link to drafts')}
++            </label>
++          </div>
++
++          {preview.note && <p className="text-[13px] text-newTableText">{t('import_published_more', 'The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.')}</p>}
++
++          {preview.posts.length === 0 ? (
++            <p className="text-[14px] text-newTableText" data-testid="import-published-none">{t('import_published_none', 'No posts found in this date range.')}</p>
++          ) : (
++            <>
++              <div className="flex items-center justify-between text-[13px]">
++                <button type="button" className="underline bg-transparent border-0 text-textColor" onClick={() => setSelected(new Set(selectableIds(visible)))}>
++                  {t('import_published_select_all', 'Select all shown')}
++                </button>
++                <span>{t('import_published_selected_count', '{{count}} selected', { count: selected.size })}</span>
++              </div>
++              <ul className="flex flex-col gap-[8px] max-h-[420px] overflow-auto" data-testid="import-published-list">
++                {visible.map((p) => (
++                  <li key={p.id} className="border border-newTableBorder rounded-[10px] p-[12px] flex gap-[12px] items-start">
++                    <input
++                      type="checkbox"
++                      aria-label={t('import_published_select_post', 'Select this post')}
++                      checked={selected.has(p.id)}
++                      disabled={p.alreadyImported}
++                      onChange={() => toggle(p.id)}
++                    />
++                    <div className="flex flex-col gap-[4px] min-w-0 grow">
++                      <div className="text-[12px] text-newTableText flex gap-[8px] flex-wrap">
++                        <span>{new Date(p.publishedAt).toLocaleString()}</span>
++                        <a href={p.url} target="_blank" rel="noreferrer noopener" className="underline">{t('import_published_open', 'Open original')}</a>
++                        {p.alreadyImported && <span className="font-[600]">{t('imported', 'Imported')}</span>}
++                      </div>
++                      <div className="text-[14px] whitespace-pre-wrap break-words">{p.text}</div>
++                      {p.media.length > 0 && <div className="text-[12px] text-newTableText">{t('import_published_media_count', '{{count}} media', { count: p.media.length })}</div>}
++                      {p.hashtags.length > 0 && <div className="text-[12px] text-newTableText">{p.hashtags.map((h) => `#${h}`).join(' ')}</div>}
++                    </div>
++                    <Button secondary size="compact" onClick={() => onUseAsDraft(p, preview.account, withSource)}>
++                      {t('import_published_use_as_draft', 'Use as draft')}
++                    </Button>
++                  </li>
++                ))}
++              </ul>
++            </>
++          )}
++        </>
++      )}
++
++      <div className="flex justify-end gap-[8px]">
++        {onClose && (
++          <Button secondary onClick={onClose}>
++            {t('close', 'Close')}
++          </Button>
++        )}
++        <Button onClick={importNow} loading={importing} disabled={!selected.size}>
++          {t('import_published_import_selected', 'Import selected')}
++        </Button>
++      </div>
++    </div>
++  );
++};
+diff -ruN a/apps/frontend/src/components/smartvideo/import-published/import-published.menu-item.tsx b/apps/frontend/src/components/smartvideo/import-published/import-published.menu-item.tsx
+--- a/apps/frontend/src/components/smartvideo/import-published/import-published.menu-item.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/import-published/import-published.menu-item.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,24 @@
++'use client';
++
++import { FC } from 'react';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { importAvailable } from '@postmill-ai/frontend/components/smartvideo/import-published/import-published';
++
++/**
++ * The channel-menu entry "Import published posts". It renders NOTHING for an account whose network cannot list its posts (and for every
++ * MuAPI channel), so the menu never shows a button that always fails.
++ */
++export const ImportPublishedMenuItem: FC<{ providerIdentifier?: string | null; onClick: () => void }> = ({ providerIdentifier, onClick }) => {
++  const t = useT();
++  if (!importAvailable(providerIdentifier)) return null;
++  return (
++    <button
++      type="button"
++      className="flex gap-[12px] items-center py-[8px] px-[10px] text-left bg-transparent border-0 text-textColor w-full"
++      onClick={onClick}
++      data-testid="import-published-menu-item"
++    >
++      <div className="text-[14px]">{t('import_published_menu', 'Import published posts')}</div>
++    </button>
++  );
++};
+diff -ruN a/apps/frontend/src/components/smartvideo/import-published/import-published.spec.ts b/apps/frontend/src/components/smartvideo/import-published/import-published.spec.ts
+--- a/apps/frontend/src/components/smartvideo/import-published/import-published.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/import-published/import-published.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,127 @@
++import { describe, expect, it, vi } from 'vitest';
++import {
++  draftValuesOf,
++  filterImportable,
++  defaultImportRange,
++  importAvailable,
++  importBody,
++  importEligibleAccounts,
++  importMessage,
++  importPublished,
++  importRangeProblem,
++  NO_IMPORT_FILTERS,
++  previewPublished,
++  selectableIds,
++  type ImportablePost,
++} from './import-published';
++
++const post = (over: Partial<ImportablePost> = {}): ImportablePost => ({
++  id: '1', url: 'https://m.example/@me/1', text: 'Hello #World\nsecond <b>line</b>', title: null, hashtags: ['world'], media: [], publishedAt: '2026-12-01T10:00:00.000Z', engagement: null, alreadyImported: false, ...over,
++});
++const res = (body: any, ok = true, status = ok ? 200 : 400) => ({ ok, status, json: async () => body });
++
++describe('importAvailable (the capability flag)', () => {
++  it.each(['bluesky', 'mastodon', 'gotosocial', 'akkoma', 'friendica'])('%s offers the import', (id) => {
++    expect(importAvailable(id)).toBe(true);
++  });
++  it.each(['telegram', 'misskey', 'sharkey', 'pixelfed', 'wordpress', 'matrix', 'discourse', 'devto', 'hashnode', 'medium', 'line', 'x', 'threads', 'youtube', 'muapi-x', 'muapi-threads', 'muapi-instagram', '', undefined, null])('%s does not', (id) => {
++    expect(importAvailable(id as any)).toBe(false);
++  });
++
++  it('lists only usable, import-capable accounts', () => {
++    const accounts = [
++      { id: 'a', identifier: 'bluesky' },
++      { id: 'b', identifier: 'telegram' },
++      { id: 'c', identifier: 'muapi-x' },
++      { id: 'd', identifier: 'mastodon', disabled: true },
++      { id: 'e', identifier: 'mastodon', refreshNeeded: true },
++      { id: 'f', providerIdentifier: 'akkoma' },
++    ];
++    expect(importEligibleAccounts(accounts).map((a) => a.id)).toEqual(['a', 'f']);
++    expect(importEligibleAccounts(undefined)).toEqual([]);
++  });
++});
++
++describe('range and request body', () => {
++  const now = new Date('2026-12-28T12:00:00.000Z');
++  it('defaults to the last 30 days', () => {
++    expect(defaultImportRange(now)).toEqual({ from: '2026-11-28', to: '2026-12-28' });
++  });
++  it('flags the ranges the server would refuse', () => {
++    expect(importRangeProblem('2026-12-01', '2026-12-10', now)).toBeNull();
++    expect(importRangeProblem('2025-01-01', '2026-12-10', now)).toBe('too_long');
++    expect(importRangeProblem('2026-12-10', '2026-12-01', now)).toBe('order');
++    expect(importRangeProblem('', '2026-12-01', now)).toBe('invalid');
++    expect(importRangeProblem('2026-12-01', '2027-03-01', now)).toBe('future');
++  });
++  it('builds ISO bounds, never ends after now and never asks for more than 50', () => {
++    const b = importBody('int-1', { from: '2026-12-01', to: '2026-12-28' }, now, 500);
++    expect(b).toEqual({ integrationId: 'int-1', from: '2026-12-01T00:00:00.000Z', to: now.toISOString(), limit: 50 });
++    expect(importBody('int-1', { from: '2026-12-01', to: '2026-12-10' }, now, 20)).toMatchObject({ to: '2026-12-10T23:59:59.999Z', limit: 20 });
++  });
++});
++
++describe('requests', () => {
++  it('browse posts to the preview route only', async () => {
++    const fetch = vi.fn(async () => res({ posts: [] }));
++    const out = await previewPublished(fetch as any, { integrationId: 'i', from: 'a', to: 'b', limit: 50 });
++    expect(out.ok).toBe(true);
++    expect(fetch).toHaveBeenCalledWith('/smartvideo/import/preview', { method: 'POST', body: JSON.stringify({ integrationId: 'i', from: 'a', to: 'b', limit: 50 }) });
++  });
++  it('import sends ids and no content, to the import route only', async () => {
++    const fetch = vi.fn(async () => res({ inserted: 1, alreadyImported: 0, notFound: [], requested: 1, integrationId: 'i' }));
++    await importPublished(fetch as any, { integrationId: 'i', from: 'a', to: 'b', limit: 50 }, ['1', '2']);
++    const [url, init] = fetch.mock.calls[0] as any[];
++    expect(url).toBe('/smartvideo/import/now');
++    expect(JSON.parse(init.body)).toEqual({ integrationId: 'i', from: 'a', to: 'b', limit: 50, postIds: ['1', '2'] });
++  });
++  it.each([
++    [{ code: 'reconnect_required', message: 'Reconnect it' }, 409, 'reconnect_required'],
++    [{ code: 'provider_unavailable' }, 502, 'provider_unavailable'],
++    [{ code: 'IMPORT_UNSUPPORTED', message: 'Not for this account' }, 409, 'IMPORT_UNSUPPORTED'],
++    [null, 429, 'throttled'],
++  ])('reports %j honestly', async (body, status, code) => {
++    const out = await previewPublished((async () => res(body, false, status)) as any, { integrationId: 'i', from: 'a', to: 'b', limit: 50 });
++    expect(out).toMatchObject({ ok: false, code });
++    expect((out as any).message.length).toBeGreaterThan(5);
++  });
++  it('a network failure says nothing was imported', async () => {
++    const out = await importPublished((async () => { throw new Error('offline'); }) as any, { integrationId: 'i', from: 'a', to: 'b', limit: 50 }, ['1']);
++    expect(out).toMatchObject({ ok: false, code: 'network' });
++    expect(importMessage('network')).toMatch(/nothing was imported/i);
++  });
++});
++
++describe('filters', () => {
++  const posts = [
++    post({ id: '1', text: 'Spring sale #promo', hashtags: ['promo'], media: [{ type: 'image', path: 'https://m.example/a.png' }] }),
++    post({ id: '2', text: 'Plain note', hashtags: [], alreadyImported: true }),
++    post({ id: '3', text: 'Another #promo', hashtags: ['promo'] }),
++  ];
++  it('filters by text, hashtag, media and already imported', () => {
++    expect(filterImportable(posts, NO_IMPORT_FILTERS)).toHaveLength(3);
++    expect(filterImportable(posts, { ...NO_IMPORT_FILTERS, query: 'SPRING' }).map((p) => p.id)).toEqual(['1']);
++    expect(filterImportable(posts, { ...NO_IMPORT_FILTERS, hashtag: '#promo' }).map((p) => p.id)).toEqual(['1', '3']);
++    expect(filterImportable(posts, { ...NO_IMPORT_FILTERS, withMedia: true }).map((p) => p.id)).toEqual(['1']);
++    expect(filterImportable(posts, { ...NO_IMPORT_FILTERS, hideImported: true }).map((p) => p.id)).toEqual(['1', '3']);
++  });
++  it('only posts not yet in SmartSocial can be selected', () => {
++    expect(selectableIds(posts)).toEqual(['1', '3']);
++  });
++});
++
++describe('Use as draft', () => {
++  it('copies text and media into an editable draft: paragraphs, escaped html, no channel, date or schedule', () => {
++    const [v, ...rest] = draftValuesOf(post({ media: [{ type: 'image', path: 'https://m.example/a.png', alt: 'cat' }] }), { name: 'Me', handle: 'me' }, false);
++    expect(rest).toEqual([]);
++    expect(v.content).toBe('<p>Hello #World</p><p>second &lt;b&gt;line&lt;/b&gt;</p>');
++    expect(v.image).toHaveLength(1);
++    expect(v.image[0]).toMatchObject({ path: 'https://m.example/a.png', alt: 'cat' });
++    expect(typeof v.image[0].id).toBe('string');
++    expect(Object.keys(v).sort()).toEqual(['content', 'image']);
++  });
++  it('keeps the attribution as an ordinary, editable last paragraph when asked', () => {
++    const [v] = draftValuesOf(post(), { name: 'Me', handle: '@me' }, true);
++    expect(v.content.endsWith('<p>Source (Me @me): https://m.example/@me/1</p>')).toBe(true);
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/import-published/import-published.ts b/apps/frontend/src/components/smartvideo/import-published/import-published.ts
+--- a/apps/frontend/src/components/smartvideo/import-published/import-published.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/import-published/import-published.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,188 @@
++/**
++ * Customer-side "Import published posts" (carried patch 0080, PORT-FIX-03). Pure logic of the dialog: which accounts offer it, the request
++ * bodies, plain-language messages, the filters of the list and the hand-off of one post to the composer as an editable DRAFT.
++ * Nothing here runs on load or on a timer: the list is requested by the person's own click on "Browse previously published posts", and
++ * posts are stored only by "Import selected".
++ */
++import { classificationOf } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
++import { isMuapiChannelIdentifier } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++import { IMPORT_DEFAULT_WINDOW_DAYS, IMPORT_MAX_LIMIT, IMPORT_MAX_WINDOW_DAYS, providerSupportsImport } from '@postmill-ai/nestjs-libraries/smartvideo/providerImport';
++import type { FetchLike } from '@postmill-ai/frontend/components/smartvideo/native-publish/native-publish-now';
++
++export type ImportablePost = {
++  id: string;
++  url: string;
++  text: string;
++  title: string | null;
++  hashtags: string[];
++  media: Array<{ type: 'image' | 'video'; path: string; alt?: string; thumbnail?: string }>;
++  publishedAt: string;
++  engagement: null | Record<string, number>;
++  alreadyImported: boolean;
++};
++
++export type ImportPreview = {
++  integrationId: string;
++  provider: string;
++  account: { name?: string; handle?: string | null };
++  window: { from: string; to: string; limit: number };
++  posts: ImportablePost[];
++  mayHaveMore: boolean;
++  note?: string;
++};
++
++export type ImportResult = { integrationId: string; requested: number; inserted: number; alreadyImported: number; notFound: string[] };
++
++type AccountLike = { id: string; identifier?: string; providerIdentifier?: string; name?: string; display?: string | null; disabled?: boolean; refreshNeeded?: boolean; inBetweenSteps?: boolean; picture?: string | null };
++
++/**
++ * True only for an enabled native account whose network can list its own posts (`providerImport.ts`). MuAPI platforms, accounts whose
++ * adapter has no listing and every other channel type never show the affordance.
++ */
++export const importAvailable = (providerId: string | undefined | null): boolean => {
++  if (!providerId || isMuapiChannelIdentifier(providerId)) return false;
++  const entry = classificationOf(providerId);
++  return !!entry && entry.route === 'native' && entry.verdict === 'enabled' && providerSupportsImport(providerId);
++};
++
++export const providerIdOf = (a: Pick<AccountLike, 'identifier' | 'providerIdentifier'> | null | undefined) => a?.providerIdentifier ?? a?.identifier;
++
++/** The accounts of the list that offer the import and can be used right now (connected, enabled). */
++export const importEligibleAccounts = <T extends AccountLike>(accounts: readonly T[] | null | undefined): T[] =>
++  (accounts ?? []).filter((a) => importAvailable(providerIdOf(a)) && !a.disabled && !a.refreshNeeded && !a.inBetweenSteps);
++
++const DAY = 24 * 3600 * 1000;
++const ymd = (d: Date) => d.toISOString().slice(0, 10);
++
++/** Default range shown in the dialog: the last 30 days, as dates. */
++export const defaultImportRange = (now: Date = new Date()): { from: string; to: string } => ({ from: ymd(new Date(now.getTime() - IMPORT_DEFAULT_WINDOW_DAYS * DAY)), to: ymd(now) });
++
++/** Why this date range cannot be sent, or null. The server checks the same limits. */
++export const importRangeProblem = (from: string, to: string, now: Date = new Date()): 'invalid' | 'order' | 'too_long' | 'future' | null => {
++  const f = Date.parse(`${from}T00:00:00.000Z`);
++  const t = Date.parse(`${to}T23:59:59.999Z`);
++  if (!Number.isFinite(f) || !Number.isFinite(t)) return 'invalid';
++  if (f >= t) return 'order';
++  if (t - f > IMPORT_MAX_WINDOW_DAYS * DAY) return 'too_long';
++  if (Date.parse(`${to}T00:00:00.000Z`) > now.getTime() + DAY) return 'future';
++  return null;
++};
++
++/** The request body of a preview or an import for a date range (inclusive days, UTC), never above the server's own limits. */
++export const importBody = (integrationId: string, range: { from: string; to: string }, now: Date = new Date(), limit: number = IMPORT_MAX_LIMIT) => {
++  const endOfTo = new Date(`${range.to}T23:59:59.999Z`);
++  return {
++    integrationId,
++    from: new Date(`${range.from}T00:00:00.000Z`).toISOString(),
++    to: (endOfTo.getTime() > now.getTime() ? now : endOfTo).toISOString(),
++    limit: Math.max(1, Math.min(IMPORT_MAX_LIMIT, Math.floor(limit))),
++  };
++};
++
++/** Plain-language message for every answer the customer can meet. Never claims posts were stored when they were not. */
++export const importMessage = (code: string, serverMessage?: string): string => {
++  switch (code) {
++    case 'IMPORT_UNSUPPORTED':
++      return serverMessage || 'Importing earlier posts is not available for this kind of account.';
++    case 'reconnect_required':
++    case 'channel_not_ready':
++      return serverMessage || 'Reconnect this account, then try again.';
++    case 'rate_limited':
++      return 'The network rate limit was reached. Try again in a few minutes.';
++    case 'provider_unavailable':
++      return 'The network is temporarily unavailable. Nothing was imported. Try again later.';
++    case 'window_too_long':
++      return `Choose a range of at most ${IMPORT_MAX_WINDOW_DAYS} days.`;
++    case 'window_invalid':
++    case 'window_future':
++      return serverMessage || 'Choose a valid date range that ends today or earlier.';
++    case 'network':
++      return 'Could not reach the server. Nothing was imported.';
++    case 'throttled':
++      return 'Too many requests. Wait a minute and try again.';
++    default:
++      return serverMessage || 'The posts could not be read from the network. Nothing was imported.';
++  }
++};
++
++const readError = async (res: { status?: number; json: () => Promise<any> }): Promise<{ code: string; message: string }> => {
++  const body = await res.json().catch(() => null);
++  const message = typeof body?.message === 'string' ? body.message : Array.isArray(body?.message) ? String(body.message[0] ?? '') : '';
++  const code = typeof body?.code === 'string' ? body.code : res.status === 429 ? 'throttled' : 'error';
++  return { code, message };
++};
++
++export type ImportCall<T> = { ok: true; data: T } | { ok: false; code: string; message: string };
++
++const post = async <T>(fetch: FetchLike, path: string, body: unknown): Promise<ImportCall<T>> => {
++  try {
++    const res = await fetch(path, { method: 'POST', body: JSON.stringify(body) });
++    if (!res.ok) {
++      const e = await readError(res as any);
++      return { ok: false, code: e.code, message: importMessage(e.code, e.message) };
++    }
++    return { ok: true, data: (await res.json()) as T };
++  } catch {
++    return { ok: false, code: 'network', message: importMessage('network') };
++  }
++};
++
++/** Browse: lists the account's earlier posts; stores nothing. */
++export const previewPublished = (fetch: FetchLike, body: ReturnType<typeof importBody>) => post<ImportPreview>(fetch, '/smartvideo/import/preview', body);
++
++/** Import selected: stores exactly these remote ids (the server reads their content from the network again). */
++export const importPublished = (fetch: FetchLike, body: ReturnType<typeof importBody>, postIds: string[]) =>
++  post<ImportResult>(fetch, '/smartvideo/import/now', { ...body, postIds });
++
++// ---- list filters ---------------------------------------------------------------------------------------------------------------
++
++export type ImportFilters = { query: string; withMedia: boolean; hideImported: boolean; hashtag: string };
++export const NO_IMPORT_FILTERS: ImportFilters = { query: '', withMedia: false, hideImported: false, hashtag: '' };
++
++export const filterImportable = (posts: readonly ImportablePost[], f: ImportFilters): ImportablePost[] => {
++  const q = f.query.trim().toLowerCase();
++  const tag = f.hashtag.trim().replace(/^#/, '').toLowerCase();
++  return posts.filter(
++    (p) =>
++      (!q || p.text.toLowerCase().includes(q)) &&
++      (!f.withMedia || p.media.length > 0) &&
++      (!f.hideImported || !p.alreadyImported) &&
++      (!tag || p.hashtags.includes(tag))
++  );
++};
++
++/** Ids that may be ticked: posts that are not in SmartSocial yet. */
++export const selectableIds = (posts: readonly ImportablePost[]): string[] => posts.filter((p) => !p.alreadyImported).map((p) => p.id);
++
++// ---- "Use as draft" -------------------------------------------------------------------------------------------------------------
++
++const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
++
++/**
++ * What the composer receives for ONE imported post: the text (paragraph per line) and the media, as an editable draft. It carries no
++ * channel, no date and no schedule; the composer's own "Save draft" stores it in a new group, and nothing is selected for publishing.
++ * With `withSource` a last paragraph names the source account and link, as ordinary text the person can edit or delete.
++ */
++export const draftValuesOf = (
++  post: Pick<ImportablePost, 'text' | 'media' | 'url'>,
++  account: { name?: string; handle?: string | null } | undefined,
++  withSource: boolean
++): Array<{ content: string; image: Array<{ id: string; path: string; alt?: string; thumbnail?: string }> }> => {
++  const lines = post.text.split('\n').map((l) => `<p>${escapeHtml(l)}</p>`);
++  if (withSource) {
++    const who = [account?.name, account?.handle ? `@${String(account.handle).replace(/^@/, '')}` : ''].filter(Boolean).join(' ');
++    lines.push(`<p>${escapeHtml(`Source${who ? ` (${who})` : ''}: ${post.url}`)}</p>`);
++  }
++  return [
++    {
++      content: lines.join(''),
++      image: post.media.map((m, i) => ({ id: `import-${i}-${Math.abs(hash(m.path))}`, path: m.path, ...(m.alt ? { alt: m.alt } : {}), ...(m.thumbnail ? { thumbnail: m.thumbnail } : {}) })),
++    },
++  ];
++};
++
++const hash = (s: string): number => {
++  let h = 0;
++  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
++  return h;
++};
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.spec.ts b/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,3 +1,4 @@
++import { IMPORT_ON_CONNECT_ENABLED } from '@postmill-ai/nestjs-libraries/smartvideo/providerImport';
+ import { describe, it, expect, vi, beforeEach } from 'vitest';
+ import { AuthService } from '@postmill-ai/helpers/auth/auth.service';
+ import { RefreshTokenError } from '@postmill-ai/nestjs-libraries/inngest/errors';
+@@ -949,33 +950,25 @@
+     expect(repository.createOrUpdateIntegration.mock.calls[0][17]).toBeUndefined();
+   });
+ 
+-  it('enqueues a fresh event id on every explicit reconnect', async () => {
++  it('never enqueues an import on connect or reconnect (PORT-FIX-03: the customer imports from the channel menu)', async () => {
+     const { service } = build(true);
+ 
+     await connect(service);
+     await connect(service);
+ 
+-    const events = vi.mocked(inngest.send).mock.calls.map(([event]) => event as any);
+-    expect(events).toHaveLength(2);
+-    expect(events.map((event) => event.name)).toEqual([
+-      'post/import-published',
+-      'post/import-published',
+-    ]);
+-    expect(events[0].id).toMatch(/^post_import_org-1_int-1_[0-9a-f-]{36}$/);
+-    expect(events[1].id).not.toBe(events[0].id);
++    const names = vi.mocked(inngest.send).mock.calls.map(([event]) => (event as any).name);
++    expect(names).not.toContain('post/import-published');
++    expect(IMPORT_ON_CONNECT_ENABLED).toBe(false);
+   });
+ 
+-  it('keeps connection successful and sends the import when analytics enqueue fails', async () => {
++  it('keeps connection successful when the analytics enqueue fails and still sends no import', async () => {
+     const { service } = build(false);
+     vi.mocked(inngest.send)
+       .mockRejectedValueOnce(new Error('analytics unavailable'))
+       .mockResolvedValueOnce(undefined as any);
+ 
+     await expect(connect(service)).resolves.toEqual({ id: 'int-1' });
+-    expect(vi.mocked(inngest.send).mock.calls.map(([event]) => (event as any).name)).toEqual([
+-      'analytics/backfill',
+-      'post/import-published',
+-    ]);
++    expect(vi.mocked(inngest.send).mock.calls.map(([event]) => (event as any).name)).toEqual(['analytics/backfill']);
+   });
+ 
+   it('does not fail a reconnect when import enqueue fails', async () => {
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.ts b/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,3 +1,4 @@
++import { IMPORT_ON_CONNECT_ENABLED } from '@postmill-ai/nestjs-libraries/smartvideo/providerImport';
+ import {
+   forwardRef,
+   HttpException,
+@@ -317,7 +318,8 @@
+       }
+     }
+ 
+-    if (type === 'social' && username && result?.id) {
++    // PORT-FIX-03 (patch 0080): no automatic import on connect; the customer imports earlier posts from the channel menu instead.
++    if (IMPORT_ON_CONNECT_ENABLED && type === 'social' && username && result?.id) {
+       try {
+         if (isInngestEnabled()) {
+           await inngest.send({
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts b/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -2170,6 +2170,31 @@
+     return { inserted: result.count, skipped: data.length - result.count };
+   }
+ 
++  /**
++   * PORT-FIX-03 (patch 0080): which of these remote post ids this organization already has for this account (any state, including a
++   * soft-deleted row: the unique index on (integrationId, releaseId) still holds its slot, so `importPublishedPosts` would skip it too).
++   * Read only. Used by the customer-clicked import preview to mark posts that are already in SmartSocial.
++   */
++  async findExistingReleaseIds(
++    orgId: string,
++    integrationId: string,
++    releaseIds: string[]
++  ): Promise<string[]> {
++    const ids = [...new Set(releaseIds.filter((id) => typeof id === 'string' && id.length > 0))];
++    if (!ids.length) return [];
++    const rows = await this._post.model.post.findMany({
++      where: {
++        organizationId: orgId,
++        integrationId,
++        releaseId: { in: ids },
++      },
++      select: { releaseId: true },
++    });
++    return rows
++      .map((row: { releaseId: string | null }) => row.releaseId)
++      .filter((id: string | null): id is string => !!id);
++  }
++
+   async hasPublishedPostForUpdate(
+     orgId: string,
+     postIds: string[],
+diff -ruN a/libraries/nestjs-libraries/src/inngest/activities/post.activity.ts b/libraries/nestjs-libraries/src/inngest/activities/post.activity.ts
+--- a/libraries/nestjs-libraries/src/inngest/activities/post.activity.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/inngest/activities/post.activity.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -43,6 +43,7 @@
+ import { billingEnabled } from '@postmill-ai/helpers/billing/payments.env';
+ import dayjs from 'dayjs';
+ import { appendUtmToUrl } from '@postmill-ai/nestjs-libraries/utils/utm';
++import { listPublishedViaProvider } from '@postmill-ai/nestjs-libraries/smartvideo/import/listPublishedForImport';
+ 
+ /** Error text recorded on a post whose workspace has no live billing plan (KAN-2707). */
+ export const NO_ACTIVE_PLAN_MESSAGE =
+@@ -182,43 +183,27 @@
+     if (!provider?.listPublishedPosts) return empty;
+ 
+     try {
+-      const vpnDispatcher = await this._resolveVpnDispatcher(integration);
+-      return await runWithVpnDispatcher(vpnDispatcher, async () => {
+-        let token = integration.token;
+-        if (
+-          integration.tokenExpiration &&
+-          dayjs(integration.tokenExpiration).isBefore(dayjs())
+-        ) {
+-          const refreshed = await this._refreshIntegrationService.refresh(integration);
+-          if (!refreshed) return empty;
+-          token = refreshed.accessToken;
+-          if (provider.refreshWait) await timer(10000);
+-        }
+-
+-        const clientInformation = this._integrationManager.mergeExternalInstanceDetails(
+-          integration,
+-          await this._integrationManager.requireClientInformation(
+-            integration.providerIdentifier,
+-            integration.organizationId,
+-            integration.providerConfigId
+-          ).catch(() => undefined)
+-        );
+-        const posts = await provider.listPublishedPosts(
+-          integration.internalId,
+-          token,
+-          dayjs().subtract(30, 'day').toDate(),
+-          50,
+-          integration,
+-          clientInformation
+-        );
+-        const result = await this._postsRepository.importPublishedPosts(
+-          integration.organizationId,
+-          integration.id,
+-          integration.providerIdentifier,
+-          posts
+-        );
+-        return { fetched: posts.length, ...result };
+-      });
++      // PORT-FIX-03 (patch 0080): the listing (VPN dispatcher, token refresh, client information) moved unchanged into one shared helper,
++      // which the customer-clicked preview and import also use. This activity stays closed by the publish gate; nothing enqueues it.
++      const posts = await listPublishedViaProvider(
++        {
++          manager: this._integrationManager,
++          refresh: this._refreshIntegrationService,
++          egress: this._channelEgressService,
++        },
++        integration,
++        provider,
++        dayjs().subtract(30, 'day').toDate(),
++        50
++      );
++      if (!posts) return empty;
++      const result = await this._postsRepository.importPublishedPosts(
++        integration.organizationId,
++        integration.id,
++        integration.providerIdentifier,
++        posts
++      );
++      return { fetched: posts.length, ...result };
+     } catch (err) {
+       this.logger.error(
+         `PostActivity: published-post import failed for integration ${integration.id}:`,
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/import/listPublishedForImport.ts b/libraries/nestjs-libraries/src/smartvideo/import/listPublishedForImport.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/import/listPublishedForImport.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/import/listPublishedForImport.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,51 @@
++import type { Integration } from '@prisma/client';
++import dayjs from 'dayjs';
++import type { SocialProvider } from '@postmill-ai/nestjs-libraries/integrations/social/social.integrations.interface';
++import { timer } from '@postmill-ai/helpers/utils/timer';
++import { runWithVpnDispatcher } from '@postmill-ai/nestjs-libraries/vpn/vpn.context';
++import type { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
++import type { RefreshIntegrationService } from '@postmill-ai/nestjs-libraries/integrations/refresh.integration.service';
++import type { ChannelEgressService } from '@postmill-ai/nestjs-libraries/vpn/channel-egress.service';
++
++/**
++ * PORT-FIX-03 (patch 0080): the ONE place that asks a provider for an account's already published posts. It is the body of upstream's
++ * `PostActivity.importPublishedPosts` (per-channel VPN dispatcher, token refresh when the stored token has expired, the org's client
++ * information) moved here unchanged so that the activity (still closed by the publish gate; nothing enqueues it) and the customer-clicked
++ * preview / import use exactly the same path. It only READS from the network and writes nothing.
++ *
++ * Returns `null` when the stored token has expired and could not be refreshed (the caller reports "reconnect"); throws what the provider throws.
++ */
++export type ListPublishedDeps = {
++  manager: Pick<IntegrationManager, 'mergeExternalInstanceDetails' | 'requireClientInformation'>;
++  refresh: Pick<RefreshIntegrationService, 'refresh'>;
++  egress?: Pick<ChannelEgressService, 'resolve'>;
++};
++
++export async function listPublishedViaProvider(
++  deps: ListPublishedDeps,
++  integration: Integration,
++  provider: Pick<SocialProvider, 'listPublishedPosts' | 'refreshWait'>,
++  since: Date,
++  limit: number
++) {
++  if (!provider.listPublishedPosts) return [];
++  // Same as upstream: resolving the dispatcher never blocks the call (a misconfiguration falls back to direct egress).
++  const vpnDispatcher = deps.egress ? await deps.egress.resolve(integration) : undefined;
++  return runWithVpnDispatcher(vpnDispatcher, async () => {
++    let token = integration.token;
++    if (integration.tokenExpiration && dayjs(integration.tokenExpiration).isBefore(dayjs())) {
++      const refreshed = await deps.refresh.refresh(integration);
++      if (!refreshed) return null;
++      token = refreshed.accessToken;
++      if (provider.refreshWait) await timer(10000);
++    }
++
++    const clientInformation = deps.manager.mergeExternalInstanceDetails(
++      integration,
++      await deps.manager
++        .requireClientInformation(integration.providerIdentifier, integration.organizationId, integration.providerConfigId)
++        .catch(() => undefined)
++    );
++    return provider.listPublishedPosts!(integration.internalId, token, since, limit, integration, clientInformation);
++  });
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.dto.ts b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.dto.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.dto.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.dto.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,36 @@
++import { ArrayMaxSize, ArrayMinSize, IsArray, IsInt, IsISO8601, IsOptional, IsString, Length, Max, Min } from 'class-validator';
++
++/**
++ * Bodies of `POST /smartvideo/import/preview` and `/smartvideo/import/now` (patch 0080, PORT-FIX-03). The account is named by its id; the
++ * organization comes from the session. `from` / `to` default to the last 30 days and cannot span more than 365 (checked again in the
++ * service); `limit` is 1 to 50. The import names the posts by the remote ids the preview returned and carries no content: the server reads
++ * the window from the network again. Any other key is rejected by the global whitelist pipe.
++ */
++export class SmartVideoImportPreviewDto {
++  @IsString()
++  @Length(1, 120)
++  integrationId: string;
++
++  @IsOptional()
++  @IsISO8601()
++  from?: string;
++
++  @IsOptional()
++  @IsISO8601()
++  to?: string;
++
++  @IsOptional()
++  @IsInt()
++  @Min(1)
++  @Max(50)
++  limit?: number;
++}
++
++export class SmartVideoImportNowDto extends SmartVideoImportPreviewDto {
++  @IsArray()
++  @ArrayMinSize(1)
++  @ArrayMaxSize(50)
++  @IsString({ each: true })
++  @Length(1, 700, { each: true })
++  postIds: string[];
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.spec.ts b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,313 @@
++import { describe, expect, it, vi } from 'vitest';
++import { CreationMethod, State } from '@prisma/client';
++import { PostsRepository } from '../../database/prisma/posts/posts.repository';
++import { getVpnDispatcher } from '../../vpn/vpn.context';
++import { SmartVideoImportService, normalizePublished } from './smartvideo-import.service';
++
++const NOW = new Date('2026-12-28T12:00:00.000Z');
++const iso = (daysAgo: number) => new Date(NOW.getTime() - daysAgo * 24 * 3600 * 1000).toISOString();
++
++const integrationRow = (over: Record<string, unknown> = {}) => ({
++  id: 'int-1', organizationId: 'org-1', providerIdentifier: 'mastodon', providerVersion: 'v1', internalId: 'acct-1', providerConfigId: 'cfg', type: 'social',
++  token: 'tok', tokenExpiration: null, name: 'Me', profile: 'me', disabled: false, refreshNeeded: false, inBetweenSteps: false, deletedAt: null, ...over,
++});
++const published = (id: string, daysAgo: number, text = `post ${id} #tag`) => ({ id, url: `https://m.example/@me/${id}`, text, publishedAt: iso(daysAgo), media: [{ type: 'image', path: 'https://m.example/a.png', alt: 'alt' }] });
++
++function build(opts: { integration?: any; listed?: any[] | Error; existing?: string[]; expired?: boolean; refresh?: any; supportsList?: boolean; provider?: string } = {}) {
++  const row = opts.integration === undefined ? integrationRow(opts.expired ? { tokenExpiration: new Date('2020-01-01T00:00:00.000Z') } : {}) : opts.integration;
++  const listPublishedPosts = vi.fn(async () => {
++    if (opts.listed instanceof Error) throw opts.listed;
++    return opts.listed ?? [];
++  });
++  const stored = new Map<string, any>();
++  for (const id of opts.existing ?? []) stored.set(id, { releaseId: id });
++  const posts = {
++    findExistingReleaseIds: vi.fn(async (_o: string, _i: string, ids: string[]) => ids.filter((id) => stored.has(id))),
++    importPublishedPosts: vi.fn(async (_o: string, _i: string, _p: string, list: any[]) => {
++      let inserted = 0;
++      for (const p of list) if (!stored.has(p.id)) { stored.set(p.id, p); inserted++; }
++      return { inserted, skipped: list.length - inserted };
++    }),
++  };
++  const manager = {
++    getSocialIntegration: vi.fn(async () => (opts.supportsList === false ? {} : { listPublishedPosts })),
++    requireClientInformation: vi.fn(async () => ({ client_id: 'c', client_secret: 's', instanceUrl: 'https://m.example' })),
++    mergeExternalInstanceDetails: vi.fn((_i: unknown, c: unknown) => c),
++  };
++  const getIntegrationById = vi.fn(async (org: string, id: string) => (row && row.organizationId === org && row.id === id ? row : null));
++  const audit = { record: vi.fn(async () => undefined) };
++  const refresh = opts.refresh ?? { refresh: vi.fn(async () => ({ accessToken: 'fresh' })) };
++  const service = SmartVideoImportService.withDeps({ integrations: { getIntegrationById } as any, manager: manager as any, refresh, posts: posts as any, audit: audit as any, now: () => NOW });
++  return { service, listPublishedPosts, posts, manager, getIntegrationById, audit, refresh, stored };
++}
++
++const user = { id: 'u1', providerId: 'smartvid:abc' };
++
++describe('SmartVideoImportService.preview', () => {
++  it('lists posts WITHOUT inserting anything and marks the ones already in SmartSocial', async () => {
++    const { service, posts, listPublishedPosts } = build({ listed: [published('1', 1), published('2', 2)], existing: ['2'] });
++    const out = await service.preview('org-1', user, { integrationId: 'int-1' });
++    expect(posts.importPublishedPosts).not.toHaveBeenCalled();
++    expect(out.posts.map((p) => [p.id, p.alreadyImported])).toEqual([['1', false], ['2', true]]);
++    expect(out.posts[0]).toMatchObject({ text: 'post 1 #tag', hashtags: ['tag'], title: null, engagement: null, url: 'https://m.example/@me/1', media: [{ type: 'image', path: 'https://m.example/a.png', alt: 'alt' }] });
++    expect(out.posts[0].publishedAt).toBe(iso(1));
++    // default window is 30 days and 50 posts, handed to the adapter as since + limit
++    expect(listPublishedPosts).toHaveBeenCalledTimes(1);
++    const args = listPublishedPosts.mock.calls[0] as any[];
++    expect(args[0]).toBe('acct-1');
++    expect(args[1]).toBe('tok');
++    expect((args[2] as Date).toISOString()).toBe(iso(30));
++    expect(args[3]).toBe(50);
++    expect(out.window).toEqual({ from: iso(30), to: NOW.toISOString(), limit: 50 });
++  });
++
++  it('applies the to-date itself (the adapters have no until) and reports a full page honestly', async () => {
++    const { service } = build({ listed: [published('new', 1), published('old', 10)] });
++    const out = await service.preview('org-1', user, { integrationId: 'int-1', from: iso(30), to: iso(5), limit: 2 });
++    expect(out.posts.map((p) => p.id)).toEqual(['old']);
++    expect(out.mayHaveMore).toBe(true);
++    expect(out.note).toMatch(/older posts/i);
++  });
++
++  it('returns an empty list as an empty list (no note, no more)', async () => {
++    const { service } = build({ listed: [] });
++    const out = await service.preview('org-1', user, { integrationId: 'int-1' });
++    expect(out.posts).toEqual([]);
++    expect(out.mayHaveMore).toBe(false);
++  });
++
++  it('drops entries without a usable id, link or date and strips unsafe media links', () => {
++    expect(normalizePublished({ id: '', url: 'https://x.test/1', text: 't', publishedAt: iso(1) }, new Set())).toBeNull();
++    expect(normalizePublished({ id: '1', url: 'javascript:alert(1)', text: 't', publishedAt: iso(1) }, new Set())).toBeNull();
++    expect(normalizePublished({ id: '1', url: 'https://x.test/1', text: 't', publishedAt: 'nope' }, new Set())).toBeNull();
++    const ok = normalizePublished({ id: '1', url: 'https://x.test/1', text: 't', publishedAt: iso(1), media: [{ type: 'image', path: 'data:text/html,x' }, { type: 'video', path: 'https://x.test/v.mp4', thumbnail: 'file:///etc/passwd' }] }, new Set());
++    expect(ok?.media).toEqual([{ type: 'video', path: 'https://x.test/v.mp4' }]);
++  });
++
++  it.each([
++    [{ from: iso(400), to: iso(0) }, 'window_too_long'],
++    [{ from: iso(1), to: iso(5) }, 'window_invalid'],
++    [{ limit: 51 }, 'limit_invalid'],
++    [{ limit: 0 }, 'limit_invalid'],
++    [{ to: new Date(NOW.getTime() + 30 * 24 * 3600 * 1000).toISOString() }, 'window_future'],
++  ])('refuses %j before any network call (%s)', async (body, code) => {
++    const { service, listPublishedPosts } = build({ listed: [] });
++    await expect(service.preview('org-1', user, { integrationId: 'int-1', ...body })).rejects.toMatchObject({ response: { code } });
++    expect(listPublishedPosts).not.toHaveBeenCalled();
++  });
++
++  it('refuses an account of another organization (404) without touching the provider', async () => {
++    const { service, listPublishedPosts } = build({ listed: [published('1', 1)] });
++    await expect(service.preview('org-2', user, { integrationId: 'int-1' })).rejects.toMatchObject({ response: { code: 'integration_not_found' } });
++    expect(listPublishedPosts).not.toHaveBeenCalled();
++  });
++
++  it('refuses a row that the lookup returns for another organization (defence in depth)', async () => {
++    const { service, getIntegrationById } = build({ listed: [] });
++    getIntegrationById.mockResolvedValueOnce(integrationRow({ organizationId: 'org-9' }) as any);
++    await expect(service.preview('org-1', user, { integrationId: 'int-1' })).rejects.toMatchObject({ response: { code: 'integration_not_found' } });
++  });
++
++  it.each(['telegram', 'misskey', 'pixelfed', 'wordpress', 'x', 'threads', 'muapi-x', 'muapi-threads', 'youtube'])('refuses an unsupported provider (%s) with IMPORT_UNSUPPORTED', async (providerIdentifier) => {
++    const { service, listPublishedPosts, manager } = build({ integration: integrationRow({ providerIdentifier }), listed: [published('1', 1)] });
++    await expect(service.preview('org-1', user, { integrationId: 'int-1' })).rejects.toMatchObject({ response: { code: 'IMPORT_UNSUPPORTED' }, status: 409 });
++    expect(listPublishedPosts).not.toHaveBeenCalled();
++    expect(manager.getSocialIntegration).not.toHaveBeenCalled();
++  });
++
++  it('refuses when the adapter has no listPublishedPosts even though the table says yes', async () => {
++    const { service } = build({ supportsList: false });
++    await expect(service.preview('org-1', user, { integrationId: 'int-1' })).rejects.toMatchObject({ response: { code: 'IMPORT_UNSUPPORTED' } });
++  });
++
++  it.each([{ disabled: true }, { refreshNeeded: true }, { inBetweenSteps: true }])('refuses a channel that is not ready (%j)', async (over) => {
++    const { service } = build({ integration: integrationRow(over) });
++    await expect(service.preview('org-1', user, { integrationId: 'int-1' })).rejects.toMatchObject({ response: { code: 'channel_not_ready' } });
++  });
++
++  it('refuses a missing or malformed account id', async () => {
++    const { service } = build();
++    for (const integrationId of [undefined, '', 5, '../x', 'a b']) {
++      await expect(service.preview('org-1', user, { integrationId })).rejects.toMatchObject({ response: { code: 'integration_invalid' } });
++    }
++  });
++
++  describe('token refresh and egress (the shared upstream path)', () => {
++    it('refreshes an expired token once and lists with the new token, inside the channel dispatcher', async () => {
++      const seen: unknown[] = [];
++      const dispatcher = { name: 'vpn' };
++      const refresh = { refresh: vi.fn(async () => { seen.push(getVpnDispatcher()); return { accessToken: 'fresh' }; }) };
++      const { service, listPublishedPosts } = build({ expired: true, refresh, listed: [published('1', 1)] });
++      (service as any).deps.egress = { resolve: vi.fn(async () => dispatcher) };
++      listPublishedPosts.mockImplementation(async () => { seen.push(getVpnDispatcher()); return [published('1', 1)]; });
++      const out = await service.preview('org-1', user, { integrationId: 'int-1' });
++      expect(out.posts).toHaveLength(1);
++      expect(refresh.refresh).toHaveBeenCalledTimes(1);
++      expect((listPublishedPosts.mock.calls[0] as any[])[1]).toBe('fresh');
++      expect(seen).toEqual([dispatcher, dispatcher]);
++    });
++
++    it('does not log the account token when the network fails', async () => {
++      const { warn } = await import('@nestjs/common').then((m) => ({ warn: vi.spyOn(m.Logger.prototype, 'warn').mockImplementation(() => {}) }));
++      const { service } = build({ listed: new Error('boom with tok inside') });
++      await service.preview('org-1', user, { integrationId: 'int-1' }).catch(() => undefined);
++      expect(JSON.stringify(warn.mock.calls)).not.toContain('tok inside');
++      warn.mockRestore();
++    });
++
++    it('answers reconnect_required (409) and does not list when the token cannot be refreshed', async () => {
++      const { service, listPublishedPosts } = build({ expired: true, refresh: { refresh: vi.fn(async () => false) } });
++      await expect(service.preview('org-1', user, { integrationId: 'int-1' })).rejects.toMatchObject({ response: { code: 'reconnect_required' }, status: 409 });
++      expect(listPublishedPosts).not.toHaveBeenCalled();
++    });
++
++    it('passes the organization client information to the adapter', async () => {
++      const { service, listPublishedPosts, manager } = build({ listed: [] });
++      await service.preview('org-1', user, { integrationId: 'int-1' });
++      expect(manager.requireClientInformation).toHaveBeenCalledWith('mastodon', 'org-1', 'cfg');
++      expect((listPublishedPosts.mock.calls[0] as any[])[5]).toMatchObject({ instanceUrl: 'https://m.example' });
++    });
++  });
++
++  describe('provider errors are reported, never turned into an empty list', () => {
++    it.each([
++      [{ status: 401 }, 409, 'reconnect_required'],
++      [{ status: 429 }, 429, 'rate_limited'],
++      [{ status: 503 }, 502, 'provider_unavailable'],
++      [new Error('boom with token tok'), 502, 'provider_failed'],
++    ])('%j -> %s %s', async (err, status, code) => {
++      const error = err instanceof Error ? err : Object.assign(new Error('x'), err);
++      const { service, posts } = build({ listed: error });
++      const rejected = await service.preview('org-1', user, { integrationId: 'int-1' }).catch((e) => e);
++      expect(rejected.status).toBe(status);
++      expect(rejected.response.code).toBe(code);
++      expect(JSON.stringify(rejected.response)).not.toContain('tok');
++      expect(posts.importPublishedPosts).not.toHaveBeenCalled();
++    });
++  });
++});
++
++describe('SmartVideoImportService.importSelected', () => {
++  const body = (postIds: string[], extra: Record<string, unknown> = {}) => ({ integrationId: 'int-1', postIds, ...extra });
++
++  it('inserts exactly the ticked posts, as read again from the network, and nothing else', async () => {
++    const { service, posts } = build({ listed: [published('1', 1), published('2', 2), published('3', 3)] });
++    const out = await service.importSelected('org-1', user, body(['1', '3']));
++    expect(out).toEqual({ integrationId: 'int-1', requested: 2, inserted: 2, alreadyImported: 0, notFound: [] });
++    expect(posts.importPublishedPosts).toHaveBeenCalledTimes(1);
++    const call = posts.importPublishedPosts.mock.calls[0] as any[];
++    expect(call.slice(0, 3)).toEqual(['org-1', 'int-1', 'mastodon']);
++    expect(call[3].map((p: any) => p.id)).toEqual(['1', '3']);
++    expect(call[3][0]).toMatchObject({ url: 'https://m.example/@me/1', text: 'post 1 #tag', publishedAt: iso(1) });
++  });
++
++  it('repeating an import adds 0 (dedupe by remote id per account)', async () => {
++    const ctx = build({ listed: [published('1', 1), published('2', 2)] });
++    const first = await ctx.service.importSelected('org-1', user, body(['1', '2']));
++    const again = await ctx.service.importSelected('org-1', user, body(['1', '2']));
++    expect(first.inserted).toBe(2);
++    expect(again).toMatchObject({ inserted: 0, alreadyImported: 2 });
++    expect(ctx.stored.size).toBe(2);
++  });
++
++  it('takes no content from the request: an extra text/url key is not used and the id must exist in the network listing', async () => {
++    const { service, posts } = build({ listed: [published('1', 1)] });
++    const out = await service.importSelected('org-1', user, body(['1', 'forged'], { text: 'forged text', url: 'https://evil.test' }) as any);
++    expect(out.notFound).toEqual(['forged']);
++    expect((posts.importPublishedPosts.mock.calls[0] as any[])[3]).toHaveLength(1);
++    expect(JSON.stringify(posts.importPublishedPosts.mock.calls)).not.toContain('forged text');
++  });
++
++  it('inserts nothing and reports notFound when none of the ids is in the window', async () => {
++    const { service, posts } = build({ listed: [published('1', 1)] });
++    const out = await service.importSelected('org-1', user, body(['zzz']));
++    expect(out).toMatchObject({ inserted: 0, notFound: ['zzz'] });
++    expect(posts.importPublishedPosts).not.toHaveBeenCalled();
++  });
++
++  it('refuses an empty, oversized or malformed selection', async () => {
++    const { service, listPublishedPosts } = build({ listed: [] });
++    const many = Array.from({ length: 51 }, (_, i) => String(i + 1));
++    for (const postIds of [[], many, ['a b'], [5], 'x', undefined]) {
++      await expect(service.importSelected('org-1', user, body(postIds as any))).rejects.toMatchObject({ response: { code: 'selection_invalid' } });
++    }
++    expect(listPublishedPosts).not.toHaveBeenCalled();
++  });
++
++  it('refuses another organization, unsupported providers and bad windows exactly like the preview', async () => {
++    const a = build({ listed: [published('1', 1)] });
++    await expect(a.service.importSelected('org-2', user, body(['1']))).rejects.toMatchObject({ response: { code: 'integration_not_found' } });
++    const b = build({ integration: integrationRow({ providerIdentifier: 'muapi-x' }), listed: [published('1', 1)] });
++    await expect(b.service.importSelected('org-1', user, body(['1']))).rejects.toMatchObject({ response: { code: 'IMPORT_UNSUPPORTED' } });
++    const c = build({ listed: [published('1', 1)] });
++    await expect(c.service.importSelected('org-1', user, body(['1'], { from: iso(500), to: iso(0) }))).rejects.toMatchObject({ response: { code: 'window_too_long' } });
++    for (const x of [a, b, c]) expect(x.posts.importPublishedPosts).not.toHaveBeenCalled();
++  });
++
++  it('a provider error stores nothing and is reported', async () => {
++    const { service, posts } = build({ listed: Object.assign(new Error('x'), { status: 503 }) });
++    await expect(service.importSelected('org-1', user, body(['1']))).rejects.toMatchObject({ status: 502 });
++    expect(posts.importPublishedPosts).not.toHaveBeenCalled();
++  });
++
++  it('writes audit records for the preview and the import', async () => {
++    const { service, audit } = build({ listed: [published('1', 1)] });
++    await service.preview('org-1', user, { integrationId: 'int-1' });
++    await service.importSelected('org-1', user, body(['1']));
++    expect(audit.record.mock.calls.map((c: any[]) => c[0].action)).toEqual(['import_preview', 'import_selected']);
++  });
++});
++
++describe('imported rows can never be published (real PostsRepository, fake database)', () => {
++  const makeRepo = () => {
++    const rows: any[] = [];
++    const repo = Object.create(PostsRepository.prototype) as PostsRepository;
++    (repo as any)._post = {
++      model: {
++        post: {
++          createMany: vi.fn(async ({ data }: any) => { rows.push(...data.map((d: any, i: number) => ({ id: `row-${rows.length + i}`, ...d }))); return { count: data.length }; }),
++          // The claim of the publish workflow: only a row that matches the WHERE moves to PUBLISHING.
++          updateMany: vi.fn(async ({ where, data }: any) => {
++            const hit = rows.filter((r) => r.id === where.id && r.organizationId === where.organizationId && r.state === where.state && !r.deletedAt && r.publishDate && r.integrationId);
++            hit.forEach((r) => Object.assign(r, data));
++            return { count: hit.length };
++          }),
++        },
++      },
++    };
++    return { repo, rows };
++  };
++
++  it('stores state PUBLISHED, creationMethod IMPORT, the original date and link in a new group; the publish claim matches nothing', async () => {
++    const { repo, rows } = makeRepo();
++    const res = await repo.importPublishedPosts('org-1', 'int-1', 'mastodon', [{ id: 'r1', url: 'https://m.example/1', text: 'hello', publishedAt: iso(20), media: [] }]);
++    expect(res).toEqual({ inserted: 1, skipped: 0 });
++    expect(rows[0]).toMatchObject({ state: State.PUBLISHED, creationMethod: CreationMethod.IMPORT, releaseId: 'r1', releaseURL: 'https://m.example/1', organizationId: 'org-1', integrationId: 'int-1' });
++    expect(rows[0].publishDate.toISOString()).toBe(iso(20));
++    expect(typeof rows[0].group).toBe('string');
++    // The only claim the workflow has (state must be QUEUE) never selects it, so it can never reach the provider's post().
++    expect(await repo.claimForPublish(rows[0].id, 'org-1')).toBe(0);
++    expect(rows[0].state).toBe(State.PUBLISHED);
++  });
++
++  it('the finder-facing and publish-facing code select QUEUE rows only (static check of the shipped queries)', async () => {
++    const { readFileSync } = await import('node:fs');
++    const { join } = await import('node:path');
++    const src = readFileSync(join(__dirname, '../../database/prisma/posts/posts.repository.ts'), 'utf8');
++    const claim = /async claimForPublish\([\s\S]*?\n  \}\n/.exec(src)?.[0] ?? '';
++    expect(claim).toContain("state: 'QUEUE'");
++    // the native publish gate refuses an already published post
++    const pub = readFileSync(join(__dirname, '../publish/smartvideo-native-publish.service.ts'), 'utf8');
++    expect(pub).toContain("post.state === 'PUBLISHED'");
++  });
++
++  it('findExistingReleaseIds is organization and account scoped and read only', async () => {
++    const findMany = vi.fn(async () => [{ releaseId: 'a' }, { releaseId: null }]);
++    const repo = Object.create(PostsRepository.prototype) as PostsRepository;
++    (repo as any)._post = { model: { post: { findMany } } };
++    expect(await repo.findExistingReleaseIds('org-1', 'int-1', ['a', 'a', 'b', ''])).toEqual(['a']);
++    expect(findMany).toHaveBeenCalledWith({ where: { organizationId: 'org-1', integrationId: 'int-1', releaseId: { in: ['a', 'b'] } }, select: { releaseId: true } });
++    expect(await repo.findExistingReleaseIds('org-1', 'int-1', [])).toEqual([]);
++    expect(findMany).toHaveBeenCalledTimes(1);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,241 @@
++import { HttpStatus, Injectable, Logger } from '@nestjs/common';
++import type { Integration } from '@prisma/client';
++import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
++import { IntegrationService } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.service';
++import { PostsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.repository';
++import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
++import { RefreshIntegrationService } from '@postmill-ai/nestjs-libraries/integrations/refresh.integration.service';
++import { ChannelEgressService } from '@postmill-ai/nestjs-libraries/vpn/channel-egress.service';
++import { isSmartVideoNativeProvider } from '../native-providers';
++import { IMPORT_MAX_SELECTED, hashtagsOf, providerSupportsImport, resolveImportWindow, type ImportWindow } from '../providerImport';
++import { isMuapiChannelIdentifier } from '../publish/muapiPublish';
++import { NATIVE_PUBLISH_AUDIT_ENTITY, NativePublishError, redactSecrets } from '../publish/smartvideo-native-publish.service';
++import { listPublishedViaProvider, type ListPublishedDeps } from './listPublishedForImport';
++
++/**
++ * SMARTVIDEO IMPORT OF PREVIOUSLY PUBLISHED POSTS (carried patch 0080, PORT-FIX-03).
++ *
++ * Upstream v2.0.0 imports an account's last 30 days automatically when a channel is connected (Inngest function `post-import-published`).
++ * That function stays CLOSED in the publish gate and `integration.service.ts` no longer enqueues it. This service is the customer-clicked
++ * replacement, in two steps, both for ONE connected account of the caller's own organization:
++ *   preview  asks the provider for the account's own published posts (newest first, inside a from/to window, at most 50) and returns them
++ *            WITHOUT inserting anything. It marks posts that are already in SmartSocial.
++ *   import   re-reads the same window from the provider (the client never supplies content, only the ids it ticked) and inserts exactly the
++ *            ticked posts through `PostsRepository.importPublishedPosts`: state PUBLISHED, creationMethod IMPORT, the original publish date
++ *            and link, a new group, no publish queue entry. Repeating an import adds nothing (unique index on integration + release id).
++ *
++ * Only providers whose adapter really has `listPublishedPosts` (`providerImport.ts`) are accepted. Every call is read-only against the
++ * network (no write, no publish approval, no like or comment), goes through the shared `listPublishedViaProvider` path (VPN dispatcher, token
++ * refresh, client information) and is behind the posts permissions and a throttle. Nothing here is reachable from a timer, queue, workflow
++ * or agent tool, and imported rows can never be published: they are not QUEUE rows, so the publish workflow, the claim and the finder
++ * never select them, and the calendar/detail UI offers no edit, drag or schedule for them.
++ */
++export type ImportDeps = {
++  integrations: Pick<IntegrationService, 'getIntegrationById'>;
++  manager: Pick<IntegrationManager, 'getSocialIntegration' | 'mergeExternalInstanceDetails' | 'requireClientInformation'>;
++  refresh: ListPublishedDeps['refresh'];
++  egress?: ListPublishedDeps['egress'];
++  posts: Pick<PostsRepository, 'importPublishedPosts' | 'findExistingReleaseIds'>;
++  audit: Pick<AuditService, 'record'>;
++  now?: () => Date;
++};
++
++type Actor = { id?: string; providerId?: string | null };
++type PublishedPost = { id: string; url: string; text: string; publishedAt: string; media?: Array<{ type?: string; path?: string; alt?: string; thumbnail?: string }> };
++
++export type ImportPreviewPost = {
++  id: string;
++  url: string;
++  text: string;
++  /** None of the supported providers returns a title; kept so the dialog has one stable shape. */
++  title: string | null;
++  hashtags: string[];
++  media: Array<{ type: 'image' | 'video'; path: string; alt?: string; thumbnail?: string }>;
++  publishedAt: string;
++  /** None of the supported providers returns engagement numbers with a listing, so this is always null (never a guess). */
++  engagement: null;
++  alreadyImported: boolean;
++};
++
++const ID_RE = /^[\x21-\x7e]{1,700}$/;
++const MAX_TEXT = 20000;
++const MAX_MEDIA = 10;
++
++const statusOf = (e: any): number | undefined => [e?.status, e?.statusCode, e?.response?.status, e?.code].find((v): v is number => typeof v === 'number');
++const failure = (e: unknown): { status: number; code: string; message: string } => {
++  const s = statusOf(e);
++  if (s === 401 || s === 403) return { status: HttpStatus.CONFLICT, code: 'reconnect_required', message: 'The network refused the saved login. Reconnect the account, then try again.' };
++  if (s === 429) return { status: HttpStatus.TOO_MANY_REQUESTS, code: 'rate_limited', message: 'The network rate limit was reached. Try again later.' };
++  if (typeof s === 'number' && s >= 500) return { status: HttpStatus.BAD_GATEWAY, code: 'provider_unavailable', message: 'The network is temporarily unavailable. Try again later.' };
++  return { status: HttpStatus.BAD_GATEWAY, code: 'provider_failed', message: 'The network did not return the account\'s posts.' };
++};
++
++const safeUrl = (v: unknown): string | null => {
++  if (typeof v !== 'string' || v.length === 0 || v.length > 2048) return null;
++  try {
++    const u = new URL(v);
++    return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : null;
++  } catch {
++    return null;
++  }
++};
++
++/** A provider post reduced to what the dialog and the insert use. A post without an id, a usable link or a valid date is dropped. */
++export const normalizePublished = (p: PublishedPost, existing: Set<string>): ImportPreviewPost | null => {
++  if (!p || typeof p.id !== 'string' || !ID_RE.test(p.id) || typeof p.publishedAt !== 'string' || Number.isNaN(new Date(p.publishedAt).getTime())) return null;
++  const url = safeUrl(p.url);
++  if (!url) return null;
++  const text = (typeof p.text === 'string' ? p.text : '').slice(0, MAX_TEXT);
++  const media: ImportPreviewPost['media'] = [];
++  for (const m of Array.isArray(p.media) ? p.media : []) {
++    const path = safeUrl(m?.path);
++    if (!path || media.length >= MAX_MEDIA) continue;
++    const thumbnail = safeUrl(m?.thumbnail) ?? undefined;
++    media.push({ type: m?.type === 'video' ? 'video' : 'image', path, ...(typeof m?.alt === 'string' && m.alt ? { alt: m.alt.slice(0, 1000) } : {}), ...(thumbnail ? { thumbnail } : {}) });
++  }
++  return { id: p.id, url, text, title: null, hashtags: hashtagsOf(text), media, publishedAt: new Date(p.publishedAt).toISOString(), engagement: null, alreadyImported: existing.has(p.id) };
++};
++
++@Injectable()
++export class SmartVideoImportService {
++  private readonly logger = new Logger(SmartVideoImportService.name);
++  private readonly deps: ImportDeps;
++
++  constructor(
++    integrations: IntegrationService,
++    manager: IntegrationManager,
++    refresh: RefreshIntegrationService,
++    egress: ChannelEgressService,
++    posts: PostsRepository,
++    audit: AuditService
++  ) {
++    this.deps = { integrations, manager, refresh, egress, posts, audit };
++  }
++
++  /** Test seam (specs build the service with fakes). */
++  static withDeps(deps: ImportDeps): SmartVideoImportService {
++    const s = Object.create(SmartVideoImportService.prototype) as SmartVideoImportService;
++    (s as any).logger = new Logger(SmartVideoImportService.name);
++    (s as any).deps = deps;
++    return s;
++  }
++
++  private now(): Date {
++    return this.deps.now ? this.deps.now() : new Date();
++  }
++
++  private async audit(orgId: string, user: Actor | undefined, action: string, integrationId: string, provider: string, metadata: Record<string, unknown>) {
++    try {
++      await this.deps.audit.record({ orgId, userId: user?.id, action, resource: NATIVE_PUBLISH_AUDIT_ENTITY, resourceId: integrationId.slice(0, 120), resourceName: provider, metadata });
++    } catch (e) {
++      this.logger.warn(`audit write failed: ${(e as Error)?.name}`);
++    }
++  }
++
++  /** The integration of THIS organization, usable and import-capable, with its provider. Refuses everything else before any network call. */
++  private async load(orgId: string, integrationId: unknown): Promise<{ integration: Integration; provider: any }> {
++    if (typeof integrationId !== 'string' || !/^[A-Za-z0-9_.:-]{1,120}$/.test(integrationId)) {
++      throw new NativePublishError(HttpStatus.BAD_REQUEST, 'integration_invalid', 'An account id is required.');
++    }
++    const integration = await this.deps.integrations.getIntegrationById(orgId, integrationId);
++    // `getIntegrationById` already filters by organization; the extra comparison keeps a bad fake or a future change from leaking another org.
++    if (!integration || integration.organizationId !== orgId || integration.deletedAt || integration.type !== 'social') {
++      throw new NativePublishError(HttpStatus.NOT_FOUND, 'integration_not_found', 'That account was not found.');
++    }
++    const providerId = integration.providerIdentifier;
++    if (isMuapiChannelIdentifier(providerId) || !isSmartVideoNativeProvider(providerId) || !providerSupportsImport(providerId)) {
++      throw new NativePublishError(HttpStatus.CONFLICT, 'IMPORT_UNSUPPORTED', 'Importing earlier posts is not available for this kind of account.', { channels: [{ providerIdentifier: providerId }] });
++    }
++    if (integration.disabled || integration.refreshNeeded || integration.inBetweenSteps) {
++      throw new NativePublishError(HttpStatus.CONFLICT, 'channel_not_ready', 'Reconnect or enable this account before importing its posts.');
++    }
++    let provider: any;
++    try {
++      provider = await this.deps.manager.getSocialIntegration(providerId, orgId, integration.providerVersion ?? undefined);
++    } catch {
++      provider = undefined;
++    }
++    if (!provider || typeof provider.listPublishedPosts !== 'function') {
++      throw new NativePublishError(HttpStatus.CONFLICT, 'IMPORT_UNSUPPORTED', 'Importing earlier posts is not available for this kind of account.', { channels: [{ providerIdentifier: providerId }] });
++    }
++    return { integration, provider };
++  }
++
++  private windowOf(input: { from?: unknown; to?: unknown; limit?: unknown }): ImportWindow {
++    const r = resolveImportWindow(input, this.now());
++    if (r.ok === false) throw new NativePublishError(HttpStatus.UNPROCESSABLE_ENTITY, r.code, r.message);
++    return r.window;
++  }
++
++  /** One provider read: normalised posts inside the window, newest first. Throws an honest NativePublishError on a provider failure. */
++  private async fetchWindow(integration: Integration, provider: any, w: ImportWindow): Promise<{ posts: PublishedPost[]; mayHaveMore: boolean }> {
++    let raw: PublishedPost[] | null;
++    try {
++      raw = await listPublishedViaProvider({ manager: this.deps.manager, refresh: this.deps.refresh, egress: this.deps.egress }, integration, provider, w.from, w.limit);
++    } catch (e) {
++      const f = failure(e);
++      this.logger.warn(`import listing failed for integration ${integration.id}: ${redactSecrets(e, [integration.token, integration.refreshToken].filter((x): x is string => typeof x === 'string'))}`);
++      throw new NativePublishError(f.status, f.code, f.message);
++    }
++    if (!raw) throw new NativePublishError(HttpStatus.CONFLICT, 'reconnect_required', 'The saved login has expired and could not be renewed. Reconnect the account, then try again.');
++    if (!Array.isArray(raw)) throw new NativePublishError(HttpStatus.BAD_GATEWAY, 'provider_failed', "The network did not return the account's posts.");
++    const inWindow = raw.filter((p) => {
++      const t = new Date(p?.publishedAt).getTime();
++      return Number.isFinite(t) && t >= w.from.getTime() && t <= w.to.getTime();
++    });
++    // The adapters take a `since` date and a count, no cursor and no `until`: a full page means older posts may exist.
++    return { posts: inWindow, mayHaveMore: raw.length >= w.limit };
++  }
++
++  /** Step 1: list, never insert. */
++  async preview(orgId: string, user: Actor | undefined, body: { integrationId?: unknown; from?: unknown; to?: unknown; limit?: unknown }) {
++    const { integration, provider } = await this.load(orgId, body?.integrationId);
++    const w = this.windowOf(body);
++    const { posts, mayHaveMore } = await this.fetchWindow(integration, provider, w);
++    const existing = new Set(await this.deps.posts.findExistingReleaseIds(orgId, integration.id, posts.map((p) => p.id)));
++    const normalized = posts.map((p) => normalizePublished(p, existing)).filter((p): p is ImportPreviewPost => !!p);
++    await this.audit(orgId, user, 'import_preview', integration.id, integration.providerIdentifier, { count: normalized.length });
++    return {
++      integrationId: integration.id,
++      provider: integration.providerIdentifier,
++      account: { name: integration.name, handle: integration.profile ?? null },
++      window: { from: w.from.toISOString(), to: w.to.toISOString(), limit: w.limit },
++      posts: normalized,
++      mayHaveMore,
++      // Said once, honestly: there is no cursor, so "older" means a wider window or a larger count, up to the limits.
++      note: mayHaveMore ? 'The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.' : undefined,
++    };
++  }
++
++  /** Step 2: insert exactly the ticked posts, as read again from the provider (never from the request). */
++  async importSelected(orgId: string, user: Actor | undefined, body: { integrationId?: unknown; from?: unknown; to?: unknown; limit?: unknown; postIds?: unknown }) {
++    const ids = body?.postIds;
++    if (!Array.isArray(ids) || ids.length === 0 || ids.length > IMPORT_MAX_SELECTED || ids.some((id) => typeof id !== 'string' || !ID_RE.test(id))) {
++      throw new NativePublishError(HttpStatus.UNPROCESSABLE_ENTITY, 'selection_invalid', `Select from 1 to ${IMPORT_MAX_SELECTED} posts.`);
++    }
++    const wanted = new Set<string>(ids as string[]);
++    const { integration, provider } = await this.load(orgId, body?.integrationId);
++    const w = this.windowOf(body);
++    const { posts } = await this.fetchWindow(integration, provider, w);
++    const picked = posts.filter((p) => wanted.has(p.id)).map((p) => normalizePublished(p, new Set())).filter((p): p is ImportPreviewPost => !!p);
++    const found = new Set(picked.map((p) => p.id));
++    const notFound = [...wanted].filter((id) => !found.has(id));
++    let result = { inserted: 0, skipped: 0 };
++    if (picked.length) {
++      result = await this.deps.posts.importPublishedPosts(
++        orgId,
++        integration.id,
++        integration.providerIdentifier,
++        picked.map((p) => ({
++          id: p.id,
++          url: p.url,
++          text: p.text,
++          publishedAt: p.publishedAt,
++          media: p.media.map((m) => ({ type: m.type, path: m.path, ...(m.alt ? { alt: m.alt } : {}), ...(m.thumbnail ? { thumbnail: m.thumbnail } : {}) })) as any,
++        }))
++      );
++    }
++    await this.audit(orgId, user, 'import_selected', integration.id, integration.providerIdentifier, { requested: wanted.size, inserted: result.inserted, skipped: result.skipped, notFound: notFound.length });
++    return { integrationId: integration.id, requested: wanted.size, inserted: result.inserted, alreadyImported: result.skipped, notFound };
++  }
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/providerImport.spec.ts b/libraries/nestjs-libraries/src/smartvideo/providerImport.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/providerImport.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/providerImport.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,76 @@
++import { describe, expect, it } from 'vitest';
++import {
++  IMPORT_MAX_LIMIT,
++  IMPORT_MAX_WINDOW_DAYS,
++  IMPORT_ON_CONNECT_ENABLED,
++  PROVIDER_IMPORT_CAPABILITIES,
++  hashtagsOf,
++  providerSupportsImport,
++  providersSupportingImport,
++  resolveImportWindow,
++} from './providerImport';
++import { PROVIDER_ACTION_CAPABILITIES } from './providerActions';
++
++const NOW = new Date('2026-12-28T12:00:00.000Z');
++const DAY = 24 * 3600 * 1000;
++
++describe('providerImport table', () => {
++  it('has exactly one row for every enabled native provider (the same keys as the action table)', () => {
++    expect(Object.keys(PROVIDER_IMPORT_CAPABILITIES).sort()).toEqual(Object.keys(PROVIDER_ACTION_CAPABILITIES).sort());
++  });
++
++  it('enables only Bluesky and the Mastodon family', () => {
++    expect(providersSupportingImport()).toEqual(['bluesky', 'mastodon', 'gotosocial', 'akkoma', 'friendica']);
++  });
++
++  it('never says yes for providers that are not enabled, MuAPI platforms or prototype keys', () => {
++    for (const id of ['x', 'threads', 'muapi-x', 'muapi-threads', 'telegram', 'misskey', 'pixelfed', '__proto__', 'constructor', 'toString', '', undefined, null, 5]) {
++      expect(providerSupportsImport(id)).toBe(false);
++    }
++  });
++
++  it('is frozen and import on connect is closed', () => {
++    expect(Object.isFrozen(PROVIDER_IMPORT_CAPABILITIES)).toBe(true);
++    expect(IMPORT_ON_CONNECT_ENABLED).toBe(false);
++  });
++});
++
++describe('resolveImportWindow', () => {
++  it('defaults to the last 30 days and 50 posts', () => {
++    const r = resolveImportWindow({}, NOW);
++    expect(r).toEqual({ ok: true, window: { from: new Date(NOW.getTime() - 30 * DAY), to: NOW, limit: 50 } });
++    expect(resolveImportWindow(undefined, NOW).ok).toBe(true);
++  });
++
++  it('accepts a window of exactly 365 days and a limit from 1 to 50', () => {
++    const to = '2026-12-01T00:00:00.000Z';
++    const from = new Date(new Date(to).getTime() - IMPORT_MAX_WINDOW_DAYS * DAY).toISOString();
++    expect(resolveImportWindow({ from, to, limit: 1 }, NOW).ok).toBe(true);
++    expect(resolveImportWindow({ from, to, limit: IMPORT_MAX_LIMIT }, NOW).ok).toBe(true);
++  });
++
++  it.each([
++    [{ from: '2025-01-01T00:00:00.000Z', to: '2026-12-01T00:00:00.000Z' }, 'window_too_long'],
++    [{ from: '2026-12-02T00:00:00.000Z', to: '2026-12-01T00:00:00.000Z' }, 'window_invalid'],
++    [{ from: '2026-12-01T00:00:00.000Z', to: '2026-12-01T00:00:00.000Z' }, 'window_invalid'],
++    [{ from: 'not a date' }, 'window_invalid'],
++    [{ to: {} }, 'window_invalid'],
++    [{ to: '2027-06-01T00:00:00.000Z' }, 'window_future'],
++    [{ limit: 0 }, 'limit_invalid'],
++    [{ limit: 51 }, 'limit_invalid'],
++    [{ limit: 2.5 }, 'limit_invalid'],
++    [{ limit: '10' }, 'limit_invalid'],
++  ])('refuses %j with %s', (input, code) => {
++    const r = resolveImportWindow(input as any, NOW);
++    expect(r.ok).toBe(false);
++    expect((r as any).code).toBe(code);
++  });
++});
++
++describe('hashtagsOf', () => {
++  it('finds distinct lower-cased tags in order and ignores anchors, numbers and URLs', () => {
++    expect(hashtagsOf('Hello #World and #world again #Café https://x.test/page#section #123 a#b')).toEqual(['world', 'café']);
++    expect(hashtagsOf(null)).toEqual([]);
++    expect(hashtagsOf('no tags')).toEqual([]);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/providerImport.ts b/libraries/nestjs-libraries/src/smartvideo/providerImport.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/providerImport.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/providerImport.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,115 @@
++/**
++ * PORT-FIX-03 (patch 0080): which ENABLED native providers can list the posts an account already published, and the limits of one request.
++ *
++ * Pure data and pure functions, NO imports and no environment access, so the very same file is carried verbatim into the Postmill backend
++ * (libraries/nestjs-libraries/src/smartvideo/providerImport.ts, created by patch 0080) and lives in the SmartVideo host
++ * (services/postmill/muapi/src/providerImport.ts). `muapi/test/providerImport.test.ts` reads the vendored upstream adapters and fails if a
++ * flag is true where no adapter has `listPublishedPosts` (or false where one has it), and `muapi/test/nativePublishPatch.test.ts` fails if
++ * the two copies drift. It is a sibling of `providerActions.ts` (patch 0070) and uses the same one-row-per-enabled-provider shape; the
++ * action table itself is NOT edited (its byte-for-byte carry from the host is asserted by tests).
++ *
++ * A flag is TRUE only where the upstream adapter, or the shared family base it extends, really implements `listPublishedPosts`:
++ *   bluesky                                             bluesky/src/v1/social.adapter.ts
++ *   mastodon, gotosocial, akkoma, friendica             kernel/src/domains/social-families/mastodon-base.ts
++ * Misskey/Sharkey (misskey-base), Pixelfed, Telegram, WordPress, Matrix, Discourse, DEV, Hashnode, Medium and LINE have no such method.
++ * Threads and X do (upstream), but they are not enabled native providers, and a MuAPI platform never gets an import: absent from the table
++ * means "no".
++ *
++ * This table does NOT open anything by itself. The import is a customer-clicked, read-only listing of the customer's own account plus an
++ * explicit "Import selected"; nothing here is reachable from a timer, workflow, queue or agent tool.
++ */
++
++export const PROVIDER_IMPORT_CAPABILITIES: Readonly<Record<string, boolean>> = Object.freeze({
++  bluesky: true,
++  mastodon: true,
++  gotosocial: true,
++  akkoma: true,
++  friendica: true,
++  telegram: false,
++  misskey: false,
++  sharkey: false,
++  pixelfed: false,
++  wordpress: false,
++  matrix: false,
++  discourse: false,
++  devto: false,
++  hashnode: false,
++  medium: false,
++  line: false,
++})
++
++/** True only for an enabled native provider whose adapter lists published posts. Unknown ids, prototype keys and MuAPI ids are false. */
++export const providerSupportsImport = (providerId: unknown): boolean =>
++  typeof providerId === 'string' && Object.prototype.hasOwnProperty.call(PROVIDER_IMPORT_CAPABILITIES, providerId) && PROVIDER_IMPORT_CAPABILITIES[providerId] === true
++
++/** Ids of the providers that support an import, in table order. */
++export const providersSupportingImport = (): readonly string[] => Object.keys(PROVIDER_IMPORT_CAPABILITIES).filter((id) => PROVIDER_IMPORT_CAPABILITIES[id])
++
++/**
++ * Upstream enqueues `post/import-published` when a channel is connected (integration.service.ts) and imports the last 30 days without being
++ * asked. SmartSocial never does: the function stays closed in the publish gate and the enqueue is skipped while this is false. The only
++ * import is the customer-clicked preview + "Import selected". A spec fails if this is ever true.
++ */
++export const IMPORT_ON_CONNECT_ENABLED = false as boolean
++
++// ---- limits of one request ---------------------------------------------------------------------------------------------------------
++
++export const IMPORT_DEFAULT_WINDOW_DAYS = 30
++export const IMPORT_MAX_WINDOW_DAYS = 365
++export const IMPORT_DEFAULT_LIMIT = 50
++/** The adapters take `limit` and a `since` date only (no cursor, no `until`), so one request is the newest `limit` posts since `from`. */
++export const IMPORT_MAX_LIMIT = 50
++export const IMPORT_MAX_SELECTED = 50
++
++const DAY_MS = 24 * 3600 * 1000
++
++export type ImportWindow = { from: Date; to: Date; limit: number }
++export type ImportWindowResult = { ok: true; window: ImportWindow } | { ok: false; code: 'window_invalid' | 'window_too_long' | 'window_future' | 'limit_invalid'; message: string }
++
++/** undefined for "not given", null for "given but not a date", else the date. */
++const parseDate = (v: unknown): Date | null | undefined => {
++  if (v === undefined || v === null || v === '') return undefined
++  if (typeof v !== 'string' && typeof v !== 'number') return null
++  const d = new Date(v)
++  return Number.isNaN(d.getTime()) ? null : d
++}
++
++/**
++ * Validate and complete `{ from, to, limit }`. Defaults: to = now, from = to - 30 days, limit 50. `from` must be before `to`, `to` may not
++ * be in the future (a small clock skew is tolerated), the window may not exceed 365 days and the limit is an integer from 1 to 50.
++ */
++export const resolveImportWindow = (input: { from?: unknown; to?: unknown; limit?: unknown } | null | undefined, now: Date = new Date()): ImportWindowResult => {
++  const rawFrom = parseDate(input?.from)
++  const rawTo = parseDate(input?.to)
++  if (rawFrom === null) return { ok: false, code: 'window_invalid', message: 'from is not a valid date.' }
++  if (rawTo === null) return { ok: false, code: 'window_invalid', message: 'to is not a valid date.' }
++  const limitRaw = input?.limit
++  let limit = IMPORT_DEFAULT_LIMIT
++  if (limitRaw !== undefined && limitRaw !== null && limitRaw !== '') {
++    if (typeof limitRaw !== 'number' || !Number.isInteger(limitRaw) || limitRaw < 1 || limitRaw > IMPORT_MAX_LIMIT) {
++      return { ok: false, code: 'limit_invalid', message: `limit must be a whole number from 1 to ${IMPORT_MAX_LIMIT}.` }
++    }
++    limit = limitRaw
++  }
++  const to = rawTo ?? now
++  if (to.getTime() > now.getTime() + 5 * 60 * 1000) return { ok: false, code: 'window_future', message: 'to cannot be in the future.' }
++  const from = rawFrom ?? new Date(to.getTime() - IMPORT_DEFAULT_WINDOW_DAYS * DAY_MS)
++  if (from.getTime() >= to.getTime()) return { ok: false, code: 'window_invalid', message: 'from must be before to.' }
++  if (to.getTime() - from.getTime() > IMPORT_MAX_WINDOW_DAYS * DAY_MS) return { ok: false, code: 'window_too_long', message: `The date range cannot be longer than ${IMPORT_MAX_WINDOW_DAYS} days.` }
++  return { ok: true, window: { from, to, limit } }
++}
++
++/** `#tags` found in a post text, lower-cased once, in order of first appearance, at most 30. */
++export const hashtagsOf = (text: unknown): string[] => {
++  if (typeof text !== 'string') return []
++  const seen = new Set<string>()
++  const out: string[] = []
++  for (const m of text.matchAll(/(?:^|[^\p{L}\p{N}_&/#])#([\p{L}\p{N}_]{1,100})/gu)) {
++    const tag = m[1].toLowerCase()
++    if (/^\d+$/.test(tag) || seen.has(tag)) continue
++    seen.add(tag)
++    out.push(tag)
++    if (out.length >= 30) break
++  }
++  return out
++}
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9612,5 +9612,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9268,5 +9268,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9268,5 +9268,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9276,5 +9276,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9276,5 +9276,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9268,5 +9268,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9276,5 +9276,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9268,5 +9268,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9268,5 +9268,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9268,5 +9268,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9448,5 +9448,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9276,5 +9276,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9440,5 +9440,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9268,5 +9268,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9268,5 +9268,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9268,5 +9268,32 @@
+   "muapi_status_disconnected": "Disconnected",
+   "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
+   "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
+-  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them.",
++  "import_published_range_too_long": "Choose a range of at most 365 days.",
++  "import_published_range_future": "The end date cannot be in the future.",
++  "import_published_range_invalid": "Choose a valid range: the start date must be before the end date.",
++  "import_published_result": "{{inserted}} imported, {{existing}} already in SmartSocial, {{missing}} no longer found. Imported posts appear in the calendar marked Imported and are never published again.",
++  "import_published_done": "{{count}} posts imported",
++  "import_published_title": "Import published posts",
++  "import_published_no_accounts": "None of your connected accounts can list its earlier posts.",
++  "import_published_intro": "Browse what this account already posted, then import the posts you want into the calendar as history. Nothing is published or changed on the network, and imported posts cannot be scheduled.",
++  "import_published_account": "Account",
++  "import_published_from": "From",
++  "import_published_to": "To",
++  "import_published_browse": "Browse previously published posts",
++  "import_published_search": "Search text",
++  "import_published_hashtag": "#hashtag",
++  "import_published_with_media": "With media",
++  "import_published_hide_imported": "Hide already imported",
++  "import_published_with_source": "Add the source link to drafts",
++  "import_published_more": "The network returned a full page. Older posts in this range may exist; narrow the dates to reach them.",
++  "import_published_none": "No posts found in this date range.",
++  "import_published_select_all": "Select all shown",
++  "import_published_selected_count": "{{count}} selected",
++  "import_published_select_post": "Select this post",
++  "import_published_open": "Open original",
++  "import_published_media_count": "{{count}} media",
++  "import_published_use_as_draft": "Use as draft",
++  "import_published_import_selected": "Import selected",
++  "import_published_menu": "Import published posts"
+ }
+diff -ruN a/apps/backend/src/smartvideo-native-gate.spec.ts b/apps/backend/src/smartvideo-native-gate.spec.ts
+--- a/apps/backend/src/smartvideo-native-gate.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/smartvideo-native-gate.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -133,8 +133,10 @@
+   const hits = (re: RegExp) => files.filter((f) => re.test(readFileSync(join(root, f), 'utf8'))).sort();
+ 
+   it('postSocial( is called only by the removed post-publish workflow and the approved service', () => {
++    // patch 0072: nativeThread.ts is the thread helper of the approved service (imported only by smartvideo-native-publish.service.ts, runs inside its approved context).
+     expect(hits(/\.postSocial\(/)).toEqual([
+       'apps/backend/src/inngest/functions/post-publish.ts',
++      'libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.ts',
+       'libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts',
+     ]);
+   });
+@@ -151,7 +153,8 @@
+     for (const at of writes) {
+       const before = src.slice(0, at);
+       const methodStart = Math.max(before.lastIndexOf('\n  async '), before.lastIndexOf('\n  override async '));
+-      expect(before.slice(methodStart).includes('requireApprovedNativePublish('), src.slice(at, at + 40)).toBe(true);
++      // patch 0071: reply is bound to the approved comment and text through requireApprovedNativeAction, the other writes through requireApprovedNativePublish
++      expect(/requireApprovedNative(Publish|Action)\(/.test(before.slice(methodStart)), src.slice(at, at + 40)).toBe(true);
+     }
+   });
+ 
+@@ -186,7 +189,7 @@
+   it('the reply approval path is the only way a native provider reply can be sent (comments service refuses without it)', () => {
+     const svc = readFileSync(join(root, 'libraries/nestjs-libraries/src/database/prisma/social-comments/social.comments.service.ts'), 'utf8');
+     expect(svc).toContain('native_reply_needs_approval');
+-    expect(svc).toMatch(/_assertNativeReplyApproved\(post\.integration, 'comment'\)/);
++    expect(svc).toMatch(/_assertNativeReplyApproved\(post\.integration, 'comment'/); // patch 0071 adds the approved target and text as a third argument
+     expect(svc).toMatch(/_assertNativeReplyApproved\(post\.integration, 'post'\)/);
+   });
+ 
+@@ -194,7 +197,9 @@
+     // `approved.fixtures.ts` is the Telegram specs' test helper (it wraps the provider's write methods for adapter tests only; it is
+     // imported by spec files and nothing else). Its refusals are proven in social.adapter.gate.spec.ts.
+     expect(hits(/runWithApprovedNativePublish\(/).filter((f) => !f.includes('providers/kernel') && f !== 'libraries/providers/telegram/src/v1/approved.fixtures.ts')).toEqual([
++      'libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.ts', // patch 0072: thread helper of the approved publish service
+       'libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.ts',
++      'libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts', // patch 0073: approved remote delete
+       'libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts',
+     ].filter(Boolean));
+   });
+@@ -291,7 +296,7 @@
+   const hits = (re: RegExp, list = files) => list.filter((f) => re.test(read(f))).sort();
+ 
+   it('thread comments (postComment) are published only by the removed post-publish workflow (through PostActivity)', () => {
+-    expect(hits(/\.postComment\(/)).toEqual(['apps/backend/src/inngest/functions/post-publish.ts', 'libraries/nestjs-libraries/src/inngest/activities/post.activity.ts']);
++    expect(hits(/\.postComment\(/)).toEqual(['apps/backend/src/inngest/functions/post-publish.ts', 'libraries/nestjs-libraries/src/inngest/activities/post.activity.ts', 'libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.ts']); // patch 0072: thread comments of the approved service
+   });
+ 
+   it('provider post/comment calls exist only inside PostActivity (postSocial / postComment), never in a route, tool or MCP handler', () => {
+@@ -300,7 +305,8 @@
+ 
+   it('the published-post import is only called by the blocked post-import-published function, and that function id is never registered', () => {
+     const callers = hits(/importPublishedPosts\(/);
+-    expect(callers.filter((f) => !/post\.activity\.ts$|posts\.repository\.ts$/.test(f))).toEqual(['apps/backend/src/inngest/functions/post-import-published.ts']);
++    // patch 0080: smartvideo-import.service.ts is the customer-clicked import (listing + approved storage), the only other caller
++    expect(callers.filter((f) => !/post\.activity\.ts$|posts\.repository\.ts$/.test(f))).toEqual(['apps/backend/src/inngest/functions/post-import-published.ts', 'libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts']);
+     const activities: any = new Proxy({}, { get: () => anything });
+     const anything: any = new Proxy(function () {}, { get: (_t, p) => (p === 'then' ? undefined : anything), apply: () => 1 });
+     const ids = (createFunctions(activities) as any[]).map((f) => String(f.opts.id));

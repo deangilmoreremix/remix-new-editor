@@ -1,0 +1,3 @@
+checking file libraries/nestjs-libraries/src/chat/load.tools.service.ts
+checking file libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.ts
+rc=0

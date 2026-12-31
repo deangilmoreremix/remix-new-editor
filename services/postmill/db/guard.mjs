@@ -154,7 +154,7 @@ const INDEX_METHODS = new Set(['btree', 'hash', 'gist', 'gin', 'brin', 'spgist',
 const EXTENSION_NAMES = /^(vector|halfvec|sparsevec|(vector|halfvec|sparsevec|bit)_(l1|l2|ip|cosine|hamming|jaccard)_ops)$/
 
 /** Violations for one CREATE/ALTER body. `defined` = indexes of name tokens that are validated separately as definition targets. */
-function scanBody(T, defined, bad) {
+function scanBody(T, defined, bad, skip = new Set()) {
   let depth = 0
   for (let i = 0; i < T.length; i++) {
     const t = T[i]
@@ -164,6 +164,7 @@ function scanBody(T, defined, bad) {
   if (depth !== 0) { bad('Unbalanced parentheses.'); return }
   for (let i = 0; i < T.length; i++) {
     const t = T[i]
+    if (skip.has(i)) continue
     if (defined.has(i)) { const p = parseName(T, i); i = p.end - 1; continue }
     if (t.t === 'param' || t.t === 'psqlvar') { bad(`${t.t === 'param' ? 'Bind parameter' : 'psql variable'} ${t.v} is not allowed in a migration.`); continue }
     if (t.t === 'punct' && t.v === '.') { bad('Malformed qualified name.'); continue }
@@ -240,11 +241,14 @@ function checkDefined(parts, bad) {
 
 /**
  * Structural check of one non-transaction migration statement. Returns an array of reasons (empty = allowed).
- * Allowed shapes: CREATE TABLE, CREATE [UNIQUE] INDEX, CREATE TYPE ... AS ENUM, ALTER TABLE ... ADD COLUMN|CONSTRAINT.
+ * Allowed shapes: CREATE TABLE, CREATE [UNIQUE] INDEX [... WHERE <predicate>], CREATE TYPE ... AS ENUM, ALTER TABLE ... ADD COLUMN|CONSTRAINT,
+ * and three narrow v2 forms (all postmill-qualified): ALTER TYPE postmill."E" ADD VALUE [IF NOT EXISTS] 'x', ALTER TABLE postmill."T" ALTER COLUMN "c" DROP NOT NULL,
+ * DROP INDEX postmill."T_cols_idx" when the same file creates a UNIQUE index "T_cols..._key" on T.
  */
-function checkMigrationStatement(T) {
+function checkMigrationStatement(T, ctx = { uniqueIndexes: new Map() }) {
   const why = []; const bad = (m) => why.push(m)
   const defined = new Set()
+  const skip = new Set()
   const w = (k) => T[k]
   let i = 0
   const eat = (word) => { if (isW(w(i), word)) { i++; return true } return false }
@@ -268,6 +272,9 @@ function checkMigrationStatement(T) {
               i = matchParen(T, i) + 1
               if (i > 0) {
                 while (i < T.length && (isW(w(i), 'include') || isW(w(i), 'with')) && isP(w(i + 1), '(')) i = matchParen(T, i + 1) + 1
+                // Partial index: optional WHERE <predicate>. The predicate is scanned like any body: no sub-select, no DML, no
+                // function calls other than the safe list, no object-reference casts.
+                if (isW(w(i), 'where') && i + 1 < T.length) i = T.length
                 if (i === T.length) matched = true
               }
             }
@@ -281,26 +288,78 @@ function checkMigrationStatement(T) {
         else bad('Enum labels must be plain string literals.')
       }
     }
-  } else if (eat('alter') && eat('table')) {
-    eatSeq('if', 'exists'); eat('only')
-    if (defName()) {
-      // depth-0 comma separated actions, each must be ADD COLUMN | ADD CONSTRAINT
-      let depth = 0; let start = i; let ok = i < T.length
-      for (let k = i; k <= T.length; k++) {
-        const t = T[k]
-        if (k === T.length || (depth === 0 && isP(t, ','))) {
-          if (!(isW(T[start], 'add') && (isW(T[start + 1], 'column') || isW(T[start + 1], 'constraint')))) ok = false
-          start = k + 1; continue
+  } else if (eat('alter')) {
+    if (eat('table')) {
+      eatSeq('if', 'exists'); eat('only')
+      const tp = defName()
+      if (tp) {
+        // depth-0 comma separated actions: ADD COLUMN | ADD CONSTRAINT | ALTER COLUMN <name> DROP NOT NULL
+        let depth = 0; let start = i; let ok = i < T.length; let dropNotNull = 0
+        for (let k = i; k <= T.length; k++) {
+          const t = T[k]
+          if (k === T.length || (depth === 0 && isP(t, ','))) {
+            const isAdd = isW(T[start], 'add') && (isW(T[start + 1], 'column') || isW(T[start + 1], 'constraint'))
+            const isDnn = k - start === 6 && isW(T[start], 'alter') && isW(T[start + 1], 'column') && isName(T[start + 2]) && isW(T[start + 3], 'drop') && isW(T[start + 4], 'not') && isW(T[start + 5], 'null')
+            if (isDnn) { dropNotNull++; for (let q = start; q < k; q++) skip.add(q) } else if (!isAdd) ok = false
+            start = k + 1; continue
+          }
+          if (isP(t, '(')) depth++; else if (isP(t, ')')) depth--
         }
-        if (isP(t, '(')) depth++; else if (isP(t, ')')) depth--
+        if (ok && dropNotNull && tp.parts.length !== 2) { bad('ALTER COLUMN ... DROP NOT NULL requires the table to be written as postmill."Table".'); ok = false }
+        if (ok) matched = true
+        else if (!why.length) bad('ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (or ALTER COLUMN <name> DROP NOT NULL on a postmill-qualified table); no DROP / SET / TYPE / RENAME / ENABLE / OWNER.')
       }
-      if (ok) matched = true
-      else bad('ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET / ENABLE / OWNER).')
+    } else if (eat('type')) {
+      // ALTER TYPE postmill."Enum" ADD VALUE [IF NOT EXISTS] 'LABEL' (nothing else: no RENAME, OWNER, SET SCHEMA, BEFORE/AFTER).
+      const tp = defName()
+      const addValue = !!tp && eatSeq('add', 'value')
+      if (addValue) eatSeq('if', 'not', 'exists')
+      if (addValue && w(i)?.t === 'string' && !w(i).prefix && i === T.length - 1) {
+        if (tp.parts.length !== 2) bad('ALTER TYPE ... ADD VALUE requires the enum to be written as postmill."Enum".')
+        else if (Buffer.byteLength(w(i).n) > 63 || w(i).n === '') bad('Enum label must be 1 to 63 bytes.')
+        else return why
+        return why
+      }
+    }
+  } else if (eat('drop')) {
+    // DROP INDEX postmill."name" only (no IF EXISTS, CASCADE, CONCURRENTLY or lists), and only when the same file creates a stricter
+    // UNIQUE index in its place on the same table (Prisma naming: dropped "<Table>_<cols>_idx", created "<Table>_<cols...>_key").
+    if (eat('index') && isName(w(i)) && parseName(T, i).end === T.length) {
+      const parts = parseName(T, i).parts
+      const name = parts[parts.length - 1]
+      if (parts.length !== 2 || parts[0] !== SCHEMA) bad('DROP INDEX is only allowed for a postmill-qualified index (postmill."name").')
+      else if (!name.endsWith('_idx')) bad('DROP INDEX is only allowed for a non-unique index named "..._idx".')
+      else {
+        const stem = name.slice(0, -4)
+        const replaced = [...ctx.uniqueIndexes].some(([u, table]) => u.startsWith(stem) && u.endsWith('_key') && stem.startsWith(`${table}_`))
+        if (replaced) return why
+        bad(`DROP INDEX ${name} is only allowed if this file creates a stricter UNIQUE index "${stem}...${'_key'}" on the same table.`)
+      }
+      return why
     }
   }
   if (!matched) { why.push(classify(T)); return why }
-  scanBody(T, defined, bad)
+  scanBody(T, defined, bad, skip)
   return why
+}
+
+/** Index name -> table name for every `CREATE UNIQUE INDEX [IF NOT EXISTS] name ON [postmill.]table` in the file (used by the DROP INDEX rule). */
+function uniqueIndexTables(stmts) {
+  const m = new Map()
+  for (const T of stmts) {
+    if (!(isW(T[0], 'create') && isW(T[1], 'unique') && isW(T[2], 'index'))) continue
+    let i = 3
+    if (isW(T[i], 'if') && isW(T[i + 1], 'not') && isW(T[i + 2], 'exists')) i += 3
+    const name = isName(T[i]) && !isW(T[i], 'on') ? parseName(T, i) : null
+    if (!name || name.parts.length !== 1) continue
+    i = name.end
+    if (!isW(T[i], 'on')) continue
+    i++
+    if (isW(T[i], 'only')) i++
+    const tbl = parseName(T, i)
+    if (tbl && (tbl.parts.length === 1 || (tbl.parts.length === 2 && tbl.parts[0] === SCHEMA))) m.set(name.parts[0], tbl.parts[tbl.parts.length - 1])
+  }
+  return m
 }
 
 /** Statement shapes of the transaction wrapper. */
@@ -310,7 +369,7 @@ const isSearchPath = (T) => /^set local search_path (=|to) postmill( , extension
 
 /**
  * Check one migration file's SQL. The file must be exactly: BEGIN; SET LOCAL search_path = postmill[, extensions]; <statements>; COMMIT;
- * where each statement is CREATE TABLE / CREATE [UNIQUE] INDEX / CREATE TYPE ... AS ENUM / ALTER TABLE ... ADD COLUMN|CONSTRAINT that
+ * where each statement is CREATE TABLE / CREATE [UNIQUE] INDEX / CREATE TYPE ... AS ENUM / ALTER TABLE ... ADD COLUMN|CONSTRAINT (or one of the three narrow v2 forms above) that
  * defines objects only in postmill and references only postmill objects and pgvector types/operator classes in `extensions`.
  * Everything else, and anything that does not lex, is rejected.
  */
@@ -326,12 +385,13 @@ export function checkMigrationSql(sql) {
   if (!isBegin(stmts[0])) add(stmts[0], 'Migration must start with BEGIN.')
   if (!(stmts[1] && isSearchPath(stmts[1]))) violations.push({ statement: stmts[1] ? text(stmts[1]).slice(0, 160) : '', why: 'Migration must SET LOCAL search_path = postmill[, extensions] right after BEGIN so every object lands in postmill.' })
   if (stmts.length < 3 || !isCommit(stmts[stmts.length - 1])) add(stmts[stmts.length - 1], 'Migration must end with COMMIT.')
+  const ctx = { uniqueIndexes: uniqueIndexTables(stmts) }
   stmts.forEach((T, k) => {
     if (k === 0 && isBegin(T)) return
     if (k === 1 && isSearchPath(T)) return
     if (k === stmts.length - 1 && isCommit(T) && k > 0) return
     if (isBegin(T) || isCommit(T) || isSearchPath(T)) { add(T, 'Transaction control and SET LOCAL search_path may appear only once, at the start and end.'); return }
-    for (const why of checkMigrationStatement(T)) add(T, why)
+    for (const why of checkMigrationStatement(T, ctx)) add(T, why)
   })
   return { ok: violations.length === 0, violations }
 }

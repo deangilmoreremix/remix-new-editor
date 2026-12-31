@@ -1,0 +1,174 @@
+diff --git a/apps/backend/src/api/routes/calendar-share.first-link.spec.ts b/apps/backend/src/api/routes/calendar-share.first-link.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/backend/src/api/routes/calendar-share.first-link.spec.ts
+@@ -0,0 +1,105 @@
++import 'reflect-metadata';
++import { Controller, INestApplication, ValidationPipe } from '@nestjs/common';
++import { Test } from '@nestjs/testing';
++import { NextFunction, Request, Response } from 'express';
++import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it } from 'vitest';
++import { CalendarShareController } from './calendar-share.controller';
++import { CalendarShareService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/calendar-share.service';
++import { OrgRbacGuard } from '@postmill-ai/backend/services/auth/rbac/org-rbac.guard';
++import { PoliciesGuard } from '@postmill-ai/backend/services/auth/permissions/permissions.guard';
++
++// Patch 0019 (finding F8 / U5): the member-side calendar-share routes over real HTTP with the REAL service and an in-memory repository.
++// With no share row `GET /calendar-share` answers 200 with an EMPTY body (the frontend now reads that as "no link yet"); the first PUT
++// creates the link and a following GET returns it. With the switch off the routes stay 404.
++const org = { id: 'org-1', name: 'Org' } as any;
++
++const makeRepository = () => {
++  const rows = new Map<string, any>();
++  return {
++    findShare: async (organizationId: string, scopeKey: string) => rows.get(`${organizationId}:${scopeKey}`) ?? null,
++    createShareIfAbsent: async (target: any, data: any) => {
++      const row = { id: 'share-1', ...target, ...data, campaign: null, brand: null, organization: { pausedAt: null } };
++      rows.set(`${target.organizationId}:${target.scopeKey}`, row);
++      return row;
++    },
++    updateShare: async (organizationId: string, scopeKey: string, data: any) => {
++      const row = { ...rows.get(`${organizationId}:${scopeKey}`), ...data };
++      rows.set(`${organizationId}:${scopeKey}`, row);
++      return row;
++    },
++    rotateTokenIfDisabled: async () => null,
++    disableShare: async () => null,
++  };
++};
++
++const service = new CalendarShareService(makeRepository() as any, {} as any, {} as any, {} as any);
++
++// vitest does not emit decorator metadata, so the controller's constructor injection is wired by hand (as billing.controller.operator-only.spec.ts does).
++@Controller('/calendar-share')
++class TestCalendarShareController extends CalendarShareController {
++  constructor() {
++    super(service);
++  }
++}
++
++describe('calendar share: first link with no row yet', () => {
++  let app: INestApplication;
++  let baseUrl: string;
++  const saved = process.env.SMARTVIDEO_CALENDAR_SHARE;
++
++  beforeAll(async () => {
++    const moduleRef = await Test.createTestingModule({
++      controllers: [TestCalendarShareController],
++    })
++      .overrideGuard(OrgRbacGuard)
++      .useValue({ canActivate: () => true })
++      .overrideGuard(PoliciesGuard)
++      .useValue({ canActivate: () => true })
++      .compile();
++    app = moduleRef.createNestApplication();
++    app.use((req: Request, _res: Response, next: NextFunction) => {
++      (req as any).org = org;
++      next();
++    });
++    app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }));
++    await app.listen(0, '127.0.0.1');
++    baseUrl = `http://127.0.0.1:${(app.getHttpServer().address() as any).port}`;
++  });
++  afterAll(async () => app.close());
++  beforeEach(() => {
++    process.env.SMARTVIDEO_CALENDAR_SHARE = '1';
++  });
++  afterEach(() => {
++    if (saved === undefined) delete process.env.SMARTVIDEO_CALENDAR_SHARE;
++    else process.env.SMARTVIDEO_CALENDAR_SHARE = saved;
++  });
++
++  it('GET with no row: 200 and an empty body (the contract the frontend reads as "no link yet")', async () => {
++    const res = await fetch(`${baseUrl}/calendar-share?scope=ALL`);
++    expect(res.status).toBe(200);
++    expect(await res.text()).toBe('');
++    expect(res.headers.get('cache-control')).toBe('private, no-store');
++  });
++
++  it('PUT creates the first link, then GET returns it', async () => {
++    const expiresAt = new Date(Date.now() + 5 * 86_400_000).toISOString();
++    const put = await fetch(`${baseUrl}/calendar-share?scope=ALL`, {
++      method: 'PUT',
++      headers: { 'content-type': 'application/json' },
++      body: JSON.stringify({ scope: 'ALL', enabled: true, approvalsEnabled: false, expiresAt }),
++    });
++    expect(put.status).toBe(200);
++    const created = await put.json();
++    expect(created).toMatchObject({ scope: 'ALL', enabled: true, approvalsEnabled: false });
++    expect(created.token).toMatch(/^[0-9a-f]{64}$/);
++
++    const get = await fetch(`${baseUrl}/calendar-share?scope=ALL`);
++    expect(get.status).toBe(200);
++    expect(await get.json()).toEqual(created);
++  });
++
++  it('with the switch off the routes answer 404 as before', async () => {
++    delete process.env.SMARTVIDEO_CALENDAR_SHARE;
++    expect((await fetch(`${baseUrl}/calendar-share?scope=ALL`)).status).toBe(404);
++  });
++});
+diff --git a/apps/frontend/src/components/launches/calendar/calendar-sharing.spec.ts b/apps/frontend/src/components/launches/calendar/calendar-sharing.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/launches/calendar/calendar-sharing.spec.ts
+@@ -0,0 +1,31 @@
++import { describe, expect, it } from 'vitest';
++import { readCalendarShare } from './calendar-sharing';
++
++// Patch 0019 (finding F8): GET /calendar-share answers 200 with an empty body while no share row exists.
++describe('readCalendarShare', () => {
++  it('treats a 200 with an empty body as "no link yet" (null), not as an error', async () => {
++    expect(await readCalendarShare(new Response('', { status: 200 }))).toBeNull();
++    expect(await readCalendarShare(new Response('  \n', { status: 200 }))).toBeNull();
++  });
++
++  it('parses a share row as before', async () => {
++    const row = {
++      token: 't', scope: 'ALL', campaignId: null, brandId: null, enabled: true, approvalsEnabled: false,
++      expiresAt: '2026-12-31T23:59:59.000Z',
++    };
++    expect(await readCalendarShare(new Response(JSON.stringify(row), { status: 200 }))).toEqual(row);
++  });
++
++  it('keeps an explicit JSON null as null', async () => {
++    expect(await readCalendarShare(new Response('null', { status: 200 }))).toBeNull();
++  });
++
++  it('still throws on a failed request (plan or role unavailable, switch off)', async () => {
++    await expect(readCalendarShare(new Response('', { status: 404 }))).rejects.toThrow(/unavailable/);
++    await expect(readCalendarShare(new Response('{}', { status: 402 }))).rejects.toThrow(/unavailable/);
++  });
++
++  it('still throws on a malformed body', async () => {
++    await expect(readCalendarShare(new Response('<html>', { status: 200 }))).rejects.toThrow();
++  });
++});
+diff --git a/apps/frontend/src/components/launches/calendar/calendar-sharing.ts b/apps/frontend/src/components/launches/calendar/calendar-sharing.ts
+--- a/apps/frontend/src/components/launches/calendar/calendar-sharing.ts
++++ b/apps/frontend/src/components/launches/calendar/calendar-sharing.ts
+@@ -62,12 +62,21 @@ export const clientCalendarShareUrl = (token: string, origin: string) =>
+ export const formatCalendarShareDate = (value: string) =>
+   formatDateForLanguage(value, 'LLL');
+ 
++/**
++ * SMARTVIDEO (patch 0019, finding U5/F8): with no share row yet, `GET /calendar-share` answers 200 with an EMPTY body (the service
++ * returns null and Nest sends nothing), which `response.json()` rejects. An empty body means "no link yet" (the dialog already renders
++ * the create form for `null`); a non-empty body is parsed exactly as before and a malformed one still throws.
++ */
++export const readCalendarShare = async (response: Pick<Response, 'ok' | 'text'>): Promise<CalendarShareSettings | null> => {
++  if (!response.ok) throw new Error('Calendar sharing settings unavailable');
++  const body = await response.text();
++  return body.trim() ? (JSON.parse(body) as CalendarShareSettings | null) : null;
++};
++
+ export const useCalendarShare = (query: string | null) => {
+   const fetch = useFetch();
+   const load = useCallback(async () => {
+-    const response = await fetch(`/calendar-share?${query}`);
+-    if (!response.ok) throw new Error('Calendar sharing settings unavailable');
+-    return response.json() as Promise<CalendarShareSettings | null>;
++    return readCalendarShare(await fetch(`/calendar-share?${query}`));
+   }, [fetch, query]);
+   return useSWR<CalendarShareSettings | null>(query ? `calendar-share-${query}` : null, load, {
+     revalidateOnFocus: false,

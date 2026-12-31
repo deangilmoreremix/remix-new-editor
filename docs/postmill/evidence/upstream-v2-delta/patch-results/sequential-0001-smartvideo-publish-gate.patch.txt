@@ -1,0 +1,5 @@
+patching file apps/backend/src/inngest/functions/index.ts
+Hunk #1 succeeded at 81 (offset 2 lines).
+Hunk #2 succeeded at 117 (offset 4 lines).
+patching file apps/backend/src/providers.bootstrap.ts
+rc=0

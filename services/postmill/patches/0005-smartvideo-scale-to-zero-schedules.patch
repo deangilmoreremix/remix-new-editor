@@ -1,35 +1,3 @@
-diff --git a/apps/backend/src/inngest/functions/index.ts b/apps/backend/src/inngest/functions/index.ts
-index 970d30d..ee2d3ea 100644
---- a/apps/backend/src/inngest/functions/index.ts
-+++ b/apps/backend/src/inngest/functions/index.ts
-@@ -124,7 +124,24 @@ const functionId = (fn: InngestFunction.Any): string => {
-   return String(anyFn.opts?.id ?? (typeof anyFn.id === 'function' ? anyFn.id() : anyFn.id) ?? '');
- };
- 
-+// SMARTVIDEO SCALE-TO-ZERO (carried patch 0005). The service runs on a host that bills by the second and sleeps when nobody is
-+// using it, and every scheduled Inngest tick is an HTTP call that wakes it. With SMARTVIDEO_SCALE_TO_ZERO=1 the jobs below are not
-+// registered: each one serves a feature this deployment does not run (no direct social providers, no Matrix, no billing, no mail
-+// provider), so they would only wake the service to do nothing. What stays: the daily purges and the demand-driven jobs
-+// (media-jobs-poll becomes event-driven, see media-jobs-poll.ts). Unset the variable to get upstream's full schedule back.
-+const SMARTVIDEO_SLEEPY_BLOCKED_FUNCTION_IDS = new Set<string>([
-+  'comments-collection', // polls social networks for comments, minutely
-+  'comms-matrix-sync', // polls Matrix homeservers, minutely
-+  'analytics-collection', // pulls channel analytics from connected social providers, daily
-+  'digest-email-daily', // needs a configured mail provider
-+  'digest-email-weekly',
-+  'agent-digest', // weekly AI digest, already off unless AGENT_DIGEST_ENABLED
-+  'payments-expire-canceled', // subscription teardown; no payment provider is configured
-+]);
-+
-+export const smartvideoScaleToZero = (): boolean => process.env.SMARTVIDEO_SCALE_TO_ZERO === '1';
-+
- export const createFunctions = (activities: InngestActivities): InngestFunction.Any[] =>
--  createAllFunctions(activities).filter(
--    (fn) => !SMARTVIDEO_BLOCKED_FUNCTION_IDS.some((re) => re.test(functionId(fn)))
--  );
-+  createAllFunctions(activities)
-+    .filter((fn) => !SMARTVIDEO_BLOCKED_FUNCTION_IDS.some((re) => re.test(functionId(fn))))
-+    .filter((fn) => !(smartvideoScaleToZero() && SMARTVIDEO_SLEEPY_BLOCKED_FUNCTION_IDS.has(functionId(fn))));
 diff --git a/apps/backend/src/inngest/functions/media-jobs-poll.ts b/apps/backend/src/inngest/functions/media-jobs-poll.ts
 index e2ced05..45e8cd5 100644
 --- a/apps/backend/src/inngest/functions/media-jobs-poll.ts
@@ -77,7 +45,7 @@ index e2ced05..45e8cd5 100644
        id: 'media-jobs-poll',
        concurrency: 1,
 diff --git a/apps/backend/src/inngest/functions/org-portability-export.ts b/apps/backend/src/inngest/functions/org-portability-export.ts
-index dcf1742..97ba28e 100644
+index 2c5d5a5..37fb00b 100644
 --- a/apps/backend/src/inngest/functions/org-portability-export.ts
 +++ b/apps/backend/src/inngest/functions/org-portability-export.ts
 @@ -17,7 +17,8 @@ export const createOrgPortabilityExpiry = (portability: OrgPortabilityService) =
@@ -89,13 +57,13 @@ index dcf1742..97ba28e 100644
 +      triggers: [{ cron: process.env.SMARTVIDEO_SCALE_TO_ZERO === '1' ? '45 3 * * *' : '17 * * * *' }],
      },
      async ({ step }) => {
-       await step.run('purge-expired-organization-archives', () => portability.purgeExpired());
-diff --git a/b/apps/backend/src/inngest/functions/scale-to-zero.spec.ts b/apps/backend/src/inngest/functions/scale-to-zero.spec.ts
+       await step.run('recover-interrupted-organization-exports', () => portability.recoverInterruptedExports());
+diff --git a/apps/backend/src/inngest/functions/scale-to-zero.spec.ts b/apps/backend/src/inngest/functions/scale-to-zero.spec.ts
 new file mode 100644
-index 0000000..f3e540b
+index 0000000..c534d60
 --- /dev/null
 +++ b/apps/backend/src/inngest/functions/scale-to-zero.spec.ts
-@@ -0,0 +1,116 @@
+@@ -0,0 +1,136 @@
 +import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 +
 +// SMARTVIDEO SCALE-TO-ZERO (carried patch 0005): what is and is not registered, and that the media sweep is demand-driven.
@@ -132,6 +100,8 @@ index 0000000..f3e540b
 +    const got = ids();
 +    for (const id of [...SLEEPY_ONLY_REMOVED, 'media-jobs-poll', 'retention-purge', 'campaign-tag-purge']) expect(got).toContain(id);
 +    expect(got.some((id: string) => id.startsWith('post-publish-'))).toBe(false); // patch 0001 still applies
++    expect(got).not.toContain('payments-renewal-reminders'); // v2.0.0's new daily billing cron is blocked by 0001, with or without the variable
++    expect(got).not.toContain('post-import-published');
 +  });
 +
 +  it('drops the jobs that would only wake a sleeping host, and keeps the work-driven and daily-purge jobs', () => {
@@ -140,6 +110,8 @@ index 0000000..f3e540b
 +    for (const id of SLEEPY_ONLY_REMOVED) expect(got).not.toContain(id);
 +    for (const id of ['media-jobs-poll', 'media-jobs-poll-job', 'media-render', 'retention-purge', 'campaign-tag-purge', 'org-portability-expiry', 'send-email']) expect(got).toContain(id);
 +    expect(got.some((id: string) => id.startsWith('post-publish-'))).toBe(false);
++    expect(got).not.toContain('payments-renewal-reminders');
++    expect(got).not.toContain('post-import-published');
 +  });
 +
 +  it('leaves no cron that fires more than once a day', () => {
@@ -152,6 +124,22 @@ index 0000000..f3e540b
 +        expect(fields[1], `${fn.opts.id}: ${t.cron}`).toMatch(/^\d+$/); // a fixed hour
 +      }
 +    }
++  });
++});
++
++describe('what still runs on a timer in scale-to-zero mode', () => {
++  afterEach(() => { delete process.env.SMARTVIDEO_SCALE_TO_ZERO; });
++
++  it('is exactly the three daily purge crons (no event-less minutely or hourly timer remains)', () => {
++    process.env.SMARTVIDEO_SCALE_TO_ZERO = '1';
++    const crons = (createFunctions(activities) as any[])
++      .flatMap((fn) => (fn.opts.triggers ?? []).filter((t: any) => t.cron).map((t: any) => `${fn.opts.id}: ${t.cron}`))
++      .sort();
++    expect(crons).toEqual([
++      'campaign-tag-purge: TZ=UTC 0 3 * * *',
++      'org-portability-expiry: 45 3 * * *',
++      'retention-purge: TZ=UTC 30 3 * * *',
++    ]);
 +  });
 +});
 +
@@ -212,8 +200,40 @@ index 0000000..f3e540b
 +    expect(inngest.createFunction).toHaveBeenCalled();
 +  });
 +});
+diff --git a/apps/backend/src/inngest/functions/smartvideo-function-gate.ts b/apps/backend/src/inngest/functions/smartvideo-function-gate.ts
+index e2f6312..0ea4d3c 100644
+--- a/apps/backend/src/inngest/functions/smartvideo-function-gate.ts
++++ b/apps/backend/src/inngest/functions/smartvideo-function-gate.ts
+@@ -57,7 +57,26 @@ export const functionId = (fn: InngestFunction.Any): string => {
+ 
+ export const isSmartvideoBlocked = (id: string): boolean => SMARTVIDEO_BLOCKED_FUNCTION_IDS.some((re) => re.test(id));
+ 
++// SMARTVIDEO SCALE-TO-ZERO (carried patch 0005). The service runs on a host that bills by the second and sleeps when nobody is
++// using it, and every scheduled Inngest tick is an HTTP call that wakes it. With SMARTVIDEO_SCALE_TO_ZERO=1 the jobs below are not
++// registered: each one serves a feature this deployment does not run (no direct social providers, no Matrix, no billing, no mail
++// provider), so they would only wake the service to do nothing. What stays: the daily purges and the demand-driven jobs
++// (media-jobs-poll becomes event-driven, see media-jobs-poll.ts). Unset the variable to get upstream's full schedule back.
++// (payments-renewal-reminders, v2.0.0's new daily billing cron, is blocked unconditionally by the publish gate above.)
++export const SMARTVIDEO_SLEEPY_BLOCKED_FUNCTION_IDS: ReadonlySet<string> = new Set<string>([
++  'comments-collection', // polls social networks for comments, minutely
++  'comms-matrix-sync', // polls Matrix homeservers, minutely
++  'analytics-collection', // pulls channel analytics from connected social providers, daily
++  'digest-email-daily', // needs a configured mail provider
++  'digest-email-weekly',
++  'agent-digest', // weekly AI digest, already off unless AGENT_DIGEST_ENABLED
++  'payments-expire-canceled', // subscription teardown; no payment provider is configured
++]);
++
++export const smartvideoScaleToZero = (): boolean => process.env.SMARTVIDEO_SCALE_TO_ZERO === '1';
++
+ export const isSmartvideoRegistrable = (fn: InngestFunction.Any): boolean => {
+   const id = functionId(fn);
+-  return !!id && SMARTVIDEO_ALLOWED_FUNCTION_IDS.has(id) && !isSmartvideoBlocked(id);
++  if (!id || !SMARTVIDEO_ALLOWED_FUNCTION_IDS.has(id) || isSmartvideoBlocked(id)) return false;
++  return !(smartvideoScaleToZero() && SMARTVIDEO_SLEEPY_BLOCKED_FUNCTION_IDS.has(id));
+ };
 diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.service.ts b/libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.service.ts
-index 6e4577f..3759282 100644
+index 44e983f..64afa09 100644
 --- a/libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.service.ts
 +++ b/libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.service.ts
 @@ -8,6 +8,7 @@ import { PROVIDER_KERNEL } from '@postmill-ai/nestjs-libraries/providers/provide
@@ -221,43 +241,68 @@ index 6e4577f..3759282 100644
  import { validateBrandProfileData } from './brand-profile.schema';
  import { BrandsService } from '@postmill-ai/nestjs-libraries/brands/brands.service';
 +import { inngest, isInngestEnabled } from '@postmill-ai/nestjs-libraries/inngest/inngest.client';
+ import dayjs from 'dayjs';
+ import utc from 'dayjs/plugin/utc';
  
- export interface OrgAiBudget {
-   monthlyCap: number | null;
-@@ -524,7 +525,7 @@ export class AiSettingsService {
+@@ -610,19 +611,36 @@ export class AiSettingsService {
  
    // ── AIMediaJob ──
  
--  createMediaJob(data: {
-+  async createMediaJob(data: {
+-  createMediaJob(data: CreateMediaJobData) {
+-    return this._repository.createMediaJob(data);
++  // SMARTVIDEO SCALE-TO-ZERO (patch 0005): the minutely media-jobs-poll cron is not registered, so every path that inserts a media
++  // job asks for a sweep instead (createMediaJob, createMediaJobIdempotently, createMediaJobWithinVideoExportLimit; the repository
++  // methods are only reached through these three). Same-minute requests share one event id, and the sweep run is a singleton
++  // (media-jobs-poll.ts). Never fails job creation.
++  private async _requestMediaSweep(): Promise<void> {
++    if (process.env.SMARTVIDEO_SCALE_TO_ZERO !== '1' || !isInngestEnabled()) return;
++    try {
++      await inngest.send({ name: 'media/sweep', id: `media-sweep-start-${Math.floor(Date.now() / 60000)}`, data: {} });
++    } catch {
++      // A later job or a restart requests another sweep.
++    }
++  }
++
++  async createMediaJob(data: CreateMediaJobData) {
++    const job = await this._repository.createMediaJob(data);
++    await this._requestMediaSweep();
++    return job;
+   }
+ 
+-  createMediaJobIdempotently(data: CreateMediaJobData & { idempotencyKey: string }) {
+-    return this._repository.createMediaJobIdempotently(data);
++  async createMediaJobIdempotently(data: CreateMediaJobData & { idempotencyKey: string }) {
++    const job = await this._repository.createMediaJobIdempotently(data);
++    await this._requestMediaSweep();
++    return job;
+   }
+ 
+   getMediaJobByIdempotencyKey(organizationId: string, idempotencyKey: string) {
+     return this._repository.getMediaJobByIdempotencyKey(organizationId, idempotencyKey);
+   }
+ 
+-  createMediaJobWithinVideoExportLimit(data: {
++  async createMediaJobWithinVideoExportLimit(data: {
      organizationId: string;
      userId?: string;
      provider: string;
-@@ -540,7 +541,17 @@ export class AiSettingsService {
-     version?: string | null;
-     inputJson?: string | null;
+@@ -641,7 +659,9 @@ export class AiSettingsService {
+     designId?: string | null;
+     designTarget?: string | null;
    }) {
--    return this._repository.createMediaJob(data);
-+    const job = await this._repository.createMediaJob(data);
-+    // SMARTVIDEO SCALE-TO-ZERO (patch 0005): the minutely media-jobs-poll cron is not registered, so a new job asks for a sweep
-+    // instead. Same-minute requests share one event id, and the sweep run is a singleton (media-jobs-poll.ts).
-+    if (process.env.SMARTVIDEO_SCALE_TO_ZERO === '1' && isInngestEnabled()) {
-+      try {
-+        await inngest.send({ name: 'media/sweep', id: `media-sweep-start-${Math.floor(Date.now() / 60000)}`, data: {} });
-+      } catch {
-+        // Never fail job creation because the sweep could not be requested; a later job or a restart requests another.
-+      }
-+    }
+-    return this._repository.createMediaJobWithinVideoExportLimit(data);
++    const job = await this._repository.createMediaJobWithinVideoExportLimit(data);
++    await this._requestMediaSweep();
 +    return job;
    }
  
    updateMediaJob(
-diff --git a/b/libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.sweep.spec.ts b/libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.sweep.spec.ts
+diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.sweep.spec.ts b/libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.sweep.spec.ts
 new file mode 100644
-index 0000000..56182d2
+index 0000000..7257274
 --- /dev/null
 +++ b/libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.sweep.spec.ts
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,73 @@
 +import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 +
 +// SMARTVIDEO SCALE-TO-ZERO (carried patch 0005): creating a media job asks for a sweep, because the minutely poll cron is not registered.
@@ -271,8 +316,12 @@ index 0000000..56182d2
 +
 +const make = (created: any = { id: 'job-1' }) => {
 +  const svc: any = Object.create(AiSettingsService.prototype);
-+  svc._repository = { createMediaJob: vi.fn().mockResolvedValue(created) };
-+  return svc as AiSettingsService & { _repository: { createMediaJob: ReturnType<typeof vi.fn> } };
++  svc._repository = {
++    createMediaJob: vi.fn().mockResolvedValue(created),
++    createMediaJobIdempotently: vi.fn().mockResolvedValue(created),
++    createMediaJobWithinVideoExportLimit: vi.fn().mockResolvedValue(created),
++  };
++  return svc as AiSettingsService & { _repository: Record<string, ReturnType<typeof vi.fn>> };
 +};
 +const data = { organizationId: 'o', provider: 'p', operation: 'op' };
 +
@@ -296,6 +345,24 @@ index 0000000..56182d2
 +    expect(arg.id).toBe(`media-sweep-start-${Math.floor(Date.now() / 60000)}`);
 +  });
 +
++  it('requests a sweep from every creation path (v2.0.0 has three), not only createMediaJob', async () => {
++    process.env.SMARTVIDEO_SCALE_TO_ZERO = '1';
++    const svc = make();
++    await expect(svc.createMediaJobIdempotently({ ...data, idempotencyKey: 'k' })).resolves.toEqual({ id: 'job-1' });
++    await expect(svc.createMediaJobWithinVideoExportLimit(data)).resolves.toEqual({ id: 'job-1' });
++    expect(svc._repository.createMediaJobIdempotently).toHaveBeenCalledTimes(1);
++    expect(svc._repository.createMediaJobWithinVideoExportLimit).toHaveBeenCalledTimes(1);
++    expect(inngest.send).toHaveBeenCalledTimes(2);
++    for (const call of vi.mocked(inngest.send).mock.calls) expect((call[0] as any).name).toBe('media/sweep');
++  });
++
++  it('sends nothing from the other two paths when scale-to-zero is off', async () => {
++    const svc = make();
++    await svc.createMediaJobIdempotently({ ...data, idempotencyKey: 'k' });
++    await svc.createMediaJobWithinVideoExportLimit(data);
++    expect(inngest.send).not.toHaveBeenCalled();
++  });
++
 +  it('does not send when Inngest is off', async () => {
 +    process.env.SMARTVIDEO_SCALE_TO_ZERO = '1';
 +    vi.mocked(isInngestEnabled).mockReturnValue(false);
@@ -310,11 +377,11 @@ index 0000000..56182d2
 +  });
 +});
 diff --git a/libraries/nestjs-libraries/src/inngest/activities/media-jobs.activity.ts b/libraries/nestjs-libraries/src/inngest/activities/media-jobs.activity.ts
-index b437dd0..3c30e69 100644
+index 817bb9b..780e3c4 100644
 --- a/libraries/nestjs-libraries/src/inngest/activities/media-jobs.activity.ts
 +++ b/libraries/nestjs-libraries/src/inngest/activities/media-jobs.activity.ts
-@@ -174,6 +174,12 @@ export class MediaJobsActivity {
-     }
+@@ -211,6 +211,12 @@ export class MediaJobsActivity {
+     await this._aiSettings.clearMediaJobCreditDue(org.id, job.id);
    }
  
 +  /** SMARTVIDEO SCALE-TO-ZERO (patch 0005): true while any media job still needs a sweep. */
@@ -327,10 +394,10 @@ index b437dd0..3c30e69 100644
      const result = { processed: 0, completed: 0, failed: 0 };
  
 diff --git a/libraries/nestjs-libraries/src/inngest/inngest.types.ts b/libraries/nestjs-libraries/src/inngest/inngest.types.ts
-index 169b756..4a9f0e5 100644
+index b8ec08d..4fc0f0e 100644
 --- a/libraries/nestjs-libraries/src/inngest/inngest.types.ts
 +++ b/libraries/nestjs-libraries/src/inngest/inngest.types.ts
-@@ -126,6 +126,9 @@ export type InngestEvents = {
+@@ -136,6 +136,9 @@ export type InngestEvents = {
        jobId: string;
      };
    };
@@ -340,7 +407,7 @@ index 169b756..4a9f0e5 100644
    'agent/digest-org': {
      data: {
        organizationId: string;
-@@ -215,6 +218,10 @@ export const mediaVideoThumbnailGenerateEvent = eventType(
+@@ -233,6 +236,10 @@ export const mediaVideoThumbnailGenerateEvent = eventType(
  export const mediaPollJobEvent = eventType('media/poll-job', {
    schema: staticSchema<InngestEvents['media/poll-job']['data']>(),
  });

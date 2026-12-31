@@ -1,0 +1,780 @@
+diff -ruN a/apps/frontend/src/components/analytics/hooks/useAnalyticsShare.empty-body.spec.ts b/apps/frontend/src/components/analytics/hooks/useAnalyticsShare.empty-body.spec.ts
+--- a/apps/frontend/src/components/analytics/hooks/useAnalyticsShare.empty-body.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/analytics/hooks/useAnalyticsShare.empty-body.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,52 @@
++// Patch 0135: GET /public/v1/analytics/share answers 200 with an EMPTY body when no link exists yet. That is "no link yet", never "no access".
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++import { renderHook } from '@testing-library/react';
++
++const mockFetchFn = vi.fn();
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => mockFetchFn }));
++vi.mock('swr', () => ({ default: vi.fn() }));
++
++import useSWR from 'swr';
++import { useAnalyticsShare } from './useAnalyticsShare';
++
++const loader = () => {
++  renderHook(() => useAnalyticsShare());
++  return vi.mocked(useSWR).mock.calls.at(-1)![1] as (path: string) => Promise<unknown>;
++};
++// A real fetch Response: json() throws on an empty body, exactly like the browser.
++const reply = (body: string, status = 200) => new Response(body, { status });
++
++describe('useAnalyticsShare load with no link yet', () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++    vi.mocked(useSWR).mockReturnValue({ data: undefined, error: undefined, isLoading: false, mutate: vi.fn() } as any);
++  });
++
++  it('an empty 200 body gives the create-link state (no throw, no status-less error)', async () => {
++    mockFetchFn.mockResolvedValueOnce(reply(''));
++    await expect(loader()('/public/v1/analytics/share')).resolves.toEqual({ token: null, enabled: false, config: {} });
++  });
++
++  it('a JSON null body gives the same create-link state', async () => {
++    mockFetchFn.mockResolvedValueOnce(reply('null'));
++    await expect(loader()('/public/v1/analytics/share')).resolves.toEqual({ token: null, enabled: false, config: {} });
++  });
++
++  it('an existing link is returned unchanged', async () => {
++    const link = { token: 'abc', enabled: true, config: { rangePreset: '30d' } };
++    mockFetchFn.mockResolvedValueOnce(reply(JSON.stringify(link)));
++    await expect(loader()('/public/v1/analytics/share')).resolves.toEqual(link);
++  });
++
++  it('401/403 stay no-access and 404 stays turned-off (statuses are carried)', async () => {
++    for (const status of [401, 403, 404]) {
++      mockFetchFn.mockResolvedValueOnce(reply('', status));
++      await expect(loader()('/public/v1/analytics/share')).rejects.toMatchObject({ status });
++    }
++  });
++
++  it('a body that is not JSON is a load problem that carries the status', async () => {
++    mockFetchFn.mockResolvedValueOnce(reply('<html>oops</html>'));
++    await expect(loader()('/public/v1/analytics/share')).rejects.toMatchObject({ status: 200 });
++  });
++});
+diff -ruN a/apps/frontend/src/components/analytics/hooks/useAnalyticsShare.ts b/apps/frontend/src/components/analytics/hooks/useAnalyticsShare.ts
+--- a/apps/frontend/src/components/analytics/hooks/useAnalyticsShare.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/analytics/hooks/useAnalyticsShare.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -17,6 +17,8 @@
+   config: AnalyticsShareConfigBody;
+ }
+ 
++const NO_SHARE_YET: AnalyticsShareConfig = { token: null, enabled: false, config: {} };
++
+ /**
+  * Org-level public share config (7.6). One SWR resource
+  * (`GET /public/v1/analytics/share`) plus `save` (POST — mint/rotate/update) and
+@@ -30,7 +32,19 @@
+     async (path: string) => {
+       const res = await fetch(path);
+       if (!res.ok) throw createFetchError('share_config_fetch_failed', 'Failed to load share config', res.status);
+-      return res.json() as Promise<AnalyticsShareConfig>;
++      // Patch 0135: with no link yet the backend answers 200 with an EMPTY body (the controller returns null). `res.json()` throws on that,
++      // and a throw without a status is shown as "no access". An empty body (or a null / non-object one) means "no link yet".
++      const text = await res.text();
++      let parsed: unknown = null;
++      if (text.trim()) {
++        try {
++          parsed = JSON.parse(text);
++        } catch {
++          throw createFetchError('share_config_fetch_failed', 'Failed to load share config', res.status);
++        }
++      }
++      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return NO_SHARE_YET;
++      return parsed as AnalyticsShareConfig;
+     },
+     [fetch]
+   );
+diff -ruN a/apps/frontend/src/components/dashboard/widgets/schedule.timeline.html-preview.spec.tsx b/apps/frontend/src/components/dashboard/widgets/schedule.timeline.html-preview.spec.tsx
+--- a/apps/frontend/src/components/dashboard/widgets/schedule.timeline.html-preview.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/dashboard/widgets/schedule.timeline.html-preview.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,34 @@
++// Patch 0135: post content is HTML; the Next 7 days chip shows plain text.
++import React from 'react';
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++import { render, screen } from '@testing-library/react';
++import useSWR from 'swr';
++import { ScheduleTimeline, previewText } from './schedule.timeline';
++
++vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({ usePermissions: () => ({ isResolved: true, hasPermission: () => true }) }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({ useT: () => (_key: string, fallback: string) => fallback }));
++vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => vi.fn() }));
++vi.mock('swr', () => ({ default: vi.fn() }));
++vi.mock('@postmill-ai/frontend/components/analytics/kit/channel-avatar', () => ({ ChannelAvatar: () => <div /> }));
++
++describe('Next 7 days chip preview', () => {
++  beforeEach(() => {
++    window.localStorage.setItem('timezone', 'UTC');
++    (useSWR as ReturnType<typeof vi.fn>).mockReturnValue({ data: { days: [{ date: '2026-07-06', count: 1 }], gaps: [] }, error: undefined, isLoading: false, mutate: vi.fn() });
++  });
++
++  it('renders <p>Customer story</p> as "Customer story" (no tags on screen)', () => {
++    const { container } = render(
++      <ScheduleTimeline upcomingPosts={[{ id: 'p1', content: '<p>Customer story</p>', publishDate: '2026-07-06T09:00:00Z', channelName: 'A', providerIdentifier: 'x', providerName: 'X' }] as any} />
++    );
++    expect(screen.getByText('Customer story')).toBeTruthy();
++    expect(container.textContent).not.toContain('<p>');
++  });
++
++  it('flattens paragraphs and decodes entities to one line', () => {
++    expect(previewText('<p>Fish &amp; chips</p><p>second <strong>line</strong></p>')).toBe('Fish & chips second line');
++    expect(previewText(null)).toBe('');
++    expect(previewText('plain text')).toBe('plain text');
++  });
++});
+diff -ruN a/apps/frontend/src/components/dashboard/widgets/schedule.timeline.tsx b/apps/frontend/src/components/dashboard/widgets/schedule.timeline.tsx
+--- a/apps/frontend/src/components/dashboard/widgets/schedule.timeline.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/dashboard/widgets/schedule.timeline.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -15,12 +15,16 @@
+   getTimezone,
+   newDayjs,
+ } from '@postmill-ai/frontend/components/layout/set.timezone';
++import { htmlToText } from '@postmill-ai/helpers/utils/html.to.text';
+ import { Button } from '@postmill-ai/react/form/button';
+ import {
+   ChevronLeftIcon,
+   ChevronRightIcon,
+ } from '@postmill-ai/frontend/components/ui/icons';
+ 
++/** Patch 0135: post content is stored as HTML (`<p>Customer story</p>`); the one-line chip shows plain text, entities decoded. */
++export const previewText = (html: string | null | undefined): string => htmlToText(html).replace(/\s+/g, ' ').trim();
++
+ interface UpcomingPost {
+   id: string;
+   content: string | null;
+@@ -178,7 +182,7 @@
+                       type="button"
+                       onClick={() => router.push(`/posts?post=${post.id}`)}
+                       className="flex flex-col items-start gap-[3px] text-[11px] text-newTableText hover:text-textColor transition-colors text-start w-full min-w-0"
+-                      title={post.content ?? undefined}
++                      title={previewText(post.content) || undefined}
+                     >
+                       <ChannelIdentity
+                         variant="compact"
+@@ -188,7 +192,7 @@
+                         size={14}
+                         className="w-full text-[10px]"
+                       />
+-                      <span className="truncate w-full">{post.content || t('untitled', 'Untitled')}</span>
++                      <span className="truncate w-full">{previewText(post.content) || t('untitled', 'Untitled')}</span>
+                     </button>
+                   ))}
+                 </div>
+diff -ruN a/apps/frontend/src/components/launches/calendar/helpers.spec.tsx b/apps/frontend/src/components/launches/calendar/helpers.spec.tsx
+--- a/apps/frontend/src/components/launches/calendar/helpers.spec.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/calendar/helpers.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -133,6 +133,15 @@
+ 
+     expect(result.current.deletePostFromPlatforms(visiblePost)).toEqual(expect.any(Function));
+   });
++
++  it('patch 0135: a published MuAPI post (muapi-*) gets no platform deletion', () => {
++    const muapiPost = { ...visiblePost, state: 'PUBLISHED', releaseId: 'release-9', integration: { id: 'int-9', providerIdentifier: 'muapi-youtube' } };
++    mocks.calendar.posts = [muapiPost];
++    mocks.calendar.allPosts = [muapiPost];
++    const { result } = renderHook(() => usePostActions());
++
++    expect(result.current.deletePostFromPlatforms(muapiPost)).toBeUndefined();
++  });
+ });
+ 
+ describe('usePostActions duplicate date', () => {
+diff -ruN a/apps/frontend/src/components/launches/calendar/helpers.tsx b/apps/frontend/src/components/launches/calendar/helpers.tsx
+--- a/apps/frontend/src/components/launches/calendar/helpers.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/calendar/helpers.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -27,6 +27,7 @@
+ import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
+ import { usePostRecovery } from '@postmill-ai/frontend/components/launches/helpers/use.post.recovery';
+ import { getPostPlatformName } from '@postmill-ai/frontend/components/launches/helpers/post-platform';
++import { hasMuapiPost } from '@postmill-ai/frontend/components/smartvideo/linked-post';
+ 
+ export const convertTimeFormatBasedOnLocality = (time: number) => {
+   if (isUSCitizen()) {
+@@ -423,7 +424,11 @@
+           candidate.releaseId &&
+           candidate.releaseId !== 'missing'
+       );
+-      if (!canDeletePosts || !hasPublishedRelease) return undefined;
++      // Patch 0135: a MuAPI (`muapi-*`) channel never gets a remote delete; only "Remove from SmartSocial only" is offered.
++      const onMuapi = hasMuapiPost(
++        (allPosts || []).filter((candidate: any) => candidate.group === post.group).concat(post)
++      );
++      if (!canDeletePosts || !hasPublishedRelease || onMuapi) return undefined;
+ 
+       return () => {
+         modal.openModal({
+diff -ruN a/apps/frontend/src/components/launches/delete-post.modal.tsx b/apps/frontend/src/components/launches/delete-post.modal.tsx
+--- a/apps/frontend/src/components/launches/delete-post.modal.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/delete-post.modal.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -18,7 +18,7 @@
+   releaseCount: number;
+   supported: boolean;
+   reason?: string;
+-  reasonCode?: 'no_releases' | 'missing_release_id' | 'recurring_series' | 'unsupported_provider' | 'native_delete_requires_approval' | 'legacy_comment_id';
++  reasonCode?: 'no_releases' | 'missing_release_id' | 'recurring_series' | 'unsupported_provider' | 'native_delete_requires_approval' | 'muapi_no_remote_delete' | 'legacy_comment_id';
+   /** Set by the server only when ONE published post of this channel can be deleted from its network with the approved action (patch 0073). */
+   nativeDelete?: { postId: string; providerLabel: string };
+ };
+diff -ruN a/apps/frontend/src/components/launches/helpers/post-platform.ts b/apps/frontend/src/components/launches/helpers/post-platform.ts
+--- a/apps/frontend/src/components/launches/helpers/post-platform.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/helpers/post-platform.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,3 +1,5 @@
++import { muapiLabelOf } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++
+ const PLATFORM_NAMES: Record<string, string> = {
+   x: 'X',
+   twitter: 'Twitter',
+@@ -20,6 +22,9 @@
+ 
+ export const getPostPlatformName = (identifier?: string | null) => {
+   if (!identifier) return 'platform';
++  // Patch 0135: a synced MuAPI channel (`muapi-youtube`) reads "YouTube (MuAPI)", not the title-cased identifier "Muapi Youtube".
++  const muapi = muapiLabelOf(identifier);
++  if (muapi) return `${muapi} (MuAPI)`;
+   return (
+     PLATFORM_NAMES[identifier] ||
+     identifier
+diff -ruN a/apps/frontend/src/components/launches/menu/menu.tsx b/apps/frontend/src/components/launches/menu/menu.tsx
+--- a/apps/frontend/src/components/launches/menu/menu.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/menu/menu.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -31,6 +31,7 @@
+ import { Composer } from '@postmill-ai/frontend/components/composer/composer';
+ import { ImportPublishedDialog } from '@postmill-ai/frontend/components/smartvideo/import-published/import-published.dialog';
+ import { ImportPublishedMenuItem } from '@postmill-ai/frontend/components/smartvideo/import-published/import-published.menu-item';
++import { clampMenuPosition } from '@postmill-ai/frontend/components/smartvideo/channel-menu/channel-menu-model';
+ import { draftValuesOf, importEligibleAccounts } from '@postmill-ai/frontend/components/smartvideo/import-published/import-published';
+ 
+ export const Menu: FC<{
+@@ -67,28 +68,25 @@
+   const modal = useModals();
+   const [show, setShow] = useState<false | { x: number; y: number }>(false);
+   const menuRef = useRef<HTMLDivElement>(null);
+-  const ref = useClickOutside<HTMLButtonElement>(() => {
++  // Patch 0135: the outside-click boundary is the wrapper that holds the trigger AND the open menu. It used to be the trigger only, so
++  // pressing a menu item (a sibling of the trigger) counted as an outside click and unmounted the menu before the click fired.
++  const ref = useClickOutside<HTMLDivElement>(() => {
+     setShow(false);
+   });
+   const showRef = useRef(undefined);
+ 
+-  // Adjust menu position if it would overflow viewport
++  // Adjust menu position if it would overflow the viewport (bottom and, patch 0135, right edge)
+   useLayoutEffect(() => {
+     if (show && menuRef.current) {
+       const menuRect = menuRef.current.getBoundingClientRect();
+-      const viewportHeight = window.innerHeight;
+-      const padding = 10;
+-
+-      // Check if menu overflows bottom of viewport
+-      if (menuRect.bottom > viewportHeight - padding) {
+-        const newY = Math.max(
+-          padding,
+-          viewportHeight - menuRect.height - padding
+-        );
+-        // Only update if position actually changed significantly to avoid infinite loop
+-        if (Math.abs(show.y - newY) > 1) {
+-          setShow((prev) => (prev ? { ...prev, y: newY } : false));
+-        }
++      const next = clampMenuPosition(
++        { x: show.x, y: show.y },
++        { width: menuRect.width, height: menuRect.height },
++        { width: window.innerWidth, height: window.innerHeight }
++      );
++      // Only update if position actually changed significantly to avoid infinite loop
++      if (Math.abs(show.y - next.y) > 1 || Math.abs(show.x - next.x) > 1) {
++        setShow((prev) => (prev ? { ...prev, x: next.x, y: next.y } : false));
+       }
+     }
+   }, [show]);
+@@ -351,10 +349,9 @@
+   }, [t, findIntegration, modal, router]);
+ 
+   return (
+-    <div className="relative flex">
++    <div className="relative flex" ref={ref}>
+       <button
+         type="button"
+-        ref={ref}
+         className="cursor-pointer relative select-none flex bg-transparent border-0 p-0"
+         onClick={changeShow}
+         aria-label={t('channel_menu', 'Channel menu')}
+diff -ruN a/apps/frontend/src/components/shared/channel-platform-label.tsx b/apps/frontend/src/components/shared/channel-platform-label.tsx
+--- a/apps/frontend/src/components/shared/channel-platform-label.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/shared/channel-platform-label.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -3,6 +3,7 @@
+ import { FC } from 'react';
+ import { capitalize } from 'lodash';
+ import { PlatformIcon } from '@postmill-ai/frontend/components/shared/platform-icon';
++import { muapiLabelOf } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
+ import { Integrations } from '@postmill-ai/frontend/components/launches/calendar.context';
+ 
+ export type ChannelPlatformName = Pick<
+@@ -11,9 +12,14 @@
+ >;
+ export type ChannelPlatform = ChannelPlatformName & Pick<Integrations, 'name'>;
+ 
+-export const getChannelPlatformName = (integration: ChannelPlatformName) =>
+-  integration.providerName?.trim() ||
+-  capitalize(integration.identifier.split('-')[0]);
++// Patch 0135: a MuAPI channel with no provider name reads "YouTube (MuAPI)", not "Muapi".
++export const getChannelPlatformName = (integration: ChannelPlatformName) => {
++  const muapi = muapiLabelOf(integration.identifier);
++  return (
++    integration.providerName?.trim() ||
++    (muapi ? `${muapi} (MuAPI)` : capitalize(integration.identifier.split('-')[0]))
++  );
++};
+ 
+ export const ChannelPlatformLabel: FC<{
+   integration: ChannelPlatform;
+diff -ruN a/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-model.ts b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-model.ts
+--- a/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-model.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-model.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -84,3 +84,21 @@
+     firstComment: !!flags.firstComment,
+   };
+ };
++
++/**
++ * Patch 0135: keep the open menu (a `position: fixed` popover placed at the trigger's left edge, just under it) inside the viewport.
++ * Pushed left when it would run past the right edge (a trigger near the right edge of a wide row used to open it at x 1268 in a 1280px
++ * window), and up when it would run past the bottom, always keeping `padding` from the edges. A position that is not a finite number
++ * is returned untouched. Pure: no DOM.
++ */
++export const clampMenuPosition = (
++  pos: { x: number; y: number },
++  size: { width: number; height: number },
++  viewport: { width: number; height: number },
++  padding = 10
++): { x: number; y: number } => {
++  if (![pos.x, pos.y, size.width, size.height, viewport.width, viewport.height].every(Number.isFinite)) return { x: pos.x, y: pos.y };
++  const x = pos.x + size.width > viewport.width - padding ? Math.max(padding, viewport.width - size.width - padding) : pos.x;
++  const y = pos.y + size.height > viewport.height - padding ? Math.max(padding, viewport.height - size.height - padding) : pos.y;
++  return { x, y };
++};
+diff -ruN a/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-placement.spec.tsx b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-placement.spec.tsx
+--- a/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-placement.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-placement.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,58 @@
++// Patch 0135: the channel menu opens inside the viewport, and the Posts-page strip keeps its triggers next to the names.
++import 'reflect-metadata';
++import React from 'react';
++import { describe, it, expect, vi, afterEach } from 'vitest';
++import { render, screen, cleanup } from '@testing-library/react';
++import { clampMenuPosition } from './channel-menu-model';
++
++vi.mock('next/dynamic', () => ({ default: () => () => <span data-testid="menu-trigger" /> }));
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => vi.fn() }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({ useT: () => (_k: string, f: string) => f }));
++vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({ usePermissions: () => ({ isResolved: true, hasPermission: () => true }) }));
++vi.mock('@postmill-ai/frontend/components/launches/helpers/use.integration.list', () => ({ useIntegrationList: () => ({ mutate: vi.fn() }) }));
++vi.mock('@postmill-ai/frontend/components/shared/platform-avatar', () => ({ PlatformAvatar: () => <span /> }));
++
++import { CalendarContext } from '@postmill-ai/frontend/components/launches/calendar.context';
++import { ChannelMenuStrip } from './channel-menu-strip';
++
++afterEach(cleanup);
++const vp = { width: 1280, height: 860 };
++const menu = { width: 205, height: 300 };
++
++describe('clampMenuPosition', () => {
++  it('the S66 case: a trigger at x=1268 opens the menu inside a 1280px window', () => {
++    const r = clampMenuPosition({ x: 1268, y: 240 }, menu, vp);
++    expect(r.x + menu.width).toBeLessThanOrEqual(vp.width - 10);
++    expect(r.x).toBe(1280 - 205 - 10);
++    expect(r.y).toBe(240);
++  });
++  it('a trigger far outside the window (x=2000) is still pulled in', () => {
++    expect(clampMenuPosition({ x: 2000, y: 100 }, menu, vp).x).toBe(1065);
++  });
++  it('a position that already fits is untouched', () => {
++    expect(clampMenuPosition({ x: 200, y: 100 }, menu, vp)).toEqual({ x: 200, y: 100 });
++  });
++  it('still lifts a menu that would run off the bottom (the old behaviour)', () => {
++    expect(clampMenuPosition({ x: 200, y: 700 }, menu, vp).y).toBe(860 - 300 - 10);
++  });
++  it('never goes left of the padding, and non-finite input is returned as is', () => {
++    expect(clampMenuPosition({ x: 5, y: 5 }, { width: 2000, height: 2000 }, vp)).toEqual({ x: 10, y: 10 });
++    const nan = clampMenuPosition({ x: NaN, y: 3 }, menu, vp);
++    expect(Number.isNaN(nan.x)).toBe(true);
++  });
++});
++
++describe('ChannelMenuStrip layout', () => {
++  it('does not stretch to the page width, so a trigger never sits at the far right edge of a wide page', () => {
++    const rows = [{ id: 'a', name: 'Nair Dental', identifier: 'bluesky', picture: null }];
++    render(
++      <CalendarContext.Provider value={{ integrations: rows } as any}>
++        <ChannelMenuStrip />
++      </CalendarContext.Provider>
++    );
++    const strip = screen.getByTestId('channel-menu-strip');
++    expect(strip.className).toMatch(/\bw-fit\b/);
++    expect(strip.className).toMatch(/\bmax-w-full\b/);
++    expect(screen.getByText('Nair Dental').className).toMatch(/max-w-\[260px\]/);
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-strip.tsx b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-strip.tsx
+--- a/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-strip.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-strip.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -17,7 +17,7 @@
+   const rows = useMemo(() => (integrations as unknown as ChannelRow[]).filter((row) => channelHasMenu(row)), [integrations]);
+   if (!rows.length) return null;
+   return (
+-    <details className="rounded-[10px] border border-newTableBorder bg-newTableHeader px-[12px] py-[8px]" data-testid="channel-menu-strip">
++    <details className="w-fit min-w-[260px] max-w-full rounded-[10px] border border-newTableBorder bg-newTableHeader px-[12px] py-[8px]" data-testid="channel-menu-strip">
+       <summary className="cursor-pointer select-none text-[13px] font-medium text-textColor">
+         {t('channels_and_menus', 'Channels')} ({rows.length})
+       </summary>
+@@ -25,7 +25,7 @@
+         {rows.map((row) => (
+           <li key={row.id} className="flex items-center gap-[10px]" data-testid="channel-menu-row">
+             <PlatformAvatar picture={row.picture} identifier={row.identifier} size={28} />
+-            <span className={`min-w-0 flex-1 truncate text-[13px] ${row.disabled ? 'text-newTableText' : 'text-textColor'}`}>
++            <span className={`min-w-0 max-w-[260px] flex-1 truncate text-[13px] ${row.disabled ? 'text-newTableText' : 'text-textColor'}`}>
+               {row.name}
+               {row.disabled ? ` (${t('disabled', 'Disabled')})` : ''}
+             </span>
+diff -ruN a/apps/frontend/src/components/smartvideo/channel-menu/menu.pointer.spec.tsx b/apps/frontend/src/components/smartvideo/channel-menu/menu.pointer.spec.tsx
+--- a/apps/frontend/src/components/smartvideo/channel-menu/menu.pointer.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/channel-menu/menu.pointer.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,95 @@
++// Patch 0135: a REAL pointer sequence on a menu item must run its handler. `useClickOutside` is the real @mantine/hooks one here (the 0132
++// spec stubs it, which is why keyboard-only checks missed the bug): the outside-click boundary used to be the trigger button only, so pressing
++// an item (a sibling of the trigger) was an "outside" mousedown that unmounted the menu before the click fired.
++import 'reflect-metadata';
++import React, { Suspense } from 'react';
++import { describe, it, expect, vi, afterEach } from 'vitest';
++import { render, screen, fireEvent, cleanup } from '@testing-library/react';
++
++const h = vi.hoisted(() => ({ copy: vi.fn(), toast: vi.fn() }));
++
++vi.mock('next/dynamic', () => ({
++  default: (loader: () => Promise<any>) => {
++    const Lazy = React.lazy(async () => ({ default: await loader() }));
++    return (props: any) => (
++      <Suspense fallback={null}>
++        <Lazy {...props} />
++      </Suspense>
++    );
++  },
++}));
++vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/', useSearchParams: () => new URLSearchParams() }));
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => vi.fn(async () => ({ ok: true, json: async () => ({}) })) }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({ useT: () => (_k: string, fallback: string) => fallback }));
++vi.mock('@postmill-ai/react/toaster/toaster', () => ({ useToaster: () => ({ show: h.toast }) }));
++vi.mock('@postmill-ai/react/helpers/variable.context', () => ({ useVariables: () => ({ extensionId: undefined }) }));
++vi.mock('@postmill-ai/frontend/components/layout/new-modal', () => ({ useModals: () => ({ openModal: vi.fn(), closeAll: vi.fn() }) }));
++vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({ usePermissions: () => ({ isResolved: true, hasPermission: () => true }) }));
++vi.mock('@postmill-ai/frontend/components/launches/helpers/use.integration.list', () => ({ useIntegrationList: () => ({ mutate: vi.fn() }) }));
++vi.mock('@postmill-ai/frontend/components/composer/composer', () => ({ Composer: () => null }));
++vi.mock('@postmill-ai/frontend/components/smartvideo/import-published/import-published.dialog', () => ({ ImportPublishedDialog: () => null }));
++vi.mock('@postmill-ai/frontend/components/launches/time.table', () => ({ TimeTable: () => null }));
++vi.mock('@postmill-ai/frontend/components/launches/bot.picture', () => ({ BotPicture: () => null }));
++vi.mock('@postmill-ai/frontend/components/launches/settings.modal', () => ({ SettingsModal: () => null }));
++vi.mock('@postmill-ai/frontend/components/launches/add.provider.component', () => ({ CustomVariables: () => null }));
++vi.mock('@postmill-ai/frontend/components/shared/platform-avatar', () => ({ PlatformAvatar: () => <span /> }));
++vi.mock('copy-to-clipboard', () => ({ default: h.copy }));
++vi.mock('@postmill-ai/react/helpers/delete.dialog', () => ({ deleteDialog: vi.fn(async () => false) }));
++// NOTE: @mantine/hooks is deliberately NOT mocked.
++
++import { ChannelMenu } from '@postmill-ai/frontend/components/smartvideo/channel-menu/channel-menu';
++
++afterEach(() => { cleanup(); h.copy.mockClear(); h.toast.mockClear(); });
++
++const openMenu = async () => {
++  const row = { id: 'id-bluesky', name: 'Me', identifier: 'bluesky', picture: null };
++  render(
++    <div>
++      <button type="button" data-testid="elsewhere">elsewhere</button>
++      <ChannelMenu integration={row as any} integrations={[row] as any} />
++    </div>
++  );
++  fireEvent.click(await screen.findByRole('button', { name: 'Channel menu' }));
++  return await screen.findByText('Copy Channel ID');
++};
++
++/** What a mouse does: pointerdown, mousedown, pointerup, mouseup, click, in that order, on the same element. */
++const realClick = (el: Element) => {
++  fireEvent.pointerDown(el);
++  fireEvent.mouseDown(el);
++  fireEvent.pointerUp(el);
++  fireEvent.mouseUp(el);
++  fireEvent.click(el);
++};
++
++describe('channel Menu, real pointer sequence', () => {
++  it('pressing an item runs its handler and the menu closes afterwards', async () => {
++    const item = await openMenu();
++    realClick(item.closest('button')!);
++    expect(h.copy).toHaveBeenCalledTimes(1);
++    expect(h.copy).toHaveBeenCalledWith('id-bluesky');
++    expect(screen.queryByRole('menu')).toBeNull();
++  });
++
++  it('the menu is still open between mousedown and click on an item (it must not unmount on the press)', async () => {
++    const item = await openMenu();
++    fireEvent.pointerDown(item);
++    fireEvent.mouseDown(item);
++    expect(screen.queryByRole('menu')).not.toBeNull();
++  });
++
++  it('a press outside the menu still closes it', async () => {
++    await openMenu();
++    fireEvent.mouseDown(screen.getByTestId('elsewhere'));
++    expect(screen.queryByRole('menu')).toBeNull();
++  });
++
++  it('the trigger still toggles the menu with a real click', async () => {
++    await openMenu();
++    const trigger = screen.getByRole('button', { name: 'Channel menu' });
++    realClick(trigger);
++    expect(screen.queryByRole('menu')).toBeNull();
++    realClick(trigger);
++    expect(screen.queryByRole('menu')).not.toBeNull();
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/linked-post-actions.tsx b/apps/frontend/src/components/smartvideo/linked-post-actions.tsx
+--- a/apps/frontend/src/components/smartvideo/linked-post-actions.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/linked-post-actions.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -6,7 +6,7 @@
+ import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
+ import { usePostActions } from '@postmill-ai/frontend/components/launches/calendar/helpers';
+ import { DeletePostModal } from '@postmill-ai/frontend/components/launches/delete-post.modal';
+-import { hasRelease } from '@postmill-ai/frontend/components/smartvideo/linked-post';
++import { hasMuapiPost, hasRelease } from '@postmill-ai/frontend/components/smartvideo/linked-post';
+ 
+ /**
+  * Patch 0132: the delete entries of a post opened from a link (`/posts?post=<id>`: dashboard chips, notices, agent chat). The calendar
+@@ -29,7 +29,7 @@
+       const post = { ...root, group: root.group ?? linked.group };
+       const remove = deletePost(post);
+       const remote =
+-        canDelete && hasRelease(linked.posts)
++        canDelete && hasRelease(linked.posts) && !hasMuapiPost(linked.posts)
+           ? () =>
+               modal.openModal({
+                 title: t('delete_from_platforms_too', 'Delete from platforms too?'),
+diff -ruN a/apps/frontend/src/components/smartvideo/linked-post.ts b/apps/frontend/src/components/smartvideo/linked-post.ts
+--- a/apps/frontend/src/components/smartvideo/linked-post.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/linked-post.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -7,6 +7,8 @@
+  * Nothing about authorization changes: both routes are scoped to the caller's organization on the server, and an id that belongs to
+  * another organization or to a deleted post still resolves to null, so "not found" stays the answer for those.
+  */
++import { isMuapiChannelIdentifier } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++
+ export type LinkedPost = { id: string; group?: string; posts: any[]; [key: string]: unknown };
+ type FetchLike = (path: string, init?: any) => Promise<{ ok: boolean; json: () => Promise<any> }>;
+ 
+@@ -33,3 +35,10 @@
+ /** True when one of the posts of the group has a real release id (it is live on its network), so a remote delete can be offered. */
+ export const hasRelease = (posts: readonly any[] | null | undefined): boolean =>
+   (posts ?? []).some((p) => typeof p?.releaseId === 'string' && p.releaseId !== '' && p.releaseId !== 'missing');
++
++/**
++ * Patch 0135: the eight MuAPI platforms never get a remote delete (nor import, reply, like, thread or first comment). True when any post of
++ * the group sits on a `muapi-*` channel, so the "Delete from platforms too" entry is not offered. The server refuses it as well.
++ */
++export const hasMuapiPost = (posts: readonly any[] | null | undefined): boolean =>
++  (posts ?? []).some((p) => isMuapiChannelIdentifier(p?.integration?.providerIdentifier ?? p?.integration?.identifier));
+diff -ruN a/apps/frontend/src/components/smartvideo/muapi-no-remote-delete.spec.tsx b/apps/frontend/src/components/smartvideo/muapi-no-remote-delete.spec.tsx
+--- a/apps/frontend/src/components/smartvideo/muapi-no-remote-delete.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/muapi-no-remote-delete.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,65 @@
++// Patch 0135: the eight MuAPI platforms never get a remote delete. The header menu of a published muapi-* post offers only
++// "Remove from SmartSocial only", and its channel reads "YouTube (MuAPI)", not "Muapi Youtube".
++import React from 'react';
++import { describe, it, expect, vi, afterEach } from 'vitest';
++import { renderHook, cleanup } from '@testing-library/react';
++
++const h = vi.hoisted(() => ({ openModal: vi.fn(), deletePost: vi.fn((_post: any) => (async () => undefined) as (() => Promise<void>) | undefined) }));
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({ useT: () => (_k: string, f: string) => f }));
++vi.mock('@postmill-ai/frontend/components/layout/new-modal', () => ({ useModals: () => ({ openModal: h.openModal }) }));
++vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({ usePermissions: () => ({ isResolved: true, hasPermission: () => true }) }));
++vi.mock('@postmill-ai/frontend/components/launches/calendar/helpers', () => ({ usePostActions: () => ({ deletePost: h.deletePost }) }));
++vi.mock('@postmill-ai/frontend/components/launches/delete-post.modal', () => ({ DeletePostModal: () => null }));
++
++import { useLinkedPostActions } from './linked-post-actions';
++import { hasMuapiPost } from './linked-post';
++import { getPostPlatformName } from '@postmill-ai/frontend/components/launches/helpers/post-platform';
++import { getChannelPlatformName } from '@postmill-ai/frontend/components/shared/channel-platform-label';
++
++afterEach(cleanup);
++const actionsFor = (linked: any) => renderHook(() => useLinkedPostActions()).result.current(linked);
++const published = (providerIdentifier: string) => ({ id: 'p', releaseId: 'r1', integration: { providerIdentifier } });
++
++describe('remote delete entry for a post opened from a link', () => {
++  it.each(['muapi-youtube', 'muapi-instagram', 'muapi-tiktok', 'muapi-facebook', 'muapi-linkedin', 'muapi-pinterest', 'muapi-threads', 'muapi-x'])(
++    '%s: no "Delete from platforms too", local removal kept',
++    (identifier) => {
++      const out: any = actionsFor({ group: 'g', posts: [published(identifier)] });
++      expect(out.onDeleteFromPlatforms).toBeUndefined();
++      expect(typeof out.onDelete).toBe('function');
++    }
++  );
++
++  it('another channel keeps the entry (nothing else changes)', () => {
++    expect(typeof (actionsFor({ group: 'g', posts: [published('x')] }) as any).onDeleteFromPlatforms).toBe('function');
++  });
++
++  it('a group with a MuAPI post among several is not remotely deleted either', () => {
++    expect((actionsFor({ group: 'g', posts: [published('x'), published('muapi-youtube')] }) as any).onDeleteFromPlatforms).toBeUndefined();
++  });
++});
++
++describe('hasMuapiPost', () => {
++  it('reads providerIdentifier or identifier and ignores everything else', () => {
++    expect(hasMuapiPost([{ integration: { providerIdentifier: 'muapi-x' } }])).toBe(true);
++    expect(hasMuapiPost([{ integration: { identifier: 'muapi-youtube' } }])).toBe(true);
++    expect(hasMuapiPost([{ integration: { providerIdentifier: 'youtube' } }, {}])).toBe(false);
++    expect(hasMuapiPost(null)).toBe(false);
++  });
++});
++
++describe('MuAPI channel label', () => {
++  it('muapi-youtube reads "YouTube (MuAPI)", never "Muapi Youtube"', () => {
++    expect(getPostPlatformName('muapi-youtube')).toBe('YouTube (MuAPI)');
++    expect(getPostPlatformName('muapi-x')).toBe('X (MuAPI)');
++    expect(getChannelPlatformName({ identifier: 'muapi-tiktok', providerName: '' } as any)).toBe('TikTok (MuAPI)');
++  });
++  it('every other label is unchanged', () => {
++    expect(getPostPlatformName('youtube')).toBe('YouTube');
++    expect(getPostPlatformName('linkedin-page')).toBe('LinkedIn');
++    expect(getPostPlatformName(null)).toBe('platform');
++    expect(getChannelPlatformName({ identifier: 'bluesky', providerName: 'Bluesky' } as any)).toBe('Bluesky');
++    expect(getChannelPlatformName({ identifier: 'linkedin-page', providerName: '' } as any)).toBe('Linkedin');
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.muapi.spec.ts b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.muapi.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.muapi.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.muapi.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,73 @@
++// Patch 0135: the eight MuAPI platforms never get a remote delete. Even when the provider object offers a deletePost, the group preview
++// reports it unsupported and deleteRemote refuses with REMOTE_DELETE_UNSUPPORTED before any login, token refresh or provider call.
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++import { ConflictException } from '@nestjs/common';
++import { PostDeletionService } from './post-deletion.service';
++
++const MUAPI = ['muapi-youtube', 'muapi-instagram', 'muapi-tiktok', 'muapi-facebook', 'muapi-linkedin', 'muapi-pinterest', 'muapi-threads', 'muapi-x'];
++const integration = (providerIdentifier: string) => ({
++  id: 'integration-1', organizationId: 'org-1', providerIdentifier, providerVersion: 'v1', internalId: 'acct-1', name: 'Me', token: 't', refreshToken: 'r',
++  providerConfigId: null, customInstanceDetails: null, refreshNeeded: false, disabled: false, deletedAt: null,
++});
++const post = (providerIdentifier: string, over: Record<string, unknown> = {}) => ({
++  id: 'post-1', organizationId: 'org-1', integrationId: 'integration-1', integration: integration(providerIdentifier), parentPostId: null,
++  releaseId: 'yt-123', releaseURL: 'https://example.test/watch/yt-123', settings: '{}', state: 'PUBLISHED', deletedAt: null, ...over,
++});
++
++describe('remote delete of a published MuAPI post', () => {
++  let service: PostDeletionService;
++  let repo: any, posts: any, provider: any, manager: any, egress: any, audit: any, refresh: any;
++  beforeEach(() => {
++    vi.clearAllMocks();
++    provider = { deletePost: vi.fn().mockResolvedValue({ status: 'deleted' }) };
++    repo = { getPostsByGroupIncludingDeleted: vi.fn() };
++    posts = { deletePost: vi.fn().mockResolvedValue({ error: false }) };
++    manager = { getSocialIntegrationUnchecked: vi.fn().mockReturnValue(provider), requireClientInformation: vi.fn(), mergeExternalInstanceDetails: vi.fn() };
++    egress = { resolve: vi.fn().mockResolvedValue(undefined) };
++    audit = { record: vi.fn().mockResolvedValue(undefined) };
++    refresh = { refresh: vi.fn() };
++    service = new PostDeletionService(repo, posts, manager, refresh, { disconnectChannel: vi.fn() } as any, egress, audit);
++  });
++
++  it.each(MUAPI)('%s: the preview says remote delete is unavailable, with a clear reason', async (id) => {
++    repo.getPostsByGroupIncludingDeleted.mockResolvedValue([post(id)]);
++    const r = await service.getCapabilities('org-1', 'group-1');
++    expect(r.canDelete).toBe(false);
++    expect(r.channels[0]).toMatchObject({ providerIdentifier: id, supported: false, reasonCode: 'muapi_no_remote_delete', releaseCount: 1 });
++    expect(r.channels[0].nativeDelete).toBeUndefined();
++    expect(r.channels[0].reason).toMatch(/not available from SmartSocial/i);
++    expect(r.channels[0].reason).toMatch(/Remove from SmartSocial only/);
++  });
++
++  it.each(MUAPI)('%s: deleteRemote refuses with REMOTE_DELETE_UNSUPPORTED and touches nothing', async (id) => {
++    repo.getPostsByGroupIncludingDeleted.mockResolvedValue([post(id)]);
++    const err = await service.deleteRemote('org-1', 'group-1', 'user-1').then(() => null, (e) => e);
++    expect(err).toBeInstanceOf(ConflictException);
++    expect(err.getResponse()).toMatchObject({ code: 'REMOTE_DELETE_UNSUPPORTED' });
++    expect(provider.deletePost).not.toHaveBeenCalled();
++    expect(egress.resolve).not.toHaveBeenCalled();
++    expect(refresh.refresh).not.toHaveBeenCalled();
++    expect(posts.deletePost).not.toHaveBeenCalled();
++  });
++
++  it('a group that mixes a MuAPI post with another channel is not remotely deleted on either', async () => {
++    const other = post('x', { id: 'post-2', integrationId: 'integration-2', integration: { ...integration('x'), id: 'integration-2' }, releaseId: 'tweet-1' });
++    repo.getPostsByGroupIncludingDeleted.mockResolvedValue([post('muapi-x'), other]);
++    const err = await service.deleteRemote('org-1', 'group-1', 'user-1').then(() => null, (e) => e);
++    expect(err).toBeInstanceOf(ConflictException);
++    expect(provider.deletePost).not.toHaveBeenCalled();
++  });
++
++  it('a MuAPI planning item that was never published stays deletable locally (no release, nothing remote)', async () => {
++    repo.getPostsByGroupIncludingDeleted.mockResolvedValue([post('muapi-youtube', { releaseId: null, releaseURL: null, state: 'QUEUE' })]);
++    const r = await service.getCapabilities('org-1', 'group-1');
++    expect(r.channels[0].supported).toBe(true);
++    expect(r.releaseCount).toBe(0);
++  });
++
++  it('other providers keep upstream behaviour', async () => {
++    repo.getPostsByGroupIncludingDeleted.mockResolvedValue([post('x', { releaseId: 'tweet-1' })]);
++    const r = await service.getCapabilities('org-1', 'group-1');
++    expect(r.canDelete).toBe(true);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -14,6 +14,7 @@
+ import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
+ import { isSmartVideoNativeProvider } from '@postmill-ai/nestjs-libraries/smartvideo/native-providers';
+ import { classificationOf } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
++import { MUAPI_UNAVAILABLE, isMuapiChannelIdentifier } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
+ import { nativeDeleteTargetOf } from '@postmill-ai/nestjs-libraries/smartvideo/publish/nativeDeleteTarget';
+ import { ChannelEgressService } from '@postmill-ai/nestjs-libraries/vpn/channel-egress.service';
+ import { runWithVpnDispatcher } from '@postmill-ai/nestjs-libraries/vpn/vpn.context';
+@@ -43,6 +44,7 @@
+   | 'recurring_series'
+   | 'unsupported_provider'
+   | 'native_delete_requires_approval'
++  | 'muapi_no_remote_delete'
+   | 'legacy_comment_id';
+ 
+ export type RemoteDeletionChannel = {
+@@ -352,7 +354,11 @@
+               providerLabel: classificationOf(integration.providerIdentifier)?.label ?? integration.providerIdentifier,
+             }
+           : undefined;
++      // Patch 0135: the eight MuAPI platforms NEVER get a remote delete, whatever the provider object offers: refused here (preview and
++      // deleteRemote share this) before any login, token refresh or provider call. A MuAPI post with no release stays deletable locally.
++      const muapiRemoteDeleteBlocked = releases.length > 0 && isMuapiChannelIdentifier(integration.providerIdentifier);
+       const supported =
++        !muapiRemoteDeleteBlocked &&
+         !nativeRemoteDeleteBlocked &&
+         !missingRelease &&
+         !recurring &&
+@@ -360,7 +366,9 @@
+         (releases.length === 0 || !!provider?.deletePost);
+       const reasonCode: RemoteDeletionReasonCode | undefined = supported
+         ? undefined
+-        : nativeRemoteDeleteBlocked
++        : muapiRemoteDeleteBlocked
++          ? 'muapi_no_remote_delete'
++          : nativeRemoteDeleteBlocked
+           ? nativeDelete
+             ? 'native_delete_requires_approval'
+             : 'unsupported_provider'
+@@ -385,6 +393,8 @@
+         nativeDelete,
+         reason: supported
+           ? undefined
++          : muapiRemoteDeleteBlocked
++            ? `${MUAPI_UNAVAILABLE.remoteDelete} Delete the post on the platform, then use "Remove from SmartSocial only".`
+           : nativeRemoteDeleteBlocked
+             ? nativeDelete
+               ? `Deleting from ${nativeDelete.providerLabel} needs your approval for this one post. Use "Delete from ${nativeDelete.providerLabel}", or remove it from SmartSocial only.`

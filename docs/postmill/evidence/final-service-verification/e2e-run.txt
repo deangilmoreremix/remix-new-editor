@@ -1,0 +1,34 @@
+[PASS] E01 no session -> 401 :: HTTP 401 {"statusCode":401,"error":"Unauthorized","message":"Unauthorized"}
+[PASS] E01b no session POST /brands -> 401 :: HTTP 401 {"statusCode":401,"error":"Unauthorized","message":"Unauthorized"}
+[PASS] E02 SSO handoff -> session cookies (auth, refresh_token, csrf_token) and /user/self :: steps={"handoff":302,"link":200,"authorize":302,"exists":200,"existsBody":"{\"login\":true}"} cookies=auth,refresh_token,csrf_token self HTTP 200 {"id":"1ed7839e-47cd-4ab4-b534-c6f42f6814c7","email":"user_aaa@smartvid.sso.smartvid.app","providerName":"GENERIC","isSuperAdmin":false,"providerId":"smartvid:user_aaa","createdAt":"2026-12-2
+[PASS] E02b handoff signed by unregistered key refused :: HTTP 401 {"error":"invalid_handoff","reason":"bad-signature"}
+[PASS] E02c handoff without entitlement refused :: HTTP 401 {"error":"invalid_handoff","reason":"not-entitled"}
+go:user_ddd
+smartvid:user_ccc
+[PASS] E03 brand profile CRUD :: create 201 {"id":"cmy799op6000d7dkgju43wno6","organizationId":"7feac91b-6b09-43a0-8a13-970b214e707e","instructions":"Friendly","lan | list 200 | update 200 | list 200 | delete 200 | list-after-delete has=false
+[PASS] E03b cookie POST without CSRF header refused :: HTTP 403 {"error":"Invalid or missing CSRF token"}
+[PASS] E04 composer draft create via API (type draft) :: HTTP 201 [{"postId":"cmy799ovo000e7dkgaoviv7ka","integration":"int-bsky"}] dbrow=DRAFT|t
+[INFO] E04b web composer type now: person path (not clamped); records outcome :: HTTP 201 [{"postId":"cmy799oyc000f7dkgwallwijl","integration":"int-bsky"}]
+[PASS] E05a create org API key (for public API checks) :: 201 keys=plaintext,prefix,name
+[PASS] E05 draft-only clamp: public API type now refused :: HTTP 400 {"code":"draft_only","message":"Type \"now\" is refused: this path saves drafts only. Nothing is published or queued from here; a person publishes from the app."}
+[PASS] E05c public API type schedule clamped to draft (planning date only) :: HTTP 201 [{"postId":"cmy799p0z000g7dkg6p6uwusf","integration":"int-bsky"}] dbstatus=DRAFT
+[PASS] E05d public API type draft stored :: HTTP 201 [{"postId":"cmy799p3a000h7dkg15di0r1e","integration":"int-bsky"}]
+[PASS] E06 calendar share link create / read / revoke :: PUT 200 GET 200 public-read 200 {"title":"All posts","scope":"ALL","expiresAt":"2027-01-04T12:11:35.509Z","approvalsEnabled":false," revoke 200 public-read-after 404
+[PASS] E07a invite link create (copyable one-time link, no e-mail sent, listed in the server ledger) :: create 201 emailed=false id=DVhMGWFdzkaMT3M74YonYA | list 200 invites=2
+[PASS] E07b invite accepted through the invitee's own host session (member of the inviting org; invite consumed) :: steps={"handoff":302,"link":200,"authorize":302,"exists":200,"existsBody":"{\"login\":true}"} memberRows=1 invitesAfter=1
+[PASS] E07c a used invite link cannot be accepted again (single use) :: exists=200 {"login":true,"inviteError":"invitation_already_used"} memberRows=0
+[PASS] E07d revoked invite link refused (signature still valid, ledger entry gone) :: revoke 200 exists=200 {"login":true,"inviteError":"invitation_already_used"} memberRows=0
+[PASS] E08 import preview refused for unsupported provider (409 IMPORT_UNSUPPORTED) :: HTTP 409 {"statusCode":409,"code":"IMPORT_UNSUPPORTED","message":"Importing earlier posts is not available for this kind of account.","channels":[{"providerIdentifier":"linkedin"}]}
+[PASS] E09 autopost generate refused without the customer AI key (422) :: create 201 {"id":"e011bd60-891b-43a4-a4a3-c5acff5cacfd","active":false} | test 200 {"ruleId":"e011bd60-891b-43a4-a4a3-c5acff5cacfd","feedItems":2,"wouldCreate":[{"url":"https://hook.smartvid.test:7620/a" | generate 422 {"statusCode":422,"error":"AiNotConfigured","code":"ai_not_configured","message":"Add your own OpenAI (or another AI provider) key in Settings > AI, then try again. SmartSocial does not supply a share | posts in org=4
+[PASS] E10 agent endpoint /copilot/agent refused without AI key (422) :: HTTP 422 {"statusCode":422,"code":"ai_key_missing","message":"Add your OpenAI key in Settings > AI."}
+[PASS] E10b chat endpoint /copilot/chat without AI key :: HTTP 422 {"statusCode":422,"code":"ai_key_missing","message":"Add your OpenAI key in Settings > AI."}
+[PASS] E11a native publish preview computes content hash server-side :: HTTP 200 {"postId":"cmy799ovo000e7dkgaoviv7ka","content":{"v":1,"tenantId":"user_aaa","organizationId":"7feac91b-6b09-43a0-8a13-970b214e707e","provider":"bluesky","integrationId":"int-bsky","postId":"cmy799ovo000e7dkgaoviv7ka","content":"Hello from e2e draft","media":[
+[PASS] E11 native publish refused without approval (403 approval_missing) :: HTTP 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an explicit Publish Now approval. None was given."}
+[PASS] E12a approval signed by an unregistered Ed25519 key refused (approval_signature_invalid) :: HTTP 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is not valid."}
+[PASS] E12b approval for different content refused (approval_content_mismatch) :: HTTP 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it was approved. Review it and confirm Publish Now again."}
+[PASS] E12c approval granted to a different person refused (approval_wrong_user) :: HTTP 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a different person than the one signed in."}
+[PASS] E12d expired approval refused :: HTTP 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm Publish Now again."}
+[PASS] E12 valid approval (test Ed25519 key registered in SMARTVIDEO_APPROVAL_PUBLIC_KEYS) passes verification (outcome after verification: provider call with placeholder token, no network) :: HTTP 502 {"statusCode":502,"code":"publish_failed","message":"Bluesky did not publish the post: BadBodyError: Bluesky channel has no stored credentials — reconnect the channel"}
+[PASS] E13 webhook test ping carries X-Postmill-Signature (HMAC-SHA256 of the raw body, recomputed here with the rig JWT_SECRET) :: create 201 {"id":"f9799db8-bdf2-4e74-ad19-a7eccd28b4c7"} ping 201 {"success":true,"status":200} deliveries=4 events=["draft.created","draft.created","ping","draft.created"] allSignaturesValid=true sample=sha256=89b5c7e...
+[PASS] E13b inline webhook fired when an AI-path draft is saved (draft.created) :: public draft 201 events=["draft.created","draft.created","ping","draft.created"]
+[PASS] E13c webhook URL must be public HTTPS (http/loopback refused at create) :: HTTP 400 {"message":["Webhook URL must be a public HTTPS URL and cannot point to internal network addresses"],"error":"Bad Request","statusCode":400}

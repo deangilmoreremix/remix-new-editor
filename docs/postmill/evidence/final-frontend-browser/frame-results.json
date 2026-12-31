@@ -1,0 +1,65 @@
+[
+ {
+  "parentOrigin": "https://app.smartvid.test:8602",
+  "expected": "framed",
+  "frameUrl": "https://social.smartvid.test:8601/sso/authorize",
+  "framed": true,
+  "sample": "Open Social from SmartVideo | Social has no separate sign-in. It opens from insi",
+  "refused": null,
+  "result": "PASS"
+ },
+ {
+  "parentOrigin": "https://go.smartvid.test:8603",
+  "expected": "framed",
+  "frameUrl": "https://social.smartvid.test:8601/sso/authorize",
+  "framed": true,
+  "sample": "Open Social from SmartVideo | Social has no separate sign-in. It opens from insi",
+  "refused": null,
+  "result": "PASS"
+ },
+ {
+  "parentOrigin": "https://evil.smartvid.test:8602",
+  "expected": "blocked",
+  "frameUrl": null,
+  "framed": false,
+  "sample": null,
+  "refused": "Framing 'https://social.smartvid.test:8601/' violates the following Content Security Policy directive: \"frame-ancestors 'self' https://app.smartvid.test:8602 https://go.smartvid.test:8603\". The reques",
+  "result": "PASS"
+ },
+ {
+  "parentOrigin": "https://app.smartvid.test:9999",
+  "expected": "blocked",
+  "frameUrl": null,
+  "framed": false,
+  "sample": null,
+  "refused": "Framing 'https://social.smartvid.test:8601/' violates the following Content Security Policy directive: \"frame-ancestors 'self' https://app.smartvid.test:8602 https://go.smartvid.test:8603\". The reques",
+  "result": "PASS"
+ },
+ {
+  "parentOrigin": "http://app.smartvid.test:8602",
+  "expected": "blocked",
+  "frameUrl": null,
+  "framed": false,
+  "sample": null,
+  "refused": "Framing 'https://social.smartvid.test:8601/' violates the following Content Security Policy directive: \"frame-ancestors 'self' https://app.smartvid.test:8602 https://go.smartvid.test:8603\". The reques",
+  "result": "PASS"
+ },
+ {
+  "parentOrigin": "https://smartvid.test:8602",
+  "expected": "blocked",
+  "frameUrl": null,
+  "framed": false,
+  "sample": null,
+  "refused": "Framing 'https://social.smartvid.test:8601/' violates the following Content Security Policy directive: \"frame-ancestors 'self' https://app.smartvid.test:8602 https://go.smartvid.test:8603\". The reques",
+  "result": "PASS"
+ },
+ {
+  "parentOrigin": "https://app.smartvid.app",
+  "expected": "blocked",
+  "frameUrl": null,
+  "framed": false,
+  "sample": null,
+  "refused": "Framing 'https://social.smartvid.test:8601/' violates the following Content Security Policy directive: \"frame-ancestors 'self' https://app.smartvid.test:8602 https://go.smartvid.test:8603\". The reques",
+  "result": "PASS"
+ }
+]

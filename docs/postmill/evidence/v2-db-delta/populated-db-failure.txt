@@ -1,0 +1,14 @@
+# Populated-database failure demo (local scratch DB): two UsedCodes rows share a code, then 0003 is applied
+# 1. seed duplicate
+seeded
+# 2. pre-flight reports the offender BEFORE anything is applied (lines with offenders > 0 only)
+preflight|rows_in_all_postmill_tables|3|informational: 0 means no data repair is needed
+preflight|UsedCodes_code_duplicates|1|offenders (unique index UsedCodes_code_key)
+preflight|default_privileges_migrator_to_runtime_rows|2|expected 2 (tables arwd, sequences rU); if less, ask the admin to re-run the two ALTER DEFAULT PRIVILEGES lines of admin/00_prepare_postmill.sql as postmill_migrator, then re-run this file
+# 3. 0003 applied anyway
+psql:/home/user/remix-new-editor/services/postmill/db/migrations/0003_postmill_v2_delta.sql:498: ERROR:  could not create unique index "UsedCodes_code_key"
+DETAIL:  Key (code)=(DUP) is duplicated.
+apply exit=3
+# 4. catalog identical before and after: the single transaction rolled back everything (no new table, no IMPORT label, replaced indexes still present)
+IMPORT label present: 0
+UsedCodes rows untouched: 2

@@ -1,0 +1,446 @@
+--- registry and Add Channel catalogue
+PASS Add Channel API returns exactly the table's enabled native providers (16) :: ["akkoma","bluesky","devto","discourse","friendica","gotosocial","hashnode","line","mastodon","matrix","medium","misskey","pixelfed","sharkey","telegram","wordpress"]
+PASS no MuAPI platform and no blocked/unsupported provider is offered :: akkoma,bluesky,devto,discourse,friendica,gotosocial,hashnode,line,mastodon,matrix,medium,misskey,pixelfed,sharkey,telegram,wordpress
+PASS misskey: catalogue entry is native-approved, enabled, connectable :: {"id":"misskey","label":"Misskey","publishRoute":"native-approved","authentication":"direct","credential":"instance hostname (MiAuth permission page, no app)","needsDeveloperApp":false,"connectable":t
+PASS sharkey: catalogue entry is native-approved, enabled, connectable :: {"id":"sharkey","label":"Sharkey","publishRoute":"native-approved","authentication":"direct","credential":"instance hostname (MiAuth permission page, no app)","needsDeveloperApp":false,"connectable":t
+PASS pixelfed: catalogue entry is native-approved, enabled, connectable :: {"id":"pixelfed","label":"Pixelfed","publishRoute":"native-approved","authentication":"direct","credential":"instance URL + access token","needsDeveloperApp":false,"connectable":true,"media":{"text":t
+PASS wordpress: catalogue entry is native-approved, enabled, connectable :: {"id":"wordpress","label":"WordPress","publishRoute":"native-approved","authentication":"direct","credential":"site URL + username + application password","needsDeveloperApp":false,"connectable":true,
+PASS matrix: catalogue entry is native-approved, enabled, connectable :: {"id":"matrix","label":"Matrix","publishRoute":"native-approved","authentication":"direct","credential":"homeserver URL + access token + room id","needsDeveloperApp":false,"connectable":true,"media":{
+PASS discourse: catalogue entry is native-approved, enabled, connectable :: {"id":"discourse","label":"Discourse","publishRoute":"native-approved","authentication":"direct","credential":"forum URL + admin-issued API key + API username","needsDeveloperApp":false,"connectable":
+PASS devto: catalogue entry is native-approved, enabled, connectable :: {"id":"devto","label":"Dev.to","publishRoute":"native-approved","authentication":"direct","credential":"API key from dev.to settings","needsDeveloperApp":false,"connectable":true,"media":{"text":true,
+PASS medium: catalogue entry is native-approved, enabled, connectable :: {"id":"medium","label":"Medium","publishRoute":"native-approved","authentication":"direct","credential":"integration token","needsDeveloperApp":false,"connectable":true,"media":{"text":true,"image":fa
+PASS hashnode: catalogue entry is native-approved, enabled, connectable :: {"id":"hashnode","label":"Hashnode","publishRoute":"native-approved","authentication":"direct","credential":"personal access token","needsDeveloperApp":false,"connectable":true,"media":{"text":true,"i
+PASS line: catalogue entry is native-approved, enabled, connectable :: {"id":"line","label":"LINE","publishRoute":"native-approved","authentication":"token","credential":"channel access token of a LINE Messaging API channel the customer created","needsDeveloperApp":false
+capability keys: id,label,publishRoute,authentication,credential,needsDeveloperApp,connectable,media,comments,replies,verdict,rule,reason,connection
+PASS devto: text only, offers no media in the shared capability :: {"id":"devto","label":"Dev.to","publishRoute":"native-approved","authentication":"direct","credential":"API key from dev.to settings","needsDeveloperApp":false,"connectable":true,"media":{"text":true,
+PASS hashnode: text only, offers no media in the shared capability :: {"id":"hashnode","label":"Hashnode","publishRoute":"native-approved","authentication":"direct","credential":"personal access token","needsDeveloperApp":false,"connectable":true,"media":{"text":true,"i
+PASS medium: text only, offers no media in the shared capability :: {"id":"medium","label":"Medium","publishRoute":"native-approved","authentication":"direct","credential":"integration token","needsDeveloperApp":false,"connectable":true,"media":{"text":true,"image":fa
+PASS pixelfed is image only (no video), up to 10 :: {"id":"pixelfed","label":"Pixelfed","publishRoute":"native-approved","authentication":"direct","credential":"instance URL + access token","needsDeveloperApp":false,"connectable":true,"media":{"text":t
+--- hostile instance addresses are refused by the shipped validators before any request
+PASS misskey refuses https://127.0.0.1 :: 400 {"message":"Instance URL must be a public server name, not an IP address","error
+PASS misskey refuses https://localhost :: 400 {"message":"Instance URL must be a full public server name (for example mastodon
+PASS misskey refuses https://user:pw@mx.example :: 400 {"message":"Instance URL must not embed credentials","error":"Bad Request","stat
+PASS misskey refuses https://[::1] :: 400 {"message":"Instance URL must be a public server name, not an IP address","error
+PASS misskey refuses https://0x7f.1 :: 400 {"message":"Instance URL must be a public server name, not an IP address","error
+PASS misskey refuses https://2130706433 :: 400 {"message":"Instance URL must be a public server name, not an IP address","error
+PASS misskey refuses https://[::ffff:7f00:1] :: 400 {"message":"Instance URL must be a public server name, not an IP address","error
+PASS misskey refuses https://mx.example:8443 :: 400 {"message":"Instance URL must use the default https port (443)","error":"Bad Req
+PASS misskey refuses http://mx.example :: 400 {"message":"Instance URL must use https","error":"Bad Request","statusCode":400}
+PASS misskey refuses https://169.254.169.254 :: 400 {"message":"Instance URL must be a public server name, not an IP address","error
+PASS misskey refuses https://intranet.local :: 400 {"message":"Instance URL must be a public server name","error":"Bad Request","st
+PASS pixelfed refuses https://127.0.0.1
+PASS pixelfed refuses http://px.example.com
+PASS pixelfed refuses https://[::1]/
+PASS pixelfed refuses https://u:p@h.example.com
+PASS pixelfed refuses https://h.example.com:8443
+PASS pixelfed refuses https://localhost.
+PASS wordpress refuses https://127.0.0.1
+PASS wordpress refuses http://px.example.com
+PASS wordpress refuses https://[::1]/
+PASS wordpress refuses https://u:p@h.example.com
+PASS wordpress refuses https://h.example.com:8443
+PASS wordpress refuses https://localhost.
+PASS matrix refuses https://127.0.0.1
+PASS matrix refuses http://px.example.com
+PASS matrix refuses https://[::1]/
+PASS matrix refuses https://u:p@h.example.com
+PASS matrix refuses https://h.example.com:8443
+PASS matrix refuses https://localhost.
+PASS discourse refuses https://127.0.0.1
+PASS discourse refuses http://px.example.com
+PASS discourse refuses https://[::1]/
+PASS discourse refuses https://u:p@h.example.com
+PASS discourse refuses https://h.example.com:8443
+PASS discourse refuses https://localhost.
+PASS the fake server saw none of those :: 0 -> 0
+--- connect through the existing flow, per auth family
+PASS misskey (MiAuth permission page): org A connects :: 201 {"id":"cmy1koofb000d7d2uqet8cpcv","internalId":"9182a4392061e","organizationId":"1614b973-9189-4875-b955-1a9752347318","
+PASS misskey: channel row exists for org A :: cmy1koofb000d7d2uqet8cpcv
+PASS misskey: no connect response contains the credential
+PASS misskey: credential is not stored in plaintext in any column
+PASS misskey: org B connects as its OWN row (org-scoped credentials) :: 201
+PASS sharkey (MiAuth permission page): org A connects :: 201 {"id":"cmy1koon8000p7d2uqt7jnds0","internalId":"90f179ba7ba68","organizationId":"1614b973-9189-4875-b955-1a9752347318","
+PASS sharkey: channel row exists for org A :: cmy1koon8000p7d2uqt7jnds0
+PASS sharkey: no connect response contains the credential
+PASS sharkey: credential is not stored in plaintext in any column
+PASS sharkey: org B connects as its OWN row (org-scoped credentials) :: 201
+PASS pixelfed (instance URL + token): org A connects :: 201 {"id":"cmy1koovh000x7d2u65oueeer","internalId":"42","organizationId":"1614b973-9189-4875-b955-1a9752347318","name":"Test
+PASS pixelfed: channel row exists for org A :: cmy1koovh000x7d2u65oueeer
+PASS pixelfed: no connect response contains the credential
+PASS pixelfed: credential is not stored in plaintext in any column
+PASS pixelfed: org B connects as its OWN row (org-scoped credentials) :: 201
+PASS wordpress (site URL + application password): org A connects :: 201 {"id":"cmy1kop5w00157d2ub8papmtd","internalId":"http://127.0.0.1:8820_7","organizationId":"1614b973-9189-4875-b955-1a975
+PASS wordpress: channel row exists for org A :: cmy1kop5w00157d2ub8papmtd
+PASS wordpress: no connect response contains the credential
+PASS wordpress: credential is not stored in plaintext in any column
+PASS wordpress: org B connects as its OWN row (org-scoped credentials) :: 201
+PASS matrix (homeserver + token + room): org A connects :: 201 {"id":"cmy1kopgv001d7d2uwrj4evgk","internalId":"@bot:matrix.example","organizationId":"1614b973-9189-4875-b955-1a9752347
+PASS matrix: channel row exists for org A :: cmy1kopgv001d7d2uwrj4evgk
+PASS matrix: no connect response contains the credential
+PASS matrix: credential is not stored in plaintext in any column
+PASS matrix: org B connects as its OWN row (org-scoped credentials) :: 201
+PASS discourse (forum URL + API key): org A connects :: 201 {"id":"cmy1koprf001l7d2ud1gv9buq","internalId":"3","organizationId":"1614b973-9189-4875-b955-1a9752347318","name":"Smart
+PASS discourse: channel row exists for org A :: cmy1koprf001l7d2ud1gv9buq
+PASS discourse: no connect response contains the credential
+PASS discourse: credential is not stored in plaintext in any column
+PASS discourse: org B connects as its OWN row (org-scoped credentials) :: 201
+PASS devto (token only): org A connects :: 201 {"id":"cmy1koq0j001t7d2ui66zo3k6","internalId":"11","organizationId":"1614b973-9189-4875-b955-1a9752347318","name":"Auth
+PASS devto: channel row exists for org A :: cmy1koq0j001t7d2ui66zo3k6
+PASS devto: no connect response contains the credential
+PASS devto: credential is not stored in plaintext in any column
+PASS devto: org B connects as its OWN row (org-scoped credentials) :: 201
+PASS medium (token only): org A connects :: 201 {"id":"cmy1koqa200217d2u2isocijl","internalId":"u1abc","organizationId":"1614b973-9189-4875-b955-1a9752347318","name":"A
+PASS medium: channel row exists for org A :: cmy1koqa200217d2u2isocijl
+PASS medium: no connect response contains the credential
+PASS medium: credential is not stored in plaintext in any column
+PASS medium: org B connects as its OWN row (org-scoped credentials) :: 201
+PASS hashnode (token only): org A connects :: 201 {"id":"cmy1koqjg00297d2u7d48qfel","internalId":"u1","organizationId":"1614b973-9189-4875-b955-1a9752347318","name":"Auth
+PASS hashnode: channel row exists for org A :: cmy1koqjg00297d2u7d48qfel
+PASS hashnode: no connect response contains the credential
+PASS hashnode: credential is not stored in plaintext in any column
+PASS hashnode: org B connects as its OWN row (org-scoped credentials) :: 201
+PASS line (own channel token (Settings)): org A connects :: 201 {"id":"cmy1koqt8002l7d2ub6p0d41m","internalId":"Ubot0123","organizationId":"1614b973-9189-4875-b955-1a9752347318","name"
+PASS line: channel row exists for org A :: cmy1koqt8002l7d2ub6p0d41m
+PASS line: no connect response contains the credential
+PASS line: credential is not stored in plaintext in any column
+PASS line: org B connects as its OWN row (org-scoped credentials) :: 201
+PASS integrations/list shows every new channel with no credential :: 15204 bytes
+PASS org B does not see org A's channels
+PASS channels/sync never returns a credential :: 400
+--- misskey: approval gate, one write, isolation
+PASS misskey: draft created, nothing sent :: create 201 [{"postId":"cmy1kor6h002w7d2utuju4lzz","integration":"cmy1koofb000d7d2uqet8cpcv"}]
+PASS misskey: no session: 401 :: 401
+PASS misskey: owner without approval: 403 approval_missing :: 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an expli
+PASS misskey: preview has a server-built hash and no credential :: {"postId":"cmy1kor6h002w7d2utuju4lzz","content":{"v":1,"tenantId":"user_t4_A_my1kod16","organizationId":"1614b973-9189-4875-b955-1a9752347318","provider":"missk
+PASS misskey: another organization cannot publish it :: 404
+PASS misskey: wrong content hash refused :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS misskey: wrong organization refused :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a di
+PASS misskey: approval for another person refused :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a di
+PASS misskey: expired approval refused :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm P
+PASS misskey: approval for another provider refused :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"The approval is for a differ
+PASS misskey: approval for another channel (org B row) refused :: 403 {"statusCode":403,"code":"approval_wrong_account","message":"The approval is for a differe
+PASS misskey: approval for another post refused :: 403 {"statusCode":403,"code":"approval_wrong_post","message":"The approval is for a different 
+PASS misskey: forged signature refused :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is
+PASS misskey: nothing reached the fake so far
+PASS misskey: text changed after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS misskey: still nothing sent
+PASS misskey: valid approval: 200 published :: 200 {"published":true,"recovered":false,"postId":"cmy1kor6h002w7d2utuju4lzz","releaseURL":"http://127.0.0.1:8820/notes/note2001"}
+PASS misskey: the fake received exactly ONE write :: ["POST /api/notes/create"]
+PASS misskey: ...carrying the approved text :: {"i":"FAKE_MISSKEY_TOKEN_0123456789abcdef","text":"Hello from misskey one","visibility":"public"}
+PASS misskey: ...with this channel's own credential ::  {"i":"FAKE_MISSKEY_TOKEN_0123456789abcdef","text":"Hello fro
+PASS misskey: post PUBLISHED, no credential in the response
+PASS misskey: reused approval refused, nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+PASS misskey: second use of a used approval refused (4xx), no extra write :: 409
+PASS misskey: org B publishes through its own row with its own approval :: 200 {"published":true,"recovered":false,"postId":"cmy1kos3u00417d2u3g3j3w5j","releaseURL":"http://127.0.0.1:8820/notes/note2
+PASS misskey: org A cannot publish org B's post with org B's channel :: 404
+PASS misskey: ordinary reply route refused :: 403 {"code":"native_reply_needs_approval","message":"Replies on this channel need your approva
+PASS misskey: ordinary add-comment route refused :: 403 {"code":"native_reply_needs_approval","message":"Adding a comment to a Telegram post is no
+PASS misskey: like refused (4xx: not supported or native_like_unavailable) :: 400 {"message":"Liking comments is not supported for this channel","error":"Bad Request","stat
+PASS misskey: capabilities say remote delete unsupported :: {"group":"e1d43610-790a-46de-8223-3536be11ad2e","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmy1koofb000d7d2uqet8cpcv","providerIdentifier"
+PASS misskey: remote delete refused 409 REMOTE_DELETE_UNSUPPORTED :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmy1koofb000d7d2uqet8cpcv","provid
+PASS misskey: none of those sent anything to the fake :: 27 -> 27
+--- sharkey: approval gate, one write, isolation
+PASS sharkey: draft created, nothing sent :: create 201 [{"postId":"cmy1koshb00487d2uhqtb4xfg","integration":"cmy1koon8000p7d2uqt7jnds0"}]
+PASS sharkey: no session: 401 :: 401
+PASS sharkey: owner without approval: 403 approval_missing :: 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an expli
+PASS sharkey: preview has a server-built hash and no credential :: {"postId":"cmy1koshb00487d2uhqtb4xfg","content":{"v":1,"tenantId":"user_t4_A_my1kod16","organizationId":"1614b973-9189-4875-b955-1a9752347318","provider":"shark
+PASS sharkey: another organization cannot publish it :: 404
+PASS sharkey: wrong content hash refused :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS sharkey: wrong organization refused :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a di
+PASS sharkey: approval for another person refused :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a di
+PASS sharkey: expired approval refused :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm P
+PASS sharkey: approval for another provider refused :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"The approval is for a differ
+PASS sharkey: approval for another channel (org B row) refused :: 403 {"statusCode":403,"code":"approval_wrong_account","message":"The approval is for a differe
+PASS sharkey: approval for another post refused :: 403 {"statusCode":403,"code":"approval_wrong_post","message":"The approval is for a different 
+PASS sharkey: forged signature refused :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is
+PASS sharkey: nothing reached the fake so far
+PASS sharkey: text changed after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS sharkey: still nothing sent
+PASS sharkey: valid approval: 200 published :: 200 {"published":true,"recovered":false,"postId":"cmy1koshb00487d2uhqtb4xfg","releaseURL":"http://127.0.0.1:8820/notes/note2004"}
+PASS sharkey: the fake received exactly ONE write :: ["POST /api/notes/create"]
+PASS sharkey: ...carrying the approved text :: {"i":"FAKE_MISSKEY_TOKEN_0123456789abcdef","text":"Hello from sharkey one","visibility":"public"}
+PASS sharkey: ...with this channel's own credential ::  {"i":"FAKE_MISSKEY_TOKEN_0123456789abcdef","text":"Hello fro
+PASS sharkey: post PUBLISHED, no credential in the response
+PASS sharkey: reused approval refused, nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+PASS sharkey: second use of a used approval refused (4xx), no extra write :: 409
+PASS sharkey: org B publishes through its own row with its own approval :: 200 {"published":true,"recovered":false,"postId":"cmy1kotc0005d7d2umlz6um6n","releaseURL":"http://127.0.0.1:8820/notes/note2
+PASS sharkey: org A cannot publish org B's post with org B's channel :: 404
+PASS sharkey: ordinary reply route refused :: 403 {"code":"native_reply_needs_approval","message":"Replies on this channel need your approva
+PASS sharkey: ordinary add-comment route refused :: 403 {"code":"native_reply_needs_approval","message":"Adding a comment to a Telegram post is no
+PASS sharkey: like refused (4xx: not supported or native_like_unavailable) :: 400 {"message":"Liking comments is not supported for this channel","error":"Bad Request","stat
+PASS sharkey: capabilities say remote delete unsupported :: {"group":"aa03c585-6988-4c43-a88b-1e299f3e689f","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmy1koon8000p7d2uqt7jnds0","providerIdentifier"
+PASS sharkey: remote delete refused 409 REMOTE_DELETE_UNSUPPORTED :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmy1koon8000p7d2uqt7jnds0","provid
+PASS sharkey: none of those sent anything to the fake :: 30 -> 30
+--- pixelfed: approval gate, one write, isolation
+PASS pixelfed: draft created, nothing sent :: create 201 [{"postId":"cmy1kotpx005k7d2um5a4xyyt","integration":"cmy1koovh000x7d2u65oueeer"}]
+PASS pixelfed: no session: 401 :: 401
+PASS pixelfed: owner without approval: 403 approval_missing :: 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an expli
+PASS pixelfed: preview has a server-built hash and no credential :: {"postId":"cmy1kotpx005k7d2um5a4xyyt","content":{"v":1,"tenantId":"user_t4_A_my1kod16","organizationId":"1614b973-9189-4875-b955-1a9752347318","provider":"pixel
+PASS pixelfed: another organization cannot publish it :: 404
+PASS pixelfed: wrong content hash refused :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS pixelfed: wrong organization refused :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a di
+PASS pixelfed: approval for another person refused :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a di
+PASS pixelfed: expired approval refused :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm P
+PASS pixelfed: approval for another provider refused :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"The approval is for a differ
+PASS pixelfed: approval for another channel (org B row) refused :: 403 {"statusCode":403,"code":"approval_wrong_account","message":"The approval is for a differe
+PASS pixelfed: approval for another post refused :: 403 {"statusCode":403,"code":"approval_wrong_post","message":"The approval is for a different 
+PASS pixelfed: forged signature refused :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is
+PASS pixelfed: nothing reached the fake so far
+PASS pixelfed: text changed after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS pixelfed: still nothing sent
+PASS pixelfed: valid approval: 200 published :: 200 {"published":true,"recovered":false,"postId":"cmy1kotpx005k7d2um5a4xyyt","releaseURL":"https://pixelfed.example/p/2008"}
+PASS pixelfed: the fake received exactly ONE write :: ["POST /api/v1/statuses"]
+PASS pixelfed: ...carrying the approved text :: {"status":"Hello from pixelfed one","media_ids":["2007"]}
+PASS pixelfed: ...with this channel's own credential :: Bearer FAKE_PIXELFED_S {"status":"Hello from pixelfed one","media_ids":["2007"]}
+PASS pixelfed: post PUBLISHED, no credential in the response
+PASS pixelfed: reused approval refused, nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+PASS pixelfed: second use of a used approval refused (4xx), no extra write :: 409
+PASS pixelfed: org B publishes through its own row with its own approval :: 200 {"published":true,"recovered":false,"postId":"cmy1kouky006p7d2uk0joujoa","releaseURL":"https://pixelfed.example/p/2012"}
+PASS pixelfed: org A cannot publish org B's post with org B's channel :: 404
+PASS pixelfed: ordinary reply route refused :: 400 {"message":"Replying to comments is not supported for this channel","code":"comment_reply_
+PASS pixelfed: ordinary add-comment route refused :: 400 {"message":"Replying to comments is not supported for this channel","code":"comment_reply_
+PASS pixelfed: like refused (4xx: not supported or native_like_unavailable) :: 400 {"message":"Liking comments is not supported for this channel","error":"Bad Request","stat
+PASS pixelfed: capabilities say remote delete unsupported :: {"group":"f64c4080-2e51-48c9-a91a-17f782d45605","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmy1koovh000x7d2u65oueeer","providerIdentifier"
+PASS pixelfed: remote delete refused 409 REMOTE_DELETE_UNSUPPORTED :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmy1koovh000x7d2u65oueeer","provid
+PASS pixelfed: none of those sent anything to the fake :: 39 -> 39
+--- wordpress: approval gate, one write, isolation
+PASS wordpress: draft created, nothing sent :: create 201 [{"postId":"cmy1kouy8006w7d2uhy8z1mre","integration":"cmy1kop5w00157d2ub8papmtd"}]
+PASS wordpress: no session: 401 :: 401
+PASS wordpress: owner without approval: 403 approval_missing :: 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an expli
+PASS wordpress: preview has a server-built hash and no credential :: {"postId":"cmy1kouy8006w7d2uhy8z1mre","content":{"v":1,"tenantId":"user_t4_A_my1kod16","organizationId":"1614b973-9189-4875-b955-1a9752347318","provider":"wordp
+PASS wordpress: another organization cannot publish it :: 404
+PASS wordpress: wrong content hash refused :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS wordpress: wrong organization refused :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a di
+PASS wordpress: approval for another person refused :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a di
+PASS wordpress: expired approval refused :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm P
+PASS wordpress: approval for another provider refused :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"The approval is for a differ
+PASS wordpress: approval for another channel (org B row) refused :: 403 {"statusCode":403,"code":"approval_wrong_account","message":"The approval is for a differe
+PASS wordpress: approval for another post refused :: 403 {"statusCode":403,"code":"approval_wrong_post","message":"The approval is for a different 
+PASS wordpress: forged signature refused :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is
+PASS wordpress: nothing reached the fake so far
+PASS wordpress: text changed after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS wordpress: still nothing sent
+PASS wordpress: valid approval: 200 published :: 200 {"published":true,"recovered":false,"postId":"cmy1kouy8006w7d2uhy8z1mre","releaseURL":"https://site.example/hello-world/"}
+PASS wordpress: the fake received exactly ONE write :: ["POST /wp-json/wp/v2/posts"]
+PASS wordpress: ...carrying the approved text :: {"title":"Hello WordPress","content":"<p>Hello from wordpress one</p>","slug":"hello-wordpress","status":"publish"}
+PASS wordpress: ...with this channel's own credential :: Basic ZWRpdG9yOmFiY2Qg {"title":"Hello WordPress","content":"<p>Hello from wordpres
+PASS wordpress: post PUBLISHED, no credential in the response
+PASS wordpress: reused approval refused, nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+PASS wordpress: second use of a used approval refused (4xx), no extra write :: 409
+PASS wordpress: org B publishes through its own row with its own approval :: 200 {"published":true,"recovered":false,"postId":"cmy1kovsm00817d2u7d6bv7s0","releaseURL":"https://site.example/hello-world/
+PASS wordpress: org A cannot publish org B's post with org B's channel :: 404
+PASS wordpress: ordinary reply route refused :: 403 {"code":"native_reply_needs_approval","message":"Replies on this channel need your approva
+PASS wordpress: ordinary add-comment route refused :: 403 {"code":"native_reply_needs_approval","message":"Adding a comment to a Telegram post is no
+PASS wordpress: like refused (4xx: not supported or native_like_unavailable) :: 400 {"message":"Liking comments is not supported for this channel","error":"Bad Request","stat
+PASS wordpress: capabilities say remote delete unsupported :: {"group":"be823df4-a6f2-4424-807e-e60ad6442a0a","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmy1kop5w00157d2ub8papmtd","providerIdentifier"
+PASS wordpress: remote delete refused 409 REMOTE_DELETE_UNSUPPORTED :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmy1kop5w00157d2ub8papmtd","provid
+PASS wordpress: none of those sent anything to the fake :: 42 -> 42
+--- matrix: approval gate, one write, isolation
+PASS matrix: draft created, nothing sent :: create 201 [{"postId":"cmy1kow6a00887d2uxcrz69v7","integration":"cmy1kopgv001d7d2uwrj4evgk"}]
+PASS matrix: no session: 401 :: 401
+PASS matrix: owner without approval: 403 approval_missing :: 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an expli
+PASS matrix: preview has a server-built hash and no credential :: {"postId":"cmy1kow6a00887d2uxcrz69v7","content":{"v":1,"tenantId":"user_t4_A_my1kod16","organizationId":"1614b973-9189-4875-b955-1a9752347318","provider":"matri
+PASS matrix: another organization cannot publish it :: 404
+PASS matrix: wrong content hash refused :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS matrix: wrong organization refused :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a di
+PASS matrix: approval for another person refused :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a di
+PASS matrix: expired approval refused :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm P
+PASS matrix: approval for another provider refused :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"The approval is for a differ
+PASS matrix: approval for another channel (org B row) refused :: 403 {"statusCode":403,"code":"approval_wrong_account","message":"The approval is for a differe
+PASS matrix: approval for another post refused :: 403 {"statusCode":403,"code":"approval_wrong_post","message":"The approval is for a different 
+PASS matrix: forged signature refused :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is
+PASS matrix: nothing reached the fake so far
+PASS matrix: text changed after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS matrix: still nothing sent
+PASS matrix: valid approval: 200 published :: 200 {"published":true,"recovered":false,"postId":"cmy1kow6a00887d2uxcrz69v7","releaseURL":"https://matrix.to/#/!room%3Amx.rig.test/%24evt2016%3Amatrix.example"}
+PASS matrix: the fake received exactly ONE write :: ["PUT /_matrix/client/v3/rooms/!room%3Amx.rig.test/send/m.room.message/3ce0d8fc87dbf53f53c6a2f819cb5a67"]
+PASS matrix: ...carrying the approved text :: {"msgtype":"m.text","body":"Hello from matrix one"}
+PASS matrix: ...with this channel's own credential :: Bearer FAKE_MATRIX_SEC {"msgtype":"m.text","body":"Hello from matrix one"}
+PASS matrix: post PUBLISHED, no credential in the response
+PASS matrix: reused approval refused, nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+PASS matrix: second use of a used approval refused (4xx), no extra write :: 409
+PASS matrix: org B publishes through its own row with its own approval :: 200 {"published":true,"recovered":false,"postId":"cmy1kox1a009d7d2ux98j18u0","releaseURL":"https://matrix.to/#/!room%3Amx.ri
+PASS matrix: org A cannot publish org B's post with org B's channel :: 404
+PASS matrix: ordinary reply route refused :: 400 {"message":"Replying to comments is not supported for this channel","code":"comment_reply_
+PASS matrix: ordinary add-comment route refused :: 400 {"message":"Replying to comments is not supported for this channel","code":"comment_reply_
+PASS matrix: like refused (4xx: not supported or native_like_unavailable) :: 400 {"message":"Liking comments is not supported for this channel","error":"Bad Request","stat
+PASS matrix: capabilities say remote delete unsupported :: {"group":"49be9ad5-6409-481e-ba94-95bfdae3808c","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmy1kopgv001d7d2uwrj4evgk","providerIdentifier"
+PASS matrix: remote delete refused 409 REMOTE_DELETE_UNSUPPORTED :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmy1kopgv001d7d2uwrj4evgk","provid
+PASS matrix: none of those sent anything to the fake :: 45 -> 45
+--- discourse: approval gate, one write, isolation
+PASS discourse: draft created, nothing sent :: create 201 [{"postId":"cmy1koxev009k7d2ugml61uvf","integration":"cmy1koprf001l7d2ud1gv9buq"}]
+PASS discourse: no session: 401 :: 401
+PASS discourse: owner without approval: 403 approval_missing :: 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an expli
+PASS discourse: preview has a server-built hash and no credential :: {"postId":"cmy1koxev009k7d2ugml61uvf","content":{"v":1,"tenantId":"user_t4_A_my1kod16","organizationId":"1614b973-9189-4875-b955-1a9752347318","provider":"disco
+PASS discourse: another organization cannot publish it :: 404
+PASS discourse: wrong content hash refused :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS discourse: wrong organization refused :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a di
+PASS discourse: approval for another person refused :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a di
+PASS discourse: expired approval refused :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm P
+PASS discourse: approval for another provider refused :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"The approval is for a differ
+PASS discourse: approval for another channel (org B row) refused :: 403 {"statusCode":403,"code":"approval_wrong_account","message":"The approval is for a differe
+PASS discourse: approval for another post refused :: 403 {"statusCode":403,"code":"approval_wrong_post","message":"The approval is for a different 
+PASS discourse: forged signature refused :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is
+PASS discourse: nothing reached the fake so far
+PASS discourse: text changed after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS discourse: still nothing sent
+PASS discourse: valid approval: 200 published :: 200 {"published":true,"recovered":false,"postId":"cmy1koxev009k7d2ugml61uvf","releaseURL":"http://127.0.0.1:8820/t/a-forum-topic/2019/1"}
+PASS discourse: the fake received exactly ONE write :: ["POST /posts.json"]
+PASS discourse: ...carrying the approved text :: {"title":"Hello from discourse one","raw":"Hello from discourse one\n","category":7}
+PASS discourse: ...with this channel's own credential :: FAKE_DISCOURSE_SECRET_ {"title":"Hello from discourse one","raw":"Hello from discou
+PASS discourse: post PUBLISHED, no credential in the response
+PASS discourse: reused approval refused, nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+PASS discourse: second use of a used approval refused (4xx), no extra write :: 409
+PASS discourse: org B publishes through its own row with its own approval :: 200 {"published":true,"recovered":false,"postId":"cmy1koya400ap7d2ul82c80ni","releaseURL":"http://127.0.0.1:8820/t/a-forum-t
+PASS discourse: org A cannot publish org B's post with org B's channel :: 404
+PASS discourse: ordinary reply route refused :: 400 {"message":"Replying to comments is not supported for this channel","code":"comment_reply_
+PASS discourse: ordinary add-comment route refused :: 400 {"message":"Replying to comments is not supported for this channel","code":"comment_reply_
+PASS discourse: like refused (4xx: not supported or native_like_unavailable) :: 400 {"message":"Liking comments is not supported for this channel","error":"Bad Request","stat
+PASS discourse: capabilities say remote delete unsupported :: {"group":"9ec3a684-9d49-4fac-a73d-a630e2ffa35a","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmy1koprf001l7d2ud1gv9buq","providerIdentifier"
+PASS discourse: remote delete refused 409 REMOTE_DELETE_UNSUPPORTED :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmy1koprf001l7d2ud1gv9buq","provid
+PASS discourse: none of those sent anything to the fake :: 48 -> 48
+--- devto: approval gate, one write, isolation
+PASS devto: draft created, nothing sent :: create 201 [{"postId":"cmy1koyny00aw7d2uem92pqn0","integration":"cmy1koq0j001t7d2ui66zo3k6"}]
+PASS devto: no session: 401 :: 401
+PASS devto: owner without approval: 403 approval_missing :: 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an expli
+PASS devto: preview has a server-built hash and no credential :: {"postId":"cmy1koyny00aw7d2uem92pqn0","content":{"v":1,"tenantId":"user_t4_A_my1kod16","organizationId":"1614b973-9189-4875-b955-1a9752347318","provider":"devto
+PASS devto: another organization cannot publish it :: 404
+PASS devto: wrong content hash refused :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS devto: wrong organization refused :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a di
+PASS devto: approval for another person refused :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a di
+PASS devto: expired approval refused :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm P
+PASS devto: approval for another provider refused :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"The approval is for a differ
+PASS devto: approval for another channel (org B row) refused :: 403 {"statusCode":403,"code":"approval_wrong_account","message":"The approval is for a differe
+PASS devto: approval for another post refused :: 403 {"statusCode":403,"code":"approval_wrong_post","message":"The approval is for a different 
+PASS devto: forged signature refused :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is
+PASS devto: nothing reached the fake so far
+PASS devto: text changed after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS devto: still nothing sent
+PASS devto: valid approval: 200 published :: 200 {"published":true,"recovered":false,"postId":"cmy1koyny00aw7d2uem92pqn0","releaseURL":"https://dev.to/author/a-title-1abc"}
+PASS devto: the fake received exactly ONE write :: ["POST /api/articles"]
+PASS devto: ...carrying the approved text :: {"article":{"title":"My DEV article","body_markdown":"Hello from devto one\n","published":true,"tags":[]}}
+PASS devto: ...with this channel's own credential :: FAKE_DEVTO_SECRET_0123 {"article":{"title":"My DEV article","body_markdown":"Hello 
+PASS devto: post PUBLISHED, no credential in the response
+PASS devto: reused approval refused, nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+PASS devto: second use of a used approval refused (4xx), no extra write :: 409
+PASS devto: org B publishes through its own row with its own approval :: 200 {"published":true,"recovered":false,"postId":"cmy1kozk300c17d2uez8y5i1a","releaseURL":"https://dev.to/author/a-title-1ab
+PASS devto: org A cannot publish org B's post with org B's channel :: 404
+PASS devto: ordinary reply route refused :: 400 {"message":"Replying to comments is not supported for this channel","code":"comment_reply_
+PASS devto: ordinary add-comment route refused :: 400 {"message":"Replying to comments is not supported for this channel","code":"comment_reply_
+PASS devto: like refused (4xx: not supported or native_like_unavailable) :: 400 {"message":"Liking comments is not supported for this channel","error":"Bad Request","stat
+PASS devto: capabilities say remote delete unsupported :: {"group":"6dffb1d6-072d-412e-b087-53bbc136dea8","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmy1koq0j001t7d2ui66zo3k6","providerIdentifier"
+PASS devto: remote delete refused 409 REMOTE_DELETE_UNSUPPORTED :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmy1koq0j001t7d2ui66zo3k6","provid
+PASS devto: none of those sent anything to the fake :: 51 -> 51
+--- medium: approval gate, one write, isolation
+PASS medium: draft created, nothing sent :: create 201 [{"postId":"cmy1kozxq00c87d2usr2vk8q5","integration":"cmy1koqa200217d2u2isocijl"}]
+PASS medium: no session: 401 :: 401
+PASS medium: owner without approval: 403 approval_missing :: 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an expli
+PASS medium: preview has a server-built hash and no credential :: {"postId":"cmy1kozxq00c87d2usr2vk8q5","content":{"v":1,"tenantId":"user_t4_A_my1kod16","organizationId":"1614b973-9189-4875-b955-1a9752347318","provider":"mediu
+PASS medium: another organization cannot publish it :: 404
+PASS medium: wrong content hash refused :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS medium: wrong organization refused :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a di
+PASS medium: approval for another person refused :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a di
+PASS medium: expired approval refused :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm P
+PASS medium: approval for another provider refused :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"The approval is for a differ
+PASS medium: approval for another channel (org B row) refused :: 403 {"statusCode":403,"code":"approval_wrong_account","message":"The approval is for a differe
+PASS medium: approval for another post refused :: 403 {"statusCode":403,"code":"approval_wrong_post","message":"The approval is for a different 
+PASS medium: forged signature refused :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is
+PASS medium: nothing reached the fake so far
+PASS medium: text changed after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS medium: still nothing sent
+PASS medium: valid approval: 200 published :: 200 {"published":true,"recovered":false,"postId":"cmy1kozxq00c87d2usr2vk8q5","releaseURL":"https://medium.com/@author/a-title-art"}
+PASS medium: the fake received exactly ONE write :: ["POST /v1/users/u1abc/posts"]
+PASS medium: ...carrying the approved text :: {"title":"Medium story title","contentFormat":"markdown","content":"Hello from medium one\n","publishStatus":"public"}
+PASS medium: ...with this channel's own credential :: Bearer FAKE_MEDIUM_SEC {"title":"Medium story title","contentFormat":"markdown","co
+PASS medium: post PUBLISHED, no credential in the response
+PASS medium: reused approval refused, nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+PASS medium: second use of a used approval refused (4xx), no extra write :: 409
+PASS medium: org B publishes through its own row with its own approval :: 200 {"published":true,"recovered":false,"postId":"cmy1kp0s700dd7d2ukkbxauvj","releaseURL":"https://medium.com/@author/a-titl
+PASS medium: org A cannot publish org B's post with org B's channel :: 404
+PASS medium: ordinary reply route refused :: 400 {"message":"Replying to comments is not supported for this channel","code":"comment_reply_
+PASS medium: ordinary add-comment route refused :: 400 {"message":"Replying to comments is not supported for this channel","code":"comment_reply_
+PASS medium: like refused (4xx: not supported or native_like_unavailable) :: 400 {"message":"Liking comments is not supported for this channel","error":"Bad Request","stat
+PASS medium: capabilities say remote delete unsupported :: {"group":"a8f9b83c-14cd-493e-9b8b-4edcab530272","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmy1koqa200217d2u2isocijl","providerIdentifier"
+PASS medium: remote delete refused 409 REMOTE_DELETE_UNSUPPORTED :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmy1koqa200217d2u2isocijl","provid
+PASS medium: none of those sent anything to the fake :: 54 -> 54
+--- hashnode: approval gate, one write, isolation
+PASS hashnode: draft created, nothing sent :: create 201 [{"postId":"cmy1kp15800dk7d2u6tu590j7","integration":"cmy1koqjg00297d2u7d48qfel"}]
+PASS hashnode: no session: 401 :: 401
+PASS hashnode: owner without approval: 403 approval_missing :: 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an expli
+PASS hashnode: preview has a server-built hash and no credential :: {"postId":"cmy1kp15800dk7d2u6tu590j7","content":{"v":1,"tenantId":"user_t4_A_my1kod16","organizationId":"1614b973-9189-4875-b955-1a9752347318","provider":"hashn
+PASS hashnode: another organization cannot publish it :: 404
+PASS hashnode: wrong content hash refused :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS hashnode: wrong organization refused :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a di
+PASS hashnode: approval for another person refused :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a di
+PASS hashnode: expired approval refused :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm P
+PASS hashnode: approval for another provider refused :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"The approval is for a differ
+PASS hashnode: approval for another channel (org B row) refused :: 403 {"statusCode":403,"code":"approval_wrong_account","message":"The approval is for a differe
+PASS hashnode: approval for another post refused :: 403 {"statusCode":403,"code":"approval_wrong_post","message":"The approval is for a different 
+PASS hashnode: forged signature refused :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is
+PASS hashnode: nothing reached the fake so far
+PASS hashnode: text changed after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS hashnode: still nothing sent
+PASS hashnode: valid approval: 200 published :: 200 {"published":true,"recovered":false,"postId":"cmy1kp15800dk7d2u6tu590j7","releaseURL":"https://blog.example.test/a-title"}
+PASS hashnode: the fake received exactly ONE write :: ["POST /"]
+PASS hashnode: ...carrying the approved text :: {"query":"mutation {\n    publishPost (input: {title: \"Hashnode article\", publicationId: \"pub1\", contentMarkdown: \"Hello from hashnode one\\n\", tags: [{id
+PASS hashnode: ...with this channel's own credential :: FAKE_HASHNODE_SECRET_0 {"query":"mutation {\n    publishPost (input: {title: \"Hash
+PASS hashnode: post PUBLISHED, no credential in the response
+PASS hashnode: reused approval refused, nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+PASS hashnode: second use of a used approval refused (4xx), no extra write :: 409
+PASS hashnode: org B publishes through its own row with its own approval :: 200 {"published":true,"recovered":false,"postId":"cmy1kp1zz00ep7d2ubom0p7u1","releaseURL":"https://blog.example.test/a-title
+PASS hashnode: org A cannot publish org B's post with org B's channel :: 404
+PASS hashnode: ordinary reply route refused :: 403 {"code":"native_reply_needs_approval","message":"Replies on this channel need your approva
+PASS hashnode: ordinary add-comment route refused :: 403 {"code":"native_reply_needs_approval","message":"Adding a comment to a Telegram post is no
+PASS hashnode: like refused (4xx: not supported or native_like_unavailable) :: 400 {"message":"Liking comments is not supported for this channel","error":"Bad Request","stat
+PASS hashnode: capabilities say remote delete unsupported :: {"group":"35a75ec0-2a4c-4278-a197-81a8dcf048db","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmy1koqjg00297d2u7d48qfel","providerIdentifier"
+PASS hashnode: remote delete refused 409 REMOTE_DELETE_UNSUPPORTED :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmy1koqjg00297d2u7d48qfel","provid
+PASS hashnode: none of those sent anything to the fake :: 57 -> 57
+--- line: approval gate, one write, isolation
+PASS line: draft created, nothing sent :: create 201 [{"postId":"cmy1kp2dj00ew7d2udmek1zv8","integration":"cmy1koqt8002l7d2ub6p0d41m"}]
+PASS line: no session: 401 :: 401
+PASS line: owner without approval: 403 approval_missing :: 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an expli
+PASS line: preview has a server-built hash and no credential :: {"postId":"cmy1kp2dj00ew7d2udmek1zv8","content":{"v":1,"tenantId":"user_t4_A_my1kod16","organizationId":"1614b973-9189-4875-b955-1a9752347318","provider":"line"
+PASS line: another organization cannot publish it :: 404
+PASS line: wrong content hash refused :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS line: wrong organization refused :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a di
+PASS line: approval for another person refused :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a di
+PASS line: expired approval refused :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm P
+PASS line: approval for another provider refused :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"The approval is for a differ
+PASS line: approval for another channel (org B row) refused :: 403 {"statusCode":403,"code":"approval_wrong_account","message":"The approval is for a differe
+PASS line: approval for another post refused :: 403 {"statusCode":403,"code":"approval_wrong_post","message":"The approval is for a different 
+PASS line: forged signature refused :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is
+PASS line: nothing reached the fake so far
+PASS line: text changed after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it 
+PASS line: still nothing sent
+PASS line: valid approval: 200 published :: 200 {"published":true,"recovered":false,"postId":"cmy1kp2dj00ew7d2udmek1zv8","releaseURL":"https://manager.line.biz/"}
+PASS line: the fake received exactly ONE write :: ["POST /v2/bot/message/broadcast"]
+PASS line: ...carrying the approved text :: {"messages":[{"type":"text","text":"Hello from line one"}]}
+PASS line: ...with this channel's own credential :: Bearer FAKE_LINE_SECRE {"messages":[{"type":"text","text":"Hello from line one"}]}
+PASS line: post PUBLISHED, no credential in the response
+PASS line: reused approval refused, nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+PASS line: second use of a used approval refused (4xx), no extra write :: 409
+PASS line: org B publishes through its own row with its own approval :: 200 {"published":true,"recovered":false,"postId":"cmy1kp36g00g17d2ugij2lxmi","releaseURL":"https://manager.line.biz/"}
+PASS line: org A cannot publish org B's post with org B's channel :: 404
+PASS line: ordinary reply route refused :: 400 {"message":"Replying to comments is not supported for this channel","code":"comment_reply_
+PASS line: ordinary add-comment route refused :: 400 {"message":"Replying to comments is not supported for this channel","code":"comment_reply_
+PASS line: like refused (4xx: not supported or native_like_unavailable) :: 400 {"message":"Liking comments is not supported for this channel","error":"Bad Request","stat
+PASS line: capabilities say remote delete unsupported :: {"group":"d5e6f8f4-d31b-472b-8fdf-f148892a7fec","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmy1koqt8002l7d2ub6p0d41m","providerIdentifier"
+PASS line: remote delete refused 409 REMOTE_DELETE_UNSUPPORTED :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmy1koqt8002l7d2ub6p0d41m","provid
+PASS line: none of those sent anything to the fake :: 60 -> 60
+--- schedule / autopost / repeat never send
+PASS now / future / past rows are planning only: no write after 6 s :: 30 -> 30
+PASS those rows are not published
+--- not-enabled providers have no connect route
+PASS peertube: not registered :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS lemmy: not registered :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS nostr: not registered :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS skool: not registered :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS listmonk: not registered :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS odysee: not registered :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS moltbook: not registered :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS x: not registered :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS youtube: not registered :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS discord: not registered :: 400 {"message":"Integration not allowed","error":"Bad Request","
+--- logs
+PASS server log contains no credential, application password or JWT
+ALL LIVE CHECKS PASSED (428/428)

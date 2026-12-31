@@ -1,0 +1,36 @@
+--- libraries/providers/bluesky/src/v1/bluesky.post.int-spec.ts	2026-12-16 01:35:34.189534651 +0000
++++ libraries/providers/bluesky/src/v1/bluesky.post.int-spec.ts	2026-12-17 11:44:38.562270416 +0000
+@@ -55,21 +55,27 @@
+   },
+ }));
+ 
++import { runWithApprovedNativePublish } from '@postmill-ai/provider-kernel';
+ import { BlueskyProvider } from './social.adapter';
+ 
+ describe('bluesky provider post() contract', () => {
+   it('logs in against the credentialed service and posts the message via the SDK', async () => {
+     const provider = new BlueskyProvider();
+ 
+-    const out = await provider.post(
+-      'me.bsky.social',
+-      'unused-access-token',
+-      [{ id: 'p1', message: 'hello bluesky world', media: [], settings: {} } as any],
+-      { customInstanceDetails: 'encrypted' } as any
++    // SMARTVIDEO (patch 0009): post() only runs inside an approved Publish Now.
++    const out = await runWithApprovedNativePublish(
++      { operation: 'post', provider: 'bluesky', postId: 'p1', integrationId: 'int-1', approvalId: 'approval-1' },
++      () =>
++        provider.post(
++          'me.bsky.social',
++          'unused-access-token',
++          [{ id: 'p1', message: 'hello bluesky world', media: [], settings: {} } as any],
++          { id: 'int-1', customInstanceDetails: 'encrypted' } as any
++        )
+     );
+ 
+     // Agent constructed against the decrypted service host.
+-    expect(h.agentOpts[0]).toEqual({ service: 'https://bsky.social' });
++    expect(h.agentOpts[0]).toEqual({ service: 'https://bsky.social', fetch: expect.any(Function) });
+     expect(h.loginArgs[0]).toMatchObject({ identifier: 'me.bsky.social' });
+ 
+     // The SDK post call carries the content.

@@ -1,0 +1,399 @@
+--- a/apps/frontend/src/components/comments/comment.inbox.post-header.spec.tsx
++++ b/apps/frontend/src/components/comments/comment.inbox.post-header.spec.tsx
+@@ -0,0 +1,101 @@
++import React from 'react';
++import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
++import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string) => fallback,
++}));
++
++const searchParams = new URLSearchParams();
++vi.mock('next/navigation', () => ({
++  useSearchParams: () => searchParams,
++}));
++
++const mockFetch = vi.hoisted(() => vi.fn());
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({
++  useFetch: () => mockFetch,
++}));
++
++// Every SWR key this component asks for, so the inbox request can be inspected.
++// The returned objects MUST be referentially stable: the inbox resets its
++// accumulated pages in an effect keyed on `data`, so a fresh object per render
++// spins forever.
++const swrKeys: string[] = [];
++let inboxData: Record<string, any> = { comments: [] };
++vi.mock('swr', () => {
++  const inbox = {
++    get data() {
++      return inboxData;
++    },
++    isLoading: false,
++    error: undefined,
++    mutate: vi.fn(),
++  };
++  const empty = { data: [], isLoading: false, error: undefined, mutate: vi.fn() };
++  return {
++    default: (key: string) => {
++      swrKeys.push(key);
++      return typeof key === 'string' && key.startsWith('/posts/inbox') ? inbox : empty;
++    },
++  };
++});
++
++vi.mock('./comment.card', () => ({
++  CommentCard: ({ comment, highlighted }: { comment: { id: string }; highlighted?: boolean }) => (
++    <div data-testid={`card-${comment.id}`} data-highlighted={highlighted ? 'yes' : 'no'} />
++  ),
++}));
++
++vi.mock('@postmill-ai/frontend/components/ui/page-header', () => ({
++  PageHeader: () => <div data-testid="page-header" />,
++}));
++
++vi.mock('./filters/replies.filter.bar', () => ({
++  RepliesFilterBar: () => <div data-testid="filter-bar" />,
++}));
++
++vi.mock('@postmill-ai/frontend/components/launches/helpers/use.integration.list', () => ({
++  useIntegrationList: () => ({ data: [] }),
++}));
++
++vi.mock('@postmill-ai/frontend/components/settings/roles/hooks/use-roles', () => ({
++  useTeamMembers: () => ({ data: [] }),
++}));
++
++import { CommentInbox } from './comment.inbox';
++
++
++beforeEach(() => {
++  swrKeys.length = 0;
++  mockFetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
++});
++afterEach(cleanup);
++
++const comment = (content: string | undefined) => ({
++  id: 'c1', content: 'first', authorName: 'Ann', platformCreatedAt: '2026-01-01T00:00:00.000Z',
++  post: { id: 'p1', content, integration: { name: 'My Bluesky', providerIdentifier: 'bluesky' } },
++});
++
++// Patch 0142: the "On this post" header showed the saved post body as raw HTML (<p>...</p>).
++describe('Inbox "On this post" header', () => {
++  it('shows the post body as plain text, not raw tags', () => {
++    inboxData = { comments: [comment('<p>Launch day &amp; <strong>news</strong></p><p>second line</p>')] };
++    render(<CommentInbox />);
++    const header = screen.getByText('On this post').closest('div')!.parentElement!;
++    expect(header.textContent).toContain('Launch day & news second line');
++    expect(header.textContent).not.toMatch(/<\/?(p|strong)>/);
++    expect(document.body.textContent).not.toContain('<p>');
++  });
++
++  it('falls back to Untitled post when the body has no text', () => {
++    inboxData = { comments: [comment('<p></p>')] };
++    render(<CommentInbox />);
++    expect(screen.getByText('Untitled post')).toBeTruthy();
++  });
++
++  it('keeps a plain-text body unchanged', () => {
++    inboxData = { comments: [comment('Plain text post')] };
++    render(<CommentInbox />);
++    expect(screen.getByText('Plain text post')).toBeTruthy();
++  });
++});
+--- a/apps/frontend/src/components/comments/comment.inbox.tsx
++++ b/apps/frontend/src/components/comments/comment.inbox.tsx
+@@ -6,6 +6,7 @@
+ import useSWR from 'swr';
+ import dayjs from 'dayjs';
+ import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { htmlToText } from '@postmill-ai/helpers/utils/html.to.text';
+ import { useToaster } from '@postmill-ai/react/toaster/toaster';
+ import { PaymentRequiredError } from '@postmill-ai/frontend/components/layout/payment-required';
+ import { shouldRetryReadError } from '@postmill-ai/frontend/components/shared/swr-read-retry';
+@@ -582,7 +583,8 @@
+                     )}
+                   </div>
+                   <p className="mt-[2px] text-[13px] text-textColor line-clamp-2">
+-                    {group.post.content ||
++                    {/* Patch 0142: the saved post body is HTML; show plain text, as the dashboard timeline does (same helper). */}
++                    {htmlToText(group.post.content).replace(/\s+/g, ' ').trim() ||
+                       t('comment_inbox.untitled_post', 'Untitled post')}
+                   </p>
+                 </div>
+--- a/apps/frontend/src/components/launches/delete-post.modal.tsx
++++ b/apps/frontend/src/components/launches/delete-post.modal.tsx
+@@ -185,7 +185,10 @@
+                       ? statusLabel(channel.status)
+                       : channel.supported
+                         ? t('supported_status', 'Supported')
+-                        : t('unavailable', 'Unavailable')}
++                        : 'nativeDelete' in channel && channel.nativeDelete
++                          ? // Patch 0142: this post CAN be deleted from its network, one post at a time, with the approved action below.
++                            t('remote_delete_needs_approval_status', 'Needs approval')
++                          : t('unavailable', 'Unavailable')}
+                   </div>
+                 </div>
+                 {!channel.supported && channel.reasonCode && (
+@@ -240,7 +243,12 @@
+ 
+       {!result && data && !data.canDelete && (
+         <div className="flex flex-col gap-[8px] text-[13px] text-newTableText">
+-          <p>{t('remote_delete_unavailable_explanation', 'Delete from platforms is unavailable for this group. You can still remove it from Postmill only.')}</p>
++          {channels.some((channel) => 'nativeDelete' in channel && !!channel.nativeDelete) ? (
++            // Patch 0142: a channel of this group offers "Delete from <platform>" for one post; do not say that deleting from platforms is unavailable.
++            <p>{t('remote_delete_group_native_only', 'Delete everywhere is not available for this group. You can delete one post from its platform with the Delete from button above (it asks for your approval), or remove it from SmartSocial only.')}</p>
++          ) : (
++            <p>{t('remote_delete_unavailable_explanation', 'Delete from platforms is unavailable for this group. You can still remove it from Postmill only.')}</p>
++          )}
+           <Button secondary onClick={onRemoveLocal} disabled={submitting}>
+             {t('remove_from_postmill_only', 'Remove from Postmill only')}
+           </Button>
+--- a/apps/frontend/src/components/smartvideo/native-publish/native-delete-affordance.spec.tsx
++++ b/apps/frontend/src/components/smartvideo/native-publish/native-delete-affordance.spec.tsx
+@@ -113,3 +113,36 @@
+     await screen.findByText('Not approved. Nothing was deleted.');
+   });
+ });
++
++describe('patch 0142: the tag and the group text are truthful per provider', () => {
++  it('a channel whose post CAN be deleted from its network (approved, one post) is not tagged Unavailable and the group is not called unavailable', async () => {
++    renderModal([channel({ providerIdentifier: 'bluesky', channelName: 'My Bluesky', nativeDelete: { postId: 'post-1', providerLabel: 'Bluesky' }, reason: 'Deleting from Bluesky needs your approval for this one post.' })]);
++    expect(await screen.findByRole('button', { name: 'Delete from Bluesky' })).toBeTruthy();
++    expect(screen.queryByText('Unavailable')).toBeNull();
++    expect(screen.getByText('Needs approval')).toBeTruthy();
++    expect(screen.queryByText(/Delete from platforms is unavailable for this group/)).toBeNull();
++    expect(screen.getByText(/Delete everywhere is not available for this group/).textContent).toContain('remove it from SmartSocial only');
++    expect(screen.getByRole('button', { name: /Remove from (Postmill|SmartSocial) only/ })).toBeTruthy();
++  });
++
++  it('a provider that cannot delete remotely keeps the Unavailable tag and the original group text', async () => {
++    renderModal([
++      channel({ integrationId: 'i-d', providerIdentifier: 'discourse', channelName: 'Forum', nativeDelete: undefined, reasonCode: 'unsupported_provider', reason: 'Deleting from Discourse is not available in SmartVideo.' }),
++    ]);
++    expect(await screen.findByText('Forum')).toBeTruthy();
++    expect(screen.getByText('Unavailable')).toBeTruthy();
++    expect(screen.getByText(/Delete from platforms is unavailable for this group/)).toBeTruthy();
++    expect(screen.queryByText('Needs approval')).toBeNull();
++    expect(screen.queryByRole('button', { name: /^Delete from / })).toBeNull();
++  });
++
++  it('a mixed group tags each channel by its own provider', async () => {
++    renderModal([
++      channel(),
++      channel({ integrationId: 'i-d', providerIdentifier: 'discourse', channelName: 'Forum', nativeDelete: undefined, reasonCode: 'unsupported_provider', reason: 'Deleting from Discourse is not available in SmartVideo.' }),
++    ]);
++    expect(await screen.findByText('Forum')).toBeTruthy();
++    expect(screen.getAllByText('Unavailable')).toHaveLength(1);
++    expect(screen.getAllByText('Needs approval')).toHaveLength(1);
++  });
++});
+--- a/apps/frontend/src/components/webhooks/webhooks.test-ping.spec.tsx
++++ b/apps/frontend/src/components/webhooks/webhooks.test-ping.spec.tsx
+@@ -142,4 +142,18 @@
+     fireEvent.change(input, { target: { value: 'https://example.test/other' } });
+     expect(await screen.findByTestId('webhook-test-needs-save')).toBeTruthy();
+   });
++
++  it('patch 0142: editing the address disables Test Webhook (the test goes to the SAVED address); restoring it enables it again', async () => {
++    await openEditForm();
++    const button = () => screen.getByRole('button', { name: 'Test Webhook' }) as HTMLButtonElement;
++    const input = screen.getByDisplayValue('https://example.test/hook');
++    fireEvent.change(input, { target: { value: 'https://example.test/other' } });
++    await screen.findByTestId('webhook-test-needs-save');
++    expect(button().disabled).toBe(true);
++    fireEvent.click(button());
++    expect(mocks.fetchFn.mock.calls.some(([u]) => String(u).startsWith('/webhooks/test-ping'))).toBe(false);
++    fireEvent.change(input, { target: { value: 'https://example.test/hook' } });
++    await waitFor(() => expect(button().disabled).toBe(false));
++    expect(screen.queryByTestId('webhook-test-needs-save')).toBeNull();
++  });
+ });
+--- a/apps/frontend/src/components/webhooks/webhooks.tsx
++++ b/apps/frontend/src/components/webhooks/webhooks.tsx
+@@ -220,7 +220,7 @@
+ 
+           <div className="flex gap-[10px] mt-[24px]">
+             <Button type="submit">{t('save', 'Save')}</Button>
+-            <Button type="button" secondary onClick={testWebhook} disabled={!data?.id || !url || testing}>
++            <Button type="button" secondary onClick={testWebhook} disabled={!data?.id || !url || testing || (!!data?.url && url !== data.url)}>
+               {testing ? t('testing', 'Testing...') : t('test_webhook', 'Test Webhook')}
+             </Button>
+           </div>
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+@@ -7183,6 +7183,8 @@
+   "remote_delete_needs_attention": "بعض عمليات الحذف على المنصات تحتاج اهتمامًا",
+   "remote_delete_request_failed": "تعذر بدء الحذف. قم بتحديث قائمة القنوات وحاول مرة أخرى.",
+   "remote_delete_unavailable_explanation": "الحذف من المنصات غير متاح لهذه المجموعة. لا يزال بإمكانك إزالتها من Postmill فقط.",
++  "remote_delete_needs_approval_status": "يحتاج إلى موافقة",
++  "remote_delete_group_native_only": "الحذف من كل مكان غير متاح لهذه المجموعة. يمكنك حذف منشور واحد من منصته باستخدام زر «حذف من» أعلاه (يطلب موافقتك)، أو إزالته من SmartSocial فقط.",
+   "retry_failed_deletions": "إعادة محاولة عمليات الحذف الفاشلة",
+   "partially_deleted": "تم الحذف جزئيًا",
+   "not_deleted": "لم يُحذف",
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+@@ -6999,6 +6999,8 @@
+   "remote_delete_needs_attention": "Einige Plattform-Löschungen erfordern Aufmerksamkeit",
+   "remote_delete_request_failed": "Das Löschen konnte nicht gestartet werden. Aktualisieren Sie die Kanalliste und versuchen Sie es erneut.",
+   "remote_delete_unavailable_explanation": "Das Löschen von Plattformen ist für diese Gruppe nicht verfügbar. Sie können sie weiterhin nur aus Postmill entfernen.",
++  "remote_delete_needs_approval_status": "Benötigt Freigabe",
++  "remote_delete_group_native_only": "Überall löschen ist für diese Gruppe nicht verfügbar. Du kannst einen Beitrag über die Schaltfläche „Löschen von“ oben von seiner Plattform löschen (sie fragt nach deiner Freigabe) oder ihn nur aus SmartSocial entfernen.",
+   "retry_failed_deletions": "Fehlgeschlagene Löschungen wiederholen",
+   "partially_deleted": "Teilweise gelöscht",
+   "not_deleted": "Nicht gelöscht",
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+@@ -6131,6 +6131,8 @@
+   "remote_delete_needs_attention": "Some platform deletions need attention",
+   "remote_delete_request_failed": "The deletion could not be started. Refresh the channel list and try again.",
+   "remote_delete_unavailable_explanation": "Delete from platforms is unavailable for this group. You can still remove it from Postmill only.",
++  "remote_delete_needs_approval_status": "Needs approval",
++  "remote_delete_group_native_only": "Delete everywhere is not available for this group. You can delete one post from its platform with the Delete from button above (it asks for your approval), or remove it from SmartSocial only.",
+   "retry_failed_deletions": "Retry failed deletions",
+   "partially_deleted": "Partially deleted",
+   "not_deleted": "Not deleted",
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+@@ -7006,6 +7006,8 @@
+   "remote_delete_needs_attention": "Algunas eliminaciones en plataformas necesitan atención",
+   "remote_delete_request_failed": "No se pudo iniciar la eliminación. Actualice la lista de canales e inténtelo de nuevo.",
+   "remote_delete_unavailable_explanation": "La eliminación desde plataformas no está disponible para este grupo. Aún puede eliminarla solo de Postmill.",
++  "remote_delete_needs_approval_status": "Requiere aprobación",
++  "remote_delete_group_native_only": "Eliminar en todas partes no está disponible para este grupo. Puedes eliminar una publicación de su plataforma con el botón Eliminar de de arriba (pide tu aprobación) o quitarla solo de SmartSocial.",
+   "retry_failed_deletions": "Reintentar eliminaciones fallidas",
+   "partially_deleted": "Eliminado parcialmente",
+   "not_deleted": "No eliminado",
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+@@ -7006,6 +7006,8 @@
+   "remote_delete_needs_attention": "Certaines suppressions sur plateforme nécessitent votre attention",
+   "remote_delete_request_failed": "La suppression n'a pas pu démarrer. Actualisez la liste des canaux et réessayez.",
+   "remote_delete_unavailable_explanation": "La suppression depuis les plateformes n'est pas disponible pour ce groupe. Vous pouvez toujours la retirer uniquement de Postmill.",
++  "remote_delete_needs_approval_status": "Approbation requise",
++  "remote_delete_group_native_only": "La suppression partout n’est pas disponible pour ce groupe. Tu peux supprimer une publication de sa plateforme avec le bouton Supprimer de ci-dessus (il demande ton approbation), ou la retirer de SmartSocial uniquement.",
+   "retry_failed_deletions": "Réessayer les suppressions échouées",
+   "partially_deleted": "Partiellement supprimé",
+   "not_deleted": "Non supprimé",
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+@@ -6999,6 +6999,8 @@
+   "remote_delete_needs_attention": "Beberapa penghapusan platform memerlukan perhatian",
+   "remote_delete_request_failed": "Penghapusan tidak dapat dimulai. Segarkan daftar kanal dan coba lagi.",
+   "remote_delete_unavailable_explanation": "Penghapusan dari platform tidak tersedia untuk grup ini. Anda masih dapat menghapusnya hanya dari Postmill.",
++  "remote_delete_needs_approval_status": "Perlu persetujuan",
++  "remote_delete_group_native_only": "Hapus di mana saja tidak tersedia untuk grup ini. Kamu dapat menghapus satu postingan dari platformnya dengan tombol Hapus dari di atas (meminta persetujuanmu), atau menghapusnya dari SmartSocial saja.",
+   "retry_failed_deletions": "Coba lagi penghapusan yang gagal",
+   "partially_deleted": "Dihapus sebagian",
+   "not_deleted": "Tidak dihapus",
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+@@ -7006,6 +7006,8 @@
+   "remote_delete_needs_attention": "Alcune eliminazioni dalla piattaforma richiedono attenzione",
+   "remote_delete_request_failed": "Impossibile avviare l'eliminazione. Aggiorna l'elenco dei canali e riprova.",
+   "remote_delete_unavailable_explanation": "L'eliminazione dalle piattaforme non è disponibile per questo gruppo. Puoi comunque rimuoverlo solo da Postmill.",
++  "remote_delete_needs_approval_status": "Richiede approvazione",
++  "remote_delete_group_native_only": "Elimina ovunque non è disponibile per questo gruppo. Puoi eliminare un post dalla sua piattaforma con il pulsante Elimina da qui sopra (chiede la tua approvazione) oppure rimuoverlo solo da SmartSocial.",
+   "retry_failed_deletions": "Riprova le eliminazioni fallite",
+   "partially_deleted": "Eliminato parzialmente",
+   "not_deleted": "Non eliminato",
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+@@ -6999,6 +6999,8 @@
+   "remote_delete_needs_attention": "一部のプラットフォーム削除に注意が必要です",
+   "remote_delete_request_failed": "削除を開始できませんでした。チャンネル一覧を更新して再試行してください。",
+   "remote_delete_unavailable_explanation": "このグループではプラットフォームからの削除は利用できません。Postmillのみから削除することは可能です。",
++  "remote_delete_needs_approval_status": "承認が必要",
++  "remote_delete_group_native_only": "このグループでは「すべてから削除」は利用できません。上の「削除」ボタンで、1件の投稿をそのプラットフォームから削除できます（承認が求められます）。または SmartSocial からのみ削除できます。",
+   "retry_failed_deletions": "失敗した削除を再試行",
+   "partially_deleted": "部分的に削除済み",
+   "not_deleted": "未削除",
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+@@ -6999,6 +6999,8 @@
+   "remote_delete_needs_attention": "일부 플랫폼 삭제에 주의가 필요합니다",
+   "remote_delete_request_failed": "삭제를 시작할 수 없습니다. 채널 목록을 새로고침하고 다시 시도하세요.",
+   "remote_delete_unavailable_explanation": "이 그룹에서는 플랫폼에서 삭제를 사용할 수 없습니다. Postmill에서만 삭제할 수 있습니다.",
++  "remote_delete_needs_approval_status": "승인 필요",
++  "remote_delete_group_native_only": "이 그룹에는 모든 곳에서 삭제를 사용할 수 없습니다. 위의 삭제 버튼으로 게시물 하나를 해당 플랫폼에서 삭제할 수 있으며(승인을 요청합니다), SmartSocial에서만 제거할 수도 있습니다.",
+   "retry_failed_deletions": "실패한 삭제 재시도",
+   "partially_deleted": "부분 삭제됨",
+   "not_deleted": "삭제되지 않음",
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+@@ -6999,6 +6999,8 @@
+   "remote_delete_needs_attention": "Sommige platform-verwijderingen vereisen aandacht",
+   "remote_delete_request_failed": "Het verwijderen kon niet worden gestart. Vernieuw de kanalenlijst en probeer het opnieuw.",
+   "remote_delete_unavailable_explanation": "Verwijderen van platforms is niet beschikbaar voor deze groep. U kunt het nog steeds alleen uit Postmill verwijderen.",
++  "remote_delete_needs_approval_status": "Goedkeuring nodig",
++  "remote_delete_group_native_only": "Overal verwijderen is niet beschikbaar voor deze groep. Je kunt één bericht van het platform verwijderen met de knop Verwijderen van hierboven (die vraagt om je goedkeuring), of het alleen uit SmartSocial verwijderen.",
+   "retry_failed_deletions": "Mislukte verwijderingen opnieuw proberen",
+   "partially_deleted": "Gedeeltelijk verwijderd",
+   "not_deleted": "Niet verwijderd",
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+@@ -7099,6 +7099,8 @@
+   "remote_delete_needs_attention": "Niektóre usunięcia na platformach wymagają uwagi",
+   "remote_delete_request_failed": "Nie można rozpocząć usuwania. Odśwież listę kanałów i spróbuj ponownie.",
+   "remote_delete_unavailable_explanation": "Usuwanie z platform nie jest dostępne dla tej grupy. Nadal możesz usunąć je tylko z Postmill.",
++  "remote_delete_needs_approval_status": "Wymaga zatwierdzenia",
++  "remote_delete_group_native_only": "Usunięcie wszędzie jest niedostępne dla tej grupy. Możesz usunąć jeden post z jego platformy przyciskiem Usuń z powyżej (wymaga Twojego zatwierdzenia) albo usunąć go tylko z SmartSocial.",
+   "retry_failed_deletions": "Ponów nieudane usuwania",
+   "partially_deleted": "Częściowo usunięte",
+   "not_deleted": "Nie usunięte",
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+@@ -7006,6 +7006,8 @@
+   "remote_delete_needs_attention": "Algumas exclusões na plataforma precisam de atenção",
+   "remote_delete_request_failed": "Não foi possível iniciar a exclusão. Atualize a lista de canais e tente novamente.",
+   "remote_delete_unavailable_explanation": "A exclusão das plataformas não está disponível para este grupo. Você ainda pode removê-la apenas do Postmill.",
++  "remote_delete_needs_approval_status": "Precisa de aprovação",
++  "remote_delete_group_native_only": "Excluir em todos os lugares não está disponível para este grupo. Você pode excluir uma publicação da plataforma dela com o botão Excluir de acima (ele pede a sua aprovação) ou removê-la somente do SmartSocial.",
+   "retry_failed_deletions": "Tentar novamente as exclusões com falha",
+   "partially_deleted": "Parcialmente excluído",
+   "not_deleted": "Não excluído",
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+@@ -7091,6 +7091,8 @@
+   "remote_delete_needs_attention": "Некоторым удалениям на платформах требуется внимание",
+   "remote_delete_request_failed": "Не удалось начать удаление. Обновите список каналов и повторите попытку.",
+   "remote_delete_unavailable_explanation": "Удаление с платформ недоступно для этой группы. Вы всё ещё можете удалить её только из Postmill.",
++  "remote_delete_needs_approval_status": "Требуется подтверждение",
++  "remote_delete_group_native_only": "Удаление везде недоступно для этой группы. Вы можете удалить одну публикацию с её платформы кнопкой «Удалить из» выше (она запрашивает ваше подтверждение) или убрать её только из SmartSocial.",
+   "retry_failed_deletions": "Повторить неудавшиеся удаления",
+   "partially_deleted": "Частично удалено",
+   "not_deleted": "Не удалено",
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+@@ -6999,6 +6999,8 @@
+   "remote_delete_needs_attention": "Bazı platform silme işlemleri dikkat gerektiriyor",
+   "remote_delete_request_failed": "Silme işlemi başlatılamadı. Kanal listesini yenileyin ve tekrar deneyin.",
+   "remote_delete_unavailable_explanation": "Bu grup için platformlardan silme kullanılamıyor. Yine de yalnızca Postmill'den kaldırabilirsiniz.",
++  "remote_delete_needs_approval_status": "Onay gerekir",
++  "remote_delete_group_native_only": "Bu grup için her yerden silme kullanılamıyor. Yukarıdaki Şuradan sil düğmesiyle bir gönderiyi platformundan silebilirsin (onayını ister) ya da yalnızca SmartSocial'dan kaldırabilirsin.",
+   "retry_failed_deletions": "Başarısız silme işlemlerini tekrar dene",
+   "partially_deleted": "Kısmen silindi",
+   "not_deleted": "Silinmedi",
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+@@ -6999,6 +6999,8 @@
+   "remote_delete_needs_attention": "Một số lần xóa trên nền tảng cần được chú ý",
+   "remote_delete_request_failed": "Không thể bắt đầu xóa. Làm mới danh sách kênh và thử lại.",
+   "remote_delete_unavailable_explanation": "Không thể xóa khỏi các nền tảng cho nhóm này. Bạn vẫn có thể xóa khỏi Postmill.",
++  "remote_delete_needs_approval_status": "Cần phê duyệt",
++  "remote_delete_group_native_only": "Không thể xóa ở mọi nơi cho nhóm này. Bạn có thể xóa một bài đăng khỏi nền tảng của nó bằng nút Xóa khỏi ở trên (nút này yêu cầu bạn phê duyệt), hoặc chỉ gỡ nó khỏi SmartSocial.",
+   "retry_failed_deletions": "Thử lại các lần xóa không thành công",
+   "partially_deleted": "Đã xóa một phần",
+   "not_deleted": "Chưa xóa",
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+@@ -6999,6 +6999,8 @@
+   "remote_delete_needs_attention": "部分平台删除需要关注",
+   "remote_delete_request_failed": "无法开始删除。请刷新频道列表后重试。",
+   "remote_delete_unavailable_explanation": "此分组暂不支持从平台删除。您仍可以仅从 Postmill 移除。",
++  "remote_delete_needs_approval_status": "需要批准",
++  "remote_delete_group_native_only": "此分组不支持“在所有位置删除”。你可以使用上方的“从…删除”按钮从其平台删除一篇帖子（会请求你的批准），或仅从 SmartSocial 中移除。",
+   "retry_failed_deletions": "重试失败的删除",
+   "partially_deleted": "部分删除",
+   "not_deleted": "未删除",

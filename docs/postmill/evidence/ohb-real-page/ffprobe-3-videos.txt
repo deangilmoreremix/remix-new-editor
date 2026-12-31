@@ -1,0 +1,12 @@
+== rig/run/muapi-files/0019-bjxe-mxwcy0C0j5mU-row1-16x9.mp4
+stream|codec_name=h264|codec_type=video|width=1920|height=1080|pix_fmt=yuvj420p|r_frame_rate=30/1|duration=5.000000
+stream|codec_name=opus|codec_type=audio|sample_rate=48000|channels=2|r_frame_rate=0/0|duration=5.013500
+decode errors: 0
+== rig/run/muapi-files/0020-bjxe-mxwcy0C0j5mU-row2-16x9.mp4
+stream|codec_name=h264|codec_type=video|width=1920|height=1080|pix_fmt=yuvj420p|r_frame_rate=30/1|duration=5.000000
+stream|codec_name=opus|codec_type=audio|sample_rate=48000|channels=2|r_frame_rate=0/0|duration=5.013500
+decode errors: 0
+== rig/run/muapi-files/0021-bjxe-mxwcy0C0j5mU-row3-16x9.mp4
+stream|codec_name=h264|codec_type=video|width=1920|height=1080|pix_fmt=yuvj420p|r_frame_rate=30/1|duration=5.000000
+stream|codec_name=opus|codec_type=audio|sample_rate=48000|channels=2|r_frame_rate=0/0|duration=5.013500
+decode errors: 0

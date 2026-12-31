@@ -1,0 +1,24 @@
+# PUB-02 patch-0009 specs (per file: passed/total), run in a fresh patched copy (vendor/postmill + patches 0001..0009 + brand layer)
+# real throwaway Postgres 16 for the *.realdb.spec.ts files; the Bluesky network is always a fake or the local STUB, never bsky.social
+## libraries/providers (bluesky)
+libraries/providers/bluesky/src/v1/bluesky.post.int-spec.ts                                                    1/1
+libraries/providers/bluesky/src/v1/security.spec.ts                                                            57/57
+libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts                                             42/42
+libraries/providers/bluesky/src/v1/social.adapter.spec.ts                                                      10/10
+TOTAL 110 passed, 0 failed, 0 skipped, files 18/18
+## libraries/nestjs-libraries
+libraries/nestjs-libraries/src/integrations/integration.manager.cache.spec.ts                                  3/3
+libraries/nestjs-libraries/src/integrations/integration.manager.external-details.spec.ts                       4/4
+libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts                                        75/75
+libraries/nestjs-libraries/src/integrations/social/bluesky.provider.spec.ts                                    14/14
+libraries/nestjs-libraries/src/integrations/social/providers.deep3.spec.ts                                     157/157
+libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts                          17/17
+libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts                         19/19
+libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.bluesky.spec.ts                    7/7
+libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.realdb.spec.ts                     8/8
+libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts                    33/33
+TOTAL 337 passed, 0 failed, 0 skipped, files 58/58
+## apps/backend
+apps/backend/src/smartvideo-native-gate.spec.ts                                                                13/13
+apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts                                                    4/4
+TOTAL 17 passed, 0 failed, 0 skipped, files 6/6

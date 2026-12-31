@@ -1,0 +1,1934 @@
+diff -ruN a/apps/backend/src/api/routes/account-deletion.host-managed.spec.ts b/apps/backend/src/api/routes/account-deletion.host-managed.spec.ts
+--- a/apps/backend/src/api/routes/account-deletion.host-managed.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/account-deletion.host-managed.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,20 @@
++import 'reflect-metadata';
++import { describe, expect, it } from 'vitest';
++import { readFileSync } from 'node:fs';
++import { GUARDS_METADATA } from '@nestjs/common/constants';
++import { SsoHostManagedAccountGuard } from '@postmill-ai/nestjs-libraries/smartvideo/org-settings/org-settings.guard';
++import { OrganizationsController } from './organizations.controller';
++
++// SmartVideo patch 0111: with SMARTVIDEO_SSO=1 the account belongs to the SmartVideo host app, so both ways to delete it through Postmill's
++// own API (the organization and the signed-in user) are refused with an honest reason. Off by default.
++describe('account deletion is host managed under SSO (patch 0111)', () => {
++  it('DELETE /organizations/:id carries the guard', () => {
++    const guards = (Reflect.getMetadata(GUARDS_METADATA, OrganizationsController.prototype.deleteOrganization) ?? []) as unknown[];
++    expect(guards).toContain(SsoHostManagedAccountGuard);
++  });
++
++  it('DELETE /user/me carries the guard (checked in the source: the users controller pulls native modules this spec does not need)', () => {
++    const src = readFileSync(new URL('./users.controller.ts', import.meta.url), 'utf8');
++    expect(src).toMatch(/@UseGuards\(SsoHostManagedAccountGuard\)\s*\n\s*@Delete\('\/me'\)/);
++  });
++});
+diff -ruN a/apps/backend/src/api/routes/calendar-share.controller.spec.ts b/apps/backend/src/api/routes/calendar-share.controller.spec.ts
+--- a/apps/backend/src/api/routes/calendar-share.controller.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/calendar-share.controller.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -19,11 +19,16 @@
+     controller = new CalendarShareController(service as any);
+   });
+ 
+-  it.each(['getShare', 'saveShare', 'disableShare'] as const)(
+-    'requires posts:update, Pro+ campaign entitlement, and no-store for %s',
+-    (method) => {
++  it.each([
++    // patch 0111: reading, creating and revoking a logged-out link are workspace-admin actions
++    ['getShare', { resource: 'organization', action: 'update' }],
++    ['saveShare', { resource: 'organization', action: 'update' }],
++    ['disableShare', { resource: 'organization', action: 'update' }],
++  ] as const)(
++    'requires the expected permission, Pro+ campaign entitlement, and no-store for %s',
++    (method, permission) => {
+       expect(Reflect.getMetadata(REQUIRE_PERMISSION_KEY, CalendarShareController.prototype[method]))
+-        .toEqual({ resource: 'posts', action: 'update' });
++        .toEqual(permission);
+       expect(Reflect.getMetadata(CHECK_POLICIES_KEY, CalendarShareController.prototype[method]))
+         .toEqual([[AuthorizationActions.Update, Sections.CAMPAIGNS]]);
+       expect(Reflect.getMetadata(HEADERS_METADATA, CalendarShareController.prototype[method]))
+diff -ruN a/apps/backend/src/api/routes/calendar-share.controller.ts b/apps/backend/src/api/routes/calendar-share.controller.ts
+--- a/apps/backend/src/api/routes/calendar-share.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/calendar-share.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,4 +1,5 @@
+ import { Body, Controller, Delete, Get, Header, Put, Query, UseGuards } from '@nestjs/common';
++import { Throttle } from '@nestjs/throttler';
+ import { ApiTags } from '@nestjs/swagger';
+ import { CalendarShareSwitchGuard } from '@postmill-ai/nestjs-libraries/smartvideo/calendar-share.switch';
+ import type { Organization } from '@prisma/client';
+@@ -22,26 +23,30 @@
+ export class CalendarShareController {
+   constructor(private readonly _shareService: CalendarShareService) {}
+ 
++  // SMARTVIDEO (patch 0111): reading the link returns the live token, so it is a workspace-admin action like creating and revoking it.
+   @Get()
+   @Header('Cache-Control', 'private, no-store')
+   @CheckPolicies([AuthorizationActions.Update, Sections.CAMPAIGNS])
+-  @RequirePermission('posts', 'update')
++  @RequirePermission('organization', 'update')
+   getShare(@GetOrgFromRequest() org: Organization, @Query() query: CalendarShareTargetDto) {
+     return this._shareService.getShare(org.id, query);
+   }
+ 
++  // Creating, changing and revoking a logged-out link: `organization:update` (owner and admin roles), rate limited per caller.
+   @Put()
+   @Header('Cache-Control', 'private, no-store')
++  @Throttle({ default: { limit: 20, ttl: 60000 } })
+   @CheckPolicies([AuthorizationActions.Update, Sections.CAMPAIGNS])
+-  @RequirePermission('posts', 'update')
++  @RequirePermission('organization', 'update')
+   saveShare(@GetOrgFromRequest() org: Organization, @Body() body: UpdateCalendarShareDto) {
+     return this._shareService.saveShare(org.id, body);
+   }
+ 
+   @Delete()
+   @Header('Cache-Control', 'private, no-store')
++  @Throttle({ default: { limit: 20, ttl: 60000 } })
+   @CheckPolicies([AuthorizationActions.Update, Sections.CAMPAIGNS])
+-  @RequirePermission('posts', 'update')
++  @RequirePermission('organization', 'update')
+   disableShare(@GetOrgFromRequest() org: Organization, @Query() query: CalendarShareTargetDto) {
+     return this._shareService.disableShare(org.id, query);
+   }
+diff -ruN a/apps/backend/src/api/routes/campaigns.controller.ts b/apps/backend/src/api/routes/campaigns.controller.ts
+--- a/apps/backend/src/api/routes/campaigns.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/campaigns.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -12,7 +12,9 @@
+   Query,
+   Res,
+   StreamableFile,
++  UseGuards,
+ } from '@nestjs/common';
++import { CalendarShareSwitchGuard } from '@postmill-ai/nestjs-libraries/smartvideo/calendar-share.switch';
+ import { Organization, User } from '@prisma/client';
+ import { Response } from 'express';
+ import dayjs from 'dayjs';
+@@ -356,6 +358,8 @@
+     return result;
+   }
+ 
++  // SMARTVIDEO (patch 0111): link management follows the share switch, so no link is minted that answers 404.
++  @UseGuards(CalendarShareSwitchGuard)
+   @Post('/:id/share')
+   @RequirePermission('posts', 'update')
+   @CheckPolicies([AuthorizationActions.Update, Sections.POSTS_PER_MONTH])
+@@ -366,6 +370,8 @@
+     return this._campaignsService.mintShareToken(id, org.id);
+   }
+ 
++  // SMARTVIDEO (patch 0111): link management follows the share switch, so no link is minted that answers 404.
++  @UseGuards(CalendarShareSwitchGuard)
+   @Delete('/:id/share')
+   @RequirePermission('posts', 'update')
+   @CheckPolicies([AuthorizationActions.Update, Sections.POSTS_PER_MONTH])
+diff -ruN a/apps/backend/src/api/routes/design-share.controller.ts b/apps/backend/src/api/routes/design-share.controller.ts
+--- a/apps/backend/src/api/routes/design-share.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/design-share.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -8,11 +8,13 @@
+   ParseIntPipe,
+   Put,
+   Res,
++  UseGuards,
+ } from '@nestjs/common';
+ import { ApiTags } from '@nestjs/swagger';
+ import type { Organization } from '@prisma/client';
+ import type { Response } from 'express';
+ import { GetOrgFromRequest } from '@postmill-ai/nestjs-libraries/user/org.from.request';
++import { CalendarShareSwitchGuard } from '@postmill-ai/nestjs-libraries/smartvideo/calendar-share.switch';
+ import { DesignShareService } from '@postmill-ai/nestjs-libraries/database/prisma/design/design-share.service';
+ import { UpdateDesignShareDto } from '@postmill-ai/nestjs-libraries/dtos/design/design-share.dto';
+ import { CheckPolicies } from '@postmill-ai/backend/services/auth/permissions/permissions.ability';
+@@ -27,6 +29,8 @@
+ export class DesignShareController {
+   constructor(private readonly _shareService: DesignShareService) {}
+ 
++  // SMARTVIDEO (patch 0111): link management follows the share switch, so no link is minted that answers 404.
++  @UseGuards(CalendarShareSwitchGuard)
+   @Get('/:id/share')
+   @Header('Cache-Control', 'private, no-store')
+   @CheckPolicies([AuthorizationActions.Update, Sections.MEDIA])
+@@ -35,6 +39,8 @@
+     return this._shareService.getShare(org.id, id);
+   }
+ 
++  // SMARTVIDEO (patch 0111): link management follows the share switch, so no link is minted that answers 404.
++  @UseGuards(CalendarShareSwitchGuard)
+   @Put('/:id/share')
+   @Header('Cache-Control', 'private, no-store')
+   @CheckPolicies([AuthorizationActions.Update, Sections.MEDIA])
+@@ -47,6 +53,8 @@
+     return this._shareService.saveShare(org.id, id, body);
+   }
+ 
++  // SMARTVIDEO (patch 0111): link management follows the share switch, so no link is minted that answers 404.
++  @UseGuards(CalendarShareSwitchGuard)
+   @Delete('/:id/share')
+   @CheckPolicies([AuthorizationActions.Update, Sections.MEDIA])
+   @RequirePermission('media', 'update')
+diff -ruN a/apps/backend/src/api/routes/organizations.controller.ts b/apps/backend/src/api/routes/organizations.controller.ts
+--- a/apps/backend/src/api/routes/organizations.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/organizations.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -3,12 +3,14 @@
+   Delete,
+   ForbiddenException,
+   Param,
++  UseGuards,
+ } from '@nestjs/common';
+ import { ApiTags } from '@nestjs/swagger';
+ import { Organization, User } from '@prisma/client';
+ import { GetUserFromRequest } from '@postmill-ai/nestjs-libraries/user/user.from.request';
+ import { GetOrgFromRequest } from '@postmill-ai/nestjs-libraries/user/org.from.request';
+ import { RequirePermission } from '@postmill-ai/backend/services/auth/rbac/require-permission.decorator';
++import { SsoHostManagedAccountGuard } from '@postmill-ai/nestjs-libraries/smartvideo/org-settings/org-settings.guard';
+ import { DeletionService } from '@postmill-ai/nestjs-libraries/database/prisma/users/deletion.service';
+ 
+ @ApiTags('Organizations')
+@@ -26,6 +28,8 @@
+    * they are currently acting in — we assert `:id` matches it to stop an owner of
+    * org A from deleting org B by id.
+    */
++  // SMARTVIDEO (patch 0111): with SMARTVIDEO_SSO=1 the account is the host's; deleting it is done there.
++  @UseGuards(SsoHostManagedAccountGuard)
+   @Delete('/:id')
+   @RequirePermission('organization', 'delete')
+   async deleteOrganization(
+diff -ruN a/apps/backend/src/api/routes/users.controller.ts b/apps/backend/src/api/routes/users.controller.ts
+--- a/apps/backend/src/api/routes/users.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/users.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -17,6 +17,7 @@
+ } from '@nestjs/common';
+ import { Throttle } from '@nestjs/throttler';
+ import { SsoNativeAuthDisabledGuard, ssoEnabled } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
++import { SsoHostManagedAccountGuard } from '@postmill-ai/nestjs-libraries/smartvideo/org-settings/org-settings.guard';
+ import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
+ import { GetUserFromRequest, GetActorFromRequest } from '@postmill-ai/nestjs-libraries/user/user.from.request';
+ import { sign } from 'jsonwebtoken';
+@@ -597,6 +598,8 @@
+ 
+   // GDPR erasure (I1): self-service account deletion. Deletes the user, the orgs they
+   // solely own, and all owned children. Auth-only (self) + tight throttle.
++  // SMARTVIDEO (patch 0111): with SMARTVIDEO_SSO=1 the account is the host's; deleting it is done there.
++  @UseGuards(SsoHostManagedAccountGuard)
+   @Delete('/me')
+   @Throttle({ default: { limit: 3, ttl: 60000 } })
+   async deleteMe(
+diff -ruN a/apps/backend/src/public-api/routes/public-route-inventory.spec.ts b/apps/backend/src/public-api/routes/public-route-inventory.spec.ts
+--- a/apps/backend/src/public-api/routes/public-route-inventory.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/public-api/routes/public-route-inventory.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,114 @@
++import 'reflect-metadata';
++import { afterEach, describe, expect, it } from 'vitest';
++import { readdirSync, readFileSync, statSync } from 'node:fs';
++import { join, relative } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { NotFoundException } from '@nestjs/common';
++import { GUARDS_METADATA, METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
++import { RequestMethod } from '@nestjs/common';
++import {
++  CalendarShareSwitchGuard,
++  CALENDAR_SHARE_ENV,
++} from '@postmill-ai/nestjs-libraries/smartvideo/calendar-share.switch';
++import { PUBLIC_ROUTE_INVENTORY } from '@postmill-ai/nestjs-libraries/smartvideo/sharing/public-share';
++import { PublicCalendarShareController } from './public.calendar-share.controller';
++import { PublicAnalyticsController } from './public.analytics.controller';
++import { PublicCampaignController } from './public.campaign.controller';
++import { PublicDesignShareController } from './public.design-share.controller';
++import { CalendarShareController } from '@postmill-ai/backend/api/routes/calendar-share.controller';
++import { CampaignsController } from '@postmill-ai/backend/api/routes/campaigns.controller';
++import { DesignShareController } from '@postmill-ai/backend/api/routes/design-share.controller';
++import { PublicAnalyticsV1Controller } from './v1/public.analytics.v1.controller';
++
++// SMARTVIDEO PUBLIC ROUTE INVENTORY (carried patch 0111). Every unauthenticated route family is listed in PUBLIC_ROUTE_INVENTORY with its
++// protection, and this spec fails if a new `@Controller('/public...` appears that is not listed, if a share family loses the switch guard,
++// or if a share route loses its rate limit. docs/postmill/PUBLISHING_ARCHITECTURE.md section 18 marks a row verified only because of this file.
++const srcRoot = fileURLToPath(new URL('../../', import.meta.url)); // apps/backend/src
++
++const walk = (dir: string): string[] =>
++  readdirSync(dir).flatMap((name) => {
++    const p = join(dir, name);
++    if (statSync(p).isDirectory()) return name === 'node_modules' ? [] : walk(p);
++    return p.endsWith('.ts') && !/\.(spec|int-spec|test)\.ts$/.test(p) ? [p] : [];
++  });
++
++const guardsOf = (target: object): unknown[] => (Reflect.getMetadata(GUARDS_METADATA, target) ?? []) as unknown[];
++const routesOf = (ctrl: { prototype: object }) =>
++  Object.getOwnPropertyNames(ctrl.prototype)
++    .filter((n) => n !== 'constructor' && typeof (ctrl.prototype as any)[n] === 'function')
++    .map((n) => {
++      const fn = (ctrl.prototype as any)[n];
++      return { name: n, fn, method: Reflect.getMetadata(METHOD_METADATA, fn) as number | undefined, path: Reflect.getMetadata(PATH_METADATA, fn) as string | undefined };
++    })
++    .filter((r) => r.method !== undefined);
++
++describe('public route inventory', () => {
++  afterEach(() => { delete process.env[CALENDAR_SHARE_ENV]; });
++
++  it('lists every controller under /public and nothing that does not exist', () => {
++    const found = new Map<string, string>();
++    for (const file of walk(srcRoot)) {
++      const text = readFileSync(file, 'utf8');
++      for (const m of text.matchAll(/@Controller\(\s*['"`](\/public[^'"`]*)['"`]\s*\)[\s\S]{0,500}?export class (\w+)/g)) {
++        found.set(m[2], `${m[1]}|${relative(srcRoot, file)}`);
++      }
++    }
++    const listed = new Map(PUBLIC_ROUTE_INVENTORY.map((e) => [e.controller, `${e.prefix}|${e.file}`]));
++    expect([...found.entries()].sort()).toEqual([...listed.entries()].sort());
++  });
++
++  it('every logged-out share family (calendar, analytics report, campaign report, design preview) is behind the one switch', () => {
++    const shareControllers = [PublicCalendarShareController, PublicAnalyticsController, PublicCampaignController, PublicDesignShareController];
++    for (const c of shareControllers) expect(guardsOf(c), c.name).toContain(CalendarShareSwitchGuard);
++    const entries = PUBLIC_ROUTE_INVENTORY.filter((e) => e.protection === 'share-token');
++    expect(entries.map((e) => e.controller).sort()).toEqual(shareControllers.map((c) => c.name).sort());
++    for (const e of PUBLIC_ROUTE_INVENTORY) expect(e.switchGuarded, e.controller).toBe(e.protection === 'share-token');
++  });
++
++  it('the member-side link management of every family answers 404 when the switch is off (no dead link is ever minted)', () => {
++    expect(guardsOf(CalendarShareController)).toContain(CalendarShareSwitchGuard);
++    for (const [ctrl, names] of [
++      [CampaignsController, ['enableShare', 'disableShare']],
++      [DesignShareController, ['getShare', 'saveShare', 'disableShare']],
++      [PublicAnalyticsV1Controller, ['getShare', 'mintShare', 'disableShare']],
++    ] as const) {
++      for (const n of names) expect(guardsOf((ctrl.prototype as any)[n]), `${ctrl.name}.${n}`).toContain(CalendarShareSwitchGuard);
++    }
++    // the designer's own team preview is NOT a link and must stay reachable with the switch off
++    expect(guardsOf(DesignShareController.prototype.getTeamPreview)).not.toContain(CalendarShareSwitchGuard);
++    expect(guardsOf(DesignShareController.prototype.renderTeamPreview)).not.toContain(CalendarShareSwitchGuard);
++  });
++
++  it('the guard is closed by default, open only for the exact value 1', () => {
++    const guard = new CalendarShareSwitchGuard();
++    expect(() => guard.canActivate()).toThrow(NotFoundException);
++    process.env[CALENDAR_SHARE_ENV] = 'true';
++    expect(() => guard.canActivate()).toThrow(NotFoundException);
++    process.env[CALENDAR_SHARE_ENV] = '1';
++    expect(guard.canActivate()).toBe(true);
++  });
++
++  it('every route of every logged-out share controller carries its own rate limit', () => {
++    for (const c of [PublicCalendarShareController, PublicAnalyticsController, PublicCampaignController, PublicDesignShareController]) {
++      const routes = routesOf(c);
++      expect(routes.length, c.name).toBeGreaterThan(0);
++      for (const r of routes) expect(Reflect.getMetadata('THROTTLER:LIMITdefault', r.fn), `${c.name}.${r.name}`).toBeGreaterThan(0);
++    }
++  });
++
++  it('the calendar link has exactly one read route and two review notes, and no route that can publish or schedule', () => {
++    const routes = routesOf(PublicCalendarShareController).map((r) => `${RequestMethod[r.method!]} ${r.path}`).sort();
++    expect(routes).toEqual([
++      'GET /:token',
++      'POST /:token/posts/:reference/approve',
++      'POST /:token/posts/:reference/request-changes',
++    ]);
++    for (const r of routes) expect(r).not.toMatch(/publish|schedule|post-now|plan|delete|connect/i);
++  });
++
++  it('the share management routes are admin-only where the link is the calendar', () => {
++    const src = readFileSync(join(srcRoot, 'api/routes/calendar-share.controller.ts'), 'utf8');
++    expect((src.match(/@RequirePermission\('organization', 'update'\)/g) ?? []).length).toBe(3);
++    expect(src).not.toMatch(/@RequirePermission\('posts'/);
++  });
++});
+diff -ruN a/apps/backend/src/public-api/routes/public.analytics.controller.ts b/apps/backend/src/public-api/routes/public.analytics.controller.ts
+--- a/apps/backend/src/public-api/routes/public.analytics.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/public-api/routes/public.analytics.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,10 +1,13 @@
+-import { Controller, Get, NotFoundException, Param } from '@nestjs/common';
++import { Controller, Get, NotFoundException, Param, UseGuards } from '@nestjs/common';
+ import { Throttle } from '@nestjs/throttler';
++import { CalendarShareSwitchGuard } from '@postmill-ai/nestjs-libraries/smartvideo/calendar-share.switch';
+ import { AnalyticsShareService } from '@postmill-ai/nestjs-libraries/analytics/analytics-share.service';
+ 
+ // 7.6 — public, unauthenticated org-level analytics share report. Mirrors
+ // PublicCampaignController: resolve the token → enabled share, compute the
+ // explicit-whitelist report, 404 on unknown/disabled/rotated tokens.
++// SMARTVIDEO (patch 0111): 404 unless SMARTVIDEO_CALENDAR_SHARE=1, like every other logged-out link.
++@UseGuards(CalendarShareSwitchGuard)
+ @Controller('/public/analytics-report')
+ export class PublicAnalyticsController {
+   constructor(private _shareService: AnalyticsShareService) {}
+diff -ruN a/apps/backend/src/public-api/routes/public.campaign.controller.ts b/apps/backend/src/public-api/routes/public.campaign.controller.ts
+--- a/apps/backend/src/public-api/routes/public.campaign.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/public-api/routes/public.campaign.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,10 +1,13 @@
+-import { Controller, Get, NotFoundException, Param } from '@nestjs/common';
++import { Controller, Get, NotFoundException, Param, UseGuards } from '@nestjs/common';
+ import { Throttle } from '@nestjs/throttler';
++import { CalendarShareSwitchGuard } from '@postmill-ai/nestjs-libraries/smartvideo/calendar-share.switch';
+ import {
+   CampaignReportService,
+   CampaignReportAnalytics,
+ } from '@postmill-ai/nestjs-libraries/database/prisma/campaigns/campaign-report.service';
+ 
++// SMARTVIDEO (patch 0111): 404 unless SMARTVIDEO_CALENDAR_SHARE=1, like every other logged-out link.
++@UseGuards(CalendarShareSwitchGuard)
+ @Controller('/public/campaign-report')
+ export class PublicCampaignController {
+   constructor(private _reportService: CampaignReportService) {}
+diff -ruN a/apps/backend/src/public-api/routes/public.design-share.controller.ts b/apps/backend/src/public-api/routes/public.design-share.controller.ts
+--- a/apps/backend/src/public-api/routes/public.design-share.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/public-api/routes/public.design-share.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -7,10 +7,12 @@
+   ParseIntPipe,
+   Post,
+   Res,
++  UseGuards,
+ } from '@nestjs/common';
+ import { Throttle } from '@nestjs/throttler';
+ import { ApiTags } from '@nestjs/swagger';
+ import type { Response } from 'express';
++import { CalendarShareSwitchGuard } from '@postmill-ai/nestjs-libraries/smartvideo/calendar-share.switch';
+ import { DesignShareService } from '@postmill-ai/nestjs-libraries/database/prisma/design/design-share.service';
+ import {
+   ApproveDesignShareDto,
+@@ -18,6 +20,8 @@
+ } from '@postmill-ai/nestjs-libraries/dtos/design/design-share.dto';
+ 
+ @ApiTags('Public design sharing')
++// SMARTVIDEO (patch 0111): 404 unless SMARTVIDEO_CALENDAR_SHARE=1, like every other logged-out link.
++@UseGuards(CalendarShareSwitchGuard)
+ @Controller('/public/design-share')
+ export class PublicDesignShareController {
+   constructor(private readonly _shareService: DesignShareService) {}
+diff -ruN a/apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts b/apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts
+--- a/apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/public-api/routes/v1/public.analytics.v1.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -10,8 +10,10 @@
+   Post,
+   Put,
+   Query,
++  UseGuards,
+   Res,
+ } from '@nestjs/common';
++import { CalendarShareSwitchGuard } from '@postmill-ai/nestjs-libraries/smartvideo/calendar-share.switch';
+ import { Throttle } from '@nestjs/throttler';
+ import { ParseCuidPipe } from '@postmill-ai/nestjs-libraries/pipes/parse-cuid.pipe';
+ import { Organization } from '@prisma/client';
+@@ -504,12 +506,16 @@
+   // The GET returns the live share token (= the public link). Reading it is
+   // part of MANAGING sharing, so it carries the same gate as mint/disable —
+   // a viewer-role member shouldn't be able to lift the org-wide public link.
++  // SMARTVIDEO (patch 0111): link management follows the share switch, so no link is minted that answers 404.
++  @UseGuards(CalendarShareSwitchGuard)
+   @Get('/share')
+   @RequirePermission('analytics', 'update')
+   async getShare(@GetOrgFromRequest() org: Organization) {
+     return this._shareService.getShare(org.id);
+   }
+ 
++  // SMARTVIDEO (patch 0111): link management follows the share switch, so no link is minted that answers 404.
++  @UseGuards(CalendarShareSwitchGuard)
+   @Post('/share')
+   @CheckIntegratorPolicies([AuthorizationActions.Create, Sections.API])
+   @RequirePermission('analytics', 'update')
+@@ -524,6 +530,8 @@
+     return { token: share.token, enabled: share.enabled, config: share.config };
+   }
+ 
++  // SMARTVIDEO (patch 0111): link management follows the share switch, so no link is minted that answers 404.
++  @UseGuards(CalendarShareSwitchGuard)
+   @Delete('/share')
+   @CheckIntegratorPolicies([AuthorizationActions.Create, Sections.API])
+   @RequirePermission('analytics', 'update')
+diff -ruN a/apps/frontend/src/app/(app)/(site)/settings/account/page.spec.tsx b/apps/frontend/src/app/(app)/(site)/settings/account/page.spec.tsx
+--- a/apps/frontend/src/app/(app)/(site)/settings/account/page.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/app/(app)/(site)/settings/account/page.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,42 @@
++import React from 'react';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { cleanup, render, screen, waitFor } from '@testing-library/react';
++import { SWRConfig } from 'swr';
++
++let role = 'owner';
++let granted: string[] = ['organization:manage'];
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({
++  useFetch: () => async () => ({ ok: true, json: async () => [{ id: 'org-1', name: 'Sunny Bakery' }, { id: 'org-2', name: 'Other' }] }),
++}));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({ useT: () => (_k: string, f: string) => f }));
++vi.mock('@postmill-ai/react/helpers/variable.context', () => ({ useVariables: () => ({ smartvideoSso: true, hostAccountUrl: 'https://smartvid.app' }) }));
++vi.mock('@postmill-ai/frontend/components/layout/user.context', () => ({ useUser: () => ({ orgId: 'org-1' }) }));
++vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({
++  usePermissions: () => ({ isResolved: true, role, hasPermission: (r: string, a: string) => granted.includes(`${r}:${a}`) || granted.includes(`${r}:manage`) }),
++}));
++
++import Page from './page';
++
++const renderPage = () => render(<SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}><Page /></SWRConfig>);
++
++describe('Settings > SmartVideo account (patch 0111)', () => {
++  afterEach(() => { cleanup(); role = 'owner'; granted = ['organization:manage']; });
++
++  it('shows the current workspace name read-only, the role, and the host-managed notice with the link back', async () => {
++    renderPage();
++    await waitFor(() => expect(screen.getByTestId('workspace-name').textContent).toBe('Sunny Bakery'));
++    expect(screen.getByTestId('workspace-role').textContent).toBe('owner');
++    expect(screen.getByText('You can change workspace settings and share links.')).toBeTruthy();
++    expect(screen.getByTestId('host-managed-notice')).toBeTruthy();
++    expect((screen.getByTestId('host-account-link') as HTMLAnchorElement).href).toContain('https://smartvid.app');
++    expect(document.querySelectorAll('input, form, textarea, select')).toHaveLength(0);
++  });
++
++  it('tells a non-admin member that only an admin changes workspace settings and share links', async () => {
++    role = 'editor';
++    granted = ['posts:update'];
++    renderPage();
++    await waitFor(() => expect(screen.getByTestId('workspace-name').textContent).toBe('Sunny Bakery'));
++    expect(screen.getByTestId('workspace-edit-note').textContent).toBe('Only a workspace admin can change workspace settings and share links.');
++  });
++});
+diff -ruN a/apps/frontend/src/app/(app)/(site)/settings/account/page.tsx b/apps/frontend/src/app/(app)/(site)/settings/account/page.tsx
+--- a/apps/frontend/src/app/(app)/(site)/settings/account/page.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/app/(app)/(site)/settings/account/page.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,51 @@
++'use client';
++
++import React from 'react';
++import useSWR from 'swr';
++import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { useVariables } from '@postmill-ai/react/helpers/variable.context';
++import { PageHeader } from '@postmill-ai/frontend/components/ui/page-header';
++import { useUser } from '@postmill-ai/frontend/components/layout/user.context';
++import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
++import { HostManagedNotice } from '@postmill-ai/frontend/components/smartvideo/host-managed-notice';
++import { orgSettingsAccess } from '@postmill-ai/nestjs-libraries/smartvideo/org-settings/org-settings.policy';
++
++// SmartVideo patch 0111: Settings > SmartVideo account (only listed under SMARTVIDEO_SSO=1). Shows the workspace the member is in, their
++// role, whether they may edit the workspace, and what the host owns, with the link back to the host. Read only: there is nothing here to save.
++export default function Page() {
++  const t = useT();
++  const fetch = useFetch();
++  const user = useUser();
++  const permissions = usePermissions();
++  const { smartvideoSso } = useVariables();
++  const { data } = useSWR('settings-account-orgs', async () => {
++    const res = await fetch('/user/organizations');
++    const body = res.ok ? await res.json() : [];
++    return Array.isArray(body) ? (body as { id: string; name: string }[]) : [];
++  }, { revalidateOnFocus: false });
++  const workspace = (data ?? []).find((o) => o.id === (user as { orgId?: string } | undefined)?.orgId);
++  const access = orgSettingsAccess({ hostManaged: !!smartvideoSso, can: permissions.hasPermission });
++
++  return (
++    <div className="flex flex-col gap-[16px]" data-testid="settings-account">
++      <PageHeader
++        title={t('smartvideo_account_settings', 'SmartVideo account')}
++        description={t('smartvideo_account_settings_description', 'Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.')}
++      />
++      <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] flex flex-col gap-[8px] text-[14px]">
++        <div><span className="font-[600]">{t('workspace_name', 'Workspace')}: </span><span data-testid="workspace-name">{workspace?.name ?? ''}</span></div>
++        <div><span className="font-[600]">{t('your_role', 'Your role')}: </span><span data-testid="workspace-role">{permissions.role ?? ''}</span></div>
++        <p className="text-newTableText" data-testid="workspace-edit-note">
++          {access.canEditWorkspace
++            ? t('workspace_edit_allowed', 'You can change workspace settings and share links.')
++            : t('workspace_edit_admins_only', 'Only a workspace admin can change workspace settings and share links.')}
++        </p>
++        <p className="text-newTableText">
++          {t('workspace_name_from_host', 'The workspace name comes from your SmartVideo account.')}
++        </p>
++      </div>
++      <HostManagedNotice />
++    </div>
++  );
++}
+diff -ruN a/apps/frontend/src/app/(app)/(site)/settings/layout.tsx b/apps/frontend/src/app/(app)/(site)/settings/layout.tsx
+--- a/apps/frontend/src/app/(app)/(site)/settings/layout.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/app/(app)/(site)/settings/layout.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -37,7 +37,7 @@
+   const t = useT();
+   const user = useUser();
+   const permissions = usePermissions();
+-  const { isGeneral, billingEnabled } = useVariables();
++  const { isGeneral, billingEnabled, smartvideoSso } = useVariables();
+   const url = useSearchParams();
+   const pathname = usePathname();
+   const router = useRouter();
+@@ -59,8 +59,8 @@
+   const showLogout = !url.get('onboarding') || user?.tier?.current === 'STARTER';
+ 
+   const items = useMemo(
+-    () => visibleSettingsNav({ user, permissions, isGeneral, billingEnabled, showLogout }, t),
+-    [user, permissions, isGeneral, billingEnabled, showLogout, t]
++    () => visibleSettingsNav({ user, permissions, isGeneral, billingEnabled, showLogout, hostManaged: !!smartvideoSso }, t),
++    [user, permissions, isGeneral, billingEnabled, showLogout, smartvideoSso, t]
+   );
+ 
+   // Gate each section by its own permission instead of requiring settings:read
+@@ -76,7 +76,7 @@
+     (items.length === 0 ||
+       (requestedItem !== undefined &&
+         !canAccessSettingsItem(
+-          { user, permissions, isGeneral, billingEnabled, showLogout },
++          { user, permissions, isGeneral, billingEnabled, showLogout, hostManaged: !!smartvideoSso },
+           requestedItem
+         )));
+ 
+diff -ruN a/apps/frontend/src/app/(app)/(site)/user/me/[[...tab]]/page.sso.spec.tsx b/apps/frontend/src/app/(app)/(site)/user/me/[[...tab]]/page.sso.spec.tsx
+--- a/apps/frontend/src/app/(app)/(site)/user/me/[[...tab]]/page.sso.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/app/(app)/(site)/user/me/[[...tab]]/page.sso.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,114 @@
++import React from 'react';
++import {
++  cleanup,
++  fireEvent,
++  render,
++  screen,
++  waitFor,
++} from '@testing-library/react';
++import { SWRConfig } from 'swr';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import ProfilePage from './page';
++
++const { fetchMock, deleteDialogMock, routerMock, state } = vi.hoisted(() => ({
++  state: { sso: false },
++  fetchMock: vi.fn(),
++  deleteDialogMock: vi.fn(),
++  routerMock: { push: vi.fn(), replace: vi.fn() },
++}));
++
++vi.mock('next/navigation', () => ({
++  useParams: () => ({ tab: ['security'] }),
++  useRouter: () => routerMock,
++}));
++
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({
++  useFetch: () => fetchMock,
++}));
++
++vi.mock('@postmill-ai/react/helpers/delete.dialog', () => ({
++  deleteDialog: deleteDialogMock,
++}));
++
++vi.mock('@postmill-ai/react/toaster/toaster', () => ({
++  useToaster: () => ({ show: vi.fn() }),
++}));
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () =>
++    (_key: string, fallback: string, params?: Record<string, string>) =>
++      Object.entries(params ?? {}).reduce(
++        (text, [key, value]) => text.replace(`{{${key}}}`, value),
++        fallback
++      ),
++}));
++
++vi.mock('@postmill-ai/react/translation/i18next', () => ({
++  default: { resolvedLanguage: 'en' },
++}));
++
++vi.mock('@hookform/resolvers/class-validator', () => ({
++  classValidatorResolver: () => undefined,
++}));
++
++vi.mock('@postmill-ai/frontend/components/settings/profile.component', () => ({
++  ProfileComponent: () => null,
++}));
++vi.mock('@postmill-ai/frontend/components/settings/metric.component', () => ({
++  default: () => null,
++}));
++vi.mock('@postmill-ai/react/helpers/variable.context', () => ({
++  useVariables: () => ({ smartvideoSso: state.sso, hostAccountUrl: 'https://smartvid.app' }),
++}));
++vi.mock('@postmill-ai/frontend/components/settings/change-password.component', () => ({
++  default: () => <div data-testid="change-password-form" />,
++}));
++vi.mock('@postmill-ai/frontend/components/settings/email-verification.component', () => ({
++  default: () => <div data-testid="email-verification-form" />,
++  EmailVerificationComponent: () => <div data-testid="email-verification-form" />,
++}));
++vi.mock('@postmill-ai/frontend/components/settings/notifications/notification-preferences.panel', () => ({
++  NotificationPreferencesPanel: () => null,
++}));
++vi.mock('@postmill-ai/frontend/components/ui/overflow-tabs', () => ({
++  OverflowTabs: () => null,
++}));
++
++
++const response = (body: unknown) => ({ json: async () => body }) as Response;
++const renderPage = () =>
++  render(
++    <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
++      <ProfilePage />
++    </SWRConfig>
++  );
++
++describe('Profile > Security under SSO (patch 0111)', () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++    fetchMock.mockImplementation(async (path: string) => {
++      if (path === '/user/sessions') return response([]);
++      return response({});
++    });
++  });
++  afterEach(() => { cleanup(); state.sso = false; });
++
++  it('without SSO the password and e-mail forms are shown, as upstream', async () => {
++    renderPage();
++    expect(await screen.findByTestId('change-password-form')).toBeTruthy();
++    expect(screen.getByTestId('email-verification-form')).toBeTruthy();
++    expect(screen.queryByTestId('security-host-managed')).toBeNull();
++  });
++
++  it('under SSO neither form is rendered; an honest notice with the link back to the host replaces them', async () => {
++    state.sso = true;
++    renderPage();
++    expect(await screen.findByTestId('security-host-managed')).toBeTruthy();
++    expect(screen.queryByTestId('change-password-form')).toBeNull();
++    expect(screen.queryByTestId('email-verification-form')).toBeNull();
++    expect(screen.getByText('Your password is managed in your SmartVideo account.')).toBeTruthy();
++    expect(screen.getByText('Deleting your account is done in your SmartVideo account.')).toBeTruthy();
++    expect(screen.queryByText(/billing/i)).toBeNull();
++    expect((screen.getByTestId('host-account-link') as HTMLAnchorElement).getAttribute('href')).toBe('https://smartvid.app');
++  });
++});
+diff -ruN a/apps/frontend/src/app/(app)/(site)/user/me/[[...tab]]/page.tsx b/apps/frontend/src/app/(app)/(site)/user/me/[[...tab]]/page.tsx
+--- a/apps/frontend/src/app/(app)/(site)/user/me/[[...tab]]/page.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/app/(app)/(site)/user/me/[[...tab]]/page.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -14,6 +14,8 @@
+ import MetricComponent from '@postmill-ai/frontend/components/settings/metric.component';
+ import ChangePasswordComponent from '@postmill-ai/frontend/components/settings/change-password.component';
+ import EmailVerificationComponent from '@postmill-ai/frontend/components/settings/email-verification.component';
++import { HostManagedNotice } from '@postmill-ai/frontend/components/smartvideo/host-managed-notice';
++import { useVariables } from '@postmill-ai/react/helpers/variable.context';
+ import { NotificationPreferencesPanel } from '@postmill-ai/frontend/components/settings/notifications/notification-preferences.panel';
+ import { OverflowTabs } from '@postmill-ai/frontend/components/ui/overflow-tabs';
+ import { useParams, useRouter } from 'next/navigation';
+@@ -33,6 +35,8 @@
+   const fetch = useFetch();
+   const toast = useToaster();
+   const router = useRouter();
++  // SmartVideo patch 0111: under SSO the password and the sign-in e-mail belong to the SmartVideo account.
++  const { smartvideoSso } = useVariables();
+   // Tabs are real paths (/user/me, /user/me/security, /user/me/notifications)
+   // so they're linkable — e.g. the "account settings" footer in system emails
+   // goes straight to /user/me/notifications. `/user/me` (and `/user/me/profile`)
+@@ -97,8 +101,14 @@
+ 
+       {tab === 'security' && (
+         <>
+-          <EmailVerificationComponent />
+-          <ChangePasswordComponent />
++          {smartvideoSso ? (
++            <HostManagedNotice areas={['password', 'email', 'account-delete']} testId="security-host-managed" />
++          ) : (
++            <>
++              <EmailVerificationComponent />
++              <ChangePasswordComponent />
++            </>
++          )}
+           <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] mt-[16px] flex flex-col gap-[24px]">
+             <h4 className="text-[16px] font-[600]">{t('active_sessions', 'Active sessions')}</h4>
+             <SessionsList />
+diff -ruN a/apps/frontend/src/app/(app)/layout.tsx b/apps/frontend/src/app/(app)/layout.tsx
+--- a/apps/frontend/src/app/(app)/layout.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/app/(app)/layout.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -42,6 +42,7 @@
+ import { ChangeDirClient } from '@postmill-ai/frontend/components/new-layout/change.dir.client';
+ import { ChunkErrorRecovery } from '@postmill-ai/frontend/components/layout/chunk-error-recovery';
+ import { isNotSecuredDev } from '@postmill-ai/helpers/utils/not.secured';
++import { hostAccountUrl } from '@postmill-ai/nestjs-libraries/smartvideo/org-settings/org-settings.policy';
+ import { calendarShareServerEnabled } from '@postmill-ai/frontend/components/launches/calendar/calendar-share-switch';
+ import {
+   BRAND_COOKIE,
+@@ -108,7 +109,8 @@
+           environment={process.env.NODE_ENV!}
+           backendUrl={process.env.NEXT_PUBLIC_BACKEND_URL!}
+           payments={paymentsVars.payments}
+-          billingEnabled={paymentsVars.billingEnabled}
++          // SmartVideo patch 0111: no Postmill billing under SSO; the plan lives in the host app.
++          billingEnabled={paymentsVars.billingEnabled && process.env.SMARTVIDEO_SSO !== '1'}
+           billingContactEmail={paymentsVars.billingContactEmail}
+           discordUrl={process.env.NEXT_PUBLIC_DISCORD_SUPPORT!}
+           frontEndUrl={process.env.FRONTEND_URL!}
+@@ -125,6 +127,8 @@
+           neynarClientId={process.env.NEYNAR_CLIENT_ID!}
+           isSecured={!notSecuredDev}
+           calendarShare={calendarShareServerEnabled()}
++          smartvideoSso={process.env.SMARTVIDEO_SSO === '1'}
++          hostAccountUrl={hostAccountUrl(process.env.NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS)}
+           disableImageCompression={!!process.env.DISABLE_IMAGE_COMPRESSION}
+           disableXAnalytics={!!process.env.DISABLE_X_ANALYTICS}
+           sentryDsn={process.env.NEXT_PUBLIC_SENTRY_DSN!}
+diff -ruN a/apps/frontend/src/components/launches/calendar/calendar-share-button.tsx b/apps/frontend/src/components/launches/calendar/calendar-share-button.tsx
+--- a/apps/frontend/src/components/launches/calendar/calendar-share-button.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/calendar/calendar-share-button.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -16,7 +16,8 @@
+   const { campaigns } = useCalendar();
+   const shareEnabled = useCalendarShareEnabled();
+   if (!shareEnabled) return null;
+-  if (permissions.isResolved && !permissions.hasPermission('posts', 'update')) return null;
++  // SMARTVIDEO (patch 0111): only a workspace admin (organization:update) creates or revokes a logged-out link.
++  if (permissions.isResolved && !permissions.hasPermission('organization', 'update')) return null;
+ 
+   return (
+     <Button
+diff -ruN a/apps/frontend/src/components/launches/calendar/calendar-share-dialog.tsx b/apps/frontend/src/components/launches/calendar/calendar-share-dialog.tsx
+--- a/apps/frontend/src/components/launches/calendar/calendar-share-dialog.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/calendar/calendar-share-dialog.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -127,6 +127,9 @@
+       <p className="text-[13px] text-newTableText">
+         {t('calendar_share_hint', 'Anyone with the link can view this calendar without an account. Approvals are optional.')}
+       </p>
++      <p className="text-[13px] text-newTableText">
++        {t('calendar_share_planning_only', 'Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.')}
++      </p>
+       <Select
+         name="calendarShareScope"
+         label={t('share_scope', 'What to share')}
+@@ -191,7 +194,7 @@
+             removeError
+             value={expiryDate}
+             min={dayjs().add(1, 'day').format('YYYY-MM-DD')}
+-            max={dayjs().add(364, 'day').format('YYYY-MM-DD')}
++            max={dayjs().add(89, 'day').format('YYYY-MM-DD')}
+             onChange={(event) => setExpiryDate(event.target.value)}
+           />
+           <Checkbox
+diff -ruN a/apps/frontend/src/components/launches/calendar/public-calendar.spec.tsx b/apps/frontend/src/components/launches/calendar/public-calendar.spec.tsx
+--- a/apps/frontend/src/components/launches/calendar/public-calendar.spec.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/calendar/public-calendar.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -263,3 +263,14 @@
+     expect(screen.queryByText('token')).toBeNull();
+   });
+ });
++
++// SmartVideo patch 0111: the shared calendar is a planning view and says so.
++describe('PublicCalendar planning-only label (patch 0111)', () => {
++  it('shows the planning-only line and no control that could publish', () => {
++    calendarData = data();
++    calendarError = null;
++    render(<PublicCalendar token="token" />);
++    expect(screen.getByTestId('calendar-planning-only').textContent).toBe('Planning only. Nothing on this page publishes automatically.');
++    for (const name of [/publish/i, /post now/i, /schedule/i, /connect/i]) expect(screen.queryByRole('button', { name })).toBeNull();
++  });
++});
+diff -ruN a/apps/frontend/src/components/launches/calendar/public-calendar.tsx b/apps/frontend/src/components/launches/calendar/public-calendar.tsx
+--- a/apps/frontend/src/components/launches/calendar/public-calendar.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/calendar/public-calendar.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -181,6 +181,7 @@
+           <div>
+             <h1 className="text-[20px] font-[600]">{data.title}</h1>
+             <p className="text-[12px] text-newTableText">{t('view_only_calendar', 'View-only calendar')}</p>
++            <p className="text-[12px] font-[600] text-newTableText" data-testid="calendar-planning-only">{t('calendar_share_planning_only_label', 'Planning only. Nothing on this page publishes automatically.')}</p>
+           </div>
+           <p className="text-[12px] text-newTableText">
+             {t('calendar_share_expires_on', 'Link expires {{date}}.', { date: formatCalendarShareDate(data.expiresAt) })}
+diff -ruN a/apps/frontend/src/components/layout/top.menu.tsx b/apps/frontend/src/components/layout/top.menu.tsx
+--- a/apps/frontend/src/components/layout/top.menu.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/layout/top.menu.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -19,7 +19,7 @@
+ }
+ 
+ export const useMenuItem = () => {
+-  const { isGeneral, billingEnabled } = useVariables();
++  const { isGeneral, billingEnabled, smartvideoSso } = useVariables();
+   const t = useT();
+   const permissions = usePermissions();
+   const user = useUser();
+@@ -29,7 +29,7 @@
+   // the entry from roles with no accessible settings section at all.
+   const canSeeSettings =
+     visibleSettingsNav(
+-      { user, permissions, isGeneral, billingEnabled, showLogout: true },
++      { user, permissions, isGeneral, billingEnabled, showLogout: true, hostManaged: !!smartvideoSso },
+       t
+     ).length > 0;
+ 
+diff -ruN a/apps/frontend/src/components/new-layout/user-avatar-menu.tsx b/apps/frontend/src/components/new-layout/user-avatar-menu.tsx
+--- a/apps/frontend/src/components/new-layout/user-avatar-menu.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/new-layout/user-avatar-menu.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -27,7 +27,7 @@
+   const t = useT();
+   const permissions = usePermissions();
+   const fetch = useFetch();
+-  const { isSecured, isGeneral, billingEnabled } = useVariables();
++  const { isSecured, isGeneral, billingEnabled, smartvideoSso } = useVariables();
+   const { canReplay, replayTour } = useGuidedTour();
+   const [open, setOpen] = useState(false);
+   const ref = useRef<HTMLDivElement>(null);
+@@ -56,7 +56,7 @@
+   const showSettings =
+     !permissions.isResolved ||
+     visibleSettingsNav(
+-      { user, permissions, isGeneral, billingEnabled, showLogout: true },
++      { user, permissions, isGeneral, billingEnabled, showLogout: true, hostManaged: !!smartvideoSso },
+       t
+     ).length > 0;
+ 
+diff -ruN a/apps/frontend/src/components/settings/settings-index.tsx b/apps/frontend/src/components/settings/settings-index.tsx
+--- a/apps/frontend/src/components/settings/settings-index.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/settings/settings-index.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -79,7 +79,7 @@
+   const t = useT();
+   const user = useUser();
+   const permissions = usePermissions();
+-  const { isGeneral, billingEnabled } = useVariables();
++  const { isGeneral, billingEnabled, smartvideoSso } = useVariables();
+   // One request for the whole page, and it's already warm from /dashboard.
+   const { data: summary } = useDashboardSummary();
+ 
+@@ -88,10 +88,10 @@
+   const items = useMemo(
+     () =>
+       visibleSettingsNav(
+-        { user, permissions, isGeneral, billingEnabled, showLogout: true },
++        { user, permissions, isGeneral, billingEnabled, showLogout: true, hostManaged: !!smartvideoSso },
+         t
+       ),
+-    [user, permissions, isGeneral, billingEnabled, t]
++    [user, permissions, isGeneral, billingEnabled, smartvideoSso, t]
+   );
+ 
+   // Only sections the summary actually knows about get a status line. Absence of
+diff -ruN a/apps/frontend/src/components/settings/settings-nav.config.spec.tsx b/apps/frontend/src/components/settings/settings-nav.config.spec.tsx
+--- a/apps/frontend/src/components/settings/settings-nav.config.spec.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/settings/settings-nav.config.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -295,6 +295,7 @@
+   it("matches each tab's permission to the API it loads", () => {
+     // `null` = a self-scoped section whose backend routes need no org grant.
+     const expected: Record<string, string | null> = {
++      account: null, // patch 0111: only listed under SMARTVIDEO_SSO=1, self scoped
+       subscription: 'billing:read',
+       team: 'members:read',
+       data: 'organization:manage',
+diff -ruN a/apps/frontend/src/components/settings/settings-nav.config.tsx b/apps/frontend/src/components/settings/settings-nav.config.tsx
+--- a/apps/frontend/src/components/settings/settings-nav.config.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/settings/settings-nav.config.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -19,6 +19,8 @@
+   isGeneral: boolean;
+   billingEnabled: boolean;
+   showLogout: boolean;
++  /** SmartVideo patch 0111: SMARTVIDEO_SSO=1, the account is managed in the host app. */
++  hostManaged?: boolean;
+ }
+ 
+ export interface SettingsPermission {
+@@ -102,6 +104,21 @@
+ 
+ export const SETTINGS_NAV: SettingsNavItem[] = [
+   {
++    key: 'account',
++    href: '/settings/account',
++    labelKey: 'smartvideo_account_settings',
++    labelDefault: 'SmartVideo account',
++    descKey: 'smartvideo_account_settings_description',
++    descDefault: 'Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.',
++    section: 'Workspace',
++    icon: (
++      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
++    ),
++    // Only under SSO. Self-scoped: every member may open it (it shows their own role and the host link).
++    gate: ({ hostManaged }) => hostManaged === true,
++    permission: null,
++  },
++  {
+     key: 'subscription',
+     href: '/settings/subscription',
+     labelKey: 'subscription',
+diff -ruN a/apps/frontend/src/components/settings/settings-nav.host-managed.spec.tsx b/apps/frontend/src/components/settings/settings-nav.host-managed.spec.tsx
+--- a/apps/frontend/src/components/settings/settings-nav.host-managed.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/settings/settings-nav.host-managed.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,50 @@
++import { describe, expect, it } from 'vitest';
++import {
++  SETTINGS_NAV,
++  visibleSettingsNav,
++  type SettingsGateCtx,
++} from '@postmill-ai/frontend/components/settings/settings-nav.config';
++import en from '@postmill-ai/react/translation/locales/en/translation.json';
++
++// SmartVideo patch 0111: Settings under SSO. The account page is listed only for a host-managed workspace; Postmill billing is never listed.
++const perms = (granted: string[]) => ({
++  isResolved: true,
++  hasPermission: (r: string, a: string) => granted.includes(`${r}:${a}`) || granted.includes(`${r}:manage`),
++});
++const ctx = (over: Partial<SettingsGateCtx>): SettingsGateCtx => ({
++  user: { tier: { team_members: 5 } },
++  permissions: perms(['settings:read', 'billing:read', 'members:read']),
++  isGeneral: true,
++  billingEnabled: false,
++  showLogout: true,
++  ...over,
++});
++const keys = (c: SettingsGateCtx) => visibleSettingsNav(c, (_k, f) => f).map((i) => i.key);
++
++describe('settings nav under SSO (patch 0111)', () => {
++  it('lists the SmartVideo account page only when the workspace is host managed, to every member (self scoped)', () => {
++    expect(keys(ctx({ hostManaged: true }))).toContain('account');
++    expect(keys(ctx({ hostManaged: false }))).not.toContain('account');
++    expect(keys(ctx({}))).not.toContain('account');
++    expect(keys(ctx({ hostManaged: true, permissions: perms([]) }))).toContain('account');
++  });
++
++  it('never lists Postmill billing when billing is off (the layout forces it off under SSO)', () => {
++    expect(keys(ctx({ hostManaged: true, billingEnabled: false }))).not.toContain('subscription');
++  });
++
++  it('keeps the team and organization export gates untouched (invites are PORT-FIX-06 part A)', () => {
++    expect(keys(ctx({ hostManaged: true }))).toContain('team');
++    const data = SETTINGS_NAV.find((i) => i.key === 'data')!;
++    expect(data.permission).toEqual({ resource: 'organization', action: 'manage' });
++  });
++
++  it('has English text for the new nav item and every host-managed sentence', () => {
++    const item = SETTINGS_NAV.find((i) => i.key === 'account')!;
++    expect((en as Record<string, string>)[item.labelKey]).toBe(item.labelDefault);
++    expect((en as Record<string, string>)[item.descKey]).toBe(item.descDefault);
++    for (const k of ['host_managed_billing', 'host_managed_password', 'host_managed_email', 'host_managed_account_delete', 'open_smartvideo_account']) {
++      expect((en as Record<string, string>)[k], k).toMatch(/SmartVideo account/);
++    }
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/host-managed-notice.spec.tsx b/apps/frontend/src/components/smartvideo/host-managed-notice.spec.tsx
+--- a/apps/frontend/src/components/smartvideo/host-managed-notice.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/host-managed-notice.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,39 @@
++import React from 'react';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { cleanup, render, screen } from '@testing-library/react';
++
++let vars: Record<string, unknown> = {};
++vi.mock('@postmill-ai/react/helpers/variable.context', () => ({ useVariables: () => vars }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string) => fallback,
++}));
++
++import { HostManagedNotice } from './host-managed-notice';
++
++describe('HostManagedNotice (patch 0111)', () => {
++  afterEach(() => { cleanup(); vars = {}; });
++
++  it('says plainly that billing, password, e-mail and account deletion live in the SmartVideo account, with the link back', () => {
++    vars = { hostAccountUrl: 'https://smartvid.app' };
++    render(<HostManagedNotice />);
++    expect(screen.getByText('Your plan, billing and payment details are managed in your SmartVideo account.')).toBeTruthy();
++    expect(screen.getByText('Your password is managed in your SmartVideo account.')).toBeTruthy();
++    expect(screen.getByText('Your sign-in e-mail is managed in your SmartVideo account.')).toBeTruthy();
++    expect(screen.getByText('Deleting your account is done in your SmartVideo account.')).toBeTruthy();
++    const link = screen.getByTestId('host-account-link') as HTMLAnchorElement;
++    expect(link.getAttribute('href')).toBe('https://smartvid.app');
++    expect(link.getAttribute('rel')).toContain('noopener');
++  });
++
++  it('shows only the requested areas and falls back to the production host when none is configured', () => {
++    render(<HostManagedNotice areas={['password']} />);
++    expect(screen.queryByText(/billing/i)).toBeNull();
++    expect(screen.getByText('Your password is managed in your SmartVideo account.')).toBeTruthy();
++    expect((screen.getByTestId('host-account-link') as HTMLAnchorElement).getAttribute('href')).toBe('https://smartvid.app');
++  });
++
++  it('renders no form control of any kind', () => {
++    render(<HostManagedNotice />);
++    expect(document.querySelectorAll('input, button, form, textarea, select')).toHaveLength(0);
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/host-managed-notice.tsx b/apps/frontend/src/components/smartvideo/host-managed-notice.tsx
+--- a/apps/frontend/src/components/smartvideo/host-managed-notice.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/host-managed-notice.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,40 @@
++'use client';
++
++import React, { FC } from 'react';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { useVariables } from '@postmill-ai/react/helpers/variable.context';
++import {
++  DEFAULT_HOST_ACCOUNT_URL,
++  HOST_MANAGED_COPY,
++  type HostManagedArea,
++} from '@postmill-ai/nestjs-libraries/smartvideo/org-settings/org-settings.policy';
++
++// SmartVideo patch 0111. With SMARTVIDEO_SSO=1 these things are not Postmill's to change: they are shown as an honest sentence with a link
++// back to the SmartVideo account, never as a control that cannot work.
++export const HostManagedNotice: FC<{ areas?: HostManagedArea[]; testId?: string }> = ({ areas, testId = 'host-managed-notice' }) => {
++  const t = useT();
++  const { hostAccountUrl } = useVariables();
++  const href = hostAccountUrl || DEFAULT_HOST_ACCOUNT_URL;
++  const rows = HOST_MANAGED_COPY.filter((c) => !areas || areas.includes(c.area));
++  return (
++    <div
++      data-testid={testId}
++      className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] mt-[16px] flex flex-col gap-[12px]"
++    >
++      <ul className="flex flex-col gap-[8px] text-[14px]">
++        {rows.map((c) => (
++          <li key={c.area} data-area={c.area}>{t(c.key, c.text)}</li>
++        ))}
++      </ul>
++      <a
++        className="text-[14px] font-[600] underline w-fit"
++        href={href}
++        target="_top"
++        rel="noopener"
++        data-testid="host-account-link"
++      >
++        {t('open_smartvideo_account', 'Open your SmartVideo account')}
++      </a>
++    </div>
++  );
++};
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.planning-only.spec.ts b/libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.planning-only.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.planning-only.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.planning-only.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,139 @@
++import { beforeEach, describe, expect, it } from 'vitest';
++import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
++import { CalendarShareService } from './calendar-share.service';
++import { PLANNING_ONLY_NOTICE, SHARE_LINK_MAX_DAYS, SHARE_TOKEN_HEX_LENGTH } from '@postmill-ai/nestjs-libraries/smartvideo/sharing/public-share';
++
++// SMARTVIDEO PATCH 0111: the safe calendar-share model, run against an in-memory repository that behaves like the real one
++// (unique (organization, scope) row, token lookup that requires enabled and not expired, posts filtered by the share's organization).
++const DAY = 86400000;
++
++class MemoryRepo {
++  rows: any[] = [];
++  posts: any[] = [];
++  private id = 0;
++  findShare = async (organizationId: string, scopeKey: string) =>
++    this.rows.find((r) => r.organizationId === organizationId && r.scopeKey === scopeKey) ?? null;
++  findActiveByToken = async (token: string, now: Date) => {
++    const r = this.rows.find((x) => x.token === token);
++    return r && r.enabled && r.expiresAt > now ? r : null;
++  };
++  createShareIfAbsent = async (target: any, data: any) => {
++    if (await this.findShare(target.organizationId, target.scopeKey)) return null;
++    const row = { id: `s${++this.id}`, ...target, ...data, campaign: null, brand: null, organization: { pausedAt: null } };
++    this.rows.push(row);
++    return row;
++  };
++  updateShare = async (organizationId: string, scopeKey: string, data: any) => {
++    const r = await this.findShare(organizationId, scopeKey);
++    if (r) Object.assign(r, data);
++    return r;
++  };
++  rotateTokenIfDisabled = async (organizationId: string, scopeKey: string, data: any) => {
++    const r = await this.findShare(organizationId, scopeKey);
++    if (!r || r.enabled) return null;
++    Object.assign(r, data);
++    return r;
++  };
++  disableShare = async (organizationId: string, scopeKey: string) => {
++    const r = await this.findShare(organizationId, scopeKey);
++    if (r) r.enabled = false;
++    return r;
++  };
++  listPublicPosts = async (target: any) => this.posts.filter((p) => p.organizationId === target.organizationId);
++  listPendingReviewPosts = async () => [];
++  transitionReview = async () => ({ count: 1 });
++}
++
++const post = (id: string, organizationId: string, extra: Record<string, unknown> = {}) => ({
++  id, organizationId, campaignId: null, content: `<p>${id}</p>`, image: null, publishDate: new Date('2026-12-10T12:00:00.000Z'),
++  intervalInDays: null, state: 'DRAFT', approvalStatus: null, pausedAt: null, clientApprovedBy: null, clientApprovedAt: null,
++  clientChangesRequestedBy: null, clientChangesRequestedAt: null, clientChangeNote: null,
++  integration: { providerIdentifier: 'muapi-x', name: 'Brand X', picture: null, token: 'ACCOUNT-TOKEN', muapiKey: 'MUAPI-KEY', refreshToken: 'R' },
++  ...extra,
++});
++
++describe('calendar share: planning-only link model (patch 0111)', () => {
++  let repo: MemoryRepo;
++  let service: CalendarShareService;
++  const range = ['2026-12-07T00:00:00.000Z', '2026-12-14T00:00:00.000Z'] as const;
++
++  beforeEach(() => {
++    repo = new MemoryRepo();
++    service = new CalendarShareService(repo as any, { get: async () => ({ id: 'c1', name: 'C' }) } as any, { getBrandOwnedStrict: async () => ({}) } as any, { create: async () => ({}) } as any);
++  });
++
++  it('creates an unguessable token that is different for every link and organization', async () => {
++    const a = await service.saveShare('org-A', { scope: 'ALL' });
++    const b = await service.saveShare('org-B', { scope: 'ALL' });
++    expect(a.token).toMatch(new RegExp(`^[0-9a-f]{${SHARE_TOKEN_HEX_LENGTH}}$`));
++    expect(b.token).not.toBe(a.token);
++  });
++
++  it('defaults to seven days and never allows more than 90', async () => {
++    const created = await service.saveShare('org-A', { scope: 'ALL' });
++    const days = (created.expiresAt.getTime() - Date.now()) / DAY;
++    expect(days).toBeGreaterThan(6.9);
++    expect(days).toBeLessThan(7.1);
++    await expect(service.saveShare('org-B', { scope: 'ALL', expiresAt: new Date(Date.now() + (SHARE_LINK_MAX_DAYS + 1) * DAY).toISOString() })).rejects.toBeInstanceOf(BadRequestException);
++    await expect(service.saveShare('org-B', { scope: 'ALL', expiresAt: new Date(Date.now() + (SHARE_LINK_MAX_DAYS - 1) * DAY).toISOString() })).resolves.toBeTruthy();
++  });
++
++  it('reads: the public payload is labelled planning only and says nothing can publish', async () => {
++    const { token } = await service.saveShare('org-A', { scope: 'ALL' });
++    repo.posts.push(post('p1', 'org-A', { state: 'PUBLISHED' }), post('p2', 'org-A'));
++    const view = await service.getPublicCalendar(token, ...range);
++    expect(view.planningOnly).toBe(true);
++    expect(view.notice).toBe(PLANNING_ONLY_NOTICE);
++    expect(view.notice).toMatch(/nothing on this page publishes automatically/i);
++    expect(view.posts.map((p) => p.state).sort()).toEqual(['DRAFT', 'PUBLISHED']);
++  });
++
++  it('never returns an account token, a MuAPI key, an organization id or the share token itself', async () => {
++    const { token } = await service.saveShare('org-A', { scope: 'ALL' });
++    repo.posts.push(post('p1', 'org-A'));
++    const text = JSON.stringify(await service.getPublicCalendar(token, ...range));
++    for (const secret of ['ACCOUNT-TOKEN', 'MUAPI-KEY', 'org-A', token, '"refreshToken"', 'intervalInDays']) expect(text).not.toContain(secret);
++    const keys = Object.keys(JSON.parse(text).posts[0]).join(',');
++    expect(keys).not.toMatch(/token|key|secret|password|publishNow|publishUrl/i);
++  });
++
++  it('is isolated per organization: one link only ever shows its own posts', async () => {
++    const a = await service.saveShare('org-A', { scope: 'ALL' });
++    const b = await service.saveShare('org-B', { scope: 'ALL' });
++    repo.posts.push(post('a1', 'org-A'), post('b1', 'org-B'));
++    expect((await service.getPublicCalendar(a.token, ...range)).posts).toHaveLength(1);
++    expect((await service.getPublicCalendar(b.token, ...range)).posts).toHaveLength(1);
++    expect(JSON.stringify(await service.getPublicCalendar(a.token, ...range))).not.toContain('b1');
++    // an organization cannot read, change or revoke the other's row by scope key
++    expect(await service.getShare('org-B', { scope: 'ALL' })).toMatchObject({ token: b.token });
++  });
++
++  it('revokes: a revoked link answers not found, and enabling again issues a NEW token (the old one stays dead)', async () => {
++    const first = await service.saveShare('org-A', { scope: 'ALL' });
++    await service.disableShare('org-A', { scope: 'ALL' });
++    await expect(service.getPublicCalendar(first.token, ...range)).rejects.toBeInstanceOf(NotFoundException);
++    const again = await service.saveShare('org-A', { scope: 'ALL', enabled: true });
++    expect(again.token).not.toBe(first.token);
++    await expect(service.getPublicCalendar(first.token, ...range)).rejects.toBeInstanceOf(NotFoundException);
++    await expect(service.getPublicCalendar(again.token, ...range)).resolves.toBeTruthy();
++  });
++
++  it('expires: a link past its expiry answers not found', async () => {
++    const { token } = await service.saveShare('org-A', { scope: 'ALL' });
++    repo.rows[0].expiresAt = new Date(Date.now() - 1000);
++    await expect(service.getPublicCalendar(token, ...range)).rejects.toBeInstanceOf(NotFoundException);
++  });
++
++  it('an unknown token answers not found without a database read of any post', async () => {
++    let read = false;
++    repo.listPublicPosts = async () => { read = true; return []; };
++    await expect(service.getPublicCalendar('f'.repeat(64), ...range)).rejects.toBeInstanceOf(NotFoundException);
++    expect(read).toBe(false);
++  });
++
++  it('approvals are off unless the admin turned them on, and even then the call only records a note (no publish)', async () => {
++    const { token } = await service.saveShare('org-A', { scope: 'ALL' });
++    await expect(service.reviewPost(token, 'ref', 'approve', 'Client')).rejects.toBeInstanceOf(ForbiddenException);
++    expect(Object.getOwnPropertyNames(CalendarShareService.prototype).filter((n) => /publish|schedule|postNow/i.test(n))).toEqual([]);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts b/libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -199,7 +199,7 @@
+       '2026-12-14T00:00:00.000Z',
+     );
+ 
+-    expect(Object.keys(result).sort()).toEqual(['approvalsEnabled', 'expiresAt', 'posts', 'scope', 'title']);
++    expect(Object.keys(result).sort()).toEqual(['approvalsEnabled', 'expiresAt', 'notice', 'planningOnly', 'posts', 'scope', 'title']);
+     expect(Object.keys(result.posts[0]).sort()).toEqual([
+       'approvalStatus', 'clientApprovedAt', 'clientApprovedBy', 'clientChangeNote',
+       'clientChangesRequestedAt', 'clientChangesRequestedBy', 'content', 'media',
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.ts b/libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -12,6 +12,10 @@
+ import { BrandsService } from '@postmill-ai/nestjs-libraries/brands/brands.service';
+ import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
+ import {
++  PLANNING_ONLY_NOTICE,
++  SHARE_LINK_MAX_DAYS,
++} from '@postmill-ai/nestjs-libraries/smartvideo/sharing/public-share';
++import {
+   CalendarShareRepository,
+   PENDING_REVIEW_PAGE_SIZE,
+   type CalendarShareTarget,
+@@ -19,7 +23,8 @@
+ 
+ const DAY_MS = 24 * 60 * 60 * 1000;
+ const WEEK_MS = 7 * DAY_MS;
+-const MAX_EXPIRY_MS = 365 * DAY_MS;
++// SMARTVIDEO (patch 0111): a client link lives at most 90 days (upstream: one year), so a link cannot outlive a lapsed plan for long.
++const MAX_EXPIRY_MS = SHARE_LINK_MAX_DAYS * DAY_MS;
+ const MAX_RANGE_MS = 92 * DAY_MS;
+ 
+ export interface CalendarShareInput {
+@@ -131,7 +136,7 @@
+       throw new BadRequestException('Expiry must be in the future');
+     }
+     if (candidate.getTime() > now + MAX_EXPIRY_MS) {
+-      throw new BadRequestException('Expiry cannot be more than one year in the future');
++      throw new BadRequestException(`Expiry cannot be more than ${SHARE_LINK_MAX_DAYS} days in the future`);
+     }
+     return candidate;
+   }
+@@ -350,6 +355,9 @@
+       scope: share.scope,
+       expiresAt: share.expiresAt,
+       approvalsEnabled: share.approvalsEnabled,
++      // SMARTVIDEO (patch 0111): the public view is a planning view. These two fields are fixed by the server, not stored.
++      planningOnly: true as const,
++      notice: PLANNING_ONLY_NOTICE,
+       posts: occurrences.map((post) => this._publicPost(share, post)),
+     };
+   }
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.guard.spec.ts b/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.guard.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.guard.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.guard.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,19 @@
++import { afterEach, describe, expect, it } from 'vitest';
++import { ForbiddenException } from '@nestjs/common';
++import { SsoHostManagedAccountGuard, HOST_MANAGED_DELETE_MESSAGE } from './org-settings.guard';
++
++describe('SsoHostManagedAccountGuard (patch 0111)', () => {
++  afterEach(() => { delete process.env.SMARTVIDEO_SSO; });
++
++  it('lets the request through when SMARTVIDEO_SSO is not 1', () => {
++    expect(new SsoHostManagedAccountGuard().canActivate()).toBe(true);
++    process.env.SMARTVIDEO_SSO = '0';
++    expect(new SsoHostManagedAccountGuard().canActivate()).toBe(true);
++  });
++
++  it('refuses with the host-managed reason under SSO', () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    expect(() => new SsoHostManagedAccountGuard().canActivate()).toThrow(ForbiddenException);
++    expect(() => new SsoHostManagedAccountGuard().canActivate()).toThrow(HOST_MANAGED_DELETE_MESSAGE);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.guard.ts b/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.guard.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.guard.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.guard.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,17 @@
++import { CanActivate, ForbiddenException, Injectable } from '@nestjs/common';
++import { ssoEnabled } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
++
++/**
++ * SMARTVIDEO ORGANIZATION SETTINGS UNDER SSO (carried patch 0111). With SMARTVIDEO_SSO=1 the account belongs to the SmartVideo host app,
++ * so deleting the organization (and with it the account) through Postmill's own API is refused with an honest reason. The check reads the
++ * environment on every request; with the variable unset nothing changes.
++ */
++export const HOST_MANAGED_DELETE_MESSAGE = 'This account is managed in your SmartVideo account. Delete it there.';
++
++@Injectable()
++export class SsoHostManagedAccountGuard implements CanActivate {
++  canActivate(): boolean {
++    if (ssoEnabled()) throw new ForbiddenException(HOST_MANAGED_DELETE_MESSAGE);
++    return true;
++  }
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.policy.spec.ts b/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.policy.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.policy.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.policy.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,45 @@
++import { describe, expect, it } from 'vitest';
++import { DEFAULT_HOST_ACCOUNT_URL, HOST_MANAGED_COPY, hostAccountUrl, orgSettingsAccess } from './org-settings.policy';
++
++const can = (...granted: string[]) => (resource: string, action: string) =>
++  granted.includes(`${resource}:${action}`) || granted.includes(`${resource}:manage`);
++
++describe('org settings policy (patch 0111)', () => {
++  it('names the four host-managed areas with honest text', () => {
++    expect(HOST_MANAGED_COPY.map((c) => c.area).sort()).toEqual(['account-delete', 'billing', 'email', 'password']);
++    for (const c of HOST_MANAGED_COPY) expect(c.text).toMatch(/SmartVideo account/);
++  });
++
++  it('under SSO billing and credential forms are never shown, even to the owner', () => {
++    const owner = orgSettingsAccess({ hostManaged: true, can: can('organization:manage', 'billing:manage', 'members:manage') });
++    expect(owner.showBilling).toBe(false);
++    expect(owner.showCredentialForms).toBe(false);
++    expect(owner.showHostNotice).toBe(true);
++    expect(owner.canEditWorkspace).toBe(true);
++  });
++
++  it('without SSO nothing is hidden by this patch', () => {
++    const a = orgSettingsAccess({ hostManaged: false, can: can('organization:manage', 'billing:read', 'members:manage') });
++    expect(a.showBilling).toBe(true);
++    expect(a.showCredentialForms).toBe(true);
++    expect(a.showHostNotice).toBe(false);
++  });
++
++  it('only organization:update edits the workspace; members:read lists, members:manage changes', () => {
++    const member = orgSettingsAccess({ hostManaged: true, can: can('members:read') });
++    expect(member).toMatchObject({ canEditWorkspace: false, canSeeMembers: true, canManageMembers: false });
++    const admin = orgSettingsAccess({ hostManaged: true, can: can('organization:update', 'members:manage') });
++    expect(admin).toMatchObject({ canEditWorkspace: true, canSeeMembers: true, canManageMembers: true });
++    expect(orgSettingsAccess({ hostManaged: true, can: can() }).canEditWorkspace).toBe(false);
++  });
++
++  it('the link back to the host comes from the existing bridge hosts variable and is always a plain https origin', () => {
++    expect(hostAccountUrl(undefined)).toBe(DEFAULT_HOST_ACCOUNT_URL);
++    expect(hostAccountUrl('https://go.smartvid.app=go,https://smartvid.app=smartvid')).toBe('https://go.smartvid.app');
++    expect(hostAccountUrl('javascript:alert(1)=x,https://smartvid.app=smartvid')).toBe('https://smartvid.app');
++    expect(hostAccountUrl('http://evil.example=x')).toBe(DEFAULT_HOST_ACCOUNT_URL);
++    expect(hostAccountUrl('https://user:pw@evil.example=x')).toBe(DEFAULT_HOST_ACCOUNT_URL);
++    expect(hostAccountUrl('http://localhost:3000=smartvid')).toBe('http://localhost:3000');
++    expect(hostAccountUrl('https://smartvid.app/path?x=1=smartvid')).toBe('https://smartvid.app');
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.policy.ts b/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.policy.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.policy.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.policy.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,73 @@
++/**
++ * SMARTVIDEO ORGANIZATION SETTINGS UNDER SSO (carried patch 0111). Pure module, no framework imports, shared by the backend guard and the
++ * frontend.
++ *
++ * With SMARTVIDEO_SSO=1 the customer's account lives in the SmartVideo host app (Clerk). Postmill keeps the workspace: its channels,
++ * members, roles and settings. Four things belong to the host and are never offered here as a working control: billing and payment
++ * (the plan and the entitlement are the host's, there is no Postmill billing), the password, the sign-in e-mail, and deleting the account.
++ * Each is replaced by an honest sentence and a link back to the host.
++ */
++export const DEFAULT_HOST_ACCOUNT_URL = 'https://smartvid.app';
++
++export type HostManagedArea = 'billing' | 'password' | 'email' | 'account-delete';
++
++export interface HostManagedCopy {
++  area: HostManagedArea;
++  key: string;
++  text: string;
++}
++
++export const HOST_MANAGED_COPY: readonly HostManagedCopy[] = [
++  { area: 'billing', key: 'host_managed_billing', text: 'Your plan, billing and payment details are managed in your SmartVideo account.' },
++  { area: 'password', key: 'host_managed_password', text: 'Your password is managed in your SmartVideo account.' },
++  { area: 'email', key: 'host_managed_email', text: 'Your sign-in e-mail is managed in your SmartVideo account.' },
++  { area: 'account-delete', key: 'host_managed_account_delete', text: 'Deleting your account is done in your SmartVideo account.' },
++];
++
++/**
++ * The link back to the host: the first origin of NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS (the same variable Bulk Create and channel sync use,
++ * `https://smartvid.app=smartvid,https://go.smartvid.app=go`), else the production host. Only a plain https origin is accepted (http only
++ * for localhost), so a mistyped or hostile value can never become a `javascript:` link.
++ */
++export const hostAccountUrl = (raw: string | undefined): string => {
++  for (const entry of (raw ?? '').split(',')) {
++    const origin = entry.trim().split('=')[0];
++    if (!origin) continue;
++    try {
++      const url = new URL(origin);
++      const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
++      if ((url.protocol === 'https:' || (local && url.protocol === 'http:')) && !url.username && !url.password) return url.origin;
++    } catch { /* try the next entry */ }
++  }
++  return DEFAULT_HOST_ACCOUNT_URL;
++};
++
++export interface OrgSettingsAccessInput {
++  /** SMARTVIDEO_SSO=1 */
++  hostManaged: boolean;
++  /** `hasPermission` of the acting member (RBAC; `manage` implies every action, super-admin passes). */
++  can: (resource: string, action: string) => boolean;
++}
++
++export interface OrgSettingsAccess {
++  /** Roles and permissions editor, workspace settings: only members who hold `organization:update` (owner, admin). */
++  canEditWorkspace: boolean;
++  /** Members and roles are listed for anyone with `members:read`, but changed only with `members:manage`. */
++  canSeeMembers: boolean;
++  canManageMembers: boolean;
++  /** Postmill billing (Subscription page, checkout, payment dialogs): never under SSO. */
++  showBilling: boolean;
++  /** Password change and e-mail verification forms: never under SSO. */
++  showCredentialForms: boolean;
++  /** The notice with the link back to the host is shown whenever something above is hidden. */
++  showHostNotice: boolean;
++}
++
++export const orgSettingsAccess = ({ hostManaged, can }: OrgSettingsAccessInput): OrgSettingsAccess => ({
++  canEditWorkspace: can('organization', 'update'),
++  canSeeMembers: can('members', 'read'),
++  canManageMembers: can('members', 'manage'),
++  showBilling: !hostManaged && can('billing', 'read'),
++  showCredentialForms: !hostManaged,
++  showHostNotice: hostManaged,
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/sharing/public-share.ts b/libraries/nestjs-libraries/src/smartvideo/sharing/public-share.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/sharing/public-share.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/sharing/public-share.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,87 @@
++/**
++ * SMARTVIDEO CALENDAR SHARING AND PUBLIC LINKS (carried patch 0111).
++ *
++ * The model. A workspace admin (RBAC `organization:update`) creates a read-only link to the PLANNING calendar. The link is a 256-bit random
++ * token (64 hex), carries its own expiry (default 7 days, at most 90), can be revoked at any time (revoking, then enabling again, issues a
++ * NEW token) and only ever reads the organization that owns it. The page shows drafts, planned dates and the history of what was
++ * published; it has no publish control of any kind and returns no account token, no provider credential and no MuAPI key. Nothing on
++ * that page publishes anything automatically.
++ *
++ * Every unauthenticated link family (calendar, analytics report, campaign report, design preview) is behind ONE switch,
++ * `SMARTVIDEO_CALENDAR_SHARE=1` (patch 0010 for the calendar, this patch for the rest). The deploy templates now set it to 1; a
++ * deployment that does not set it keeps all four families answering 404.
++ */
++export const PLANNING_ONLY_NOTICE = 'Planning only. Nothing on this page publishes automatically.';
++
++/** Longest a link may live. A link must not outlive a lapsed plan for long; the customer can always make a new one. */
++export const SHARE_LINK_MAX_DAYS = 90;
++
++/** Token length in hex characters (32 random bytes). */
++export const SHARE_TOKEN_HEX_LENGTH = 64;
++
++export type PublicRouteProtection =
++  | 'share-token'   // unguessable token, gated by SMARTVIDEO_CALENDAR_SHARE, throttled, org-scoped by the token's row
++  | 'signed-token'  // a signed JWT the server issued
++  | 'api-key'       // organization API key (not anonymous)
++  | 'none-public-data'; // serves no customer data
++
++export interface PublicRouteEntry {
++  /** Controller class name, as declared in the backend source. */
++  controller: string;
++  /** Path prefix declared in `@Controller(...)`. */
++  prefix: string;
++  /** Source file, relative to apps/backend/src. */
++  file: string;
++  protection: PublicRouteProtection;
++  /** True when the controller carries CalendarShareSwitchGuard (404 unless SMARTVIDEO_CALENDAR_SHARE=1). */
++  switchGuarded: boolean;
++  /** What a caller can learn or do. */
++  exposes: string;
++}
++
++/**
++ * Every backend controller whose path starts with `/public`. The spec `public-route-inventory.spec.ts` reads the source tree and fails when
++ * a `@Controller('/public...` appears that is not listed here, so a new public route cannot ship without a decision.
++ */
++export const PUBLIC_ROUTE_INVENTORY: readonly PublicRouteEntry[] = [
++  {
++    controller: 'PublicCalendarShareController', prefix: '/public/calendar-share', file: 'public-api/routes/public.calendar-share.controller.ts',
++    protection: 'share-token', switchGuarded: true,
++    exposes: 'planning calendar of one organization: content, planned dates, state, platform name; optional client approval note. No publish call.',
++  },
++  {
++    controller: 'PublicAnalyticsController', prefix: '/public/analytics-report', file: 'public-api/routes/public.analytics.controller.ts',
++    protection: 'share-token', switchGuarded: true,
++    exposes: 'a whitelisted analytics report of one organization',
++  },
++  {
++    controller: 'PublicCampaignController', prefix: '/public/campaign-report', file: 'public-api/routes/public.campaign.controller.ts',
++    protection: 'share-token', switchGuarded: true,
++    exposes: 'a whitelisted report of one campaign',
++  },
++  {
++    controller: 'PublicDesignShareController', prefix: '/public/design-share', file: 'public-api/routes/public.design-share.controller.ts',
++    protection: 'share-token', switchGuarded: true,
++    exposes: 'a rendered preview of one design, comments and an approval name',
++  },
++  {
++    controller: 'PublicController', prefix: '/public', file: 'api/routes/public.controller.ts',
++    protection: 'none-public-data', switchGuarded: false,
++    exposes: 'POST /t (anonymous page tracking, writes a tracking row), POST /modify-subscription (needs a server-signed token), GET /stream (mp4 proxy of a URL the caller supplies)',
++  },
++  {
++    controller: 'PublicCatalogController', prefix: '/public/integrations', file: 'api/routes/public-catalog.controller.ts',
++    protection: 'none-public-data', switchGuarded: false,
++    exposes: 'the static list of provider names; no organization data',
++  },
++  {
++    controller: 'PublicIntegrationsController', prefix: '/public/v1', file: 'public-api/routes/v1/public.integrations.controller.ts',
++    protection: 'api-key', switchGuarded: false,
++    exposes: 'the organization that owns the API key',
++  },
++  {
++    controller: 'PublicAnalyticsV1Controller', prefix: '/public/v1/analytics', file: 'public-api/routes/v1/public.analytics.v1.controller.ts',
++    protection: 'api-key', switchGuarded: false,
++    exposes: 'analytics of the organization that owns the API key',
++  },
++];
+diff -ruN a/libraries/react-shared-libraries/src/helpers/variable.context.tsx b/libraries/react-shared-libraries/src/helpers/variable.context.tsx
+--- a/libraries/react-shared-libraries/src/helpers/variable.context.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/helpers/variable.context.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -49,6 +49,10 @@
+   googleAdsTrialTracking?: string;
+   /** SmartVideo patch 0014: false hides every client calendar-share entry point (SMARTVIDEO_CALENDAR_SHARE is not 1). Absent means upstream behaviour (on). */
+   calendarShare?: boolean;
++  /** SmartVideo patch 0111: SMARTVIDEO_SSO=1. The account (billing, password, e-mail, deletion) belongs to the SmartVideo host app. */
++  smartvideoSso?: boolean;
++  /** SmartVideo patch 0111: where "managed in your SmartVideo account" links to (first bridge host origin). */
++  hostAccountUrl?: string;
+ }
+ const VariableContext = createContext({
+   payments: NO_PAYMENTS,
+@@ -79,6 +83,8 @@
+   sentryDsn: '',
+   extensionId: '',
+   calendarShare: true,
++  smartvideoSso: false,
++  hostAccountUrl: '',
+ } as VariableContextInterface);
+ export const VariableContextComponent: FC<
+   VariableContextInterface & {
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9681,5 +9681,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9337,5 +9337,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9337,5 +9337,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,5 +9345,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,5 +9345,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9337,5 +9337,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,5 +9345,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9337,5 +9337,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9337,5 +9337,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9337,5 +9337,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9517,5 +9517,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,5 +9345,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9509,5 +9509,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9337,5 +9337,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9337,5 +9337,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9337,5 +9337,19 @@
+   "sv_open_invites": "Open invitations",
+   "sv_invite_unnamed": "Invitation link",
+   "sv_invite_expires": "expires {{when}}",
+-  "sv_invite_revoke": "Revoke"
++  "sv_invite_revoke": "Revoke",
++  "smartvideo_account_settings": "SmartVideo account",
++  "smartvideo_account_settings_description": "Your workspace, your role, and what is managed in your SmartVideo account: plan and billing, password, sign-in e-mail and account deletion.",
++  "host_managed_billing": "Your plan, billing and payment details are managed in your SmartVideo account.",
++  "host_managed_password": "Your password is managed in your SmartVideo account.",
++  "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
++  "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
++  "open_smartvideo_account": "Open your SmartVideo account",
++  "workspace_name": "Workspace",
++  "your_role": "Your role",
++  "workspace_edit_allowed": "You can change workspace settings and share links.",
++  "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
++  "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
++  "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
+ }

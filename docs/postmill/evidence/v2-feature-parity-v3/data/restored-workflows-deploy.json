@@ -1,0 +1,160 @@
+{
+ "env": {
+  "SMARTVIDEO_SCALE_TO_ZERO": "1",
+  "AGENT_DIGEST_ENABLED": null
+ },
+ "orgs": 1,
+ "subscriptionsBefore": 0,
+ "functions": {
+  "analytics-collection": {
+   "registered": true,
+   "triggers": [
+    {
+     "cron": "TZ=UTC 0 2 * * *"
+    }
+   ],
+   "result": null,
+   "error": null,
+   "steps": [
+    "analytics-collection:track-start",
+    "get-org-ids",
+    "prune-email-logs",
+    "analytics-collection:track-complete"
+   ],
+   "eventsSent": [
+    "analytics/sync-org {\"organizationId\":\"9f1c0a54-0000-4000-8000-0000000000a1\"}"
+   ],
+   "eventCount": 1
+  },
+  "digest-email-daily": {
+   "registered": true,
+   "triggers": [
+    {
+     "cron": "TZ=America/New_York 0 9 * * *"
+    }
+   ],
+   "result": {
+    "fannedOut": 0
+   },
+   "error": null,
+   "steps": [
+    "get-daily-digest-targets",
+    "get-instant-digest-leftovers"
+   ],
+   "eventsSent": [],
+   "eventCount": 0
+  },
+  "digest-email-weekly": {
+   "registered": true,
+   "triggers": [
+    {
+     "cron": "TZ=America/New_York 0 9 * * 1"
+    }
+   ],
+   "result": {
+    "fannedOut": 0
+   },
+   "error": null,
+   "steps": [
+    "get-weekly-digest-targets"
+   ],
+   "eventsSent": [],
+   "eventCount": 0
+  },
+  "agent-digest": {
+   "registered": true,
+   "triggers": [
+    {
+     "cron": "TZ=America/New_York 0 7 * * 1"
+    }
+   ],
+   "result": {
+    "skipped": true,
+    "reason": "AGENT_DIGEST_ENABLED not set to true"
+   },
+   "error": null,
+   "steps": [],
+   "eventsSent": [],
+   "eventCount": 0
+  },
+  "payments-expire-canceled": {
+   "registered": true,
+   "triggers": [
+    {
+     "cron": "TZ=UTC 15 3 * * *"
+    }
+   ],
+   "result": {
+    "checked": 0,
+    "tornDown": 0,
+    "failed": 0,
+    "staleStripe": 0
+   },
+   "error": null,
+   "steps": [
+    "payments-expire-canceled:track-start",
+    "expire-canceled-subscriptions",
+    "payments-expire-canceled:track-complete"
+   ],
+   "eventsSent": [],
+   "eventCount": 0
+  },
+  "payments-renewal-reminders": {
+   "registered": true,
+   "triggers": [
+    {
+     "cron": "TZ=UTC 45 3 * * *"
+    }
+   ],
+   "result": {
+    "checked": 0,
+    "synced": 0,
+    "reminded": 0,
+    "failed": 0
+   },
+   "error": null,
+   "steps": [
+    "payments-renewal-reminders:track-start",
+    "send-upcoming-payment-reminders",
+    "payments-renewal-reminders:track-complete"
+   ],
+   "eventsSent": [],
+   "eventCount": 0
+  },
+  "comments-collection": {
+   "registered": true,
+   "triggers": [
+    {
+     "event": "comments/sweep"
+    }
+   ],
+   "result": null,
+   "error": null,
+   "steps": [
+    "comments-collection:track-start",
+    "comments-collection:track-complete"
+   ],
+   "eventsSent": [
+    "comments/sync-org {\"organizationId\":\"9f1c0a54-0000-4000-8000-0000000000a1\",\"daysBack\":30}"
+   ],
+   "eventCount": 1
+  },
+  "comms-matrix-sync": {
+   "registered": true,
+   "triggers": [
+    {
+     "event": "comms/matrix.sweep"
+    }
+   ],
+   "result": null,
+   "error": null,
+   "steps": [
+    "list-matrix-configs"
+   ],
+   "eventsSent": [],
+   "eventCount": 0
+  }
+ },
+ "subscriptionsAfter": 0,
+ "outboundAttempts": []
+}

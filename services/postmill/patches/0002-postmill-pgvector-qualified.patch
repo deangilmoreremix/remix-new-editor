@@ -1,7 +1,8 @@
 diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts b/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts
+index a3ee66b..0123c41 100644
 --- a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts
 +++ b/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts
-@@ -52,30 +52,35 @@
+@@ -59,30 +59,35 @@ describe('AiRagRepository', () => {
    });
  
    describe('ensurePgvectorTable', () => {
@@ -23,16 +24,6 @@ diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.reposi
 +      await expect(repository.ensurePgvectorTable(1536)).rejects.toThrow('AIContentEmbedding table is missing');
 +      expect(model.$executeRawUnsafe).not.toHaveBeenCalled();
 +    });
-+
-+    it('throws when the table dimension differs from the configured one', async () => {
-+      model.$queryRawUnsafe.mockResolvedValue([{ dim: 1536 }]);
-+      await expect(repository.ensurePgvectorTable(1024)).rejects.toThrow('vector(1536)');
-+    });
-+
-+    it('rejects non-positive-integer dimensions before touching the database', async () => {
-+      await expect(repository.ensurePgvectorTable(0)).rejects.toThrow('Invalid pgvector dimension');
-+      expect(model.$queryRawUnsafe).not.toHaveBeenCalled();
-+    });
  
 -      expect(sqls[0]).toBe('CREATE EXTENSION IF NOT EXISTS vector');
 -      expect(sqls[1]).toContain('CREATE TABLE IF NOT EXISTS "AIContentEmbedding"');
@@ -41,14 +32,20 @@ diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.reposi
 -      expect(sqls[2]).toContain('CREATE INDEX IF NOT EXISTS idx_ai_content_embedding_org');
 -      expect(sqls[3]).toContain('USING hnsw (embedding vector_cosine_ops)');
 -      expect(sqls[3]).toContain('WITH (m = 16, ef_construction = 200)');
--    });
--
++    it('throws when the table dimension differs from the configured one', async () => {
++      model.$queryRawUnsafe.mockResolvedValue([{ dim: 1536 }]);
++      await expect(repository.ensurePgvectorTable(1024)).rejects.toThrow('vector(1536)');
+     });
+ 
 -    it('embeds a custom dimension into the table DDL', async () => {
 -      await repository.ensurePgvectorTable(1024);
 -      const sqls = model.$executeRawUnsafe.mock.calls.map((c) => c[0] as string);
 -      expect(sqls[1]).toContain('"embedding" vector(1024) NOT NULL');
--    });
--
++    it('rejects non-positive-integer dimensions before touching the database', async () => {
++      await expect(repository.ensurePgvectorTable(0)).rejects.toThrow('Invalid pgvector dimension');
++      expect(model.$queryRawUnsafe).not.toHaveBeenCalled();
+     });
+ 
 -    it('propagates DDL errors so the caller can fall back', async () => {
 -      model.$executeRawUnsafe.mockRejectedValue(new Error('pgvector not installed'));
 -      await expect(repository.ensurePgvectorTable(1536)).rejects.toThrow('pgvector not installed');
@@ -58,8 +55,8 @@ diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.reposi
      });
    });
  
-@@ -130,7 +135,7 @@
-       expect(model.$executeRawUnsafe).not.toHaveBeenCalled();
+@@ -385,7 +390,7 @@ describe('AiRagRepository', () => {
+       expect(model.aIContentIndex.deleteMany).toHaveBeenCalledTimes(1);
      });
  
 -    it('upserts embeddings on the same tx client with $1/$2/$3::vector params when pgvector is available', async () => {
@@ -67,7 +64,7 @@ diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.reposi
        await repository.replaceSourceChunks({
          organizationId: 'org-1',
          sourceType: 'post',
-@@ -145,7 +150,7 @@
+@@ -401,7 +406,7 @@ describe('AiRagRepository', () => {
        expect(model.$executeRawUnsafe).toHaveBeenCalledTimes(2);
        const [sql, p1, p2, p3] = model.$executeRawUnsafe.mock.calls[0];
        expect(sql).toBe(
@@ -76,7 +73,7 @@ diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.reposi
        );
        expect(p1).toBe('idx-0');
        expect(p2).toBe('org-1');
-@@ -219,7 +224,7 @@
+@@ -478,7 +483,7 @@ describe('AiRagRepository', () => {
    });
  
    describe('vectorSearch', () => {
@@ -85,7 +82,7 @@ diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.reposi
        model.$queryRawUnsafe.mockResolvedValue([
          { text: 't', sourceType: 'post', sourceId: 'p1', score: 0.9 },
        ]);
-@@ -227,11 +232,11 @@
+@@ -486,11 +491,11 @@ describe('AiRagRepository', () => {
        const result = await repository.vectorSearch('org-1', '[0.1,0.2]', 5);
  
        const [sql, p1, p2, p3] = model.$queryRawUnsafe.mock.calls[0];
@@ -100,9 +97,10 @@ diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.reposi
        expect(p1).toBe('[0.1,0.2]');
        expect(p2).toBe('org-1');
 diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.ts b/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.ts
+index 7548448..73d6038 100644
 --- a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.ts
 +++ b/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.ts
-@@ -29,7 +29,7 @@
+@@ -29,7 +29,7 @@ interface RagRow {
   * ════════════════════════════════════════════════════════════════════════════
   * PARAMETERIZATION INVARIANT (3W):
   * Only integer-validated values may be directly interpolated into RAG SQL
@@ -111,7 +109,7 @@ diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.reposi
   * bound parameters ($1..$n). The runtime assertions in `ensurePgvectorTable`
   * and `textSearchTerms` enforce that interpolated values are positive integers.
   * ════════════════════════════════════════════════════════════════════════════
-@@ -44,37 +44,35 @@
+@@ -44,37 +44,35 @@ export class AiRagRepository {
    }
  
    /**
@@ -173,7 +171,7 @@ diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.reposi
    }
  
    /**
-@@ -162,7 +160,7 @@
+@@ -331,7 +329,7 @@ export class AiRagRepository {
  
            const vectorStr = formatVector(emb);
            await tx.$executeRawUnsafe(
@@ -182,7 +180,7 @@ diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.reposi
              indices[i].id,
              organizationId,
              vectorStr,
-@@ -204,14 +202,14 @@
+@@ -373,14 +371,14 @@ export class AiRagRepository {
            ci.chunk AS text,
            ci."sourceType" AS "sourceType",
            ci."sourceId" AS "sourceId",

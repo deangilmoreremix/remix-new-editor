@@ -151,6 +151,7 @@ describe('plans per business', () => {
     expect(box.textContent).toContain('Alpha Tea')
     expect(box.textContent).toContain('CTA: Order online')
     expect(screen.getByTestId('bulk-plans-csv').getAttribute('href')).toContain('text/csv')
+    expect(screen.getByTestId('bulk-rows-csv').getAttribute('href')).toContain('text/csv')
   })
 })
 

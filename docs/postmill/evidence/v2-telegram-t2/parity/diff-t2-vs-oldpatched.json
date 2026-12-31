@@ -1,0 +1,443 @@
+{
+ "routes": {
+  "only_upstream": [],
+  "only_patched": [
+   "GET /integrations/telegram/connect-word",
+   "POST /smartvideo/publish/reply/now",
+   "POST /smartvideo/publish/reply/preview"
+  ],
+  "common": 728
+ },
+ "providers": {
+  "only_upstream": [],
+  "only_patched": [
+   "social/telegram@v1"
+  ],
+  "common": 149
+ },
+ "inngest": {
+  "only_upstream": [],
+  "only_patched": [],
+  "common": 29,
+  "trigger_changes": {}
+ },
+ "agentLogic": {
+  "toolKeys": {
+   "only_upstream": [],
+   "only_patched": [],
+   "common": 37
+  },
+  "toolsCompared": 37,
+  "toolDiffs": {
+   "integrationSchema": {
+    "inputSchema": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -8,3 +8,3 @@",
+     "   \"platform\": {",
+     "-   \"description\": \"platform identifier (bluesky)\",",
+     "+   \"description\": \"platform identifier (bluesky, telegram)\",",
+     "    \"type\": \"string\""
+    ]
+   }
+  },
+  "top": {
+   "instructions": {
+    "plain": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -23 +23,7 @@",
+     "       You keep the conversation context via working memory and can update it as you learn preferences.",
+     "+",
+     "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+     "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+     "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+     "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+    ],
+    "ui_user": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -23 +23,7 @@",
+     "       You keep the conversation context via working memory and can update it as you learn preferences.",
+     "+",
+     "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+     "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+     "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+     "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+    ],
+    "mcp": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -23 +23,7 @@",
+     "       You keep the conversation context via working memory and can update it as you learn preferences.",
+     "+",
+     "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+     "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+     "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+     "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+    ],
+    "comms": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -30 +30,7 @@",
+     "       You keep the conversation context via working memory and can update it as you learn preferences.",
+     "+",
+     "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+     "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+     "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+     "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+    ],
+    "comms_pending": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -31 +31,7 @@",
+     "       You keep the conversation context via working memory and can update it as you learn preferences.",
+     "+",
+     "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+     "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+     "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+     "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+    ],
+    "agui_view": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -29 +29,7 @@",
+     "       You keep the conversation context via working memory and can update it as you learn preferences.",
+     "+",
+     "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+     "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+     "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+     "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+     "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+    ]
+   }
+  },
+  "subagentKeys": {
+   "only_upstream": [],
+   "only_patched": [],
+   "common": 4
+  },
+  "specialists": {
+   "content": {
+    "instructions": {
+     "plain": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -16 +16,7 @@",
+      " - Do not schedule posts or perform outward actions; hand off to the ops specialist if the user wants to publish.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "ui_user": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -16 +16,7 @@",
+      " - Do not schedule posts or perform outward actions; hand off to the ops specialist if the user wants to publish.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "mcp": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -16 +16,7 @@",
+      " - Do not schedule posts or perform outward actions; hand off to the ops specialist if the user wants to publish.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -20 +20,7 @@",
+      " - When a tool returns needsConfirmation: true, do not call it again; return its summary and instructions to the supervisor verbatim.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms_pending": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -20 +20,7 @@",
+      " - When a tool returns needsConfirmation: true, do not call it again; return its summary and instructions to the supervisor verbatim.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "agui_view": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -16 +16,7 @@",
+      " - Do not schedule posts or perform outward actions; hand off to the ops specialist if the user wants to publish.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ]
+    }
+   },
+   "media": {
+    "instructions": {
+     "plain": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -20 +20,7 @@",
+      " - Do not schedule posts; hand off to the ops specialist for publishing.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "ui_user": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -20 +20,7 @@",
+      " - Do not schedule posts; hand off to the ops specialist for publishing.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "mcp": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -20 +20,7 @@",
+      " - Do not schedule posts; hand off to the ops specialist for publishing.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -24 +24,7 @@",
+      " - When a tool returns needsConfirmation: true, do not call it again; return its summary and instructions to the supervisor verbatim.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms_pending": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -24 +24,7 @@",
+      " - When a tool returns needsConfirmation: true, do not call it again; return its summary and instructions to the supervisor verbatim.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "agui_view": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -20 +20,7 @@",
+      " - Do not schedule posts; hand off to the ops specialist for publishing.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ]
+    }
+   },
+   "analytics": {
+    "instructions": {
+     "plain": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -15 +15,7 @@",
+      " - Do not schedule or edit posts; hand off to the ops specialist if the user wants to act on the insights.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "ui_user": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -15 +15,7 @@",
+      " - Do not schedule or edit posts; hand off to the ops specialist if the user wants to act on the insights.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "mcp": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -15 +15,7 @@",
+      " - Do not schedule or edit posts; hand off to the ops specialist if the user wants to act on the insights.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -15 +15,7 @@",
+      " - Do not schedule or edit posts; hand off to the ops specialist if the user wants to act on the insights.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms_pending": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -15 +15,7 @@",
+      " - Do not schedule or edit posts; hand off to the ops specialist if the user wants to act on the insights.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "agui_view": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -15 +15,7 @@",
+      " - Do not schedule or edit posts; hand off to the ops specialist if the user wants to act on the insights.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ]
+    }
+   },
+   "ops": {
+    "instructions": {
+     "plain": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -18 +18,7 @@",
+      " - Do not generate media or analytics; hand off to the media/analytics specialists for those requests.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "ui_user": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -18 +18,7 @@",
+      " - Do not generate media or analytics; hand off to the media/analytics specialists for those requests.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "mcp": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -18 +18,7 @@",
+      " - Do not generate media or analytics; hand off to the media/analytics specialists for those requests.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -22 +22,7 @@",
+      " - When a tool returns needsConfirmation: true, do not call it again; return its summary and instructions to the supervisor verbatim.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "comms_pending": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -22 +22,7 @@",
+      " - When a tool returns needsConfirmation: true, do not call it again; return its summary and instructions to the supervisor verbatim.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ],
+     "agui_view": [
+      "--- upstream",
+      "+++ patched",
+      "@@ -18 +18,7 @@",
+      " - Do not generate media or analytics; hand off to the media/analytics specialists for those requests.",
+      "+",
+      "+SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):",
+      "+- Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.",
+      "+- Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.",
+      "+- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.",
+      "+- Never tell the user a post \"was scheduled to go out\", \"will be published at\" a time, or \"was published\" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow."
+     ]
+    }
+   }
+  },
+  "toolNameConstants_equal": true,
+  "supervisorToolNames_equal": true,
+  "guards": {
+   "gateSourceSame": true,
+   "firewallSourceSame": true,
+   "outwardTools_equal": true,
+   "readOnlyTools_equal": true,
+   "firewallDefaults_equal": true
+  },
+  "mcp_exposed_equal": true,
+  "toolMapIdentical": false
+ }
+}

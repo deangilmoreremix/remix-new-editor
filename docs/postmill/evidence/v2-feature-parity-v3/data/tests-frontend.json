@@ -1,0 +1,84 @@
+{
+ "roots": {
+  "upstream": {
+   "apps_frontend": {
+    "numTotalTests": 8983,
+    "passed": 8983,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 2615
+   }
+  },
+  "patched": {
+   "apps_frontend": {
+    "numTotalTests": 9108,
+    "passed": 9108,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 2648
+   }
+  }
+ },
+ "tests_upstream": 8956,
+ "tests_patched": 9081,
+ "in_both": 8950,
+ "matrix": {
+  "passed/passed": 8950
+ },
+ "only_upstream": [
+  "apps/frontend/src/components/launches/calendar/card.spec.tsx :: CalendarItem card layout (C2) state-specific safe actions offers duplicate and Postmill-only removal instead of full editing [passed]",
+  "apps/frontend/src/components/launches/calendar/card.spec.tsx :: CalendarItem deletion actions keeps remote and Postmill-only actions distinct [passed]",
+  "apps/frontend/src/components/launches/delete-post.modal.spec.tsx :: DeletePostModal explains unavailable channels and keeps Postmill-only removal distinct [passed]",
+  "apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx :: PostDetailModal remote deletion action uses distinct remote and Postmill-only callbacks [passed]",
+  "apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx :: PostDetailModal removes full editing and uses Postmill-only removal wording for published posts [passed]",
+  "apps/frontend/src/components/settings/storage/storage.tab.spec.tsx :: StorageTab provider list (ProviderListShell) local (Postmill Storage) is display-only: no modal on click, no Test action [passed]"
+ ],
+ "only_patched_count": 131,
+ "only_patched_by_file": {
+  "apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts": 4,
+  "apps/frontend/src/frame-ancestors.spec.ts": 27,
+  "apps/frontend/src/components/launches/calendar/calendar-share-switch.spec.tsx": 5,
+  "apps/frontend/src/components/launches/delete-post.modal.spec.tsx": 1,
+  "apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts": 15,
+  "apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx": 21,
+  "apps/frontend/src/components/smartvideo/native-publish/manage-modal-native-publish.spec.tsx": 11,
+  "apps/frontend/src/proxy.smartsocial.spec.ts": 3,
+  "apps/frontend/src/app/(app)/auth/sso-shell-copy.spec.tsx": 5,
+  "apps/frontend/src/components/new-layout/wordmark.spec.tsx": 3,
+  "apps/frontend/src/components/launches/calendar/calendar-sharing.spec.ts": 5,
+  "apps/frontend/src/components/auth/smartvideo-sign-in.spec.tsx": 5,
+  "apps/frontend/src/components/launches/web3/providers/telegram.provider.spec.tsx": 7,
+  "apps/frontend/src/components/launches/continue.integration.spec.tsx": 1,
+  "apps/frontend/src/components/launches/helpers/add-channel-visibility.spec.ts": 6,
+  "apps/frontend/src/components/launches/calendar/card.spec.tsx": 2,
+  "apps/frontend/src/components/launches/post-detail/comment.composer.spec.tsx": 3,
+  "apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx": 2,
+  "apps/frontend/src/components/launches/helpers/web3-init.spec.tsx": 1,
+  "apps/frontend/src/components/settings/comms/comms.tab.matrix-sync.spec.tsx": 3,
+  "apps/frontend/src/components/settings/storage/storage.tab.spec.tsx": 1
+ },
+ "pass_upstream_fail_patched": [],
+ "fail_upstream_pass_patched": [],
+ "fail_both": [],
+ "files_failed_to_run_upstream": {},
+ "files_failed_to_run_patched": {},
+ "files_only_upstream": [],
+ "files_only_patched": [
+  "apps/frontend/src/app/(app)/auth/sso-shell-copy.spec.tsx",
+  "apps/frontend/src/components/auth/smartvideo-sign-in.spec.tsx",
+  "apps/frontend/src/components/launches/calendar/calendar-share-switch.spec.tsx",
+  "apps/frontend/src/components/launches/calendar/calendar-sharing.spec.ts",
+  "apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts",
+  "apps/frontend/src/components/new-layout/wordmark.spec.tsx",
+  "apps/frontend/src/components/settings/comms/comms.tab.matrix-sync.spec.tsx",
+  "apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx",
+  "apps/frontend/src/components/smartvideo/native-publish/manage-modal-native-publish.spec.tsx",
+  "apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts",
+  "apps/frontend/src/frame-ancestors.spec.ts",
+  "apps/frontend/src/proxy.smartsocial.spec.ts"
+ ]
+}

@@ -1,0 +1,7317 @@
+{
+ "rows": [
+  {
+   "id": "PM-AGENT-agent-graph",
+   "category": "AGENT",
+   "source": "identical",
+   "level": "unit-test-only",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 40,
+    "passBoth": 40,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENT-analytics.agent",
+   "category": "AGENT",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": "agent built in the running app; instructions extracted under 6 request contexts; identical",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENT-comms-surface",
+   "category": "AGENT",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": "agent built in the running app; instructions extracted under 6 request contexts; identical",
+   "unitTests": {
+    "inBoth": 5,
+    "passBoth": 5,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENT-content.agent",
+   "category": "AGENT",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": "agent built in the running app; instructions extracted under 6 request contexts; identical",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENT-mastra-service",
+   "category": "AGENT",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "MCP server construction calls MastraService.mastra(); agents listed",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENT-mcp-server",
+   "category": "AGENT",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "live /mcp/<key> tools/list (42 tools incl. ask_* agents, schemas byte-equal) and 20 read-tool calls: identical except integrationSchema for x and youtube (provider unregistered, intended); media-mcp 66 tools identical",
+   "unitTests": {
+    "inBoth": 38,
+    "passBoth": 38,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENT-media.agent",
+   "category": "AGENT",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": "agent built in the running app; instructions extracted under 6 request contexts; identical",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENT-ops.agent",
+   "category": "AGENT",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": "agent built in the running app; instructions extracted under 6 request contexts; identical",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENT-resolve-org-context",
+   "category": "AGENT",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": "agent built in the running app; instructions extracted under 6 request contexts; identical",
+   "unitTests": {
+    "inBoth": 8,
+    "passBoth": 8,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENT-specialist-tool-subset",
+   "category": "AGENT",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": "agent built in the running app; instructions extracted under 6 request contexts; identical",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-backend",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-billing",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-campaigns",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-database",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-frontend",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-jobs",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-libraries",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-notifications",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-README",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-security",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-testing",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-ui-standards",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTDOC-video-rendering",
+   "category": "AGENTDOC",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-analytics.best-time",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-analytics.overview",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-analytics.post",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 5,
+    "passBoth": 5,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-analytics.recommendations",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-analytics.watchlist",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-brand.memory.reindex",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-brand.memory.search",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-brand.profile",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-campaign.create",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-campaign.dashboard",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-campaign.tag",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-campaign.update",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-comments.inbox",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-comments.reply",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 15,
+    "passBoth": 15,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-designer.design",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 17,
+    "passBoth": 17,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-files.search",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-generate.content",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 10,
+    "passBoth": 10,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-generate.image",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 20,
+    "passBoth": 20,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-generate.video",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-integration.list",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-integration.schedule.post",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-integration.trigger",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-integration.validation",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": true,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result); inputSchema platform list differs (registered providers, patches 0001/0009); execution for x/youtube differs the same way",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-media.job.status",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-media.models",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-media.providers",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-media.studio.generate",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 10,
+    "passBoth": 10,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-posts.approve",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-posts.delete",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 6,
+    "passBoth": 6,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-posts.get",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-posts.list",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 5,
+    "passBoth": 5,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-posts.reschedule",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 6,
+    "passBoth": 6,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-rag.search",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app; executed over live MCP with identical result on both builds (args minimal, several return an identical error/empty result)",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-run.content.pipeline",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-run.generator",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 12,
+    "passBoth": 12,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-stock.search",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-AGENTTOOL-upload.from.url",
+   "category": "AGENTTOOL",
+   "source": "identical",
+   "level": "runtime-definition",
+   "intentional": false,
+   "unexpected": false,
+   "note": " definition (id/description/in+out schema/mcp annotations) extracted from the running app",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-API-admin-defaults",
+   "category": "API",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 0,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 1
+   }
+  },
+  {
+   "id": "PM-API-admin-notifications",
+   "category": "API",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 0,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 1
+   }
+  },
+  {
+   "id": "PM-API-admin.lifetime-codes",
+   "category": "API",
+   "source": "identical",
+   "level": "unit-test-only",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 12,
+    "passBoth": 12,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 0,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 1
+   }
+  },
+  {
+   "id": "PM-API-admin.orgs",
+   "category": "API",
+   "source": "identical",
+   "level": "unit-test-only",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 18,
+    "passBoth": 18,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 2,
+    "probedIdenticalOrIntended": 0,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 2
+   }
+  },
+  {
+   "id": "PM-API-ai-designer",
+   "category": "API",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 3,
+    "probedIdenticalOrIntended": 0,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 3
+   }
+  },
+  {
+   "id": "PM-API-ai-moderate",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 1,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-ai-settings",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 38,
+    "passBoth": 38,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 12,
+    "probedIdenticalOrIntended": 5,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 7
+   }
+  },
+  {
+   "id": "PM-API-ai-user",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 63,
+    "passBoth": 63,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 22,
+    "probedIdenticalOrIntended": 22,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-announcements",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 3,
+    "probedIdenticalOrIntended": 3,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-api-keys",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 4,
+    "probedIdenticalOrIntended": 4,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-approved-apps",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 4,
+    "probedIdenticalOrIntended": 4,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-auth",
+   "category": "API",
+   "source": "modified",
+   "level": "runtime-exercised",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch provider-registration dependent response differs (patches 0001/0009)",
+   "unitTests": {
+    "inBoth": 99,
+    "passBoth": 99,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 14,
+    "probedIdenticalOrIntended": 4,
+    "ofWhichIntendedProviderDependent": 2,
+    "probedDifferent": 0,
+    "skippedByProbe": 10
+   }
+  },
+  {
+   "id": "PM-API-autopost",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 6,
+    "probedIdenticalOrIntended": 6,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-billing",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 23,
+    "probedIdenticalOrIntended": 23,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-brands",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 20,
+    "passBoth": 20,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 9,
+    "probedIdenticalOrIntended": 9,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-calendar-share",
+   "category": "API",
+   "source": "modified",
+   "level": "runtime-exercised",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch provider-registration dependent response differs (patches 0001/0009)",
+   "unitTests": {
+    "inBoth": 5,
+    "passBoth": 5,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 3,
+    "probedIdenticalOrIntended": 3,
+    "ofWhichIntendedProviderDependent": 3,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-campaigns",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 29,
+    "probedIdenticalOrIntended": 29,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-channel-config.per-tenant",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": true,
+   "unexpected": false,
+   "note": " provider-registration dependent response differs (patches 0001/0009)",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 7,
+    "probedIdenticalOrIntended": 7,
+    "ofWhichIntendedProviderDependent": 2,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-comms-oauth",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 6,
+    "passBoth": 6,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 1,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-comms-settings",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 6,
+    "passBoth": 6,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 11,
+    "probedIdenticalOrIntended": 11,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-comms-webhooks",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 9,
+    "passBoth": 9,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 2,
+    "probedIdenticalOrIntended": 2,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-content-pack",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 21,
+    "passBoth": 21,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 7,
+    "probedIdenticalOrIntended": 7,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-copilot",
+   "category": "API",
+   "source": "identical",
+   "level": "unit-test-only",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 34,
+    "passBoth": 34,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 5,
+    "probedIdenticalOrIntended": 0,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 5
+   }
+  },
+  {
+   "id": "PM-API-dashboard",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 32,
+    "passBoth": 32,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 8,
+    "probedIdenticalOrIntended": 8,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-deepgram",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 1,
+    "passBoth": 1,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 3,
+    "probedIdenticalOrIntended": 3,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-design",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 89,
+    "passBoth": 89,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 47,
+    "probedIdenticalOrIntended": 47,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-design-share",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 5,
+    "probedIdenticalOrIntended": 5,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-email-webhooks",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 8,
+    "passBoth": 8,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 1,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-enterprise",
+   "category": "API",
+   "source": "identical",
+   "level": "unit-test-only",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 27,
+    "passBoth": 27,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 3,
+    "probedIdenticalOrIntended": 0,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 3
+   }
+  },
+  {
+   "id": "PM-API-federation",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 16,
+    "passBoth": 16,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 8,
+    "probedIdenticalOrIntended": 8,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-files",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 110,
+    "passBoth": 110,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 29,
+    "probedIdenticalOrIntended": 29,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-health",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 26,
+    "passBoth": 26,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 3,
+    "probedIdenticalOrIntended": 3,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-heygen",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 1,
+    "passBoth": 1,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 10,
+    "probedIdenticalOrIntended": 10,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-integrations",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": true,
+   "unexpected": false,
+   "note": " provider-registration dependent response differs (patches 0001/0009)",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 21,
+    "probedIdenticalOrIntended": 20,
+    "ofWhichIntendedProviderDependent": 3,
+    "probedDifferent": 0,
+    "skippedByProbe": 1
+   }
+  },
+  {
+   "id": "PM-API-leave-organization",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 6,
+    "passBoth": 6,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 1,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-media",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 56,
+    "passBoth": 56,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 38,
+    "probedIdenticalOrIntended": 38,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-media-defaults",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 4,
+    "probedIdenticalOrIntended": 4,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-media-jobs-webhook",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 5,
+    "passBoth": 5,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 1,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-media-provider",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 17,
+    "passBoth": 17,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 7,
+    "probedIdenticalOrIntended": 7,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-media-studio",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 4,
+    "probedIdenticalOrIntended": 4,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-meta-callbacks",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 9,
+    "passBoth": 9,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 3,
+    "probedIdenticalOrIntended": 3,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-monitor",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 1,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-no.auth.integrations",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 49,
+    "passBoth": 49,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 3,
+    "probedIdenticalOrIntended": 3,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-notifications",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 6,
+    "passBoth": 6,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 12,
+    "probedIdenticalOrIntended": 12,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-oauth",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 11,
+    "passBoth": 11,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 3,
+    "probedIdenticalOrIntended": 3,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-oauth-app",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 16,
+    "passBoth": 16,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 5,
+    "probedIdenticalOrIntended": 5,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-org-ai-settings",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 15,
+    "passBoth": 15,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 12,
+    "probedIdenticalOrIntended": 12,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-org-import",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 5,
+    "probedIdenticalOrIntended": 5,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-org-portability",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 5,
+    "probedIdenticalOrIntended": 5,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-org-shortlink-settings",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 31,
+    "passBoth": 31,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 9,
+    "probedIdenticalOrIntended": 9,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-org-vpn-settings",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 1,
+    "passBoth": 1,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 5,
+    "probedIdenticalOrIntended": 5,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-organizations",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 1,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-payments.webhooks",
+   "category": "API",
+   "source": "identical",
+   "level": "unit-test-only",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 5,
+    "passBoth": 5,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 0,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 1
+   }
+  },
+  {
+   "id": "PM-API-posts",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 20,
+    "passBoth": 20,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 41,
+    "probedIdenticalOrIntended": 41,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-providers",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 13,
+    "passBoth": 13,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 6,
+    "probedIdenticalOrIntended": 3,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 3
+   }
+  },
+  {
+   "id": "PM-API-public",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 8,
+    "passBoth": 8,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 3,
+    "probedIdenticalOrIntended": 2,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 1
+   }
+  },
+  {
+   "id": "PM-API-public-catalog",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 5,
+    "passBoth": 5,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 1,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-rag",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 31,
+    "passBoth": 31,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 10,
+    "probedIdenticalOrIntended": 10,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-replicate-studio",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 6,
+    "passBoth": 6,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 11,
+    "probedIdenticalOrIntended": 11,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-roles",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 16,
+    "passBoth": 16,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 8,
+    "probedIdenticalOrIntended": 8,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-root",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 1,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-sets",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 4,
+    "probedIdenticalOrIntended": 4,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-settings",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 10,
+    "passBoth": 10,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 8,
+    "probedIdenticalOrIntended": 8,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-setup",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 1,
+    "passBoth": 1,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 1,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-signature",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 7,
+    "probedIdenticalOrIntended": 7,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-social-comments",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 18,
+    "passBoth": 18,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 17,
+    "probedIdenticalOrIntended": 17,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-stock-media",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 8,
+    "probedIdenticalOrIntended": 8,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-storage",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 27,
+    "passBoth": 27,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 15,
+    "probedIdenticalOrIntended": 15,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-stripe",
+   "category": "API",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 1,
+    "probedIdenticalOrIntended": 0,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 1
+   }
+  },
+  {
+   "id": "PM-API-template-store",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 12,
+    "passBoth": 12,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 13,
+    "probedIdenticalOrIntended": 13,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-API-users",
+   "category": "API",
+   "source": "modified",
+   "level": "runtime-exercised",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch provider-registration dependent response differs (patches 0001/0009)",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 22,
+    "probedIdenticalOrIntended": 20,
+    "ofWhichIntendedProviderDependent": 2,
+    "probedDifferent": 0,
+    "skippedByProbe": 2
+   }
+  },
+  {
+   "id": "PM-API-webhooks",
+   "category": "API",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "routes": {
+    "total": 6,
+    "probedIdenticalOrIntended": 6,
+    "ofWhichIntendedProviderDependent": 0,
+    "probedDifferent": 0,
+    "skippedByProbe": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-azure",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-bedrock",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-black-forest-labs",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-deepgram",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-deepinfra",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-did",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-elevenlabs",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-fal",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-fireworks",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-gateway",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-genviral",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-google-ai",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-groq",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-hedra",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-heygen",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-higgsfield",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-ideogram",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-leonardo",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-ltx",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-luma",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-minimax",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-openai",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-openrouter",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-qwen",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-recraft",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-reelfarm",
+   "category": "MEDIAPROVIDERUI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-replicate",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-runway",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-siliconflow",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-suno",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-tavus",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-togetherai",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-vertex",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-wan",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIAPROVIDERUI-xai",
+   "category": "MEDIAPROVIDERUI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIATOOL-ai-designer",
+   "category": "MEDIATOOL",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIATOOL-designer",
+   "category": "MEDIATOOL",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIATOOL-kling-ai",
+   "category": "MEDIATOOL",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIATOOL-pika",
+   "category": "MEDIATOOL",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIATOOL-stability-ai",
+   "category": "MEDIATOOL",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-MEDIATOOL-studio-kit",
+   "category": "MEDIATOOL",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-PLATFORM-browser-extension",
+   "category": "PLATFORM",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "not run in this task (e2e needs browsers+full stack; extension/i18n only source-compared)",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-PLATFORM-cli-commands",
+   "category": "PLATFORM",
+   "source": "identical",
+   "level": "unit-test-only",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 51,
+    "passBoth": 51,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-PLATFORM-e2e-tests",
+   "category": "PLATFORM",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "not run in this task (e2e needs browsers+full stack; extension/i18n only source-compared)",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-PLATFORM-i18n",
+   "category": "PLATFORM",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "not run in this task (e2e needs browsers+full stack; extension/i18n only source-compared)",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-PLATFORM-openapi",
+   "category": "PLATFORM",
+   "source": "identical",
+   "level": "runtime-exercised",
+   "intentional": true,
+   "unexpected": false,
+   "note": "openapi generated from the running app compared with openapi.yml (see report)",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-PLATFORM-sdk",
+   "category": "PLATFORM",
+   "source": "identical",
+   "level": "unit-test-only",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 28,
+    "passBoth": 28,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-PROV-AI-anthropic",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 19,
+    "passBoth": 19,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-apertus",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 12,
+    "passBoth": 12,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-azure",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 56,
+    "passBoth": 56,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-bedrock",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 17,
+    "passBoth": 17,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-bitdeer",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-cohere",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 14,
+    "passBoth": 14,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-deepinfra",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 8,
+    "passBoth": 8,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-deepseek",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 16,
+    "passBoth": 16,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-demonroute",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-fireworks",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 17,
+    "passBoth": 17,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-gateway",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 37,
+    "passBoth": 37,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-gmihub",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-google",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 50,
+    "passBoth": 50,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-groq",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 18,
+    "passBoth": 18,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-kimi",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 12,
+    "passBoth": 12,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-lightning",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-meta-llama",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-minimax",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 22,
+    "passBoth": 22,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-mistral",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 15,
+    "passBoth": 15,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-nvidia",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 12,
+    "passBoth": 12,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-openai",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 87,
+    "passBoth": 87,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-openai-compatible",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 13,
+    "passBoth": 13,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-openrouter",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 45,
+    "passBoth": 45,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-perplexity",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 15,
+    "passBoth": 15,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-qwen",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 10,
+    "passBoth": 10,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-siliconflow",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-togetherai",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 23,
+    "passBoth": 23,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-vertex",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 27,
+    "passBoth": 27,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-vultr",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-xai",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 18,
+    "passBoth": 18,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AI-zai",
+   "category": "PROV-AI",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 12,
+    "passBoth": 12,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AUTH-apple",
+   "category": "PROV-AUTH",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 58,
+    "passBoth": 58,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AUTH-facebook",
+   "category": "PROV-AUTH",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 49,
+    "passBoth": 49,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AUTH-generic",
+   "category": "PROV-AUTH",
+   "source": "modified",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch",
+   "unitTests": {
+    "inBoth": 12,
+    "passBoth": 12,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AUTH-github",
+   "category": "PROV-AUTH",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 10,
+    "passBoth": 10,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AUTH-google",
+   "category": "PROV-AUTH",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 50,
+    "passBoth": 50,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AUTH-linkedin",
+   "category": "PROV-AUTH",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 14,
+    "passBoth": 14,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AUTH-local",
+   "category": "PROV-AUTH",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 35,
+    "passBoth": 35,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AUTH-wallet",
+   "category": "PROV-AUTH",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 52,
+    "passBoth": 52,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AUTH-wrapcast-farcaster",
+   "category": "PROV-AUTH",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 33,
+    "passBoth": 33,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-AUTH-x",
+   "category": "PROV-AUTH",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 62,
+    "passBoth": 62,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-COMMS-discord",
+   "category": "PROV-COMMS",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 48,
+    "passBoth": 48,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-COMMS-line",
+   "category": "PROV-COMMS",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 18,
+    "passBoth": 18,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-COMMS-matrix",
+   "category": "PROV-COMMS",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 20,
+    "passBoth": 17,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-COMMS-slack",
+   "category": "PROV-COMMS",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 71,
+    "passBoth": 71,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-COMMS-telegram",
+   "category": "PROV-COMMS",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 73,
+    "passBoth": 73,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-CONTENTPACK-adobe-stock",
+   "category": "PROV-CONTENTPACK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 11,
+    "passBoth": 11,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-CONTENTPACK-envato",
+   "category": "PROV-CONTENTPACK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 10,
+    "passBoth": 10,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-CONTENTPACK-magnific",
+   "category": "PROV-CONTENTPACK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-CONTENTPACK-vecteezy",
+   "category": "PROV-CONTENTPACK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 17,
+    "passBoth": 17,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-EMAIL-empty",
+   "category": "PROV-EMAIL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-EMAIL-mailgun",
+   "category": "PROV-EMAIL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 34,
+    "passBoth": 34,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-EMAIL-postmark",
+   "category": "PROV-EMAIL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 34,
+    "passBoth": 34,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-EMAIL-resend",
+   "category": "PROV-EMAIL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 19,
+    "passBoth": 19,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-EMAIL-sendgrid",
+   "category": "PROV-EMAIL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 35,
+    "passBoth": 35,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-EMAIL-ses",
+   "category": "PROV-EMAIL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 31,
+    "passBoth": 31,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-EMAIL-smtp",
+   "category": "PROV-EMAIL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 17,
+    "passBoth": 17,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-azure",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 56,
+    "passBoth": 56,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-bedrock",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 17,
+    "passBoth": 17,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-black-forest-labs",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-deepgram",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 5,
+    "passBoth": 5,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-deepinfra",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 8,
+    "passBoth": 8,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-did",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-elevenlabs",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 33,
+    "passBoth": 33,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-fal",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 30,
+    "passBoth": 30,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-fireworks",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 17,
+    "passBoth": 17,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-gateway",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 37,
+    "passBoth": 37,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-genviral",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 8,
+    "passBoth": 8,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-google-ai-google",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 11,
+    "passBoth": 11,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-groq",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 18,
+    "passBoth": 18,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-hedra",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-heygen",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 28,
+    "passBoth": 28,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-higgsfield",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 10,
+    "passBoth": 10,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-ideogram",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-kling",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 16,
+    "passBoth": 16,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-leonardo",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-ltx",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 11,
+    "passBoth": 11,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-luma",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 5,
+    "passBoth": 5,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-minimax",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 22,
+    "passBoth": 22,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-openai",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 87,
+    "passBoth": 87,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-openrouter",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 45,
+    "passBoth": 45,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-qwen",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 10,
+    "passBoth": 10,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-recraft",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-reelfarm",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 24,
+    "passBoth": 24,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-replicate",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 111,
+    "passBoth": 111,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-runway",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 18,
+    "passBoth": 18,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-siliconflow",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-stability-stability-ai",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-suno",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 8,
+    "passBoth": 8,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-tavus",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 8,
+    "passBoth": 8,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-togetherai",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 23,
+    "passBoth": 23,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-vertex",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 27,
+    "passBoth": 27,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-wan",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 14,
+    "passBoth": 14,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-MEDIA-xai",
+   "category": "PROV-MEDIA",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 18,
+    "passBoth": 18,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-PAYMENTS-apple",
+   "category": "PROV-PAYMENTS",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 58,
+    "passBoth": 58,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-PAYMENTS-google",
+   "category": "PROV-PAYMENTS",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 50,
+    "passBoth": 50,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-PAYMENTS-paypal",
+   "category": "PROV-PAYMENTS",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 44,
+    "passBoth": 44,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-PAYMENTS-stripe",
+   "category": "PROV-PAYMENTS",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 140,
+    "passBoth": 140,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-bitly",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 29,
+    "passBoth": 29,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-blink",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 27,
+    "passBoth": 27,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-cleanuri",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 18,
+    "passBoth": 18,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-cuttly",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 23,
+    "passBoth": 23,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-dub",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 27,
+    "passBoth": 27,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-isgd",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 22,
+    "passBoth": 22,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-linkly",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 22,
+    "passBoth": 22,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-lnkify",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 28,
+    "passBoth": 28,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-owly",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 18,
+    "passBoth": 18,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-pixelme",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 20,
+    "passBoth": 20,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-rebrandly",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 26,
+    "passBoth": 26,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-replug",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 20,
+    "passBoth": 20,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-shortio",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 34,
+    "passBoth": 34,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-sniply",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 20,
+    "passBoth": 20,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-switchy",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 20,
+    "passBoth": 20,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-t2m",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 22,
+    "passBoth": 22,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-tinycc",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 22,
+    "passBoth": 22,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-tinyurl",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 23,
+    "passBoth": 23,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-tly",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 27,
+    "passBoth": 27,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SHORTLINK-vgd",
+   "category": "PROV-SHORTLINK",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 17,
+    "passBoth": 17,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-akkoma",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-bluesky",
+   "category": "PROV-SOCIAL",
+   "source": "modified",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch",
+   "unitTests": {
+    "inBoth": 48,
+    "passBoth": 48,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-devto",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 8,
+    "passBoth": 8,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-discord",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 48,
+    "passBoth": 48,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-discourse",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 15,
+    "passBoth": 15,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-dribbble",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-facebook",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 49,
+    "passBoth": 49,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-friendica",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-gmb",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 1,
+    "passBoth": 1,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-gotosocial",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 10,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-hashnode",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 41,
+    "passBoth": 41,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-instagram",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 1,
+    "passBoth": 1,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-instagram-standalone",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 11,
+    "passBoth": 11,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-kick",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 5,
+    "passBoth": 5,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-lemmy",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 33,
+    "passBoth": 33,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-line",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 18,
+    "passBoth": 18,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-linkedin",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 14,
+    "passBoth": 14,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-linkedin-page",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-listmonk",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 9,
+    "passBoth": 9,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-mastodon",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 10,
+    "passBoth": 10,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-matrix",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 20,
+    "passBoth": 17,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-medium",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-mewe",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 19,
+    "passBoth": 19,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-misskey",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 28,
+    "passBoth": 28,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-moltbook",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 13,
+    "passBoth": 13,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-nostr",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 12,
+    "passBoth": 12,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-odysee",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 14,
+    "passBoth": 14,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-peertube",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 12,
+    "passBoth": 12,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-pinterest",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 28,
+    "passBoth": 28,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-pixelfed",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-reddit",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 54,
+    "passBoth": 54,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-sharkey",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-skool",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 10,
+    "passBoth": 10,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-slack",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 71,
+    "passBoth": 71,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-telegram",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 73,
+    "passBoth": 73,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-threads",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 34,
+    "passBoth": 34,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-tiktok",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 12,
+    "passBoth": 12,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-tumblr",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-twitch",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 9,
+    "passBoth": 9,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-vk",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 16,
+    "passBoth": 16,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-whop",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 8,
+    "passBoth": 8,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-wordpress",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 28,
+    "passBoth": 28,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-wrapcast",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 33,
+    "passBoth": 33,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-x",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 62,
+    "passBoth": 62,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-SOCIAL-youtube",
+   "category": "PROV-SOCIAL",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " unregistered by patch 0001 publish gate (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS empty)",
+   "unitTests": {
+    "inBoth": 39,
+    "passBoth": 39,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": false,
+   "excluded": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-backblaze-b2-backblaze_b2",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-cloudflare-r2-cloudflare_r2",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 16,
+    "passBoth": 16,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-digitalocean-spaces-digitalocean_spaces",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-hetzner",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-idrive-e2-idrive_e2",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 24,
+    "passBoth": 24,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-linode",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-local",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 35,
+    "passBoth": 35,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-medialocker",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 27,
+    "passBoth": 27,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-s3",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-s3-compatible-s3_compatible",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-scaleway",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-storj",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-vultr",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-STORAGE-wasabi",
+   "category": "PROV-STORAGE",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-custom-proxy-custom",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-cyberghost",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-expressvpn",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-hideme",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-hotspotshield",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-ipvanish",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-mozillavpn",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-mullvad",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-nordvpn",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 5,
+    "passBoth": 5,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-pia",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-protonvpn",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-purevpn",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-surfshark",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-tunnelbear",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-vyprvpn",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-PROV-VPN-windscribe",
+   "category": "PROV-VPN",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 3,
+    "passBoth": 3,
+    "mismatch": 0
+   },
+   "registeredUpstream": true,
+   "registeredPatched(deploy env)": true
+  },
+  {
+   "id": "PM-UI-agent",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-agents",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-ai",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-analytics",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-api-keys",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-approved-apps",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-auth",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-autopost",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-billing",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-campaigns",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-comments",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-composer",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-dashboard",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-developer",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-errors",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-files",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-guided-tour",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-launches",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-layout",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-media-tools",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-new-layout",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-notifications",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-post-url-selector",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-preview",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-profile",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-provider-preview",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-public-api",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-sets",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-settings",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-setup",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-shared",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-standalone-modal",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-ui",
+   "category": "UI",
+   "source": "modified",
+   "level": "ui-parity-report",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-UI-webhooks",
+   "category": "UI",
+   "source": "identical",
+   "level": "ui-parity-report",
+   "intentional": false,
+   "unexpected": false,
+   "note": " covered by docs/postmill/UI_PARITY_REPORT.md (browser A/B + frontend vitest); not re-run here",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-agent-digest",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " registration differs: patch 0001 (publish workflows removed) and/or 0005 (scale-to-zero, SMARTVIDEO_SCALE_TO_ZERO=1)",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 2,
+    "registeredUpstream(deploy env)": 2,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-analytics-backfill",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 4,
+    "passBoth": 4,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-analytics-collection",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " registration differs: patch 0001 (publish workflows removed) and/or 0005 (scale-to-zero, SMARTVIDEO_SCALE_TO_ZERO=1)",
+   "unitTests": {
+    "inBoth": 11,
+    "passBoth": 11,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 3,
+    "registeredUpstream(deploy env)": 3,
+    "registeredPatched(deploy env)": 2
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-autopost-process",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " registration differs: patch 0001 (publish workflows removed) and/or 0005 (scale-to-zero, SMARTVIDEO_SCALE_TO_ZERO=1)",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 0
+   },
+   "excluded": true
+  },
+  {
+   "id": "PM-WORKFLOW-campaign-tag-purge",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-comments-collection",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " registration differs: patch 0001 (publish workflows removed) and/or 0005 (scale-to-zero, SMARTVIDEO_SCALE_TO_ZERO=1)",
+   "unitTests": {
+    "inBoth": 7,
+    "passBoth": 7,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 2,
+    "registeredUpstream(deploy env)": 2,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-comms-inbound",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-comms-matrix-sync",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " registration differs: patch 0001 (publish workflows removed) and/or 0005 (scale-to-zero, SMARTVIDEO_SCALE_TO_ZERO=1)",
+   "unitTests": {
+    "inBoth": 8,
+    "passBoth": 8,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 2,
+    "registeredUpstream(deploy env)": 2,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-design-export",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-digest-email-daily",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " registration differs: patch 0001 (publish workflows removed) and/or 0005 (scale-to-zero, SMARTVIDEO_SCALE_TO_ZERO=1)",
+   "unitTests": {
+    "inBoth": 6,
+    "passBoth": 6,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 2,
+    "registeredUpstream(deploy env)": 2,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-digest-email-weekly",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " registration differs: patch 0001 (publish workflows removed) and/or 0005 (scale-to-zero, SMARTVIDEO_SCALE_TO_ZERO=1)",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 0
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-media-jobs-poll",
+   "category": "WORKFLOW",
+   "source": "modified",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch trigger changed by patch 0005",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-media-jobs-poll-job",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-media-render",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-missing-post-finder",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " registration differs: patch 0001 (publish workflows removed) and/or 0005 (scale-to-zero, SMARTVIDEO_SCALE_TO_ZERO=1)",
+   "unitTests": {
+    "inBoth": 5,
+    "passBoth": 5,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 0
+   },
+   "excluded": true
+  },
+  {
+   "id": "PM-WORKFLOW-org-portability-export",
+   "category": "WORKFLOW",
+   "source": "modified",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": "source modified by carried patch trigger changed by patch 0005",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 2,
+    "registeredUpstream(deploy env)": 2,
+    "registeredPatched(deploy env)": 2
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-org-portability-import",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 1,
+    "passBoth": 1,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-payments-expiry",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " registration differs: patch 0001 (publish workflows removed) and/or 0005 (scale-to-zero, SMARTVIDEO_SCALE_TO_ZERO=1)",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 0
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-payments-reminders",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " registration differs: patch 0001 (publish workflows removed) and/or 0005 (scale-to-zero, SMARTVIDEO_SCALE_TO_ZERO=1)",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 0
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-post-import-published",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " registration differs: patch 0001 (publish workflows removed) and/or 0005 (scale-to-zero, SMARTVIDEO_SCALE_TO_ZERO=1)",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 0
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-post-publish",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": true,
+   "unexpected": false,
+   "note": " registration differs: patch 0001 (publish workflows removed) and/or 0005 (scale-to-zero, SMARTVIDEO_SCALE_TO_ZERO=1)",
+   "unitTests": {
+    "inBoth": 87,
+    "passBoth": 87,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 43,
+    "registeredUpstream(deploy env)": 43,
+    "registeredPatched(deploy env)": 0
+   },
+   "excluded": true
+  },
+  {
+   "id": "PM-WORKFLOW-refresh-token",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 13,
+    "passBoth": 13,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-retention-purge",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-send-email",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-streak-tracker",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 6,
+    "passBoth": 6,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-template-store-submission",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "unit-test-only",
+   "intentional": false,
+   "unexpected": false,
+   "note": "not an Inngest function id (helper); ",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 0,
+    "registeredUpstream(deploy env)": 0,
+    "registeredPatched(deploy env)": 0
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-track-run",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "not-exercised",
+   "intentional": false,
+   "unexpected": false,
+   "note": "not an Inngest function id (helper); ",
+   "unitTests": {
+    "inBoth": 0,
+    "passBoth": 0,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 0,
+    "registeredUpstream(deploy env)": 0,
+    "registeredPatched(deploy env)": 0
+   }
+  },
+  {
+   "id": "PM-WORKFLOW-video-thumbnail",
+   "category": "WORKFLOW",
+   "source": "identical",
+   "level": "runtime-registry",
+   "intentional": false,
+   "unexpected": false,
+   "note": "",
+   "unitTests": {
+    "inBoth": 2,
+    "passBoth": 2,
+    "mismatch": 0
+   },
+   "functions": {
+    "upstreamIds": 1,
+    "registeredUpstream(deploy env)": 1,
+    "registeredPatched(deploy env)": 1
+   }
+  }
+ ],
+ "categories": {
+  "AGENT": {
+   "items": 10,
+   "identicalSource": 10,
+   "level:unit-test-only": 1,
+   "intentionalDifferent": 0,
+   "UNEXPECTED": 0,
+   "level:runtime-definition": 7,
+   "level:runtime-exercised": 2
+  },
+  "AGENTDOC": {
+   "items": 13,
+   "identicalSource": 13,
+   "level:not-exercised": 13,
+   "intentionalDifferent": 0,
+   "UNEXPECTED": 0
+  },
+  "AGENTTOOL": {
+   "items": 37,
+   "identicalSource": 37,
+   "level:runtime-exercised": 18,
+   "intentionalDifferent": 1,
+   "UNEXPECTED": 0,
+   "level:runtime-definition": 19
+  },
+  "API": {
+   "items": 72,
+   "identicalSource": 69,
+   "level:not-exercised": 4,
+   "intentionalDifferent": 5,
+   "UNEXPECTED": 0,
+   "level:unit-test-only": 5,
+   "level:runtime-exercised": 63,
+   "modifiedSource": 3
+  },
+  "MEDIAPROVIDERUI": {
+   "items": 35,
+   "identicalSource": 34,
+   "level:ui-parity-report": 35,
+   "intentionalDifferent": 1,
+   "UNEXPECTED": 0,
+   "modifiedSource": 1
+  },
+  "MEDIATOOL": {
+   "items": 6,
+   "identicalSource": 5,
+   "level:ui-parity-report": 6,
+   "intentionalDifferent": 1,
+   "UNEXPECTED": 0,
+   "modifiedSource": 1
+  },
+  "PLATFORM": {
+   "items": 6,
+   "identicalSource": 6,
+   "level:not-exercised": 3,
+   "intentionalDifferent": 1,
+   "UNEXPECTED": 0,
+   "level:unit-test-only": 2,
+   "level:runtime-exercised": 1
+  },
+  "PROV-AI": {
+   "items": 31,
+   "identicalSource": 31,
+   "level:runtime-registry": 31,
+   "intentionalDifferent": 0,
+   "UNEXPECTED": 0
+  },
+  "PROV-AUTH": {
+   "items": 10,
+   "identicalSource": 9,
+   "level:runtime-registry": 10,
+   "intentionalDifferent": 1,
+   "UNEXPECTED": 0,
+   "modifiedSource": 1
+  },
+  "PROV-COMMS": {
+   "items": 5,
+   "identicalSource": 5,
+   "level:runtime-registry": 5,
+   "intentionalDifferent": 0,
+   "UNEXPECTED": 0
+  },
+  "PROV-CONTENTPACK": {
+   "items": 4,
+   "identicalSource": 4,
+   "level:runtime-registry": 4,
+   "intentionalDifferent": 0,
+   "UNEXPECTED": 0
+  },
+  "PROV-EMAIL": {
+   "items": 7,
+   "identicalSource": 7,
+   "level:runtime-registry": 7,
+   "intentionalDifferent": 0,
+   "UNEXPECTED": 0
+  },
+  "PROV-MEDIA": {
+   "items": 37,
+   "identicalSource": 37,
+   "level:runtime-registry": 37,
+   "intentionalDifferent": 0,
+   "UNEXPECTED": 0
+  },
+  "PROV-PAYMENTS": {
+   "items": 4,
+   "identicalSource": 4,
+   "level:runtime-registry": 4,
+   "intentionalDifferent": 0,
+   "UNEXPECTED": 0
+  },
+  "PROV-SHORTLINK": {
+   "items": 20,
+   "identicalSource": 20,
+   "level:runtime-registry": 20,
+   "intentionalDifferent": 0,
+   "UNEXPECTED": 0
+  },
+  "PROV-SOCIAL": {
+   "items": 45,
+   "identicalSource": 44,
+   "level:runtime-registry": 45,
+   "intentionalDifferent": 45,
+   "UNEXPECTED": 0,
+   "excludedUnregistered": 44,
+   "modifiedSource": 1
+  },
+  "PROV-STORAGE": {
+   "items": 14,
+   "identicalSource": 14,
+   "level:runtime-registry": 14,
+   "intentionalDifferent": 0,
+   "UNEXPECTED": 0
+  },
+  "PROV-VPN": {
+   "items": 16,
+   "identicalSource": 16,
+   "level:runtime-registry": 16,
+   "intentionalDifferent": 0,
+   "UNEXPECTED": 0
+  },
+  "UI": {
+   "items": 34,
+   "identicalSource": 15,
+   "level:ui-parity-report": 34,
+   "intentionalDifferent": 19,
+   "UNEXPECTED": 0,
+   "modifiedSource": 19
+  },
+  "WORKFLOW": {
+   "items": 28,
+   "identicalSource": 26,
+   "level:runtime-registry": 26,
+   "intentionalDifferent": 14,
+   "UNEXPECTED": 0,
+   "excludedUnregistered": 3,
+   "modifiedSource": 2,
+   "level:unit-test-only": 1,
+   "level:not-exercised": 1
+  }
+ }
+}

@@ -1,0 +1,98 @@
+# 0003 rehearsal on LOCAL scratch Postgres (16.15), database v2d_rehearsal, NOT Supabase
+# date: 2026-12-22T21:00:55Z
+# 0001_postmill_baseline.sql sha256 f22f92f4865b8bde449e8b0f469edc61be8d99f169782788f1f7e0a316d9c9e8
+# 0002_postmill_pgvector.sql sha256 c6f23455d083ba348eca855766c4a391f8c33477fcb00504ccc9b81cb3d92efc
+# 0003_postmill_v2_delta.sql sha256 97ba2b529de5a7c02d91627ced0185ebd44767912ffd57740d4efb73fd68cebe
+
+== guard (db/cli.mjs) over every migration and the admin file
+✓ /home/user/remix-new-editor/services/postmill/db/migrations/0001_postmill_baseline.sql
+✓ /home/user/remix-new-editor/services/postmill/db/migrations/0002_postmill_pgvector.sql
+✓ /home/user/remix-new-editor/services/postmill/db/migrations/0003_postmill_v2_delta.sql
+  ok   guard passes all migrations
+  ok   guard passes the admin file
+
+== build scratch database shaped like production
+  schema + grants prepared by the real admin file; pgvector: 0.6.0 in extensions
+
+== apply 0001 + 0002 as postmill_migrator (the state production is in today)
+  ok   baseline + pgvector applied
+  tables=100 indexes=404 enums=8
+
+== pre-flight (read only) before 0003
+  preflight|0003_not_already_applied|0|expected 0 (1 means 0003 already ran: do not run it again)
+  preflight|rows_in_all_postmill_tables|0|informational: 0 means no data repair is needed
+  preflight|UsedCodes_code_duplicates|0|offenders (unique index UsedCodes_code_key)
+  preflight|EmailLog_provider_providerMessageId_toAddress_duplicates|0|offenders (unique index EmailLog_provider_providerMessageId_toAddress_key)
+  preflight|Post_integrationId_releaseId_duplicates|0|offenders (partial unique Post_integrationId_releaseId_key)
+  preflight|User_providerName_providerId_duplicates|0|offenders (partial unique User_providerName_providerId_key; blank providerId is ignored)
+  preflight|AppRole_system_key_duplicates|0|offenders (partial unique AppRole_system_key_unique)
+  preflight|AIOrgProviderConfig_multiple_active_per_org|0|offenders
+  preflight|MediaProviderConfig_multiple_active_per_org|0|offenders
+  preflight|OrgShortLinkConfig_multiple_active_per_org|0|offenders
+  preflight|AnalyticsShare_orphans_without_organization|0|offenders (new FK AnalyticsShare_organizationId_fkey; upstream deletes such orphans first)
+  preflight|AnalyticsAlertRule_orphans_without_organization|0|offenders (new FK AnalyticsAlertRule_organizationId_fkey)
+  preflight|default_privileges_migrator_to_runtime_rows|2|expected 2 (tables arwd, sequences rU); if less, ask the admin to re-run the two ALTER DEFAULT PRIVILEGES lines of admin/00_prepare_postmill.sql as postmill_migrator, then re-run this file
+  preflight|InstanceIdentity_rows_over_one|0|offenders (unique index InstanceIdentity_singletonKey_key)
+
+== apply 0003 as postmill_migrator, timed
+  exit=0 elapsed=0.261s
+  ok   0003 applied
+  tables=115 indexes=492 constraints=277 enums=9
+  catalog lines before=1832 after=2187; removed by 0003 (expected: the 2 replaced indexes, 4 NOT NULL flags, nothing else):
+    < column|AuditLog.organizationId|text|notnull=true|default=|identity=|generated=|collation="default"
+    < column|Post.integrationId|text|notnull=true|default=|identity=|generated=|collation="default"
+    < column|Post.publishDate|timestamp(3) without time zone|notnull=true|default=|identity=|generated=|collation=-
+    < column|UsedCodes.orgId|text|notnull=true|default=|identity=|generated=|collation="default"
+    < enumset|CreationMethod|API,AUTOPOST,CLI,MCP,UNKNOWN,WEB
+    < enum|CreationMethod|UNKNOWN,WEB,MCP,API,AUTOPOST,CLI
+    < index|EmailLog|EmailLog_provider_providerMessageId_idx|CREATE INDEX "EmailLog_provider_providerMessageId_idx" ON postmill."EmailLog" USING btree (pr
+    < index|UsedCodes|UsedCodes_code_idx|CREATE INDEX "UsedCodes_code_idx" ON postmill."UsedCodes" USING btree (code)
+
+== re-run 0003 (failure mode)
+  psql:/home/user/remix-new-editor/services/postmill/db/migrations/0003_postmill_v2_delta.sql:31: ERROR:  type "CalendarShareScope" already exists
+  ok   second apply fails
+  ok   catalog unchanged by the failed re-run (single transaction rolled back)
+
+== runtime role: DML on every table incl. the 15 new ones, no DDL
+  ok   postmill_runtime has SELECT/INSERT/UPDATE/DELETE on all 115 tables (tables without full DML: 0)
+  ok   runtime role holds no privilege beyond DML (TRUNCATE/REFERENCES/TRIGGER: 0)
+  sequences in postmill: 0 (ids are cuid/uuid text; default privileges for sequences are unchanged if any appear)
+  new tables with full DML for runtime: 15/15
+  ok   all 15 new tables writable by the runtime role
+  BEGIN
+  INSERT 0 1
+  INSERT 0 1
+  UPDATE 1
+  runtime DML on new table StorageCleanupTask: rows=1 attempts=2
+  DELETE 1
+  new enum value usable after commit: IMPORT
+  ROLLBACK
+  ok   runtime DDL refused: create table postmill.rt_probe(a int)
+  ok   runtime DDL refused: alter table postmill."Post" add column rt_probe int
+  ok   runtime DDL refused: drop table postmill."Post"
+  ok   runtime DDL refused: create index rt_probe on postmill."Post"(id)
+  ok   runtime DDL refused: alter type postmill."CreationMethod" add value 'RT'
+  ok   runtime DDL refused: truncate postmill."Post"
+  ok   runtime DDL refused: drop index postmill."Post_integrationId_releaseId_key"
+  ok   runtime DDL refused: create table public.rt_probe(a int)
+
+== ALTER TYPE ... ADD VALUE inside a transaction: the new label is unusable until COMMIT (why 0003 never uses 'IMPORT' itself)
+  ERROR:  unsafe use of new value "ZZ_PROBE" of enum type "CreationMethod"
+  LINE 1: select 'ZZ_PROBE'::postmill."CreationMethod";
+                 ^
+  HINT:  New enum values must be committed before they can be used.
+  (rolled back; label present afterwards: 0)
+
+== rollback (admin-only, while empty) and re-apply
+  rollback exit=0 elapsed=0.104s
+  catalog lines differing from the pre-0003 state: 4 (expected 4: the unremovable IMPORT label in the enum and enumset lines)
+    < enumset|CreationMethod|API,AUTOPOST,CLI,MCP,UNKNOWN,WEB
+    > enumset|CreationMethod|API,AUTOPOST,CLI,IMPORT,MCP,UNKNOWN,WEB
+    < enum|CreationMethod|UNKNOWN,WEB,MCP,API,AUTOPOST,CLI
+    > enum|CreationMethod|UNKNOWN,WEB,MCP,API,AUTOPOST,CLI,IMPORT
+  ok   rollback restores the pre-0003 catalog except the IMPORT label
+psql:/home/user/remix-new-editor/services/postmill/db/migrations/0003_postmill_v2_delta.sql:34: NOTICE:  enum label "IMPORT" already exists, skipping
+  ok   0003 re-applies after the rollback and gives the identical catalog (ADD VALUE IF NOT EXISTS)
+
+== result
+ALL CHECKS PASSED

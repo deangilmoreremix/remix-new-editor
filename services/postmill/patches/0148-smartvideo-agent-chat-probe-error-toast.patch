@@ -1,0 +1,663 @@
+# 0148: three user-visible defects found by a real-browser run of the patched SmartSocial (rig stand-ins disclosed in docs/postmill/evidence/fix-0148-ux/README.md).
+# (1) Agent chat: a failing runtime probe (for example the agent's own HTTP 429 answering POST /copilot/agent/info) now shows the same toast as a failed
+#     run (error code runtime_info_fetch_failed); a probe that answers 404 stays silent. The rate-limit sentence no longer promises "a few seconds"
+#     (the limiter's window is one minute): "Wait a minute, then try again." Key agent_rate_limited_try_again reworded in all 16 catalogs.
+# (2) Bulk Create dialog: when a spend cap stopped the authorization the host sends a short code (capabilities.spendRefused) and the dialog shows a
+#     plain sentence next to the disabled Hybrid and Full (new keys designer_bulk_video_spend_daily_cap and designer_bulk_video_spend_monthly_cap,
+#     all 16 catalogs). bulk-video/protocol.ts and videoOptions.ts stay byte-identical to services/postmill/bridge/src (patchSync).
+# No schema change, no change to spend limits, the ledger or approval logic.
+diff --git a/apps/frontend/src/components/agents/agent.chat.real-library.spec.tsx b/apps/frontend/src/components/agents/agent.chat.real-library.spec.tsx
+--- a/apps/frontend/src/components/agents/agent.chat.real-library.spec.tsx
++++ b/apps/frontend/src/components/agents/agent.chat.real-library.spec.tsx
+@@ -59,6 +59,8 @@
+ type RunAnswer = { status: number; body: string; contentType: string };
+ let runAnswer: RunAnswer;
+ let runCalls = 0;
++// Patch 0148: when set, the runtime probe (POST /copilot/agent/info) is answered with this instead of the agent list.
++let infoAnswer: RunAnswer | null = null;
+ const originalFetch = globalThis.fetch;
+ 
+ const sse = (...events: object[]): RunAnswer => ({
+@@ -76,6 +78,9 @@
+         return {};
+       }
+     })();
++    if (body.method === 'info' && infoAnswer) {
++      return new Response(infoAnswer.body, { status: infoAnswer.status, headers: { 'content-type': infoAnswer.contentType } });
++    }
+     if (body.method === 'info') {
+       return new Response(
+         JSON.stringify({
+@@ -116,6 +121,7 @@
+   beforeEach(() => {
+     toastShow.mockClear();
+     runCalls = 0;
++    infoAnswer = null;
+     installRuntime();
+     vi.spyOn(console, 'error').mockImplementation(() => {});
+     vi.spyOn(console, 'warn').mockImplementation(() => {});
+@@ -172,10 +178,37 @@
+     };
+     await sendOnce();
+     await waitFor(() => expect(toastShow).toHaveBeenCalled(), { timeout: 5000 });
+-    expect(toastShow).toHaveBeenCalledWith('You are sending messages too quickly. Try again in a few seconds.', 'warning');
++    expect(toastShow).toHaveBeenCalledWith('You are sending messages too quickly. Wait a minute, then try again.', 'warning');
+     expect(JSON.stringify(toastShow.mock.calls)).not.toMatch(/agent_rate_limited|statusCode/);
+   });
+ 
++  // Patch 0148. Found in a real browser: the agent's own rate limit (HTTP 429) answered the FIRST request, CopilotKit's runtime
++  // probe, whose error code is runtime_info_fetch_failed; that code was not in the list, so no toast appeared.
++  it('shows the rate-limit sentence when the agent HTTP 429 answers the runtime probe (0148)', async () => {
++    infoAnswer = {
++      status: 429,
++      contentType: 'application/json',
++      body: JSON.stringify({
++        statusCode: 429,
++        code: 'agent_rate_limited',
++        message: 'Too many assistant requests for this account. Try again in 60 seconds.',
++        retryAfterSeconds: 60,
++      }),
++    };
++    render(<AgentChat />);
++    await waitFor(() => expect(toastShow).toHaveBeenCalled(), { timeout: 5000 });
++    expect(toastShow).toHaveBeenCalledWith('You are sending messages too quickly. Wait a minute, then try again.', 'warning');
++    expect(JSON.stringify(toastShow.mock.calls)).not.toMatch(/agent_rate_limited|statusCode|Runtime info/);
++  });
++
++  it('shows the generic sentence when the runtime probe fails with a server error (0148)', async () => {
++    infoAnswer = { status: 503, contentType: 'application/json', body: JSON.stringify({ message: 'upstream unavailable' }) };
++    render(<AgentChat />);
++    await waitFor(() => expect(toastShow).toHaveBeenCalled(), { timeout: 5000 });
++    expect(toastShow).toHaveBeenCalledWith('Something went wrong. Try again.', 'warning');
++    expect(JSON.stringify(toastShow.mock.calls)).not.toMatch(/upstream|503|Runtime info/);
++  });
++
+   it('shows nothing for a run that finishes normally', async () => {
+     runAnswer = sse(
+       { type: 'RUN_STARTED', threadId: 't1', runId: 'r1' },
+diff --git a/apps/frontend/src/components/agents/agent.chat.spec.tsx b/apps/frontend/src/components/agents/agent.chat.spec.tsx
+--- a/apps/frontend/src/components/agents/agent.chat.spec.tsx
++++ b/apps/frontend/src/components/agents/agent.chat.spec.tsx
+@@ -787,14 +787,27 @@
+   it('answers a plain rate-limit sentence for the agent HTTP 429 (agent_rate_limited), without its raw text', () => {
+     const raw = 'HTTP 429: {"statusCode":429,"code":"agent_rate_limited","message":"Too many assistant requests for this account. Try again in 5 seconds."}';
+     const text = agentRunErrorText(runError(raw, 'agent_run_failed_event', { status: 429 }), t);
+-    expect(text).toBe('You are sending messages too quickly. Try again in a few seconds.');
++    expect(text).toBe('You are sending messages too quickly. Wait a minute, then try again.');
+     expect(agentRunErrorText(runError(raw, 'agent_run_failed_event'), t)).toBe(text);
+   });
+ 
++  // Patch 0148: when the agent's own rate limit answers CopilotKit's runtime probe (POST /copilot/agent/info) the code is
++  // runtime_info_fetch_failed (not in the list before 0148, so no toast) and the message reads "status 429", not "HTTP 429".
++  it('shows the rate-limit sentence when the agent HTTP 429 answers the runtime probe (runtime_info_fetch_failed, 0148)', () => {
++    const probe = runError('Runtime info request failed with status 429: Too many assistant requests for this account. Try again in 3 seconds.', 'runtime_info_fetch_failed');
++    expect(agentRunErrorText(probe, t)).toBe('You are sending messages too quickly. Wait a minute, then try again.');
++  });
++
++  it('shows the generic sentence when the runtime probe fails with a server error (0148)', () => {
++    const text = agentRunErrorText(runError('Runtime info request failed with status 503', 'runtime_info_fetch_failed'), t);
++    expect(text).toBe('Something went wrong. Try again.');
++  });
++
+   it('stays silent for a stop the person asked for and for errors that are not a failed run', () => {
+     expect(agentRunErrorText(runError('aborted', 'agent_run_failed_event', { name: 'AbortError' }), t)).toBeNull();
+     expect(agentRunErrorText({ code: 'agent_run_error_event', error: new Error('x'), context: { event: { code: 'abort' } } }, t)).toBeNull();
+-    expect(agentRunErrorText({ code: 'runtime_info_fetch_failed', error: new Error('404'), context: {} }, t)).toBeNull();
++    // A probe that finds no /info route (404) is not a failed chat: still silent after 0148.
++    expect(agentRunErrorText({ code: 'runtime_info_fetch_failed', error: new Error('Runtime info request failed with status 404'), context: {} }, t)).toBeNull();
+     expect(agentRunErrorText(undefined, t)).toBeNull();
+     expect(agentRunErrorText(null, t)).toBeNull();
+   });
+diff --git a/apps/frontend/src/components/agents/agent.chat.tsx b/apps/frontend/src/components/agents/agent.chat.tsx
+--- a/apps/frontend/src/components/agents/agent.chat.tsx
++++ b/apps/frontend/src/components/agents/agent.chat.tsx
+@@ -66,6 +66,9 @@
+   'agent_run_error_event',
+   'agent_run_failed',
+   'agent_run_failed_event',
++  // CopilotKit's runtime probe (/copilot/agent/info) failed before a run started; when the agent's own rate limit (HTTP 429)
++  // answers that probe the chat showed no toast and the person's message disappeared (observed in the browser rig).
++  'runtime_info_fetch_failed',
+ ]);
+ 
+ export const agentRunErrorText = (
+@@ -79,6 +82,10 @@
+     return null;
+   }
+   const text = `${error?.name ?? ''} ${error?.message ?? ''} ${error?.code ?? ''}`;
++  // A runtime probe that answers 404 (an endpoint that has no /info route) is not a failure of this chat: stay silent as before.
++  if (event.code === 'runtime_info_fetch_failed' && /status 404\b/.test(text)) {
++    return null;
++  }
+   if (
+     /AiSpendUnavailable|ai_spend_unavailable|AI is temporarily unavailable/i.test(
+       text
+@@ -90,10 +97,11 @@
+     );
+   }
+   // The agent's own per-account rate limit (HTTP 429, code agent_rate_limited).
+-  if (error?.status === 429 || /agent_rate_limited|HTTP 429/i.test(text)) {
++  // CopilotKit words a refused runtime probe as "Runtime info request failed with status 429: ...", a refused run as "HTTP 429: ...".
++  if (error?.status === 429 || /agent_rate_limited|HTTP 429|status 429\b/i.test(text)) {
+     return t(
+       'agent_rate_limited_try_again',
+-      'You are sending messages too quickly. Try again in a few seconds.'
++      'You are sending messages too quickly. Wait a minute, then try again.'
+     );
+   }
+   return t('agent_run_failed_try_again', 'Something went wrong. Try again.');
+diff --git a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.spend-refused.spec.tsx b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.spend-refused.spec.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.spend-refused.spec.tsx
+@@ -0,0 +1,80 @@
++import React from 'react';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { cleanup, fireEvent, render, screen } from '@testing-library/react';
++import { BulkCreateDialog } from './bulk-create-dialog';
++import { createDesignerStore } from './designer.store';
++import type { CapabilitiesPayload } from './bulk-video/protocol';
++
++// Patch 0148. Found in a real browser: when the host could not authorize paid generation because the daily spend cap was reached, the
++// Hybrid and Full buttons were disabled with no visible explanation (the reason was only a tooltip). The host now sends a short code
++// (`spendRefused`) next to the missing spend authorization and the dialog shows a plain sentence. No amounts are shown.
++
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => vi.fn() }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string, params?: Record<string, unknown>) =>
++    Object.entries(params || {}).reduce((text, [key, value]) => text.replaceAll(`{{${key}}}`, String(value)), fallback),
++}));
++
++let capabilities: CapabilitiesPayload;
++vi.mock('./bulk-video/client', async () => {
++  const actual = await vi.importActual<typeof import('./bulk-video/client')>('./bulk-video/client');
++  return {
++    ...actual,
++    createBridgeClient: () => {
++      const state = () => ({ ...actual.initialBridgeState('b1'), phase: 'ready' as const, appId: 'smartvid' as const, capabilities });
++      return {
++        subscribe: (fn: (s: ReturnType<typeof state>) => void) => { fn(state()); return () => {}; },
++        connect: () => {},
++        getState: state,
++        dispose: () => {},
++        cancel: () => {},
++      };
++    },
++  };
++});
++
++const caps = (extra: Partial<CapabilitiesPayload>): CapabilitiesPayload => ({
++  token: 't', tokenExpiresAt: Date.now() + 60_000, aspectRatios: ['16:9'], modes: { free: true, hybrid: false, full: false },
++  fields: [], masters: [{ id: 'm1', label: 'Master' }], maxRows: 100, features: [], ...extra,
++});
++
++const open = () => {
++  render(<BulkCreateDialog store={createDesignerStore(1080, 1080)} onClose={vi.fn()} />);
++  fireEvent.click(screen.getByLabelText('Personalized video (SmartVideo)'));
++};
++
++beforeEach(() => { capabilities = caps({}); });
++afterEach(() => cleanup());
++
++describe('BulkCreateDialog: why Hybrid and Full are off (0148)', () => {
++  it('says the daily spend limit is reached, in plain words and without any amount', () => {
++    capabilities = caps({ spendRefused: 'daily_cap' });
++    open();
++    expect((screen.getByLabelText('Hybrid') as HTMLInputElement).disabled).toBe(true);
++    expect((screen.getByLabelText('Full') as HTMLInputElement).disabled).toBe(true);
++    const reason = screen.getByTestId('bulk-video-spend-refused');
++    expect(reason.textContent).toBe('Daily spend limit reached. Try again tomorrow or contact support.');
++    expect(reason.textContent).not.toMatch(/\d|\$|USD/);
++  });
++
++  it('says the monthly limit for a monthly cap and the temporary-unavailable sentence when the ledger cannot be read', () => {
++    capabilities = caps({ spendRefused: 'monthly_cap' });
++    open();
++    expect(screen.getByTestId('bulk-video-spend-refused').textContent).toBe('Monthly spend limit reached. Try again next month or contact support.');
++    cleanup();
++    capabilities = caps({ spendRefused: 'ledger_unavailable' });
++    open();
++    expect(screen.getByTestId('bulk-video-spend-refused').textContent).toBe('AI is temporarily unavailable. Try again later.');
++  });
++
++  it('shows no reason when the host gave none (the generic hint stays) or when paid generation is authorized', () => {
++    open();
++    expect(screen.queryByTestId('bulk-video-spend-refused')).toBeNull();
++    expect(screen.getByText(/Hybrid and Full unlock when SmartVideo provides a spend authorization/)).toBeTruthy();
++    cleanup();
++    capabilities = caps({ modes: { free: true, hybrid: true, full: true }, spendAuthorization: { approved: true, maxJobs: 6, maxSpendUsd: 2 } });
++    open();
++    expect(screen.queryByTestId('bulk-video-spend-refused')).toBeNull();
++    expect((screen.getByLabelText('Hybrid') as HTMLInputElement).disabled).toBe(false);
++  });
++});
+diff --git a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
+--- a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
++++ b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
+@@ -17,7 +17,7 @@
+ import { readErrorMessage } from './read-error-message';
+ import { createBridgeClient, DEFAULT_BRIDGE_HOSTS, type BridgeClient, type BridgeClientState, type BridgeRowResult } from './bulk-video/client';
+ import { VIDEO_ASPECTS, VIDEO_FIELDS, type BridgeAppId, type FactoryModeId, type VideoAspect } from './bulk-video/protocol';
+-import { buildStartPayload, fetchVideoBlob, inferVideoFieldMap, videoDownloadMethod, videoDownloadName, videoModeAvailability, videoStartBlockers } from './bulk-video/videoOptions';
++import { buildStartPayload, fetchVideoBlob, inferVideoFieldMap, videoDownloadMethod, videoDownloadName, spendRefusedMessage, videoModeAvailability, videoStartBlockers } from './bulk-video/videoOptions';
+ 
+ type Store = ReturnType<typeof import('./designer.store').createDesignerStore>;
+ type Row = Record<string, string>;
+@@ -336,6 +336,16 @@
+   const videoCaps = bridge?.capabilities ?? null;
+   const videoMaster = videoMasterId || videoCaps?.masters[0]?.id || '';
+   const videoModes = videoModeAvailability(videoCaps);
++  // SmartSocial (patch 0148): when the host could not authorize paid generation because a spend cap was reached, say so next to the
++  // disabled Hybrid and Full instead of leaving them unexplained. The host sends only a short code; no amounts are shown.
++  const spendRefusedCode = videoCaps && !videoCaps.spendAuthorization ? videoCaps.spendRefused : undefined;
++  const spendRefusedText = !spendRefusedCode
++    ? null
++    : spendRefusedCode === 'daily_cap'
++      ? t('designer_bulk_video_spend_daily_cap', spendRefusedMessage('daily_cap') ?? '')
++      : spendRefusedCode === 'monthly_cap'
++        ? t('designer_bulk_video_spend_monthly_cap', spendRefusedMessage('monthly_cap') ?? '')
++        : t('ai_temporarily_unavailable', spendRefusedMessage('ledger_unavailable') ?? '');
+   const videoBlockers = videoStartBlockers({
+     caps: videoCaps, rowCount: sourceRows.length, columnFor: videoColumns, aspects: videoAspects, masterId: videoMaster, mode: videoMode,
+   });
+@@ -547,6 +557,11 @@
+                         ? t('designer_bulk_video_mode_paid', 'Hybrid and Full generate media with AI inside the spend limit you approved in SmartVideo.')
+                         : t('designer_bulk_video_mode_free_only', 'Free renders with your own assets and makes no paid calls. Hybrid and Full unlock when SmartVideo provides a spend authorization.')}
+                     </p>
++                    {!!spendRefusedText && (
++                      <p className="text-[11px] text-amber-500" role="status" data-testid="bulk-video-spend-refused">
++                        {spendRefusedText}
++                      </p>
++                    )}
+                     {videoMode !== 'free' && !!videoCaps?.spendAuthorization && (
+                       <p className="text-[11px] text-textColor/55" data-testid="bulk-video-spend-limits">
+                         {t('designer_bulk_video_spend_limits', 'Approved in SmartVideo for this batch: up to {{jobs}} AI requests and {{usd}} USD. Hybrid makes one request; Full makes one per row that has no image of its own.', { jobs: videoCaps.spendAuthorization.maxJobs, usd: videoCaps.spendAuthorization.maxSpendUsd })}
+diff --git a/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts b/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts
+--- a/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts
++++ b/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts
+@@ -82,6 +82,14 @@
+ const FIELD_TARGETS = new Set<string>(VIDEO_FIELDS.map((f) => f.target));
+ export const isVideoFieldTarget = (v: unknown): v is VideoFieldTarget => typeof v === 'string' && FIELD_TARGETS.has(v);
+ 
++/**
++ * Why the host could not sign a spend authorization although the person approved paid generation (patch 0148). Only a short code, never an
++ * amount: the dialog turns it into a plain sentence next to the disabled Hybrid and Full. Unknown codes are dropped by the host adapter.
++ */
++export const SPEND_REFUSED_CODES = ['daily_cap', 'monthly_cap', 'ledger_unavailable'] as const;
++export type SpendRefusedCode = (typeof SPEND_REFUSED_CODES)[number];
++export const isSpendRefusedCode = (v: unknown): v is SpendRefusedCode => typeof v === 'string' && (SPEND_REFUSED_CODES as readonly string[]).includes(v);
++
+ /** Proof that the person approved paid generation. Without one, Hybrid and Full stay disabled (UI) and refused (host). */
+ export interface SpendAuthorization { approved: true; maxJobs: number; maxSpendUsd: number; authorizationId?: string }
+ export function isSpendAuthorization(v: unknown): v is SpendAuthorization {
+@@ -105,6 +113,8 @@
+   masters: Array<{ id: string; label: string }>;
+   maxRows: number;
+   spendAuthorization?: SpendAuthorization;
++  /** Set only when no `spendAuthorization` could be issued for a known reason (a spend cap was reached). Explains the disabled paid modes. */
++  spendRefused?: SpendRefusedCode;
+   /**
+    * Optional protocol extensions this host understands (additive; an older host omits it and the dialog then does not use them):
+    * `status` (answers a `status` request with the batch's progress or `unknown-batch`), `retry-all` (`retry-row {all:true}`),
+@@ -560,6 +570,7 @@
+       if (!Array.isArray(p.masters) || p.masters.length > 50 || !p.masters.every((m) => isRecord(m) && str(m.id, 128) && str(m.label, 120))) return 'bad masters';
+       if (!Number.isInteger(p.maxRows) || (p.maxRows as number) < 1 || (p.maxRows as number) > MAX_BRIDGE_ROWS) return 'bad maxRows';
+       if (p.spendAuthorization !== undefined && !isSpendAuthorization(p.spendAuthorization)) return 'bad spendAuthorization';
++      if (p.spendRefused !== undefined && !isSpendRefusedCode(p.spendRefused)) return 'bad spendRefused';
+       if (p.features !== undefined && !(Array.isArray(p.features) && p.features.length <= 16 && p.features.every((f) => str(f, 32)))) return 'bad features';
+       return null;
+     }
+diff --git a/apps/frontend/src/components/media-tools/designer/bulk-video/videoOptions.ts b/apps/frontend/src/components/media-tools/designer/bulk-video/videoOptions.ts
+--- a/apps/frontend/src/components/media-tools/designer/bulk-video/videoOptions.ts
++++ b/apps/frontend/src/components/media-tools/designer/bulk-video/videoOptions.ts
+@@ -4,7 +4,7 @@
+  */
+ import {
+   type BridgeField, type CapabilitiesPayload, type FactoryModeId, type RowDelivery, type StartBatchPayload, type VideoAspect, type VideoFieldTarget,
+-  VIDEO_FIELDS, isSpendAuthorization,
++  VIDEO_FIELDS, isSpendAuthorization, type SpendRefusedCode,
+ } from './protocol';
+ 
+ /** Header guesses; mirrors `inferFieldTarget` in bulkVideoFactory.ts so the person sees the same suggestions in both places. */
+@@ -50,13 +50,24 @@
+   };
+ }
+ 
++/**
++ * The plain sentence for a spend cap that stopped the authorization (patch 0148), or null when the host gave no known reason. The dialog shows it
++ * next to the disabled Hybrid and Full (translated by its own catalog keys; this English text is their fallback). It never contains an amount.
++ */
++export function spendRefusedMessage(code: SpendRefusedCode | undefined): string | null {
++  if (code === 'daily_cap') return 'Daily spend limit reached. Try again tomorrow or contact support.';
++  if (code === 'monthly_cap') return 'Monthly spend limit reached. Try again next month or contact support.';
++  if (code === 'ledger_unavailable') return 'AI is temporarily unavailable. Try again later.';
++  return null;
++}
++
+ export interface ModeAvailability { enabled: boolean; reason?: string }
+ /** Free is always on. Hybrid and Full stay off until the host supplies a valid spend authorization (and offers paid generation). */
+-export function videoModeAvailability(caps: Pick<CapabilitiesPayload, 'modes' | 'spendAuthorization'> | null): Record<FactoryModeId, ModeAvailability> {
++export function videoModeAvailability(caps: Pick<CapabilitiesPayload, 'modes' | 'spendAuthorization'> & Partial<Pick<CapabilitiesPayload, 'spendRefused'>> | null): Record<FactoryModeId, ModeAvailability> {
+   const authorized = !!caps && isSpendAuthorization(caps.spendAuthorization);
+   const off = (mode: 'hybrid' | 'full'): ModeAvailability => {
+     if (!caps) return { enabled: false, reason: 'Connect to SmartVideo first.' };
+-    if (!authorized) return { enabled: false, reason: 'Needs a spend authorization from SmartVideo.' };
++    if (!authorized) return { enabled: false, reason: spendRefusedMessage(caps.spendRefused) ?? 'Needs a spend authorization from SmartVideo.' };
+     if (!caps.modes[mode]) return { enabled: false, reason: 'Paid generation is not available in this workspace.' };
+     return { enabled: true };
+   };
+diff --git a/apps/frontend/src/components/smartvideo/new-strings-translations.spec.ts b/apps/frontend/src/components/smartvideo/new-strings-translations.spec.ts
+--- a/apps/frontend/src/components/smartvideo/new-strings-translations.spec.ts
++++ b/apps/frontend/src/components/smartvideo/new-strings-translations.spec.ts
+@@ -117,6 +117,7 @@
+   'webhook_delivery_reason_blocked_url', 'webhook_delivery_reason_redirect_refused',
+   'webhook_delivery_reason_network_error', 'webhooks_best_effort_note', 'select_post',
+   'ai_temporarily_unavailable', 'agent_run_failed_try_again', 'agent_rate_limited_try_again',
++  'designer_bulk_video_spend_daily_cap', 'designer_bulk_video_spend_monthly_cap',
+ ];
+ 
+ // Locales in which the text is intentionally the same as the English text (brand names, loan words, product-only text).
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+@@ -9520,6 +9520,8 @@
+   "designer_bulk_video_mode_paid": "ينشئ الوضعان المختلط والكامل الوسائط بالذكاء الاصطناعي ضمن حد الإنفاق الذي وافقت عليه في SmartVideo.",
+   "designer_bulk_video_spend_limits": "تمت الموافقة في SmartVideo لهذه الدفعة: حتى {{jobs}} طلب ذكاء اصطناعي و{{usd}} USD. يجري الوضع المختلط طلبًا واحدًا؛ ويجري الوضع الكامل طلبًا واحدًا لكل صف لا يحتوي على صورة خاصة به.",
+   "designer_bulk_video_spend_rows": "قد تحتاج {{rows}} صفوف إلى أكثر من {{jobs}} طلب ذكاء اصطناعي تمت الموافقة عليها. في هذه الحالة يرفض SmartVideo البدء دون إنشاء أي شيء أو احتساب أي رسوم؛ أما الصفوف التي تأتي بصورتها الخاصة فلا تحتاج إلى طلب.",
++  "designer_bulk_video_spend_daily_cap": "تم الوصول إلى حد الإنفاق اليومي. حاول مرة أخرى غدًا أو تواصل مع الدعم.",
++  "designer_bulk_video_spend_monthly_cap": "تم الوصول إلى حد الإنفاق الشهري. حاول مرة أخرى الشهر المقبل أو تواصل مع الدعم.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9755,5 +9757,5 @@
+   "select_post": "تحديد المنشور",
+   "ai_temporarily_unavailable": "الذكاء الاصطناعي غير متاح مؤقتًا. حاول مرة أخرى لاحقًا.",
+   "agent_run_failed_try_again": "حدث خطأ ما. حاول مرة أخرى.",
+-  "agent_rate_limited_try_again": "أنت ترسل الرسائل بسرعة كبيرة. حاول مرة أخرى بعد بضع ثوان."
++  "agent_rate_limited_try_again": "أنت ترسل الرسائل بسرعة كبيرة. انتظر دقيقة ثم حاول مرة أخرى."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+@@ -9176,6 +9176,8 @@
+   "designer_bulk_video_mode_paid": "Hybrid und Voll erzeugen Medien mit KI innerhalb des Ausgabenlimits, das Sie in SmartVideo genehmigt haben.",
+   "designer_bulk_video_spend_limits": "In SmartVideo für diesen Stapel genehmigt: bis zu {{jobs}} KI-Anfragen und {{usd}} USD. Hybrid stellt eine Anfrage; Voll stellt eine pro Zeile, die kein eigenes Bild hat.",
+   "designer_bulk_video_spend_rows": "{{rows}} Zeilen könnten mehr als die {{jobs}} genehmigten KI-Anfragen benötigen. SmartVideo verweigert in diesem Fall den Start, ohne dass etwas erzeugt oder berechnet wird; Zeilen mit eigenem Bild benötigen keine Anfrage.",
++  "designer_bulk_video_spend_daily_cap": "Das Tageslimit für Ausgaben ist erreicht. Versuche es morgen erneut oder kontaktiere den Support.",
++  "designer_bulk_video_spend_monthly_cap": "Das Monatslimit für Ausgaben ist erreicht. Versuche es nächsten Monat erneut oder kontaktiere den Support.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9411,5 +9413,5 @@
+   "select_post": "Beitrag auswählen",
+   "ai_temporarily_unavailable": "KI ist vorübergehend nicht verfügbar. Versuche es später erneut.",
+   "agent_run_failed_try_again": "Etwas ist schiefgelaufen. Versuche es erneut.",
+-  "agent_rate_limited_try_again": "Du sendest Nachrichten zu schnell. Versuche es in ein paar Sekunden erneut."
++  "agent_rate_limited_try_again": "Du sendest Nachrichten zu schnell. Warte eine Minute und versuche es dann erneut."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+@@ -9176,6 +9176,8 @@
+   "designer_bulk_video_mode_paid": "Hybrid and Full generate media with AI inside the spend limit you approved in SmartVideo.",
+   "designer_bulk_video_spend_limits": "Approved in SmartVideo for this batch: up to {{jobs}} AI requests and {{usd}} USD. Hybrid makes one request; Full makes one per row that has no image of its own.",
+   "designer_bulk_video_spend_rows": "{{rows}} rows could need more than the {{jobs}} approved AI requests. SmartVideo refuses to start, with nothing generated or charged, if it does; rows that bring their own image need no request.",
++  "designer_bulk_video_spend_daily_cap": "Daily spend limit reached. Try again tomorrow or contact support.",
++  "designer_bulk_video_spend_monthly_cap": "Monthly spend limit reached. Try again next month or contact support.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9411,5 +9413,5 @@
+   "select_post": "Select post",
+   "ai_temporarily_unavailable": "AI is temporarily unavailable. Try again later.",
+   "agent_run_failed_try_again": "Something went wrong. Try again.",
+-  "agent_rate_limited_try_again": "You are sending messages too quickly. Try again in a few seconds."
++  "agent_rate_limited_try_again": "You are sending messages too quickly. Wait a minute, then try again."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+@@ -9184,6 +9184,8 @@
+   "designer_bulk_video_mode_paid": "Híbrido y Completo generan medios con IA dentro del límite de gasto que aprobaste en SmartVideo.",
+   "designer_bulk_video_spend_limits": "Aprobado en SmartVideo para este lote: hasta {{jobs}} solicitudes de IA y {{usd}} USD. Híbrido hace una solicitud; Completo hace una por cada fila que no tiene imagen propia.",
+   "designer_bulk_video_spend_rows": "{{rows}} filas podrían necesitar más de las {{jobs}} solicitudes de IA aprobadas. Si es así, SmartVideo se niega a iniciar, sin generar ni cobrar nada; las filas que traen su propia imagen no necesitan solicitud.",
++  "designer_bulk_video_spend_daily_cap": "Se alcanzó el límite de gasto diario. Inténtalo de nuevo mañana o contacta con soporte.",
++  "designer_bulk_video_spend_monthly_cap": "Se alcanzó el límite de gasto mensual. Inténtalo de nuevo el mes que viene o contacta con soporte.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9419,5 +9421,5 @@
+   "select_post": "Seleccionar publicación",
+   "ai_temporarily_unavailable": "La IA no está disponible temporalmente. Inténtalo de nuevo más tarde.",
+   "agent_run_failed_try_again": "Algo salió mal. Inténtalo de nuevo.",
+-  "agent_rate_limited_try_again": "Estás enviando mensajes demasiado rápido. Inténtalo de nuevo en unos segundos."
++  "agent_rate_limited_try_again": "Estás enviando mensajes demasiado rápido. Espera un minuto y vuelve a intentarlo."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+@@ -9184,6 +9184,8 @@
+   "designer_bulk_video_mode_paid": "Hybride et Complet génèrent des médias avec l'IA dans la limite de dépense que vous avez approuvée dans SmartVideo.",
+   "designer_bulk_video_spend_limits": "Approuvé dans SmartVideo pour ce lot : jusqu'à {{jobs}} requêtes IA et {{usd}} USD. Hybride effectue une requête ; Complet en effectue une par ligne sans image propre.",
+   "designer_bulk_video_spend_rows": "{{rows}} lignes pourraient nécessiter plus que les {{jobs}} requêtes IA approuvées. Dans ce cas, SmartVideo refuse de démarrer, sans rien générer ni facturer ; les lignes qui apportent leur propre image n'ont besoin d'aucune requête.",
++  "designer_bulk_video_spend_daily_cap": "La limite de dépenses quotidienne est atteinte. Réessayez demain ou contactez l'assistance.",
++  "designer_bulk_video_spend_monthly_cap": "La limite de dépenses mensuelle est atteinte. Réessayez le mois prochain ou contactez l'assistance.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9419,5 +9421,5 @@
+   "select_post": "Sélectionner la publication",
+   "ai_temporarily_unavailable": "L'IA est temporairement indisponible. Réessayez plus tard.",
+   "agent_run_failed_try_again": "Une erreur s'est produite. Réessayez.",
+-  "agent_rate_limited_try_again": "Vous envoyez des messages trop vite. Réessayez dans quelques secondes."
++  "agent_rate_limited_try_again": "Vous envoyez des messages trop vite. Attendez une minute, puis réessayez."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+@@ -9176,6 +9176,8 @@
+   "designer_bulk_video_mode_paid": "Hibrida dan Penuh membuat media dengan AI dalam batas pengeluaran yang Anda setujui di SmartVideo.",
+   "designer_bulk_video_spend_limits": "Disetujui di SmartVideo untuk batch ini: hingga {{jobs}} permintaan AI dan {{usd}} USD. Hibrida membuat satu permintaan; Penuh membuat satu per baris yang tidak memiliki gambar sendiri.",
+   "designer_bulk_video_spend_rows": "{{rows}} baris mungkin memerlukan lebih dari {{jobs}} permintaan AI yang disetujui. Jika begitu, SmartVideo menolak untuk memulai, tanpa membuat atau menagih apa pun; baris yang membawa gambar sendiri tidak memerlukan permintaan.",
++  "designer_bulk_video_spend_daily_cap": "Batas pengeluaran harian tercapai. Coba lagi besok atau hubungi dukungan.",
++  "designer_bulk_video_spend_monthly_cap": "Batas pengeluaran bulanan tercapai. Coba lagi bulan depan atau hubungi dukungan.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9411,5 +9413,5 @@
+   "select_post": "Pilih postingan",
+   "ai_temporarily_unavailable": "AI sementara tidak tersedia. Coba lagi nanti.",
+   "agent_run_failed_try_again": "Terjadi kesalahan. Coba lagi.",
+-  "agent_rate_limited_try_again": "Anda mengirim pesan terlalu cepat. Coba lagi dalam beberapa detik."
++  "agent_rate_limited_try_again": "Anda mengirim pesan terlalu cepat. Tunggu satu menit, lalu coba lagi."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+@@ -9184,6 +9184,8 @@
+   "designer_bulk_video_mode_paid": "Ibrida e Completa generano contenuti multimediali con l'IA entro il limite di spesa che hai approvato in SmartVideo.",
+   "designer_bulk_video_spend_limits": "Approvato in SmartVideo per questo batch: fino a {{jobs}} richieste IA e {{usd}} USD. Ibrida effettua una richiesta; Completa ne effettua una per ogni riga senza un'immagine propria.",
+   "designer_bulk_video_spend_rows": "{{rows}} righe potrebbero richiedere più delle {{jobs}} richieste IA approvate. In tal caso SmartVideo rifiuta di avviare, senza generare né addebitare nulla; le righe che portano la propria immagine non richiedono alcuna richiesta.",
++  "designer_bulk_video_spend_daily_cap": "Limite di spesa giornaliero raggiunto. Riprova domani o contatta l'assistenza.",
++  "designer_bulk_video_spend_monthly_cap": "Limite di spesa mensile raggiunto. Riprova il mese prossimo o contatta l'assistenza.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9419,5 +9421,5 @@
+   "select_post": "Seleziona post",
+   "ai_temporarily_unavailable": "L'IA non è temporaneamente disponibile. Riprova più tardi.",
+   "agent_run_failed_try_again": "Qualcosa è andato storto. Riprova.",
+-  "agent_rate_limited_try_again": "Stai inviando messaggi troppo velocemente. Riprova tra qualche secondo."
++  "agent_rate_limited_try_again": "Stai inviando messaggi troppo velocemente. Aspetta un minuto, poi riprova."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+@@ -9176,6 +9176,8 @@
+   "designer_bulk_video_mode_paid": "ハイブリッドとフルは、SmartVideoで承認した支出上限の範囲内でAIを使ってメディアを生成します。",
+   "designer_bulk_video_spend_limits": "このバッチについてSmartVideoで承認済み:最大{{jobs}}件のAIリクエストと{{usd}} USD。ハイブリッドは1件のリクエストを行い、フルは独自の画像がない行ごとに1件行います。",
+   "designer_bulk_video_spend_rows": "{{rows}}行は、承認済みの{{jobs}}件のAIリクエストを超えて必要になる可能性があります。その場合、SmartVideoは何も生成せず課金もせずに開始を拒否します。独自の画像を持つ行にはリクエストは不要です。",
++  "designer_bulk_video_spend_daily_cap": "1日の利用上限に達しました。明日もう一度お試しいただくか、サポートにお問い合わせください。",
++  "designer_bulk_video_spend_monthly_cap": "月間の利用上限に達しました。来月もう一度お試しいただくか、サポートにお問い合わせください。",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9411,5 +9413,5 @@
+   "select_post": "投稿を選択",
+   "ai_temporarily_unavailable": "AIは一時的に利用できません。しばらくしてからもう一度お試しください。",
+   "agent_run_failed_try_again": "問題が発生しました。もう一度お試しください。",
+-  "agent_rate_limited_try_again": "メッセージの送信が速すぎます。数秒後にもう一度お試しください。"
++  "agent_rate_limited_try_again": "メッセージの送信が速すぎます。1分ほど待ってから、もう一度お試しください。"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+@@ -9176,6 +9176,8 @@
+   "designer_bulk_video_mode_paid": "하이브리드와 전체는 SmartVideo에서 승인한 지출 한도 내에서 AI로 미디어를 생성합니다.",
+   "designer_bulk_video_spend_limits": "이 배치에 대해 SmartVideo에서 승인됨: 최대 AI 요청 {{jobs}}건과 {{usd}} USD. 하이브리드는 요청 1건을 보내고, 전체는 자체 이미지가 없는 행마다 1건을 보냅니다.",
+   "designer_bulk_video_spend_rows": "{{rows}}개 행은 승인된 AI 요청 {{jobs}}건보다 더 많이 필요할 수 있습니다. 그런 경우 SmartVideo는 아무것도 생성하거나 청구하지 않고 시작을 거부합니다. 자체 이미지를 가져오는 행은 요청이 필요하지 않습니다.",
++  "designer_bulk_video_spend_daily_cap": "일일 지출 한도에 도달했습니다. 내일 다시 시도하거나 지원팀에 문의해 주세요.",
++  "designer_bulk_video_spend_monthly_cap": "월간 지출 한도에 도달했습니다. 다음 달에 다시 시도하거나 지원팀에 문의해 주세요.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9411,5 +9413,5 @@
+   "select_post": "게시물 선택",
+   "ai_temporarily_unavailable": "AI를 일시적으로 사용할 수 없습니다. 나중에 다시 시도해 주세요.",
+   "agent_run_failed_try_again": "문제가 발생했습니다. 다시 시도해 주세요.",
+-  "agent_rate_limited_try_again": "메시지를 너무 빠르게 보내고 있습니다. 몇 초 후에 다시 시도해 주세요."
++  "agent_rate_limited_try_again": "메시지를 너무 빠르게 보내고 있습니다. 1분 기다린 후 다시 시도해 주세요."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+@@ -9176,6 +9176,8 @@
+   "designer_bulk_video_mode_paid": "Hybride en Volledig genereren media met AI binnen de bestedingslimiet die je in SmartVideo hebt goedgekeurd.",
+   "designer_bulk_video_spend_limits": "In SmartVideo goedgekeurd voor deze batch: maximaal {{jobs}} AI-verzoeken en {{usd}} USD. Hybride doet één verzoek; Volledig doet er één per rij die geen eigen afbeelding heeft.",
+   "designer_bulk_video_spend_rows": "{{rows}} rijen hebben mogelijk meer dan de {{jobs}} goedgekeurde AI-verzoeken nodig. SmartVideo weigert dan te starten, zonder dat er iets wordt gegenereerd of in rekening gebracht; rijen met een eigen afbeelding hebben geen verzoek nodig.",
++  "designer_bulk_video_spend_daily_cap": "De dagelijkse bestedingslimiet is bereikt. Probeer het morgen opnieuw of neem contact op met support.",
++  "designer_bulk_video_spend_monthly_cap": "De maandelijkse bestedingslimiet is bereikt. Probeer het volgende maand opnieuw of neem contact op met support.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9411,5 +9413,5 @@
+   "select_post": "Bericht selecteren",
+   "ai_temporarily_unavailable": "AI is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
+   "agent_run_failed_try_again": "Er ging iets mis. Probeer het opnieuw.",
+-  "agent_rate_limited_try_again": "Je verstuurt berichten te snel. Probeer het over een paar seconden opnieuw."
++  "agent_rate_limited_try_again": "Je verstuurt berichten te snel. Wacht een minuut en probeer het daarna opnieuw."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+@@ -9356,6 +9356,8 @@
+   "designer_bulk_video_mode_paid": "Tryby Hybrydowy i Pełny generują media za pomocą AI w ramach limitu wydatków zatwierdzonego w SmartVideo.",
+   "designer_bulk_video_spend_limits": "Zatwierdzone w SmartVideo dla tej partii: do {{jobs}} żądań AI i {{usd}} USD. Hybrydowy wykonuje jedno żądanie; Pełny wykonuje jedno na każdy wiersz bez własnego obrazu.",
+   "designer_bulk_video_spend_rows": "{{rows}} wierszy może wymagać więcej niż zatwierdzone {{jobs}} żądań AI. W takim przypadku SmartVideo odmawia uruchomienia, bez generowania i pobierania opłat; wiersze z własnym obrazem nie wymagają żądania.",
++  "designer_bulk_video_spend_daily_cap": "Osiągnięto dzienny limit wydatków. Spróbuj ponownie jutro lub skontaktuj się z pomocą techniczną.",
++  "designer_bulk_video_spend_monthly_cap": "Osiągnięto miesięczny limit wydatków. Spróbuj ponownie w przyszłym miesiącu lub skontaktuj się z pomocą techniczną.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9591,5 +9593,5 @@
+   "select_post": "Wybierz post",
+   "ai_temporarily_unavailable": "AI jest tymczasowo niedostępna. Spróbuj ponownie później.",
+   "agent_run_failed_try_again": "Coś poszło nie tak. Spróbuj ponownie.",
+-  "agent_rate_limited_try_again": "Wysyłasz wiadomości zbyt szybko. Spróbuj ponownie za kilka sekund."
++  "agent_rate_limited_try_again": "Wysyłasz wiadomości zbyt szybko. Poczekaj minutę, a potem spróbuj ponownie."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+@@ -9184,6 +9184,8 @@
+   "designer_bulk_video_mode_paid": "Híbrido e Completo geram mídia com IA dentro do limite de gasto que você aprovou no SmartVideo.",
+   "designer_bulk_video_spend_limits": "Aprovado no SmartVideo para este lote: até {{jobs}} solicitações de IA e {{usd}} USD. O Híbrido faz uma solicitação; o Completo faz uma por linha que não tem imagem própria.",
+   "designer_bulk_video_spend_rows": "{{rows}} linhas podem precisar de mais do que as {{jobs}} solicitações de IA aprovadas. Se isso acontecer, o SmartVideo se recusa a iniciar, sem gerar nem cobrar nada; linhas que trazem a própria imagem não precisam de solicitação.",
++  "designer_bulk_video_spend_daily_cap": "O limite diário de gastos foi atingido. Tente novamente amanhã ou fale com o suporte.",
++  "designer_bulk_video_spend_monthly_cap": "O limite mensal de gastos foi atingido. Tente novamente no próximo mês ou fale com o suporte.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9419,5 +9421,5 @@
+   "select_post": "Selecionar publicação",
+   "ai_temporarily_unavailable": "A IA está temporariamente indisponível. Tente novamente mais tarde.",
+   "agent_run_failed_try_again": "Algo deu errado. Tente novamente.",
+-  "agent_rate_limited_try_again": "Você está enviando mensagens rápido demais. Tente novamente em alguns segundos."
++  "agent_rate_limited_try_again": "Você está enviando mensagens rápido demais. Aguarde um minuto e tente novamente."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+@@ -9348,6 +9348,8 @@
+   "designer_bulk_video_mode_paid": "Режимы «Гибридный» и «Полный» создают медиа с помощью ИИ в пределах лимита расходов, который вы одобрили в SmartVideo.",
+   "designer_bulk_video_spend_limits": "Одобрено в SmartVideo для этой партии: до {{jobs}} запросов к ИИ и {{usd}} USD. «Гибридный» делает один запрос; «Полный» — по одному на каждую строку без собственного изображения.",
+   "designer_bulk_video_spend_rows": "Для {{rows}} строк может понадобиться больше, чем одобренные {{jobs}} запросов к ИИ. В этом случае SmartVideo откажется запускаться, ничего не создав и не списав; строкам со своим изображением запрос не нужен.",
++  "designer_bulk_video_spend_daily_cap": "Достигнут дневной лимит расходов. Повторите попытку завтра или обратитесь в поддержку.",
++  "designer_bulk_video_spend_monthly_cap": "Достигнут месячный лимит расходов. Повторите попытку в следующем месяце или обратитесь в поддержку.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9583,5 +9585,5 @@
+   "select_post": "Выбрать публикацию",
+   "ai_temporarily_unavailable": "ИИ временно недоступен. Повторите попытку позже.",
+   "agent_run_failed_try_again": "Что-то пошло не так. Повторите попытку.",
+-  "agent_rate_limited_try_again": "Вы отправляете сообщения слишком быстро. Повторите попытку через несколько секунд."
++  "agent_rate_limited_try_again": "Вы отправляете сообщения слишком быстро. Подождите минуту и повторите попытку."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+@@ -9176,6 +9176,8 @@
+   "designer_bulk_video_mode_paid": "Hibrit ve Tam modlar, SmartVideo'da onayladığınız harcama sınırı içinde yapay zekayla medya üretir.",
+   "designer_bulk_video_spend_limits": "Bu toplu iş için SmartVideo'da onaylandı: en fazla {{jobs}} yapay zeka isteği ve {{usd}} USD. Hibrit bir istek yapar; Tam, kendi görseli olmayan her satır için bir istek yapar.",
+   "designer_bulk_video_spend_rows": "{{rows}} satır, onaylanan {{jobs}} yapay zeka isteğinden fazlasına ihtiyaç duyabilir. Böyle olursa SmartVideo hiçbir şey üretmeden ve ücretlendirmeden başlamayı reddeder; kendi görselini getiren satırlar istek gerektirmez.",
++  "designer_bulk_video_spend_daily_cap": "Günlük harcama sınırına ulaşıldı. Yarın tekrar deneyin veya destekle iletişime geçin.",
++  "designer_bulk_video_spend_monthly_cap": "Aylık harcama sınırına ulaşıldı. Gelecek ay tekrar deneyin veya destekle iletişime geçin.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9411,5 +9413,5 @@
+   "select_post": "Gönderiyi seç",
+   "ai_temporarily_unavailable": "Yapay zeka geçici olarak kullanılamıyor. Daha sonra tekrar deneyin.",
+   "agent_run_failed_try_again": "Bir şeyler ters gitti. Tekrar deneyin.",
+-  "agent_rate_limited_try_again": "Mesajları çok hızlı gönderiyorsunuz. Birkaç saniye sonra tekrar deneyin."
++  "agent_rate_limited_try_again": "Mesajları çok hızlı gönderiyorsunuz. Bir dakika bekleyin, sonra tekrar deneyin."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+@@ -9176,6 +9176,8 @@
+   "designer_bulk_video_mode_paid": "Hybrid và Đầy đủ tạo phương tiện bằng AI trong giới hạn chi tiêu mà bạn đã chấp thuận trong SmartVideo.",
+   "designer_bulk_video_spend_limits": "Đã chấp thuận trong SmartVideo cho lô này: tối đa {{jobs}} yêu cầu AI và {{usd}} USD. Hybrid thực hiện một yêu cầu; Đầy đủ thực hiện một yêu cầu cho mỗi hàng không có hình ảnh riêng.",
+   "designer_bulk_video_spend_rows": "{{rows}} hàng có thể cần nhiều hơn {{jobs}} yêu cầu AI đã được chấp thuận. Nếu vậy, SmartVideo từ chối bắt đầu, không tạo hay tính phí gì; các hàng tự kèm hình ảnh không cần yêu cầu.",
++  "designer_bulk_video_spend_daily_cap": "Đã đạt giới hạn chi tiêu hằng ngày. Hãy thử lại vào ngày mai hoặc liên hệ bộ phận hỗ trợ.",
++  "designer_bulk_video_spend_monthly_cap": "Đã đạt giới hạn chi tiêu hằng tháng. Hãy thử lại vào tháng sau hoặc liên hệ bộ phận hỗ trợ.",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9411,5 +9413,5 @@
+   "select_post": "Chọn bài đăng",
+   "ai_temporarily_unavailable": "AI tạm thời không khả dụng. Hãy thử lại sau.",
+   "agent_run_failed_try_again": "Đã xảy ra lỗi. Hãy thử lại.",
+-  "agent_rate_limited_try_again": "Bạn đang gửi tin nhắn quá nhanh. Hãy thử lại sau vài giây."
++  "agent_rate_limited_try_again": "Bạn đang gửi tin nhắn quá nhanh. Hãy đợi một phút rồi thử lại."
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+@@ -9176,6 +9176,8 @@
+   "designer_bulk_video_mode_paid": "混合和完整模式会在您于 SmartVideo 中批准的支出上限内使用 AI 生成媒体。",
+   "designer_bulk_video_spend_limits": "已在 SmartVideo 中为此批次批准：最多 {{jobs}} 次 AI 请求和 {{usd}} USD。混合模式发出一次请求；完整模式为每个没有自带图片的行各发出一次。",
+   "designer_bulk_video_spend_rows": "{{rows}} 行所需的请求可能超过已批准的 {{jobs}} 次 AI 请求。如果出现这种情况，SmartVideo 会拒绝启动，不会生成任何内容，也不会收费；自带图片的行不需要请求。",
++  "designer_bulk_video_spend_daily_cap": "已达到每日支出上限。请明天再试，或联系支持团队。",
++  "designer_bulk_video_spend_monthly_cap": "已达到每月支出上限。请下个月再试，或联系支持团队。",
+   "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
+   "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
+   "designer_bulk_video_open_project": "Open project",
+@@ -9411,5 +9413,5 @@
+   "select_post": "选择帖子",
+   "ai_temporarily_unavailable": "AI 暂时不可用。请稍后再试。",
+   "agent_run_failed_try_again": "出了点问题。请重试。",
+-  "agent_rate_limited_try_again": "你发送消息太快了。请几秒后重试。"
++  "agent_rate_limited_try_again": "你发送消息太快了。请等待一分钟后重试。"
+ }

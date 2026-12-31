@@ -1,0 +1,1844 @@
+diff -ruN a/apps/backend/src/providers.bootstrap.ts b/apps/backend/src/providers.bootstrap.ts
+--- a/apps/backend/src/providers.bootstrap.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/backend/src/providers.bootstrap.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -3,7 +3,9 @@
+ import { ProviderKernel, ProviderManifestError } from '@postmill-ai/provider-kernel';
+ import { PROVIDER_KERNEL } from '@postmill-ai/nestjs-libraries/providers/providers.module';
+ import { FeatureFlagsService } from '@postmill-ai/nestjs-libraries/feature-flags';
++import { isMuapiChannelIdentifier as isMuapiPlanningProvider } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
+ import { isSocialProviderRegisterable } from '@postmill-ai/nestjs-libraries/smartvideo/native-providers';
++import { muapiPlanningModules } from '@postmill-ai/nestjs-libraries/smartvideo/muapi/muapi-planning.provider';
+ import { providerModules } from './providers.generated';
+ 
+ @Injectable()
+@@ -36,7 +38,7 @@
+           // SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS (empty by default) or is one of the code-level native providers (Bluesky only).
+           // Registering a provider does not publish anything: the publish workflows stay removed (patch 0001) and a native
+           // provider posts only through SmartVideoNativePublishService, which needs a signed Publish Now approval.
+-          return isSocialProviderRegisterable(providerId);
++          return isMuapiPlanningProvider(providerId) || isSocialProviderRegisterable(providerId);
+         case 'storage':
+         case 'vpn':
+         case 'contentpack':
+@@ -55,7 +57,13 @@
+     // domain services resolve through ProviderResolutionService. (The legacy
+     // in-memory registries and the PROVIDER_KERNEL=legacy kill switch were
+     // removed — the kernel is no longer optional.)
+-    for (const mod of providerModules) {
++    // SMARTVIDEO (PORT-FIX-01, patch 0060): the eight MuAPI platforms are registered as PLANNING-ONLY `muapi-<platform>` providers so the
++    // synced MuAPI accounts reach the composer, the calendar and the agents. They cannot post, connect, read or delete anything
++    // (smartvideo/muapi/muapi-planning.provider.ts); the upstream YouTube/Instagram/... providers stay unregistered. They are
++    // They are registered unconditionally (they never publish and cannot be connected, so the native allow-list does not apply) and are
++    // not part of providers.generated.ts.
++    const modules = [...providerModules, ...muapiPlanningModules];
++    for (const mod of modules) {
+       const { domain, providerId } = mod.manifest;
+       if (!domainFlag(domain, providerId)) {
+         continue;
+diff -ruN a/apps/backend/src/smartvideo-muapi-planning.spec.ts b/apps/backend/src/smartvideo-muapi-planning.spec.ts
+--- a/apps/backend/src/smartvideo-muapi-planning.spec.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/backend/src/smartvideo-muapi-planning.spec.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -0,0 +1,52 @@
++// PORT-FIX-01: the eight MuAPI platforms are registered as PLANNING-ONLY `muapi-<platform>` social providers. In-memory kernel, no network.
++// `./providers.generated` is replaced by stand-ins of upstream's social modules (the real file imports every provider package).
++import { describe, it, expect, vi } from 'vitest';
++
++vi.mock('./providers.generated', () => ({
++  providerModules: ['youtube', 'instagram', 'tiktok', 'facebook', 'linkedin', 'pinterest', 'threads', 'x', 'bluesky', 'telegram', 'reddit', 'discord'].map(
++    (providerId) => ({ manifest: { domain: 'social', providerId, version: 'v1' }, create: () => ({}) })
++  ),
++}));
++
++import { ProvidersBootstrap } from './providers.bootstrap';
++import { MUAPI_PLATFORM_IDS } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++
++const registered = (env: Record<string, string | undefined> = {}) => {
++  const saved = process.env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS;
++  if ('SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS' in env) process.env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS = env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS;
++  else delete process.env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS;
++  const out: string[] = [];
++  try {
++    new ProvidersBootstrap({ register: (m: any) => void out.push(`${m.manifest.domain}/${m.manifest.providerId}`) } as any, { isEnabled: () => true } as any).onModuleInit();
++  } finally {
++    if (saved === undefined) delete process.env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS; else process.env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS = saved;
++  }
++  return out.filter((r) => r.startsWith('social/')).map((r) => r.slice(7));
++};
++
++describe('PORT-FIX-01 registration of the MuAPI planning providers', () => {
++  it('registers muapi-<platform> for all eight, and NOT the upstream YouTube/Instagram/... providers (MuAPI is their only publisher)', () => {
++    const ids = registered();
++    for (const p of MUAPI_PLATFORM_IDS) {
++      expect(ids).toContain(`muapi-${p}`);
++      expect(ids).not.toContain(p);
++    }
++    // the native providers the table enables keep registering; a blocked developer-app provider stays out
++    expect(ids).toEqual(expect.arrayContaining(['bluesky', 'telegram']));
++    expect(ids).not.toContain('reddit');
++    expect(ids).not.toContain('discord');
++  });
++
++  it('the env allow-list can only narrow the NATIVE set; it can neither add nor remove the planning providers, and cannot register an upstream MuAPI platform', () => {
++    const narrowed = registered({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'bluesky' });
++    expect(narrowed).toContain('bluesky');
++    expect(narrowed).not.toContain('telegram');
++    const widened = registered({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'youtube,x,instagram,muapi-youtube' });
++    for (const p of MUAPI_PLATFORM_IDS) expect(widened).not.toContain(p);
++    expect(widened.filter((i) => i.startsWith('muapi-')).sort()).toEqual(MUAPI_PLATFORM_IDS.map((p) => `muapi-${p}`).sort());
++  });
++
++  it('a lookalike identifier is not a planning provider', () => {
++    expect(registered()).not.toContain('muapi-bluesky');
++  });
++});
+diff -ruN a/apps/backend/src/smartvideo-native-gate.spec.ts b/apps/backend/src/smartvideo-native-gate.spec.ts
+--- a/apps/backend/src/smartvideo-native-gate.spec.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/backend/src/smartvideo-native-gate.spec.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -28,7 +28,9 @@
+   }
+   return out;
+ };
+-const socialIds = (r: Array<{ domain: string; id: string }>) => r.filter((x) => x.domain === 'social').map((x) => x.id).sort();
++// PORT-FIX-01 (patch 0060): the eight planning-only `muapi-<platform>` providers are registered besides the native ones; they are covered by
++// smartvideo-muapi-planning.spec.ts. This helper lists the ones that come from providers.generated.ts (the upstream modules).
++const socialIds = (r: Array<{ domain: string; id: string }>) => r.filter((x) => x.domain === 'social' && !x.id.startsWith('muapi-')).map((x) => x.id).sort();
+ const allSocial = providerModules.filter((m: any) => m.manifest.domain === 'social').map((m: any) => m.manifest.providerId as string);
+ 
+ describe('PUB-02 / patches 0021, 0022 registration: the classification table decides what is registered', () => {
+@@ -61,9 +63,10 @@
+     for (const id of allSocial) expect(classificationOf(id), id).toBeTruthy();
+   });
+ 
+-  it('muapi-* ids are not providers at all (they are synced rows that stay unresolvable)', () => {
++  it('no upstream provider package is named muapi-*; the planning-only muapi-<platform> providers come from patch 0060, not from providers.generated.ts', () => {
+     expect(allSocial.filter((id) => id.startsWith('muapi'))).toEqual([]);
+-    expect(socialIds(registered()).some((id) => id.startsWith('muapi'))).toBe(false);
++    const planning = registered().filter((x) => x.domain === 'social' && x.id.startsWith('muapi-')).map((x) => x.id).sort();
++    expect(planning).toEqual(['muapi-facebook', 'muapi-instagram', 'muapi-linkedin', 'muapi-pinterest', 'muapi-threads', 'muapi-tiktok', 'muapi-x', 'muapi-youtube']);
+   });
+ 
+   it('the env allow-list can only NARROW: it never adds a provider and never registers one the table does not enable', () => {
+diff -ruN a/apps/frontend/next.config.ts b/apps/frontend/next.config.ts
+--- a/apps/frontend/next.config.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/next.config.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -169,6 +169,12 @@
+         source: '/uploads/:path*',
+         destination: '/api/uploads/:path*',
+       },
++      // SMARTVIDEO (PORT-FIX-01, patch 0060): a synced MuAPI account is the `muapi-<platform>` channel; every icon lookup built from
++      // its identifier (`/icons/platforms/muapi-youtube.png`) shows the platform's own icon.
++      {
++        source: '/icons/platforms/muapi-:platform(youtube|instagram|tiktok|facebook|linkedin|pinterest|threads|x).:ext(png|svg)',
++        destination: '/icons/platforms/:platform.:ext',
++      },
+     ];
+   },
+ };
+diff -ruN a/apps/frontend/src/components/analytics/views/channels.tab.tsx b/apps/frontend/src/components/analytics/views/channels.tab.tsx
+--- a/apps/frontend/src/components/analytics/views/channels.tab.tsx	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/analytics/views/channels.tab.tsx	2026-12-22 00:00:00.000000000 +0000
+@@ -11,6 +11,8 @@
+ import { RefreshButton } from '../kit/refresh-button';
+ import { AnalyticsFreshness } from '../kit/analytics-freshness';
+ import { useHealth } from '../hooks/useHealth';
++import { muapiChannelsIn, MUAPI_STATUS_LABEL, muapiStatusOf } from '@postmill-ai/frontend/components/smartvideo/muapi-channels';
++import { MUAPI_UNAVAILABLE } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
+ import { PROVIDER_CAPABILITIES } from '@postmill-ai/provider-kernel/domains/social-capabilities';
+ 
+ interface ChannelsTabProps {
+@@ -42,6 +44,29 @@
+ const formatChannelKpiChange = (change: number, format?: string) =>
+   `${change >= 0 ? '+' : ''}${change.toFixed(1)}${format === 'percent' ? 'pp' : '%'}`;
+ 
++/** PORT-FIX-01: MuAPI channels report no analytics, so they are listed with an honest note instead of empty or invented numbers. */
++export const MuapiAnalyticsNote: FC<{ channels: ChannelsTabProps['channels'] }> = ({ channels }) => {
++  const t = useT();
++  const muapi = muapiChannelsIn(channels);
++  if (!muapi.length) return null;
++  return (
++    <div className="space-y-[8px]" data-testid="muapi-analytics-unavailable">
++      {muapi.map((ch) => {
++        const status = muapiStatusOf(ch as any);
++        return (
++          <div key={ch.integrationId} className="w-full flex items-center gap-[12px] px-[16px] py-[12px] bg-newTableHeader border border-newTableBorder rounded-[10px]">
++            <ChannelIdentity identifier={ch.identifier} providerName={ch.providerName} accountName={ch.name} size={32} className="flex-1" />
++            <div className="text-[12px] text-newTableText text-right">
++              {status && <div>{t(MUAPI_STATUS_LABEL[status].key, MUAPI_STATUS_LABEL[status].text)}</div>}
++              <div>{t('muapi_analytics_unavailable', MUAPI_UNAVAILABLE.analytics)}</div>
++            </div>
++          </div>
++        );
++      })}
++    </div>
++  );
++};
++
+ export const ChannelsTab: FC<ChannelsTabProps> = ({
+   data,
+   loading,
+@@ -102,7 +127,11 @@
+   }
+ 
+   if (!measurableChannels?.length) {
+-    return <EmptyState title={t('channels_no_data', 'No channel data available')} />;
++    return muapiChannelsIn(channels).length ? (
++      <MuapiAnalyticsNote channels={channels} />
++    ) : (
++      <EmptyState title={t('channels_no_data', 'No channel data available')} />
++    );
+   }
+ 
+   return (
+@@ -162,6 +191,8 @@
+         );
+       })}
+ 
++      <MuapiAnalyticsNote channels={channels} />
++
+       <ChannelDetailPanel
+         channel={focusedChannel || { integrationId: '', name: '', identifier: '', picture: '' }}
+         data={channelDetail}
+diff -ruN a/apps/frontend/src/components/comments/comment.inbox.tsx b/apps/frontend/src/components/comments/comment.inbox.tsx
+--- a/apps/frontend/src/components/comments/comment.inbox.tsx	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/comments/comment.inbox.tsx	2026-12-22 00:00:00.000000000 +0000
+@@ -15,6 +15,7 @@
+ import { OnboardingEmptyState } from '@postmill-ai/frontend/components/ui/onboarding-empty-state';
+ import { FilterIcon, InboxIcon } from '@postmill-ai/frontend/components/ui/icons';
+ import { RepliesFilterBar } from './filters/replies.filter.bar';
++import { MuapiInboxNote } from '@postmill-ai/frontend/components/smartvideo/muapi-inbox-note';
+ import { useIntegrationList } from '@postmill-ai/frontend/components/launches/helpers/use.integration.list';
+ import { Integrations } from '@postmill-ai/frontend/components/launches/calendar.context';
+ import {
+@@ -467,7 +468,9 @@
+   if (isLoading) {
+     return (
+       <div className="flex flex-col gap-[16px] min-w-0">
+-        {filterBar}
++        <MuapiInboxNote channels={integrations} />
++
++      {filterBar}
+         <div className="space-y-[8px] animate-pulse">
+           {[1, 2, 3].map((i) => (
+             <div key={i} className="bg-newBgColorInner rounded-[8px] border border-newTableBorder p-[16px] flex items-start gap-[12px]">
+diff -ruN a/apps/frontend/src/components/composer/manage.modal.tsx b/apps/frontend/src/components/composer/manage.modal.tsx
+--- a/apps/frontend/src/components/composer/manage.modal.tsx	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/composer/manage.modal.tsx	2026-12-22 00:00:00.000000000 +0000
+@@ -61,9 +61,9 @@
+ import { ComposerLibraryModal } from '@postmill-ai/frontend/components/composer/composer-library.modal';
+ import {
+   isNativePublishIdentifier,
++  publishLabelOf,
+   useNativePublishNow,
+ } from '@postmill-ai/frontend/components/smartvideo/native-publish/use-native-publish-now';
+-import { classificationOf } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
+ import { OverflowTabs } from '@postmill-ai/frontend/components/ui/overflow-tabs';
+ import { KebabMenu } from '@postmill-ai/frontend/components/ui/kebab-menu';
+ import { BestTimePicker } from '@postmill-ai/frontend/components/launches/helpers/best-time.picker';
+@@ -1221,7 +1221,7 @@
+           const nativeId = integrationById(target.integration)?.integration?.identifier;
+           const isTelegram = nativeId === 'telegram';
+           const isBluesky = nativeId === 'bluesky';
+-          const providerLabel = classificationOf(nativeId)?.label ?? 'this channel';
++          const providerLabel = publishLabelOf(nativeId);
+           const outcome = await publishNative(target.postId, providerLabel);
+           if (outcome.state === 'published') {
+             // The calendar shows the release URL; the toaster HTML-escapes text, so a URL in it would read "https:&#x2F;&#x2F;...".
+diff -ruN a/apps/frontend/src/components/composer/providers/muapi/muapi.preview.tsx b/apps/frontend/src/components/composer/providers/muapi/muapi.preview.tsx
+--- a/apps/frontend/src/components/composer/providers/muapi/muapi.preview.tsx	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/composer/providers/muapi/muapi.preview.tsx	2026-12-22 00:00:00.000000000 +0000
+@@ -0,0 +1,22 @@
++'use client';
++
++import { FC } from 'react';
++import { GeneralPreviewComponent } from '@postmill-ai/frontend/components/launches/general.preview.component';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { MUAPI_UNAVAILABLE } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++
++/**
++ * PORT-FIX-01 (patch 0060): the preview of a MuAPI channel. The platform-specific previews of upstream show sample numbers (subscriber
++ * counts, likes) that are not this account's, so a MuAPI channel gets the general preview (the person's own text and media) and says so.
++ */
++export const MuapiPreviewUnavailable: FC<{ maximumCharacters?: number }> = (props) => {
++  const t = useT();
++  return (
++    <div className="flex flex-col gap-[8px]" data-testid="muapi-preview-unavailable">
++      <div className="text-[12px] text-textColor/70">{t('muapi_preview_unavailable', MUAPI_UNAVAILABLE.preview)}</div>
++      <div className="border border-borderPreview rounded-[12px] shadow-previewShadow">
++        <GeneralPreviewComponent maximumCharacters={props.maximumCharacters} />
++      </div>
++    </div>
++  );
++};
+diff -ruN a/apps/frontend/src/components/composer/providers/muapi/muapi.providers.tsx b/apps/frontend/src/components/composer/providers/muapi/muapi.providers.tsx
+--- a/apps/frontend/src/components/composer/providers/muapi/muapi.providers.tsx	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/composer/providers/muapi/muapi.providers.tsx	2026-12-22 00:00:00.000000000 +0000
+@@ -0,0 +1,50 @@
++'use client';
++
++import { FC } from 'react';
++import { withProvider, getProviderSettingsMeta } from '@postmill-ai/frontend/components/composer/providers/high.order.provider';
++import { MuapiPreviewUnavailable } from '@postmill-ai/frontend/components/composer/providers/muapi/muapi.preview';
++import YoutubeProvider from '@postmill-ai/frontend/components/composer/providers/youtube/youtube.provider';
++import InstagramProvider from '@postmill-ai/frontend/components/composer/providers/instagram/instagram.collaborators';
++import TiktokProvider from '@postmill-ai/frontend/components/composer/providers/tiktok/tiktok.provider';
++import FacebookProvider from '@postmill-ai/frontend/components/composer/providers/facebook/facebook.provider';
++import LinkedinProvider from '@postmill-ai/frontend/components/composer/providers/linkedin/linkedin.provider';
++import PinterestProvider from '@postmill-ai/frontend/components/composer/providers/pinterest/pinterest.provider';
++import ThreadsProvider from '@postmill-ai/frontend/components/composer/providers/threads/threads.provider';
++import XProvider from '@postmill-ai/frontend/components/composer/providers/x/x.provider';
++import { MUAPI_PLATFORM_RULES, muapiChannelIdentifier, type MuapiPlatform } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++
++/**
++ * PORT-FIX-01 (patch 0060): the composer fields of a `muapi-<platform>` channel are the ORIGINAL upstream ones of that platform (YouTube
++ * title and visibility, TikTok privacy, Instagram post type, ...), taken from the upstream provider component, with two differences that
++ * keep it honest: no scheduled comments or first comment (MuAPI has none), and the preview is the general one (see MuapiPreviewUnavailable).
++ */
++const UPSTREAM: Record<MuapiPlatform, unknown> = {
++  youtube: YoutubeProvider,
++  instagram: InstagramProvider,
++  tiktok: TiktokProvider,
++  facebook: FacebookProvider,
++  linkedin: LinkedinProvider,
++  pinterest: PinterestProvider,
++  threads: ThreadsProvider,
++  x: XProvider,
++};
++
++const wrap = (platform: MuapiPlatform): FC<any> => {
++  const meta = getProviderSettingsMeta(UPSTREAM[platform]);
++  if (!meta) return UPSTREAM[platform] as FC<any>;
++  const upstreamMax = meta.maximumCharacters;
++  return withProvider({
++    comments: false,
++    postComment: meta.postComment,
++    minimumCharacters: [],
++    SettingsComponent: meta.SettingsComponent,
++    CustomPreviewComponent: MuapiPreviewUnavailable,
++    dto: meta.dto,
++    maximumCharacters: MUAPI_PLATFORM_RULES[platform].captionMax ?? upstreamMax ?? 100000,
++  }) as unknown as FC<any>;
++};
++
++export const MuapiProviders = (Object.keys(MUAPI_PLATFORM_RULES) as MuapiPlatform[]).map((platform) => ({
++  identifier: muapiChannelIdentifier(platform),
++  component: wrap(platform),
++}));
+diff -ruN a/apps/frontend/src/components/composer/providers/show.all.providers.tsx b/apps/frontend/src/components/composer/providers/show.all.providers.tsx
+--- a/apps/frontend/src/components/composer/providers/show.all.providers.tsx	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/composer/providers/show.all.providers.tsx	2026-12-22 00:00:00.000000000 +0000
+@@ -51,6 +51,7 @@
+ import TumblrProvider from '@postmill-ai/frontend/components/composer/providers/tumblr/tumblr.provider';
+ import PixelfedProvider from '@postmill-ai/frontend/components/composer/providers/pixelfed/pixelfed.provider';
+ import PeerTubeProvider from '@postmill-ai/frontend/components/composer/providers/peertube/peertube.provider';
++import { MuapiProviders } from '@postmill-ai/frontend/components/composer/providers/muapi/muapi.providers';
+ 
+ export const Providers = [
+   {
+@@ -233,6 +234,8 @@
+     identifier: 'peertube',
+     component: PeerTubeProvider,
+   },
++  // SMARTVIDEO (PORT-FIX-01, patch 0060): the synced MuAPI channels, with the original upstream fields of each platform.
++  ...MuapiProviders,
+ ];
+ export const ShowAllProviders = forwardRef(function ShowAllProviders(props, ref) {
+   const { date, current, global, selectedIntegrations, allIntegrations } =
+diff -ruN a/apps/frontend/src/components/dashboard/widgets/channels.widget.tsx b/apps/frontend/src/components/dashboard/widgets/channels.widget.tsx
+--- a/apps/frontend/src/components/dashboard/widgets/channels.widget.tsx	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/dashboard/widgets/channels.widget.tsx	2026-12-22 00:00:00.000000000 +0000
+@@ -1,6 +1,7 @@
+ 'use client';
+ 
+ import { FC, useMemo, useState } from 'react';
++import { MUAPI_STATUS_LABEL, isMuapiChannel, muapiStatusOf } from '@postmill-ai/frontend/components/smartvideo/muapi-channels';
+ import Link from 'next/link';
+ import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
+ import { Button } from '@postmill-ai/react/form/button';
+@@ -137,7 +138,12 @@
+             platformNames[integration.identifier] ??
+             t('social_channel_fallback', 'Social channel');
+           const needsReconnect = !!integration.refreshNeeded;
+-          const status = needsReconnect
++          // PORT-FIX-01: a MuAPI channel is connected in SmartVideo (MuAPI holds the connection), so it says that instead of offering a reconnect here.
++          const muapiStatus = muapiStatusOf(integration);
++          const muapiLabel = muapiStatus ? MUAPI_STATUS_LABEL[muapiStatus] : null;
++          const status = muapiLabel
++            ? t(muapiLabel.key, muapiLabel.text)
++            : needsReconnect
+             ? t('reconnect', 'Reconnect')
+             : integration.disabled
+               ? t('disabled', 'Disabled')
+@@ -180,7 +186,7 @@
+                 ) : (
+                   <span
+                     className={`text-[12px] font-medium ${
+-                      needsReconnect
++                      needsReconnect || (isMuapiChannel(integration) && muapiStatus !== 'connected')
+                         ? 'text-dangerText'
+                         : integration.disabled || integration.inBetweenSteps
+                           ? 'text-newTableText'
+diff -ruN a/apps/frontend/src/components/smartvideo/muapi-channels.spec.tsx b/apps/frontend/src/components/smartvideo/muapi-channels.spec.tsx
+--- a/apps/frontend/src/components/smartvideo/muapi-channels.spec.tsx	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/muapi-channels.spec.tsx	2026-12-22 00:00:00.000000000 +0000
+@@ -0,0 +1,99 @@
++// PORT-FIX-01: the MuAPI channels in the SmartSocial interface. Real components, no network.
++import 'reflect-metadata';
++import { describe, it, expect, vi } from 'vitest';
++import { render, screen } from '@testing-library/react';
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_k: string, fallback: string) => fallback,
++}));
++vi.mock('@postmill-ai/frontend/components/media-tools/media-picker-uppy-locale', () => ({ getMediaPickerUppyLocale: () => ({}), default: {} }));
++vi.mock('@postmill-ai/frontend/components/launches/general.preview.component', () => ({
++  GeneralPreviewComponent: () => <div data-testid="general-preview" />,
++}));
++
++import {
++  isMuapiChannel, muapiStatusOf, muapiUnavailableText, muapiChannelsIn, MUAPI_STATUS_LABEL,
++} from './muapi-channels';
++import { MuapiInboxNote } from './muapi-inbox-note';
++import { MuapiPreviewUnavailable } from '@postmill-ai/frontend/components/composer/providers/muapi/muapi.preview';
++import { MuapiProviders } from '@postmill-ai/frontend/components/composer/providers/muapi/muapi.providers';
++import { MuapiAnalyticsNote } from '@postmill-ai/frontend/components/analytics/views/channels.tab';
++import { NATIVE_PUBLISH_IDENTIFIERS, isNativePublishIdentifier, publishLabelOf } from './native-publish/use-native-publish-now';
++import { MUAPI_PLATFORM_IDS, MUAPI_UNAVAILABLE } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++
++describe('helpers', () => {
++  it('recognise exactly the eight muapi-* channels', () => {
++    for (const p of MUAPI_PLATFORM_IDS) expect(isMuapiChannel({ identifier: `muapi-${p}` })).toBe(true);
++    expect(isMuapiChannel({ identifier: 'bluesky' })).toBe(false);
++    expect(isMuapiChannel({ identifier: 'muapi-bluesky' })).toBe(false);
++    expect(isMuapiChannel(null)).toBe(false);
++  });
++
++  it('status: connected, needs reconnect (disabled or refresh needed), nothing for other channels', () => {
++    expect(muapiStatusOf({ identifier: 'muapi-x', disabled: false })).toBe('connected');
++    expect(muapiStatusOf({ identifier: 'muapi-x', disabled: true })).toBe('needs_reconnect');
++    expect(muapiStatusOf({ identifier: 'muapi-x', refreshNeeded: true })).toBe('needs_reconnect');
++    expect(muapiStatusOf({ identifier: 'bluesky', disabled: true })).toBeNull();
++    expect(MUAPI_STATUS_LABEL.needs_reconnect.text).toMatch(/reconnect/i);
++  });
++
++  it('unavailable text exists for MuAPI channels only', () => {
++    expect(muapiUnavailableText({ identifier: 'muapi-youtube' }, 'analytics')).toBe(MUAPI_UNAVAILABLE.analytics);
++    expect(muapiUnavailableText({ identifier: 'telegram' }, 'analytics')).toBeNull();
++    expect(muapiChannelsIn([{ identifier: 'x' }, { identifier: 'muapi-x' }])).toHaveLength(1);
++  });
++});
++
++describe('composer wiring', () => {
++  it('has one composer provider per platform, each the wrapped upstream component', () => {
++    expect(MuapiProviders.map((p) => p.identifier).sort()).toEqual(MUAPI_PLATFORM_IDS.map((p) => `muapi-${p}`).sort());
++    for (const p of MuapiProviders) {
++      const meta = (p.component as any).__settings;
++      expect(meta, p.identifier).toBeTruthy();
++      expect(meta.CustomPreviewComponent).toBe(MuapiPreviewUnavailable);
++      // upstream Threads has no settings DTO; every other platform keeps its own
++      if (p.identifier !== 'muapi-threads') expect(meta.dto, p.identifier).toBeTruthy();
++    }
++    const x = (MuapiProviders.find((p) => p.identifier === 'muapi-x')!.component as any).__settings;
++    expect(x.maximumCharacters).toBe(280);
++  });
++
++  it('Post now treats the eight channels as publishable-with-approval and names the network, not the identifier', () => {
++    for (const p of MUAPI_PLATFORM_IDS) expect(isNativePublishIdentifier(`muapi-${p}`)).toBe(true);
++    expect(NATIVE_PUBLISH_IDENTIFIERS).toContain('bluesky');
++    expect(isNativePublishIdentifier('youtube')).toBe(false);
++    expect(publishLabelOf('muapi-youtube')).toBe('YouTube');
++    expect(publishLabelOf('muapi-x')).toBe('X');
++    expect(publishLabelOf('bluesky')).toBe('Bluesky');
++  });
++});
++
++describe('honest unavailable states', () => {
++  it('the preview says it is not platform-specific and shows the general preview, not sample numbers', () => {
++    render(<MuapiPreviewUnavailable maximumCharacters={100} />);
++    expect(screen.getByTestId('muapi-preview-unavailable').textContent).toContain('not available');
++    expect(screen.getByTestId('general-preview')).toBeTruthy();
++    expect(screen.getByTestId('muapi-preview-unavailable').textContent).not.toMatch(/subscribers|\d+K|\d+M/);
++  });
++
++  it('the inbox names the MuAPI channels and says comments are not available; nothing for other channels', () => {
++    const { container, rerender } = render(<MuapiInboxNote channels={[{ id: '1', name: 'Bsky', identifier: 'bluesky' }]} />);
++    expect(container.textContent).toBe('');
++    rerender(<MuapiInboxNote channels={[{ id: '2', name: 'My YouTube', identifier: 'muapi-youtube' }]} />);
++    expect(screen.getByTestId('muapi-inbox-unavailable').textContent).toContain('My YouTube');
++    expect(screen.getByTestId('muapi-inbox-unavailable').textContent).toContain('not available');
++  });
++
++  it('analytics lists each MuAPI channel with its status and "not available", with no numbers', () => {
++    const channels = [
++      { integrationId: 'a', name: 'Chan A', identifier: 'muapi-tiktok', picture: '' },
++      { integrationId: 'b', name: 'Chan B', identifier: 'bluesky', picture: '' },
++    ];
++    render(<MuapiAnalyticsNote channels={channels} />);
++    const note = screen.getByTestId('muapi-analytics-unavailable');
++    expect(note.textContent).toContain('Chan A');
++    expect(note.textContent).not.toContain('Chan B');
++    expect(note.textContent).toContain('Analytics are not available');
++    expect(note.textContent).toContain('Connected');
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/muapi-channels.ts b/apps/frontend/src/components/smartvideo/muapi-channels.ts
+--- a/apps/frontend/src/components/smartvideo/muapi-channels.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/muapi-channels.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -0,0 +1,38 @@
++/**
++ * PORT-FIX-01 (patch 0060): helpers for the synced MuAPI channels (`muapi-<platform>`) in the SmartSocial interface.
++ * Pure functions over the same shared module the backend and the host use, so the composer, the calendar and the analytics and inbox
++ * pages all say the same thing about what MuAPI channels can and cannot do.
++ */
++import {
++  MUAPI_UNAVAILABLE,
++  isMuapiChannelIdentifier,
++  muapiConnectionOf,
++  muapiLabelOf,
++  muapiPlatformOf,
++  type MuapiConnectionStatus,
++  type MuapiUnavailableFeature,
++} from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++
++export { isMuapiChannelIdentifier, muapiLabelOf, muapiPlatformOf };
++
++type ChannelLike = { identifier?: string | null; disabled?: boolean | null; refreshNeeded?: boolean | null; inBetweenSteps?: boolean | null } | null | undefined;
++
++export const isMuapiChannel = (channel: ChannelLike): boolean => isMuapiChannelIdentifier(channel?.identifier);
++
++/** connected / needs_reconnect for a MuAPI channel; null for every other channel (their own UI already says it). */
++export const muapiStatusOf = (channel: ChannelLike): MuapiConnectionStatus | null =>
++  isMuapiChannel(channel) ? muapiConnectionOf({ disabled: channel?.disabled, refreshNeeded: channel?.refreshNeeded, inBetweenSteps: channel?.inBetweenSteps }) : null;
++
++/** The exact "not available" text for a feature on a MuAPI channel (analytics, comments, inbox, preview, remote delete); null for other channels. */
++export const muapiUnavailableText = (channel: ChannelLike, feature: MuapiUnavailableFeature): string | null =>
++  isMuapiChannel(channel) ? MUAPI_UNAVAILABLE[feature] : null;
++
++/** MuAPI channels among a list (used to say, once, which selected channels have no analytics or comments). */
++export const muapiChannelsIn = <T extends ChannelLike>(channels: readonly T[] | null | undefined): T[] =>
++  (channels ?? []).filter((c) => isMuapiChannel(c));
++
++export const MUAPI_STATUS_LABEL: Record<MuapiConnectionStatus, { key: string; text: string }> = {
++  connected: { key: 'muapi_status_connected', text: 'Connected' },
++  needs_reconnect: { key: 'muapi_status_needs_reconnect', text: 'Needs reconnect in SmartVideo' },
++  not_connected: { key: 'muapi_status_disconnected', text: 'Disconnected' },
++};
+diff -ruN a/apps/frontend/src/components/smartvideo/muapi-inbox-note.tsx b/apps/frontend/src/components/smartvideo/muapi-inbox-note.tsx
+--- a/apps/frontend/src/components/smartvideo/muapi-inbox-note.tsx	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/muapi-inbox-note.tsx	2026-12-22 00:00:00.000000000 +0000
+@@ -0,0 +1,20 @@
++'use client';
++
++import { FC } from 'react';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { MUAPI_UNAVAILABLE } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++import { muapiChannelsIn } from '@postmill-ai/frontend/components/smartvideo/muapi-channels';
++
++/** PORT-FIX-01: the comments inbox names the MuAPI channels whose comments it cannot show (MuAPI exposes none) instead of leaving them silently empty. */
++export const MuapiInboxNote: FC<{ channels: Array<{ id: string; name: string; identifier: string }> }> = ({ channels }) => {
++  const t = useT();
++  const muapi = muapiChannelsIn(channels);
++  if (!muapi.length) return null;
++  return (
++    <div className="rounded-[8px] border border-newTableBorder bg-newBgColor px-[12px] py-[10px] text-[12px] text-newTableText" data-testid="muapi-inbox-unavailable">
++      <span className="font-medium text-textColor">{muapi.map((c) => c.name).join(', ')}</span>
++      {': '}
++      {t('muapi_inbox_unavailable', MUAPI_UNAVAILABLE.comments)}
++    </div>
++  );
++};
+diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts b/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts
+--- a/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -88,11 +88,12 @@
+     }
+     expect(nativePublishMessage('no-host')).toMatch(/SmartVideo/);
+   });
+-  it('only the table\'s enabled native providers are native publish identifiers (muapi-* and every other provider are not)', () => {
++  it('only the table\'s enabled native providers are native publish identifiers (plus the eight muapi-* planning channels, whose publishing the host performs; every other provider is not)', () => {
+     expect(isNativePublishIdentifier('bluesky')).toBe(true);
+     expect(isNativePublishIdentifier('telegram')).toBe(true);
+     for (const id of ['mastodon', 'gotosocial', 'akkoma', 'friendica', 'misskey', 'sharkey', 'pixelfed', 'wordpress', 'matrix', 'discourse', 'devto', 'hashnode', 'medium', 'line']) expect(isNativePublishIdentifier(id)).toBe(true);
+-    for (const id of ['muapi-youtube', 'x', 'skool', 'discord', 'reddit', 'nostr', 'peertube', 'linkedin', '', undefined, null]) expect(isNativePublishIdentifier(id as any)).toBe(false);
++    for (const p of ['youtube', 'instagram', 'tiktok', 'facebook', 'linkedin', 'pinterest', 'threads', 'x']) expect(isNativePublishIdentifier(`muapi-${p}`)).toBe(true);
++    for (const id of ['muapi-bluesky', 'youtube', 'x', 'skool', 'discord', 'reddit', 'nostr', 'peertube', 'linkedin', '', undefined, null]) expect(isNativePublishIdentifier(id as any)).toBe(false);
+   });
+ });
+ 
+diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts b/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts
+--- a/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -2,7 +2,8 @@
+ 
+ import { useCallback, useEffect, useRef } from 'react';
+ import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
+-import { enabledNativeProviderIds } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
++import { classificationOf, enabledNativeProviderIds } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
++import { MUAPI_PLATFORM_IDS, isMuapiChannelIdentifier, muapiChannelIdentifier, muapiLabelOf } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
+ import { channelSyncHosts } from '@postmill-ai/frontend/components/smartvideo/channel-sync/smartvideo-channel-sync';
+ import { createNativePublishAsk } from '@postmill-ai/frontend/components/media-tools/designer/bulk-video/nativePublish';
+ import {
+@@ -13,10 +14,17 @@
+   type NativeReplyOutcome,
+ } from '@postmill-ai/frontend/components/smartvideo/native-publish/native-publish-now';
+ 
+-/** Only these providers publish through Postmill itself (everything else is planning-only here): the classification table's enabled native set (patch 0022). */
+-export const NATIVE_PUBLISH_IDENTIFIERS: readonly string[] = enabledNativeProviderIds();
++/**
++ * The classification table's enabled native set (patch 0022) publishes through Postmill itself. PORT-FIX-01 (patch 0060): the eight
++ * `muapi-<platform>` channels use the same Post now flow (preview, the SmartVideo approval dialog, record), but the HOST publishes them
++ * through its MuAPI adapter; Postmill only records the outcome. Everything else is planning-only here.
++ */
++export const NATIVE_PUBLISH_IDENTIFIERS: readonly string[] = [...enabledNativeProviderIds(), ...MUAPI_PLATFORM_IDS.map(muapiChannelIdentifier)];
+ export const isNativePublishIdentifier = (identifier: string | undefined | null): boolean =>
+   !!identifier && NATIVE_PUBLISH_IDENTIFIERS.includes(identifier);
++/** The network name shown to the person: "YouTube" for `muapi-youtube`, the table label for a native provider. */
++export const publishLabelOf = (identifier: string | undefined | null): string =>
++  (isMuapiChannelIdentifier(identifier) ? muapiLabelOf(identifier) : classificationOf(identifier)?.label) ?? 'this channel';
+ 
+ /**
+  * Returns `publish(postId)`: preview -> host approval dialog -> POST /smartvideo/publish/now, for ONE saved post.
+diff -ruN a/libraries/nestjs-libraries/src/dtos/posts/providers-settings/all.providers.settings.ts b/libraries/nestjs-libraries/src/dtos/posts/providers-settings/all.providers.settings.ts
+--- a/libraries/nestjs-libraries/src/dtos/posts/providers-settings/all.providers.settings.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/dtos/posts/providers-settings/all.providers.settings.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -73,7 +73,16 @@
+   | ProviderExtension<'whop', WhopDto>
+   | ProviderExtension<'tumblr', None>
+   | ProviderExtension<'pixelfed', None>
+-  | ProviderExtension<'peertube', None>;
++  | ProviderExtension<'peertube', None>
++  // SMARTVIDEO (PORT-FIX-01, patch 0060): the planning-only MuAPI channels use the original upstream settings of their platform.
++  | ProviderExtension<'muapi-youtube', YoutubeSettingsDto>
++  | ProviderExtension<'muapi-instagram', InstagramDto>
++  | ProviderExtension<'muapi-tiktok', TikTokDto>
++  | ProviderExtension<'muapi-facebook', FacebookDto>
++  | ProviderExtension<'muapi-linkedin', LinkedinDto>
++  | ProviderExtension<'muapi-pinterest', PinterestSettingsDto>
++  | ProviderExtension<'muapi-threads', ThreadsSettingsDto>
++  | ProviderExtension<'muapi-x', XDto>;
+ 
+ type None = NonNullable<unknown>;
+ 
+@@ -124,6 +133,14 @@
+     { value: setEmpty, name: 'tumblr' },
+     { value: setEmpty, name: 'pixelfed' },
+     { value: setEmpty, name: 'peertube' },
++    { value: YoutubeSettingsDto, name: 'muapi-youtube' },
++    { value: InstagramDto, name: 'muapi-instagram' },
++    { value: TikTokDto, name: 'muapi-tiktok' },
++    { value: FacebookDto, name: 'muapi-facebook' },
++    { value: LinkedinDto, name: 'muapi-linkedin' },
++    { value: PinterestSettingsDto, name: 'muapi-pinterest' },
++    { value: ThreadsSettingsDto, name: 'muapi-threads' },
++    { value: XDto, name: 'muapi-x' },
+   ].filter((f) => f.value);
+ };
+ 
+diff -ruN a/libraries/nestjs-libraries/src/integrations/integration.manager.ts b/libraries/nestjs-libraries/src/integrations/integration.manager.ts
+--- a/libraries/nestjs-libraries/src/integrations/integration.manager.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/integrations/integration.manager.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -28,6 +28,7 @@
+ } from '@postmill-ai/nestjs-libraries/integrations/channel-env-credentials';
+ import { isSmartVideoNativeProvider } from '@postmill-ai/nestjs-libraries/smartvideo/native-providers';
+ import { describeProviderCapability } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
++import { describeMuapiChannel, isMuapiChannelIdentifier } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
+ import { IntegrationRepository } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.repository';
+ import { CommsConfigRepository } from '@postmill-ai/nestjs-libraries/comms/comms-config.repository';
+ import { RefreshIntegrationService } from '@postmill-ai/nestjs-libraries/integrations/refresh.integration.service';
+@@ -180,6 +181,15 @@
+     return list;
+   }
+ 
++  /**
++   * SMARTVIDEO (PORT-FIX-01, patch 0060): the `muapi-<platform>` planning providers exist so the synced MuAPI accounts reach the composer,
++   * the calendar and the agents. They are not connectable here (MuAPI holds the connection), so the Add Channel catalog and the
++   * channel configuration list never offer them.
++   */
++  private getConnectableSocialProviders(): Array<SocialAbstract & SocialProvider> {
++    return this.getSocialProviders().filter((p) => !isMuapiChannelIdentifier(p.identifier));
++  }
++
+   async getAllIntegrations(orgId?: string) {
+     // Channel credentials are two-scope now: the org's own (BYO per-tenant
+     // channel app) configs plus the platform app credentials in the deployment
+@@ -202,7 +212,7 @@
+ 
+     return {
+       social: await Promise.all(
+-        this.getSocialProviders()
++        this.getConnectableSocialProviders()
+           .filter((p) => !hasAnyConfigs || enabledSet.has(p.identifier))
+           .map(async (p) => {
+             // The org config (setupNotes) owns the display copy when present.
+@@ -395,7 +405,7 @@
+       callbackUrl: string;
+     }>
+   > {
+-    const providers = this.getSocialProviders();
++    const providers = this.getConnectableSocialProviders();
+     // Default OAuth callback for provider <id>. An org-level `redirectUri`
+     // override (adapter `instanceUrl` from the saved channel config) takes
+     // precedence at connect time, so this is the DEFAULT shown in the form.
+@@ -435,7 +445,7 @@
+     const enabled =
+       (orgId
+         ? await this._orgProviderConfigManager.isEnabled(orgId, integration)
+-        : false) || isEnvEnabled(integration) || isSmartVideoNativeProvider(integration);
++        : false) || isEnvEnabled(integration) || isSmartVideoNativeProvider(integration) || isMuapiChannelIdentifier(integration);
+     if (!enabled) {
+       throw new NotFoundException(`Integration not available: ${integration}`);
+     }
+@@ -685,7 +695,9 @@
+               commentsRefreshNeeded: p.commentsRefreshNeeded,
+               isCustomFields: !!findIntegration.customFields,
+               // SMARTVIDEO (patch 0022): same capability view, with this account's connection status.
+-              smartvideo: describeProviderCapability(p.providerIdentifier, p),
++              // PORT-FIX-01 (patch 0060): a `muapi-<platform>` row gets its platform's view (route muapi, MuAPI media rules, the list of
++              // what MuAPI does not provide, this account's status); every other row is unchanged.
++              smartvideo: describeMuapiChannel(p.providerIdentifier, p) ?? describeProviderCapability(p.providerIdentifier, p),
+               ...(findIntegration.customFields
+                 ? { customFields: await findIntegration.customFields() }
+                 : {}),
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/muapi/muapi-channels.spec.ts b/libraries/nestjs-libraries/src/smartvideo/muapi/muapi-channels.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/muapi/muapi-channels.spec.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/muapi/muapi-channels.spec.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -0,0 +1,174 @@
++// PORT-FIX-01: the eight MuAPI platforms inside SmartSocial. Real provider modules and the real IntegrationManager (only the database rows,
++// Redis and the org config store are fakes). No network, no MuAPI.
++import 'reflect-metadata';
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++
++const redis = vi.hoisted(() => ({ store: new Map<string, string>() }));
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({
++  ioRedis: {
++    get: async (k: string) => redis.store.get(k) ?? null,
++    set: async (k: string, v: string) => (redis.store.set(k, v), 'OK'),
++    del: async (k: string) => (redis.store.delete(k), 1),
++  },
++}));
++
++import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
++import { IntegrationListTool } from '@postmill-ai/nestjs-libraries/chat/tools/integration.list.tool';
++import { IntegrationValidationTool } from '@postmill-ai/nestjs-libraries/chat/tools/integration.validation.tool';
++import { providerSettingsDto, knownProviderIdentifiers } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/sanitize.settings';
++import { YoutubeSettingsDto } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/youtube.settings.dto';
++import { XDto } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/x.dto';
++import { muapiPlanningModules, MuapiPlanningCannotPublishError } from './muapi-planning.provider';
++import {
++  MUAPI_PLATFORM_IDS, MUAPI_UNAVAILABLE, checkMuapiPost, describeMuapiChannel, muapiChannelIdentifier, muapiConnectionOf, muapiPlatformOf,
++} from '../publish/muapiPublish';
++import { classificationOf } from '../providerClassification';
++
++const ctx = {} as any;
++const modules = new Map(muapiPlanningModules.map((m) => [m.manifest.providerId, m]));
++const adapterOf = (platform: string) => (modules.get(`muapi-${platform}`)!.create(ctx) as any).rawProvider ?? modules.get(`muapi-${platform}`)!.create(ctx);
++
++const row = (platform: string, over: Record<string, unknown> = {}) => ({
++  id: `ss${platform}`, name: `${platform} account`, internalId: `acct-${platform}`, providerIdentifier: `muapi-${platform}`, providerVersion: 'v1', disabled: false,
++  picture: null, profile: `${platform} account`, type: 'social', postingTimes: '[]', inBetweenSteps: false, refreshNeeded: false, commentsRefreshNeeded: false,
++  providerConfigId: null, additionalSettings: null, organizationId: 'org-1', ...over,
++});
++
++function makeManager(rows: any[]) {
++  const resolution = {
++    resolveProvider: (_d: string, id: string) => {
++      const m = modules.get(id);
++      if (!m) throw new Error(`unknown ${id}`);
++      return { capability: m.create(ctx), module: m };
++    },
++  };
++  const kernel = { listManifests: () => muapiPlanningModules.map((m) => m.manifest) };
++  const orgConfig = { getEnabledIdentifiers: async () => [], getAllConfigs: async () => [], getConfig: async () => undefined, isEnabled: async () => false };
++  return new IntegrationManager(orgConfig as any, kernel as any, resolution as any, { getIntegrationsList: async () => rows } as any, {} as any, {} as any);
++}
++
++describe('the planning providers', () => {
++  it('there are exactly eight, one per platform, using the original upstream settings DTOs', () => {
++    expect([...modules.keys()].sort()).toEqual(MUAPI_PLATFORM_IDS.map(muapiChannelIdentifier).sort());
++    expect(providerSettingsDto('muapi-youtube')).toBe(YoutubeSettingsDto);
++    expect(providerSettingsDto('muapi-x')).toBe(XDto);
++    for (const p of MUAPI_PLATFORM_IDS) expect(knownProviderIdentifiers()).toContain(`muapi-${p}`);
++  });
++
++  it.each(MUAPI_PLATFORM_IDS)('%s: post() always refuses, connecting is refused, and no analytics/comment/delete/import method is exposed', async (p) => {
++    const a = adapterOf(p);
++    await expect(a.post('id', 'token', [], {})).rejects.toBeInstanceOf(MuapiPlanningCannotPublishError);
++    await expect(a.post('id', 'token', [], {})).rejects.toMatchObject({ code: 'muapi_planning_only' });
++    for (const m of ['authenticate', 'refreshToken', 'generateAuthUrl']) await expect(a[m]()).rejects.toThrow(/connected in SmartVideo/);
++    const bridge = modules.get(`muapi-${p}`)!.create(ctx) as any;
++    for (const m of ['analytics', 'postAnalytics', 'comment', 'fetchComments', 'fetchCommentUpdates', 'createComment', 'replyToComment', 'likeComment', 'deletePost', 'listPublishedPosts', 'missing', 'changeNickname', 'changeProfilePicture']) {
++      expect(bridge[m], m).toBeUndefined();
++    }
++    const caps = modules.get(`muapi-${p}`)!.manifest.capabilities as Record<string, unknown>;
++    for (const k of ['analytics', 'comments', 'firstComment', 'poll', 'carousel', 'altText', 'refreshToken', 'watchlist', 'deletePost']) expect(caps[k], k).toBe(false);
++  });
++
++  it('checkValidity applies the host capability table (media kind, count), maxLength is the platform limit or the documented "no known limit"', async () => {
++    expect(await adapterOf('youtube').checkValidity([[{ path: 'https://x.example/a.png' }]], {}, [])).toMatch(/video only/);
++    expect(await adapterOf('instagram').checkValidity([[{ path: 'https://x.example/a.png' }]], {}, [])).toBe(true);
++    expect(await adapterOf('instagram').checkValidity([[{ path: 'https://x.example/a.png' }, { path: 'https://x.example/b.png' }]], {}, [])).toMatch(/one media/);
++    expect(await adapterOf('instagram').checkValidity([[{ path: 'http://x.example/a.png' }]], {}, [])).toMatch(/https/);
++    expect(await adapterOf('instagram').checkValidity([[], []], {}, [])).toMatch(/not supported/);
++    expect(await adapterOf('tiktok').checkValidity([[]], {}, [])).toBe(true);
++    expect(adapterOf('x').maxLength()).toBe(280);
++    expect(adapterOf('pinterest').maxLength()).toBe(500);
++    expect(adapterOf('linkedin').maxLength()).toBe(100_000);
++  });
++});
++
++describe('the channel list (composer, calendar, filters)', () => {
++  beforeEach(() => redis.store.clear());
++
++  it('includes the connected MuAPI accounts with name, platform and status; they were dropped before', async () => {
++    const m = makeManager(MUAPI_PLATFORM_IDS.map((p) => row(p)));
++    const res = await m.getIntegrationListResponse('org-1');
++    expect(res.integrations).toHaveLength(8);
++    for (const p of MUAPI_PLATFORM_IDS) {
++      const i = res.integrations.find((x) => x.identifier === `muapi-${p}`)!;
++      expect(i).toMatchObject({ name: `${p} account`, internalId: `acct-${p}`, disabled: false, providerName: expect.any(String), editor: 'normal' });
++      expect(i.smartvideo).toMatchObject({ publishRoute: 'muapi', connectable: false, connection: 'connected', platform: p, comments: false, replies: false });
++      expect(i.smartvideo.muapi.unavailable).toEqual(MUAPI_UNAVAILABLE);
++    }
++  });
++
++  it('shows an account MuAPI reports as unusable as needs reconnect (disabled), never as connected', async () => {
++    const m = makeManager([row('tiktok', { disabled: true }), row('x')]);
++    const res = await m.getIntegrationListResponse('org-1');
++    expect(res.integrations.find((i) => i.identifier === 'muapi-tiktok')).toMatchObject({ disabled: true, smartvideo: { connection: 'needs_reconnect' } });
++    expect(res.integrations.find((i) => i.identifier === 'muapi-x')).toMatchObject({ disabled: false, smartvideo: { connection: 'connected' } });
++  });
++
++  it('a row of a provider that is not registered is still dropped (unchanged)', async () => {
++    const m = makeManager([row('youtube', { providerIdentifier: 'youtube' }), row('x')]);
++    const res = await m.getIntegrationListResponse('org-1');
++    expect(res.integrations.map((i) => i.identifier)).toEqual(['muapi-x']);
++  });
++
++  it('the Add Channel catalog and the configuration catalog never offer them (they cannot be connected here)', async () => {
++    const m = makeManager([]);
++    const all = await m.getAllIntegrations('org-1');
++    expect(all.social.map((s) => s.identifier).filter((i) => i.startsWith('muapi-'))).toEqual([]);
++    const catalog = await m.getSocialProviderCatalog();
++    expect(catalog.map((s) => s.identifier).filter((i) => i.startsWith('muapi-'))).toEqual([]);
++  });
++
++  it('they resolve for existing rows without any per-org provider config', async () => {
++    const m = makeManager([]);
++    await expect(m.getSocialIntegration('muapi-youtube', 'org-1', 'v1')).resolves.toMatchObject({ identifier: 'muapi-youtube' });
++    await expect(m.getSocialIntegration('youtube', 'org-1')).rejects.toThrow();
++  });
++});
++
++describe('the original agents discover and use them', () => {
++  const ctxAuth = { requestContext: new Map<string, unknown>() } as any;
++
++  it('integrationSchema accepts muapi-<platform> and returns the upstream settings schema, the limit and tools', async () => {
++    const m = makeManager([]);
++    const tool = new IntegrationValidationTool(m).run() as any;
++    expect(tool.inputSchema.safeParse({ isPremium: false, platform: 'muapi-youtube' }).success).toBe(true);
++    expect(tool.description).toBeTruthy();
++    const desc = JSON.stringify(tool.inputSchema.shape.platform.description);
++    for (const p of MUAPI_PLATFORM_IDS) expect(desc).toContain(`muapi-${p}`);
++    expect(m.getAllowedSocialsIntegrations()).toEqual(expect.arrayContaining(MUAPI_PLATFORM_IDS.map(muapiChannelIdentifier)));
++  });
++
++  it('integrationList returns the MuAPI rows with platform, name, disabled and picture', async () => {
++    const rows = [row('youtube'), row('tiktok', { disabled: true })];
++    const tool = new IntegrationListTool({ getIntegrationsList: async () => rows } as any).run() as any;
++    expect(tool.outputSchema.safeParse({ count: 2, output: rows.map((r) => ({ id: r.id, name: r.name, picture: '/no-picture.jpg', platform: r.providerIdentifier, disabled: r.disabled, display: r.profile, type: r.type })) }).success).toBe(true);
++    void ctxAuth;
++  });
++});
++
++describe('the pure rules', () => {
++  it('maps identifiers, statuses and the honest unavailable list', () => {
++    expect(muapiPlatformOf('muapi-linkedin')).toBe('linkedin');
++    expect(muapiPlatformOf('linkedin')).toBeNull();
++    expect(muapiPlatformOf('muapi-bluesky')).toBeNull();
++    expect(muapiConnectionOf({ disabled: false })).toBe('connected');
++    expect(muapiConnectionOf({ disabled: true })).toBe('needs_reconnect');
++    expect(muapiConnectionOf({ refreshNeeded: true })).toBe('needs_reconnect');
++    expect(muapiConnectionOf(null)).toBe('not_connected');
++    expect(describeMuapiChannel('bluesky')).toBeNull();
++    const v = describeMuapiChannel('muapi-pinterest', { disabled: false })!;
++    expect(v.muapi.unavailable.analytics).toMatch(/not available/);
++    expect(Object.keys(v.muapi.unavailable).sort()).toEqual(['analytics', 'comments', 'inbox', 'preview', 'remoteDelete']);
++    // the classification table row of the network is unchanged: blocked as a NATIVE provider, route muapi
++    expect(classificationOf('pinterest')).toMatchObject({ route: 'muapi', verdict: 'blocked' });
++  });
++
++  it('checkMuapiPost: required media, kinds, one file, X caption 280, YouTube title 100', () => {
++    const vid = [{ path: 'https://c.example/a.mp4' }];
++    expect(checkMuapiPost({ platform: 'youtube', text: 'hi', media: vid, settings: { title: 'ok' } })).toEqual([]);
++    expect(checkMuapiPost({ platform: 'youtube', text: 'hi', media: [] })[0]).toMatch(/required/);
++    expect(checkMuapiPost({ platform: 'youtube', text: 'hi', media: vid, settings: { title: 'a'.repeat(101) } })[0]).toMatch(/title/);
++    expect(checkMuapiPost({ platform: 'x', text: 'a'.repeat(281), media: vid })[0]).toMatch(/280/);
++    expect(checkMuapiPost({ platform: 'tiktok', text: 'hi', media: [{ path: 'https://c.example/a.jpg' }] })[0]).toMatch(/video only/);
++    expect(checkMuapiPost({ platform: 'facebook', text: 'hi', media: [{ path: 'https://c.example/a.jpg' }] })).toEqual([]);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/muapi/muapi-planning.provider.ts b/libraries/nestjs-libraries/src/smartvideo/muapi/muapi-planning.provider.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/muapi/muapi-planning.provider.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/muapi/muapi-planning.provider.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -0,0 +1,146 @@
++/**
++ * PORT-FIX-01 (patch 0060): the planning-only Postmill provider of a synced MuAPI account (`muapi-<platform>`).
++ *
++ * Why it exists: `IntegrationManager.getIntegrationListResponse` drops every row whose provider is not registered, so the eight MuAPI
++ * platforms never reached the composer, the calendar, the integration picker or the original agents. Registering one provider per
++ * platform fixes that WITHOUT giving Postmill any way to publish or to talk to those networks:
++ *
++ *   - `post()` always throws. It is not reachable from any workflow (patch 0001 removed them), and `SmartVideoNativePublishService` never
++ *     calls it for these rows (it records what the host's MuAPI adapter reported, after a host-signed approval).
++ *   - `authenticate`, `refreshToken` and `generateAuthUrl` refuse: MuAPI holds the connection, the customer connects in SmartVideo.
++ *   - no `analytics`, `comment`, `fetchComments`, `deletePost`, `listPublishedPosts`, ... methods and every capability flag is false, so
++ *     the kernel bridge exposes none of them and every surface that probes for them sees "not available".
++ *   - the settings DTO and the composer fields are the ORIGINAL upstream ones for the platform (YouTube title / visibility, TikTok
++ *     privacy, Instagram post type, ...); nothing is re-implemented.
++ * Registered by `ProvidersBootstrap` (not through providers.generated.ts, so the upstream YouTube/Instagram/... provider packages
++ * stay unregistered: MuAPI is the only publisher of these eight networks). It is not part of the classification table.
++ */
++import {
++  SocialProviderKernelAdapter,
++  type ProviderCapability,
++  type ProviderMetadata,
++  type ProviderModule,
++  type SocialProvider,
++} from '@postmill-ai/provider-kernel';
++import { YoutubeSettingsDto } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/youtube.settings.dto';
++import { TikTokDto } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/tiktok.dto';
++import { XDto } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/x.dto';
++import { InstagramDto } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/instagram.dto';
++import { LinkedinDto } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/linkedin.dto';
++import { FacebookDto } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/facebook.dto';
++import { PinterestSettingsDto } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/pinterest.dto';
++import { ThreadsSettingsDto } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/threads.settings.dto';
++import {
++  MUAPI_NO_KNOWN_LIMIT,
++  MUAPI_PLATFORM_IDS,
++  MUAPI_PLATFORM_RULES,
++  checkMuapiPost,
++  muapiChannelIdentifier,
++  type MuapiPlatform,
++} from '../publish/muapiPublish';
++import { classificationOf } from '../providerClassification';
++
++/** The original upstream settings DTO of each platform, so validation, the agent `integrationSchema` and the composer see upstream's own. */
++export const MUAPI_SETTINGS_DTO: Readonly<Record<MuapiPlatform, unknown>> = Object.freeze({
++  youtube: YoutubeSettingsDto,
++  instagram: InstagramDto,
++  tiktok: TikTokDto,
++  facebook: FacebookDto,
++  linkedin: LinkedinDto,
++  pinterest: PinterestSettingsDto,
++  threads: ThreadsSettingsDto,
++  x: XDto,
++});
++
++export class MuapiPlanningCannotPublishError extends Error {
++  readonly code = 'muapi_planning_only';
++  constructor(label: string) {
++    super(
++      `${label}: this channel is published through SmartVideo (MuAPI) after you approve Publish now. SmartSocial cannot publish it by itself.`
++    );
++    this.name = 'MuapiPlanningCannotPublishError';
++  }
++}
++
++const refuseConnect = (label: string) => (): Promise<never> =>
++  Promise.reject(
++    new Error(`${label} accounts are connected in SmartVideo (MuAPI holds the connection). They cannot be connected or reconnected here.`)
++  );
++
++export function createMuapiPlanningProvider(platform: MuapiPlatform): SocialProvider {
++  const rule = MUAPI_PLATFORM_RULES[platform];
++  const label = rule.label;
++  const refuse = refuseConnect(label);
++  const provider = {
++    identifier: muapiChannelIdentifier(platform),
++    name: label,
++    dto: MUAPI_SETTINGS_DTO[platform],
++    isBetweenSteps: false,
++    scopes: [] as string[],
++    editor: 'normal' as const,
++    maxConcurrentJob: 1,
++    // Where the repo documents no limit this says so instead of inventing one (same as the host provider's maxLength).
++    maxLength: (): number => rule.captionMax ?? classificationOf(platform)?.maxLength ?? MUAPI_NO_KNOWN_LIMIT,
++    /**
++     * Media rules from the host's capability table, no network. A post without media is allowed here (a draft or a calendar plan);
++     * "a media file is required" is enforced when the person presses Publish now (preview), where it is refused before any approval.
++     */
++    async checkValidity(posts: Array<Array<{ path: string; thumbnail?: string }>>): Promise<string | true> {
++      if (posts.length > 1) return `${label}: threads and multi-part posts are not supported.`;
++      const media = (posts[0] ?? []).filter((m) => !!m?.path);
++      if (media.length === 0) return true;
++      const issues = checkMuapiPost({ platform, text: '', media: media.map((m) => ({ path: m.path })) });
++      return issues.length ? issues[0] : true;
++    },
++    async post(): Promise<never> {
++      throw new MuapiPlanningCannotPublishError(label);
++    },
++    authenticate: refuse,
++    refreshToken: refuse,
++    generateAuthUrl: refuse,
++  };
++  return provider as unknown as SocialProvider;
++}
++
++/** Every flag false: MuAPI gives these channels no analytics, comments, first comment, polls, delete or token refresh. */
++export const muapiPlanningCapabilities = (platform: MuapiPlatform): ProviderCapability => ({
++  analytics: false,
++  comments: false,
++  firstComment: false,
++  poll: false,
++  video: MUAPI_PLATFORM_RULES[platform].media.includes('video'),
++  carousel: false,
++  altText: false,
++  maxMedia: 1,
++  linkPreview: false,
++  refreshToken: false,
++  watchlist: false,
++  deletePost: false,
++});
++
++const metadataOf = (platform: MuapiPlatform): ProviderMetadata => ({
++  id: muapiChannelIdentifier(platform),
++  displayName: MUAPI_PLATFORM_RULES[platform].label,
++  kind: 'action',
++  domains: [],
++  hasModelList: false,
++  mediaCategories: [],
++  description: { en: `${MUAPI_PLATFORM_RULES[platform].label} through SmartVideo (MuAPI): plan here, publish with your approval.` },
++} as ProviderMetadata);
++
++export const muapiPlanningModules: ProviderModule<any, any>[] = MUAPI_PLATFORM_IDS.map((platform) => {
++  const adapter = createMuapiPlanningProvider(platform);
++  return {
++    metadata: metadataOf(platform),
++    manifest: {
++      domain: 'social',
++      providerId: adapter.identifier,
++      version: 'v1',
++      displayName: adapter.name,
++      status: 'active',
++      credentialFields: [],
++      capabilities: muapiPlanningCapabilities(platform),
++    },
++    create: (ctx) => new SocialProviderKernelAdapter(adapter, ctx),
++  } as ProviderModule<any, any>;
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/muapiPublish.ts b/libraries/nestjs-libraries/src/smartvideo/publish/muapiPublish.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/muapiPublish.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/muapiPublish.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -0,0 +1,189 @@
++/**
++ * PORT-FIX-01: the eight MuAPI platforms inside SmartSocial (YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads, X).
++ *
++ * Pure and dependency-free except `../hash` and `../providerClassification`, so the very same file is carried VERBATIM into the Postmill
++ * backend (libraries/nestjs-libraries/src/smartvideo/publish/muapiPublish.ts, created by patch 0060) and mirrored in the host
++ * (services/postmill/muapi/src/publish/muapiPublish.ts). `muapi/test/muapiChannels.test.ts` fails if the copies drift, and requires the
++ * rules below to equal the host's `PLATFORM_CAPABILITIES`.
++ *
++ * What a `muapi-<platform>` channel is in Postmill: a PLANNING channel. The customer picks it in the composer, writes a draft, puts it in
++ * the calendar. It never publishes by itself, and Postmill's backend holds no MuAPI key. The only way it goes out is "Publish now" ->
++ * the SmartVideo host approval dialog -> the host's existing MuAPI publish adapter (`publishApproved`). Postmill then records the outcome.
++ * MuAPI exposes no analytics, comments, inbox or previews for these channels, so each says so (see `MUAPI_UNAVAILABLE`).
++ */
++import { describeProviderCapability, type ProviderCapabilityView, type ProviderConnectionState } from '../providerClassification'
++
++export const MUAPI_PLATFORM_IDS = ['youtube', 'instagram', 'tiktok', 'facebook', 'linkedin', 'pinterest', 'threads', 'x'] as const
++export type MuapiPlatform = (typeof MUAPI_PLATFORM_IDS)[number]
++
++/** Provider identifier of a synced MuAPI account row (`muapi-<platform>`), the same as services/postmill/muapi/src/publish/channelRows.ts. */
++export const MUAPI_CHANNEL_PREFIX = 'muapi-'
++export const muapiChannelIdentifier = (platform: MuapiPlatform): string => `${MUAPI_CHANNEL_PREFIX}${platform}`
++
++export interface MuapiPlatformRule {
++  readonly id: MuapiPlatform
++  readonly label: string
++  /** Media kinds MuAPI accepts for the platform (host capabilities.ts). */
++  readonly media: ReadonlyArray<'video' | 'image'>
++  readonly titleMax?: number
++  readonly captionMax?: number
++}
++
++/** Equal to the host's PLATFORM_CAPABILITIES (media, titleMax, captionMax); a host test fails on any difference. */
++export const MUAPI_PLATFORM_RULES: Readonly<Record<MuapiPlatform, MuapiPlatformRule>> = Object.freeze({
++  youtube: Object.freeze({ id: 'youtube', label: 'YouTube', media: Object.freeze(['video'] as const), titleMax: 100 }),
++  instagram: Object.freeze({ id: 'instagram', label: 'Instagram', media: Object.freeze(['video', 'image'] as const) }),
++  tiktok: Object.freeze({ id: 'tiktok', label: 'TikTok', media: Object.freeze(['video'] as const), titleMax: 150 }),
++  facebook: Object.freeze({ id: 'facebook', label: 'Facebook', media: Object.freeze(['video', 'image'] as const) }),
++  linkedin: Object.freeze({ id: 'linkedin', label: 'LinkedIn', media: Object.freeze(['video', 'image'] as const) }),
++  pinterest: Object.freeze({ id: 'pinterest', label: 'Pinterest', media: Object.freeze(['video', 'image'] as const) }),
++  threads: Object.freeze({ id: 'threads', label: 'Threads', media: Object.freeze(['video', 'image'] as const) }),
++  x: Object.freeze({ id: 'x', label: 'X', media: Object.freeze(['video', 'image'] as const), captionMax: 280 }),
++})
++
++/** Postmill's `maxLength()` needs a number; where no limit is documented this says so instead of inventing one (host NO_KNOWN_LIMIT). */
++export const MUAPI_NO_KNOWN_LIMIT = 100_000
++/** The host adapter publishes one media file per post. */
++export const MUAPI_MAX_MEDIA = 1
++
++export const muapiPlatformOf = (identifier: unknown): MuapiPlatform | null => {
++  if (typeof identifier !== 'string' || !identifier.startsWith(MUAPI_CHANNEL_PREFIX)) return null
++  const p = identifier.slice(MUAPI_CHANNEL_PREFIX.length)
++  return (MUAPI_PLATFORM_IDS as readonly string[]).includes(p) ? (p as MuapiPlatform) : null
++}
++export const isMuapiChannelIdentifier = (identifier: unknown): boolean => muapiPlatformOf(identifier) !== null
++/** The customer-facing network name ("YouTube") for a `muapi-youtube` row. */
++export const muapiLabelOf = (identifier: unknown): string | null => {
++  const p = muapiPlatformOf(identifier)
++  return p ? MUAPI_PLATFORM_RULES[p].label : null
++}
++/** Where the platform icon lives: the plain network id (the icon files are `/icons/platforms/<platform>.png`). */
++export const muapiIconIdentifier = (identifier: unknown): string => muapiPlatformOf(identifier) ?? (typeof identifier === 'string' ? identifier : '')
++
++/** What MuAPI cannot give SmartSocial for these channels. The UI shows this text instead of data. Never a fabricated number. */
++export const MUAPI_UNAVAILABLE = Object.freeze({
++  analytics: 'Analytics are not available for this platform: MuAPI does not provide them.',
++  comments: 'Comments and replies are not available for this platform: MuAPI does not provide them.',
++  inbox: 'The comments inbox is not available for this platform: MuAPI does not provide it.',
++  preview: 'A platform-specific preview is not available for this platform. The general preview shows your text and media.',
++  remoteDelete: 'Deleting a published post on the platform is not available from SmartSocial.',
++} as const)
++export type MuapiUnavailableFeature = keyof typeof MUAPI_UNAVAILABLE
++
++export type MuapiConnectionStatus = 'connected' | 'needs_reconnect' | 'not_connected'
++/**
++ * MuAPI reports an account as usable or not. A row the host synced as unusable is `disabled` here; the customer reconnects it in
++ * SmartVideo (MuAPI holds the connection). A row that is gone from MuAPI's list is removed by the next sync, i.e. `not_connected`.
++ */
++export const muapiConnectionOf = (state?: ProviderConnectionState | null): MuapiConnectionStatus => {
++  if (!state || state.deletedAt) return 'not_connected'
++  return state.disabled || state.refreshNeeded || state.inBetweenSteps ? 'needs_reconnect' : 'connected'
++}
++
++export interface MuapiChannelCapabilityView extends ProviderCapabilityView {
++  publishRoute: 'muapi'
++  connectable: false
++  connection: 'connected' | 'needs_reconnect' | 'not_connected' | 'disabled'
++  /** The platform this row belongs to (`youtube` for `muapi-youtube`). */
++  platform: MuapiPlatform
++  muapi: {
++    media: ReadonlyArray<'video' | 'image'>
++    maxMedia: number
++    titleMax: number | null
++    captionMax: number | null
++    /** Features MuAPI does not provide, with the exact text the UI shows. */
++    unavailable: Readonly<Record<MuapiUnavailableFeature, string>>
++  }
++}
++
++/**
++ * The capability view of a `muapi-<platform>` row: the classification table's `youtube` row (route `muapi`) with this account's
++ * connection status and the honest list of what is not available. Null for any other identifier.
++ */
++export const describeMuapiChannel = (identifier: unknown, state?: ProviderConnectionState | null): MuapiChannelCapabilityView | null => {
++  const platform = muapiPlatformOf(identifier)
++  if (!platform) return null
++  const base = describeProviderCapability(platform, state)
++  if (!base) return null
++  const rule = MUAPI_PLATFORM_RULES[platform]
++  const status = muapiConnectionOf(state)
++  return {
++    ...base,
++    id: muapiChannelIdentifier(platform),
++    publishRoute: 'muapi',
++    connectable: false,
++    comments: false,
++    replies: false,
++    connection: status,
++    platform,
++    media: { text: true, image: rule.media.includes('image'), video: rule.media.includes('video'), maxMedia: MUAPI_MAX_MEDIA, maxLength: rule.captionMax ?? base.media.maxLength },
++    muapi: {
++      media: rule.media,
++      maxMedia: MUAPI_MAX_MEDIA,
++      titleMax: rule.titleMax ?? null,
++      captionMax: rule.captionMax ?? null,
++      unavailable: MUAPI_UNAVAILABLE,
++    },
++  }
++}
++
++const VIDEO_EXT = /\.(mp4|mov|m4v|webm|mkv|avi)(\?|#|$)/i
++const IMAGE_EXT = /\.(jpe?g|png|gif|webp|avif|bmp)(\?|#|$)/i
++export const muapiMediaKindOf = (path: unknown): 'video' | 'image' | null => {
++  if (typeof path !== 'string') return null
++  if (VIDEO_EXT.test(path)) return 'video'
++  if (IMAGE_EXT.test(path)) return 'image'
++  return null
++}
++
++const isHttps = (v: unknown): boolean => {
++  if (typeof v !== 'string') return false
++  try {
++    return new URL(v).protocol === 'https:'
++  } catch {
++    return false
++  }
++}
++
++const graphemeCount = (text: string): number => {
++  const Seg = (Intl as unknown as { Segmenter?: new (l?: string, o?: { granularity: 'grapheme' }) => { segment(s: string): Iterable<unknown> } }).Segmenter
++  return Seg ? [...new Seg(undefined, { granularity: 'grapheme' }).segment(text)].length : [...text].length
++}
++
++export interface MuapiPostCheckInput {
++  platform: MuapiPlatform
++  /** Plain text of the post (HTML already removed). */
++  text: string
++  media: ReadonlyArray<{ path: string }>
++  /** The post's own settings (the YouTube / TikTok `title`). */
++  settings?: Record<string, unknown> | null
++}
++
++/**
++ * Per-platform checks that need no network: one public https media file of a kind the platform accepts, and the platform's own text
++ * limits. The host's payload builder repeats the strict checks at publish time; this is what the composer and the preview refuse early.
++ * An empty list means the post can be sent to the person's approval dialog.
++ */
++export function checkMuapiPost(input: MuapiPostCheckInput): string[] {
++  const rule = MUAPI_PLATFORM_RULES[input.platform]
++  const out: string[] = []
++  if (input.media.length === 0) out.push(`${rule.label}: a media file is required.`)
++  if (input.media.length > MUAPI_MAX_MEDIA) out.push(`${rule.label}: only one media file per post is supported.`)
++  for (const m of input.media) {
++    if (!isHttps(m.path)) {
++      out.push(`${rule.label}: every media file must be a public https link.`)
++      continue
++    }
++    const kind = muapiMediaKindOf(m.path)
++    if (kind === 'video' && !rule.media.includes('video')) out.push(`${rule.label} does not accept video here.`)
++    else if (kind === 'image' && !rule.media.includes('image')) out.push(`${rule.label} does not accept images here (video only).`)
++  }
++  if (rule.captionMax !== undefined && graphemeCount(input.text) > rule.captionMax) {
++    out.push(`${rule.label} posts can have at most ${rule.captionMax} characters. This one has ${graphemeCount(input.text)}.`)
++  }
++  const title = input.settings && typeof input.settings.title === 'string' ? input.settings.title : ''
++  if (rule.titleMax !== undefined && title && graphemeCount(title) > rule.titleMax) {
++    out.push(`${rule.label}: the title can have at most ${rule.titleMax} characters.`)
++  }
++  return out
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeApproval.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -13,7 +13,7 @@
+  */
+ import { createHash, createPublicKey, verify, type KeyObject } from 'node:crypto'
+ import { stableStringify } from '../hash'
+-import { NATIVE_APPROVAL_ACTION, NATIVE_APPROVAL_MAX_TTL_MS, isHumanApprover, isNativePublishProvider, type NativePublishApproval } from './nativeContent'
++import { NATIVE_APPROVAL_ACTION, NATIVE_APPROVAL_MAX_TTL_MS, isApprovablePublishProvider, isHumanApprover, type NativePublishApproval } from './nativeContent'
+ 
+ const DOMAIN = 'postmill-approval/v1'
+ const CLOCK_SKEW_MS = 60_000
+@@ -185,7 +185,7 @@
+   }
+   if (expiresAt <= expected.nowMs) return refuse('approval_expired')
+   if (a.organizationId !== expected.organizationId) return refuse('approval_wrong_organization')
+-  if (!isNativePublishProvider(a.provider) || a.provider !== expected.provider) return refuse('approval_wrong_provider')
++  if (!isApprovablePublishProvider(a.provider) || a.provider !== expected.provider) return refuse('approval_wrong_provider')
+   if (a.postId !== expected.postId) return refuse('approval_wrong_post')
+   if (a.integrationId !== expected.integrationId) return refuse('approval_wrong_account')
+   if (a.contentHash !== expected.contentHash) return refuse('approval_content_mismatch')
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -11,6 +11,7 @@
+  */
+ import { hashOf } from '../hash'
+ import { PROVIDER_CLASSIFICATION } from '../providerClassification'
++import { MUAPI_MAX_MEDIA, MUAPI_PLATFORM_IDS, MUAPI_PLATFORM_RULES, muapiChannelIdentifier } from './muapiPublish'
+ 
+ /**
+  * Providers that publish through Postmill itself (no MuAPI): every `native` + `enabled` entry of the classification table
+@@ -22,6 +23,20 @@
+ export const isNativePublishProvider = (v: unknown): v is NativePublishProvider =>
+   typeof v === 'string' && Object.prototype.hasOwnProperty.call(NATIVE_PUBLISH_PROVIDERS, v)
+ 
++/**
++ * PORT-FIX-01 (patch 0060): the eight MuAPI platforms (`muapi-<platform>` channel rows) are approved with the SAME document, signed by the
++ * same host code, but the Postmill server never publishes them: it records the outcome the host reports after the host's own MuAPI
++ * adapter ran. `NATIVE_PUBLISH_PROVIDERS` (what Postmill itself may publish) is unchanged; this is the set the approval can NAME.
++ */
++export const MUAPI_PUBLISH_PROVIDERS: Readonly<Record<string, string>> = Object.freeze(
++  Object.fromEntries(MUAPI_PLATFORM_IDS.map((p) => [muapiChannelIdentifier(p), MUAPI_PLATFORM_RULES[p].label]))
++)
++export const APPROVABLE_PUBLISH_PROVIDERS: Readonly<Record<string, string>> = Object.freeze({ ...NATIVE_PUBLISH_PROVIDERS, ...MUAPI_PUBLISH_PROVIDERS })
++export const isMuapiPublishProvider = (v: unknown): v is NativePublishProvider =>
++  typeof v === 'string' && Object.prototype.hasOwnProperty.call(MUAPI_PUBLISH_PROVIDERS, v)
++export const isApprovablePublishProvider = (v: unknown): v is NativePublishProvider =>
++  typeof v === 'string' && Object.prototype.hasOwnProperty.call(APPROVABLE_PUBLISH_PROVIDERS, v)
++
+ /** `action` of a native approval. MuAPI's `publish_now` is deliberately a different word, so neither can be redeemed as the other. */
+ export const NATIVE_APPROVAL_ACTION = 'publish_now_native' as const
+ export const NATIVE_APPROVAL_DEFAULT_TTL_MS = 10 * 60_000
+@@ -98,6 +113,9 @@
+   | { ok: true; content: NativePublishContent; contentHash: string; summary: NativePublishSummary }
+   | { ok: false; code: 'scheduled_publish_refused' | 'content_invalid'; message: string; issues: string[] }
+ 
++const mediaLimitOf = (provider: unknown): number =>
++  isNativePublishProvider(provider) ? MAX_NATIVE_MEDIA_BY_PROVIDER[provider] : isMuapiPublishProvider(provider) ? MUAPI_MAX_MEDIA : MAX_NATIVE_MEDIA
++
+ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+ 
+ /** Same rule as isHumanPrincipal in muapi/src/spend.ts (test/nativeContent.test.ts fails if they differ). */
+@@ -195,7 +213,7 @@
+   if (!isHumanApprover(tenantId)) issues.push('The approving person is not a signed-in user.')
+ 
+   const provider = raw.provider
+-  if (!isNativePublishProvider(provider)) issues.push('provider must be an enabled native provider.')
++  if (!isApprovablePublishProvider(provider)) issues.push('provider must be an enabled native provider or a MuAPI channel.')
+   const id = (k: string): string => {
+     const v = raw[k]
+     if (typeof v !== 'string' || !ID.test(v)) {
+@@ -214,8 +232,8 @@
+   const media: NativePublishMedia[] = []
+   if (raw.media !== undefined && raw.media !== null) {
+     if (!Array.isArray(raw.media)) issues.push('media must be a list.')
+-    else if (raw.media.length > (isNativePublishProvider(provider) ? MAX_NATIVE_MEDIA_BY_PROVIDER[provider] : MAX_NATIVE_MEDIA)) {
+-      issues.push(`media has more than ${isNativePublishProvider(provider) ? MAX_NATIVE_MEDIA_BY_PROVIDER[provider] : MAX_NATIVE_MEDIA} items.`)
++    else if (raw.media.length > mediaLimitOf(provider)) {
++      issues.push(`media has more than ${mediaLimitOf(provider)} items.`)
+     }
+     else {
+       for (const [i, m] of raw.media.entries()) {
+@@ -230,7 +248,7 @@
+   const settings = canonicalSettings(raw.settings)
+   if (settings === null) issues.push('settings must be a JSON object of at most 4000 characters.')
+   if (!content.trim() && media.length === 0) issues.push('The post has no text and no media.')
+-  if (issues.length || !isNativePublishProvider(provider) || settings === null) return fail(issues.length ? issues : ['The post is not valid.'])
++  if (issues.length || !isApprovablePublishProvider(provider) || settings === null) return fail(issues.length ? issues : ['The post is not valid.'])
+ 
+   const built: NativePublishContent = { v: 1, tenantId, organizationId, provider, integrationId, postId, content, media, settings }
+   let contentHash: string
+@@ -246,7 +264,7 @@
+     summary: {
+       postId,
+       provider,
+-      providerLabel: NATIVE_PUBLISH_PROVIDERS[provider],
++      providerLabel: APPROVABLE_PUBLISH_PROVIDERS[provider],
+       integrationId,
+       accountName: typeof display.accountName === 'string' ? display.accountName.slice(0, 200) : undefined,
+       accountHandle: typeof display.accountHandle === 'string' ? display.accountHandle.slice(0, 200) : undefined,
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.muapi.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.muapi.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.muapi.spec.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.muapi.spec.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -0,0 +1,162 @@
++// PORT-FIX-01: a `muapi-<platform>` post is previewed by the Postmill server (per-platform rules, the hash the host signs) and, after the
++// HOST's own MuAPI adapter ran, RECORDED here from a host-signed single-use approval. Postmill never calls a provider for these rows.
++import { describe, it, expect, beforeEach, vi } from 'vitest';
++vi.mock('bcrypt', () => ({ hashSync: vi.fn(), compareSync: vi.fn() }));
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({ ioRedis: {} }));
++import { generateKeyPairSync, sign } from 'node:crypto';
++import { stableStringify } from '../hash';
++import { SmartVideoNativePublishService, type NativePublishStore } from './smartvideo-native-publish.service';
++import { buildNativePublishContent } from './nativeContent';
++
++const ORG = 'org-a';
++const USER = { id: 'u-1', providerId: 'smartvid:user_alice' };
++const TENANT = 'user_alice';
++const NOW = Date.parse('2026-12-17T10:00:00.000Z');
++const keys = generateKeyPairSync('ed25519');
++const ENV = { SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: keys.publicKey.export({ type: 'spki', format: 'pem' }) }) };
++const MEDIA = [{ path: 'https://cdn.example.com/a.mp4', alt: '' }];
++
++const mkIntegration = (over: any = {}) => ({
++  id: 'ssint1', organizationId: ORG, providerIdentifier: 'muapi-youtube', providerVersion: 'v1', name: 'My channel', profile: 'My channel', disabled: false,
++  refreshNeeded: false, inBetweenSteps: false, deletedAt: null, token: '', internalId: 'acct-1', ...over,
++});
++const mkPost = (over: any = {}) => ({
++  id: 'post-1', organizationId: ORG, content: '<p>Hello YouTube</p>', image: JSON.stringify(MEDIA), settings: '{"__type":"muapi-youtube","title":"T"}', state: 'QUEUE',
++  deletedAt: null, parentPostId: null, publishDate: new Date('2030-01-01T00:00:00Z'), integration: mkIntegration(), ...over,
++});
++const memStore = (): NativePublishStore & { map: Map<string, string> } => {
++  const map = new Map<string, string>();
++  return { map, durable: () => true, setIfAbsent: async (k, v) => (map.has(k) ? false : (map.set(k, v), true)), get: async (k) => map.get(k) ?? null, set: async (k, v) => void map.set(k, v), del: async (k) => void map.delete(k) };
++};
++function build(o: { post?: any } = {}) {
++  const state = { post: o.post === undefined ? mkPost() : o.post, providerCalls: 0, updates: [] as any[], managerCalls: 0 };
++  const store = memStore();
++  const svc = SmartVideoNativePublishService.withDeps({
++    posts: {
++      getPostById: async (id: string, org: string) => (state.post && state.post.id === id && state.post.organizationId === org ? state.post : null),
++      getPostsRecursively: async () => [state.post],
++      updateMedia: async (_id: string, list: any[]) => list,
++    } as any,
++    activity: {
++      postSocial: async () => { state.providerCalls++; return []; },
++      claimForPublish: async () => { state.providerCalls++; return 1; },
++      updatePost: async (id: string, rid: string, url: string) => { state.updates.push({ id, rid, url }); state.post.state = 'PUBLISHED'; },
++      changeState: async () => undefined,
++    } as any,
++    manager: { getSocialIntegration: async () => { state.managerCalls++; throw new Error('the manager is not used for MuAPI rows'); } } as any,
++    audit: { record: async () => undefined } as any,
++    store, now: () => NOW, env: ENV,
++  });
++  return { svc, state, store };
++}
++function approve(post = mkPost(), over: Record<string, unknown> = {}, tenant = TENANT) {
++  const built = buildNativePublishContent(
++    { provider: post.integration.providerIdentifier, organizationId: ORG, integrationId: post.integration.id, postId: post.id, content: post.content, media: JSON.parse(post.image), settings: post.settings }, tenant
++  );
++  if (built.ok === false) throw new Error('build ' + built.message);
++  const doc: Record<string, unknown> = {
++    postId: post.id, provider: post.integration.providerIdentifier, integrationId: post.integration.id, organizationId: ORG, platforms: [post.integration.providerIdentifier],
++    contentHash: built.contentHash, approvedBy: tenant, approvedAt: new Date(NOW - 5_000).toISOString(), expiresAt: new Date(NOW + 5 * 60_000).toISOString(), action: 'publish_now_native', ...over,
++  };
++  const { signature: _s, ...rest } = doc;
++  doc.signature = sign(null, Buffer.from(`postmill-approval/v1\npublish\n${stableStringify(rest)}`, 'utf8'), keys.privateKey).toString('base64url');
++  return doc;
++}
++const code = async (p: Promise<unknown>) => p.then(() => 'ok', (e) => (e?.code as string) ?? e?.message);
++
++describe('MuAPI channel: preview', () => {
++  it('previews the post exactly as stored, with the hash the host signs, and never calls a provider', async () => {
++    const c = build();
++    const r = await c.svc.preview(ORG, USER, 'post-1');
++    expect(r.content).toMatchObject({ provider: 'muapi-youtube', integrationId: 'ssint1', postId: 'post-1', organizationId: ORG, tenantId: TENANT });
++    expect(r.summary).toMatchObject({ providerLabel: 'YouTube', text: 'Hello YouTube' });
++    expect(r.contentHash).toMatch(/^[0-9a-f]{64}$/);
++    expect(c.state.providerCalls).toBe(0);
++    expect(c.state.managerCalls).toBe(0);
++  });
++
++  it.each([
++    ['no media at all', { image: '[]' }, 'a media file is required'],
++    ['an image on YouTube (video only)', { image: JSON.stringify([{ path: 'https://cdn.example.com/a.png', alt: '' }]) }, 'video only'],
++    ['two media files', { image: JSON.stringify([...MEDIA, ...MEDIA]) }, 'one media file'],
++    ['a non-https link', { image: JSON.stringify([{ path: 'http://cdn.example.com/a.mp4', alt: '' }]) }, 'https'],
++  ])('refuses %s before any approval', async (_n, over, text) => {
++    const c = build({ post: mkPost(over) });
++    await expect(c.svc.preview(ORG, USER, 'post-1')).rejects.toMatchObject({ code: expect.stringMatching(/media_not_allowed|media_invalid|content_invalid/) });
++    await expect(c.svc.preview(ORG, USER, 'post-1')).rejects.toThrow(new RegExp(text, 'i'));
++  });
++
++  it('applies the per-platform text limit (X: 280)', async () => {
++    const x = mkIntegration({ providerIdentifier: 'muapi-x' });
++    const c = build({ post: mkPost({ integration: x, content: `<p>${'a'.repeat(281)}</p>`, settings: '{"__type":"muapi-x"}' }) });
++    await expect(c.svc.preview(ORG, USER, 'post-1')).rejects.toMatchObject({ code: 'media_not_allowed' });
++    const ok = build({ post: mkPost({ integration: x, content: `<p>${'a'.repeat(280)}</p>`, settings: '{"__type":"muapi-x"}' }) });
++    await expect(ok.svc.preview(ORG, USER, 'post-1')).resolves.toMatchObject({ postId: 'post-1' });
++  });
++
++  it('accepts an image on Instagram and refuses a disabled (needs-reconnect) account and a post that carries a schedule', async () => {
++    const ig = mkIntegration({ providerIdentifier: 'muapi-instagram' });
++    const img = JSON.stringify([{ path: 'https://cdn.example.com/a.jpg', alt: '' }]);
++    await expect(build({ post: mkPost({ integration: ig, image: img, settings: '{}' }) }).svc.preview(ORG, USER, 'post-1')).resolves.toBeTruthy();
++    await expect(build({ post: mkPost({ integration: mkIntegration({ disabled: true }) }) }).svc.preview(ORG, USER, 'post-1')).rejects.toMatchObject({ code: 'account_unavailable' });
++    await expect(build({ post: mkPost({ settings: '{"__type":"muapi-youtube","scheduledAt":"2030-01-01"}' }) }).svc.preview(ORG, USER, 'post-1')).rejects.toMatchObject({ code: 'scheduled_publish_refused' });
++  });
++
++  it('tenant isolation: another organization cannot preview this post', async () => {
++    const c = build();
++    await expect(c.svc.preview('org-b', USER, 'post-1')).rejects.toMatchObject({ code: 'post_not_found' });
++  });
++});
++
++describe('MuAPI channel: Publish now records what the host reported, with a host-signed single-use approval', () => {
++  let c: ReturnType<typeof build>;
++  beforeEach(() => { c = build(); });
++
++  it('a valid approval records the post as published, once, and calls no provider and no network', async () => {
++    const r = await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve() });
++    expect(r).toMatchObject({ published: true, recorded: true, route: 'muapi', postId: 'post-1', releaseURL: null });
++    expect(c.state.updates).toHaveLength(1);
++    expect(c.state.updates[0].rid).toMatch(/^muapi:[0-9a-f]{32}$/);
++    expect(c.state.providerCalls).toBe(0);
++    expect(c.state.managerCalls).toBe(0);
++    expect(c.state.post.state).toBe('PUBLISHED');
++  });
++
++  it('refuses without an approval, with a forged one, an expired one, a replay and another channel\'s approval', async () => {
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1' }))).toBe('approval_missing');
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: { ...approve(), signature: 'A'.repeat(86) } }))).toBe('approval_signature_invalid');
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(mkPost(), { approvedAt: new Date(NOW - 20 * 60_000).toISOString(), expiresAt: new Date(NOW - 10 * 60_000).toISOString() }) }))).toBe('approval_expired');
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(mkPost(), { provider: 'muapi-x', platforms: ['muapi-x'] }) }))).toBe('approval_wrong_provider');
++    expect(c.state.updates).toHaveLength(0);
++    const a = approve();
++    await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a });
++    // the post is now published, so a replay is refused either as already published or as a replayed approval; nothing is recorded twice
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toMatch(/already_published|approval_replayed/);
++    expect(c.state.updates).toHaveLength(1);
++  });
++
++  it('an approval for different content (post edited after approval) is refused', async () => {
++    const a = approve();
++    c.state.post.content = '<p>Edited after approval</p>';
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toBe('approval_content_mismatch');
++    expect(c.state.updates).toHaveLength(0);
++  });
++
++  it('an approval granted to someone else is refused', async () => {
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(mkPost(), {}, 'user_mallory') }))).toBe('approval_wrong_user');
++  });
++
++  it('a recording failure never publishes twice: the retry only records', async () => {
++    const a = approve();
++    let fail = true;
++    (c.svc as any).deps.activity.updatePost = async (id: string, rid: string, url: string) => { if (fail) throw new Error('db down'); c.state.updates.push({ id, rid, url }); c.state.post.state = 'PUBLISHED'; };
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toBe('publish_succeeded_record_failed');
++    fail = false;
++    const again = approve(mkPost(), { expiresAt: new Date(NOW + 6 * 60_000).toISOString() });
++    // the earlier host-reported publish is remembered: the retry records it (recovered), it never starts anything new
++    const r = await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: again });
++    expect(r).toMatchObject({ published: true, recovered: true });
++    expect(c.state.updates).toHaveLength(1);
++    expect(c.state.providerCalls).toBe(0);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -172,8 +172,8 @@
+     expect(direct).toBe('approval_key_missing');
+   });
+ 
+-  it('wrong provider: a muapi-youtube row (or any non-native provider) is never publishable here', async () => {
+-    for (const providerIdentifier of ['muapi-youtube', 'youtube', 'x', 'mastodon', 'discord', 'reddit', 'matrix']) {
++  it('wrong provider: no non-native, non-MuAPI provider is ever publishable here (muapi-* rows are recorded, see the muapi spec)', async () => {
++    for (const providerIdentifier of ['youtube', 'x', 'mastodon', 'discord', 'reddit', 'matrix']) {
+       const cc = build({ post: mkPost({ integration: mkIntegration({ providerIdentifier }) }) });
+       expect(await code(cc.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve() }))).toBe('approval_wrong_provider');
+       expect(await status(cc.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve({ provider: providerIdentifier, platforms: [providerIdentifier] }) }))).toBe(403);
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	2026-12-22 00:00:00.000000000 +0000
+@@ -17,9 +17,10 @@
+   NativeApprovalConfigError, loadNativeApprovalKeyLists, verifyNativeApproval, type NativeApprovalRefusalCode,
+ } from './nativeApproval';
+ import {
+-  NATIVE_PUBLISH_PROVIDERS, NATIVE_REPLY_ID_PREFIX, buildNativePublishContent, canonicalSettings, isNativePublishProvider,
++  APPROVABLE_PUBLISH_PROVIDERS, NATIVE_REPLY_ID_PREFIX, buildNativePublishContent, canonicalSettings, isApprovablePublishProvider,
+   type NativePublishContent, type NativePublishSummary,
+ } from './nativeContent';
++import { checkMuapiPost, isMuapiChannelIdentifier, muapiPlatformOf } from './muapiPublish';
+ 
+ export const NATIVE_PUBLISH_AUDIT_ENTITY = 'smartvideo_native_publish';
+ const APPROVAL_KEY = (id: string) => `smartvideo:native-approval:${id}`;
+@@ -28,7 +29,7 @@
+ const THIRTY_DAYS = 30 * 24 * 3600;
+ /** The customer-facing name of a native provider (its label in the classification table). */
+ const labelOf = (providerIdentifier: string): string =>
+-  isNativePublishProvider(providerIdentifier) ? NATIVE_PUBLISH_PROVIDERS[providerIdentifier] : 'this channel';
++  isApprovablePublishProvider(providerIdentifier) ? APPROVABLE_PUBLISH_PROVIDERS[providerIdentifier] : 'this channel';
+ /** Telegram sends to a chat: the chat id is stored as the integration token (a chat id, not a secret) and is part of what is approved. */
+ const TELEGRAM_CHAT_ID = /^-?\d{1,20}$/;
+ const MAX_REPLY_TEXT = 4096;
+@@ -157,7 +158,8 @@
+     if (!integration || integration.organizationId !== orgId || integration.deletedAt) {
+       throw new NativePublishError(HttpStatus.NOT_FOUND, 'account_not_found', 'The connected account for this post was not found.');
+     }
+-    if (!isSmartVideoNativeProvider(integration.providerIdentifier)) {
++    // PORT-FIX-01: a `muapi-<platform>` channel is previewed and recorded here, and published by the HOST's MuAPI adapter (never by Postmill).
++    if (!isSmartVideoNativeProvider(integration.providerIdentifier) && !isMuapiChannelIdentifier(integration.providerIdentifier)) {
+       throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_wrong_provider', 'This channel does not publish through SmartSocial. Publish it from SmartVideo (MuAPI).');
+     }
+     if (integration.disabled || integration.refreshNeeded || integration.inBetweenSteps) {
+@@ -187,7 +189,8 @@
+     const display = { accountName: integration.name || undefined, accountHandle: integration.profile || undefined };
+     const settings = this.hashedSettings(integration, post.settings);
+     // The provider's own rules first, so the customer gets Bluesky's wording (e.g. "maximum 4 pictures") and not a generic one.
+-    await this.validate(orgId, integration, post, media);
++    if (isMuapiChannelIdentifier(integration.providerIdentifier)) this.validateMuapi(integration, post, media);
++    else await this.validate(orgId, integration, post, media);
+     const built = buildNativePublishContent(
+       { provider: integration.providerIdentifier, organizationId: orgId, integrationId: integration.id, postId: post.id, content: post.content, media, settings },
+       tenant,
+@@ -238,6 +241,19 @@
+     if (valid !== true) throw new NativePublishError(HttpStatus.UNPROCESSABLE_ENTITY, 'media_not_allowed', String(valid));
+   }
+ 
++  /**
++   * The per-platform media and length rules of the host's capability table (muapiPublish.ts, no network). Refused before any approval,
++   * so a post MuAPI would not accept never reaches the person's dialog.
++   */
++  private validateMuapi(integration: Integration, post: Post, media: Array<{ path: string }>) {
++    const platform = muapiPlatformOf(integration.providerIdentifier);
++    if (!platform) throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_wrong_provider', 'This channel does not publish through MuAPI.');
++    const html = post.content || '';
++    const text = stripHtmlValidation('normal', html, true, false, !/<\/?[a-z][\s\S]*>/i.test(html));
++    const issues = checkMuapiPost({ platform, text, media, settings: safeJson(post.settings) as Record<string, unknown> | null });
++    if (issues.length) throw new NativePublishError(HttpStatus.UNPROCESSABLE_ENTITY, 'media_not_allowed', issues[0], { issues });
++  }
++
+   private async audit(orgId: string, user: Actor | undefined, action: string, postId: unknown, metadata: Record<string, unknown>, provider = 'native') {
+     try {
+       await this.deps.audit.record({
+@@ -336,6 +352,21 @@
+       throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_replayed', 'This approval was already used. Confirm Publish Now again.');
+     }
+ 
++    // PORT-FIX-01: MuAPI route. The host already ran its own MuAPI adapter (host-signed approval, `publishApproved`) before it handed this
++    // approval back, and Postmill has no MuAPI key and no way to call MuAPI. The only thing done here is to RECORD that the person approved
++    // and the host reported the post as published: no provider call, no network. The outcome is host-reported (audit says so).
++    if (isMuapiChannelIdentifier(l.integration.providerIdentifier)) {
++      const releaseId = `muapi:${verdict.approvalId.slice(0, 32)}`;
++      await store.set(POST_KEY(l.post.id), JSON.stringify({ state: 'published', approvalId: verdict.approvalId, releaseId, releaseURL: '', at: this.now() }), THIRTY_DAYS);
++      try {
++        await this.deps.activity.updatePost(l.post.id, releaseId, '', orgId);
++        await store.set(POST_KEY(l.post.id), JSON.stringify({ state: 'recorded', approvalId: verdict.approvalId, releaseId, at: this.now() }), THIRTY_DAYS);
++      } catch {
++        throw new NativePublishError(HttpStatus.BAD_GATEWAY, 'publish_succeeded_record_failed', `The post was published on ${lbl} but could not be recorded in the calendar. Try again: it will be recorded, not posted twice.`, { releaseURL: null });
++      }
++      return { approvalId: verdict.approvalId, provider: l.integration.providerIdentifier, result: { published: true, recovered: false, recorded: true, route: 'muapi', postId: l.post.id, releaseURL: null } };
++    }
++
+     // 6. claim the post (QUEUE -> PUBLISHING, atomic in the database) and write the intent record
+     if (l.post.state !== 'QUEUE') await this.deps.activity.changeState(l.post.id, 'QUEUE', orgId);
+     if ((await this.deps.activity.claimForPublish(l.post.id, orgId)) !== 1) {
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9554,5 +9554,11 @@
+   "comms_sync_started": "بدأت مزامنة Matrix",
+   "comms_sync_failed": "تعذر بدء مزامنة Matrix",
+   "comms_sync_cooldown": "تمت مزامنة Matrix قبل لحظات. حاول مرة أخرى بعد {{seconds}} ثانية.",
+-  "comms_sync_unavailable": "المهام الخلفية غير متاحة، لذا لا يمكن مزامنة Matrix الآن"
++  "comms_sync_unavailable": "المهام الخلفية غير متاحة، لذا لا يمكن مزامنة Matrix الآن",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9210,5 +9210,11 @@
+   "comms_sync_started": "Matrix-Synchronisierung gestartet",
+   "comms_sync_failed": "Die Matrix-Synchronisierung konnte nicht gestartet werden",
+   "comms_sync_cooldown": "Matrix wurde gerade erst synchronisiert. Versuche es in {{seconds}} Sekunden erneut.",
+-  "comms_sync_unavailable": "Hintergrundaufgaben sind nicht verfügbar, daher kann Matrix jetzt nicht synchronisiert werden"
++  "comms_sync_unavailable": "Hintergrundaufgaben sind nicht verfügbar, daher kann Matrix jetzt nicht synchronisiert werden",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9210,5 +9210,11 @@
+   "comms_sync_started": "Matrix sync started",
+   "comms_sync_failed": "Could not start the Matrix sync",
+   "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
+-  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9218,5 +9218,11 @@
+   "comms_sync_started": "Sincronización de Matrix iniciada",
+   "comms_sync_failed": "No se pudo iniciar la sincronización de Matrix",
+   "comms_sync_cooldown": "Matrix se sincronizó hace un momento. Inténtalo de nuevo en {{seconds}} segundos.",
+-  "comms_sync_unavailable": "Las tareas en segundo plano no están disponibles, así que Matrix no se puede sincronizar ahora"
++  "comms_sync_unavailable": "Las tareas en segundo plano no están disponibles, así que Matrix no se puede sincronizar ahora",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9218,5 +9218,11 @@
+   "comms_sync_started": "Synchronisation de Matrix démarrée",
+   "comms_sync_failed": "Impossible de démarrer la synchronisation de Matrix",
+   "comms_sync_cooldown": "Matrix vient d’être synchronisé. Réessaie dans {{seconds}} secondes.",
+-  "comms_sync_unavailable": "Les tâches en arrière-plan ne sont pas disponibles, Matrix ne peut donc pas être synchronisé pour le moment"
++  "comms_sync_unavailable": "Les tâches en arrière-plan ne sont pas disponibles, Matrix ne peut donc pas être synchronisé pour le moment",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9210,5 +9210,11 @@
+   "comms_sync_started": "Sinkronisasi Matrix dimulai",
+   "comms_sync_failed": "Tidak dapat memulai sinkronisasi Matrix",
+   "comms_sync_cooldown": "Matrix baru saja disinkronkan. Coba lagi dalam {{seconds}} detik.",
+-  "comms_sync_unavailable": "Tugas latar belakang tidak tersedia, jadi Matrix tidak dapat disinkronkan sekarang"
++  "comms_sync_unavailable": "Tugas latar belakang tidak tersedia, jadi Matrix tidak dapat disinkronkan sekarang",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9218,5 +9218,11 @@
+   "comms_sync_started": "Sincronizzazione di Matrix avviata",
+   "comms_sync_failed": "Impossibile avviare la sincronizzazione di Matrix",
+   "comms_sync_cooldown": "Matrix è stato sincronizzato un attimo fa. Riprova tra {{seconds}} secondi.",
+-  "comms_sync_unavailable": "I processi in background non sono disponibili, quindi Matrix non può essere sincronizzato ora"
++  "comms_sync_unavailable": "I processi in background non sono disponibili, quindi Matrix non può essere sincronizzato ora",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9210,5 +9210,11 @@
+   "comms_sync_started": "Matrix の同期を開始しました",
+   "comms_sync_failed": "Matrix の同期を開始できませんでした",
+   "comms_sync_cooldown": "Matrix は少し前に同期されました。{{seconds}} 秒後にもう一度お試しください。",
+-  "comms_sync_unavailable": "バックグラウンドジョブが利用できないため、現在 Matrix を同期できません"
++  "comms_sync_unavailable": "バックグラウンドジョブが利用できないため、現在 Matrix を同期できません",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9210,5 +9210,11 @@
+   "comms_sync_started": "Matrix 동기화를 시작했습니다",
+   "comms_sync_failed": "Matrix 동기화를 시작하지 못했습니다",
+   "comms_sync_cooldown": "Matrix가 방금 동기화되었습니다. {{seconds}}초 후에 다시 시도하세요.",
+-  "comms_sync_unavailable": "백그라운드 작업을 사용할 수 없어 지금은 Matrix를 동기화할 수 없습니다"
++  "comms_sync_unavailable": "백그라운드 작업을 사용할 수 없어 지금은 Matrix를 동기화할 수 없습니다",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9210,5 +9210,11 @@
+   "comms_sync_started": "Matrix-synchronisatie gestart",
+   "comms_sync_failed": "De Matrix-synchronisatie kon niet worden gestart",
+   "comms_sync_cooldown": "Matrix is zojuist gesynchroniseerd. Probeer het over {{seconds}} seconden opnieuw.",
+-  "comms_sync_unavailable": "Achtergrondtaken zijn niet beschikbaar, dus Matrix kan nu niet worden gesynchroniseerd"
++  "comms_sync_unavailable": "Achtergrondtaken zijn niet beschikbaar, dus Matrix kan nu niet worden gesynchroniseerd",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9390,5 +9390,11 @@
+   "comms_sync_started": "Rozpoczęto synchronizację Matrix",
+   "comms_sync_failed": "Nie udało się rozpocząć synchronizacji Matrix",
+   "comms_sync_cooldown": "Matrix został właśnie zsynchronizowany. Spróbuj ponownie za {{seconds}} s.",
+-  "comms_sync_unavailable": "Zadania w tle są niedostępne, więc nie można teraz zsynchronizować Matrix"
++  "comms_sync_unavailable": "Zadania w tle są niedostępne, więc nie można teraz zsynchronizować Matrix",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9218,5 +9218,11 @@
+   "comms_sync_started": "Sincronização do Matrix iniciada",
+   "comms_sync_failed": "Não foi possível iniciar a sincronização do Matrix",
+   "comms_sync_cooldown": "O Matrix foi sincronizado há pouco. Tente novamente em {{seconds}} segundos.",
+-  "comms_sync_unavailable": "As tarefas em segundo plano não estão disponíveis, então o Matrix não pode ser sincronizado agora"
++  "comms_sync_unavailable": "As tarefas em segundo plano não estão disponíveis, então o Matrix não pode ser sincronizado agora",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9382,5 +9382,11 @@
+   "comms_sync_started": "Синхронизация Matrix запущена",
+   "comms_sync_failed": "Не удалось запустить синхронизацию Matrix",
+   "comms_sync_cooldown": "Matrix только что синхронизировался. Повторите попытку через {{seconds}} с.",
+-  "comms_sync_unavailable": "Фоновые задачи недоступны, поэтому сейчас синхронизировать Matrix нельзя"
++  "comms_sync_unavailable": "Фоновые задачи недоступны, поэтому сейчас синхронизировать Matrix нельзя",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9210,5 +9210,11 @@
+   "comms_sync_started": "Matrix senkronizasyonu başlatıldı",
+   "comms_sync_failed": "Matrix senkronizasyonu başlatılamadı",
+   "comms_sync_cooldown": "Matrix az önce senkronize edildi. {{seconds}} saniye sonra tekrar dene.",
+-  "comms_sync_unavailable": "Arka plan işleri kullanılamadığı için Matrix şu anda senkronize edilemiyor"
++  "comms_sync_unavailable": "Arka plan işleri kullanılamadığı için Matrix şu anda senkronize edilemiyor",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9210,5 +9210,11 @@
+   "comms_sync_started": "Đã bắt đầu đồng bộ Matrix",
+   "comms_sync_failed": "Không thể bắt đầu đồng bộ Matrix",
+   "comms_sync_cooldown": "Matrix vừa được đồng bộ. Hãy thử lại sau {{seconds}} giây.",
+-  "comms_sync_unavailable": "Tác vụ nền không khả dụng nên hiện chưa thể đồng bộ Matrix"
++  "comms_sync_unavailable": "Tác vụ nền không khả dụng nên hiện chưa thể đồng bộ Matrix",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-22 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-22 00:00:00.000000000 +0000
+@@ -9210,5 +9210,11 @@
+   "comms_sync_started": "Matrix 同步已开始",
+   "comms_sync_failed": "无法启动 Matrix 同步",
+   "comms_sync_cooldown": "Matrix 刚刚同步过。请在 {{seconds}} 秒后重试。",
+-  "comms_sync_unavailable": "后台任务不可用，因此现在无法同步 Matrix"
++  "comms_sync_unavailable": "后台任务不可用，因此现在无法同步 Matrix",
++  "muapi_status_connected": "Connected",
++  "muapi_status_needs_reconnect": "Needs reconnect in SmartVideo",
++  "muapi_status_disconnected": "Disconnected",
++  "muapi_preview_unavailable": "A platform-specific preview is not available for this platform. The general preview shows your text and media.",
++  "muapi_analytics_unavailable": "Analytics are not available for this platform: MuAPI does not provide them.",
++  "muapi_inbox_unavailable": "Comments and replies are not available for this platform: MuAPI does not provide them."
+ }

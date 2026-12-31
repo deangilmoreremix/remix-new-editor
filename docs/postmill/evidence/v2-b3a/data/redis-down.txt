@@ -1,0 +1,2 @@
+handoff while Redis is down: 401 {"error":"invalid_handoff","reason":"replayed"} set-cookie: false
+handoff while Redis is down: 302  set-cookie: true

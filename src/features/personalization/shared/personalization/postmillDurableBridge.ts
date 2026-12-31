@@ -10,15 +10,21 @@ import type { HostBridgeOptions } from '../../../../../services/postmill/bridge/
 import type { BridgeAppId } from '../../../../../services/postmill/bridge/src/protocol'
 import type { ReplyTarget } from '../../../../../services/postmill/bridge/src/runner'
 import { createDefaultBatchStore, type BatchStore } from './bulkBatchStore'
-import { createPostmillHostEngine } from './postmillHostEngine'
+import { createPostmillHostEngine, type PostmillHostEngine } from './postmillHostEngine'
 
 export interface DurableBridgeOptions {
   store?: BatchStore
-  /** Where to keep reporting after a reload: the window of the still-open Postmill dialog, or null when there is none. Omit to never resume. */
+  /**
+   * Where to keep reporting after a reload: the window of the still-open Postmill dialog, or `{ source: null, origin }` to resume without a
+   * dialog (the batch panel shows it), or null to skip that batch. Omit to never resume.
+   */
   reattach?: (meta: { batchId: string; appId: BridgeAppId; origin: string }) => ReplyTarget | null
 }
 
-export function startDurableHostBridge(o: HostBridgeOptions, durable: DurableBridgeOptions = {}, win: Window = window): () => void {
+/** The function that detaches the bridge, plus the engine behind it (the batch panel's controls). */
+export type DurableBridgeHandle = (() => void) & { engine: PostmillHostEngine }
+
+export function startDurableHostBridge(o: HostBridgeOptions, durable: DurableBridgeOptions = {}, win: Window = window): DurableBridgeHandle {
   const engine = createPostmillHostEngine({
     verifier: o.verifier,
     issueToken: o.issueToken,
@@ -27,6 +33,10 @@ export function startDurableHostBridge(o: HostBridgeOptions, durable: DurableBri
     store: durable.store ?? createDefaultBatchStore(),
     onEvent: o.onEvent,
     discoverChannels: o.discoverChannels,
+    requestNativePublish: o.requestNativePublish,
+    requestNativeAction: o.requestNativeAction, // PORT-FIX-02 phase 2c: answers `action.request`
+    generate: o.generate,
+    saveProjects: o.saveProjects,
     upload: async (blob, meta) => {
       const { uploadPersonalizationAsset } = await import('./assetUploadService')
       // An empty key is accepted by the uploader (a customer with no MuAPI key still gets durable https URLs), as in hostAdapters.
@@ -38,5 +48,5 @@ export function startDurableHostBridge(o: HostBridgeOptions, durable: DurableBri
   })
   const detach = engine.attach(win)
   if (durable.reattach) void engine.resumeUnfinished({ reattach: durable.reattach }).catch(() => {})
-  return () => { detach(); engine.dispose() }
+  return Object.assign(() => { detach(); engine.dispose() }, { engine })
 }

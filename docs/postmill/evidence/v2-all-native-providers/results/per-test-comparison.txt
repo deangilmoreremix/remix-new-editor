@@ -1,0 +1,217 @@
+Per-test comparison, vitest JSON reports, same selection in both trees (kernel, nestjs-libraries, backend, frontend, every provider package).
+Baseline: vendor + patches 0001..0023 (unbranded). Patched: vendor + patches 0001..0024 (unbranded). Same machine, same Node 24.
+
+tests in baseline 32210 | tests in patched 33141 | in both 32197
+status matrix (baseline/patched): {'failed/failed': 33, 'passed/passed': 32115, 'skipped/skipped': 49}
+passed in baseline but not in patched: 0
+failed in baseline and in patched: 33 (see below)
+failed in baseline, passed in patched: 0
+only in baseline (13, all explained below): 13
+only in patched: 944  of which not passing: 0
+
+Per root (baseline -> patched):
+  be             total   2844 ->   2956  passed   2843 ->   2955  failed 1 -> 1  skipped 0 -> 0
+  fe             total   9104 ->   9105  passed   9072 ->   9073  failed 32 -> 32  skipped 0 -> 0
+  kernel         total   2848 ->   2938  passed   2848 ->   2938  failed 0 -> 0  skipped 0 -> 0
+  nl             total  14110 ->  14340  passed  14071 ->  14301  failed 0 -> 0  skipped 39 -> 39
+  p-adobe-stock  total     11 ->     11  passed     11 ->     11  failed 0 -> 0  skipped 0 -> 0
+  p-akkoma       total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-anthropic    total     19 ->     19  passed     19 ->     19  failed 0 -> 0  skipped 0 -> 0
+  p-apertus      total     12 ->     12  passed     12 ->     12  failed 0 -> 0  skipped 0 -> 0
+  p-apple        total     58 ->     58  passed     58 ->     58  failed 0 -> 0  skipped 0 -> 0
+  p-azure        total     56 ->     56  passed     56 ->     56  failed 0 -> 0  skipped 0 -> 0
+  p-backblaze-b2 total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-bedrock      total     17 ->     17  passed     17 ->     17  failed 0 -> 0  skipped 0 -> 0
+  p-bitdeer      total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-bitly        total     29 ->     29  passed     29 ->     29  failed 0 -> 0  skipped 0 -> 0
+  p-black-forest-labs total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-blink        total     27 ->     27  passed     27 ->     27  failed 0 -> 0  skipped 0 -> 0
+  p-bluesky      total    159 ->    159  passed    159 ->    159  failed 0 -> 0  skipped 0 -> 0
+  p-cleanuri     total     18 ->     18  passed     18 ->     18  failed 0 -> 0  skipped 0 -> 0
+  p-cloudflare-r2 total     16 ->     16  passed     16 ->     16  failed 0 -> 0  skipped 0 -> 0
+  p-cohere       total     14 ->     14  passed     14 ->     14  failed 0 -> 0  skipped 0 -> 0
+  p-custom-proxy total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-cuttly       total     23 ->     23  passed     23 ->     23  failed 0 -> 0  skipped 0 -> 0
+  p-cyberghost   total      4 ->      4  passed      4 ->      4  failed 0 -> 0  skipped 0 -> 0
+  p-deepgram     total      5 ->      5  passed      5 ->      5  failed 0 -> 0  skipped 0 -> 0
+  p-deepinfra    total      8 ->      8  passed      8 ->      8  failed 0 -> 0  skipped 0 -> 0
+  p-deepseek     total     16 ->     16  passed     16 ->     16  failed 0 -> 0  skipped 0 -> 0
+  p-demonroute   total      7 ->      7  passed      7 ->      7  failed 0 -> 0  skipped 0 -> 0
+  p-devto        total      8 ->     50  passed      8 ->     50  failed 0 -> 0  skipped 0 -> 0
+  p-did          total      4 ->      4  passed      4 ->      4  failed 0 -> 0  skipped 0 -> 0
+  p-digitalocean-spaces total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-discord      total     49 ->     49  passed     49 ->     49  failed 0 -> 0  skipped 0 -> 0
+  p-discourse    total     15 ->     93  passed     15 ->     93  failed 0 -> 0  skipped 0 -> 0
+  p-dribbble     total      2 ->      2  passed      2 ->      2  failed 0 -> 0  skipped 0 -> 0
+  p-dub          total     27 ->     27  passed     27 ->     27  failed 0 -> 0  skipped 0 -> 0
+  p-elevenlabs   total     33 ->     33  passed     33 ->     33  failed 0 -> 0  skipped 0 -> 0
+  p-empty        total      7 ->      7  passed      7 ->      7  failed 0 -> 0  skipped 0 -> 0
+  p-envato       total     10 ->     10  passed     10 ->     10  failed 0 -> 0  skipped 0 -> 0
+  p-expressvpn   total      4 ->      4  passed      4 ->      4  failed 0 -> 0  skipped 0 -> 0
+  p-facebook     total     49 ->     49  passed     49 ->     49  failed 0 -> 0  skipped 0 -> 0
+  p-fal          total     30 ->     30  passed     30 ->     30  failed 0 -> 0  skipped 0 -> 0
+  p-fireworks    total     17 ->     17  passed     17 ->     17  failed 0 -> 0  skipped 0 -> 0
+  p-friendica    total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-gateway      total     37 ->     37  passed     37 ->     37  failed 0 -> 0  skipped 0 -> 0
+  p-generic      total     14 ->     14  passed     14 ->     14  failed 0 -> 0  skipped 0 -> 0
+  p-genviral     total      8 ->      8  passed      8 ->      8  failed 0 -> 0  skipped 0 -> 0
+  p-github       total     10 ->     10  passed     10 ->     10  failed 0 -> 0  skipped 0 -> 0
+  p-gmb          total      1 ->      1  passed      1 ->      1  failed 0 -> 0  skipped 0 -> 0
+  p-gmihub       total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-google       total     50 ->     50  passed     50 ->     50  failed 0 -> 0  skipped 0 -> 0
+  p-google-ai    total     11 ->     11  passed     11 ->     11  failed 0 -> 0  skipped 0 -> 0
+  p-gotosocial   total     10 ->     10  passed      3 ->      3  failed 0 -> 0  skipped 7 -> 7
+  p-groq         total     18 ->     18  passed     18 ->     18  failed 0 -> 0  skipped 0 -> 0
+  p-hashnode     total     41 ->     84  passed     41 ->     84  failed 0 -> 0  skipped 0 -> 0
+  p-hedra        total      4 ->      4  passed      4 ->      4  failed 0 -> 0  skipped 0 -> 0
+  p-hetzner      total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-heygen       total     28 ->     28  passed     28 ->     28  failed 0 -> 0  skipped 0 -> 0
+  p-hideme       total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-higgsfield   total     10 ->     10  passed     10 ->     10  failed 0 -> 0  skipped 0 -> 0
+  p-hotspotshield total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-ideogram     total      7 ->      7  passed      7 ->      7  failed 0 -> 0  skipped 0 -> 0
+  p-idrive-e2    total     24 ->     24  passed     24 ->     24  failed 0 -> 0  skipped 0 -> 0
+  p-instagram    total      1 ->      1  passed      1 ->      1  failed 0 -> 0  skipped 0 -> 0
+  p-instagram-standalone total     11 ->     11  passed     11 ->     11  failed 0 -> 0  skipped 0 -> 0
+  p-ipvanish     total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-isgd         total     22 ->     22  passed     22 ->     22  failed 0 -> 0  skipped 0 -> 0
+  p-kick         total      5 ->      5  passed      5 ->      5  failed 0 -> 0  skipped 0 -> 0
+  p-kimi         total     12 ->     12  passed     12 ->     12  failed 0 -> 0  skipped 0 -> 0
+  p-kling        total     16 ->     16  passed     16 ->     16  failed 0 -> 0  skipped 0 -> 0
+  p-lemmy        total     33 ->     33  passed     33 ->     33  failed 0 -> 0  skipped 0 -> 0
+  p-leonardo     total      4 ->      4  passed      4 ->      4  failed 0 -> 0  skipped 0 -> 0
+  p-lightning    total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-line         total     18 ->     61  passed     18 ->     61  failed 0 -> 0  skipped 0 -> 0
+  p-linkedin     total     14 ->     14  passed     14 ->     14  failed 0 -> 0  skipped 0 -> 0
+  p-linkedin-page total      7 ->      7  passed      7 ->      7  failed 0 -> 0  skipped 0 -> 0
+  p-linkly       total     22 ->     22  passed     22 ->     22  failed 0 -> 0  skipped 0 -> 0
+  p-linode       total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-listmonk     total      9 ->      9  passed      9 ->      9  failed 0 -> 0  skipped 0 -> 0
+  p-lnkify       total     28 ->     28  passed     28 ->     28  failed 0 -> 0  skipped 0 -> 0
+  p-local        total     35 ->     35  passed     35 ->     35  failed 0 -> 0  skipped 0 -> 0
+  p-ltx          total     11 ->     11  passed     11 ->     11  failed 0 -> 0  skipped 0 -> 0
+  p-luma         total      5 ->      5  passed      5 ->      5  failed 0 -> 0  skipped 0 -> 0
+  p-magnific     total      7 ->      7  passed      7 ->      7  failed 0 -> 0  skipped 0 -> 0
+  p-mailgun      total     34 ->     34  passed     34 ->     34  failed 0 -> 0  skipped 0 -> 0
+  p-mastodon     total     20 ->     20  passed     20 ->     20  failed 0 -> 0  skipped 0 -> 0
+  p-matrix       total     20 ->     98  passed     17 ->     95  failed 0 -> 0  skipped 3 -> 3
+  p-medialocker  total     27 ->     27  passed     27 ->     27  failed 0 -> 0  skipped 0 -> 0
+  p-medium       total      7 ->     48  passed      7 ->     48  failed 0 -> 0  skipped 0 -> 0
+  p-meta-llama   total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-mewe         total     19 ->     19  passed     19 ->     19  failed 0 -> 0  skipped 0 -> 0
+  p-minimax      total     22 ->     22  passed     22 ->     22  failed 0 -> 0  skipped 0 -> 0
+  p-misskey      total     34 ->     43  passed     34 ->     43  failed 0 -> 0  skipped 0 -> 0
+  p-mistral      total     15 ->     15  passed     15 ->     15  failed 0 -> 0  skipped 0 -> 0
+  p-moltbook     total     13 ->     13  passed     13 ->     13  failed 0 -> 0  skipped 0 -> 0
+  p-mozillavpn   total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-mullvad      total      4 ->      4  passed      4 ->      4  failed 0 -> 0  skipped 0 -> 0
+  p-node_modules total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-nordvpn      total      5 ->      5  passed      5 ->      5  failed 0 -> 0  skipped 0 -> 0
+  p-nostr        total     12 ->     12  passed     12 ->     12  failed 0 -> 0  skipped 0 -> 0
+  p-nvidia       total     12 ->     12  passed     12 ->     12  failed 0 -> 0  skipped 0 -> 0
+  p-odysee       total     14 ->     14  passed     14 ->     14  failed 0 -> 0  skipped 0 -> 0
+  p-openai       total     87 ->     87  passed     87 ->     87  failed 0 -> 0  skipped 0 -> 0
+  p-openai-compatible total     13 ->     13  passed     13 ->     13  failed 0 -> 0  skipped 0 -> 0
+  p-openrouter   total     45 ->     45  passed     45 ->     45  failed 0 -> 0  skipped 0 -> 0
+  p-owly         total     18 ->     18  passed     18 ->     18  failed 0 -> 0  skipped 0 -> 0
+  p-paypal       total     44 ->     44  passed     44 ->     44  failed 0 -> 0  skipped 0 -> 0
+  p-peertube     total     12 ->     12  passed     12 ->     12  failed 0 -> 0  skipped 0 -> 0
+  p-perplexity   total     15 ->     15  passed     15 ->     15  failed 0 -> 0  skipped 0 -> 0
+  p-pia          total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-pinterest    total     30 ->     30  passed     30 ->     30  failed 0 -> 0  skipped 0 -> 0
+  p-pixelfed     total      3 ->     78  passed      3 ->     78  failed 0 -> 0  skipped 0 -> 0
+  p-pixelme      total     20 ->     20  passed     20 ->     20  failed 0 -> 0  skipped 0 -> 0
+  p-postmark     total     34 ->     34  passed     34 ->     34  failed 0 -> 0  skipped 0 -> 0
+  p-protonvpn    total      4 ->      4  passed      4 ->      4  failed 0 -> 0  skipped 0 -> 0
+  p-purevpn      total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-qwen         total     10 ->     10  passed     10 ->     10  failed 0 -> 0  skipped 0 -> 0
+  p-rebrandly    total     26 ->     26  passed     26 ->     26  failed 0 -> 0  skipped 0 -> 0
+  p-recraft      total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-reddit       total     54 ->     54  passed     54 ->     54  failed 0 -> 0  skipped 0 -> 0
+  p-reelfarm     total     24 ->     24  passed     24 ->     24  failed 0 -> 0  skipped 0 -> 0
+  p-replicate    total    111 ->    111  passed    111 ->    111  failed 0 -> 0  skipped 0 -> 0
+  p-replug       total     20 ->     20  passed     20 ->     20  failed 0 -> 0  skipped 0 -> 0
+  p-resend       total     19 ->     19  passed     19 ->     19  failed 0 -> 0  skipped 0 -> 0
+  p-runway       total     18 ->     18  passed     18 ->     18  failed 0 -> 0  skipped 0 -> 0
+  p-s3           total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-s3-compatible total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-scaleway     total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-sendgrid     total     35 ->     35  passed     35 ->     35  failed 0 -> 0  skipped 0 -> 0
+  p-ses          total     31 ->     31  passed     31 ->     31  failed 0 -> 0  skipped 0 -> 0
+  p-sharkey      total      7 ->      7  passed      7 ->      7  failed 0 -> 0  skipped 0 -> 0
+  p-shortio      total     34 ->     34  passed     34 ->     34  failed 0 -> 0  skipped 0 -> 0
+  p-siliconflow  total      7 ->      7  passed      7 ->      7  failed 0 -> 0  skipped 0 -> 0
+  p-skool        total     10 ->     10  passed     10 ->     10  failed 0 -> 0  skipped 0 -> 0
+  p-slack        total     71 ->     71  passed     71 ->     71  failed 0 -> 0  skipped 0 -> 0
+  p-smtp         total     17 ->     17  passed     17 ->     17  failed 0 -> 0  skipped 0 -> 0
+  p-sniply       total     20 ->     20  passed     20 ->     20  failed 0 -> 0  skipped 0 -> 0
+  p-stability    total      4 ->      4  passed      4 ->      4  failed 0 -> 0  skipped 0 -> 0
+  p-storj        total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-stripe       total    140 ->    140  passed    140 ->    140  failed 0 -> 0  skipped 0 -> 0
+  p-suno         total      8 ->      8  passed      8 ->      8  failed 0 -> 0  skipped 0 -> 0
+  p-surfshark    total      4 ->      4  passed      4 ->      4  failed 0 -> 0  skipped 0 -> 0
+  p-switchy      total     20 ->     20  passed     20 ->     20  failed 0 -> 0  skipped 0 -> 0
+  p-t2m          total     22 ->     22  passed     22 ->     22  failed 0 -> 0  skipped 0 -> 0
+  p-tavus        total      8 ->      8  passed      8 ->      8  failed 0 -> 0  skipped 0 -> 0
+  p-telegram     total    264 ->    264  passed    264 ->    264  failed 0 -> 0  skipped 0 -> 0
+  p-threads      total     34 ->     34  passed     34 ->     34  failed 0 -> 0  skipped 0 -> 0
+  p-tiktok       total     12 ->     12  passed     12 ->     12  failed 0 -> 0  skipped 0 -> 0
+  p-tinycc       total     22 ->     22  passed     22 ->     22  failed 0 -> 0  skipped 0 -> 0
+  p-tinyurl      total     23 ->     23  passed     23 ->     23  failed 0 -> 0  skipped 0 -> 0
+  p-tly          total     27 ->     27  passed     27 ->     27  failed 0 -> 0  skipped 0 -> 0
+  p-togetherai   total     23 ->     23  passed     23 ->     23  failed 0 -> 0  skipped 0 -> 0
+  p-tumblr       total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-tunnelbear   total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-twitch       total      9 ->      9  passed      9 ->      9  failed 0 -> 0  skipped 0 -> 0
+  p-vecteezy     total     17 ->     17  passed     17 ->     17  failed 0 -> 0  skipped 0 -> 0
+  p-vertex       total     27 ->     27  passed     27 ->     27  failed 0 -> 0  skipped 0 -> 0
+  p-vgd          total     17 ->     17  passed     17 ->     17  failed 0 -> 0  skipped 0 -> 0
+  p-vk           total     16 ->     16  passed     16 ->     16  failed 0 -> 0  skipped 0 -> 0
+  p-vultr        total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-vyprvpn      total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-wallet       total     52 ->     52  passed     52 ->     52  failed 0 -> 0  skipped 0 -> 0
+  p-wan          total     14 ->     14  passed     14 ->     14  failed 0 -> 0  skipped 0 -> 0
+  p-wasabi       total      0 ->      0  passed      0 ->      0  failed 0 -> 0  skipped 0 -> 0
+  p-whop         total      8 ->      8  passed      8 ->      8  failed 0 -> 0  skipped 0 -> 0
+  p-windscribe   total      3 ->      3  passed      3 ->      3  failed 0 -> 0  skipped 0 -> 0
+  p-wordpress    total     28 ->    117  passed     28 ->    117  failed 0 -> 0  skipped 0 -> 0
+  p-wrapcast     total     33 ->     33  passed     33 ->     33  failed 0 -> 0  skipped 0 -> 0
+  p-x            total     62 ->     62  passed     62 ->     62  failed 0 -> 0  skipped 0 -> 0
+  p-xai          total     18 ->     18  passed     18 ->     18  failed 0 -> 0  skipped 0 -> 0
+  p-youtube      total     39 ->     39  passed     39 ->     39  failed 0 -> 0  skipped 0 -> 0
+  p-zai          total     12 ->     12  passed     12 ->     12  failed 0 -> 0  skipped 0 -> 0
+
+Failing in both trees (33):
+  - apps/backend template-store.controller.spec (1): ENOENT, fails on pristine v2.0.0 as well (pre-existing).
+  - apps/frontend (32): brand text. The unbranded comparison trees say "Postmill" where the tests expect "SmartSocial". In the BRANDED tree the whole
+    frontend suite is green: 9105 passed, 0 failed, 0 failed suites (run on the branded build tree after apply-patches.sh with the brand script).
+
+Only in baseline (13), why:
+  - apps/backend/src/services/auth/auth.service.spec.ts :: AuthService (backend) getOrgFromCookie returns false for an invalid invite claim: {"timeLimit":"2026-12-24T12:14:21.808Z"} [passed]
+       test name embeds a timestamp (same test passes under another name)
+  - libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts :: DesignShareService rejects invalid expiry Sat Dec 25 2027 13:10:12 GMT+0000 (Coordinated Universal Time) [passed]
+       test name embeds a timestamp (same test passes under another name)
+  - libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts :: DesignShareService rejects invalid expiry Thu Dec 24 2026 13:10:11 GMT+0000 (Coordinated Universal Time) [passed]
+       test name embeds a timestamp (same test passes under another name)
+  - libraries/nestjs-libraries/src/database/prisma/file/file.access.spec.ts :: FileService.assertFileAvailable rejects a missing or soft-deleted file: {"id":"file-1","deletedAt":"2026-12-24T13:13:42.891Z"
+       test name embeds a timestamp (same test passes under another name)
+  - libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts :: CalendarShareService rejects invalid expiry 2026-12-24T13:08:34.218Z [passed]
+       test name embeds a timestamp (same test passes under another name)
+  - libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts :: CalendarShareService rejects invalid expiry 2027-12-25T13:08:35.218Z [passed]
+       test name embeds a timestamp (same test passes under another name)
+  - libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts :: IntegrationManager SmartVideo native providers (only the classification table's enabled ones) does NOT exempt matrix from the
+       intended: misskey and matrix are now enabled, so they are no longer the "not exempt" examples; the list now uses x, skool, discord, reddit, nostr, peertube
+  - libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts :: IntegrationManager SmartVideo native providers (only the classification table's enabled ones) does NOT exempt misskey from th
+       intended: misskey and matrix are now enabled, so they are no longer the "not exempt" examples; the list now uses x, skool, discord, reddit, nostr, peertube
+  - libraries/nestjs-libraries/src/integrations/social/providers.deep4.spec.ts :: pixelfed deep comment posts reply [passed]
+       intended: Pixelfed comments are closed on native channels; the test became "comment fails closed and sends nothing" (patch 0024)
+  - libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts :: LINKEDIN_API_VERSION is the only LinkedIn-Version value in <tree>/libraries/
+       test name embeds the absolute tree path (same test passes in the patched tree)
+  - libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts :: LINKEDIN_API_VERSION is the only LinkedIn-Version value in <tree>/libraries/
+       test name embeds the absolute tree path (same test passes in the patched tree)
+  - libraries/providers/line/src/v1/comms.adapter.spec.ts :: LineCommsAdapter sends a 1:1 push message (not broadcast) [passed]
+       intended: the LINE comms push path is an outbound write outside the approval gate and is refused (line_comms_disabled); tests rewritten (patch 0024)
+  - libraries/providers/line/src/v1/comms.adapter.spec.ts :: LineCommsAdapter throws on a push failure [passed]
+       intended: the LINE comms push path is an outbound write outside the approval gate and is refused (line_comms_disabled); tests rewritten (patch 0024)
+
+New tests by package (patched only): {'libraries/nestjs-libraries/src': 238, 'apps/backend/src': 113, 'libraries/providers/kernel': 92, 'libraries/providers/wordpress': 89, 'libraries/providers/matrix': 78, 'libraries/providers/discourse': 78, 'libraries/providers/pixelfed': 75, 'libraries/providers/line': 45, 'libraries/providers/hashnode': 43, 'libraries/providers/devto': 42, 'libraries/providers/medium': 41, 'libraries/providers/misskey': 9, 'apps/frontend/src': 1}

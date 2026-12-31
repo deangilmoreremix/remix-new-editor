@@ -1516,7 +1516,7 @@ Plan, create, approve and publish social content in one workspace that signs you
 |---|---|
 | Post composer | Write a post, see how it looks and how long it can be for each channel, and save it as a draft. |
 | Calendar | Place posts on dates to plan them. A date never publishes a post; you approve and publish it yourself. |
-| Bulk Create | Import a spreadsheet or your saved business profiles and map the columns to video layers to create many personalized videos in your browser. |
+| Bulk Create | Import a spreadsheet or your saved business profiles and map the columns to video layers. Each row becomes an editable SmartVideo project, and the videos are rendered one at a time in your browser (all now, the first few, or later). Free videos need no key an… |
 | Approval before publishing | Each post is shown to you with its exact content, and it is published only after you approve it. |
 | Locked preview | If SmartSocial is not part of your plan you see screenshots and an upgrade prompt. No workspace or account is created. |
 

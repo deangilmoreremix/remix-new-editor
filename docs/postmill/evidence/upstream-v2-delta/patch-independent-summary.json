@@ -1,0 +1,124 @@
+{
+ "0001-smartvideo-publish-gate.patch": {
+  "files": 2,
+  "files_clean": 1,
+  "files_offset_only": 1,
+  "files_fuzz": 0,
+  "files_failed": 0,
+  "files_missing": 0,
+  "failed_files": []
+ },
+ "0002-postmill-pgvector-qualified.patch": {
+  "files": 2,
+  "files_clean": 0,
+  "files_offset_only": 1,
+  "files_fuzz": 1,
+  "files_failed": 0,
+  "files_missing": 0,
+  "failed_files": []
+ },
+ "0002-smartvideo-bulk-create-video-output.patch": {
+  "files": 4,
+  "files_clean": 3,
+  "files_offset_only": 0,
+  "files_fuzz": 0,
+  "files_failed": 1,
+  "files_missing": 0,
+  "failed_files": [
+   "apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx (1 hunk(s) FAILED)"
+  ]
+ },
+ "0003-smartvideo-agent-tools-hook.patch": {
+  "files": 2,
+  "files_clean": 2,
+  "files_offset_only": 0,
+  "files_fuzz": 0,
+  "files_failed": 0,
+  "files_missing": 0,
+  "failed_files": []
+ },
+ "0004-smartvideo-frame-ancestors.patch": {
+  "files": 4,
+  "files_clean": 2,
+  "files_offset_only": 1,
+  "files_fuzz": 0,
+  "files_failed": 1,
+  "files_missing": 0,
+  "failed_files": [
+   "apps/frontend/vitest.config.ts (1 hunk(s) FAILED)"
+  ]
+ },
+ "0005-smartvideo-scale-to-zero-schedules.patch": {
+  "files": 8,
+  "files_clean": 3,
+  "files_offset_only": 1,
+  "files_fuzz": 2,
+  "files_failed": 2,
+  "files_missing": 0,
+  "failed_files": [
+   "apps/backend/src/inngest/functions/index.ts (1 hunk(s) FAILED)",
+   "libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.service.ts (3 hunk(s) FAILED)"
+  ]
+ },
+ "0006-smartvideo-seamless-login.patch": {
+  "files": 15,
+  "files_clean": 3,
+  "files_offset_only": 3,
+  "files_fuzz": 1,
+  "files_failed": 8,
+  "files_missing": 0,
+  "failed_files": [
+   "apps/backend/src/api/routes/auth.controller.spec.ts (1 hunk(s) FAILED)",
+   "apps/backend/src/api/routes/auth.controller.ts (1 hunk(s) FAILED)",
+   "apps/backend/src/services/auth/auth.service.spec.ts (1 hunk(s) FAILED)",
+   "apps/backend/src/services/auth/auth.service.ts (2 hunk(s) FAILED)",
+   "'apps/frontend/src/app/(app)/auth/login/page.tsx' (1 hunk(s) FAILED)",
+   "'apps/frontend/src/app/(app)/auth/page.tsx' (1 hunk(s) FAILED)",
+   "libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.spec.ts (1 hunk(s) FAILED)",
+   "libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.ts (1 hunk(s) FAILED)"
+  ]
+ },
+ "0007-smartvideo-smartsocial-brand.patch": {
+  "files": 15,
+  "files_clean": 9,
+  "files_offset_only": 3,
+  "files_fuzz": 1,
+  "files_failed": 2,
+  "files_missing": 0,
+  "failed_files": [
+   "'apps/frontend/src/app/(app)/layout.tsx' (1 hunk(s) FAILED)",
+   "apps/frontend/vitest.config.ts (2 hunk(s) FAILED)"
+  ]
+ },
+ "0008-smartvideo-channel-sync.patch": {
+  "files": 18,
+  "files_clean": 14,
+  "files_offset_only": 1,
+  "files_fuzz": 2,
+  "files_failed": 1,
+  "files_missing": 0,
+  "failed_files": [
+   "apps/frontend/vitest.config.ts (1 hunk(s) FAILED)"
+  ]
+ },
+ "0009-smartvideo-bluesky-native.patch": {
+  "files": 40,
+  "files_clean": 22,
+  "files_offset_only": 6,
+  "files_fuzz": 2,
+  "files_failed": 10,
+  "files_missing": 0,
+  "failed_files": [
+   "apps/backend/src/api/api.module.ts (2 hunk(s) FAILED)",
+   "apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts (2 hunk(s) FAILED)",
+   "apps/backend/src/providers.bootstrap.ts (1 hunk(s) FAILED)",
+   "apps/frontend/src/components/composer/manage.modal.tsx (4 hunk(s) FAILED)",
+   "apps/frontend/src/components/launches/add.provider.component.tsx (1 hunk(s) FAILED)",
+   "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.spec.ts (1 hunk(s) FAILED)",
+   "libraries/providers/bluesky/README.md (1 hunk(s) FAILED)",
+   "libraries/providers/bluesky/src/v1/bluesky.post.int-spec.ts (1 hunk(s) FAILED)",
+   "libraries/providers/bluesky/src/v1/social.adapter.spec.ts (7 hunk(s) FAILED)",
+   "libraries/providers/bluesky/src/v1/social.adapter.ts (13 hunk(s) FAILED)"
+  ]
+ }
+}

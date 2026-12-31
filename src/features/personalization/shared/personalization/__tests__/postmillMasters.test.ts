@@ -49,9 +49,11 @@ describe('loadMasterCatalog', () => {
     expect(cat.masters).toEqual([{ id: id(1), label: 'Spring sale (000000)' }, { id: id(3), label: 'roofing (000000)' }])
     expect(masterLabel(project(1))).toBe('Spring sale (000000)')
     expect((await cat.resolve(id(1)))?.brand.cta).toBe('Call now')
-    expect(await cat.resolve(id(2))).toBeNull()      // listed but not a master
+    // resolve() loads any valid id by its saved row (the bridge's own masters check decides what a NEW batch may use; a stored batch's
+    // master may have dropped out of the newest-50 list). The server scopes the row to the signed-in person.
+    expect(await cat.resolve(id(2))).not.toBeNull()
     expect(await cat.resolve('anything-else')).toBeNull()
-    expect(loaded).toEqual([id(1)])                   // never even fetches an id it did not offer
+    expect(loaded).toEqual([id(1), id(2)])
   })
   it('a master that was deleted or became unusable since the page opened resolves to null', async () => {
     const cat = await loadMasterCatalog({ list: async () => [project(1)], load: async () => null })

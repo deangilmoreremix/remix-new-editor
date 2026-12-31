@@ -6,7 +6,7 @@ import { join, relative } from 'node:path'
 
 const root = process.cwd()
 const V = join(root, 'vendor/postmill')
-const UPSTREAM = '21505377e1fdb4560b26856d86c9ab19465953c4'
+const UPSTREAM = '28dbf3bccfe7448d74ab8904d038b664fdd67379' // v2.0.0 (previous pin 21505377e1fdb4560b26856d86c9ab19465953c4, v1.6.0)
 const rel = (p) => relative(V, p).split('\\').join('/')
 const ls = (d) => (existsSync(d) ? readdirSync(d) : [])
 const dirs = (d) => ls(d).filter((n) => statSync(join(d, n)).isDirectory() && n !== 'node_modules')

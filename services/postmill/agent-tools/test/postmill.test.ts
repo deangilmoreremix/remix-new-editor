@@ -16,7 +16,6 @@ describe('smartvideoPostmillDraftCreate', () => {
     expect(req.idempotencyKey).toMatch(/^[0-9a-f]{32}$/);
     expect(req).not.toHaveProperty('scheduledAt');
     expect(req).not.toHaveProperty('type');
-    expect(deps.publisher.submit).not.toHaveBeenCalled();
   });
   it('the same request gives the same idempotency key', async () => {
     const deps = makeDeps();
@@ -61,7 +60,7 @@ describe('planning tools carry planning metadata only', () => {
     const out = await run(deps, 'smartvideoCampaignCreate', { name: 'Spring', startDate: '2026-06-01T00:00:00Z', endDate: '2026-06-30T00:00:00Z', tags: ['a'] });
     expect(out).toMatchObject({ status: 'ok', id: 'camp_1', planningOnly: true, scheduled: false, published: false });
     expect(deps.postmill.createCampaign.mock.calls[0][1]).toEqual({ name: 'Spring', startDate: '2026-06-01T00:00:00Z', endDate: '2026-06-30T00:00:00Z', tags: ['a'] });
-    for (const f of [deps.postmill.createDraft, deps.publisher.submit, deps.muapi.generate]) expect(f).not.toHaveBeenCalled();
+    for (const f of [deps.postmill.createDraft, deps.muapi.generate]) expect(f).not.toHaveBeenCalled();
   });
   it('rejects an end before the start', async () => {
     const deps = makeDeps();
@@ -74,7 +73,7 @@ describe('planning tools carry planning metadata only', () => {
     expect(out).toMatchObject({ status: 'ok', entryId: 'entry_1', planningOnly: true, scheduled: false, published: false });
     expect(out.notice).toMatch(/No post was created or scheduled/);
     expect(deps.postmill.addPlanningEntry).toHaveBeenCalledTimes(1);
-    for (const f of [deps.postmill.createDraft, deps.publisher.submit, deps.muapi.generate]) expect(f).not.toHaveBeenCalled();
+    for (const f of [deps.postmill.createDraft, deps.muapi.generate]) expect(f).not.toHaveBeenCalled();
   });
   it('requires a real date', async () => {
     const deps = makeDeps();

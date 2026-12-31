@@ -10,19 +10,19 @@
  */
 import { createPrivateKey, createPublicKey, sign, verify, type KeyObject } from 'node:crypto'
 import { stableStringify } from '../../muapi/src/hash'
-import { ApprovalConfigError, type ApprovalKind } from './types'
+import { ApprovalConfigError, type SigningKind } from './types'
 
 const DOMAIN = 'postmill-approval/v1'
 const pem = (raw: string) => raw.replace(/\\n/g, '\n').trim()
 
 /** The exact bytes that are signed: domain, kind, and the canonical document WITHOUT its `signature` field. */
-export function signingMessage(kind: ApprovalKind, doc: Record<string, unknown>): Buffer {
+export function signingMessage(kind: SigningKind, doc: Record<string, unknown>): Buffer {
   const { signature: _omit, ...rest } = doc as Record<string, unknown>
   return Buffer.from(`${DOMAIN}\n${kind}\n${stableStringify(rest)}`, 'utf8')
 }
 
 export interface ApprovalSigner {
-  sign(kind: ApprovalKind, doc: Record<string, unknown>): string
+  sign(kind: SigningKind, doc: Record<string, unknown>): string
   publicKey: KeyObject
 }
 
@@ -62,7 +62,7 @@ export function loadApprovalPublicKey(env: Record<string, string | undefined> = 
   return loadApprovalSigner(env).publicKey
 }
 
-export function verifyApprovalSignature(kind: ApprovalKind, doc: Record<string, unknown>, signature: unknown, publicKey: KeyObject): boolean {
+export function verifyApprovalSignature(kind: SigningKind, doc: Record<string, unknown>, signature: unknown, publicKey: KeyObject): boolean {
   if (typeof signature !== 'string' || signature.length < 16 || signature.length > 200 || !/^[A-Za-z0-9_-]+$/.test(signature)) return false
   try {
     return verify(null, signingMessage(kind, doc), publicKey, Buffer.from(signature, 'base64url'))

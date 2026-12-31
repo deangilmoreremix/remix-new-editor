@@ -1,0 +1,8 @@
+ ✓ src/api/routes/calendar-share.first-link.spec.ts > calendar share: first link with no row yet > GET with no row: 200 and an empty body (the contract the frontend reads as "no link yet") 18ms
+ ✓ src/api/routes/calendar-share.first-link.spec.ts > calendar share: first link with no row yet > PUT creates the first link, then GET returns it 14ms
+ ✓ src/api/routes/calendar-share.first-link.spec.ts > calendar share: first link with no row yet > with the switch off the routes answer 404 as before 2ms
+ ✓ src/public-api/routes/v1/public.integrations.list.spec.ts > PublicIntegrationsController.listIntegration - unregistered providers are hidden > drops a row whose provider is not registered and keeps the registered ones in order 3ms
+ ✓ src/public-api/routes/v1/public.integrations.list.spec.ts > PublicIntegrationsController.listIntegration - unregistered providers are hidden > keeps the exact public shape (no tokens) 0ms
+ ✓ src/public-api/routes/v1/public.integrations.list.spec.ts > PublicIntegrationsController.listIntegration - unregistered providers are hidden > returns an empty list when no provider is registered 0ms
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
