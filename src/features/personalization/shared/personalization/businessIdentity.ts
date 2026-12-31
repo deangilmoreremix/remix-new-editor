@@ -4,6 +4,7 @@
  * stated nothing to compare, which is different from a mismatch.
  */
 import type { BeamBusinessProfile } from './beamProfileContent'
+import { isOwnedWebsite } from './websiteClassification'
 
 export type IdentityVerdict = 'confirmed' | 'likely' | 'unknown' | 'mismatch'
 export interface IdentitySignal { field: 'name' | 'phone' | 'address' | 'city'; result: 'match' | 'differs' | 'not_stated'; searched: string; found: string }
@@ -63,4 +64,28 @@ export function verifyBusinessIdentity(searched: SearchedBusiness | null | undef
     : verdict === 'mismatch' ? `The website may be a different business: ${say(differs)} do not match what you picked. Check the address before using it.`
     : 'The website did not state enough (name, phone, address) to check it against the business you picked.'
   return { verdict, signals, summary }
+}
+
+type Selected = SearchedBusiness & { id: string; website?: string | null; picked?: SearchedBusiness }
+
+const host = (url: string | null | undefined): string => {
+  try { return new URL(/^[a-z][a-z0-9+.-]*:/i.test(clean(url)) ? clean(url) : `https://${clean(url)}`).hostname.replace(/^www\./, '') } catch { return '' }
+}
+
+/** The search result that `website` belongs to, or undefined when the person typed a website of their own. A result with no site of its own takes any. */
+export function pickForWebsite(selected: Selected | null | undefined, website: string): SearchedBusiness | undefined {
+  if (!selected) return undefined
+  const typed = selected.id.startsWith('url:')
+  if ((typed || isOwnedWebsite(selected.website)) && host(selected.website) !== host(website)) return undefined
+  if (typed) return selected.picked
+  return { name: selected.name, phone: selected.phone, address: selected.address, city: selected.city }
+}
+
+/**
+ * The check for the business that is selected now, or null when there is nothing to check. A record made from a typed website (`url:` id)
+ * carries the web address as a placeholder name: nobody picked that name, so only a search result picked before it is compared.
+ */
+export function identityOfPick(selected: Selected | null | undefined, profile: BeamBusinessProfile | null | undefined): IdentityCheck | null {
+  const picked = selected?.id.startsWith('url:') ? selected.picked : selected
+  return picked && profile ? verifyBusinessIdentity(picked, profile) : null
 }

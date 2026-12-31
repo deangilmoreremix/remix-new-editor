@@ -27,6 +27,14 @@ const headline = { ...createLayer('headline'), id: 'headline', startFrame: 30, e
 const logo = { ...createLayer('logo'), id: 'logo', startFrame: 0, endFrame: undefined }
 
 describe('Timeline', () => {
+  it('gives the whole bar a grab area: the tooltip wrapper must not hold a positioned button, which collapses to nothing', () => {
+    const { el } = mount([headline])
+    const move = q(el, '[data-testid="timeline-move"]')!
+    expect(move.style.position).toBe('')
+    const area = move.closest('[data-tip-id]')!.parentElement!
+    expect([area.style.position, area.style.left, area.style.right, area.style.display]).toEqual(['absolute', '8px', '8px', 'grid'])
+  })
+
   it('draws one bar per visible layer (not the end card, not hidden layers) at the right place', () => {
     const { el } = mount([headline, logo, { ...createLayer('cta'), id: 'cta', visible: false }, { ...createLayer('endCard'), id: 'endCard' }])
     const bars = [...el.querySelectorAll('[data-testid="timeline-bar"]')]

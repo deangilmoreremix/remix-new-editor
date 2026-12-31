@@ -72,6 +72,8 @@ export interface BusinessDiscoveryRecord {
   longitude?: number
   phone?: string
   email?: string
+  /** On a record made from a typed website: the search result the person had picked for that website, kept so the two can be compared. */
+  picked?: import('./businessIdentity').SearchedBusiness
   website?: string
   facebook?: string
   instagram?: string
