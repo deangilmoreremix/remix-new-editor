@@ -367,6 +367,31 @@ describe('contact extraction never stitches text together', () => {
     expect(decodeTextObfuscation('x [at] acme [dot] org')).toEqual(['x@acme.org'])
     expect(decodeTextObfuscation('Write sales [at] acme [dot] org.')).toEqual(['sales@acme.org'])
   })
+  it('joins a final domain label that inline markup cut in two, but only when the result is a listed top-level domain', () => {
+    expect(emailsOf('<p>sales@acme.co<span>m</span></p>')).toEqual(['sales@acme.com'])
+    expect(emailsOf('<p>sales@acme.co<a>m</a> thanks</p>')).toEqual(['sales@acme.com'])
+    expect(emailsOf('<p>sales@acme.<span>com</span></p>')).toEqual(['sales@acme.com'])
+    expect(emailsOf('<p>sales [at] acme [dot] co<span>m</span></p>')).toEqual(['sales@acme.com'])
+    // not a label join: the next word stays a separate word
+    expect(emailsOf('<span>contact</span><span>iana@iana.org</span><span>postal</span>')).toEqual(['iana@iana.org'])
+    expect(emailsOf('<p>info@acme.com<span>au</span></p>')).toEqual(['info@acme.com'])
+    expect(emailsOf('<p>info@acme.me<span>postal</span></p>')).toEqual(['info@acme.me'])
+    // a hard boundary after the match never joins
+    expect(emailsOf('<p>sales@acme.co</p><p>m</p>')).toEqual(['sales@acme.co'])
+    expect(emailsOf('sales@acme.co<br>m')).toEqual(['sales@acme.co'])
+    // the join runs on into more domain: refused rather than guessed
+    expect(emailsOf('<p>sales@acme.co<span>m</span>.au</p>')).toEqual([])
+  })
+  it('keeps ordinary domain labels written after the last [dot]', () => {
+    expect(decodeTextObfuscation('sales [at] support [dot] my-company.com')).toEqual(['sales@support.my-company.com'])
+    expect(decodeTextObfuscation('sales [at] acme [dot] 365.com')).toEqual(['sales@acme.365.com'])
+    expect(decodeTextObfuscation('sales [at] acme [dot] my-co.co.uk')).toEqual(['sales@acme.my-co.co.uk'])
+    expect(emailsOf('<p>sales [at] support [dot] my-company.com</p>')).toEqual(['sales@support.my-company.com'])
+    expect(decodeTextObfuscation('sales [at] acme [dot] com.au')).toEqual(['sales@acme.com.au'])
+    expect(decodeTextObfuscation('sales [at] acme [dot] com.au-x')).toEqual([])
+    expect(decodeTextObfuscation('sales [at] acme [dot] 365')).toEqual([])
+    expect(decodeTextObfuscation('sales [at] acme [dot] -x.com')).toEqual([])
+  })
   it('does not join a phone across a block-level boundary', () => {
     const ex = extractFromHtml('<div>212</div>-<div>555</div>-0100', 'https://acme.com/')
     expect(ex.phones).toEqual([])
