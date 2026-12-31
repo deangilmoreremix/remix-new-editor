@@ -3,7 +3,7 @@
 // the studio guides in src/data/askKb (v1 registry removed).
 
 export const STUDIO_INTENTS = {
-  'social': ['plan my social media posts on a calendar', 'write and schedule a social post', 'make personalized videos for a list of businesses', 'approve a post before it is published', 'use the social content workspace'],
+  'social': ['plan my social media posts on a calendar', 'write and schedule a social post', 'make personalized videos for a list of businesses', 'approve a post before it is published', 'use the social content workspace', 'turn a spreadsheet into personalized videos', 'make post graphics and thumbnails', 'bulk create videos from a list'],
   'smartsales': ['practice a sales call', 'practice handling a price objection', 'rehearse a cold call before I make it', 'learn sales skills in the academy', 'get a score on how my sales call went'],
   'agentsdr': ['find sales leads and enrich them', 'run cold email, LinkedIn and WhatsApp outreach', 'manage replies and deals in an AI CRM', 'set up SmartAgentSDR', 'add leads from a CSV file'],
   'media-hub': ['download a video from a link', 'save just the audio from a video as mp3', 'download a whole youtube playlist', 'automatically download new videos from a channel', 'get a transcript of a video with who said what', 'make subtitles (srt) for a downloaded video'],
@@ -28,7 +28,6 @@ export const STUDIO_INTENTS = {
   commercial: ['turn my product photo into a professional ad image', 'put my product on a marble table or white studio background', 'make a banner for my product', 'make product pictures for my online shop', 'make a vertical story image of my product', 'get a billboard size product image', 'make my product look premium'],
   brand: ['save my brand colours and style', 'make a marketing campaign from one idea', 'make social posts that match my brand', 'add a headline and button text to an image', 'make photo shoot style pictures for my brand', 'keep all my posts looking like one brand'],
   'video-pages': ['turn my video into a landing page', 'put a lead form next to my video', 'make a page for one customer from a video', 'get an embed code for my video page', 'see how many people viewed my video page', 'rewrite the text on my video page'],
-  social: ['plan my social posts on a calendar', 'write and approve a social post', 'turn a spreadsheet into personalized videos', 'make post graphics and thumbnails', 'bulk create videos from a list'],
   zackd: ['make a short video from one question', 'turn a topic into a curiosity video', 'write a script and generate the whole video', 'make 3D characters that stay consistent', 'burn captions into my finished video', 'start from a ready-made video template'],
   microdrama: ['turn a story idea into a short drama', 'make a micro drama', 'turn my script into video scenes', 'ai screenwriter and storyboard to video', 'short episodic story video'],
   influencer: ['create a virtual influencer', 'make an AI model for my fashion page', 'make instagram style pictures of one character', 'make story and pinterest sized pictures', 'pick a trendy aesthetic for my character', 'make an AI model wearing different outfits'],
