@@ -1,0 +1,61 @@
+{
+  "model": "onnx-community/whisper-base_timestamped",
+  "text": " Smile brighter today. Only $49 a month. Book your visit today.",
+  "words": [
+    {
+      "word": "Smile",
+      "startSec": 0.24,
+      "endSec": 0.5
+    },
+    {
+      "word": "brighter",
+      "startSec": 0.5,
+      "endSec": 0.8
+    },
+    {
+      "word": "today.",
+      "startSec": 0.8,
+      "endSec": 1.42
+    },
+    {
+      "word": "Only",
+      "startSec": 1.74,
+      "endSec": 1.92
+    },
+    {
+      "word": "$49",
+      "startSec": 1.92,
+      "endSec": 2.78
+    },
+    {
+      "word": "a",
+      "startSec": 2.78,
+      "endSec": 3
+    },
+    {
+      "word": "month.",
+      "startSec": 3,
+      "endSec": 3.24
+    },
+    {
+      "word": "Book",
+      "startSec": 3.74,
+      "endSec": 3.94
+    },
+    {
+      "word": "your",
+      "startSec": 3.94,
+      "endSec": 4.2
+    },
+    {
+      "word": "visit",
+      "startSec": 4.2,
+      "endSec": 4.56
+    },
+    {
+      "word": "today.",
+      "startSec": 4.56,
+      "endSec": 4.6
+    }
+  ]
+}

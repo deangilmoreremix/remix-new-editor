@@ -1,0 +1,744 @@
+[
+  {
+    "t": "2026-12-31T05:03:46.946Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-31T05:03:47.226Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3621/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-31T05:03:47.655Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/fc63d06f-04f0-4e50-84ca-9cab7dd1b95b"
+  },
+  {
+    "t": "2026-12-31T05:03:48.233Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/9d038d28-0367-4ce3-a492-bbc99a1dbeb6"
+  },
+  {
+    "t": "2026-12-31T05:03:48.250Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:03:49.258Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:03:51.266Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:03:53.020Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-31T05:03:53.131Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-31T05:03:53.180Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3621/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-31T05:03:53.417Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-31T05:03:54.984Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T05:03:55.470Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:03:56.278Z",
+    "k": "language choices for Local",
+    "v": [
+      {
+        "value": "en",
+        "text": "EN · English"
+      },
+      {
+        "value": "es",
+        "text": "ES · Spanish"
+      },
+      {
+        "value": "fr",
+        "text": "FR · French"
+      },
+      {
+        "value": "hi",
+        "text": "HI · Hindi"
+      },
+      {
+        "value": "it",
+        "text": "IT · Italian"
+      },
+      {
+        "value": "pt",
+        "text": "PT · Portuguese"
+      },
+      {
+        "value": "ja",
+        "text": "JA · Japanese"
+      },
+      {
+        "value": "zh",
+        "text": "ZH · Chinese (Mandarin)"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T05:03:56.300Z",
+    "k": "voices shown for Local + Japanese",
+    "v": [
+      {
+        "value": "jf_alpha",
+        "text": "Alpha — Japanese female"
+      },
+      {
+        "value": "jf_gongitsune",
+        "text": "Gongitsune — Japanese female"
+      },
+      {
+        "value": "jf_nezumi",
+        "text": "Nezumi — Japanese female"
+      },
+      {
+        "value": "jf_tebukuro",
+        "text": "Tebukuro — Japanese female"
+      },
+      {
+        "value": "jm_kumo",
+        "text": "Kumo — Japanese male"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T05:03:56.307Z",
+    "k": "model status before any download",
+    "v": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 112 MB download to this browser (93 MB voice model + 19 MB text front end: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB)), then offline · not downloaded yet",
+      "state": "not-downloaded"
+    }
+  },
+  {
+    "t": "2026-12-31T05:03:56.609Z",
+    "k": "library rows for Local + Japanese",
+    "v": [
+      {
+        "key": "local:jf_alpha",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB) · checked by listening"
+      },
+      {
+        "key": "local:jf_gongitsune",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB) · checked by listening"
+      },
+      {
+        "key": "local:jf_nezumi",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB) · checked by listening"
+      },
+      {
+        "key": "local:jf_tebukuro",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB) · checked by listening"
+      },
+      {
+        "key": "local:jm_kumo",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB) · checked by listening"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T05:03:56.924Z",
+    "k": "dialog",
+    "v": {
+      "message": "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you type stays on your device. Download now",
+      "action": "dismiss"
+    }
+  },
+  {
+    "t": "2026-12-31T05:04:01.012Z",
+    "k": "declined",
+    "v": [
+      {
+        "t": 1798693436924,
+        "message": "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you type stays on your device. Download now?",
+        "action": "dismiss"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T05:04:01.070Z",
+    "k": "dialog",
+    "v": {
+      "message": "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you type stays on your device. Download now",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-31T05:04:01.118Z",
+    "k": "dialog",
+    "v": {
+      "message": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-31T05:04:01.128Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3621/src/lib/editor/ml/kokoroSession.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T05:04:01.608Z",
+    "k": "console.warning",
+    "v": "[resolve_model_type] Architecture(s) not found in MODEL_TYPE_MAPPING: [(none)] for model type 'style_text_to_speech_2'. Falling back to EncoderOnly (single mode"
+  },
+  {
+    "t": "2026-12-31T05:04:04.214Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3621/src/lib/editor/ml/kokoroJaZh.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T05:04:19.210Z",
+    "k": "accepted dialogs",
+    "v": [
+      "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you",
+      "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+    ]
+  },
+  {
+    "t": "2026-12-31T05:04:19.210Z",
+    "k": "first front-end request",
+    "v": {
+      "afterYesMs": 3149,
+      "url": "http://127.0.0.1:3621/@fs/home/user/remix-new-editor/node_modules/@sglkc/kuromoji/dict/base.dat.gz?import&url"
+    }
+  },
+  {
+    "t": "2026-12-31T05:04:19.227Z",
+    "k": "workers",
+    "v": [
+      "http://127.0.0.1:3621/src/lib/editor/ml/kokoroJaZh.worker.js?worker_file&type=module"
+    ]
+  },
+  {
+    "t": "2026-12-31T05:04:19.389Z",
+    "k": "dialog",
+    "v": {
+      "message": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timi",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-31T05:04:29.582Z",
+    "k": "dialog",
+    "v": {
+      "message": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timi",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-31T05:04:29.752Z",
+    "k": "dialog",
+    "v": {
+      "message": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-31T05:04:29.938Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/d20171143dbaed0ab8984bd5f643 net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:04:31.847Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T05:04:31.858Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-31T05:04:32.449Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-31T05:04:32.681Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-31T05:04:32.764Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/3bdfbdc2-e7b9-4d28-97f2-f82bfbcb31cc"
+  },
+  {
+    "t": "2026-12-31T05:04:32.866Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/708b7ff1-d542-4557-b41f-c8af5b041d83"
+  },
+  {
+    "t": "2026-12-31T05:04:34.401Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T05:04:37.256Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3621/708b7ff1-d542-4557-b41f-c8af5b041d83"
+  },
+  {
+    "t": "2026-12-31T05:04:37.347Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3621/3bdfbdc2-e7b9-4d28-97f2-f82bfbcb31cc"
+  },
+  {
+    "t": "2026-12-31T05:04:37.354Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3621/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-31T05:04:37.554Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 321180,
+      "renderSeconds": 4.872
+    }
+  },
+  {
+    "t": "2026-12-31T05:04:37.670Z",
+    "k": "mp4",
+    "v": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 8,
+      "mean": -22.8,
+      "max": -4.7
+    }
+  },
+  {
+    "t": "2026-12-31T05:04:37.691Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3621/src/features/personalization/shared/personalizat"
+  },
+  {
+    "t": "2026-12-31T05:04:37.692Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3621/src/lib/editor/ml/kokoroJaZh.worker.js?worker_fi"
+  },
+  {
+    "t": "2026-12-31T05:04:37.692Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3621/src/lib/editor/ml/kokoroSession.worker.js?worker"
+  },
+  {
+    "t": "2026-12-31T05:04:37.692Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3621/fc63d06f-04f0-4e50-84ca-9cab7dd1b95b"
+  },
+  {
+    "t": "2026-12-31T05:04:37.692Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3621/9d038d28-0367-4ce3-a492-bbc99a1dbeb6"
+  },
+  {
+    "t": "2026-12-31T05:04:38.133Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-31T05:04:38.381Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3621/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-31T05:04:38.735Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/8c36f071-72a8-4d22-8ca1-689e5c1bb967"
+  },
+  {
+    "t": "2026-12-31T05:04:38.888Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/9e18555e-1d3f-4478-b716-b2ab5ed522e9"
+  },
+  {
+    "t": "2026-12-31T05:04:39.547Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:04:40.809Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:04:43.141Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:04:44.529Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-31T05:04:44.653Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-31T05:04:44.708Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3621/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-31T05:04:44.995Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-31T05:04:46.594Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T05:04:47.467Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:04:48.296Z",
+    "k": "language choices for Local",
+    "v": [
+      {
+        "value": "en",
+        "text": "EN · English"
+      },
+      {
+        "value": "es",
+        "text": "ES · Spanish"
+      },
+      {
+        "value": "fr",
+        "text": "FR · French"
+      },
+      {
+        "value": "hi",
+        "text": "HI · Hindi"
+      },
+      {
+        "value": "it",
+        "text": "IT · Italian"
+      },
+      {
+        "value": "pt",
+        "text": "PT · Portuguese"
+      },
+      {
+        "value": "ja",
+        "text": "JA · Japanese"
+      },
+      {
+        "value": "zh",
+        "text": "ZH · Chinese (Mandarin)"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T05:04:48.416Z",
+    "k": "voices shown for Local + Chinese",
+    "v": [
+      {
+        "value": "zf_xiaobei",
+        "text": "Xiaobei — Mandarin female"
+      },
+      {
+        "value": "zf_xiaoxiao",
+        "text": "Xiaoxiao — Mandarin female"
+      },
+      {
+        "value": "zf_xiaoyi",
+        "text": "Xiaoyi — Mandarin female"
+      },
+      {
+        "value": "zm_yunjian",
+        "text": "Yunjian — Mandarin male"
+      },
+      {
+        "value": "zm_yunxi",
+        "text": "Yunxi — Mandarin male"
+      },
+      {
+        "value": "zm_yunxia",
+        "text": "Yunxia — Mandarin male"
+      },
+      {
+        "value": "zm_yunyang",
+        "text": "Yunyang — Mandarin male"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T05:04:48.435Z",
+    "k": "model status before any download",
+    "v": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 98 MB download to this browser (93 MB voice model + 5 MB text front end: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB)), then offline · not downloaded yet",
+      "state": "not-downloaded"
+    }
+  },
+  {
+    "t": "2026-12-31T05:04:48.844Z",
+    "k": "library rows for Local + Chinese",
+    "v": [
+      {
+        "key": "local:zf_xiaobei",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      },
+      {
+        "key": "local:zf_xiaoxiao",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      },
+      {
+        "key": "local:zf_xiaoyi",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      },
+      {
+        "key": "local:zm_yunjian",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      },
+      {
+        "key": "local:zm_yunxi",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      },
+      {
+        "key": "local:zm_yunxia",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      },
+      {
+        "key": "local:zm_yunyang",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T05:04:49.223Z",
+    "k": "dialog",
+    "v": {
+      "message": "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB). The text you type stays on your device. Download ",
+      "action": "dismiss"
+    }
+  },
+  {
+    "t": "2026-12-31T05:04:53.269Z",
+    "k": "declined",
+    "v": [
+      {
+        "t": 1798693489223,
+        "message": "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB). The text you type stays on your device. Download now?",
+        "action": "dismiss"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T05:04:53.311Z",
+    "k": "dialog",
+    "v": {
+      "message": "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB). The text you type stays on your device. Download ",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-31T05:04:53.345Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3621/src/lib/editor/ml/kokoroSession.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T05:04:53.583Z",
+    "k": "console.warning",
+    "v": "[resolve_model_type] Architecture(s) not found in MODEL_TYPE_MAPPING: [(none)] for model type 'style_text_to_speech_2'. Falling back to EncoderOnly (single mode"
+  },
+  {
+    "t": "2026-12-31T05:04:54.451Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3621/src/lib/editor/ml/kokoroJaZh.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T05:05:07.441Z",
+    "k": "accepted dialogs",
+    "v": [
+      "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB). The text "
+    ]
+  },
+  {
+    "t": "2026-12-31T05:05:07.441Z",
+    "k": "first front-end request",
+    "v": {
+      "afterYesMs": 1177,
+      "url": "http://127.0.0.1:3621/node_modules/.vite/deps/pinyin-pro.js?v=340c5a6a"
+    }
+  },
+  {
+    "t": "2026-12-31T05:05:07.456Z",
+    "k": "workers",
+    "v": [
+      "http://127.0.0.1:3621/src/lib/editor/ml/kokoroJaZh.worker.js?worker_file&type=module"
+    ]
+  },
+  {
+    "t": "2026-12-31T05:05:07.636Z",
+    "k": "dialog",
+    "v": {
+      "message": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timi",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-31T05:05:18.126Z",
+    "k": "dialog",
+    "v": {
+      "message": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timi",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-31T05:05:18.251Z",
+    "k": "dialog",
+    "v": {
+      "message": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-31T05:05:18.471Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/aee2d2a4f4c301dea506cf547c79 net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:05:20.040Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T05:05:20.041Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-31T05:05:20.619Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-31T05:05:20.865Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-31T05:05:20.942Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/7d235394-e50b-4e8c-afa4-345fd18513d7"
+  },
+  {
+    "t": "2026-12-31T05:05:21.026Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/7267ad05-4348-49ff-996b-d0aa737d4f81"
+  },
+  {
+    "t": "2026-12-31T05:05:22.666Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T05:05:24.748Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3621/7267ad05-4348-49ff-996b-d0aa737d4f81"
+  },
+  {
+    "t": "2026-12-31T05:05:24.767Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3621/7d235394-e50b-4e8c-afa4-345fd18513d7"
+  },
+  {
+    "t": "2026-12-31T05:05:24.776Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3621/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-31T05:05:24.913Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 311156,
+      "renderSeconds": 4.048
+    }
+  },
+  {
+    "t": "2026-12-31T05:05:25.016Z",
+    "k": "mp4",
+    "v": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 8,
+      "mean": -25.1,
+      "max": -2.9
+    }
+  },
+  {
+    "t": "2026-12-31T05:05:29.905Z",
+    "k": "whisper",
+    "v": {
+      "id": "ja-final",
+      "heard": "こんにちは田中さん今日は3時に東京駅で会いましょう",
+      "similarity": 1
+    }
+  },
+  {
+    "t": "2026-12-31T05:05:29.906Z",
+    "k": "whisper",
+    "v": {
+      "id": "ja-preview",
+      "heard": "こんにちは田中さん。今日は3時に東京駅で会いましょう。",
+      "similarity": 1
+    }
+  },
+  {
+    "t": "2026-12-31T05:05:35.152Z",
+    "k": "whisper",
+    "v": {
+      "id": "zh-final",
+      "heard": "你好,王明。今天下午三点,我们在北京火车站见面。",
+      "similarity": 1
+    }
+  },
+  {
+    "t": "2026-12-31T05:05:35.159Z",
+    "k": "whisper",
+    "v": {
+      "id": "zh-preview",
+      "heard": "你好,王明。今天下午三点,我们在北京火车站见面。",
+      "similarity": 1
+    }
+  }
+]

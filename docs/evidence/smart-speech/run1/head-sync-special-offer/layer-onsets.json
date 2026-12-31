@@ -1,0 +1,121 @@
+{
+  "video": "/tmp/claude-0/s/371114032132/scratchpad/run1/head-sync-special-offer/head-sync.mp4",
+  "fps": 24,
+  "frames": 216,
+  "seconds": 9,
+  "layers": {
+    "band1": {
+      "region": [
+        0.019,
+        0.381,
+        0.459,
+        0.444
+      ],
+      "onsetFrame": 1,
+      "onsetSec": 0.042,
+      "steadyPixels": 829,
+      "settleFrame": 8,
+      "entranceFrames": 7,
+      "entranceMs": 292,
+      "curveAfterOnset": [
+        91,
+        251,
+        292,
+        381,
+        576,
+        628,
+        685,
+        799,
+        851,
+        836,
+        829,
+        841,
+        826,
+        829
+      ],
+      "firstFramePixels": 91
+    },
+    "band2": {
+      "region": [
+        0.13,
+        0.53,
+        0.874,
+        0.581
+      ],
+      "onsetFrame": 36,
+      "onsetSec": 1.5,
+      "steadyPixels": 1260,
+      "settleFrame": 43,
+      "entranceFrames": 7,
+      "entranceMs": 292,
+      "curveAfterOnset": [
+        215,
+        461,
+        656,
+        756,
+        887,
+        990,
+        1085,
+        1140,
+        1183,
+        1215,
+        1217,
+        1216,
+        1233,
+        1258
+      ],
+      "firstFramePixels": 215
+    },
+    "band3": {
+      "region": [
+        0.237,
+        0.759,
+        0.763,
+        0.841
+      ],
+      "onsetFrame": 88,
+      "onsetSec": 3.667,
+      "steadyPixels": 2473,
+      "settleFrame": 88,
+      "entranceFrames": 0,
+      "entranceMs": 0,
+      "curveAfterOnset": [
+        2513,
+        2595,
+        2621,
+        2761,
+        2750,
+        2730,
+        2715,
+        2710,
+        2698,
+        2697,
+        2700,
+        2687,
+        2679,
+        2691
+      ],
+      "firstFramePixels": 2513
+    }
+  },
+  "autoRegions": {
+    "band1": [
+      0.019,
+      0.381,
+      0.459,
+      0.444
+    ],
+    "band2": [
+      0.13,
+      0.53,
+      0.874,
+      0.581
+    ],
+    "band3": [
+      0.237,
+      0.759,
+      0.763,
+      0.841
+    ]
+  }
+}

@@ -1,0 +1,298 @@
+[
+  {
+    "ms": 7560,
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "ms": 7824,
+    "k": "http 403",
+    "v": "http://127.0.0.1:3621/functions/v1/muapi-proxy"
+  },
+  {
+    "ms": 8485,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/1ee2208d-da89-4d87-9975-0b3d48e91f80"
+  },
+  {
+    "ms": 8929,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 9124,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/67d86822-9748-435f-b62e-a65cfc69ad0d"
+  },
+  {
+    "ms": 10123,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 12171,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 14216,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/business-profiles"
+  },
+  {
+    "ms": 14340,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "ms": 14394,
+    "k": "worker",
+    "v": "http://127.0.0.1:3621/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "ms": 14652,
+    "k": "modal open"
+  },
+  {
+    "ms": 16239,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project"
+  },
+  {
+    "ms": 16374,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 17778,
+    "k": "dialog (accepted)",
+    "v": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Downlo"
+  },
+  {
+    "ms": 17791,
+    "k": "worker",
+    "v": "http://127.0.0.1:3621/src/lib/editor/ml/kokoroSession.worker.js?worker_file&type=module"
+  },
+  {
+    "ms": 18660,
+    "k": "model file not yet available",
+    "v": "main/tokenizer_config.json Error: HTTP 429 (try 1)"
+  },
+  {
+    "ms": 18753,
+    "k": "console.warning",
+    "v": "[resolve_model_type] Architecture(s) not found in MODEL_TYPE_MAPPING: [(none)] for model type 'style_text_to_speech_2'. Falling back to EncoderOnly (single mode"
+  },
+  {
+    "ms": 33902,
+    "k": "model file not yet available",
+    "v": "main/tokenizer.json Error: HTTP 429 (try 1)"
+  },
+  {
+    "ms": 65634,
+    "k": "sentence report",
+    "v": "3 sentences · 1 voiced now · 2 reused · 0.4 s pause"
+  },
+  {
+    "ms": 65854,
+    "k": "dispatch log",
+    "v": [
+      {
+        "provider": "local",
+        "voice": "af_heart",
+        "language": "en",
+        "chars": 0
+      },
+      {
+        "provider": "local",
+        "voice": "af_heart",
+        "language": "en",
+        "chars": 0
+      },
+      {
+        "provider": "local",
+        "voice": "af_heart",
+        "language": "en",
+        "chars": 0
+      }
+    ]
+  },
+  {
+    "ms": 65857,
+    "k": "device",
+    "v": {
+      "state": {
+        "status": "ready",
+        "progress": 1,
+        "message": "Ready",
+        "cached": true,
+        "consent": true,
+        "optedIn": false,
+        "device": "wasm"
+      },
+      "hasRuntime": true,
+      "navigatorGpu": true,
+      "gpuAdapter": false,
+      "wasm": true
+    }
+  },
+  {
+    "ms": 66026,
+    "k": "window cap on one line",
+    "v": "Lines can be up to 150 characters."
+  },
+  {
+    "ms": 153359,
+    "k": "long-form",
+    "v": {
+      "chars": 623,
+      "seconds": 87.226,
+      "audioSeconds": 38.71
+    }
+  },
+  {
+    "ms": 180057,
+    "k": "dialog (declined)",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "ms": 190552,
+    "k": "dialog (declined)",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "ms": 190669,
+    "k": "dialog (accepted)",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "ms": 191079,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/1e34074cf6beba03dc21cc81f60b net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 192152,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project"
+  },
+  {
+    "ms": 192153,
+    "k": "approved"
+  },
+  {
+    "ms": 192542,
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "ms": 192866,
+    "k": "render started"
+  },
+  {
+    "ms": 192943,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/408c6447-1708-4611-bf15-c49597c588e4"
+  },
+  {
+    "ms": 193067,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/28f7e5c6-b41b-4d64-b311-8c597b7803f4"
+  },
+  {
+    "ms": 194583,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project"
+  },
+  {
+    "ms": 196654,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3621/28f7e5c6-b41b-4d64-b311-8c597b7803f4"
+  },
+  {
+    "ms": 196679,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3621/408c6447-1708-4611-bf15-c49597c588e4"
+  },
+  {
+    "ms": 196692,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3621/src/features/personalizati"
+  },
+  {
+    "ms": 196828,
+    "k": "downloaded",
+    "v": {
+      "bytes": 325721,
+      "renderSeconds": 3.962
+    }
+  },
+  {
+    "ms": 197132,
+    "k": "long-form cut at",
+    "v": {
+      "cut": 19.71705,
+      "of": 38.71
+    }
+  },
+  {
+    "ms": 213615,
+    "k": "whisper",
+    "v": [
+      {
+        "lang": "by-sentence__en",
+        "similarity": 1,
+        "expected": "Hi Sarah, welcome to Acme Dental. We would love to see you this week. Book your visit today.",
+        "heard": "Hi, Sarah. Welcome to Acme Dental. We would love to see you this week. Book your visit today.",
+        "id": "by-sentence"
+      },
+      {
+        "lang": "long-1__en",
+        "similarity": 0.51,
+        "expected": "Welcome to Acme Dental, where every visit starts with a friendly smile. Our team has looked after families in this neighbourhood for more than twenty years. We offer cleanings, fillings, whitening and emergency care, all in one comfortable office. Parking is free and the waiting room has plenty of books for children. If you are nervous about the dentist, tell us and we will go slowly. Most appointments take less than an hour, and we always explain the price before we start. You can book online at any time, or call the front desk during the week. We also send a reminder the day before, so you never forget your visit.",
+        "heard": "Welcome to Acme Dental, where every visit starts with a friendly smile. Our team has looked after families in this neighborhood for more than 20 years. We offer cleanings, fillings, whitening and emergency care, all in one comfortable office. Parking is free and the waiting room has plenty of books for children.",
+        "id": "long-1"
+      },
+      {
+        "lang": "long-2__en",
+        "similarity": 0.48,
+        "expected": "Welcome to Acme Dental, where every visit starts with a friendly smile. Our team has looked after families in this neighbourhood for more than twenty years. We offer cleanings, fillings, whitening and emergency care, all in one comfortable office. Parking is free and the waiting room has plenty of books for children. If you are nervous about the dentist, tell us and we will go slowly. Most appointments take less than an hour, and we always explain the price before we start. You can book online at any time, or call the front desk during the week. We also send a reminder the day before, so you never forget your visit.",
+        "heard": "If you are nervous about the dentist, tell us and we will go slowly. Most appointments take less than an hour and we always explain the price before we start. You can book online at any time or call the front desk during the week. We also send a reminder the day before so you never forget your visit.",
+        "id": "long-2"
+      },
+      {
+        "lang": "dict__en",
+        "similarity": 1,
+        "expected": "Welcome to win Dental. Book your visit today.",
+        "heard": "Welcome to Windental. Book your visit today.",
+        "id": "dict"
+      },
+      {
+        "lang": "raw__en",
+        "similarity": 0.9,
+        "expected": "Welcome to win Dental. Book your visit today.",
+        "heard": "Welcome to NewYan Dental. Book your visit today.",
+        "id": "raw"
+      },
+      {
+        "lang": "final-preview__en",
+        "similarity": 1,
+        "expected": "Hi Sarah, welcome to Acme Dental. We would love to see you this week. Book your visit today.",
+        "heard": "Hi, Sarah. Welcome to Acme Dental. We would love to see you this week. Book your visit today.",
+        "id": "final-preview"
+      },
+      {
+        "lang": "mp4__en",
+        "similarity": 1,
+        "expected": "Hi Sarah, welcome to Acme Dental. We would love to see you this week. Book your visit today.",
+        "heard": "Hi Sarah, welcome to Acme Dental. We would love to see you this week. Book your visit today.",
+        "id": "mp4"
+      },
+      {
+        "id": "long",
+        "heard": "Welcome to Acme Dental, where every visit starts with a friendly smile. Our team has looked after families in this neighborhood for more than 20 years. We offer cleanings, fillings, whitening and emergency care, all in one comfortable office. Parking is free and the waiting room has plenty of books for children. If you are nervous about the dentist, tell us and we will go slowly. Most appointments take less than an hour and we always explain the price before we start. You can book online at any time or call the front desk during the week. We also send a reminder the day before so you never forget your visit.",
+        "expected": "Welcome to Acme Dental, where every visit starts with a friendly smile. Our team has looked after families in this neighbourhood for more than twenty years. We offer cleanings, fillings, whitening and emergency care, all in one comfortable office. Parking is free and the waiting room has plenty of books for children. If you are nervous about the dentist, tell us and we will go slowly. Most appointments take less than an hour, and we always explain the price before we start. You can book online at any time, or call the front desk during the week. We also send a reminder the day before, so you never forget your visit.",
+        "similarity": 0.986
+      }
+    ]
+  }
+]

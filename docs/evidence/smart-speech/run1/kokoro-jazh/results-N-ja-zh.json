@@ -1,0 +1,239 @@
+{
+  "ja": {
+    "voice": "jf_alpha",
+    "line": "こんにちは、田中さん。今日は3時に東京駅で会いましょう。",
+    "voiceOptions": [
+      {
+        "value": "jf_alpha",
+        "text": "Alpha — Japanese female"
+      },
+      {
+        "value": "jf_gongitsune",
+        "text": "Gongitsune — Japanese female"
+      },
+      {
+        "value": "jf_nezumi",
+        "text": "Nezumi — Japanese female"
+      },
+      {
+        "value": "jf_tebukuro",
+        "text": "Tebukuro — Japanese female"
+      },
+      {
+        "value": "jm_kumo",
+        "text": "Kumo — Japanese male"
+      }
+    ],
+    "modelStatusBefore": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 112 MB download to this browser (93 MB voice model + 19 MB text front end: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB)), then offline · not downloaded yet",
+      "state": "not-downloaded"
+    },
+    "libraryRows": [
+      {
+        "key": "local:jf_alpha",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB) · checked by listening"
+      },
+      {
+        "key": "local:jf_gongitsune",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB) · checked by listening"
+      },
+      {
+        "key": "local:jf_nezumi",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB) · checked by listening"
+      },
+      {
+        "key": "local:jf_tebukuro",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB) · checked by listening"
+      },
+      {
+        "key": "local:jm_kumo",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB) · checked by listening"
+      }
+    ],
+    "declined": {
+      "dialogs": [
+        "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you type stays on your device. Download now?"
+      ],
+      "requestsAfterNo": 0
+    },
+    "preview": {
+      "seconds": 18.155,
+      "calls": [
+        {
+          "provider": "local",
+          "voice": "jf_alpha",
+          "language": "ja",
+          "mode": "wasm",
+          "at": 1798693441067
+        }
+      ],
+      "dialogs": [
+        "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you type stays on your device. Download now?",
+        "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+      ],
+      "firstFrontEndRequest": "http://127.0.0.1:3621/@fs/home/user/remix-new-editor/node_modules/@sglkc/kuromoji/dict/base.dat.gz?import&url"
+    },
+    "modelStatusAfter": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 112 MB download to this browser (93 MB voice model + 19 MB text front end: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB)), then offline · downloaded in this browser",
+      "state": "downloaded"
+    },
+    "previewFile": {
+      "duration": 5.44,
+      "mean": -20.7,
+      "max": -5.4
+    },
+    "mp4": {
+      "video": "h264 1080x1080",
+      "audio": "aac",
+      "duration": 8,
+      "mean": -22.8,
+      "max": -4.7
+    },
+    "whisper": [
+      {
+        "id": "ja-final",
+        "heard": "こんにちは田中さん今日は3時に東京駅で会いましょう",
+        "similarity": 1,
+        "metric": "character similarity = 1 - CER, punctuation removed, digits as numerals, Chinese script normalised to Simplified"
+      },
+      {
+        "id": "ja-preview",
+        "heard": "こんにちは田中さん。今日は3時に東京駅で会いましょう。",
+        "similarity": 1,
+        "metric": "character similarity = 1 - CER, punctuation removed, digits as numerals, Chinese script normalised to Simplified"
+      }
+    ]
+  },
+  "zh": {
+    "voice": "zm_yunxi",
+    "line": "你好，王明。今天下午3点，我们在北京火车站见面。",
+    "voiceOptions": [
+      {
+        "value": "zf_xiaobei",
+        "text": "Xiaobei — Mandarin female"
+      },
+      {
+        "value": "zf_xiaoxiao",
+        "text": "Xiaoxiao — Mandarin female"
+      },
+      {
+        "value": "zf_xiaoyi",
+        "text": "Xiaoyi — Mandarin female"
+      },
+      {
+        "value": "zm_yunjian",
+        "text": "Yunjian — Mandarin male"
+      },
+      {
+        "value": "zm_yunxi",
+        "text": "Yunxi — Mandarin male"
+      },
+      {
+        "value": "zm_yunxia",
+        "text": "Yunxia — Mandarin male"
+      },
+      {
+        "value": "zm_yunyang",
+        "text": "Yunyang — Mandarin male"
+      }
+    ],
+    "modelStatusBefore": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 98 MB download to this browser (93 MB voice model + 5 MB text front end: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB)), then offline · not downloaded yet",
+      "state": "not-downloaded"
+    },
+    "libraryRows": [
+      {
+        "key": "local:zf_xiaobei",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      },
+      {
+        "key": "local:zf_xiaoxiao",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      },
+      {
+        "key": "local:zf_xiaoyi",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      },
+      {
+        "key": "local:zm_yunjian",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      },
+      {
+        "key": "local:zm_yunxi",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      },
+      {
+        "key": "local:zm_yunxia",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      },
+      {
+        "key": "local:zm_yunyang",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB) · checked by listening"
+      }
+    ],
+    "declined": {
+      "dialogs": [
+        "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB). The text you type stays on your device. Download now?"
+      ],
+      "requestsAfterNo": 0
+    },
+    "preview": {
+      "seconds": 14.136,
+      "calls": [
+        {
+          "provider": "local",
+          "voice": "zm_yunxi",
+          "language": "zh",
+          "mode": "wasm",
+          "at": 1798693493310
+        }
+      ],
+      "dialogs": [
+        "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB). The text you type stays on your device. Download now?"
+      ],
+      "firstFrontEndRequest": "http://127.0.0.1:3621/node_modules/.vite/deps/pinyin-pro.js?v=340c5a6a"
+    },
+    "modelStatusAfter": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 98 MB download to this browser (93 MB voice model + 5 MB text front end: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB)), then offline · downloaded in this browser",
+      "state": "downloaded"
+    },
+    "previewFile": {
+      "duration": 5.365,
+      "mean": -23.2,
+      "max": -1.8
+    },
+    "mp4": {
+      "video": "h264 1080x1080",
+      "audio": "aac",
+      "duration": 8,
+      "mean": -25.1,
+      "max": -2.9
+    },
+    "whisper": [
+      {
+        "id": "zh-final",
+        "heard": "你好,王明。今天下午三点,我们在北京火车站见面。",
+        "similarity": 1,
+        "metric": "character similarity = 1 - CER, punctuation removed, digits as numerals, Chinese script normalised to Simplified"
+      },
+      {
+        "id": "zh-preview",
+        "heard": "你好,王明。今天下午三点,我们在北京火车站见面。",
+        "similarity": 1,
+        "metric": "character similarity = 1 - CER, punctuation removed, digits as numerals, Chinese script normalised to Simplified"
+      }
+    ]
+  }
+}

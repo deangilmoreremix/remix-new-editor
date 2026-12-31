@@ -1,0 +1,36 @@
+{
+  "model": "onnx-community/whisper-base_timestamped",
+  "text": " Welcome to MapleDental. Smile brighter today.",
+  "words": [
+    {
+      "word": "Welcome",
+      "startSec": 0.6,
+      "endSec": 0.94
+    },
+    {
+      "word": "to",
+      "startSec": 0.94,
+      "endSec": 1.24
+    },
+    {
+      "word": "MapleDental.",
+      "startSec": 1.24,
+      "endSec": 2.42
+    },
+    {
+      "word": "Smile",
+      "startSec": 2.92,
+      "endSec": 3.28
+    },
+    {
+      "word": "brighter",
+      "startSec": 3.28,
+      "endSec": 3.64
+    },
+    {
+      "word": "today.",
+      "startSec": 3.64,
+      "endSec": 3.8
+    }
+  ]
+}

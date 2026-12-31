@@ -1,0 +1,575 @@
+{
+  "format": "smart-speech-timing/1",
+  "text": "Smile brighter today. Only forty nine dollars a month. Book your visit today.",
+  "provider": "head",
+  "voice": "af_heart",
+  "language": "en",
+  "source": "native",
+  "aligner": "native",
+  "verified": true,
+  "confidence": 0.95,
+  "durationSec": 6.474943,
+  "speechStartSec": 0.389,
+  "speechEndSec": 6.486,
+  "words": [
+    {
+      "word": "Smile",
+      "startSec": 0.389,
+      "endSec": 0.786
+    },
+    {
+      "word": "brighter",
+      "startSec": 0.766,
+      "endSec": 1.181
+    },
+    {
+      "word": "today.",
+      "startSec": 1.161,
+      "endSec": 1.934
+    },
+    {
+      "word": "Only",
+      "startSec": 2.263,
+      "endSec": 2.66
+    },
+    {
+      "word": "forty",
+      "startSec": 2.64,
+      "endSec": 2.955
+    },
+    {
+      "word": "nine",
+      "startSec": 2.935,
+      "endSec": 3.351
+    },
+    {
+      "word": "dollars",
+      "startSec": 3.331,
+      "endSec": 3.739
+    },
+    {
+      "word": "a",
+      "startSec": 3.719,
+      "endSec": 3.822
+    },
+    {
+      "word": "month.",
+      "startSec": 3.802,
+      "endSec": 4.527
+    },
+    {
+      "word": "Book",
+      "startSec": 4.831,
+      "endSec": 5.191
+    },
+    {
+      "word": "your",
+      "startSec": 5.171,
+      "endSec": 5.421
+    },
+    {
+      "word": "visit",
+      "startSec": 5.401,
+      "endSec": 5.745
+    },
+    {
+      "word": "today.",
+      "startSec": 5.725,
+      "endSec": 6.486
+    }
+  ],
+  "sentences": [
+    {
+      "text": "Smile brighter today.",
+      "startSec": 0.389,
+      "endSec": 1.934
+    },
+    {
+      "text": "Only forty nine dollars a month.",
+      "startSec": 2.263,
+      "endSec": 4.527
+    },
+    {
+      "text": "Book your visit today.",
+      "startSec": 4.831,
+      "endSec": 6.486
+    }
+  ],
+  "phonemes": [
+    {
+      "phoneme": "s",
+      "startSec": 0.389
+    },
+    {
+      "phoneme": "m",
+      "startSec": 0.462
+    },
+    {
+      "phoneme": "I",
+      "startSec": 0.513
+    },
+    {
+      "phoneme": "l",
+      "startSec": 0.667
+    },
+    {
+      "phoneme": "b",
+      "startSec": 0.766
+    },
+    {
+      "phoneme": "ɹ",
+      "startSec": 0.805
+    },
+    {
+      "phoneme": "I",
+      "startSec": 0.838
+    },
+    {
+      "phoneme": "t",
+      "startSec": 0.955
+    },
+    {
+      "phoneme": "ɜ",
+      "startSec": 1.016
+    },
+    {
+      "phoneme": "ɹ",
+      "startSec": 1.066
+    },
+    {
+      "phoneme": "t",
+      "startSec": 1.161
+    },
+    {
+      "phoneme": "ə",
+      "startSec": 1.195
+    },
+    {
+      "phoneme": "d",
+      "startSec": 1.244
+    },
+    {
+      "phoneme": "A",
+      "startSec": 1.294
+    },
+    {
+      "phoneme": "O",
+      "startSec": 2.317
+    },
+    {
+      "phoneme": "n",
+      "startSec": 2.416
+    },
+    {
+      "phoneme": "l",
+      "startSec": 2.466
+    },
+    {
+      "phoneme": "i",
+      "startSec": 2.516
+    },
+    {
+      "phoneme": "f",
+      "startSec": 2.64
+    },
+    {
+      "phoneme": "ɔ",
+      "startSec": 2.669
+    },
+    {
+      "phoneme": "ɹ",
+      "startSec": 2.737
+    },
+    {
+      "phoneme": "t",
+      "startSec": 2.781
+    },
+    {
+      "phoneme": "i",
+      "startSec": 2.836
+    },
+    {
+      "phoneme": "n",
+      "startSec": 2.935
+    },
+    {
+      "phoneme": "I",
+      "startSec": 2.985
+    },
+    {
+      "phoneme": "n",
+      "startSec": 3.191
+    },
+    {
+      "phoneme": "d",
+      "startSec": 3.331
+    },
+    {
+      "phoneme": "ɑ",
+      "startSec": 3.374
+    },
+    {
+      "phoneme": "l",
+      "startSec": 3.481
+    },
+    {
+      "phoneme": "ɜ",
+      "startSec": 3.54
+    },
+    {
+      "phoneme": "ɹ",
+      "startSec": 3.592
+    },
+    {
+      "phoneme": "z",
+      "startSec": 3.644
+    },
+    {
+      "phoneme": "ə",
+      "startSec": 3.719
+    },
+    {
+      "phoneme": "m",
+      "startSec": 3.802
+    },
+    {
+      "phoneme": "ʌ",
+      "startSec": 3.846
+    },
+    {
+      "phoneme": "n",
+      "startSec": 3.958
+    },
+    {
+      "phoneme": "θ",
+      "startSec": 4.054
+    },
+    {
+      "phoneme": "b",
+      "startSec": 4.906
+    },
+    {
+      "phoneme": "ʊ",
+      "startSec": 4.95
+    },
+    {
+      "phoneme": "k",
+      "startSec": 5.058
+    },
+    {
+      "phoneme": "j",
+      "startSec": 5.171
+    },
+    {
+      "phoneme": "ɔ",
+      "startSec": 5.199
+    },
+    {
+      "phoneme": "ɹ",
+      "startSec": 5.3
+    },
+    {
+      "phoneme": "v",
+      "startSec": 5.401
+    },
+    {
+      "phoneme": "ɪ",
+      "startSec": 5.43
+    },
+    {
+      "phoneme": "z",
+      "startSec": 5.518
+    },
+    {
+      "phoneme": "ɪ",
+      "startSec": 5.594
+    },
+    {
+      "phoneme": "t",
+      "startSec": 5.644
+    },
+    {
+      "phoneme": "t",
+      "startSec": 5.725
+    },
+    {
+      "phoneme": "ə",
+      "startSec": 5.757
+    },
+    {
+      "phoneme": "d",
+      "startSec": 5.806
+    },
+    {
+      "phoneme": "A",
+      "startSec": 5.856
+    }
+  ],
+  "visemes": [
+    {
+      "viseme": "SS",
+      "startSec": 0.389,
+      "durSec": 0.093
+    },
+    {
+      "viseme": "PP",
+      "startSec": 0.462,
+      "durSec": 0.071
+    },
+    {
+      "viseme": "I",
+      "startSec": 0.513,
+      "durSec": 0.174
+    },
+    {
+      "viseme": "RR",
+      "startSec": 0.667,
+      "durSec": 0.069
+    },
+    {
+      "viseme": "PP",
+      "startSec": 0.766,
+      "durSec": 0.059
+    },
+    {
+      "viseme": "RR",
+      "startSec": 0.805,
+      "durSec": 0.053
+    },
+    {
+      "viseme": "I",
+      "startSec": 0.838,
+      "durSec": 0.137
+    },
+    {
+      "viseme": "DD",
+      "startSec": 0.955,
+      "durSec": 0.081
+    },
+    {
+      "viseme": "E",
+      "startSec": 1.016,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "RR",
+      "startSec": 1.066,
+      "durSec": 0.065
+    },
+    {
+      "viseme": "DD",
+      "startSec": 1.161,
+      "durSec": 0.054
+    },
+    {
+      "viseme": "E",
+      "startSec": 1.195,
+      "durSec": 0.069
+    },
+    {
+      "viseme": "DD",
+      "startSec": 1.244,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "E",
+      "startSec": 1.294,
+      "durSec": 0.448
+    },
+    {
+      "viseme": "O",
+      "startSec": 2.317,
+      "durSec": 0.119
+    },
+    {
+      "viseme": "nn",
+      "startSec": 2.416,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "RR",
+      "startSec": 2.466,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "I",
+      "startSec": 2.516,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "FF",
+      "startSec": 2.64,
+      "durSec": 0.049
+    },
+    {
+      "viseme": "O",
+      "startSec": 2.669,
+      "durSec": 0.088
+    },
+    {
+      "viseme": "RR",
+      "startSec": 2.737,
+      "durSec": 0.064
+    },
+    {
+      "viseme": "DD",
+      "startSec": 2.781,
+      "durSec": 0.075
+    },
+    {
+      "viseme": "I",
+      "startSec": 2.836,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "nn",
+      "startSec": 2.935,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "I",
+      "startSec": 2.985,
+      "durSec": 0.226
+    },
+    {
+      "viseme": "nn",
+      "startSec": 3.191,
+      "durSec": 0.102
+    },
+    {
+      "viseme": "DD",
+      "startSec": 3.331,
+      "durSec": 0.063
+    },
+    {
+      "viseme": "aa",
+      "startSec": 3.374,
+      "durSec": 0.127
+    },
+    {
+      "viseme": "RR",
+      "startSec": 3.481,
+      "durSec": 0.079
+    },
+    {
+      "viseme": "E",
+      "startSec": 3.54,
+      "durSec": 0.072
+    },
+    {
+      "viseme": "RR",
+      "startSec": 3.592,
+      "durSec": 0.072
+    },
+    {
+      "viseme": "SS",
+      "startSec": 3.644,
+      "durSec": 0.062
+    },
+    {
+      "viseme": "E",
+      "startSec": 3.719,
+      "durSec": 0.054
+    },
+    {
+      "viseme": "PP",
+      "startSec": 3.802,
+      "durSec": 0.064
+    },
+    {
+      "viseme": "aa",
+      "startSec": 3.846,
+      "durSec": 0.132
+    },
+    {
+      "viseme": "nn",
+      "startSec": 3.958,
+      "durSec": 0.116
+    },
+    {
+      "viseme": "TH",
+      "startSec": 4.054,
+      "durSec": 0.308
+    },
+    {
+      "viseme": "PP",
+      "startSec": 4.906,
+      "durSec": 0.064
+    },
+    {
+      "viseme": "U",
+      "startSec": 4.95,
+      "durSec": 0.128
+    },
+    {
+      "viseme": "kk",
+      "startSec": 5.058,
+      "durSec": 0.077
+    },
+    {
+      "viseme": "I",
+      "startSec": 5.171,
+      "durSec": 0.048
+    },
+    {
+      "viseme": "O",
+      "startSec": 5.199,
+      "durSec": 0.121
+    },
+    {
+      "viseme": "RR",
+      "startSec": 5.3,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "FF",
+      "startSec": 5.401,
+      "durSec": 0.049
+    },
+    {
+      "viseme": "I",
+      "startSec": 5.43,
+      "durSec": 0.108
+    },
+    {
+      "viseme": "SS",
+      "startSec": 5.518,
+      "durSec": 0.096
+    },
+    {
+      "viseme": "I",
+      "startSec": 5.594,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "DD",
+      "startSec": 5.644,
+      "durSec": 0.051
+    },
+    {
+      "viseme": "DD",
+      "startSec": 5.725,
+      "durSec": 0.052
+    },
+    {
+      "viseme": "E",
+      "startSec": 5.757,
+      "durSec": 0.069
+    },
+    {
+      "viseme": "DD",
+      "startSec": 5.806,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "E",
+      "startSec": 5.856,
+      "durSec": 0.449
+    }
+  ],
+  "counts": {
+    "words": 13,
+    "phonemes": 52,
+    "visemes": 52
+  }
+}

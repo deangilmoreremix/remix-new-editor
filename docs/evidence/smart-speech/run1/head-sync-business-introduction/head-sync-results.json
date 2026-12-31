@@ -1,0 +1,77 @@
+{
+  "startedAt": "2026-12-31T06:27:58.686Z",
+  "line": "Welcome to Maple Dental. Smile brighter today.",
+  "logoAdded": "no logo URL box found",
+  "layoutPicked": "true",
+  "previewSeconds": 84.273,
+  "timingWords": 7,
+  "appStatus": "Added to the audio mix as a voiceover. Fits as is (4.2 s line) in 5.0 s of room the whole video. Captions were created from the spoken words. 3 on-screen items now appear when spoken: logo at 1.00 s, businessName at 1.00 s, headline at 2.53 s.",
+  "placedByApp": {
+    "logo": 1,
+    "businessName": 1,
+    "headline": 2.53
+  },
+  "captionsOff": true,
+  "captionCues": [
+    {
+      "start": 0.36,
+      "end": 2.26,
+      "text": "Welcome to Maple Dental."
+    },
+    {
+      "start": 2.6,
+      "end": 4.24,
+      "text": "Smile brighter today."
+    }
+  ],
+  "render": {
+    "warning": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo is shown but has no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY",
+    "renderSeconds": 8.647
+  },
+  "network": {
+    "paid": []
+  },
+  "bandText": {
+    "band1": "Maple Dental"
+  },
+  "rows": [
+    {
+      "band": "band1",
+      "ocrText": "Maple Dental",
+      "layer": "businessName",
+      "phrase": "Maple Dental",
+      "region": [
+        0.019,
+        0.663,
+        0.459,
+        0.804
+      ],
+      "nativeCueStartSec": null,
+      "whisperWordStartSec": null,
+      "appPlacedAtSec": 1,
+      "measuredOnsetSec": 1.042,
+      "onsetVsNativeMs": null,
+      "onsetVsWhisperMs": null,
+      "entranceMs": 167,
+      "entranceFrames": 4,
+      "firstFramePixels": 192,
+      "steadyPixels": 722,
+      "curveAfterOnset": [
+        192,
+        333,
+        356,
+        512,
+        682,
+        718,
+        716,
+        713,
+        730,
+        713,
+        722,
+        722,
+        722,
+        722
+      ]
+    }
+  ]
+}

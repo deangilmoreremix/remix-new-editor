@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "after-delete__en",
+      "similarity": 1,
+      "expected": "Hello, welcome to Acme Dental. Your visit is confirmed.",
+      "heard": "Hello, welcome to Acme Dental. Your visit is confirmed."
+    }
+  ]
+}

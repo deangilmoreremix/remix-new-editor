@@ -1,0 +1,17 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "scene1__en",
+      "similarity": 1,
+      "expected": "Welcome to our friendly clinic.",
+      "heard": "Welcome to our friendly clinic."
+    },
+    {
+      "lang": "scene2__en",
+      "similarity": 1,
+      "expected": "Here it is: Book your visit online.",
+      "heard": "Here it is. Book your visit online."
+    }
+  ]
+}

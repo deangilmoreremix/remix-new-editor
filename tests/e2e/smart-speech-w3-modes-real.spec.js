@@ -17,6 +17,7 @@ import { openEditor, renderMp4, backToEdit, makeToneVideo } from './tln-helpers.
 const APP = process.env.APP || 'http://127.0.0.1:3421';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/modes/real');
 const ONLY = process.env.ONLY || '';
+const PROVIDER = process.env.SS_PROVIDER || 'piper'; // SS_PROVIDER=local runs the same scenarios with the Kokoro voice
 const want = (k) => !ONLY || ONLY.split(',').includes(k);
 test.setTimeout(90 * 60 * 1000);
 const T1_LINE = 'Welcome to Acme Dental. Book your visit today.';
@@ -55,6 +56,7 @@ test('MODE rows in the real Timeline Editor', async ({ browser }) => {
   await ctx.route(/huggingface\.co|cdn-lfs/, async (route) => {
     const u = route.request().url(); const f = path.join(cacheDir, Buffer.from(u).toString('base64url').slice(-120));
     console.log('[hf]', u.slice(0, 160), fs.existsSync(f + '.body') ? 'cached' : 'fetching');
+    if (PROVIDER !== 'piper' && /\.onnx(\?|$)/.test(u)) return route.continue(); // the 93 MB Kokoro model goes straight through (buffering it in a route stalls the page)
     if (fs.existsSync(f + '.body')) { const meta = JSON.parse(fs.readFileSync(f + '.meta', 'utf8')); return route.fulfill({ status: 200, headers: meta.headers, body: fs.readFileSync(f + '.body') }); }
     for (let i = 0; i < 12; i++) {
       const r = await route.fetch({ timeout: 300000 }).catch(() => null);
@@ -68,7 +70,7 @@ test('MODE rows in the real Timeline Editor', async ({ browser }) => {
   // the Piper voice download is accepted; the optional word-timing recogniser download (80 MB) is declined: the window then says the timing is estimated and nothing is trimmed by it
   page.removeAllListeners('dialog');
   let acceptTiming = false;
-  page.on('dialog', (d) => { const m = d.message(); note('dialog', m.slice(0, 110)); return /Piper|voice/i.test(m) && !/time the words|recogniser/i.test(m) ? d.accept() : (acceptTiming ? d.accept() : d.dismiss()); });
+  page.on('dialog', (d) => { const m = d.message(); note('dialog', m.slice(0, 110)); return /Piper|voice|Kokoro/i.test(m) && !/time the words|recogniser/i.test(m) ? d.accept() : (acceptTiming ? d.accept() : d.dismiss()); });
   await openEditor(page, 'MODE rows');
 
   const resetEditor = async () => {
@@ -111,7 +113,7 @@ test('MODE rows in the real Timeline Editor', async ({ browser }) => {
     await closeQa();
     await page.locator('[data-testid="overlay-lane"] button[aria-label^="Smart Speech"]').click({ timeout: 30000 });
     const modal = page.locator('.speech-modal'); await modal.waitFor({ timeout: 30000 });
-    await modal.locator('[data-provider="piper"]').click();
+    await modal.locator(`[data-provider="${PROVIDER}"]`).click();
     return modal;
   };
   const errorsOf = (modal) => modal.locator('.speech-modal__errors li:not(.is-busy)').allTextContents().catch(() => []);

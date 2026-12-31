@@ -1,0 +1,168 @@
+[
+  {
+    "t": "2026-12-31T06:22:23.383Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-31T06:22:23.596Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3621/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-31T06:22:24.386Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/455e164e-852e-4596-b2fe-b22bf79a0c44"
+  },
+  {
+    "t": "2026-12-31T06:22:24.489Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T06:22:24.742Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/ccc1bc7c-379f-405a-89a7-0442045740d3"
+  },
+  {
+    "t": "2026-12-31T06:22:25.694Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T06:22:27.728Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T06:22:28.982Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-31T06:22:29.099Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-31T06:22:29.146Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3621/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-31T06:22:29.410Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-31T06:22:30.977Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T06:22:31.940Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T06:22:32.636Z",
+    "k": "dialog",
+    "v": "The multilingual voice needs a one-time 398 MB download (Supertonic 3, OpenRAIL-M licence) to this browser. The text you type stays on your "
+  },
+  {
+    "t": "2026-12-31T06:22:32.646Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3621/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T06:22:44.775Z",
+    "k": "window quality check",
+    "v": {
+      "qa": [
+        {
+          "id": "timing",
+          "cls": "is-not-checked",
+          "text": "– Word timing is measured. No timing is available for this line, so captions and visual cues will not be synchronised."
+        }
+      ],
+      "paid": "warn"
+    }
+  },
+  {
+    "t": "2026-12-31T06:24:15.012Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-31T06:24:15.036Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3621/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T06:24:22.456Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-31T06:24:22.683Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/939a279adb1992e1632b4bc12c4e net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T06:24:23.839Z",
+    "k": "caption lines",
+    "v": [
+      "Merhaba Anna toplantı 3 dakika sonra başlıyor",
+      "Hazır mısın"
+    ]
+  },
+  {
+    "t": "2026-12-31T06:24:24.736Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T06:24:25.599Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/dfee2d48-1fe4-47ae-8897-32b64728b693"
+  },
+  {
+    "t": "2026-12-31T06:24:25.791Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3621/ffbc1c87-e74d-4f4a-a929-1e3ed83a0b1c"
+  },
+  {
+    "t": "2026-12-31T06:24:27.333Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3621/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T06:24:31.256Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3621/ffbc1c87-e74d-4f4a-a929-1e3ed83a0b1c"
+  },
+  {
+    "t": "2026-12-31T06:24:31.324Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3621/dfee2d48-1fe4-47ae-8897-32b64728b693"
+  },
+  {
+    "t": "2026-12-31T06:24:31.336Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3621/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-31T06:24:35.559Z",
+    "k": "result",
+    "v": {
+      "whisper": 0.98,
+      "ocrRecall": 1,
+      "mp4": {
+        "video": "h264 1080x1080",
+        "audio": "aac",
+        "duration": 8,
+        "meanDb": -27.3,
+        "maxDb": -7.8
+      }
+    }
+  }
+]
