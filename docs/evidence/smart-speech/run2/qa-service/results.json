@@ -1,0 +1,460 @@
+{
+  "line": "Hi Sarah, welcome to Green Spa. Our massage is gentle and quick. Schedule your appointment today.",
+  "results": {
+    "listenNote": "Listened: the recogniser wrote \"Hi Sarah, welcome to Green Spa. Our massage is gentle and quick. Should you your…\". The result is in the list above.",
+    "good": {
+      "contact": {
+        "id": "qa-svc-good",
+        "first": "Sarah",
+        "business": "Green Spa",
+        "service": "Massage"
+      },
+      "summary": "18 passed · 2 to look at · 1 to listen to or read",
+      "relevant": [
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Green Spa\" is in the video text or speech."
+        },
+        {
+          "id": "recipientName",
+          "status": "pass",
+          "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        },
+        {
+          "id": "personalizedContent",
+          "status": "pass",
+          "text": "Personalized content is in the video. 3 project details (name, business, service) appear in an overlay, script or caption."
+        },
+        {
+          "id": "heard-agree-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Heard by an independent listener. The recogniser matched 94% of the words in the script (15 of 16)."
+        },
+        {
+          "id": "say-name-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the name. \"Sarah\" was heard in the audio."
+        },
+        {
+          "id": "say-business-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the business name. \"Green Spa\" was heard in the audio."
+        },
+        {
+          "id": "say-service-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the service. \"Massage\" was heard in the audio."
+        }
+      ],
+      "all": [
+        {
+          "id": "heard-extra-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "warn",
+          "text": "!Voiceover: No unexpected words. Words that are not in the script were heard: \"should you\".Listen to the line; speak it again if the voice added or changed words.Open Smart Speech"
+        },
+        {
+          "id": "paid",
+          "status": "warn",
+          "text": "!No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation.Use the free local voice, timing and translation to avoid charges."
+        },
+        {
+          "id": "heard-missing-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "review",
+          "text": "?Voiceover: No words missing. 1 word in the script were not heard: \"schedule\".Listen to the line; speak it again if words are skipped.Open Smart Speech"
+        },
+        {
+          "id": "tokens",
+          "status": "pass",
+          "text": "Personalization filled in. No {{tokens}} in 1 text (overlays, scripts, captions)."
+        },
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Green Spa\" is in the video text or speech."
+        },
+        {
+          "id": "recipientName",
+          "status": "pass",
+          "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        },
+        {
+          "id": "personalizedContent",
+          "status": "pass",
+          "text": "Personalized content is in the video. 3 project details (name, business, service) appear in an overlay, script or caption."
+        },
+        {
+          "id": "images",
+          "status": "pass",
+          "text": "Pictures are present. No picture layers are shown in this video."
+        },
+        {
+          "id": "media",
+          "status": "pass",
+          "text": "Video and picture files. 2 files can be read."
+        },
+        {
+          "id": "silent-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: not silent. Level 0.146 (RMS), peak 0.79."
+        },
+        {
+          "id": "overlap",
+          "status": "pass",
+          "text": "No overlapping narration. Fewer than two voiceovers."
+        },
+        {
+          "id": "heard-agree-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Heard by an independent listener. The recogniser matched 94% of the words in the script (15 of 16)."
+        },
+        {
+          "id": "heard-repeat-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: No repeated words. No word was heard twice in a row."
+        },
+        {
+          "id": "say-name-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the name. \"Sarah\" was heard in the audio."
+        },
+        {
+          "id": "say-business-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the business name. \"Green Spa\" was heard in the audio."
+        },
+        {
+          "id": "say-service-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the service. \"Massage\" was heard in the audio."
+        },
+        {
+          "id": "heard-language-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Spoken in the right language. The words heard look like en."
+        },
+        {
+          "id": "timing",
+          "status": "pass",
+          "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.87."
+        },
+        {
+          "id": "overflow",
+          "status": "pass",
+          "text": "Voiceover: Speech fits its scene. Ends at 6.40 s of 12.50 s."
+        },
+        {
+          "id": "lang-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: written in English. The script uses the writing system of English."
+        }
+      ]
+    },
+    "missing": {
+      "contact": {
+        "id": "qa-svc-missing",
+        "first": "Sarah",
+        "business": "Green Spa",
+        "service": "Facial"
+      },
+      "summary": "16 passed · 3 to look at · 1 to listen to or read",
+      "relevant": [
+        {
+          "id": "personalizedContent",
+          "status": "warn",
+          "text": "!Personalized content is in the video. the service \"Facial\" is in the project details but not in any overlay, script or caption.Add it to a text layer or the spoken line, or clear the detail if this video does not use it."
+        },
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Green Spa\" is in the video text or speech."
+        },
+        {
+          "id": "recipientName",
+          "status": "pass",
+          "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        },
+        {
+          "id": "heard-agree-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Heard by an independent listener. The recogniser matched 94% of the words in the script (15 of 16)."
+        },
+        {
+          "id": "say-name-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the name. \"Sarah\" was heard in the audio."
+        },
+        {
+          "id": "say-business-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the business name. \"Green Spa\" was heard in the audio."
+        }
+      ],
+      "all": [
+        {
+          "id": "personalizedContent",
+          "status": "warn",
+          "text": "!Personalized content is in the video. the service \"Facial\" is in the project details but not in any overlay, script or caption.Add it to a text layer or the spoken line, or clear the detail if this video does not use it."
+        },
+        {
+          "id": "heard-extra-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "warn",
+          "text": "!Voiceover: No unexpected words. Words that are not in the script were heard: \"should you\".Listen to the line; speak it again if the voice added or changed words.Open Smart Speech"
+        },
+        {
+          "id": "paid",
+          "status": "warn",
+          "text": "!No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation.Use the free local voice, timing and translation to avoid charges."
+        },
+        {
+          "id": "heard-missing-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "review",
+          "text": "?Voiceover: No words missing. 1 word in the script were not heard: \"schedule\".Listen to the line; speak it again if words are skipped.Open Smart Speech"
+        },
+        {
+          "id": "tokens",
+          "status": "pass",
+          "text": "Personalization filled in. No {{tokens}} in 1 text (overlays, scripts, captions)."
+        },
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Green Spa\" is in the video text or speech."
+        },
+        {
+          "id": "recipientName",
+          "status": "pass",
+          "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        },
+        {
+          "id": "images",
+          "status": "pass",
+          "text": "Pictures are present. No picture layers are shown in this video."
+        },
+        {
+          "id": "media",
+          "status": "pass",
+          "text": "Video and picture files. 2 files can be read."
+        },
+        {
+          "id": "silent-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: not silent. Level 0.146 (RMS), peak 0.79."
+        },
+        {
+          "id": "overlap",
+          "status": "pass",
+          "text": "No overlapping narration. Fewer than two voiceovers."
+        },
+        {
+          "id": "heard-agree-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Heard by an independent listener. The recogniser matched 94% of the words in the script (15 of 16)."
+        },
+        {
+          "id": "heard-repeat-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: No repeated words. No word was heard twice in a row."
+        },
+        {
+          "id": "say-name-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the name. \"Sarah\" was heard in the audio."
+        },
+        {
+          "id": "say-business-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the business name. \"Green Spa\" was heard in the audio."
+        },
+        {
+          "id": "heard-language-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Spoken in the right language. The words heard look like en."
+        },
+        {
+          "id": "timing",
+          "status": "pass",
+          "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.87."
+        },
+        {
+          "id": "overflow",
+          "status": "pass",
+          "text": "Voiceover: Speech fits its scene. Ends at 6.40 s of 12.50 s."
+        },
+        {
+          "id": "lang-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: written in English. The script uses the writing system of English."
+        }
+      ]
+    },
+    "none": {
+      "contact": {
+        "id": "qa-svc-none",
+        "first": "Sarah",
+        "business": "Green Spa",
+        "service": ""
+      },
+      "summary": "17 passed · 2 to look at · 1 to listen to or read",
+      "relevant": [
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Green Spa\" is in the video text or speech."
+        },
+        {
+          "id": "recipientName",
+          "status": "pass",
+          "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        },
+        {
+          "id": "personalizedContent",
+          "status": "pass",
+          "text": "Personalized content is in the video. 2 project details (name, business) appear in an overlay, script or caption."
+        },
+        {
+          "id": "heard-agree-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Heard by an independent listener. The recogniser matched 94% of the words in the script (15 of 16)."
+        },
+        {
+          "id": "say-name-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the name. \"Sarah\" was heard in the audio."
+        },
+        {
+          "id": "say-business-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the business name. \"Green Spa\" was heard in the audio."
+        }
+      ],
+      "all": [
+        {
+          "id": "heard-extra-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "warn",
+          "text": "!Voiceover: No unexpected words. Words that are not in the script were heard: \"should you\".Listen to the line; speak it again if the voice added or changed words.Open Smart Speech"
+        },
+        {
+          "id": "paid",
+          "status": "warn",
+          "text": "!No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation.Use the free local voice, timing and translation to avoid charges."
+        },
+        {
+          "id": "heard-missing-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "review",
+          "text": "?Voiceover: No words missing. 1 word in the script were not heard: \"schedule\".Listen to the line; speak it again if words are skipped.Open Smart Speech"
+        },
+        {
+          "id": "tokens",
+          "status": "pass",
+          "text": "Personalization filled in. No {{tokens}} in 1 text (overlays, scripts, captions)."
+        },
+        {
+          "id": "recipientBusiness",
+          "status": "pass",
+          "text": "Business name appears. \"Green Spa\" is in the video text or speech."
+        },
+        {
+          "id": "recipientName",
+          "status": "pass",
+          "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "pass",
+          "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+        },
+        {
+          "id": "personalizedContent",
+          "status": "pass",
+          "text": "Personalized content is in the video. 2 project details (name, business) appear in an overlay, script or caption."
+        },
+        {
+          "id": "images",
+          "status": "pass",
+          "text": "Pictures are present. No picture layers are shown in this video."
+        },
+        {
+          "id": "media",
+          "status": "pass",
+          "text": "Video and picture files. 2 files can be read."
+        },
+        {
+          "id": "silent-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: not silent. Level 0.146 (RMS), peak 0.79."
+        },
+        {
+          "id": "overlap",
+          "status": "pass",
+          "text": "No overlapping narration. Fewer than two voiceovers."
+        },
+        {
+          "id": "heard-agree-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Heard by an independent listener. The recogniser matched 94% of the words in the script (15 of 16)."
+        },
+        {
+          "id": "heard-repeat-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: No repeated words. No word was heard twice in a row."
+        },
+        {
+          "id": "say-name-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the name. \"Sarah\" was heard in the audio."
+        },
+        {
+          "id": "say-business-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Says the business name. \"Green Spa\" was heard in the audio."
+        },
+        {
+          "id": "heard-language-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: Spoken in the right language. The words heard look like en."
+        },
+        {
+          "id": "timing",
+          "status": "pass",
+          "text": "Voiceover: Word timing is measured. Source: transcribed, confidence 0.87."
+        },
+        {
+          "id": "overflow",
+          "status": "pass",
+          "text": "Voiceover: Speech fits its scene. Ends at 6.40 s of 12.50 s."
+        },
+        {
+          "id": "lang-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+          "status": "pass",
+          "text": "Voiceover: written in English. The script uses the writing system of English."
+        }
+      ]
+    }
+  }
+}

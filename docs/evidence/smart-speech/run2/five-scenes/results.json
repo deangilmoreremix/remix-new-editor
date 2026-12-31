@@ -1,0 +1,100 @@
+{
+  "scenesFound": [
+    "Scene 1 · 0:00.0–0:03.8 · 3.8s · unknown · silent Cut confidence: High (100%) Narration: Quiet opening: a good place to introduce the business. From the busines",
+    "Scene 2 · 0:03.8–0:07.8 · 4.0s · unknown · silent Cut confidence: High (100%) Narration: No sound in this scene, so narration will not clash with anything. Noth",
+    "Scene 3 · 0:07.8–0:11.8 · 4.0s · unknown · silent Cut confidence: High (100%) Narration: No sound in this scene, so narration will not clash with anything. Noth",
+    "Scene 4 · 0:11.8–0:15.8 · 4.0s · unknown · silent Cut confidence: High (100%) Narration: No sound in this scene, so narration will not clash with anything. Noth",
+    "Scene 5 · 0:15.8–0:20.0 · 4.3s · unknown · silent Cut confidence: High (100%) Narration: Quiet ending: a good place for the call to action. Nothing was found in"
+  ],
+  "bounds": [
+    [
+      0,
+      3.8
+    ],
+    [
+      3.8,
+      7.8
+    ],
+    [
+      7.8,
+      11.8
+    ],
+    [
+      11.8,
+      15.8
+    ],
+    [
+      15.8,
+      20
+    ]
+  ],
+  "status": "Added to the audio mix as a voiceover. The video was made 14.77 s longer so the whole line is heard (the generated speech is 19.75 s long). Removed 3.73s of silence. Speed 1.25x (limit 1.25x). Stretched 1.25x with the pitch kept (limit 1.25x). Stretched 1.25x with the pitch kept (limit 1.25x). Narration is 14.75s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 14.8s longer (the length is fixed now). Or shorten the line by about 75% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. Scenes: sentence 1 in scene 1 (runs across scene 1 and scene 2), sentence 2 in scene 2 (runs across scene 2 and scene 3), sentence 3 in scene 3 (runs across scene 3 and scene 4), sentence 4 in scene 4 (runs across scene 4 and scene 5), sentence 5 in scene 5; “Acme Dental” in scene 1. Captions were created from the spoken words. 2 on-screen items now appear when spoken: logo at 0.53 s, businessName at 0.53 s.",
+  "trackStartSec": 0,
+  "rows": [
+    {
+      "sentence": 1,
+      "text": "Welcome to Acme Dental, your friendly local clinic, where every visit starts with a warm hello.",
+      "startSec": 0.26,
+      "endSec": 4.24,
+      "expectedScene": 1,
+      "bestShare": 0.89,
+      "acceptableScenes": [
+        "scene-1"
+      ],
+      "app": "scene-1",
+      "appText": "Sentence 1 (“Welcome to Acme Dental your friendly local clini…”, 0.27 s to 4.38 s) is heard in scene 1; it runs across scene 1 and scene 2."
+    },
+    {
+      "sentence": 2,
+      "text": "Our teeth whitening makes your smile noticeably brighter in just one comfortable visit.",
+      "startSec": 4.48,
+      "endSec": 7.84,
+      "expectedScene": 2,
+      "bestShare": 0.99,
+      "acceptableScenes": [
+        "scene-2"
+      ],
+      "app": "scene-2",
+      "appText": "Sentence 2 (“Our teeth whitening makes your smile noticeably …”, 4.48 s to 7.97 s) is heard in scene 2; it runs across scene 2 and scene 3."
+    },
+    {
+      "sentence": 3,
+      "text": "We also straighten teeth with modern clear braces that nobody notices from across the room.",
+      "startSec": 8.02,
+      "endSec": 11.76,
+      "expectedScene": 3,
+      "bestShare": 1,
+      "acceptableScenes": [
+        "scene-3"
+      ],
+      "app": "scene-3",
+      "appText": "Sentence 3 (“We also straighten teeth with modern clear brace…”, 8.03 s to 11.90 s) is heard in scene 3; it runs across scene 3 and scene 4."
+    },
+    {
+      "sentence": 4,
+      "text": "Missing a tooth, then ask us about our strong dental implants, built to last for many years.",
+      "startSec": 12,
+      "endSec": 16.08,
+      "expectedScene": 4,
+      "bestShare": 0.93,
+      "acceptableScenes": [
+        "scene-4"
+      ],
+      "app": "scene-4",
+      "appText": "Sentence 4 (“Missing a tooth then ask us about our strong den…”, 12.02 s to 16.18 s) is heard in scene 4; it runs across scene 4 and scene 5."
+    },
+    {
+      "sentence": 5,
+      "text": "Contact us today to book your visit, and we will find a time that suits you this week.",
+      "startSec": 16.36,
+      "endSec": 19.6,
+      "expectedScene": 5,
+      "bestShare": 1,
+      "acceptableScenes": [
+        "scene-5"
+      ],
+      "app": "scene-5",
+      "appText": "Sentence 5 (“Contact us today to book your visit and we will …”, 16.37 s to 19.65 s) is heard in scene 5."
+    }
+  ]
+}

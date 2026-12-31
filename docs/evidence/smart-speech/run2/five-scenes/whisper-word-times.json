@@ -1,0 +1,395 @@
+{
+  "transcript": " Welcome to Accadental, your friendly local clinic, where every visit starts with a warm hello. Our teeth whitening makes your smile noticeably brighter in just one comfortable visit. We also straighten teeth with modern tear braces that nobody notices from across the room. Missing a tooth, then ask us about our strong dental implants built to last for many years. Contact us today to book your visit and we will find a time that suits you this week.",
+  "words": [
+    {
+      "word": "Welcome",
+      "startSec": 0.26,
+      "endSec": 0.5
+    },
+    {
+      "word": "to",
+      "startSec": 0.5,
+      "endSec": 0.64
+    },
+    {
+      "word": "Accadental,",
+      "startSec": 0.64,
+      "endSec": 1.22
+    },
+    {
+      "word": "your",
+      "startSec": 1.28,
+      "endSec": 1.52
+    },
+    {
+      "word": "friendly",
+      "startSec": 1.52,
+      "endSec": 1.86
+    },
+    {
+      "word": "local",
+      "startSec": 1.86,
+      "endSec": 2.16
+    },
+    {
+      "word": "clinic,",
+      "startSec": 2.16,
+      "endSec": 2.38
+    },
+    {
+      "word": "where",
+      "startSec": 2.48,
+      "endSec": 2.78
+    },
+    {
+      "word": "every",
+      "startSec": 2.78,
+      "endSec": 3.02
+    },
+    {
+      "word": "visit",
+      "startSec": 3.02,
+      "endSec": 3.32
+    },
+    {
+      "word": "starts",
+      "startSec": 3.32,
+      "endSec": 3.54
+    },
+    {
+      "word": "with",
+      "startSec": 3.54,
+      "endSec": 3.66
+    },
+    {
+      "word": "a",
+      "startSec": 3.66,
+      "endSec": 3.84
+    },
+    {
+      "word": "warm",
+      "startSec": 3.84,
+      "endSec": 4.14
+    },
+    {
+      "word": "hello.",
+      "startSec": 4.14,
+      "endSec": 4.24
+    },
+    {
+      "word": "Our",
+      "startSec": 4.48,
+      "endSec": 4.68
+    },
+    {
+      "word": "teeth",
+      "startSec": 4.68,
+      "endSec": 4.86
+    },
+    {
+      "word": "whitening",
+      "startSec": 4.86,
+      "endSec": 5.22
+    },
+    {
+      "word": "makes",
+      "startSec": 5.22,
+      "endSec": 5.44
+    },
+    {
+      "word": "your",
+      "startSec": 5.44,
+      "endSec": 5.7
+    },
+    {
+      "word": "smile",
+      "startSec": 5.7,
+      "endSec": 6
+    },
+    {
+      "word": "noticeably",
+      "startSec": 6,
+      "endSec": 6.42
+    },
+    {
+      "word": "brighter",
+      "startSec": 6.42,
+      "endSec": 6.64
+    },
+    {
+      "word": "in",
+      "startSec": 6.64,
+      "endSec": 6.78
+    },
+    {
+      "word": "just",
+      "startSec": 6.78,
+      "endSec": 7
+    },
+    {
+      "word": "one",
+      "startSec": 7,
+      "endSec": 7.34
+    },
+    {
+      "word": "comfortable",
+      "startSec": 7.34,
+      "endSec": 7.74
+    },
+    {
+      "word": "visit.",
+      "startSec": 7.74,
+      "endSec": 7.84
+    },
+    {
+      "word": "We",
+      "startSec": 8.02,
+      "endSec": 8.3
+    },
+    {
+      "word": "also",
+      "startSec": 8.3,
+      "endSec": 8.56
+    },
+    {
+      "word": "straighten",
+      "startSec": 8.56,
+      "endSec": 8.9
+    },
+    {
+      "word": "teeth",
+      "startSec": 8.9,
+      "endSec": 9.08
+    },
+    {
+      "word": "with",
+      "startSec": 9.08,
+      "endSec": 9.32
+    },
+    {
+      "word": "modern",
+      "startSec": 9.32,
+      "endSec": 9.56
+    },
+    {
+      "word": "tear",
+      "startSec": 9.56,
+      "endSec": 9.88
+    },
+    {
+      "word": "braces",
+      "startSec": 9.88,
+      "endSec": 10.1
+    },
+    {
+      "word": "that",
+      "startSec": 10.1,
+      "endSec": 10.38
+    },
+    {
+      "word": "nobody",
+      "startSec": 10.38,
+      "endSec": 10.78
+    },
+    {
+      "word": "notices",
+      "startSec": 10.78,
+      "endSec": 11.02
+    },
+    {
+      "word": "from",
+      "startSec": 11.02,
+      "endSec": 11.26
+    },
+    {
+      "word": "across",
+      "startSec": 11.26,
+      "endSec": 11.44
+    },
+    {
+      "word": "the",
+      "startSec": 11.44,
+      "endSec": 11.62
+    },
+    {
+      "word": "room.",
+      "startSec": 11.62,
+      "endSec": 11.76
+    },
+    {
+      "word": "Missing",
+      "startSec": 12,
+      "endSec": 12.2
+    },
+    {
+      "word": "a",
+      "startSec": 12.2,
+      "endSec": 12.38
+    },
+    {
+      "word": "tooth,",
+      "startSec": 12.38,
+      "endSec": 12.62
+    },
+    {
+      "word": "then",
+      "startSec": 12.74,
+      "endSec": 13
+    },
+    {
+      "word": "ask",
+      "startSec": 13,
+      "endSec": 13.16
+    },
+    {
+      "word": "us",
+      "startSec": 13.16,
+      "endSec": 13.38
+    },
+    {
+      "word": "about",
+      "startSec": 13.38,
+      "endSec": 13.62
+    },
+    {
+      "word": "our",
+      "startSec": 13.62,
+      "endSec": 13.88
+    },
+    {
+      "word": "strong",
+      "startSec": 13.88,
+      "endSec": 14.14
+    },
+    {
+      "word": "dental",
+      "startSec": 14.14,
+      "endSec": 14.58
+    },
+    {
+      "word": "implants",
+      "startSec": 14.58,
+      "endSec": 14.88
+    },
+    {
+      "word": "built",
+      "startSec": 14.88,
+      "endSec": 15.08
+    },
+    {
+      "word": "to",
+      "startSec": 15.08,
+      "endSec": 15.24
+    },
+    {
+      "word": "last",
+      "startSec": 15.24,
+      "endSec": 15.48
+    },
+    {
+      "word": "for",
+      "startSec": 15.48,
+      "endSec": 15.64
+    },
+    {
+      "word": "many",
+      "startSec": 15.64,
+      "endSec": 15.94
+    },
+    {
+      "word": "years.",
+      "startSec": 15.94,
+      "endSec": 16.08
+    },
+    {
+      "word": "Contact",
+      "startSec": 16.36,
+      "endSec": 16.64
+    },
+    {
+      "word": "us",
+      "startSec": 16.64,
+      "endSec": 16.86
+    },
+    {
+      "word": "today",
+      "startSec": 16.86,
+      "endSec": 17
+    },
+    {
+      "word": "to",
+      "startSec": 17,
+      "endSec": 17.12
+    },
+    {
+      "word": "book",
+      "startSec": 17.12,
+      "endSec": 17.34
+    },
+    {
+      "word": "your",
+      "startSec": 17.34,
+      "endSec": 17.62
+    },
+    {
+      "word": "visit",
+      "startSec": 17.62,
+      "endSec": 17.88
+    },
+    {
+      "word": "and",
+      "startSec": 17.88,
+      "endSec": 18.04
+    },
+    {
+      "word": "we",
+      "startSec": 18.04,
+      "endSec": 18.12
+    },
+    {
+      "word": "will",
+      "startSec": 18.12,
+      "endSec": 18.34
+    },
+    {
+      "word": "find",
+      "startSec": 18.34,
+      "endSec": 18.46
+    },
+    {
+      "word": "a",
+      "startSec": 18.46,
+      "endSec": 18.64
+    },
+    {
+      "word": "time",
+      "startSec": 18.64,
+      "endSec": 18.78
+    },
+    {
+      "word": "that",
+      "startSec": 18.78,
+      "endSec": 18.94
+    },
+    {
+      "word": "suits",
+      "startSec": 18.94,
+      "endSec": 19.18
+    },
+    {
+      "word": "you",
+      "startSec": 19.18,
+      "endSec": 19.34
+    },
+    {
+      "word": "this",
+      "startSec": 19.34,
+      "endSec": 19.5
+    },
+    {
+      "word": "week.",
+      "startSec": 19.5,
+      "endSec": 19.6
+    }
+  ]
+}

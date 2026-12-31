@@ -21,6 +21,6 @@ const asr = await pipeline('automatic-speech-recognition', process.env.CUE_WHISP
 const res = await asr(samples, { return_timestamps: 'word', language, task: 'transcribe' });
 await asr.dispose?.();
 const words = (res.chunks || []).map((c) => ({ word: c.text.trim(), startSec: c.timestamp[0], endSec: c.timestamp[1] }));
-fs.writeFileSync(out, JSON.stringify({ model: process.env.CUE_WHISPER || 'onnx-community/whisper-base_timestamped', text: res.text, words }, null, 2));
+fs.writeFileSync(out, JSON.stringify({ model: process.env.CUE_WHISPER || "onnx-community/whisper-base_timestamped", text: res.text, transcript: res.text, words }, null, 2));
 fs.rmSync(path.dirname(wav), { recursive: true, force: true });
 console.log(JSON.stringify({ words: words.length, text: res.text }));

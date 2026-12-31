@@ -1,0 +1,184 @@
+[
+  {
+    "t": "2026-12-31T05:25:49.931Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-31T05:25:50.249Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3631/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-31T05:25:51.052Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:25:51.060Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3631/5c853380-0095-4859-be4a-bf8b79894afd"
+  },
+  {
+    "t": "2026-12-31T05:25:51.484Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3631/6e12dc2e-7c51-4298-8c6a-cccd4c30a61d"
+  },
+  {
+    "t": "2026-12-31T05:25:52.241Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:25:54.278Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:25:55.664Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3631/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-31T05:25:55.770Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3631/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-31T05:25:55.821Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3631/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-31T05:25:56.057Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-31T05:25:57.617Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3631/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T05:25:58.461Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:25:59.062Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-31T05:25:59.084Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3631/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T05:26:05.429Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-31T05:26:05.669Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3631/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T05:26:45.447Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-31T05:26:45.690Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd2eq/3966746f2be70ea9cbaa9c70f2ea net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T05:26:47.222Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3631/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T05:26:51.731Z",
+    "k": "measured by Whisper",
+    "v": {
+      "source": "transcribed",
+      "words": "Welcome:0.301 to:0.584 Acme:0.726 Dental:1.08 We:1.576 whiten:1.753 teeth:2.172 gently:2.532 and:2.797 safely:3.205 Book:3.576 a:3.683 free:3.895 visit:4.161 this:4.497 week:4.834",
+      "n": 16
+    }
+  },
+  {
+    "t": "2026-12-31T05:26:53.505Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3631/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T05:26:54.894Z",
+    "k": "dialog",
+    "v": "To measure the words again, the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. The audio stays on this dev"
+  },
+  {
+    "t": "2026-12-31T05:26:55.347Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3631/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T05:27:00.446Z",
+    "k": "after \"Measure words again\" with approved timing",
+    "v": {
+      "words": "Welcome:0.701 to:0.984 Acme:1.126 Dental:1.48 We:1.976 whiten:2.153 teeth:2.572 gently:2.932 and:3.197 safely:3.605 Book:3.976 a:4.083 free:4.295 visit:4.561 this:4.897 week:5.234",
+      "note": "The approved timing was kept; the new measurement was not applied. Remove the approval to measure again.",
+      "approvedStill": "true"
+    }
+  },
+  {
+    "t": "2026-12-31T05:27:01.596Z",
+    "k": "dialog",
+    "v": "To measure the words again, the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. The audio stays on this dev"
+  },
+  {
+    "t": "2026-12-31T05:27:02.364Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3631/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T05:27:07.375Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3631/api/personalization/project"
+  },
+  {
+    "t": "2026-12-31T05:27:09.141Z",
+    "k": "after \"Measure words again\" without approval",
+    "v": {
+      "words": "Welcome:0.3 to:0.58 Acme:0.72 Dental:1.02 We:1.56 whiten:1.74 teeth:2.192 gently:2.58 and:2.8 safely:3.24 Book:3.6 a:3.68 free:3.88 visit:4.16 this:4.48 week:4.8",
+      "note": "Measured again (transcribed, confidence 0.81): the words now follow the new measurement. Use \"Make captions from the speech\" to move the captions with them.",
+      "firstWordVsApproved": -0.401,
+      "firstWordVsFirstMeasurement": -0.001
+    }
+  },
+  {
+    "t": "2026-12-31T05:27:09.312Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3631/6e12dc2e-7c51-4298-8c6a-cccd4c30a61d"
+  },
+  {
+    "t": "2026-12-31T05:27:09.313Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3631/src/features/personalization/shared/personalizat"
+  },
+  {
+    "t": "2026-12-31T05:27:09.313Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3631/src/lib/captionStudio/transcribe.worker.js?worke"
+  },
+  {
+    "t": "2026-12-31T05:27:09.313Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3631/5c853380-0095-4859-be4a-bf8b79894afd"
+  },
+  {
+    "t": "2026-12-31T05:27:09.313Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3631/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+  }
+]
