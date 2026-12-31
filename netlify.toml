@@ -376,6 +376,43 @@
     # at https://smartsales.smartvid.app.
     Permissions-Policy = "camera=(self), microphone=(self \"https://agentsdr.smartvid.app\" \"https://smartsales.smartvid.app\" \"https://smartvideo-smartsales-ai-4b15d30-latest-8080.app.beam.cloud\")"
 
+# SmartDrama (the SmartDrama menu entry): the studio's web app is built by go.smartvid.app and served here from this origin, so its
+# frame uses this site's Clerk session. The other rules are addresses its backend (the shared Beam Pod) hands out relative to the page.
+[[redirects]]
+  from = "/smartdrama-app"
+  to = "https://go.smartvid.app/smartdrama-app/"
+  status = 200
+
+[[redirects]]
+  from = "/smartdrama-app/*"
+  to = "https://go.smartvid.app/smartdrama-app/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/profile/*"
+  to = "https://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud/profile/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/aid/storyboard/img/*"
+  to = "https://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud/profile/aid/storyboard/img/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/aid/style/sample/*"
+  to = "https://smartvideo-microdrama-d41928b-latest-8000.app.beam.cloud/profile/aid/style/sample/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/brand-icons/*"
+  to = "https://go.smartvid.app/smartdrama-app/brand-icons/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/default-avatars/*"
+  to = "https://go.smartvid.app/smartdrama-app/default-avatars/:splat"
+  status = 200
+
 # Ensure the SPA fallback only fires when no file matches.
 # Netlify's default redirect behavior already skips existing files.
 # We list the auth routes explicitly to eliminate any ambiguity
