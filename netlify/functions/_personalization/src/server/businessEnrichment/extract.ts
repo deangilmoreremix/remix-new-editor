@@ -16,10 +16,11 @@ export interface PageExtraction {
   openGraph: Record<string, string>
 }
 
+// A local part may start with "_", "+", "-" or "%" (matched before) but never with ".", and never in the middle of a longer token.
 // An address is only taken when it stands alone: no address character right before it and no letter, digit, "_" or "-" right after the TLD.
 // Without that the greedy TLD swallowed a neighbouring word ("contact iana@iana.org" + "postal" read as contactiana@iana.orgpostal).
 // An apostrophe right before it is a quote mark ('info@acme.com') unless it follows a name character (O'brien@...).
-const EMAIL_RE = /(?<![\p{L}\p{N}_.%+-]|[\p{L}\p{N}_.%+-]')[a-z0-9_][a-z0-9._%+'-]{0,63}@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,24}(?![\p{L}\p{N}_@-])/giu
+const EMAIL_RE = /(?<![\p{L}\p{N}_.%+-]|[\p{L}\p{N}_.%+-]')[a-z0-9_+%-][a-z0-9._%+'-]{0,63}@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,24}(?![\p{L}\p{N}_@-])/giu
 const JUNK_EMAIL = /(@(example|domain|email|test|yourdomain|sentry|wixpress|sentry-next)\.|\.(png|jpe?g|gif|webp|svg|css|js)$|^(user|name|you|your|email|test)@|u003e)/i
 const PHONE_RE = /(?:\+?1[\s.\-]?)?\(?(?<![\d])\b[2-9]\d{2}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}(?!\d)\b/g
 
@@ -91,7 +92,8 @@ export function decodeCloudflareEmail(hex: string): string | null {
  *  too: "name [at] example.com" is left alone, because nothing on the page says where the name ends and the sentence goes on. */
 export function decodeTextObfuscation(text: string): string[] {
   // Labels after the last [dot] may be written out ("acme [dot] com.au"): they are kept, and a match that stops short of one is refused.
-  const OBF = /([a-z0-9][a-z0-9._%+'-]{0,63})\s*[\[\(\{]\s*at\s*[\]\)\}]\s*((?:[a-z0-9-]+\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*)+[a-z]{2,24}(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*)(?![\p{L}\p{N}_-]|\.[\p{L}\p{N}])/giu
+  // Same start rule as EMAIL_RE: the whole local part is kept ("_sales [at] ..." is "_sales@..."), and a token that cannot be taken whole is refused.
+  const OBF = /(?<![\p{L}\p{N}_.%+-]|[\p{L}\p{N}_.%+-]')([a-z0-9_+%-][a-z0-9._%+'-]{0,63})\s*[\[\(\{]\s*at\s*[\]\)\}]\s*((?:[a-z0-9-]+\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*)+[a-z]{2,24}(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*)(?![\p{L}\p{N}_-]|\.[\p{L}\p{N}])/giu
   const out: string[] = []
   for (const m of text.matchAll(OBF)) {
     const addr = `${m[1]}@${m[2].replace(/\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*/gi, '.')}`

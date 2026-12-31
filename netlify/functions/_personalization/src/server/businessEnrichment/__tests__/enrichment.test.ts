@@ -341,6 +341,36 @@ describe('contact extraction never stitches text together', () => {
     expect(emailsOf("<p>Email: <b>'info@acme.example.com'</b>.</p>")).toEqual(['info@acme.example.com'])
     expect(emailsOf("<p>o'brien@acme.example.com</p>")).toEqual(["o'brien@acme.example.com"])
   })
+  it('keeps a leading "+", "-", "%" or "_" on a plain-text local part', () => {
+    expect(emailsOf('<p>Email +sales@acme.com</p>')).toEqual(['+sales@acme.com'])
+    expect(emailsOf('<p>-sales@acme.com</p>')).toEqual(['-sales@acme.com'])
+    expect(emailsOf('<p>%sales@acme.com</p>')).toEqual(['%sales@acme.com'])
+    expect(emailsOf('<p>+alerts@acme.com</p>')).toEqual(['+alerts@acme.com'])
+    expect(emailsOf('<p>_sales@acme.com</p>')).toEqual(['_sales@acme.com'])
+    // never starts in the middle of a longer token, and never with a dot
+    expect(emailsOf('<p>x..+sales@acme.com</p>')).toEqual([])
+    expect(emailsOf('<p>See .info@acme.com</p>')).toEqual([])
+  })
+  it('keeps the whole local part of an obfuscated address, never skipping leading characters', () => {
+    expect(decodeTextObfuscation('_sales [at] acme [dot] org')).toEqual(['_sales@acme.org'])
+    expect(decodeTextObfuscation('+sales [at] acme [dot] org')).toEqual(['+sales@acme.org'])
+    expect(decodeTextObfuscation('-sales [at] acme [dot] org')).toEqual(['-sales@acme.org'])
+    expect(decodeTextObfuscation('%sales [at] acme [dot] org')).toEqual(['%sales@acme.org'])
+    expect(emailsOf('<p>_sales [at] acme [dot] org</p>')).toEqual(['_sales@acme.org'])
+    // refused rather than returned without its leading character
+    expect(decodeTextObfuscation('.sales [at] acme [dot] org')).toEqual([])
+    expect(decodeTextObfuscation('x..+sales [at] acme [dot] org')).toEqual([])
+  })
+  it('single-character local parts still match, and a trailing dot is not part of the address', () => {
+    expect(emailsOf('<p>a@acme.com</p>')).toEqual(['a@acme.com'])
+    expect(emailsOf('<p>Write to info@acme.com.</p>')).toEqual(['info@acme.com'])
+    expect(decodeTextObfuscation('x [at] acme [dot] org')).toEqual(['x@acme.org'])
+    expect(decodeTextObfuscation('Write sales [at] acme [dot] org.')).toEqual(['sales@acme.org'])
+  })
+  it('does not join a phone across a block-level boundary', () => {
+    const ex = extractFromHtml('<div>212</div>-<div>555</div>-0100', 'https://acme.com/')
+    expect(ex.phones).toEqual([])
+  })
   it('does not decode "[at]" alone', () => {
     expect(decodeTextObfuscation('sales [at] biz.example.com')).toEqual([])
     expect(decodeTextObfuscation('sales [at] acme.com.au')).toEqual([])
