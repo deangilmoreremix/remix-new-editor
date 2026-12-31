@@ -4,7 +4,7 @@
  * Remotion's own `volume={(frame) => ...}` is applied by React: one `gain.value = x` write per RENDERED frame. When the main thread stalls
  * (a heavy render, a long task) no frame renders, the sound goes on at the stale gain, and the whole ramp then lands as ONE step. The
  * export never has the problem (it computes every frame). Here the gain of every frame of a track's window is sampled from the same pure
- * functions the export uses (`trackGainAt`, `videoGainAt`) and handed to the audio thread as one `setValueCurveAtTime` curve, so the ramp
+ * functions the export uses (`trackGainAt`, `videoGainAt`) and handed to the audio thread as `setValueAtTime` steps (one gain held per frame, like the export), so the ramp
  * is played by the audio clock and a stalled main thread cannot collapse it. Pure and unit-tested; `LiveEnvelopeAudio.tsx` applies it.
  */
 
@@ -55,6 +55,23 @@ export function planEnvelope(args: { gainAt: (frame: number) => number; fps: num
   if (!(fps > 0) || toFrame <= fromFrame || nowFrame >= endFrame) return null
   const curve = sampleGainCurve(gainAt, fromFrame, toFrame)
   return { fromFrame, toFrame: fromFrame + curve.length - 1, curve, startTime: contextTimeFor(fromFrame / fps, anchor, rate), duration: ((curve.length - 1) / fps) / (rate > 0 ? rate : 1) }
+}
+
+/**
+ * The envelope as `setValueAtTime` steps: frame `n`'s gain is held from the audio time of frame `n` until frame `n + 1`, exactly like the export
+ * (the web renderer applies one gain per frame) and like Remotion's own per-frame volume. A linear `setValueCurveAtTime` between the same samples
+ * would sound half a frame early (up to 16.7 ms and ~0.5 dB on a steep duck ramp); a hold has no lag. Steps that repeat the previous value are dropped.
+ */
+export function holdSteps(plan: EnvelopePlan, fps: number, anchor: number, rate = 1): Array<{ time: number; value: number }> {
+  const out: Array<{ time: number; value: number }> = []
+  let prev = Number.NaN
+  for (let i = 0; i < plan.curve.length; i++) {
+    const v = plan.curve[i]
+    if (v === prev) continue
+    prev = v
+    out.push({ time: contextTimeFor((plan.fromFrame + i) / fps, anchor, rate), value: v })
+  }
+  return out
 }
 
 export interface SourcePlan {

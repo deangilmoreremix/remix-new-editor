@@ -1,0 +1,19 @@
+{
+ "scenario": "unmount",
+ "mode": "envelope",
+ "policy": "no-user-gesture-required",
+ "afterUnmount": {
+  "maxRmsAfter400ms": 0
+ },
+ "nodes": {
+  "contexts": 1,
+  "bufferSources": 1,
+  "sourcesEnded": 0,
+  "gainsCreated": 2,
+  "gainsDisconnected": 2,
+  "sourcesStillRunning": 1
+ },
+ "ctxStates": [
+  "closed"
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "lowSpanSec": 3.21,
+ "expectedLowSpanSec": 2,
+ "mode": "legacy",
+ "stallMs": 0,
+ "stallFrame": 111,
+ "frameEnd": 213,
+ "steadyRms": 0.0441,
+ "floorRatio": 0,
+ "expectedFloor": 0.3,
+ "worstDropPer50ms": -0.254,
+ "worstDropAt": 5.57,
+ "expectedSmoothDropPer50ms": -0.07,
+ "binsOnTheRamp50ms": 11,
+ "expectedBinsOnTheRamp": 10
+}
