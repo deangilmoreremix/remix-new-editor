@@ -1,0 +1,52 @@
+{
+  "version": "1.0",
+  "output_path": "projects/smartvid-vsl-bundle/renders/smartvid-bundle-webinar.mp4",
+  "status": "revise",
+  "checks": {
+    "technical_probe": {
+      "valid_container": true,
+      "duration_seconds": 3246.5,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "has_audio": true,
+      "codec": "h264/aac",
+      "file_size_bytes": 762225797,
+      "issues": []
+    },
+    "visual_spotcheck": {
+      "frames_sampled": 30,
+      "black_frames_detected": false,
+      "unreadable_text": true,
+      "issues": [
+        "Black-detect hits are intentional part title cards or dark example-video frames."
+      ]
+    },
+    "audio_spotcheck": {
+      "narration_present": true,
+      "music_present": true,
+      "unexpected_silence": false,
+      "issues": [
+        "No silence over 2 s below -40 dB. Narration and music presence comes from the build script, not from listening."
+      ]
+    },
+    "promise_preservation": {
+      "delivery_promise_honored": true,
+      "render_runtime_used": "hyperframes",
+      "runtime_swap_check": "skipped \u2014 no proposal_packet locked a runtime; runtime choice was never presented to the owner.",
+      "issues": []
+    },
+    "subtitle_check": {
+      "subtitles_expected": true,
+      "subtitles_present": true,
+      "issues": [
+        "Captions are generated from the script text; drift against audio not measured."
+      ]
+    }
+  },
+  "issues_found": [
+    "Spoken words not verified by transcription: the free model could not download and paid transcription was not approved.",
+    "Audio true peak -0.3 dBFS, above the -2.5 dB limit set at assembly; integrated loudness -16.1 LUFS.",
+    "Small text in app screen recordings is hard to read on a phone.",
+    "Earlier pipeline stages (brief, scene plan, asset manifest, edit decisions, render report) have no OpenMontage artifacts."
+  ]
+}
