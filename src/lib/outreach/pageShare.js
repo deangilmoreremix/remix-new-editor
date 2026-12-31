@@ -39,6 +39,22 @@ export function shareImageFor(link) {
 }
 
 /**
+ * A /watch/ link with the prospect's own thumbnail address added as `thumb`, so the social preview of THEIR link shows their picture (netlify/edge-functions/watch-embed.js reads it and
+ * accepts it only from this project's storage). Only a plain /watch/ link of this prospect gets it, and only when they have an https still or non-GIF thumbnail (shareImageFor); every
+ * other link (a /p/ landing page reads the picture from the server, a link that already has `thumb`, no thumbnail yet) comes back exactly as it was.
+ */
+export function withPreviewThumb(url, link) {
+  const image = shareImageFor(link);
+  if (!image || typeof url !== 'string') return url;
+  try {
+    const u = new URL(url);
+    if (!/^\/watch\/[A-Za-z0-9_-]{8,32}\/?$/.test(u.pathname) || u.searchParams.has('thumb')) return url;
+    u.searchParams.set('thumb', image);
+    return u.toString();
+  } catch { return url; }
+}
+
+/**
  * What the review keeps about one prospect's page. The human approval carries over only when the page is made again with exactly the same facts and thumbnail
  * (so "Update personal page" with nothing new keeps it; anything new must be looked at again).
  */
@@ -59,27 +75,47 @@ export function reviewEntryAfterBuild(prev, { transfer = {}, thumbnailUrl = '', 
   return { at: new Date(now).toISOString(), included, omitted, thumbnailUrl: thumb, ...(contentKey ? { contentKey: String(contentKey).slice(0, 60) } : {}), ...(same && prev.approvedAt ? { approvedAt: prev.approvedAt } : {}) };
 }
 
+// One prospect's review row (shared by pageReviewRows and publishedPageUrl, so a single contact never re-reads the whole list).
+function rowFor(draft, st, master, c) {
+  const id = String(c.id);
+  const page = st.byId[id] || null;
+  const rev = st.review[id] || null;
+  const link = linkOf(draft, id);
+  const thumbnailUrl = shareImageFor(link);
+  // A page made for another campaign page, or for a personal link the campaign no longer uses, is out of date: it is made again before it can be ticked.
+  const moved = !!page && (!master || page.pageId !== master || (link && String(link.contactId) !== page.contactId));
+  const needsUpdate = !!page && (moved || !rev || String(rev.thumbnailUrl || '') !== thumbnailUrl);
+  const approved = !!page && !!rev?.approvedAt && !needsUpdate;
+  const pageStatus = page ? page.status : 'none';
+  const status = !page ? 'No page yet' : moved ? 'Update needed (the campaign page changed)' : needsUpdate ? (rev ? 'Update needed (new thumbnail)' : 'Update needed (review it)') : approved ? (pageStatus === 'published' ? 'Approved, published' : 'Approved, not published') : 'Draft, needs your review';
+  return {
+    id, contactId: page?.contactId || '', pageId: page?.pageId || '', name: nameOf(c), company: clip(c.company, 80), pageUrl: page?.url || '', pageStatus, status,
+    thumbnailUrl, thumbnailPresent: !!thumbnailUrl, thumbnailOnPage: !!page && !!thumbnailUrl && rev?.thumbnailUrl === thumbnailUrl,
+    needsUpdate, reviewed: !!rev, facts: list(rev?.included), omitted: list(rev?.omitted), approved, shareable: approved, madeAt: rev?.at || page?.updatedAt || '',
+  };
+}
+
 /** @returns {{ id:string, contactId:string, pageId:string, name:string, company:string, pageUrl:string, pageStatus:string, status:string, thumbnailUrl:string, thumbnailPresent:boolean, thumbnailOnPage:boolean, needsUpdate:boolean, reviewed:boolean, facts:string[], omitted:{what:string,why:string}[], approved:boolean, shareable:boolean, madeAt:string }[]} */
 export function pageReviewRows(draft) {
   const st = stateOf(draft); const master = masterIdOf(draft);
-  return list(draft?.contacts).map((c) => {
-    const id = String(c.id);
-    const page = st.byId[id] || null;
-    const rev = st.review[id] || null;
-    const link = linkOf(draft, id);
-    const thumbnailUrl = shareImageFor(link);
-    // A page made for another campaign page, or for a personal link the campaign no longer uses, is out of date: it is made again before it can be ticked.
-    const moved = !!page && (!master || page.pageId !== master || (link && String(link.contactId) !== page.contactId));
-    const needsUpdate = !!page && (moved || !rev || String(rev.thumbnailUrl || '') !== thumbnailUrl);
-    const approved = !!page && !!rev?.approvedAt && !needsUpdate;
-    const pageStatus = page ? page.status : 'none';
-    const status = !page ? 'No page yet' : moved ? 'Update needed (the campaign page changed)' : needsUpdate ? (rev ? 'Update needed (new thumbnail)' : 'Update needed (review it)') : approved ? (pageStatus === 'published' ? 'Approved, published' : 'Approved, not published') : 'Draft, needs your review';
-    return {
-      id, contactId: page?.contactId || '', pageId: page?.pageId || '', name: nameOf(c), company: clip(c.company, 80), pageUrl: page?.url || '', pageStatus, status,
-      thumbnailUrl, thumbnailPresent: !!thumbnailUrl, thumbnailOnPage: !!page && !!thumbnailUrl && rev?.thumbnailUrl === thumbnailUrl,
-      needsUpdate, reviewed: !!rev, facts: list(rev?.included), omitted: list(rev?.omitted), approved, shareable: approved, madeAt: rev?.at || page?.updatedAt || '',
-    };
-  });
+  return list(draft?.contacts).map((c) => rowFor(draft, st, master, c));
+}
+
+/**
+ * The address a prospect is sent once their personal landing page is PUBLISHED: their own `/p/<page id>?c=<contact id>` page (forms, video reply), else '' (the caller keeps the
+ * `/watch/` link exactly as before). Only a page that is published AND ticked by a person AND still up to date counts; a draft, an approved-but-unpublished page, an out-of-date
+ * page and a link that is switched off (held, or in an unknown state) never do. `link` is the campaign link ({ contactId }) of that prospect.
+ */
+export function publishedPageUrl(draft, link) {
+  const id = String(link?.contactId ?? '');
+  if (!id) return '';
+  const c = list(draft?.contacts).find((x) => String(x.id) === id);
+  if (!c) return '';
+  const st = stateOf(draft);
+  const r = rowFor(draft, st, masterIdOf(draft), c);
+  if (!r.approved || r.pageStatus !== 'published' || !r.pageUrl || !r.contactId) return '';
+  if (st.held[r.contactId]) return '';   // true (switched off) or 'unknown' (a request got no answer): never handed out
+  return /^https:\/\//i.test(r.pageUrl) ? r.pageUrl : '';
 }
 
 /** Set (or clear) the human approval on rows that can be approved: a page exists and it is up to date. A published page keeps its status; a draft becomes 'approved' (or back to 'draft'). */
