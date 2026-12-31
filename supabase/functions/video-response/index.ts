@@ -1,7 +1,7 @@
 // video-response: the only door for a visitor's recorded reply on a Video Page, and the owner's signed-URL / delete door.
 //
 // PUBLIC (multipart/form-data, anon key like lead-capture):
-//   fields pageId, durationS, consent=true, consentText, [contactId, name, email], file (video/webm | video/mp4)
+//   fields pageId, durationS, consent=true, consentText, [contactId, name, email, message, submissionId, attribution], file (video/webm | video/mp4)
 //   -> checks the page is live (landing_page_is_live) and has a Video response component, rate-limits per page and
 //      per visitor, enforces size / duration / type caps (and sniffs the real file type), stores the file in the PRIVATE
 //      bucket with the service role and inserts the landing_page_video_responses row.
@@ -19,7 +19,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   BUCKET, LEGACY_BUCKET, LEGACY_REPLY_KEY, LEAD_ID, PAGE_ID, isLegacyReplyPath, ownershipVerdict, MAX_BYTES, SIGNED_URL_SECONDS, LIMITS, RESPONSE_ID, normalizeMime, sniffMime, parseFields, checkCaps,
-  findVideoResponseProps, clampPageSeconds, storagePathFor, isSafePath, isPageLive,
+  findVideoResponseProps, clampPageSeconds, storagePathFor, isSafePath, isPageLive, replyAttribution,
 } from "./logic.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -114,7 +114,9 @@ async function upload(req: Request): Promise<Response> {
   const { data: row, error } = await admin.from("landing_page_video_responses").insert({
     page_id: f.pageId, clerk_user_id: page.clerk_user_id, contact_id: contactId, storage_path: path, mime,
     duration_s: Math.min(f.durationS, 125), size_bytes: file.size, consent_at: new Date().toISOString(), consent_text: f.consentText,
-    name: f.name, email: f.email, submission_id: f.submissionId, message: f.message, attribution: f.attribution,
+    name: f.name, email: f.email, submission_id: f.submissionId, message: f.message,
+    // Same attribution the lead form keeps (contactId), set here from the VERIFIED contact only; visitor-sent contact keys are dropped.
+    attribution: replyAttribution(f.attribution, contactId),
   }).select("id").single();
   if (error || !row) {
     await admin.storage.from(BUCKET).remove([path]); // never leave a file with no row (and no consent record)
