@@ -1,0 +1,369 @@
+{
+  "format": "smart-speech-timing/1",
+  "text": "Welcome to Maple Dental. Smile brighter today.",
+  "provider": "head",
+  "voice": "af_heart",
+  "language": "en",
+  "source": "native",
+  "aligner": "native",
+  "verified": true,
+  "confidence": 0.95,
+  "durationSec": 4.224966,
+  "speechStartSec": 0.36,
+  "speechEndSec": 4.244,
+  "words": [
+    {
+      "word": "Welcome",
+      "startSec": 0.36,
+      "endSec": 0.87
+    },
+    {
+      "word": "to",
+      "startSec": 0.85,
+      "endSec": 1.112
+    },
+    {
+      "word": "Maple",
+      "startSec": 1.092,
+      "endSec": 1.448
+    },
+    {
+      "word": "Dental.",
+      "startSec": 1.428,
+      "endSec": 2.261
+    },
+    {
+      "word": "Smile",
+      "startSec": 2.601,
+      "endSec": 3.081
+    },
+    {
+      "word": "brighter",
+      "startSec": 3.061,
+      "endSec": 3.499
+    },
+    {
+      "word": "today.",
+      "startSec": 3.479,
+      "endSec": 4.244
+    }
+  ],
+  "sentences": [
+    {
+      "text": "Welcome to Maple Dental.",
+      "startSec": 0.36,
+      "endSec": 2.261
+    },
+    {
+      "text": "Smile brighter today.",
+      "startSec": 2.601,
+      "endSec": 4.244
+    }
+  ],
+  "phonemes": [
+    {
+      "phoneme": "w",
+      "startSec": 0.36
+    },
+    {
+      "phoneme": "ɛ",
+      "startSec": 0.407
+    },
+    {
+      "phoneme": "l",
+      "startSec": 0.505
+    },
+    {
+      "phoneme": "k",
+      "startSec": 0.564
+    },
+    {
+      "phoneme": "ə",
+      "startSec": 0.638
+    },
+    {
+      "phoneme": "m",
+      "startSec": 0.696
+    },
+    {
+      "phoneme": "t",
+      "startSec": 0.85
+    },
+    {
+      "phoneme": "u",
+      "startSec": 0.901
+    },
+    {
+      "phoneme": "m",
+      "startSec": 1.092
+    },
+    {
+      "phoneme": "A",
+      "startSec": 1.13
+    },
+    {
+      "phoneme": "p",
+      "startSec": 1.234
+    },
+    {
+      "phoneme": "ə",
+      "startSec": 1.284
+    },
+    {
+      "phoneme": "l",
+      "startSec": 1.334
+    },
+    {
+      "phoneme": "d",
+      "startSec": 1.428
+    },
+    {
+      "phoneme": "ɛ",
+      "startSec": 1.46
+    },
+    {
+      "phoneme": "n",
+      "startSec": 1.54
+    },
+    {
+      "phoneme": "t",
+      "startSec": 1.611
+    },
+    {
+      "phoneme": "ə",
+      "startSec": 1.68
+    },
+    {
+      "phoneme": "l",
+      "startSec": 1.769
+    },
+    {
+      "phoneme": "s",
+      "startSec": 2.685
+    },
+    {
+      "phoneme": "m",
+      "startSec": 2.754
+    },
+    {
+      "phoneme": "I",
+      "startSec": 2.804
+    },
+    {
+      "phoneme": "l",
+      "startSec": 2.961
+    },
+    {
+      "phoneme": "b",
+      "startSec": 3.061
+    },
+    {
+      "phoneme": "ɹ",
+      "startSec": 3.103
+    },
+    {
+      "phoneme": "I",
+      "startSec": 3.137
+    },
+    {
+      "phoneme": "t",
+      "startSec": 3.261
+    },
+    {
+      "phoneme": "ɜ",
+      "startSec": 3.333
+    },
+    {
+      "phoneme": "ɹ",
+      "startSec": 3.382
+    },
+    {
+      "phoneme": "t",
+      "startSec": 3.479
+    },
+    {
+      "phoneme": "ə",
+      "startSec": 3.514
+    },
+    {
+      "phoneme": "d",
+      "startSec": 3.563
+    },
+    {
+      "phoneme": "A",
+      "startSec": 3.613
+    }
+  ],
+  "visemes": [
+    {
+      "viseme": "U",
+      "startSec": 0.36,
+      "durSec": 0.067
+    },
+    {
+      "viseme": "E",
+      "startSec": 0.407,
+      "durSec": 0.118
+    },
+    {
+      "viseme": "RR",
+      "startSec": 0.505,
+      "durSec": 0.079
+    },
+    {
+      "viseme": "kk",
+      "startSec": 0.564,
+      "durSec": 0.094
+    },
+    {
+      "viseme": "E",
+      "startSec": 0.638,
+      "durSec": 0.078
+    },
+    {
+      "viseme": "PP",
+      "startSec": 0.696,
+      "durSec": 0.075
+    },
+    {
+      "viseme": "DD",
+      "startSec": 0.85,
+      "durSec": 0.071
+    },
+    {
+      "viseme": "U",
+      "startSec": 0.901,
+      "durSec": 0.159
+    },
+    {
+      "viseme": "PP",
+      "startSec": 1.092,
+      "durSec": 0.058
+    },
+    {
+      "viseme": "E",
+      "startSec": 1.13,
+      "durSec": 0.124
+    },
+    {
+      "viseme": "PP",
+      "startSec": 1.234,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "E",
+      "startSec": 1.284,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "RR",
+      "startSec": 1.334,
+      "durSec": 0.064
+    },
+    {
+      "viseme": "DD",
+      "startSec": 1.428,
+      "durSec": 0.052
+    },
+    {
+      "viseme": "E",
+      "startSec": 1.46,
+      "durSec": 0.1
+    },
+    {
+      "viseme": "nn",
+      "startSec": 1.54,
+      "durSec": 0.091
+    },
+    {
+      "viseme": "DD",
+      "startSec": 1.611,
+      "durSec": 0.089
+    },
+    {
+      "viseme": "E",
+      "startSec": 1.68,
+      "durSec": 0.109
+    },
+    {
+      "viseme": "RR",
+      "startSec": 1.769,
+      "durSec": 0.334
+    },
+    {
+      "viseme": "SS",
+      "startSec": 2.685,
+      "durSec": 0.089
+    },
+    {
+      "viseme": "PP",
+      "startSec": 2.754,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "I",
+      "startSec": 2.804,
+      "durSec": 0.177
+    },
+    {
+      "viseme": "RR",
+      "startSec": 2.961,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "PP",
+      "startSec": 3.061,
+      "durSec": 0.062
+    },
+    {
+      "viseme": "RR",
+      "startSec": 3.103,
+      "durSec": 0.054
+    },
+    {
+      "viseme": "I",
+      "startSec": 3.137,
+      "durSec": 0.144
+    },
+    {
+      "viseme": "DD",
+      "startSec": 3.261,
+      "durSec": 0.092
+    },
+    {
+      "viseme": "E",
+      "startSec": 3.333,
+      "durSec": 0.069
+    },
+    {
+      "viseme": "RR",
+      "startSec": 3.382,
+      "durSec": 0.067
+    },
+    {
+      "viseme": "DD",
+      "startSec": 3.479,
+      "durSec": 0.055
+    },
+    {
+      "viseme": "E",
+      "startSec": 3.514,
+      "durSec": 0.069
+    },
+    {
+      "viseme": "DD",
+      "startSec": 3.563,
+      "durSec": 0.07
+    },
+    {
+      "viseme": "E",
+      "startSec": 3.613,
+      "durSec": 0.444
+    }
+  ],
+  "counts": {
+    "words": 7,
+    "phonemes": 33,
+    "visemes": 33
+  }
+}

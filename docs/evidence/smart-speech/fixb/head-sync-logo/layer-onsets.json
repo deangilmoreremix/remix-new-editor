@@ -1,0 +1,84 @@
+{
+  "video": "/tmp/ss-managed/fixb-x/head/head-sync.mp4",
+  "fps": 24,
+  "frames": 168,
+  "seconds": 7,
+  "layers": {
+    "band1": {
+      "region": [
+        0.019,
+        0.019,
+        0.241,
+        0.241
+      ],
+      "onsetFrame": 26,
+      "onsetSec": 1.083,
+      "steadyPixels": 3599,
+      "settleFrame": 30,
+      "entranceFrames": 4,
+      "entranceMs": 167,
+      "curveAfterOnset": [
+        2703,
+        2809,
+        3025,
+        3136,
+        3249,
+        3363,
+        3364,
+        3480,
+        3481,
+        3481,
+        3595,
+        3595,
+        3599,
+        3599
+      ],
+      "firstFramePixels": 2703
+    },
+    "band2": {
+      "region": [
+        0.019,
+        0.663,
+        0.459,
+        0.804
+      ],
+      "onsetFrame": 25,
+      "onsetSec": 1.042,
+      "steadyPixels": 722,
+      "settleFrame": 29,
+      "entranceFrames": 4,
+      "entranceMs": 167,
+      "curveAfterOnset": [
+        192,
+        333,
+        356,
+        513,
+        682,
+        718,
+        715,
+        713,
+        730,
+        712,
+        722,
+        722,
+        722,
+        722
+      ],
+      "firstFramePixels": 192
+    }
+  },
+  "autoRegions": {
+    "band1": [
+      0.019,
+      0.019,
+      0.241,
+      0.241
+    ],
+    "band2": [
+      0.019,
+      0.663,
+      0.459,
+      0.804
+    ]
+  }
+}

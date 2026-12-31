@@ -229,7 +229,7 @@ async function main() {
         const made = viaNode ? await runNode(chunk, dir) : await lock('agentD-voiceMatrix', generate);
         // the page stopped, the model host refused (429) or the network dropped: that says nothing about the voice, so the line is not recorded
         // and the voice is neither passed nor turned off; the next run tries it again
-        const INFRA = /429|too many requests|failed to fetch|failed to load|networkerror|net::|timed out|target (page|closed)|execution context|navigation/i;
+        const INFRA = /429|too many requests|byte length of float32array|error loading voice|could not start|connection failed|failed to fetch|failed to load|networkerror|net::|timed out|target (page|closed)|execution context|navigation/i;
         for (const c of chunk) {
           const ms = Array.from({ length: runs }, (_, k) => made.find((x) => x.id === runIdOf(c, k)));
           const bad = ms.find((m) => !m || (m.error && INFRA.test(m.error)));

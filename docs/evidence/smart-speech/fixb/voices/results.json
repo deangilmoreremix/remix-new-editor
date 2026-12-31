@@ -1,0 +1,4411 @@
+{
+ "generatedAt": "2026-12-31T18:03:12.745Z",
+ "whisperModel": "onnx-community/whisper-small",
+ "threshold": 0.7,
+ "summary": {
+  "piper": {
+   "voices": 124,
+   "pass": 120,
+   "fail": 4,
+   "notRun": 0,
+   "enabledFailing": 0
+  },
+  "kokoro": {
+   "voices": 54,
+   "pass": 53,
+   "fail": 1,
+   "notRun": 0,
+   "enabledFailing": 0
+  },
+  "headtts": {
+   "voices": 20,
+   "pass": 20,
+   "fail": 0,
+   "notRun": 0,
+   "enabledFailing": 0
+  },
+  "supertonic": {
+   "voices": 10,
+   "pass": 10,
+   "fail": 0,
+   "notRun": 0,
+   "enabledFailing": 0
+  },
+  "sherpa-onnx": {
+   "voices": 55,
+   "pass": 45,
+   "fail": 10,
+   "notRun": 0,
+   "enabledFailing": 0
+  }
+ },
+ "voices": [
+  {
+   "engine": "piper",
+   "id": "ar_JO-kareem-low",
+   "language": "ar",
+   "whisperScore": 0.76,
+   "seconds": 4.35,
+   "nodeRuns": [
+    0.76
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.82,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "بحباء لكس تم ان شاء هذا الفيديو صالكة"
+  },
+  {
+   "engine": "piper",
+   "id": "ar_JO-kareem-medium",
+   "language": "ar",
+   "whisperScore": 0.91,
+   "seconds": 4.61,
+   "nodeRuns": [
+    0.91
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.86,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "محباء ليس تم إنشاء هذا الفيديو خصيصا لك"
+  },
+  {
+   "engine": "piper",
+   "id": "ca_ES-upc_ona-medium",
+   "language": "ca",
+   "whisperScore": 0.83,
+   "seconds": 4.4,
+   "nodeRuns": [
+    0.83
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.88,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hola Àlex, aquest vídeo s'ha fet només per a tu i per a Bessar Ruofi."
+  },
+  {
+   "engine": "piper",
+   "id": "ca_ES-upc_ona-x_low",
+   "language": "ca",
+   "whisperScore": 0.79,
+   "seconds": 4.59,
+   "nodeRuns": [
+    0.79
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.96,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Vola a l'ex, que aquest vídeo s'ha fet només per a tu i per a Abesser Ruofi."
+  },
+  {
+   "engine": "piper",
+   "id": "ca_ES-upc_pau-x_low",
+   "language": "ca",
+   "whisperScore": 0.98,
+   "seconds": 4.51,
+   "nodeRuns": [
+    0.98
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.86,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hola Alex, aquest vídeo s'ha fet només per a tu i per a ABS Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "cs_CZ-jirka-low",
+   "language": "cs",
+   "whisperScore": 1,
+   "seconds": 5.98,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.96,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Ahoj Alexi, toto video bylo vytvořeno jen pro tebe a ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "cs_CZ-jirka-medium",
+   "language": "cs",
+   "whisperScore": 0.96,
+   "seconds": 5.99,
+   "nodeRuns": [
+    0.96
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.89,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Ahoj Alexii, toto video bylo vytvařeno jen pro tebe a ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "cy_GB-gwryw_gogleddol-medium",
+   "language": "cy",
+   "whisperScore": 0.7,
+   "seconds": 4.09,
+   "nodeRuns": [
+    0.7
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.82,
+    "runs": [
+     0.76,
+     0.84,
+     0.82
+    ],
+    "passedRuns": 3
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Helo, Alex. Mae'r fyddiau hwn wedi'u meddwl hi'n unig."
+  },
+  {
+   "engine": "piper",
+   "id": "da_DK-talesyntese-medium",
+   "language": "da",
+   "whisperScore": 0.83,
+   "seconds": 3.78,
+   "nodeRuns": [
+    0.83
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.83,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hej Alex, denne video er lavet kun til dig og er bese i roving."
+  },
+  {
+   "engine": "piper",
+   "id": "de_DE-eva_k-x_low",
+   "language": "de",
+   "whisperScore": 0.96,
+   "seconds": 4.22,
+   "nodeRuns": [
+    0.96
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.89,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, dieses Video wurde nur für dir und ABC Roofing gemacht."
+  },
+  {
+   "engine": "piper",
+   "id": "de_DE-karlsson-low",
+   "language": "de",
+   "whisperScore": 0.96,
+   "seconds": 4.9,
+   "nodeRuns": [
+    0.96
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.91,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, dieses Video wurde nur für die und ABC Roofing gemacht."
+  },
+  {
+   "engine": "piper",
+   "id": "de_DE-kerstin-low",
+   "language": "de",
+   "whisperScore": 0.96,
+   "seconds": 4.66,
+   "nodeRuns": [
+    0.96
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.93,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, dieses Video wurde nur für die und ABC Roofing gemacht."
+  },
+  {
+   "engine": "piper",
+   "id": "de_DE-mls-medium",
+   "language": "de",
+   "whisperScore": 0.82,
+   "seconds": 7.51,
+   "nodeRuns": [
+    0.82
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.77,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, dieses Video wurde nur für dir und habt es auf ihn gemacht."
+  },
+  {
+   "engine": "piper",
+   "id": "de_DE-pavoque-low",
+   "language": "de",
+   "whisperScore": 0.93,
+   "seconds": 4.77,
+   "nodeRuns": [
+    0.93
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.96,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, dieses Video wurde nur für die und abc Rofin gemacht."
+  },
+  {
+   "engine": "piper",
+   "id": "de_DE-ramona-low",
+   "language": "de",
+   "whisperScore": 0.71,
+   "seconds": 4.37,
+   "nodeRuns": [
+    0.71
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.83,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, dieses Video wurde nur für dich unter Betzehro finden."
+  },
+  {
+   "engine": "piper",
+   "id": "de_DE-thorsten-high",
+   "language": "de",
+   "whisperScore": 0.91,
+   "seconds": 4.04,
+   "nodeRuns": [
+    0.91
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.95,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, dieses Video wurde nur für die und ABCerofin gemacht."
+  },
+  {
+   "engine": "piper",
+   "id": "de_DE-thorsten-low",
+   "language": "de",
+   "whisperScore": 0.88,
+   "seconds": 4.05,
+   "nodeRuns": [
+    0.88
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.96,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, dieses Video wurde nur für die und abcero finden gemacht."
+  },
+  {
+   "engine": "piper",
+   "id": "de_DE-thorsten-medium",
+   "language": "de",
+   "whisperScore": 0.96,
+   "seconds": 3.83,
+   "nodeRuns": [
+    0.96
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.88,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, dieses Video wurde nur für dich und ABC Roving gemacht."
+  },
+  {
+   "engine": "piper",
+   "id": "de_DE-thorsten_emotional-medium",
+   "language": "de",
+   "whisperScore": 0.96,
+   "seconds": 4.78,
+   "nodeRuns": [
+    0.96
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.91,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, dieses Video wurde nur für dich und ABC Rufing gemacht."
+  },
+  {
+   "engine": "piper",
+   "id": "el_GR-rapunzelina-low",
+   "language": "el",
+   "whisperScore": 0.65,
+   "seconds": 4.46,
+   "nodeRuns": [
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65
+   ],
+   "browserMatrix": {
+    "ok": false,
+    "similarity": 0.58,
+    "runs": [
+     0.79,
+     0.58,
+     0.5
+    ],
+    "passedRuns": 1
+   },
+   "status": "fail",
+   "passedBy": null,
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.58, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-31)",
+   "heard": "Γεια σου, άλεξ, ρολοβίνδου και άχτηκε μονο για εσένα και την αιμπίση φούφη."
+  },
+  {
+   "engine": "piper",
+   "id": "en_GB-alan-low",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.54,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_GB-alan-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.67,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_GB-alba-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.24,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_GB-aru-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.93,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.94,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and a BC roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_GB-cori-high",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.33,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_GB-cori-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.33,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_GB-jenny_dioco-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.54,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you, and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_GB-northern_english_male-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.26,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_GB-semaine-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.97,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_GB-southern_english_female-low",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.68,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_GB-vctk-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 2.91,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-amy-low",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.5,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.94,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-amy-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.64,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-arctic-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.8,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex this video was made just for you and ABC Roofing"
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-bryce-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.32,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-danny-low",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.73,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-hfc_female-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.11,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-hfc_male-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.96,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-joe-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.83,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-john-medium",
+   "language": "en",
+   "whisperScore": 0.9,
+   "seconds": 4.88,
+   "nodeRuns": [
+    0.9
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.96,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex. This video was made just for you and Ibiisi Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-kathleen-low",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.21,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.9,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-kristin-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.28,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-kusal-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.29,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-l2arctic-medium",
+   "language": "en",
+   "whisperScore": 0.84,
+   "seconds": 4.52,
+   "nodeRuns": [
+    0.84
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.73,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and I'm at the Sea Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-lessac-high",
+   "language": "en",
+   "whisperScore": 0.94,
+   "seconds": 4.13,
+   "nodeRuns": [
+    0.94
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Alo Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-lessac-low",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.94,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-lessac-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.11,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-libritts-high",
+   "language": "en",
+   "whisperScore": 0.87,
+   "seconds": 4.64,
+   "nodeRuns": [
+    0.87
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and a bee to see roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-libritts_r-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.18,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and A.B.C. Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-ljspeech-high",
+   "language": "en",
+   "whisperScore": 0.9,
+   "seconds": 4.56,
+   "nodeRuns": [
+    0.9
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.94,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Aloha Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-ljspeech-medium",
+   "language": "en",
+   "whisperScore": 0.9,
+   "seconds": 4.2,
+   "nodeRuns": [
+    0.9
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Aloha Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-norman-medium",
+   "language": "en",
+   "whisperScore": 0.85,
+   "seconds": 4.47,
+   "nodeRuns": [
+    0.85
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.98,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Aloha Alex. This video is made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-ryan-high",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.8,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-ryan-low",
+   "language": "en",
+   "whisperScore": 0.96,
+   "seconds": 3.46,
+   "nodeRuns": [
+    0.96
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.96,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video is made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "en_US-ryan-medium",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.7,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "es_ES-carlfm-x_low",
+   "language": "es",
+   "whisperScore": 0.92,
+   "seconds": 3.98,
+   "nodeRuns": [
+    0.92
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.88,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "o la Lex, este video fue hecho solo para ti y para B.C. Roffing."
+  },
+  {
+   "engine": "piper",
+   "id": "es_ES-davefx-medium",
+   "language": "es",
+   "whisperScore": 0.86,
+   "seconds": 3.63,
+   "nodeRuns": [
+    0.86
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.82,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Alex, este video fue hecho solo para ti y para B.C. Rofin."
+  },
+  {
+   "engine": "piper",
+   "id": "es_ES-mls_10246-low",
+   "language": "es",
+   "whisperScore": 0.84,
+   "seconds": 5.15,
+   "nodeRuns": [
+    0.84
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.76,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Role Alex, este video fue hecho solo para ti y para desrofi."
+  },
+  {
+   "engine": "piper",
+   "id": "es_ES-mls_9972-low",
+   "language": "es",
+   "whisperScore": 0.9,
+   "seconds": 6.67,
+   "nodeRuns": [
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9
+   ],
+   "browserMatrix": {
+    "ok": false,
+    "similarity": 0.08,
+    "runs": [
+     0.08,
+     0.08,
+     0.77
+    ],
+    "passedRuns": 1
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.08, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-31)",
+   "heard": "Hola, alerex, este video fue hecho solo para ti y para BC Rofin."
+  },
+  {
+   "engine": "piper",
+   "id": "es_ES-sharvard-medium",
+   "language": "es",
+   "whisperScore": 0.96,
+   "seconds": 4.11,
+   "nodeRuns": [
+    0.96
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.96,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hola Alex, este video fue hecho solo para ti y para a B.C. Roffin."
+  },
+  {
+   "engine": "piper",
+   "id": "es_MX-ald-medium",
+   "language": "es",
+   "whisperScore": 0.86,
+   "seconds": 4.2,
+   "nodeRuns": [
+    0.86
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.86,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hola Alex este video fue hecho solo para ti y para a veces Rofi."
+  },
+  {
+   "engine": "piper",
+   "id": "es_MX-claude-high",
+   "language": "es",
+   "whisperScore": 0.85,
+   "seconds": 4.98,
+   "nodeRuns": [
+    0.85
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.85,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hola Adalex, este video fue hecho solo para ti y para Bese Roffin."
+  },
+  {
+   "engine": "piper",
+   "id": "fa_IR-amir-medium",
+   "language": "fa",
+   "whisperScore": 0.78,
+   "seconds": 3.62,
+   "nodeRuns": [
+    0.78
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.81,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "سلام و عالیس، این ویدیو فقط برای شما ساخت شدد."
+  },
+  {
+   "engine": "piper",
+   "id": "fa_IR-gyro-medium",
+   "language": "fa",
+   "whisperScore": 0.81,
+   "seconds": 3.02,
+   "nodeRuns": [
+    0.81
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.92,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "سلام، آلیکس، این video فقط برای شما ساختش ده است."
+  },
+  {
+   "engine": "piper",
+   "id": "fi_FI-harri-low",
+   "language": "fi",
+   "whisperScore": 0.96,
+   "seconds": 4.78,
+   "nodeRuns": [
+    0.96
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.92,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hei Alex, tämä video tehtiin vain sinulle ja ABC Roovinnille."
+  },
+  {
+   "engine": "piper",
+   "id": "fi_FI-harri-medium",
+   "language": "fi",
+   "whisperScore": 0.94,
+   "seconds": 4.89,
+   "nodeRuns": [
+    0.94
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.98,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hei Alex, tämä video tehtiin vain sinulle ja ABC Rovinnille."
+  },
+  {
+   "engine": "piper",
+   "id": "fr_FR-gilles-low",
+   "language": "fr",
+   "whisperScore": 0.83,
+   "seconds": 5.28,
+   "nodeRuns": [
+    0.83
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.85,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Bonjour, Alex. Cette vidéo a été réalisée rien que pour vous et à baissez vos films."
+  },
+  {
+   "engine": "piper",
+   "id": "fr_FR-mls-medium",
+   "language": "fr",
+   "whisperScore": 0.83,
+   "seconds": 4.64,
+   "nodeRuns": [
+    0.83
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.71,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Bonjour, cette vidéo a été réalisée rien que pour vous et à ce refiner."
+  },
+  {
+   "engine": "piper",
+   "id": "fr_FR-mls_1840-low",
+   "language": "fr",
+   "whisperScore": 0.84,
+   "seconds": 9.06,
+   "nodeRuns": [
+    0.84
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.8,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Bonjour, Alex. Cette vidéo n'a été réalisée rien que pour vous et Hab Sébre-Fille."
+  },
+  {
+   "engine": "piper",
+   "id": "fr_FR-siwis-low",
+   "language": "fr",
+   "whisperScore": 0.88,
+   "seconds": 4.93,
+   "nodeRuns": [
+    0.88
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.95,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Bonjour Alex. Cette vidéo a été réalisée rien que pour vos AAPC Raufine."
+  },
+  {
+   "engine": "piper",
+   "id": "fr_FR-siwis-medium",
+   "language": "fr",
+   "whisperScore": 0.87,
+   "seconds": 4.45,
+   "nodeRuns": [
+    0.87
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.87,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et à baisser au fig."
+  },
+  {
+   "engine": "piper",
+   "id": "fr_FR-tom-medium",
+   "language": "fr",
+   "whisperScore": 0.92,
+   "seconds": 5.25,
+   "nodeRuns": [
+    0.92
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.95,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Bonjour Alex. Cette vidéo a été réalisée et rien que pour vous et ABC Ruffin."
+  },
+  {
+   "engine": "piper",
+   "id": "fr_FR-upmc-medium",
+   "language": "fr",
+   "whisperScore": 0.86,
+   "seconds": 4.48,
+   "nodeRuns": [
+    0.86
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Bonjour, Alex. Cette vidéo a été réalisée rien que pour vous et Abessaie Ruffine."
+  },
+  {
+   "engine": "piper",
+   "id": "hu_HU-anna-medium",
+   "language": "hu",
+   "whisperScore": 0.94,
+   "seconds": 3.94,
+   "nodeRuns": [
+    0.94
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.86,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Cia Alex, ez a videót csak neked és az a BC Roofingnak készült."
+  },
+  {
+   "engine": "piper",
+   "id": "hu_HU-berta-medium",
+   "language": "hu",
+   "whisperScore": 0.82,
+   "seconds": 3.94,
+   "nodeRuns": [
+    0.82
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.92,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Sziálláksz, ez a videót csak neked, és az a BC Rófénynak készült."
+  },
+  {
+   "engine": "piper",
+   "id": "hu_HU-imre-medium",
+   "language": "hu",
+   "whisperScore": 0.92,
+   "seconds": 4.25,
+   "nodeRuns": [
+    0.92
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.92,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Sziá, Alex! Ez a videót, csak neked is az ABC Rófinnak készült."
+  },
+  {
+   "engine": "piper",
+   "id": "is_IS-bui-medium",
+   "language": "is",
+   "whisperScore": 0.67,
+   "seconds": 3.02,
+   "nodeRuns": [
+    0.67,
+    0.67,
+    0.67,
+    0.67,
+    0.67
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.86,
+    "runs": [
+     0.9,
+     0.86,
+     0.7
+    ],
+    "passedRuns": 3
+   },
+   "status": "pass",
+   "passedBy": "majority of 3 fresh browser pages",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Halló, að leks þetta minn panthverkjers parafyrir þegh."
+  },
+  {
+   "engine": "piper",
+   "id": "is_IS-salka-medium",
+   "language": "is",
+   "whisperScore": 0.8,
+   "seconds": 3.56,
+   "nodeRuns": [
+    0.8
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.95,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Halló, að leks þetta mindband var gert bara þir þík."
+  },
+  {
+   "engine": "piper",
+   "id": "is_IS-steinn-medium",
+   "language": "is",
+   "whisperScore": 0.93,
+   "seconds": 3.44,
+   "nodeRuns": [
+    0.93
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.9,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Halló, Alex, þetta minnband var gert bara fyrir þík."
+  },
+  {
+   "engine": "piper",
+   "id": "is_IS-ugla-medium",
+   "language": "is",
+   "whisperScore": 0.78,
+   "seconds": 2.93,
+   "nodeRuns": [
+    0.78
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.8,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Halló, allegst þetta minnpant var gert bara fyrir þegh."
+  },
+  {
+   "engine": "piper",
+   "id": "it_IT-paola-medium",
+   "language": "it",
+   "whisperScore": 0.89,
+   "seconds": 3.76,
+   "nodeRuns": [
+    0.89
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.92,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Ciao Alex, questo video è stato fatto solo per te e per amici rofii."
+  },
+  {
+   "engine": "piper",
+   "id": "it_IT-riccardo-x_low",
+   "language": "it",
+   "whisperScore": 0.92,
+   "seconds": 3.74,
+   "nodeRuns": [
+    0.92
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.89,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Ciao Alec, questo video è stato fatto solo per te per BC Roafing."
+  },
+  {
+   "engine": "piper",
+   "id": "ka_GE-natia-medium",
+   "language": "ka",
+   "whisperScore": 0.83,
+   "seconds": 4.14,
+   "nodeRuns": [
+    0.83
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.8,
+    "runs": [
+     0.81,
+     0.8,
+     0.73
+    ],
+    "passedRuns": 3
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Gamar joba alex, es videom kholo chantu sari sqakete buli."
+  },
+  {
+   "engine": "piper",
+   "id": "kk_KZ-iseke-x_low",
+   "language": "kk",
+   "whisperScore": 0.83,
+   "seconds": 3.31,
+   "nodeRuns": [
+    0.83
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.76,
+    "runs": [
+     0.71,
+     0.79,
+     0.76
+    ],
+    "passedRuns": 3
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Селем Аликс бұл бейнетер сағынаңырналған."
+  },
+  {
+   "engine": "piper",
+   "id": "kk_KZ-issai-high",
+   "language": "kk",
+   "whisperScore": 0.74,
+   "seconds": 2.53,
+   "nodeRuns": [
+    0.74
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.85,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Салым, Алет, болбенетек сағын ұрнылған."
+  },
+  {
+   "engine": "piper",
+   "id": "kk_KZ-raya-x_low",
+   "language": "kk",
+   "whisperScore": 0.73,
+   "seconds": 2.88,
+   "nodeRuns": [
+    0.73
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.85,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Салейм әлікс, болбейміне тексағын арнылғын."
+  },
+  {
+   "engine": "piper",
+   "id": "lb_LU-marylux-medium",
+   "language": "lb",
+   "whisperScore": 0.63,
+   "seconds": 2.3,
+   "nodeRuns": [
+    0.63,
+    0.63,
+    0.63,
+    0.63,
+    0.63
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.7,
+    "runs": [
+     0.75,
+     0.7,
+     0.65
+    ],
+    "passedRuns": 2
+   },
+   "status": "pass",
+   "passedBy": "majority of 3 fresh browser pages",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Main Alex, dus e video gofriest fedi ish gemak."
+  },
+  {
+   "engine": "piper",
+   "id": "ne_NP-google-medium",
+   "language": "ne",
+   "whisperScore": 0.82,
+   "seconds": 4.28,
+   "nodeRuns": [
+    0.82
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.81,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "नमस्ते एलेक्सर यो भीरियो तबाइंको लागी मात्र बानरे एको हो"
+  },
+  {
+   "engine": "piper",
+   "id": "ne_NP-google-x_low",
+   "language": "ne",
+   "whisperScore": 0.59,
+   "seconds": 4.24,
+   "nodeRuns": [
+    0.59,
+    0.59,
+    0.59,
+    0.59,
+    0.59
+   ],
+   "browserMatrix": {
+    "ok": false,
+    "similarity": 0.67,
+    "runs": [
+     0.67,
+     0.7,
+     0.57
+    ],
+    "passedRuns": 1
+   },
+   "status": "fail",
+   "passedBy": null,
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.67, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-31)",
+   "heard": "नमस्ट्ट्य एलेक्सा यो भीर्यो तबाएं को लादिम माच्र बना येखो हो"
+  },
+  {
+   "engine": "piper",
+   "id": "nl_BE-nathalie-medium",
+   "language": "nl",
+   "whisperScore": 1,
+   "seconds": 4.69,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.98,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, deze video is speciaal voor jou en ABC Roofing gemaakt."
+  },
+  {
+   "engine": "piper",
+   "id": "nl_BE-nathalie-x_low",
+   "language": "nl",
+   "whisperScore": 0.96,
+   "seconds": 4.72,
+   "nodeRuns": [
+    0.96
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.98,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, deze video is speciaal voor jou en ABC Roof ingemakt."
+  },
+  {
+   "engine": "piper",
+   "id": "nl_BE-rdh-medium",
+   "language": "nl",
+   "whisperScore": 0.81,
+   "seconds": 3.81,
+   "nodeRuns": [
+    0.81
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.91,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, deze video is speciaal voor jou en al ben je er al van gemaakt."
+  },
+  {
+   "engine": "piper",
+   "id": "nl_BE-rdh-x_low",
+   "language": "nl",
+   "whisperScore": 0.88,
+   "seconds": 3.76,
+   "nodeRuns": [
+    0.88
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.86,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo, Alex. Deze video is speciaal voor jou en abbezeer of ingemaakt."
+  },
+  {
+   "engine": "piper",
+   "id": "nl_NL-mls-medium",
+   "language": "nl",
+   "whisperScore": 0.87,
+   "seconds": 6.71,
+   "nodeRuns": [
+    0.87
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.89,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, deze video is speciaal voor jou en rovend gemaakt."
+  },
+  {
+   "engine": "piper",
+   "id": "nl_NL-mls_5809-low",
+   "language": "nl",
+   "whisperScore": 0.8,
+   "seconds": 4.91,
+   "nodeRuns": [
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.81,
+    "runs": [
+     0.82,
+     0.59,
+     0.81
+    ],
+    "passedRuns": 2
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hallo Alex, deze video is special voor jou en aan mijn gehoorging gemaakt."
+  },
+  {
+   "engine": "piper",
+   "id": "nl_NL-mls_7432-low",
+   "language": "nl",
+   "whisperScore": 0.56,
+   "seconds": 4.45,
+   "nodeRuns": [
+    0.56,
+    0.56,
+    0.56,
+    0.56,
+    0.56
+   ],
+   "browserMatrix": {
+    "ok": false,
+    "similarity": 0.58,
+    "runs": [
+     0.46,
+     0.71,
+     0.58
+    ],
+    "passedRuns": 1
+   },
+   "status": "fail",
+   "passedBy": null,
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.58, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-31)",
+   "heard": "Hallo Alex, er is een figo speciaal voor jou en ik ben er van."
+  },
+  {
+   "engine": "piper",
+   "id": "no_NO-talesyntese-medium",
+   "language": "no",
+   "whisperScore": 1,
+   "seconds": 2.24,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.84,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hei Alex, denne videoen er laget bare for deg."
+  },
+  {
+   "engine": "piper",
+   "id": "pl_PL-darkman-medium",
+   "language": "pl",
+   "whisperScore": 0.98,
+   "seconds": 4.32,
+   "nodeRuns": [
+    0.98
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.98,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Cześć, Alex. Ten film został stworzony tylko dla Ciebie i ABC Rofing."
+  },
+  {
+   "engine": "piper",
+   "id": "pl_PL-gosia-medium",
+   "language": "pl",
+   "whisperScore": 1,
+   "seconds": 4.62,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Cześć Alex, ten film został stworzony tylko dla ciebie i ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "pl_PL-mc_speech-medium",
+   "language": "pl",
+   "whisperScore": 0.9,
+   "seconds": 3.8,
+   "nodeRuns": [
+    0.9
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.91,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Cześć, Alex. Ten film został stworzony tylko dla ciebie, ja, Becero, Ophink."
+  },
+  {
+   "engine": "piper",
+   "id": "pl_PL-mls_6892-low",
+   "language": "pl",
+   "whisperScore": 0.88,
+   "seconds": 5.06,
+   "nodeRuns": [
+    0.88
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.88,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Teść Alex. Ten film został stworzony tylko dla ciebie i aby co rąfink"
+  },
+  {
+   "engine": "piper",
+   "id": "pt_BR-edresson-low",
+   "language": "pt",
+   "whisperScore": 0.78,
+   "seconds": 4.72,
+   "nodeRuns": [
+    0.78
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.92,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Vamos lá, Alex. Esse vídeo foi feito só para você para a BC Volfim."
+  },
+  {
+   "engine": "piper",
+   "id": "pt_BR-faber-medium",
+   "language": "pt",
+   "whisperScore": 0.92,
+   "seconds": 3.84,
+   "nodeRuns": [
+    0.92
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.92,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Olá, Alex! Este vídeo foi feito só para você e para a BC Rolfim."
+  },
+  {
+   "engine": "piper",
+   "id": "pt_PT-tugão-medium",
+   "language": "pt",
+   "whisperScore": 0.78,
+   "seconds": 3.34,
+   "nodeRuns": [
+    0.78
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.84,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "O Alex, este vídeo foi feito só para você e para a Agus e Rufa."
+  },
+  {
+   "engine": "piper",
+   "id": "ro_RO-mihai-medium",
+   "language": "ro",
+   "whisperScore": 0.93,
+   "seconds": 5.2,
+   "nodeRuns": [
+    0.93
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Salut Alex! Acest videoclip a fost făcut doar pentru tine și a băce Rofind."
+  },
+  {
+   "engine": "piper",
+   "id": "ru_RU-denis-medium",
+   "language": "ru",
+   "whisperScore": 0.8,
+   "seconds": 4.21,
+   "nodeRuns": [
+    0.8
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.8,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Привет, Алекс, это видео сделано только для тебя и Бсеуфи."
+  },
+  {
+   "engine": "piper",
+   "id": "ru_RU-dmitri-medium",
+   "language": "ru",
+   "whisperScore": 0.8,
+   "seconds": 3.45,
+   "nodeRuns": [
+    0.8
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.78,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Привет, Алекс, это видео сделано только для тебя и без селуфы."
+  },
+  {
+   "engine": "piper",
+   "id": "ru_RU-irina-medium",
+   "language": "ru",
+   "whisperScore": 0.8,
+   "seconds": 5.43,
+   "nodeRuns": [
+    0.8
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.8,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Привет, Алекс. Это видео сделано только для тебя и БСУФен."
+  },
+  {
+   "engine": "piper",
+   "id": "ru_RU-ruslan-medium",
+   "language": "ru",
+   "whisperScore": 0.78,
+   "seconds": 3.97,
+   "nodeRuns": [
+    0.78
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.78,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Привет, Алекс. Это видео сделано только для тебя, ей бы, Силвувин."
+  },
+  {
+   "engine": "piper",
+   "id": "sk_SK-lili-medium",
+   "language": "sk",
+   "whisperScore": 0.86,
+   "seconds": 3.76,
+   "nodeRuns": [
+    0.86
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.8,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Alej, Alex, toto video bylo vytvorené len pre tiba a ABC Rófim."
+  },
+  {
+   "engine": "piper",
+   "id": "sl_SI-artur-medium",
+   "language": "sl",
+   "whisperScore": 0.96,
+   "seconds": 5.22,
+   "nodeRuns": [
+    0.96
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.78,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Živ jo Alex, ta video je narejen samo za tebe in abc rolofink."
+  },
+  {
+   "engine": "piper",
+   "id": "sr_RS-serbski_institut-medium",
+   "language": "sr",
+   "whisperScore": 0.95,
+   "seconds": 4.79,
+   "nodeRuns": [
+    0.95
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.9,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "zdravo Alex, ovaj video je napravljen samo za tebe."
+  },
+  {
+   "engine": "piper",
+   "id": "sv_SE-nst-medium",
+   "language": "sv",
+   "whisperScore": 1,
+   "seconds": 4.71,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Hej Alex, den här videon gjordes bara för dig och ABC Roofing."
+  },
+  {
+   "engine": "piper",
+   "id": "sw_CD-lanfrica-medium",
+   "language": "sw",
+   "whisperScore": 0.87,
+   "seconds": 3.54,
+   "nodeRuns": [
+    0.87
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.71,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Abari Alex, video hi imeten kenezokwa jiliyako tu."
+  },
+  {
+   "engine": "piper",
+   "id": "tr_TR-dfki-medium",
+   "language": "tr",
+   "whisperScore": 0.95,
+   "seconds": 4.79,
+   "nodeRuns": [
+    0.95
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.86,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Merhaba Alex, bu video sadece senin ve abici Rolfing için hazırlandı."
+  },
+  {
+   "engine": "piper",
+   "id": "tr_TR-fahrettin-medium",
+   "language": "tr",
+   "whisperScore": 0.93,
+   "seconds": 4.47,
+   "nodeRuns": [
+    0.93
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.96,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Merhaba Alex, bu video sadece senin ve abicak rofing için hazırlandı."
+  },
+  {
+   "engine": "piper",
+   "id": "tr_TR-fettah-medium",
+   "language": "tr",
+   "whisperScore": 0.85,
+   "seconds": 4.99,
+   "nodeRuns": [
+    0.85
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.78,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Merhaba Alex. Bu videosa DGC'nin ve ABG Rolefing için hazırlandır."
+  },
+  {
+   "engine": "piper",
+   "id": "uk_UA-lada-x_low",
+   "language": "uk",
+   "whisperScore": 0.89,
+   "seconds": 2.91,
+   "nodeRuns": [
+    0.89
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.89,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Певіть, Олекс, це відео створено лише для тебе."
+  },
+  {
+   "engine": "piper",
+   "id": "uk_UA-ukrainian_tts-medium",
+   "language": "uk",
+   "whisperScore": 0.95,
+   "seconds": 3.26,
+   "nodeRuns": [
+    0.95
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.95,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Привіт, Алакс. Це відо створено лише для тебе."
+  },
+  {
+   "engine": "piper",
+   "id": "vi_VN-25hours_single-low",
+   "language": "vi",
+   "whisperScore": 0.83,
+   "seconds": 3.3,
+   "nodeRuns": [
+    0.83
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.75,
+    "runs": [
+     0.42,
+     0.75,
+     0.78
+    ],
+    "passedRuns": 2
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Xin chào và gần phim này được lắm dựng cho bạn."
+  },
+  {
+   "engine": "piper",
+   "id": "vi_VN-vais1000-medium",
+   "language": "vi",
+   "whisperScore": 0.92,
+   "seconds": 2.14,
+   "nodeRuns": [
+    0.92
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.86,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Xin chào, đoạn phím này được làm dính cho bạn."
+  },
+  {
+   "engine": "piper",
+   "id": "vi_VN-vivos-x_low",
+   "language": "vi",
+   "whisperScore": 0.89,
+   "seconds": 3.23,
+   "nodeRuns": [
+    0.89
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 0.83,
+    "runs": null,
+    "passedRuns": null
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "Xin chào đoạn phim này được làm duyên cho bản."
+  },
+  {
+   "engine": "piper",
+   "id": "zh_CN-huayan-medium",
+   "language": "zh",
+   "whisperScore": 1,
+   "seconds": 2.86,
+   "nodeRuns": [
+    1
+   ],
+   "browserMatrix": {
+    "ok": true,
+    "similarity": 1,
+    "runs": [
+     1,
+     1,
+     0.36
+    ],
+    "passedRuns": 2
+   },
+   "status": "pass",
+   "passedBy": "node run",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "heard": "你好,这个视频是专门为你制作的。"
+  },
+  {
+   "engine": "piper",
+   "id": "zh_CN-huayan-x_low",
+   "language": "zh",
+   "whisperScore": 0.64,
+   "seconds": 2.85,
+   "nodeRuns": [
+    0.64,
+    0.64,
+    0.64,
+    0.64,
+    0.64
+   ],
+   "browserMatrix": {
+    "ok": false,
+    "similarity": 0.64,
+    "runs": [
+     0.43,
+     0.64,
+     0.79
+    ],
+    "passedRuns": 1
+   },
+   "status": "fail",
+   "passedBy": null,
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.64, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-31)",
+   "heard": "你好者哥是平室专门为你制作的。"
+  },
+  {
+   "engine": "kokoro",
+   "id": "af_heart",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.83,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "af_alloy",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.03,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "af_aoede",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.92,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "af_bella",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.25,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "af_jessica",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.45,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "af_kore",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "af_nicole",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 7.17,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "af_nova",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.95,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "af_river",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.38,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "af_sarah",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.15,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "af_sky",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.03,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "am_adam",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.8,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "am_echo",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.03,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "am_eric",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.4,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "am_fenrir",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.8,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "am_liam",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.42,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "am_michael",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.5,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "am_onyx",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.92,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "am_puck",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.75,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "am_santa",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "bf_alice",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.95,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "bf_emma",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.65,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "bf_isabella",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.8,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "bf_lily",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.8,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "bm_daniel",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.7,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "bm_fable",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.75,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "bm_george",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.47,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "bm_lewis",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.4,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "af_heart",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.85,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "af_alloy",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.97,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "af_aoede",
+   "language": "en",
+   "whisperScore": 0.96,
+   "seconds": 4.65,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you in ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "af_bella",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.27,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "af_jessica",
+   "language": "en",
+   "whisperScore": 0.96,
+   "seconds": 4.3,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you in ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "af_kore",
+   "language": "en",
+   "whisperScore": 0.96,
+   "seconds": 4.85,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you in ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "af_nicole",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 7.25,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "af_nova",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.8,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "af_river",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.42,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "af_sarah",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.17,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "af_sky",
+   "language": "en",
+   "whisperScore": 0.96,
+   "seconds": 4.85,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you in ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "am_adam",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.82,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "am_echo",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.92,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "am_eric",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.25,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "am_fenrir",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.65,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "am_liam",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.35,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "am_michael",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.6,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "am_onyx",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.82,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "am_puck",
+   "language": "en",
+   "whisperScore": 0.96,
+   "seconds": 4.65,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you in ABC Roofing."
+  },
+  {
+   "engine": "headtts",
+   "id": "am_santa",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 5.1,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "supertonic",
+   "id": "F1",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.55,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "supertonic",
+   "id": "F2",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.25,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "supertonic",
+   "id": "F3",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.69,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "supertonic",
+   "id": "F4",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.88,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "supertonic",
+   "id": "F5",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.39,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "supertonic",
+   "id": "M1",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.55,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "supertonic",
+   "id": "M2",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.44,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "supertonic",
+   "id": "M3",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.77,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "supertonic",
+   "id": "M4",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.23,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "supertonic",
+   "id": "M5",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.54,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "jf_alpha",
+   "language": "ja",
+   "whisperScore": 1,
+   "seconds": 5.44,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "こんにちは田中さん今日は3時に東京駅で会いましょう"
+  },
+  {
+   "engine": "kokoro",
+   "id": "jf_gongitsune",
+   "language": "ja",
+   "whisperScore": 1,
+   "seconds": 6.37,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "こんにちは、田中さん。今日は3時に東京駅で会いましょう。"
+  },
+  {
+   "engine": "kokoro",
+   "id": "jf_nezumi",
+   "language": "ja",
+   "whisperScore": 1,
+   "seconds": 6.39,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "こんにちは、田中さん。今日は3時に東京駅で会いましょう。"
+  },
+  {
+   "engine": "kokoro",
+   "id": "jf_tebukuro",
+   "language": "ja",
+   "whisperScore": 1,
+   "seconds": 6.09,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "こんにちは、田中さん。今日は3時に東京駅で会いましょう。"
+  },
+  {
+   "engine": "kokoro",
+   "id": "jm_kumo",
+   "language": "ja",
+   "whisperScore": 1,
+   "seconds": 5.39,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "こんにちは田中さん 今日は3時に東京駅で会いましょう"
+  },
+  {
+   "engine": "kokoro",
+   "id": "zf_xiaobei",
+   "language": "zh",
+   "whisperScore": 1,
+   "seconds": 6.64,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "你好 王明 今天下午3点 我们在北京火车站见面。"
+  },
+  {
+   "engine": "kokoro",
+   "id": "zf_xiaoni",
+   "language": "zh",
+   "whisperScore": 0.4,
+   "seconds": 5.79,
+   "status": "fail",
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.4, needs 0.7) (voice-matrix run 2026-12-31)",
+   "error": "Whisper heard something else (agreement 0.4, needs 0.7)",
+   "ran": "browser: the app's own generateAudio",
+   "heard": "1号王明,景田霄雾散点,我们在背景货扯瞻见面。"
+  },
+  {
+   "engine": "kokoro",
+   "id": "zf_xiaoxiao",
+   "language": "zh",
+   "whisperScore": 1,
+   "seconds": 5.57,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "你好,王明。今天下午3點,我們在北京火車站見面。"
+  },
+  {
+   "engine": "kokoro",
+   "id": "zf_xiaoyi",
+   "language": "zh",
+   "whisperScore": 1,
+   "seconds": 5.62,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "你好 王明 今天下午3點 我們在北京火車站見面。"
+  },
+  {
+   "engine": "kokoro",
+   "id": "zm_yunjian",
+   "language": "zh",
+   "whisperScore": 1,
+   "seconds": 5.62,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "你好,王明今天下午三点,我们在北京火车站见面。"
+  },
+  {
+   "engine": "kokoro",
+   "id": "zm_yunxi",
+   "language": "zh",
+   "whisperScore": 1,
+   "seconds": 5.37,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "你好,王明。今天下午三点,我们在北京火车站见面。"
+  },
+  {
+   "engine": "kokoro",
+   "id": "zm_yunxia",
+   "language": "zh",
+   "whisperScore": 1,
+   "seconds": 5.94,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "你好王明,今天下午3点,我们在北京火车站见面。"
+  },
+  {
+   "engine": "kokoro",
+   "id": "zm_yunyang",
+   "language": "zh",
+   "whisperScore": 1,
+   "seconds": 5.04,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "你好,王明。今天下午三点,我们在北京火车站见面。"
+  },
+  {
+   "engine": "kokoro",
+   "id": "ef_dora",
+   "language": "es",
+   "whisperScore": 0.98,
+   "seconds": 4,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hola Alex, este video fue hecho solo para ti y para B.C. Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "em_alex",
+   "language": "es",
+   "whisperScore": 0.92,
+   "seconds": 4.07,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hola Alex, este video fue hecho solo para ti y para Bese Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "em_santa",
+   "language": "es",
+   "whisperScore": 0.98,
+   "seconds": 4.12,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Hola Alex, este video fue hecho solo para ti y para B.C. Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "ff_siwis",
+   "language": "fr",
+   "whisperScore": 1,
+   "seconds": 5.42,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "hf_alpha",
+   "language": "hi",
+   "whisperScore": 0.84,
+   "seconds": 7,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "नमस्ते एलेक्स यह वीडियो सर्प आपके और आबी सी रूप्हिंग के लिए बनाया गया है"
+  },
+  {
+   "engine": "kokoro",
+   "id": "hf_beta",
+   "language": "hi",
+   "whisperScore": 0.78,
+   "seconds": 6.07,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "नमस्ते एलेक्स यह वीरीो स्र्प आपके और एबी सी रूप्हिंग के लिए बनाया गया है."
+  },
+  {
+   "engine": "kokoro",
+   "id": "hm_omega",
+   "language": "hi",
+   "whisperScore": 0.78,
+   "seconds": 7.02,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "नमस्ते लेक्स यह लीडियो सर्प आपके और आबी सी रूपिंक के लिए बनाया गया है."
+  },
+  {
+   "engine": "kokoro",
+   "id": "hm_psi",
+   "language": "hi",
+   "whisperScore": 0.78,
+   "seconds": 7.12,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "नमस्ते एलेक्स यह वीटीो सर्प आपके और आबी सी रूपहिंके लिए बनाया गया है."
+  },
+  {
+   "engine": "kokoro",
+   "id": "if_sara",
+   "language": "it",
+   "whisperScore": 0.96,
+   "seconds": 4.7,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Ciao Alex, questo video è stato fatto solo per te e per Abiciro Ofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "im_nicola",
+   "language": "it",
+   "whisperScore": 0.96,
+   "seconds": 4.97,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Ciao Alex, questo video è stato fatto solo per te e per Abici Roofing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "pf_dora",
+   "language": "pt",
+   "whisperScore": 0.96,
+   "seconds": 4.2,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Olá Alex, este vídeo foi feito só para você e para a ABC Co-Fing."
+  },
+  {
+   "engine": "kokoro",
+   "id": "pm_alex",
+   "language": "pt",
+   "whisperScore": 0.96,
+   "seconds": 4.22,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Olá, Alex, este vídeo foi feito só para você e para a ABC Cooling."
+  },
+  {
+   "engine": "kokoro",
+   "id": "pm_santa",
+   "language": "pt",
+   "whisperScore": 0.94,
+   "seconds": 4.29,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "browser: the app's own generateAudio",
+   "heard": "Olá Alex, este vídeo foi feito só para você e para a BC Coffing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/af_alloy",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.19,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/af_aoede",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.05,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/af_bella",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.09,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/af_heart",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.88,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/af_jessica",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.7,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/af_kore",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.27,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/af_nicole",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.98,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/af_nova",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.05,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/af_river",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.69,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/af_sarah",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.91,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/af_sky",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.03,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/am_adam",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.73,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/am_echo",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.27,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/am_eric",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.67,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/am_fenrir",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.2,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/am_liam",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.72,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/am_michael",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.41,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/am_onyx",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.97,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/am_puck",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.98,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/am_santa",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.39,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/bf_alice",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.21,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/bf_emma",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.65,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/bf_isabella",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.91,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/bf_lily",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.18,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/bm_daniel",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 3.89,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/bm_fable",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.31,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/bm_george",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.33,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/bm_lewis",
+   "language": "en",
+   "whisperScore": 1,
+   "seconds": 4.08,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/ef_dora",
+   "language": "es",
+   "whisperScore": 0.88,
+   "seconds": 3.78,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hola Alex, este video fue hecho solo para ti y para a veces rofin."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/em_alex",
+   "language": "es",
+   "whisperScore": 0.92,
+   "seconds": 3.64,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hola Alex, este video fue hecho solo para ti y para Bese Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/ff_siwis",
+   "language": "fr",
+   "whisperScore": 0.88,
+   "seconds": 4.4,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Vauphel."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/hf_alpha",
+   "language": "hi",
+   "whisperScore": 0.81,
+   "seconds": 5.63,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "नमस्ते लेक्स यह वीडियो सिर्प आपके और आबी सी रूपिंक के लिए बनाया गया है"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/hf_beta",
+   "language": "hi",
+   "whisperScore": 0.75,
+   "seconds": 4.95,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "नमस्ते एलेएक्स यह वीरीो सर्प आपके और आबी सी रूपिंक के लिए बनाया गया है"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/hm_omega",
+   "language": "hi",
+   "whisperScore": 0.72,
+   "seconds": 5.58,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "नमस्ते लेक्स यह लेए वीटीो सर्प आपके और आबी सी रुफिंके लिए बनाया गया है."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/hm_psi",
+   "language": "hi",
+   "whisperScore": 0.81,
+   "seconds": 5.56,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "नमस्ते एलेक्स यह है वीडियो स्र्प आपके और आबी सी रूपिंके लिए बनाया गया है"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/if_sara",
+   "language": "it",
+   "whisperScore": 0.95,
+   "seconds": 3.97,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Ciao Alex, questo video è stato fatto solo per te e per Abicero Offing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/im_nicola",
+   "language": "it",
+   "whisperScore": 0.96,
+   "seconds": 4.22,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Ciao Alex questo video è stato fatto solo per te e per Abiciro Ofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/jf_alpha",
+   "language": "ja",
+   "whisperScore": 0.31,
+   "seconds": 9.9,
+   "status": "fail",
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.31, needs 0.7) (voice-matrix run 2026-12-31)",
+   "error": "Whisper heard something else (agreement 0.31, needs 0.7)",
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "こんにちは、ジェックスーさんこの、あなたとABCSJAPANESE LETFUJAPANESE LETENKUJAPANESE LETのために、わけました。"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/jf_gongitsune",
+   "language": "ja",
+   "whisperScore": 0.22,
+   "seconds": 10.03,
+   "status": "fail",
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.22, needs 0.7) (voice-matrix run 2026-12-31)",
+   "error": "Whisper heard something else (agreement 0.22, needs 0.7)",
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "こんにちは、アレックス参考の、ハーナタとABCル、JAPANIZULETA FU、JAPANIZULETA FU、JAPANIZULETAのために、我々た"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/jf_nezumi",
+   "language": "ja",
+   "whisperScore": 0.4,
+   "seconds": 9.99,
+   "status": "fail",
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.4, needs 0.7) (voice-matrix run 2026-12-31)",
+   "error": "Whisper heard something else (agreement 0.4, needs 0.7)",
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "こんにちは、あえくすーさんこの、はあなたとABCグー、ジャパニズレトグー、ジャパニズレトグー、ジャパニズレトのために、わえました。"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/jf_tebukuro",
+   "language": "ja",
+   "whisperScore": 0.31,
+   "seconds": 9.53,
+   "status": "fail",
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.31, needs 0.7) (voice-matrix run 2026-12-31)",
+   "error": "Whisper heard something else (agreement 0.31, needs 0.7)",
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "こんにちは、あやくすいさんこの、はあなたと、ABCル、JAPANESE LETFU、JAPANESE LETFU、JAPANESE LETFUのために、がえました。"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/jm_kumo",
+   "language": "ja",
+   "whisperScore": 0.27,
+   "seconds": 9.49,
+   "status": "fail",
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.27, needs 0.7) (voice-matrix run 2026-12-31)",
+   "error": "Whisper heard something else (agreement 0.27, needs 0.7)",
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "こんにちは、アレックスさんこの、アナタとABCを、JAPANESE LETTER 用、JAPANESE LETTER 用、JAPANESE LETTER のために、ご味見した。"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/pf_dora",
+   "language": "pt",
+   "whisperScore": 0.98,
+   "seconds": 3.86,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Olá Alex, este vídeo foi feito só para você e para a BC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/pm_alex",
+   "language": "pt",
+   "whisperScore": 0.98,
+   "seconds": 3.85,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Olá Alex, este vídeo foi feito só para você e para a BC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/pm_santa",
+   "language": "pt",
+   "whisperScore": 0.98,
+   "seconds": 4.04,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Olá Alex, este vídeo foi feito só para você e para a BC Roofing."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/zf_xiaobei",
+   "language": "zh",
+   "whisperScore": 0.97,
+   "seconds": 7.01,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "你好,亞利克斯,这个视频是专门为你和 ABC Roofing制作的。"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/zf_xiaoni",
+   "language": "zh",
+   "whisperScore": 0.14,
+   "seconds": 5.93,
+   "status": "fail",
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.14, needs 0.7) (voice-matrix run 2026-12-31)",
+   "error": "Whisper heard something else (agreement 0.14, needs 0.7)",
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "以後壓力可死,這個是平時轉門為逆合,ABC入粉質作調。"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/zf_xiaoxiao",
+   "language": "zh",
+   "whisperScore": 0.97,
+   "seconds": 5.91,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "你好,亞利克斯,这个视频是专门为你和 ABC Roofing 制作的。"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/zf_xiaoyi",
+   "language": "zh",
+   "whisperScore": 0.59,
+   "seconds": 5.58,
+   "status": "fail",
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.59, needs 0.7) (voice-matrix run 2026-12-31)",
+   "error": "Whisper heard something else (agreement 0.59, needs 0.7)",
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "你好,亞利科斯,這個是平時專門為你和 ABC Roofing製作的。"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/zm_yunjian",
+   "language": "zh",
+   "whisperScore": 0.58,
+   "seconds": 5.77,
+   "status": "fail",
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.58, needs 0.7) (voice-matrix run 2026-12-31)",
+   "error": "Whisper heard something else (agreement 0.58, needs 0.7)",
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "你好,Yarikos,这个是平视专门为你和 ABC Rufeng 制作的。"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/zm_yunxi",
+   "language": "zh",
+   "whisperScore": 0.97,
+   "seconds": 5.48,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "你好,亞利克斯,这个视频是专门为你和 ABC Roofing 制作的。"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/zm_yunxia",
+   "language": "zh",
+   "whisperScore": 0.76,
+   "seconds": 5.88,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "你好,Yali Kosu,这个视频是专门为你和 ABC Roofing制作的。"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/zm_yunyang",
+   "language": "zh",
+   "whisperScore": 0.69,
+   "seconds": 5.22,
+   "status": "fail",
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.69, needs 0.7) (voice-matrix run 2026-12-31)",
+   "error": "Whisper heard something else (agreement 0.69, needs 0.7)",
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "你好,亞利克斯,这个视频是专门为你和 ABC 入冰制作的。"
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "kokoro-multi/em_santa",
+   "language": "es",
+   "whisperScore": 0.9,
+   "seconds": 3.74,
+   "status": "pass",
+   "enabledInProduct": true,
+   "disabledReason": null,
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Hola Alex, este video fue hecho solo para ti y para B.C. Rothen."
+  },
+  {
+   "engine": "sherpa-onnx",
+   "id": "piper-lv/lv_LV-aivars-medium",
+   "language": "lv",
+   "whisperScore": 0.68,
+   "seconds": 3.68,
+   "status": "fail",
+   "enabledInProduct": false,
+   "disabledReason": "Whisper heard something else (agreement 0.68, needs 0.7) (voice-matrix run 2026-12-31)",
+   "error": "Whisper heard something else (agreement 0.68, needs 0.7)",
+   "ran": "node: kokoro-js on ONNX Runtime (same model and voice files as the app)",
+   "heard": "Sveikas Alex, či sviģa tik izveduots tikai tev un nav vēcē Rofind."
+  }
+ ]
+}
