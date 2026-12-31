@@ -115,7 +115,7 @@ export const V5Tour: React.FC<{ bgm?: boolean }> = ({ bgm = true }) => {
     at += d;
   }
   // lockup (logo-shrink-wordmark-lockup): V1's riser / impact / sparkle cues, shifted to this lockup's start
-  for (const s2 of V1_SFX.slice(4).filter((x) => x.src === 'impact-cine.mp3')) sfx.push({ from: s2.from - V1_SHOTS.lockup.from + at, src: s2.src, volume: s2.volume, dur: s2.durationInFrames ?? 120 });
+  for (const s2 of V1_SFX.filter((x) => x.src === 'impact-cine.mp3')) sfx.push({ from: s2.from - V1_SHOTS.lockup.from + at, src: s2.src, volume: s2.volume, dur: s2.durationInFrames ?? 120 });
   return (
     <AbsoluteFill style={{ background: T.bg }}>
       <Sequence from={0} durationInFrames={OPEN_F}><BrandOpen /></Sequence>

@@ -75,7 +75,7 @@ export const PromptShot: React.FC = () => {
           opacity: 1 - cardOut, transform: `translateY(${(1 - rise) * 120}px) scale(${push})`, background: T.card,
         }}
       >
-        <Sequence from={150}><OffthreadVideo src={staticFile('sample-tower.mp4')} muted playbackRate={0.85} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></Sequence>
+        <Sequence from={150}><OffthreadVideo src={staticFile('sample-tower-30.mp4')} muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></Sequence>
         <div style={{ position: 'absolute', left: 20, top: 20, padding: '10px 22px', borderRadius: 999, background: 'rgba(5,5,5,0.85)', border: `2px solid ${T.accent}`, color: T.accent, fontFamily: T.font, fontWeight: 700, fontSize: 36, letterSpacing: '0.06em' }}>
           SAMPLE CLIP, NOT GENERATED
         </div>

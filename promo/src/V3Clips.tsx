@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import tourData from './tour-data.json';
 import { EASE, ramp } from './lib/polish';
-import { EngineTitle } from './lib/EngineTitle';
+import { EngineTitle, TitleHiddenContext } from './lib/EngineTitle';
 import { WallShot } from './shots/WallShot';
 import { HubShot } from './shots/HubShot';
 import { BacklotShot } from './shots/BacklotShot';
@@ -63,11 +63,11 @@ const Shot: React.FC<{ id: EngineId }> = ({ id }) => {
   }
 };
 
-export const V3Clip: React.FC<{ id: EngineId; bgm: boolean }> = ({ id, bgm }) => {
+export const V3Clip: React.FC<{ id: EngineId; bgm: boolean; bare?: boolean }> = ({ id, bgm, bare = false }) => {
   const { durationInFrames } = useVideoConfig();
   return (
     <AbsoluteFill style={{ background: '#050505' }}>
-      <Shot id={id} />
+      <TitleHiddenContext.Provider value={bare}><Shot id={id} /></TitleHiddenContext.Provider>
       {bgm && <Audio src={staticFile('audio/bgm.mp3')} startFrom={BGM_START_FRAME} volume={(f) => BGM_VOLUME3 * interpolate(f, [0, 10, durationInFrames - 24, durationInFrames - 1], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} />}
       {V3_SFX[id].map((s, i) => <Sequence key={i} from={s.from} durationInFrames={s.durationInFrames ?? 90}><Audio src={staticFile(`audio/sfx/${s.src}`)} volume={s.volume} /></Sequence>)}
     </AbsoluteFill>
