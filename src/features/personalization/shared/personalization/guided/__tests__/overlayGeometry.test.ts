@@ -262,7 +262,7 @@ describe('toStageBox', () => {
 
       const image = createLayer('logo', { x: 0.4, y: 0.6, scale: 0.2 })
       const imageStage = toStageBox(image, aspect.width, aspect.height, stageWidth)
-      const imageComp = layerBoxMetrics(clampLayerToBounds(image, aspect.width, aspect.height), aspect.width, aspect.height)
+      const imageComp = layerBoxMetrics(image, aspect.width, aspect.height) // the composition draws the layer as saved; the stage reads the same values
       expect(imageStage.left).toBeCloseTo(imageComp.leftPx * factor, 6)
       expect(imageStage.top).toBeCloseTo(imageComp.topPx * factor, 6)
       expect(imageStage.width).toBeCloseTo(imageComp.widthPx * factor, 6)
@@ -270,7 +270,7 @@ describe('toStageBox', () => {
 
       const text = createLayer('headline', { x: 0.4, y: 0.6, scale: 0.045, text: 'Hello' })
       const textStage = toStageBox(text, aspect.width, aspect.height, stageWidth)
-      const textComp = layerBoxMetrics(clampLayerToBounds(text, aspect.width, aspect.height), aspect.width, aspect.height)
+      const textComp = layerBoxMetrics(text, aspect.width, aspect.height)
       expect(textStage.fontSize).toBeCloseTo(textComp.fontSizePx * factor, 6)
       expect(textStage.height).toBeUndefined()
     }

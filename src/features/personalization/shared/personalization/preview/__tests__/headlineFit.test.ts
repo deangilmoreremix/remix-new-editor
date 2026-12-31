@@ -3,6 +3,8 @@ import { setTextMeasurer, type TextMeasurer } from '../textLayout'
 import { createLayer, layerTextLayout } from '../presets'
 import { evaluateLayoutQuality } from '../placement/quality'
 import type { PlacementInput } from '../placement/types'
+import { fitLayerIntoSafeArea, renderedLayerGeometry, toStageBox } from '../../guided/overlayGeometry'
+import { toBox } from '../presets'
 
 /**
  * Pins the numbers measured in real Chromium + a real export (docs/remotion-upgrade/HEADLINE_FIT_CHECK.md, evidence/hl61): a three-paragraph headline
@@ -77,5 +79,54 @@ describe('layout gate wording for a layer that is inside the frame but inside th
   it('still says "runs past the edge" when the box really leaves the frame', () => {
     const issues = evaluateLayoutQuality(input(1)).issues.filter((i) => i.code === 'off-frame')
     expect(issues[0]?.message).toMatch(/runs past the edge of the video/)
+  })
+})
+
+describe('editor stage and export draw one layout (all aspect ratios)', () => {
+  const SIZES: Array<[string, number, number]> = [['16:9', 1920, 1080], ['9:16', 1080, 1920], ['1:1', 1080, 1080]]
+  for (const [name, w, h] of SIZES) {
+    for (const y of [0.3, 0.7, 0.89, 0.97]) {
+      it(`${name} y=${y}: the stage box equals the composition box (font size, position, size) within 0.01 px`, () => {
+        const layer = headline(y, TYPO) as never
+        const comp = toBox(layer, w, h, TEXT)
+        const stage = toStageBox(layer, w, h, w, TEXT)
+        expect(stage.fontSize).toBeCloseTo(comp.fontSizePx, 2)
+        expect(stage.left).toBeCloseTo(comp.leftPx, 2)
+        expect(stage.top).toBeCloseTo(comp.topPx, 2)
+        expect(stage.width).toBeCloseTo(comp.widthPx, 2)
+      })
+    }
+  }
+  it('the stage no longer clamps the layer before drawing it', () => {
+    const layer = headline(0.89, TYPO) as never
+    expect(renderedLayerGeometry(layer, 1920, 1080)).toBe(layer)
+    const stage = toStageBox(layer, 1920, 1080, 1920, TEXT)
+    expect(stage.fontSize).toBeCloseTo(26.95, 2) // what the export draws, not the 29.6 the clamped stage drew
+  })
+})
+
+describe('fitLayerIntoSafeArea ("Apply all safe corrections" for a layer past the safe margin)', () => {
+  const SIZES: Array<[string, number, number]> = [['16:9', 1920, 1080], ['9:16', 1080, 1920], ['1:1', 1080, 1080]]
+  for (const [name, w, h] of SIZES) {
+    it(`${name}: moves the 3-line weight 900 italic headline up until its measured box is inside the 2% margin`, () => {
+      const layer = headline(0.97, TYPO) as never
+      const patch = fitLayerIntoSafeArea(layer, w, h, TEXT)
+      expect(patch).not.toBeNull()
+      expect(patch!.y).toBeLessThan(0.97)
+      const moved = { ...(layer as object), ...patch } as never
+      const box = toBox(moved, w, h, TEXT)
+      expect(box.topPx).toBeGreaterThanOrEqual(Math.round(h * 0.02) - 1)
+      expect((box.topPx) + (box.heightPx ?? 0)).toBeLessThanOrEqual(h - Math.round(h * 0.02) + 1)
+    })
+  }
+  it('returns null for a layer that already fits', () => {
+    expect(fitLayerIntoSafeArea(headline(0.3, TYPO) as never, 1920, 1080, TEXT)).toBeNull()
+  })
+  it('clears the off-frame issue in the layout gate after the fix', () => {
+    const layer = { ...createLayer('headline'), id: 'h', y: 0.89, text: TEXT, typography: TYPO, placementSource: 'manual' } as never
+    const patch = fitLayerIntoSafeArea(layer, 1920, 1080, TEXT)!
+    const mk = (l: unknown): PlacementInput => ({ width: 1920, height: 1080, fps: 30, durationInFrames: 150, zones: [], samples: [], textColor: '#ffffff', layers: [{ layer: l as never, role: 'text', text: TEXT }] } as never)
+    expect(evaluateLayoutQuality(mk(layer)).issues.some((i) => i.code === 'off-frame')).toBe(true)
+    expect(evaluateLayoutQuality(mk({ ...(layer as object), ...patch })).issues.some((i) => i.code === 'off-frame')).toBe(false)
   })
 })

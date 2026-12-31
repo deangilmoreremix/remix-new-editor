@@ -632,7 +632,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
     const allowed = contractOf(layer)
     if (mode === 'move' ? !allowed.userMovable : mode === 'rotate' ? !allowed.userRotatable : !allowed.userResizable) return
     if (layer.locked) return // locked: selectable, but not draggable until unlocked
-    const origin = clampLayerToBounds(layer, compW, compH)
+    const origin = layer // the layer as drawn (the stage no longer clamps it first), so grabbing it does not make it jump
     const m = layerBoxMetrics(origin, compW, compH, isImageLayerKind(layer.kind) || layer.kind === 'design' ? undefined : layerText(layer, brand), settings.brandFonts)
     dragRef.current = {
       layerId: layer.id,
