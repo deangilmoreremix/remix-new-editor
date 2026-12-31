@@ -37,27 +37,40 @@ const INLINE_FORMATTING = new Set('b strong em i u s small mark code abbr sup su
  *  boundary that opens or closes a CHILD element ("sales@acme.co" + <span>m</span>, "john." + <span>smith</span>), the address could be longer
  *  or start earlier than what is written here, so it is refused. The match's own element edge ("<span>iana@iana.org</span>", or the address
  *  being the last thing in its paragraph) is always fine: the neighbouring words are separate fields. */
-function standsAlone(text: string, start: number, end: number): boolean {
+function standsAlone(text: string, start: number, end: number, edge: EdgeRule = EMAIL_EDGE): boolean {
   let depth = 0, i = end
+  if (edge.spaced) { let k = i; while (text[k] === ' ') k++; if (MARKERS.test(text[k] ?? '')) i = k }
   while (MARKERS.test(text[i] ?? '')) {
     if (text[i] === OPEN) depth++
-    else if (depth === 0) return leftStandsAlone(text, start)
+    else if (depth === 0) return leftStandsAlone(text, start, edge)
     else depth--
     i++
   }
-  if (i > end && /^(?:[\p{L}\p{N}_@-]|\.[\p{L}\p{N}])/u.test(text.slice(i, i + 2))) return false
-  return leftStandsAlone(text, start)
+  if (i > end && edge.right.test(text.slice(i, i + 2))) return false
+  return leftStandsAlone(text, start, edge)
 }
-function leftStandsAlone(text: string, start: number): boolean {
-  let depth = 0, i = start - 1
+function leftStandsAlone(text: string, start: number, edge: EdgeRule): boolean {
+  let depth = 0, i = start - 1, ownEdge = false
+  if (edge.spaced) { let k = i; while (text[k] === ' ') k-- ; if (k >= 0 && MARKERS.test(text[k])) i = k }
   while (i >= 0 && MARKERS.test(text[i])) {
     if (text[i] === CLOSE) depth++
-    else if (depth === 0) return true
+    else if (depth === 0) ownEdge = true
     else depth--
     i--
   }
-  return i === start - 1 || !/[\p{L}\p{N}._%+-]/u.test(text[i] ?? '')
+  if (ownEdge) {
+    // The match is the whole start of its own element. A phone is still refused when the previous element ends with the start of the same number
+    // ("+44" | "2079460123", "(" | "212 555 0100"): publishing it would drop the country code or the opening digits.
+    if (!edge.ownLeft) return true
+    return !edge.ownLeft.test(text.slice(Math.max(0, i - 8), i + 1).replace(/[\u2063\u2064]/g, ''))
+  }
+  return i === start - 1 || !edge.left.test(text[i] ?? '')
 }
+/** What may not touch a match across a CHILD element edge: `right` is tested on the two characters after it, `left` on the one before it.
+ *  `spaced` (phones only) looks past spaces to a boundary marker, so "<span> 212 ...</span>" is judged like "<span>212 ...</span>". `ownLeft` (phones only) is tested on the text before the match's own element when that element starts right at the match. */
+interface EdgeRule { right: RegExp; left: RegExp; ownLeft?: RegExp; spaced?: boolean }
+const EMAIL_EDGE: EdgeRule = { right: /^(?:[\p{L}\p{N}_@-]|\.[\p{L}\p{N}])/u, left: /[\p{L}\p{N}._%+-]/u }
+const PHONE_EDGE: EdgeRule = { right: /^[\d)-]/, left: /[\p{L}\d+(.-]/u, ownLeft: /(?:\+\s?\d{0,4}|[(+-])\s?$/, spaced: true }
 
 const GENERIC_TLDS = new Set(`com org net edu gov mil int info biz name pro mobi asia tel travel jobs museum coop aero cat xxx app dev io ai co me tv cc ws fm ly gl sh ac ag gg im is it
  online site store shop tech website space club live life world today news blog email cloud digital studio design agency media network systems solutions services company group team works zone city center plus ltd inc llc
@@ -297,7 +310,9 @@ export function extractFromHtml(html: string, pageUrl: string): PageExtraction {
   for (const m of decodeMatches(plainText)) {
     if (standsAlone(fullText, origin[m.index], origin[m.end])) addEmail(m.address, 'obfuscated-decoded', 0.7)
   }
-  for (const m of fullText.matchAll(PHONE_RE)) addPhone(m[0], 'page-text', ctxText.includes(m[0]) ? 0.7 : 0.55)
+  for (const m of fullText.matchAll(PHONE_RE)) {
+    if (standsAlone(fullText, m.index, m.index + m[0].length, PHONE_EDGE)) addPhone(m[0], 'page-text', ctxText.includes(m[0]) ? 0.7 : 0.55)
+  }
   $('address').each((_, el) => {
     const t = $(el).text().replace(/[\u2063\u2064]/g, ' ').replace(/\s+/g, ' ').trim()
     if (/\d{1,6}\s+\S+.*\b[A-Z]{2}\b\s*\d{5}/.test(t)) put(addresses, t.toLowerCase(), { value: t, sourceUrl: pageUrl, confidence: 0.7, method: 'page-text' })

@@ -467,6 +467,31 @@ describe('contact extraction never stitches text together', () => {
     const ex = extractFromHtml('<div>212</div>-<div>555</div>-0100', 'https://acme.com/')
     expect(ex.phones).toEqual([])
   })
+  it('never publishes a phone whose country code or opening digits sit in a neighbouring element', () => {
+    const phonesOf = (h: string) => extractFromHtml(`<body>${h}</body>`, 'https://acme.com/').phones.map((p) => p.value)
+    // refused: the digits next to the match belong to the same number
+    expect(phonesOf('<span>+44</span><span>2079460123</span>')).toEqual([])
+    expect(phonesOf('+44<span>2079460123</span>')).toEqual([])
+    expect(phonesOf('<p>+44<span> 20 7946 0123</span></p>')).toEqual([])
+    expect(phonesOf('<span>+1</span><span>212 555 0100</span>')).toEqual([])
+    expect(phonesOf('<p>+1<span> 212 555 0100</span></p>')).toEqual([])
+    expect(phonesOf('1-<span>212 555 0100</span>')).toEqual([])
+    // deliberate miss: "(" and the area code are separate elements, so the number is never re-joined
+    expect(phonesOf('(<span>212</span>) 555 0100')).toEqual([])
+    expect(phonesOf('(<span>020</span>) 7946 0123')).toEqual([])
+    // still accepted: the phone is the whole text of its own element, or sits among plain words
+    expect(phonesOf('<span>+1 212 555 0100</span>')).toEqual(['+1 212 555 0100'])
+    expect(phonesOf('Call us on 212 555 0100 today')).toEqual(['212 555 0100'])
+    expect(phonesOf('<span>Phone:</span><span>212 555 0100</span>')).toEqual(['212 555 0100'])
+    expect(phonesOf('<li>212 555 0100</li><li>312 555 0100</li>')).toEqual(['212 555 0100', '312 555 0100'])
+    expect(phonesOf('<p>Tel<span>212 555 0100</span></p>')).toEqual(['212 555 0100'])
+    expect(phonesOf('<p>(212) 555-0100</p>')).toEqual(['(212) 555-0100'])
+    expect(phonesOf('<a href="tel:+442079460123">call</a>')).toEqual(['+442079460123'])
+    // the phone pattern is North American: UK-style numbers written in text are never published, in or out of markup
+    expect(phonesOf('<span>+44 20 7946 0123</span>')).toEqual([])
+    expect(phonesOf('Call us on 020 7946 0123 today')).toEqual([])
+    expect(phonesOf('<span>Phone:</span><span>020 7946 0123</span>')).toEqual([])
+  })
   it('does not decode "[at]" alone', () => {
     expect(decodeTextObfuscation('sales [at] biz.example.com')).toEqual([])
     expect(decodeTextObfuscation('sales [at] acme.com.au')).toEqual([])
