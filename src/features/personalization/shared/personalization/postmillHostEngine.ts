@@ -310,6 +310,60 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
     return { batchId: meta.batchId, pendingItems: batch.items.filter((i) => i.status === 'queued').length, doneItems: batch.items.filter((i) => i.status === 'done').length, recovery: recovered.report }
   }
 
+
+  /**
+   * One batch renders at a time (the renderer is single-flight). `resume` starts a stored batch that is not running: now when nothing else
+   * is rendering, otherwise it waits in a short queue and starts by itself when the batch in front finishes. Only the newest unfinished batch is
+   * resumed automatically after a reload (`resumeUnfinished`); every other one is resumed by this, from the batch panel's Resume button.
+   */
+  const resumeQueue: string[] = []
+  let draining = false
+  const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+  /** Rows of a stored batch that should render when it is resumed: queued items the person approved (every queued item of an older batch). */
+  const rowsToResume = (b: BatchRecord): number[] => [...new Set(b.items.filter((i) => i.status === 'queued' && (b.renderAll !== false || i.approved === true)).map((i) => i.rowIndex))].sort((a, c) => a - c)
+
+  async function startResume(batchId: string): Promise<{ ok: true } | { ok: false; busy?: boolean; error?: string }> {
+    const loaded = await o.store.loadBatch(batchId)
+    if (!loaded?.bridge) return { ok: false, error: 'That batch could not be reopened.' }
+    if (!needsRender(loaded) && !needsProjects(loaded)) return { ok: false, error: 'Nothing is left to render in that batch.' }
+    if (host.control.busy()) return { ok: false, busy: true }
+    if (!host.control.has(batchId)) {
+      const done = await reopen(batchId, { source: null, origin: loaded.bridge.origin }, approvedRowsOf(loaded))
+      if (done) return { ok: true }
+      return host.control.busy() ? { ok: false, busy: true } : { ok: false, error: problems.get(batchId) ?? 'That batch could not be reopened.' }
+    }
+    // Already held by the host (adopted or finished earlier): start its queued, approved rows. Nothing that is done or failed runs again.
+    const live = persistences.get(batchId)?.current() ?? loaded
+    const rows = rowsToResume(live)
+    if (rows.length === 0) return { ok: false, error: 'Nothing is left to render in that batch.' }
+    const r = host.control.renderRows(batchId, { rowIndexes: rows })
+    if (r.ok) return { ok: true }
+    return host.control.busy() ? { ok: false, busy: true } : { ok: false, error: r.error ?? 'That did not start.' }
+  }
+
+  async function drainResumeQueue(): Promise<void> {
+    if (draining) return
+    draining = true
+    try {
+      while (resumeQueue.length > 0) {
+        await host.whenIdle()
+        const id = resumeQueue[0]
+        const r = await startResume(id).catch(() => ({ ok: false as const, error: 'That batch could not be reopened.' }))
+        if (!r.ok && r.busy) { await sleep(400); continue }
+        resumeQueue.shift()
+      }
+    } finally { draining = false }
+  }
+
+  /** A batch written before "Render next N" existed has no `renderAll`; the first time the person renders only some of its rows, the rest become "not rendered yet" like a new batch's. */
+  const markExplicitRendering = (batchId: string) => {
+    persistences.get(batchId)?.update((b) => (b.renderAll === undefined ? { ...b, renderAll: false, items: b.items.map((i) => (i.status === 'rendering' || i.approved ? { ...i, approved: true } : i)) } : b))
+  }
+  const control: RenderBridgeHost['control'] = {
+    ...host.control,
+    renderRows: (batchId, p) => { const r = host.control.renderRows(batchId, p); if (r.ok) markExplicitRendering(batchId); return r },
+  }
+
   return {
     host,
     attach: (win: Parameters<RenderBridgeHost['attach']>[0]) => host.attach(win),
@@ -355,7 +409,23 @@ export function createPostmillHostEngine(o: PostmillHostEngineOptions) {
       return !!(await reopen(batchId, { source: target.source, origin: loaded.bridge.origin }, []))
     },
     /** The host's own controls for a batch it holds (cancel / retry / render more rows): the batch panel's buttons. */
-    control: host.control,
+    control,
+    /** True while any batch is rendering (one at a time). */
+    busy: (): boolean => host.control.busy(),
+    /** True while this batch is rendering or saving its projects. */
+    running: (batchId: string): boolean => host.control.running(batchId),
+    /** Resume a stored batch that is not running: starts now, or (`queued`) when the batch that is rendering has finished. Never runs two at once. */
+    async resume(batchId: string): Promise<{ ok: boolean; queued?: boolean; error?: string }> {
+      if (resumeQueue.includes(batchId)) return { ok: true, queued: true }
+      const r = await startResume(batchId)
+      if (r.ok) return { ok: true }
+      if (r.busy) { resumeQueue.push(batchId); void drainResumeQueue(); return { ok: true, queued: true } }
+      return { ok: false, error: r.error }
+    },
+    /** True while this batch waits for the batch in front of it to finish. */
+    queued: (batchId: string): boolean => resumeQueue.includes(batchId),
+    /** Take a batch out of the waiting line. */
+    unqueue: (batchId: string): void => { const i = resumeQueue.indexOf(batchId); if (i >= 0) resumeQueue.splice(i, 1) },
     whenIdle: () => host.whenIdle(),
     dispose: () => host.dispose(),
   }

@@ -82,6 +82,57 @@ describe('BulkBatchPanel', () => {
     expect(el.textContent).toContain('1 rendering or waiting')
   })
 
+  const heldEngine = (over: Record<string, unknown> = {}) => ({ adopt: vi.fn(async () => true), problem: vi.fn(() => null), busy: vi.fn(() => false), running: vi.fn(() => false), queued: vi.fn(() => false), unqueue: vi.fn(), resume: vi.fn(async () => ({ ok: true })), control: { has: vi.fn(() => true), cancel: vi.fn(), retry: vi.fn(), renderRows: vi.fn(() => ({ ok: true })) }, ...over })
+  const buttonText = (el: HTMLElement, t: string) => [...el.querySelectorAll('button')].find((x) => x.textContent?.startsWith(t))
+
+  it('an unfinished batch that nothing is rendering has a Resume button, and pressing it asks the engine to resume that batch', async () => {
+    const b = batch([item(0, 'done'), item(1, 'rendering'), item(2, 'queued')], [project(0), project(1), project(2)])
+    const engine = heldEngine()
+    const { el } = await mount(storeOf(b), engine)
+    const resume = buttonText(el, 'Resume')
+    expect(resume?.textContent).toBe('Resume (2 left)')
+    await act(async () => { resume!.click() })
+    expect(engine.resume).toHaveBeenCalledWith('b1')
+  })
+
+  it('shows a Waiting line (and a way to cancel waiting) for a batch lined up behind the one that renders, and no Resume for the one that renders', async () => {
+    const waiting = batch([item(0, 'queued')], [project(0)], { batchId: 'b2' })
+    const engine = heldEngine({ busy: vi.fn(() => true), queued: vi.fn((id: string) => id === 'b2') })
+    const { el } = await mount(storeOf(waiting), engine)
+    expect(el.querySelector('[data-batch-queued]')?.textContent).toContain('Waiting for the other batch')
+    expect(buttonText(el, 'Resume')).toBeUndefined()
+    await act(async () => { buttonText(el, 'Cancel waiting')!.click() })
+    expect(engine.unqueue).toHaveBeenCalledWith('b2')
+    const running = heldEngine({ busy: vi.fn(() => true), running: vi.fn(() => true) })
+    const second = await mount(storeOf(batch([item(0, 'rendering')], [project(0)])), running)
+    expect(buttonText(second.el, 'Resume')).toBeUndefined()
+    expect(buttonText(second.el, 'Cancel')).toBeTruthy()
+  })
+
+  it('tells the person that Resume lines up behind the batch that is rendering', async () => {
+    const engine = heldEngine({ busy: vi.fn(() => true) })
+    const { el } = await mount(storeOf(batch([item(0, 'queued')], [project(0)])), engine)
+    expect(el.querySelector('[data-batch-other-busy]')?.textContent).toContain('lines this one up behind it')
+    expect(buttonText(el, 'Resume')).toBeTruthy()
+  })
+
+  it('an older batch (no renderAll) offers Render next for its unrendered rows, like a new batch', async () => {
+    const b = batch([item(0, 'done'), item(1, 'queued'), item(2, 'queued')], [project(0), project(1), project(2)], { batchId: 'b-old1' })
+    expect(viewOfBatch(b).legacy).toBe(true)
+    const engine = heldEngine()
+    const { el } = await mount(storeOf(b), engine)
+    const go = [...el.querySelectorAll('button')].find((x) => x.textContent === 'Render' && x.parentElement?.querySelector('input'))
+    expect(go).toBeTruthy()
+    await act(async () => { go!.click() })
+    expect(engine.control.renderRows).toHaveBeenCalledWith('b-old1', { next: 5 })
+  })
+
+  it('a new batch where everything was approved (renderAll) does not offer Render next', async () => {
+    const b = batch([item(0, 'queued'), item(1, 'queued')], [project(0), project(1)], { renderAll: true })
+    const { el } = await mount(storeOf(b), heldEngine())
+    expect(el.querySelector('input[aria-label="How many videos to render next"]')).toBeNull()
+  })
+
   it('shows nothing when there is no stored batch', async () => {
     const { el } = await mount({ listBatches: async () => [], loadBatch: async () => null }, null)
     expect(el.querySelector('[data-bulk-batch-panel]')).toBeNull()

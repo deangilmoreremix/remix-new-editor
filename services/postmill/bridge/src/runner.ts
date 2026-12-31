@@ -625,6 +625,10 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
      */
     control: {
       has: (batchId: string) => batches.has(batchId),
+      /** True while ANY batch is rendering or saving its projects: only one runs at a time (the renderer is single-flight). */
+      busy: () => [...batches.values()].some((b) => b.running || b.saving),
+      /** True while this batch is rendering or saving its projects. */
+      running: (batchId: string) => { const rec = batches.get(batchId); return !!rec && (rec.running || !!rec.saving) },
       cancel: (batchId: string): { ok: boolean; error?: string } => { const rec = batches.get(batchId); if (!rec) return { ok: false, error: 'No such batch.' }; doCancel(rec); return { ok: true }; },
       retry: (batchId: string, p: PayloadByType['retry-row']): { ok: boolean; error?: string } => { const rec = batches.get(batchId); if (!rec) return { ok: false, error: 'No such batch.' }; const e = doRetry(rec, p); return e ? { ok: false, error: e.message } : { ok: true }; },
       renderRows: (batchId: string, p: PayloadByType['render-rows']): { ok: boolean; error?: string } => { const rec = batches.get(batchId); if (!rec) return { ok: false, error: 'No such batch.' }; const e = doRenderRows(rec, p); return e ? { ok: false, error: e.message } : { ok: true }; },

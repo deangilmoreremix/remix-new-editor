@@ -19,6 +19,15 @@ export interface BatchPanelEngine {
     renderRows(batchId: string, p: { next: number } | { rowIndexes: number[] }): { ok: boolean; error?: string }
   }
   adopt(batchId: string): Promise<boolean>
+  /** True while any batch is rendering (one renders at a time). */
+  busy?(): boolean
+  /** True while this batch is rendering or saving its projects (false for one whose stored rows still say "rendering" after a reload). */
+  running?(batchId: string): boolean
+  /** Resume a batch that is not running: starts now, or `queued` until the batch that is rendering has finished. */
+  resume?(batchId: string): Promise<{ ok: boolean; queued?: boolean; error?: string }>
+  /** True while this batch waits for the one in front of it. */
+  queued?(batchId: string): boolean
+  unqueue?(batchId: string): void
   /** Plain-language reason a stored batch could not be re-opened (for example its master video was deleted), or null. */
   problem?(batchId: string): string | null
 }
@@ -38,6 +47,8 @@ export interface BatchRowView { rowIndex: number; label: string; state: RowView;
 export interface BatchView {
   batchId: string
   createdAt: number
+  /** Written before "Render next N" existed (no `renderAll`): every unrendered row counts as waiting, and can be rendered next like a new batch's rows. */
+  legacy: boolean
   projects: number
   rendered: number
   rendering: number
@@ -70,7 +81,7 @@ export function viewOfBatch(b: BatchRecord): BatchView {
   rows.sort((a, c) => a.rowIndex - c.rowIndex)
   const items = b.items
   return {
-    batchId: b.batchId, createdAt: b.createdAt,
+    batchId: b.batchId, createdAt: b.createdAt, legacy: b.renderAll === undefined,
     projects: b.projects.filter((p) => !!p.savedId).length,
     rendered: items.filter((i) => i.status === 'done').length,
     rendering: items.filter((i) => i.status === 'rendering').length,
@@ -92,6 +103,7 @@ const link: React.CSSProperties = { color: '#93c5fd', textDecoration: 'underline
 export function BulkBatchPanel({ store, engine, onOpenProject, pollMs = 1500, maxBatches = 3 }: BulkBatchPanelProps) {
   const [views, setViews] = useState<BatchView[]>([])
   const [note, setNote] = useState('')
+  const [, setTick] = useState(0)
   const [nextCount, setNextCount] = useState(5)
   const alive = useRef(true)
 
@@ -119,11 +131,26 @@ export function BulkBatchPanel({ store, engine, onOpenProject, pollMs = 1500, ma
     void refresh()
   }
 
+  /** Resume: starts now, or waits for the batch that is rendering (it starts by itself afterwards). One batch renders at a time. */
+  const resume = async (batchId: string) => {
+    if (!engine?.resume) return setNote('Batch controls are not available here.')
+    const r = await engine.resume(batchId)
+    setNote(r.ok ? '' : r.error ?? 'That did not start.')
+    setTick((n) => n + 1)
+    void refresh()
+  }
+
   if (views.length === 0) return null
   return (
     <div data-bulk-batch-panel="" style={{ marginTop: 6, borderTop: '1px solid #27272a', paddingTop: 6 }}>
       {views.map((v, index) => {
-        const busy = v.rendering > 0
+        // `busy`: THIS batch is rendering now. A stored "rendering" row after a reload is not (nothing runs it until it is resumed).
+        const busy = engine?.running ? engine.running(v.batchId) : v.rendering > 0
+        const otherBusy = !busy && !!engine?.busy?.()
+        const waitingLine = !busy && !!engine?.queued?.(v.batchId)
+        const resumable = !busy && v.rendering + v.waiting > 0 && !!engine?.resume
+        // Rows that can be rendered next: the ones without a video yet. An older batch (no per-row approval) keeps them as "waiting".
+        const nextable = v.awaiting + (v.legacy ? v.waiting : 0)
         // A batch the host could not re-open (its master video was deleted) would otherwise sit at "rendering or waiting" for ever.
         const stuck = v.rendering + v.waiting > 0 && engine && !engine.control.has(v.batchId) ? engine.problem?.(v.batchId) ?? null : null
         return (
@@ -136,7 +163,17 @@ export function BulkBatchPanel({ store, engine, onOpenProject, pollMs = 1500, ma
             {stuck && <div role="alert" data-batch-problem="" style={{ color: '#fca5a5', margin: '4px 0' }}>{stuck}</div>}
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '4px 0' }}>
               {busy && <button type="button" style={btn} onClick={() => { void act(v.batchId, (e) => e.control.cancel(v.batchId)) }}>Cancel</button>}
-              {!busy && v.awaiting > 0 && (
+              {resumable && !stuck && !waitingLine && (
+                <button type="button" style={btn} data-batch-resume="" onClick={() => { void resume(v.batchId) }}>Resume{v.rendering + v.waiting > 0 ? ` (${v.rendering + v.waiting} left)` : ''}</button>
+              )}
+              {waitingLine && (
+                <span data-batch-queued="" style={{ color: '#fcd34d' }}>
+                  Waiting for the other batch to finish, then this one carries on.{' '}
+                  <button type="button" style={link} onClick={() => { engine?.unqueue?.(v.batchId); setTick((n) => n + 1) }}>Cancel waiting</button>
+                </span>
+              )}
+              {resumable && !stuck && !waitingLine && otherBusy && <span data-batch-other-busy="" style={{ color: '#a1a1aa' }}>Another batch is rendering; pressing Resume lines this one up behind it.</span>}
+              {!busy && nextable > 0 && (
                 <>
                   <label style={{ color: '#a1a1aa' }}>Render next{' '}
                     <input type="number" min={1} max={200} value={nextCount} aria-label="How many videos to render next" style={{ width: 56, background: '#18181b', color: '#e4e4e7', border: '1px solid #3f3f46', borderRadius: 4 }}
@@ -156,7 +193,7 @@ export function BulkBatchPanel({ store, engine, onOpenProject, pollMs = 1500, ma
                   {r.projectId && <button type="button" style={link} onClick={() => onOpenProject(r.projectId!)}>Open project</button>}
                   {r.videoUrl && <a href={r.videoUrl} target="_blank" rel="noreferrer" style={link}>Open video</a>}
                   {(r.state === 'failed' || r.state === 'cancelled') && !busy && <button type="button" style={link} onClick={() => { void act(v.batchId, (e) => e.control.retry(v.batchId, { rowIndex: r.rowIndex })) }}>Retry</button>}
-                  {r.state === 'awaiting' && !busy && <button type="button" style={link} onClick={() => { void act(v.batchId, (e) => e.control.renderRows(v.batchId, { rowIndexes: [r.rowIndex] })) }}>Render</button>}
+                  {(r.state === 'awaiting' || (v.legacy && r.state === 'waiting')) && !busy && <button type="button" style={link} onClick={() => { void act(v.batchId, (e) => e.control.renderRows(v.batchId, { rowIndexes: [r.rowIndex] })) }}>Render</button>}
                 </li>
               ))}
             </ul>
