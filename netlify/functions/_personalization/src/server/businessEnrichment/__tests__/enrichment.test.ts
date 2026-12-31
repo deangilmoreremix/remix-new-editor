@@ -3,7 +3,7 @@ import { gzipSync } from 'node:zlib'
 import { parseRobots, robotsFromResponse } from '../robots'
 import { DomainThrottle, parseRetryAfter } from '../throttle'
 import { withRetry, CircuitBreaker, isTransientError } from '../retry'
-import { extractFromHtml, decodeCloudflareEmail, decodeTextObfuscation, classifySocialUrl, mergeEvidence } from '../extract'
+import { extractFromHtml, isValidEmail, isRealTld, decodeCloudflareEmail, decodeTextObfuscation, classifySocialUrl, mergeEvidence } from '../extract'
 import { pickContactPages, scoreContactLink } from '../contactPages'
 import { parseSitemapXml, crawlSitemaps } from '../sitemap'
 import { textRatio, fingerprintOf, selectResilient, findSimilar } from '../similarity'
@@ -280,5 +280,42 @@ describe('enrichBusinessWebsite (offline orchestration)', () => {
     expect(r.siteSignals?.video?.kinds).toEqual(['youtube'])
     expect(r.siteSignals?.quality).toMatchObject({ sourceUrl: 'https://sig.com/', https: true, mobileViewport: true, copyrightYear: 2019 })
     expect(Number.isNaN(Date.parse(r.enrichedAt ?? ''))).toBe(false)
+  })
+})
+
+describe('contact extraction never stitches text together', () => {
+  const emailsOf = (html: string) => extractFromHtml(`<html><body>${html}</body></html>`, 'https://iana.example/').emails.map((e) => e.value)
+  const phonesOf = (html: string) => extractFromHtml(`<html><body>${html}</body></html>`, 'https://iana.example/').phones.map((p) => p.value)
+
+  it('does not run "contact", an address and "postal" from sibling elements into one address', () => {
+    expect(emailsOf('<span>contact</span><span>iana@iana.example</span><span>postal</span>')).toEqual(['iana@iana.example'])
+    expect(emailsOf('<div>contact</div><div>iana@iana.org</div><div>postal</div>')).toEqual(['iana@iana.org'])
+    expect(emailsOf('<li>Email</li><li>info@shop.example.com</li><li>Postal address</li>')).toEqual(['info@shop.example.com'])
+  })
+  it('drops an address whose top-level domain is a real TLD with letters stuck on it', () => {
+    expect(emailsOf('<p>contactiana@iana.orgpostal</p>')).toEqual([])
+    expect(isValidEmail('contactiana@iana.orgpostal')).toBe(false)
+    expect(isRealTld('org')).toBe(true); expect(isRealTld('photography')).toBe(true); expect(isRealTld('orgpostal')).toBe(false)
+  })
+  it('takes a mailto link as written', () => {
+    expect(emailsOf('<a href="mailto:Hello@Biz.example.org?subject=Hi">write to us</a>')).toEqual(['hello@biz.example.org'])
+  })
+  it('does not turn "name [at] example.com" into an address, but still decodes a fully spelled-out one', () => {
+    expect(emailsOf('<p>Write to sales [at] biz.example.com today</p>')).toEqual([])
+    expect(decodeTextObfuscation('sales [at] biz.example.com')).toEqual([])
+    expect(emailsOf('<p>Write to sales [at] biz [dot] org today</p>')).toEqual(['sales@biz.org'])
+  })
+  it('dedupes case variants and keeps a plain footer address', () => {
+    expect(emailsOf('<footer><a href="mailto:Info@Biz.example.org">x</a><p>INFO@biz.example.org.</p><p>Info@Biz.Example.org</p></footer>')).toEqual(['info@biz.example.org'])
+    expect(emailsOf('<footer><p>Contact us: info@biz.example.org.</p></footer>')).toEqual(['info@biz.example.org'])
+  })
+  it('does not stitch digits from separate elements into a phone number, and keeps real ones', () => {
+    expect(phonesOf('<p>Call</p><p>212</p><p>555</p><p>0100</p>')).toEqual([])
+    expect(phonesOf('<footer><span>Tel</span><span>(212) 555-0100</span></footer>').map((p) => p.replace(/\D/g, ''))).toEqual(['2125550100'])
+  })
+  it('socials come from links only, never from adjacent text', () => {
+    const ex = extractFromHtml('<html><body><p>follow</p><span>instagram.com/</span><span>acme</span><a href="https://instagram.com/acme/">ig</a></body></html>', 'https://x.example/')
+    expect(ex.socials.instagram?.value).toBe('https://instagram.com/acme')
+    expect(Object.keys(ex.socials)).toEqual(['instagram'])
   })
 })

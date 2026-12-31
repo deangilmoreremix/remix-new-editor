@@ -16,9 +16,48 @@ export interface PageExtraction {
   openGraph: Record<string, string>
 }
 
-const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/gi
+// An address is only taken when it stands alone: no address character right before it and no letter, digit, "_" or "-" right after the TLD.
+// Without that the greedy TLD swallowed a neighbouring word ("contact iana@iana.org" + "postal" read as contactiana@iana.orgpostal).
+const EMAIL_RE = /(?<![\p{L}\p{N}_.%+'-])[a-z0-9_][a-z0-9._%+'-]{0,63}@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,24}(?![\p{L}\p{N}_@-])/giu
 const JUNK_EMAIL = /(@(example|domain|email|test|yourdomain|sentry|wixpress|sentry-next)\.|\.(png|jpe?g|gif|webp|svg|css|js)$|^(user|name|you|your|email|test)@|u003e)/i
-const PHONE_RE = /(?:\+?1[\s.\-]?)?\(?\b[2-9]\d{2}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}\b/g
+const PHONE_RE = /(?:\+?1[\s.\-]?)?\(?(?<![\d])\b[2-9]\d{2}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}(?!\d)\b/g
+
+// U+2063 INVISIBLE SEPARATOR: not whitespace, a letter or a digit, so no pattern here matches across it.
+const BOUNDARY = '\u2063'
+
+const GENERIC_TLDS = new Set(`com org net edu gov mil int info biz name pro mobi asia tel travel jobs museum coop aero cat xxx app dev io ai co me tv cc ws fm ly gl sh ac ag gg im is it
+ online site store shop tech website space club live life world today news blog email cloud digital studio design agency media network systems solutions services company group team works zone city center plus ltd inc llc
+ academy accountants art bar bio bike beer cafe care cards cash catering chat clinic coach codes college community computer consulting contact cool dental dating deals directory discount doctor energy engineering events exchange expert
+ fitness florist food foundation fund furniture gallery games gifts global gmbh guide guru health help holdings home hospital house institute insure international investments kitchen land lawyer legal lighting limited love management
+ market marketing media money movie navy ngo one ong organic page partners parts party photo photography photos pics pictures pizza place plumbing press productions properties pub realty recipes rent rentals repair report restaurant
+ review reviews rocks school science security social software solar sport style support surf tax taxi technology tips tools tours town toys trade training tube university vacations ventures vet video villas vision voyage wiki wine work
+ yoga church faith catholic bank insurance finance financial capital credit loans mortgage law attorney dentist realestate homes properties apartments golf tennis fish farm garden auto cars car bike tires fashion jewelry boutique salon spa beauty hair
+ music band radio film theater theatre gay lgbt kids baby family mom dad wedding events tickets flights hotel hotels cruises education comcast commbank compare comsec netbank netflix intuit`.split(/\s+/))
+// The two-letter country codes (ISO 3166, plus uk and eu).
+const CC_TLDS = new Set(`ac ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bm bn bo br bs bt bw by bz ca cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg er es et eu fi fj fk fm fo fr ga gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sk sl sm sn so sr ss st su sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug uk us uy uz va vc ve vg vi vn vu wf ws ye yt za zm zw`.split(/\s+/))
+// A top-level domain that is not on either list is kept only if it is not just a known core TLD with letters stuck on the end
+// ("orgpostal", "comcontact"): that is two words run together, not a registered TLD.
+const CORE_TLD_PREFIX = /^(com|org|net|edu|gov|mil|int|info|biz)[a-z]+$/
+
+export function isRealTld(tld: string): boolean {
+  const t = tld.toLowerCase()
+  if (!/^[a-z]{2,24}$/.test(t)) return false
+  if (t.length === 2) return CC_TLDS.has(t)
+  if (GENERIC_TLDS.has(t)) return true
+  return !CORE_TLD_PREFIX.test(t)
+}
+
+/** True for one plain address as written on a page: bounded local part, dotted domain and a real top-level domain. */
+export function isValidEmail(raw: string): boolean {
+  const e = raw.trim()
+  const at = e.indexOf('@')
+  if (at < 1 || at !== e.lastIndexOf('@')) return false
+  const local = e.slice(0, at), domain = e.slice(at + 1)
+  if (local.length > 64 || !/^[a-z0-9._%+'-]+$/i.test(local) || /^\.|\.$|\.\./.test(local)) return false
+  const labels = domain.split('.')
+  if (labels.length < 2 || labels.some((l) => !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/i.test(l))) return false
+  return isRealTld(labels[labels.length - 1])
+}
 
 export function decodeCloudflareEmail(hex: string): string | null {
   if (!/^[0-9a-f]{6,}$/i.test(hex) || hex.length % 2) return null
@@ -28,12 +67,16 @@ export function decodeCloudflareEmail(hex: string): string | null {
   return out
 }
 
-/** "name [at] site [dot] com", "name(at)site(dot)com" → "name@site.com". Brackets/parens required. */
+/** "name [at] site [dot] com", "name(at)site(dot)com" → "name@site.com". Brackets/parens required, and the domain must be spelled with [dot]
+ *  too: "name [at] example.com" is left alone, because nothing on the page says where the name ends and the sentence goes on. */
 export function decodeTextObfuscation(text: string): string[] {
-  const t = text
-    .replace(/\s*[\[\(\{]\s*at\s*[\]\)\}]\s*/gi, '@')
-    .replace(/\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*/gi, '.')
-  return [...t.matchAll(EMAIL_RE)].map((m) => m[0])
+  const OBF = /([a-z0-9][a-z0-9._%+'-]{0,63})\s*[\[\(\{]\s*at\s*[\]\)\}]\s*((?:[a-z0-9-]+\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*)+[a-z]{2,24})(?![\p{L}\p{N}_-])/giu
+  const out: string[] = []
+  for (const m of text.matchAll(OBF)) {
+    const addr = `${m[1]}@${m[2].replace(/\s*[\[\(\{]\s*dot\s*[\]\)\}]\s*/gi, '.')}`
+    if (isValidEmail(addr)) out.push(addr)
+  }
+  return out
 }
 
 const normEmail = (e: string) => e.trim().toLowerCase().replace(/^mailto:/i, '').split('?')[0]
@@ -100,7 +143,7 @@ export function extractFromHtml(html: string, pageUrl: string): PageExtraction {
   }
   const addEmail = (raw: string, method: Evidence['method'], confidence: number) => {
     const e = normEmail(raw)
-    if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(e) || JUNK_EMAIL.test(e)) return
+    if (!isValidEmail(e) || JUNK_EMAIL.test(e)) return
     put(emails, e, { value: e, sourceUrl: pageUrl, confidence, method })
   }
   const addPhone = (raw: string, method: Evidence['method'], confidence: number) => {
@@ -181,6 +224,10 @@ export function extractFromHtml(html: string, pageUrl: string): PageExtraction {
 
   // Visible text (scripts/styles removed). Footer / address / contact blocks rank higher.
   $('script, style, noscript, template').remove()
+  // cheerio's text() joins neighbouring elements with nothing between them, which ran "contact", an address and "postal" into one word.
+  // Every element boundary gets a separator that no address or phone pattern can cross, so a match can only come from one run of text.
+  $('*').each((_, el) => { $(el).prepend(BOUNDARY).append(BOUNDARY) })
+  $('br').replaceWith(BOUNDARY)
   const fullText = ($('body').length ? $('body').text() : $.root().text()).replace(/\s+/g, ' ')
   const contextual = $('footer, address, [class*="contact"], [id*="contact"], [class*="footer"]').text()
   const ctxText = contextual.replace(/\s+/g, ' ')
@@ -188,7 +235,7 @@ export function extractFromHtml(html: string, pageUrl: string): PageExtraction {
   for (const e of decodeTextObfuscation(fullText)) addEmail(e, 'obfuscated-decoded', 0.7)
   for (const m of fullText.matchAll(PHONE_RE)) addPhone(m[0], 'page-text', ctxText.includes(m[0]) ? 0.7 : 0.55)
   $('address').each((_, el) => {
-    const t = $(el).text().replace(/\s+/g, ' ').trim()
+    const t = $(el).text().replace(new RegExp(BOUNDARY, 'g'), ' ').replace(/\s+/g, ' ').trim()
     if (/\d{1,6}\s+\S+.*\b[A-Z]{2}\b\s*\d{5}/.test(t)) put(addresses, t.toLowerCase(), { value: t, sourceUrl: pageUrl, confidence: 0.7, method: 'page-text' })
   })
 
