@@ -41,3 +41,7 @@ Remotion 4.0.484, mp4/AAC 48 kHz: output audio is +1.28 f late (7 SFX probes, 1.
 - b88fd5d484251930 whoosh-fast.mp3
 
 The SFX are the MP3 files bundled with the skill (not Freesound previews); analysis of peak positions is in `analysis/sfx_peaks.json`.
+
+## Licence re-check (2026-12-31)
+- Music: Mixkit's genre listing (https://mixkit.co/free-stock-music/house/) carries machine-readable metadata for "House Vibez": artist Lily J, file https://assets.mixkit.co/music/745/745.mp3, `copyrightNotice` "Mixkit Stock Music Free License", `license` https://mixkit.co/license/#musicFree. This matches the record above and the file hash used. The licence page (https://mixkit.co/license/) lists "Stock Music Free License" and "Sound Effects Free License" and says it covers commercial and non-commercial projects; its full terms are shown in a pop-up that I could not read, so the terms themselves are NOT re-read here.
+- Sound effects: could NOT be confirmed item by item (Mixkit's search page returns the same default list for any query, so the six item numbers above were not matched to pages). keyboard, riser-cine, sparkle and whoosh-big still have no traceable record. The V3 Automate, V4 and V5 renders no longer use them; the V1/V2 audio files still do; the landing-page files have no audio.
