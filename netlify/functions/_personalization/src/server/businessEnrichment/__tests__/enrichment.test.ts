@@ -370,6 +370,7 @@ describe('contact extraction never stitches text together', () => {
   it('joins a final domain label that inline markup cut in two, but only when the result is a listed top-level domain', () => {
     expect(emailsOf('<p>sales@acme.co<span>m</span></p>')).toEqual(['sales@acme.com'])
     expect(emailsOf('<p>sales@acme.co<a>m</a> thanks</p>')).toEqual(['sales@acme.com'])
+    expect(emailsOf('<p>sales@acme.<span>co</span>m</p>')).toEqual(['sales@acme.com'])
     expect(emailsOf('<p>sales@acme.<span>com</span></p>')).toEqual(['sales@acme.com'])
     expect(emailsOf('<p>sales [at] acme [dot] co<span>m</span></p>')).toEqual(['sales@acme.com'])
     // not a label join: the next word stays a separate word
