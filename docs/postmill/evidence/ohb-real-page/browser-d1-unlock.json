@@ -1,0 +1,31 @@
+{
+ "user_unpaid": {
+  "url": "https://go.smartvid.test:9603/social",
+  "preview": 1,
+  "iframes": 0,
+  "h2": [
+   "Unlock Social"
+  ],
+  "checkoutLink": [
+   "/#pricing"
+  ],
+  "requestsAfterUnlock": [],
+  "h2AfterClose": [],
+  "h2AfterTile": [
+   "Unlock Social"
+  ],
+  "requestsAfterTile": [],
+  "postmillUsers": "1",
+  "url2": "https://go.smartvid.test:9603/social"
+ },
+ "user_paidA": {
+  "url": "https://go.smartvid.test:9603/social",
+  "iframes": 1,
+  "iframeSrc": "https://social.smartvid.test:9601/sso/handoff?token=<redacted><redacted>",
+  "login": false,
+  "frames": [
+   "https://go.smartvid.test:9603/social",
+   "https://social.smartvid.test:9601/dashboard"
+  ]
+ }
+}

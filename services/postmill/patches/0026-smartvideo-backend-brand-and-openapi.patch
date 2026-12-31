@@ -1,0 +1,672 @@
+diff --git a/apps/backend/src/api/routes/auth.controller.spec.ts b/apps/backend/src/api/routes/auth.controller.spec.ts
+--- a/apps/backend/src/api/routes/auth.controller.spec.ts
++++ b/apps/backend/src/api/routes/auth.controller.spec.ts
+@@ -604,7 +604,7 @@
+         expect(existing.usersService.createSession).not.toHaveBeenCalled();
+         expect(existing.notificationService.sendEmail).toHaveBeenCalledWith(
+           'a@b.com',
+-          'You already have a Postmill account',
++          'You already have a SmartSocial account',
+           expect.stringContaining(
+             invited
+               ? 'https://app.example.com/?org=valid-invite'
+@@ -613,7 +613,7 @@
+         );
+         expect(existing.notificationService.sendEmail).not.toHaveBeenCalledWith(
+           'a@b.com',
+-          'You already have a Postmill account',
++          'You already have a SmartSocial account',
+           expect.stringContaining('/auth/activate/')
+         );
+       }
+diff --git a/apps/backend/src/api/routes/smartvideo-channels.controller.ts b/apps/backend/src/api/routes/smartvideo-channels.controller.ts
+--- a/apps/backend/src/api/routes/smartvideo-channels.controller.ts
++++ b/apps/backend/src/api/routes/smartvideo-channels.controller.ts
+@@ -31,7 +31,7 @@
+   @ApiOperation({
+     summary: "Replace the organization's MuAPI-connected channel list with the one read in the customer's browser.",
+     description:
+-      "Authentication: the signed-in Postmill cookie session (not an API key; CSRF token required) in the caller's own organization; permission channels:create. The organization comes from the session, never from the body. The list is stored as ordinary integrations (providerIdentifier muapi-<platform>) that cannot publish from Postmill.",
++      "Authentication: the signed-in SmartSocial cookie session (not an API key; CSRF token required) in the caller's own organization; permission channels:create. The organization comes from the session, never from the body. The list is stored as ordinary integrations (providerIdentifier muapi-<platform>) that cannot publish from Postmill.",
+   })
+   @ApiResponse({
+     status: 200,
+diff --git a/apps/backend/src/api/routes/smartvideo-publish.controller.ts b/apps/backend/src/api/routes/smartvideo-publish.controller.ts
+--- a/apps/backend/src/api/routes/smartvideo-publish.controller.ts
++++ b/apps/backend/src/api/routes/smartvideo-publish.controller.ts
+@@ -29,7 +29,7 @@
+   @ApiOperation({
+     summary: 'What the host approval dialog shows and what the approval will cover (computed here, not by the browser).',
+     description:
+-      'Authentication: the signed-in Postmill cookie session (not an API key; CSRF token required on POST) in the organization of the signed-in user, permission posts:update. Read-only: nothing is published. Answers 4xx with { code, message } when the post cannot be published (for example post_not_found, thread_not_supported, text_too_long, account_unavailable).',
++      'Authentication: the signed-in SmartSocial cookie session (not an API key; CSRF token required on POST) in the organization of the signed-in user, permission posts:update. Read-only: nothing is published. Answers 4xx with { code, message } when the post cannot be published (for example post_not_found, thread_not_supported, text_too_long, account_unavailable).',
+   })
+   @ApiResponse({
+     status: 200,
+@@ -64,7 +64,7 @@
+   @ApiOperation({
+     summary: 'Publish one Bluesky or Telegram post now, only with a host-signed single-use approval.',
+     description:
+-      'Authentication: the signed-in Postmill cookie session (not an API key; CSRF token required on POST) in the organization of the signed-in user, permission posts:update. The only route that can publish through a native provider (Bluesky, Telegram). It answers 403 (approval_missing, approval_replayed and the other refusal codes) and writes an audit record when the approval is missing, expired, already used or does not match the post as stored. Nothing calls it from a timer, queue, calendar or agent tool.',
++      'Authentication: the signed-in SmartSocial cookie session (not an API key; CSRF token required on POST) in the organization of the signed-in user, permission posts:update. The only route that can publish through a native provider (Bluesky, Telegram). It answers 403 (approval_missing, approval_replayed and the other refusal codes) and writes an audit record when the approval is missing, expired, already used or does not match the post as stored. Nothing calls it from a timer, queue, calendar or agent tool.',
+   })
+   @ApiResponse({
+     status: 200,
+@@ -87,7 +87,7 @@
+       },
+     },
+   })
+-  @ApiResponse({ status: 403, description: 'Approval missing, invalid, expired, replayed or for another post; or the channel does not publish through Postmill.' })
++  @ApiResponse({ status: 403, description: 'Approval missing, invalid, expired, replayed or for another post; or the channel does not publish through SmartSocial.' })
+   @ApiResponse({ status: 409, description: 'Already published, publish in progress, account unavailable or the outcome is uncertain.' })
+   @ApiResponse({ status: 422, description: 'The post cannot be published as it is (comment, thread, empty, too long, media not allowed).' })
+   @RequirePermission('posts', 'update')
+@@ -106,7 +106,7 @@
+   @ApiOperation({
+     summary: 'What the host approval dialog shows for one reply and what the approval will cover.',
+     description:
+-      'Authentication: the signed-in Postmill cookie session (CSRF token required), permission comments:create. Read-only: nothing is sent. The reply target, the account and the chat are read from this server, not from the request.',
++      'Authentication: the signed-in SmartSocial cookie session (CSRF token required), permission comments:create. Read-only: nothing is sent. The reply target, the account and the chat are read from this server, not from the request.',
+   })
+   @RequirePermission('comments', 'create')
+   @Throttle({ default: { limit: 30, ttl: 60_000 } })
+@@ -124,7 +124,7 @@
+   @ApiOperation({
+     summary: 'Send one Telegram reply now, only with a host-signed single-use approval.',
+     description:
+-      'Authentication: the signed-in Postmill cookie session (CSRF token required), permission comments:create. The only route that can send a reply through a native provider. It answers 403 and writes an audit record when the approval is missing, expired, already used or does not match the comment and text as this server stores them.',
++      'Authentication: the signed-in SmartSocial cookie session (CSRF token required), permission comments:create. The only route that can send a reply through a native provider. It answers 403 and writes an audit record when the approval is missing, expired, already used or does not match the comment and text as this server stores them.',
+   })
+   @RequirePermission('comments', 'create')
+   @Throttle({ default: { limit: 10, ttl: 60_000 } })
+diff --git a/apps/backend/src/api/routes/webhooks.controller.ts b/apps/backend/src/api/routes/webhooks.controller.ts
+--- a/apps/backend/src/api/routes/webhooks.controller.ts
++++ b/apps/backend/src/api/routes/webhooks.controller.ts
+@@ -66,7 +66,7 @@
+       const body = JSON.stringify({
+         event: 'ping',
+         timestamp: new Date().toISOString(),
+-        data: { message: 'This is a test ping from Postmill' },
++        data: { message: 'This is a test ping from SmartSocial' },
+       });
+       const response = await safeFetch(webhook.url, {
+         method: 'POST',
+diff --git a/apps/backend/src/services/auth/auth.service.spec.ts b/apps/backend/src/services/auth/auth.service.spec.ts
+--- a/apps/backend/src/services/auth/auth.service.spec.ts
++++ b/apps/backend/src/services/auth/auth.service.spec.ts
+@@ -733,17 +733,17 @@
+       expect(authCheckerMock.hashPassword).toHaveBeenCalledWith('password123');
+       expect(notificationService.sendEmail).toHaveBeenCalledWith(
+         'new@example.com',
+-        'You already have a Postmill account',
++        'You already have a SmartSocial account',
+         expect.stringContaining('https://app.example.com/auth/login')
+       );
+       expect(notificationService.sendEmail).toHaveBeenCalledWith(
+         'new@example.com',
+-        'You already have a Postmill account',
++        'You already have a SmartSocial account',
+         expect.stringContaining('https://app.example.com/auth/forgot')
+       );
+       expect(notificationService.sendEmail).not.toHaveBeenCalledWith(
+         'new@example.com',
+-        'You already have a Postmill account',
++        'You already have a SmartSocial account',
+         expect.stringContaining('/auth/activate/')
+       );
+       expect(organizationService.createOrgAndUser).not.toHaveBeenCalled();
+@@ -916,7 +916,7 @@
+       expect(organizationService.addUserToOrg).not.toHaveBeenCalled();
+       expect(notificationService.sendEmail).toHaveBeenCalledWith(
+         'new@example.com',
+-        'You already have a Postmill account',
++        'You already have a SmartSocial account',
+         expect.any(String)
+       );
+     });
+@@ -1953,7 +1953,7 @@
+       expect(result.jwt).toBe('jwt:user-2');
+       expect(notificationService.sendEmail).toHaveBeenCalledWith(
+         'gh@example.com',
+-        'Welcome to Postmill',
++        'Welcome to SmartSocial',
+         expect.any(String),
+         'support@postmill.ai'
+       );
+@@ -2011,13 +2011,13 @@
+ 
+       expect(notificationService.sendEmail).toHaveBeenCalledWith(
+         'gh@example.com',
+-        'Welcome to Postmill',
++        'Welcome to SmartSocial',
+         expect.stringContaining('docs.postmill.ai/user-guide'),
+         'support@postmill.ai'
+       );
+       expect(notificationService.sendEmail).toHaveBeenCalledWith(
+         'admin@example.com',
+-        'New Postmill signup: gh@example.com',
++        'New SmartSocial signup: gh@example.com',
+         expect.stringContaining('Acme')
+       );
+     });
+@@ -2985,13 +2985,13 @@
+ 
+       expect(notificationService.sendEmail).toHaveBeenCalledWith(
+         'x@example.com',
+-        'Welcome to Postmill',
++        'Welcome to SmartSocial',
+         expect.stringContaining('docs.postmill.ai/user-guide'),
+         'support@postmill.ai'
+       );
+       expect(notificationService.sendEmail).toHaveBeenCalledWith(
+         'admin@example.com',
+-        'New Postmill signup: x@example.com',
++        'New SmartSocial signup: x@example.com',
+         expect.stringContaining('LOCAL')
+       );
+     });
+@@ -3010,7 +3010,7 @@
+       );
+       expect(notificationService.sendEmail).toHaveBeenCalledWith(
+         'x@example.com',
+-        'Welcome to Postmill',
++        'Welcome to SmartSocial',
+         expect.any(String),
+         'support@postmill.ai'
+       );
+@@ -3081,13 +3081,13 @@
+       expect(notificationService.sendEmail).toHaveBeenCalledTimes(2);
+       expect(notificationService.sendEmail).toHaveBeenCalledWith(
+         'x@example.com',
+-        'Welcome to Postmill',
++        'Welcome to SmartSocial',
+         expect.any(String),
+         'support@postmill.ai'
+       );
+       expect(notificationService.sendEmail).toHaveBeenCalledWith(
+         'admin@example.com',
+-        'New Postmill signup: x@example.com',
++        'New SmartSocial signup: x@example.com',
+         expect.any(String)
+       );
+     });
+diff --git a/apps/backend/src/services/auth/auth.service.ts b/apps/backend/src/services/auth/auth.service.ts
+--- a/apps/backend/src/services/auth/auth.service.ts
++++ b/apps/backend/src/services/auth/auth.service.ts
+@@ -363,7 +363,7 @@
+     try {
+       await this._notificationService.sendEmail(
+         email,
+-        'Welcome to Postmill',
++        'Welcome to SmartSocial',
+         `<p>Welcome aboard — your account is ready.</p>
+          <p>New here? The <a href="https://docs.postmill.ai/user-guide/">User Guide</a> walks you through connecting channels, scheduling your first posts, and using the AI agent.</p>
+          <p>Found a bug? <a href="https://github.com/postmill-ai/postmill-app/issues">Open an issue on GitHub</a>.</p>
+@@ -391,7 +391,7 @@
+     try {
+       await this._notificationService.sendEmail(
+         to,
+-        `New Postmill signup: ${opts.email}`,
++        `New SmartSocial signup: ${opts.email}`,
+         `<ul>
+            <li><strong>Email:</strong> ${escapeHtml(opts.email)}</li>
+            <li><strong>Provider:</strong> ${escapeHtml(opts.provider)}</li>
+@@ -475,8 +475,8 @@
+ 
+           void this._notificationService.sendEmail(
+             existingUser.email,
+-            'You already have a Postmill account',
+-            `<p>A registration was attempted with this email address, but you already have a Postmill account.</p>
++            'You already have a SmartSocial account',
++            `<p>A registration was attempted with this email address, but you already have a SmartSocial account.</p>
+              <p>${activationLink ? `${activationLink}. ` : ''}${signInLink}. You can also <a href="${process.env.FRONTEND_URL}/auth/forgot">reset your password</a>. If this wasn't you, you can ignore this email.</p>`
+           ).catch((err) => {
+             Logger.warn(
+@@ -1059,7 +1059,7 @@
+     await this._notificationService.sendEmail(
+       user.email,
+       'Verify your email address',
+-      `Confirm this address for your Postmill account. <br /><a href="${process.env.FRONTEND_URL}/auth/verify-email/${token}">Verify your email address</a><br />This link expires in 24 hours. If you did not request this, you can ignore this email.`
++      `Confirm this address for your SmartSocial account. <br /><a href="${process.env.FRONTEND_URL}/auth/verify-email/${token}">Verify your email address</a><br />This link expires in 24 hours. If you did not request this, you can ignore this email.`
+     );
+     return { sent: true };
+   }
+diff --git a/libraries/helpers/src/swagger/load.swagger.spec.ts b/libraries/helpers/src/swagger/load.swagger.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/helpers/src/swagger/load.swagger.spec.ts
+@@ -0,0 +1,20 @@
++import { describe, it, expect, vi } from 'vitest';
++
++// SMARTVIDEO BRAND (patch 0026): the served OpenAPI document names the product SmartSocial.
++vi.mock('@nestjs/swagger', async (orig) => {
++  const actual = await orig<typeof import('@nestjs/swagger')>();
++  return { ...actual, SwaggerModule: { createDocument: (_app: unknown, config: unknown) => config, setup: vi.fn() } };
++});
++
++import { buildSwaggerDocument } from './load.swagger';
++
++describe('buildSwaggerDocument', () => {
++  it('titles the document SmartSocial API and keeps the two documented auth schemes', () => {
++    const doc: any = buildSwaggerDocument({} as any, { version: '9.9.9' });
++    expect(doc.info.title).toBe('SmartSocial API');
++    expect(doc.info.description).toContain('SmartSocial backend');
++    expect(doc.info.description).not.toMatch(/^OpenAPI description of the Postmill/);
++    expect(doc.info.version).toBe('9.9.9');
++    expect(Object.keys(doc.components.securitySchemes).sort()).toEqual(['api-key', 'bearer']);
++  });
++});
+diff --git a/libraries/helpers/src/swagger/load.swagger.ts b/libraries/helpers/src/swagger/load.swagger.ts
+--- a/libraries/helpers/src/swagger/load.swagger.ts
++++ b/libraries/helpers/src/swagger/load.swagger.ts
+@@ -18,9 +18,9 @@
+   opts: { version?: string } = {}
+ ) => {
+   const config = new DocumentBuilder()
+-    .setTitle('Postmill API')
++    .setTitle('SmartSocial API')
+     .setDescription(
+-      'OpenAPI description of the Postmill backend (NestJS). Generated from the ' +
++      'OpenAPI description of the SmartSocial backend (NestJS, built on Postmill). Generated from the ' +
+         'controllers — do not hand-edit; run `pnpm run openapi:generate`.'
+     )
+     .setVersion(opts.version || process.env.NEXT_PUBLIC_VERSION || FALLBACK_VERSION)
+diff --git a/libraries/nestjs-libraries/src/chat/tools/comms-confirmation.gate.spec.ts b/libraries/nestjs-libraries/src/chat/tools/comms-confirmation.gate.spec.ts
+--- a/libraries/nestjs-libraries/src/chat/tools/comms-confirmation.gate.spec.ts
++++ b/libraries/nestjs-libraries/src/chat/tools/comms-confirmation.gate.spec.ts
+@@ -616,7 +616,7 @@
+     );
+     expect(tool.execute).not.toHaveBeenCalled();
+     expect(result.needsConfirmation).toBeUndefined();
+-    expect(result.error).toContain('Postmill web app');
++    expect(result.error).toContain('SmartSocial web app');
+     expect(result.error).toContain('Nothing was parked or executed');
+     expect(redis.set).not.toHaveBeenCalled();
+     // A stale approval from an earlier call must not survive the refused one.
+diff --git a/libraries/nestjs-libraries/src/chat/tools/comms-confirmation.gate.ts b/libraries/nestjs-libraries/src/chat/tools/comms-confirmation.gate.ts
+--- a/libraries/nestjs-libraries/src/chat/tools/comms-confirmation.gate.ts
++++ b/libraries/nestjs-libraries/src/chat/tools/comms-confirmation.gate.ts
+@@ -310,7 +310,7 @@
+         return {
+           error:
+             `This action is too large to show in full in chat (${summary.length} characters). ` +
+-            'Nothing was parked or executed. Tell the user to make the change in the Postmill web app instead.',
++            'Nothing was parked or executed. Tell the user to make the change in the SmartSocial web app instead.',
+         };
+       }
+       const now = Date.now();
+diff --git a/libraries/nestjs-libraries/src/comms/comms-inbound.service.spec.ts b/libraries/nestjs-libraries/src/comms/comms-inbound.service.spec.ts
+--- a/libraries/nestjs-libraries/src/comms/comms-inbound.service.spec.ts
++++ b/libraries/nestjs-libraries/src/comms/comms-inbound.service.spec.ts
+@@ -542,7 +542,7 @@
+       // Two approval chunks (the second rejected) plus one short notice.
+       expect(adapter.sendDirectMessage).toHaveBeenCalledTimes(3);
+       const notice = adapter.sendDirectMessage.mock.calls[2][0].text as string;
+-      expect(notice).toContain('Postmill web app');
++      expect(notice).toContain('SmartSocial web app');
+       expect(notice).not.toContain(summary);
+       expect(notice.length).toBeLessThanOrEqual(COMMS_MESSAGE_MAX_CHARS);
+       // The model's memory records what the user actually received; the user
+diff --git a/libraries/nestjs-libraries/src/comms/comms-inbound.service.ts b/libraries/nestjs-libraries/src/comms/comms-inbound.service.ts
+--- a/libraries/nestjs-libraries/src/comms/comms-inbound.service.ts
++++ b/libraries/nestjs-libraries/src/comms/comms-inbound.service.ts
+@@ -50,7 +50,7 @@
+ // must fit in a single provider message even when a long chunk was the thing
+ // that was rejected.
+ const APPROVAL_UNDELIVERED_REPLY =
+-  "I couldn't deliver that approval here, so I dropped it — nothing was executed and nothing is pending. Ask me again, or make the change in the Postmill web app instead.";
++  "I couldn't deliver that approval here, so I dropped it — nothing was executed and nothing is pending. Ask me again, or make the change in the SmartSocial web app instead.";
+ 
+ /**
+  * Conservative per-message ceiling for chat apps. Discord's 2,000-character
+@@ -300,8 +300,8 @@
+       // confirmation is pending. If even the short notice failed, say so —
+       // otherwise the next turn would assume the user already knows.
+       const noticeOutcome = noticeDelivered
+-        ? 'The user was told to ask again or make the change in the Postmill web app.'
+-        : 'The user was not notified: the notice could not be sent either. Tell them in your next reply that the approval was dropped and nothing is pending, and that they can ask again or make the change in the Postmill web app.';
++        ? 'The user was told to ask again or make the change in the SmartSocial web app.'
++        : 'The user was not notified: the notice could not be sent either. Tell them in your next reply that the approval was dropped and nothing is pending, and that they can ask again or make the change in the SmartSocial web app.';
+       await this._agentActivity.recordExchange({
+         orgId: organizationId,
+         threadId,
+@@ -447,7 +447,7 @@
+ 
+     await this._reply(
+       event,
+-      "✅ You're linked! You can now chat with your Postmill agent here and receive your notifications.",
++      "✅ You're linked! You can now chat with your SmartSocial agent here and receive your notifications.",
+     );
+     // Surface the claim to the linked Postmill user so a mis-delivered code is
+     // noticed (in-app; comms delivery would just echo into the same chat).
+diff --git a/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.spec.ts b/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.spec.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.spec.ts
+@@ -2603,7 +2603,7 @@
+       expect(mockGetUserEmail).toHaveBeenCalledWith('user-1');
+       expect(emailService.sendEmailSync).toHaveBeenCalledWith(
+         'a@b.com',
+-        '[Postmill] Daily digest',
++        '[SmartSocial] Daily digest',
+         '<p><strong>T1</strong><br/>M1</p>',
+         undefined,
+         undefined,
+@@ -2629,7 +2629,7 @@
+ 
+       expect(emailService.sendEmailSync).toHaveBeenCalledWith(
+         'a@b.com',
+-        '[Postmill] Weekly digest',
++        '[SmartSocial] Weekly digest',
+         '<p><strong>T1</strong><br/>M1</p>',
+         undefined,
+         undefined,
+@@ -2826,7 +2826,7 @@
+       expect(emailService.sendEmailSync).toHaveBeenCalledTimes(1);
+       expect(emailService.sendEmailSync).toHaveBeenCalledWith(
+         'a@b.com',
+-        '[Postmill] Daily digest',
++        '[SmartSocial] Daily digest',
+         '<p><strong>Analytics</strong><br/>A</p>',
+         undefined,
+         undefined,
+@@ -2885,7 +2885,7 @@
+       expect(emailService.sendEmailSync).toHaveBeenCalledTimes(1);
+       expect(emailService.sendEmailSync).toHaveBeenCalledWith(
+         'a@b.com',
+-        '[Postmill] Daily digest',
++        '[SmartSocial] Daily digest',
+         '<p><strong>Analytics</strong><br/>A</p>',
+         undefined,
+         undefined,
+diff --git a/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.ts b/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.ts
+@@ -301,7 +301,7 @@
+       );
+     }
+ 
+-    const subject = `[Postmill] ${
++    const subject = `[SmartSocial] ${
+       cadence === 'weekly' ? 'Weekly' : 'Daily'
+     } digest`;
+     const organizationIds = await this._digestService.getOrganizationIdsForUser(userId);
+diff --git a/libraries/nestjs-libraries/src/database/prisma/storage/storage.service.spec.ts b/libraries/nestjs-libraries/src/database/prisma/storage/storage.service.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/storage/storage.service.spec.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/storage/storage.service.spec.ts
+@@ -3470,7 +3470,7 @@
+ 
+     expect(usage.totalBytes).toBe(BigInt(42));
+     expect(usage.providers).toEqual([
+-      { id: 'local-1', name: 'Postmill Storage', usageBytes: BigInt(42) },
++      { id: 'local-1', name: 'SmartSocial Storage', usageBytes: BigInt(42) },
+     ]);
+   });
+ 
+diff --git a/libraries/nestjs-libraries/src/database/prisma/storage/storage.service.ts b/libraries/nestjs-libraries/src/database/prisma/storage/storage.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/storage/storage.service.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/storage/storage.service.ts
+@@ -1707,7 +1707,7 @@
+       }
+       providerUsage.push({
+         id: localCard?.id || VIRTUAL_LOCAL_STORAGE_PROVIDER_ID,
+-        name: 'Postmill Storage',
++        name: 'SmartSocial Storage',
+         usageBytes: usage,
+       });
+       if (usage !== null) totalBytes += usage;
+diff --git a/libraries/nestjs-libraries/src/database/prisma/watchlist/watchlist.service.ts b/libraries/nestjs-libraries/src/database/prisma/watchlist/watchlist.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/watchlist/watchlist.service.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/watchlist/watchlist.service.ts
+@@ -121,7 +121,7 @@
+     const url = this.publicProfileUrl(provider, handle);
+     const response = await safeFetch(url, {
+       headers: {
+-        'User-Agent': 'Postmill watchlist probe',
++        'User-Agent': 'SmartSocial watchlist probe',
+         Accept: 'text/html,application/xhtml+xml',
+       },
+     });
+diff --git a/libraries/nestjs-libraries/src/inngest/activities/digest.activity.int-spec.ts b/libraries/nestjs-libraries/src/inngest/activities/digest.activity.int-spec.ts
+--- a/libraries/nestjs-libraries/src/inngest/activities/digest.activity.int-spec.ts
++++ b/libraries/nestjs-libraries/src/inngest/activities/digest.activity.int-spec.ts
+@@ -85,7 +85,7 @@
+       expect(sendEmailSync).toHaveBeenCalledTimes(1);
+       expect(sendEmailSync).toHaveBeenCalledWith(
+         email,
+-        '[Postmill] Notifications digest',
++        '[SmartSocial] Notifications digest',
+         expect.stringContaining('Stranded one'),
+         undefined,
+         undefined,
+diff --git a/libraries/nestjs-libraries/src/inngest/activities/digest.activity.spec.ts b/libraries/nestjs-libraries/src/inngest/activities/digest.activity.spec.ts
+--- a/libraries/nestjs-libraries/src/inngest/activities/digest.activity.spec.ts
++++ b/libraries/nestjs-libraries/src/inngest/activities/digest.activity.spec.ts
+@@ -112,7 +112,7 @@
+     );
+     expect(emailService.sendEmailSync).toHaveBeenCalledWith(
+       'a@b.com',
+-      '[Postmill] Daily digest',
++      '[SmartSocial] Daily digest',
+       '<p><strong>T1</strong><br/>M1</p>',
+       undefined,
+       undefined,
+@@ -170,7 +170,7 @@
+     );
+     expect(emailService.sendEmailSync).toHaveBeenCalledWith(
+       'a@b.com',
+-      '[Postmill] Weekly digest',
++      '[SmartSocial] Weekly digest',
+       '<h1>Rich</h1>',
+       undefined,
+       undefined,
+@@ -248,7 +248,7 @@
+       expect(emailService.sendEmailSync).toHaveBeenCalledTimes(1);
+       expect(emailService.sendEmailSync).toHaveBeenCalledWith(
+         'a@b.com',
+-        '[Postmill] Notifications digest',
++        '[SmartSocial] Notifications digest',
+         '<p><strong>T1</strong><br/>M1</p>',
+         undefined,
+         undefined,
+@@ -275,7 +275,7 @@
+       expect(result).toEqual({ sent: true });
+       expect(emailService.sendEmailSync).toHaveBeenCalledWith(
+         'a@b.com',
+-        '[Postmill] Daily digest',
++        '[SmartSocial] Daily digest',
+         '<p><strong>T2</strong><br/>M2</p>',
+         undefined,
+         undefined,
+@@ -367,7 +367,7 @@
+       expect(emailService.sendEmailSync).toHaveBeenNthCalledWith(
+         1,
+         'a@b.com',
+-        '[Postmill] Daily digest',
++        '[SmartSocial] Daily digest',
+         '<p><strong>T1</strong><br/>M1</p>',
+         undefined,
+         undefined,
+@@ -376,7 +376,7 @@
+       expect(emailService.sendEmailSync).toHaveBeenNthCalledWith(
+         2,
+         'a@b.com',
+-        '[Postmill] Daily digest',
++        '[SmartSocial] Daily digest',
+         '<p><strong>T1</strong><br/>M1</p>',
+         undefined,
+         undefined,
+@@ -597,7 +597,7 @@
+       expect(result).toEqual({ sent: true });
+       expect(emailService.sendEmailSync).toHaveBeenCalledWith(
+         'a@b.com',
+-        '[Postmill] Daily digest',
++        '[SmartSocial] Daily digest',
+         '<p><strong>Analytics</strong><br/>A</p>',
+         undefined,
+         undefined,
+@@ -720,7 +720,7 @@
+       expect(emailService.sendEmailSync).toHaveBeenNthCalledWith(
+         1,
+         'a@b.com',
+-        '[Postmill] Daily digest',
++        '[SmartSocial] Daily digest',
+         '<p><strong>T1</strong><br/>M1</p>',
+         undefined,
+         undefined,
+@@ -729,7 +729,7 @@
+       expect(emailService.sendEmailSync).toHaveBeenNthCalledWith(
+         2,
+         'a@b.com',
+-        '[Postmill] Daily digest',
++        '[SmartSocial] Daily digest',
+         '<p><strong>T1</strong><br/>M1</p>',
+         undefined,
+         undefined,
+@@ -1048,7 +1048,7 @@
+     expect(sendEmailSync).toHaveBeenCalledTimes(1);
+     expect(sendEmailSync).toHaveBeenCalledWith(
+       'a@b.com',
+-      '[Postmill] Daily digest',
++      '[SmartSocial] Daily digest',
+       '<p><strong>Tq-1</strong><br/>Mq-1</p>',
+       undefined,
+       undefined,
+@@ -1090,7 +1090,7 @@
+     expect(sendEmailSync).toHaveBeenNthCalledWith(
+       1,
+       'a@b.com',
+-      '[Postmill] Daily digest',
++      '[SmartSocial] Daily digest',
+       '<p><strong>Tq-1</strong><br/>Mq-1</p>',
+       undefined,
+       undefined,
+@@ -1099,7 +1099,7 @@
+     expect(sendEmailSync).toHaveBeenNthCalledWith(
+       2,
+       'a@b.com',
+-      '[Postmill] Daily digest',
++      '[SmartSocial] Daily digest',
+       '<p><strong>Tq-2</strong><br/>Mq-2</p>',
+       undefined,
+       undefined,
+diff --git a/libraries/nestjs-libraries/src/inngest/activities/digest.activity.ts b/libraries/nestjs-libraries/src/inngest/activities/digest.activity.ts
+--- a/libraries/nestjs-libraries/src/inngest/activities/digest.activity.ts
++++ b/libraries/nestjs-libraries/src/inngest/activities/digest.activity.ts
+@@ -153,9 +153,9 @@
+       if (!alreadyEnqueued && deliverable.length > 0) {
+         const body = formatDigestBody(deliverable);
+         const subject = {
+-          instant: '[Postmill] Notifications digest',
+-          daily: '[Postmill] Daily digest',
+-          weekly: '[Postmill] Weekly digest',
++          instant: '[SmartSocial] Notifications digest',
++          daily: '[SmartSocial] Daily digest',
++          weekly: '[SmartSocial] Weekly digest',
+         }[frequency];
+ 
+         let result;
+diff --git a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts
+@@ -158,7 +158,7 @@
+       throw new NativePublishError(HttpStatus.NOT_FOUND, 'account_not_found', 'The connected account for this post was not found.');
+     }
+     if (!isSmartVideoNativeProvider(integration.providerIdentifier)) {
+-      throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_wrong_provider', 'This channel does not publish through Postmill. Publish it from SmartVideo (MuAPI).');
++      throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_wrong_provider', 'This channel does not publish through SmartSocial. Publish it from SmartVideo (MuAPI).');
+     }
+     if (integration.disabled || integration.refreshNeeded || integration.inBetweenSteps) {
+       throw new NativePublishError(HttpStatus.CONFLICT, 'account_unavailable', `This ${labelOf(integration.providerIdentifier)} account is disabled or needs to be reconnected.`);
+diff --git a/openapi.yml b/openapi.yml
+--- a/openapi.yml
++++ b/openapi.yml
+@@ -1757,7 +1757,7 @@
+         - Integrations
+   /smartvideo/channels/sync:
+     post:
+-      description: "Authentication: the signed-in Postmill cookie session (not an API key; CSRF token required) in the caller's own organization; permission channels:create. The organization comes from the session, never from the body. The list is stored as ordinary integrations (providerIdentifier muapi-<platform>) that cannot publish from Postmill."
++      description: "Authentication: the signed-in SmartSocial cookie session (not an API key; CSRF token required) in the caller's own organization; permission channels:create. The organization comes from the session, never from the body. The list is stored as ordinary integrations (providerIdentifier muapi-<platform>) that cannot publish from Postmill."
+       operationId: SmartVideoChannelsController_sync
+       parameters: []
+       requestBody:
+@@ -1818,7 +1818,7 @@
+         - SmartVideo
+   /smartvideo/publish/preview:
+     get:
+-      description: "Authentication: the signed-in Postmill cookie session (not an API key; CSRF token required on POST) in the organization of the signed-in user, permission posts:update. Read-only: nothing is published. Answers 4xx with { code, message } when the post cannot be published (for example post_not_found, thread_not_supported, text_too_long, account_unavailable)."
++      description: "Authentication: the signed-in SmartSocial cookie session (not an API key; CSRF token required on POST) in the organization of the signed-in user, permission posts:update. Read-only: nothing is published. Answers 4xx with { code, message } when the post cannot be published (for example post_not_found, thread_not_supported, text_too_long, account_unavailable)."
+       operationId: SmartVideoPublishController_preview
+       parameters:
+         - name: postId
+@@ -1865,7 +1865,7 @@
+         - SmartVideo
+   /smartvideo/publish/now:
+     post:
+-      description: "Authentication: the signed-in Postmill cookie session (not an API key; CSRF token required on POST) in the organization of the signed-in user, permission posts:update. The only route that can publish through a native provider (Bluesky, Telegram). It answers 403 (approval_missing, approval_replayed and the other refusal codes) and writes an audit record when the approval is missing, expired, already used or does not match the post as stored. Nothing calls it from a timer, queue, calendar or agent tool."
++      description: "Authentication: the signed-in SmartSocial cookie session (not an API key; CSRF token required on POST) in the organization of the signed-in user, permission posts:update. The only route that can publish through a native provider (Bluesky, Telegram). It answers 403 (approval_missing, approval_replayed and the other refusal codes) and writes an audit record when the approval is missing, expired, already used or does not match the post as stored. Nothing calls it from a timer, queue, calendar or agent tool."
+       operationId: SmartVideoPublishController_now
+       parameters: []
+       requestBody:
+@@ -1904,7 +1904,7 @@
+                         type: string
+                         nullable: true
+         "403":
+-          description: Approval missing, invalid, expired, replayed or for another post; or the channel does not publish through Postmill.
++          description: Approval missing, invalid, expired, replayed or for another post; or the channel does not publish through SmartSocial.
+         "409":
+           description: Already published, publish in progress, account unavailable or the outcome is uncertain.
+         "422":
+@@ -1914,7 +1914,7 @@
+         - SmartVideo
+   /smartvideo/publish/reply/preview:
+     post:
+-      description: "Authentication: the signed-in Postmill cookie session (CSRF token required), permission comments:create. Read-only: nothing is sent. The reply target, the account and the chat are read from this server, not from the request."
++      description: "Authentication: the signed-in SmartSocial cookie session (CSRF token required), permission comments:create. Read-only: nothing is sent. The reply target, the account and the chat are read from this server, not from the request."
+       operationId: SmartVideoPublishController_replyPreview
+       parameters: []
+       requestBody:
+@@ -1931,7 +1931,7 @@
+         - SmartVideo
+   /smartvideo/publish/reply/now:
+     post:
+-      description: "Authentication: the signed-in Postmill cookie session (CSRF token required), permission comments:create. The only route that can send a reply through a native provider. It answers 403 and writes an audit record when the approval is missing, expired, already used or does not match the comment and text as this server stores them."
++      description: "Authentication: the signed-in SmartSocial cookie session (CSRF token required), permission comments:create. The only route that can send a reply through a native provider. It answers 403 and writes an audit record when the approval is missing, expired, already used or does not match the comment and text as this server stores them."
+       operationId: SmartVideoPublishController_replyNow
+       parameters: []
+       requestBody:
+@@ -7594,6 +7594,24 @@
+           description: ""
+       tags:
+         - Comms Settings
++  /settings/comms/config/{identifier}/sync:
++    post:
++      operationId: CommsSettingsController_syncConfig
++      parameters:
++        - name: identifier
++          required: true
++          in: path
++          schema:
++            type: string
++      responses:
++        "201":
++          description: ""
++          content:
++            application/json:
++              schema:
++                type: object
++      tags:
++        - Comms Settings
+   /settings/comms/links:
+     post:
+       operationId: CommsSettingsController_createLink
+@@ -12045,8 +12063,8 @@
+       tags:
+         - Public calendar sharing
+ info:
+-  title: Postmill API
+-  description: OpenAPI description of the Postmill backend (NestJS). Generated from the controllers — do not hand-edit; run `pnpm run openapi:generate`.
++  title: SmartSocial API
++  description: OpenAPI description of the SmartSocial backend (NestJS, built on Postmill). Generated from the controllers — do not hand-edit; run `pnpm run openapi:generate`.
+   version: 2.0.0
+   contact: {}
+ tags: []

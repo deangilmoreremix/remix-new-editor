@@ -1,0 +1,73 @@
+--- a/apps/frontend/src/components/launches/filters.tsx
++++ b/apps/frontend/src/components/launches/filters.tsx
+@@ -750,13 +750,13 @@
+             {t('today', 'Today')}
+           </button>
+         </div>
+-        <div className="flex-1 min-w-0 flex items-baseline gap-[8px]">
++        <div className="flex-[1_1_220px] min-w-[220px] max-w-full flex items-baseline gap-[8px]">
+           <span className="text-[14px] font-[600] text-textColor shrink-0">
+             {calendar.customRange
+               ? t('custom', 'Custom')
+               : t(rangeMode, rangeMode.charAt(0).toUpperCase() + rangeMode.slice(1))}
+           </span>
+-          <span className="text-[13px] text-newTableText truncate">
++          <span className="text-[13px] text-newTableText truncate whitespace-nowrap min-w-0">
+             {getDisplayText()}
+           </span>
+         </div>
+--- a/apps/frontend/src/components/launches/launches.component.spec.tsx
++++ b/apps/frontend/src/components/launches/launches.component.spec.tsx
+@@ -497,6 +497,52 @@
+   });
+ });
+ 
++describe('Filters — patch 0140: the period label group cannot collapse or be overlapped', () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++    mockCalendar = createMockCalendar();
++  });
++
++  // jsdom computes no layout: these assert classes only. The visual fit
++  // (no overlap at 390/1100/1280/1600/1920) is NOT verified until a browser pass.
++  const labelGroup = () => {
++    const { container } = render(<Filters />);
++    const row = container.querySelector('.select-none') as HTMLElement;
++    const group = Array.from(row.children).find((c) =>
++      c.className.includes('items-baseline')
++    ) as HTMLElement;
++    return { row, group };
++  };
++
++  it('the label group has a real wrap basis and a minimum width, and never grows past the row', () => {
++    const { group } = labelGroup();
++    expect(group).toBeTruthy();
++    const cls = group.className.split(/\s+/);
++    expect(cls).toContain('flex-[1_1_220px]');
++    expect(cls).toContain('min-w-[220px]');
++    expect(cls).toContain('max-w-full');
++    expect(cls).not.toContain('flex-1');
++    expect(cls).not.toContain('min-w-0');
++  });
++
++  it('the view label does not shrink and the date range stays on one line', () => {
++    const { group } = labelGroup();
++    const [label, date] = Array.from(group.children) as HTMLElement[];
++    expect(label.className.split(/\s+/)).toContain('shrink-0');
++    const dateCls = date.className.split(/\s+/);
++    expect(dateCls).toContain('truncate');
++    expect(dateCls).toContain('whitespace-nowrap');
++    expect(dateCls).toContain('min-w-0');
++  });
++
++  it('keeps the header row wrapping (the mobile variant shares the group, so Pause wraps below it)', () => {
++    const { row } = labelGroup();
++    const cls = row.className.split(/\s+/);
++    expect(cls).toContain('flex-wrap');
++    expect(cls).toContain('min-w-0');
++  });
++});
++
+ describe('LaunchesComponent — patch 0138: page wrappers can shrink', () => {
+   beforeEach(() => {
+     vi.clearAllMocks();

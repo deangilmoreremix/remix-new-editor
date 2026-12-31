@@ -1,0 +1,10 @@
+patching file libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts
+Hunk #1 succeeded at 59 (offset 7 lines).
+Hunk #2 succeeded at 390 with fuzz 1 (offset 255 lines).
+Hunk #3 succeeded at 406 (offset 256 lines).
+Hunk #4 succeeded at 483 (offset 259 lines).
+Hunk #5 succeeded at 491 (offset 259 lines).
+patching file libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.ts
+Hunk #3 succeeded at 329 (offset 169 lines).
+Hunk #4 succeeded at 371 (offset 169 lines).
+rc=0

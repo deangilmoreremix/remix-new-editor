@@ -1,0 +1,25 @@
+--- apps/frontend/src/app/(app)/layout.tsx	2026-12-16 01:35:33.946014964 +0000
++++ apps/frontend/src/app/(app)/layout.tsx	2026-12-17 09:06:58.196560624 +0000
+@@ -35,14 +35,19 @@
+ import Script from 'next/script';
+ import { ChangeDirClient } from '@postmill-ai/frontend/components/new-layout/change.dir.client';
+ import { ChunkErrorRecovery } from '@postmill-ai/frontend/components/layout/chunk-error-recovery';
++import {
++  BRAND_COOKIE,
++  brandIconUrl,
++  parseBrand,
++} from '@postmill-ai/frontend/components/new-layout/smartsocial-brand';
+ 
+ // Default document title for every route (a11y: `document-title` was empty on ~89 routes —
+ // the app has no root metadata). `default` fills routes that don't set their own title;
+-// routes that DO set one (e.g. "Postmill Posts") keep it verbatim — no template, so titles
+-// that already carry the brand don't become "… · Postmill".
++// routes that DO set one (e.g. "SmartSocial Posts") keep it verbatim — no template, so titles
++// that already carry the brand don't become "… · SmartSocial".
+ export const metadata = {
+   title: {
+-    default: 'Postmill',
++    default: 'SmartSocial',
+   },
+ };
+ 

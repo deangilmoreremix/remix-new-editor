@@ -1,18 +1,17 @@
 diff --git a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
-index 8f95258..deb5469 100644
 --- a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
 +++ b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
-@@ -14,6 +14,9 @@
- import { Button } from '@postmill-ai/react/form/button';
+@@ -15,6 +15,9 @@ import { Button } from '@postmill-ai/react/form/button';
  import SafeImage from '@postmill-ai/react/helpers/safe.image';
  import { buildBulkTemplateCsv, inferBulkHeaderKind } from './bulk-create-template';
+ import { readErrorMessage } from './read-error-message';
 +import { createBridgeClient, DEFAULT_BRIDGE_HOSTS, type BridgeClient, type BridgeClientState, type BridgeRowResult } from './bulk-video/client';
 +import { VIDEO_ASPECTS, VIDEO_FIELDS, type BridgeAppId, type FactoryModeId, type VideoAspect } from './bulk-video/protocol';
 +import { buildStartPayload, fetchVideoBlob, inferVideoFieldMap, videoDownloadMethod, videoDownloadName, videoModeAvailability, videoStartBlockers } from './bulk-video/videoOptions';
  
  type Store = ReturnType<typeof import('./designer.store').createDesignerStore>;
  type Row = Record<string, string>;
-@@ -51,6 +54,20 @@
+@@ -52,6 +55,20 @@ interface BulkJob {
  
  const MAX_FILE_BYTES = 5 * 1024 * 1024;
  
@@ -33,7 +32,7 @@ index 8f95258..deb5469 100644
  const mapBulkRows = (
    sourceRows: Row[],
    doc: ReturnType<Store['getState']>['doc'],
-@@ -81,6 +98,16 @@
+@@ -82,6 +99,16 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
    const [starting, setStarting] = useState(false);
    const startingRef = useRef(false);
    const [job, setJob] = useState<BulkJob | null>(null);
@@ -50,7 +49,7 @@ index 8f95258..deb5469 100644
    const doc = store((state) => state.doc);
    const designName = store((state) => state.designName);
    const resolvedSource = source || { kind: 'draft' as const, name: designName };
-@@ -113,6 +140,33 @@
+@@ -114,6 +141,33 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
      if (pollTimer.current) clearTimeout(pollTimer.current);
    }, []);
  
@@ -84,7 +83,7 @@ index 8f95258..deb5469 100644
    const poll = useCallback((jobId: string) => {
      const tick = async () => {
        try {
-@@ -185,6 +239,7 @@
+@@ -186,6 +240,7 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
              ? nextHeaders.find((header) => inferBulkHeaderKind(header) === target.kind) || ''
              : '',
          ])));
@@ -92,7 +91,7 @@ index 8f95258..deb5469 100644
        } catch (cause) {
          setError((cause as Error).message || t('designer_bulk_parse_failed', 'Could not parse the spreadsheet.'));
        }
-@@ -271,6 +326,76 @@
+@@ -274,6 +329,76 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
      }
    };
  
@@ -169,7 +168,7 @@ index 8f95258..deb5469 100644
    const downloadTemplate = () => {
      const csv = buildBulkTemplateCsv(headers, (header) =>
        variables.find((variable) => mapping[variable.name] === header)?.kind ||
-@@ -315,6 +440,19 @@
+@@ -318,6 +443,19 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
        </details>
        {!job && (
          <>
@@ -189,7 +188,7 @@ index 8f95258..deb5469 100644
            <input
              ref={fileInput}
              type="file"
-@@ -337,7 +475,239 @@
+@@ -340,7 +478,239 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
                {t('designer_bulk_rows_loaded', '{{count}} data rows loaded', { count: sourceRows.length })}
              </div>
            )}
@@ -430,7 +429,7 @@ index 8f95258..deb5469 100644
              <div className="space-y-2">
                <div className="text-[12px] font-medium text-textColor/70">{t('designer_bulk_map_columns', 'Map spreadsheet columns')}</div>
                {variables.map((variable: BulkVariable) => (
-@@ -360,7 +730,7 @@
+@@ -363,7 +733,7 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
                ))}
              </div>
            )}
@@ -439,7 +438,7 @@ index 8f95258..deb5469 100644
              <div className="space-y-2 rounded-md border border-studioBorder p-3">
                <div className="text-[12px] font-medium text-textColor/70">
                  {t('designer_bulk_assign_elements', 'Assign design elements')}
-@@ -416,12 +786,12 @@
+@@ -419,12 +789,12 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
                </Button>
              </div>
            )}
@@ -454,7 +453,7 @@ index 8f95258..deb5469 100644
              <div className="flex gap-2">
                <Button secondary loading={previewLoading} disabled={!variables.length || starting} onClick={generatePreview}>
                  {t('designer_bulk_preview', 'Preview first row')}
-@@ -431,7 +801,7 @@
+@@ -434,7 +804,7 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
                </Button>
              </div>
            )}
@@ -772,7 +771,7 @@ diff --git a/apps/frontend/src/components/media-tools/designer/bulk-video/protoc
 new file mode 100644
 --- /dev/null
 +++ b/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts
-@@ -0,0 +1,518 @@
+@@ -0,0 +1,555 @@
 +/**
 + * SmartVideo <-> Postmill rendering bridge: wire protocol, content guard and replay cache.
 + *
@@ -810,8 +809,8 @@ new file mode 100644
 +export const BRIDGE_APP_IDS = ['smartvid', 'go'] as const;
 +export type BridgeAppId = (typeof BRIDGE_APP_IDS)[number];
 +
-+export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status', 'channels.request'] as const;
-+export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error', 'channels.snapshot'] as const;
++export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status', 'channels.request', 'publish.request'] as const;
++export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error', 'channels.snapshot', 'publish.approval'] as const;
 +export type PostmillToHostType = (typeof POSTMILL_TO_HOST)[number];
 +export type HostToPostmillType = (typeof HOST_TO_POSTMILL)[number];
 +export type BridgeMessageType = PostmillToHostType | HostToPostmillType;
@@ -943,6 +942,23 @@ new file mode 100644
 +  fetchedAt: string;
 +}
 +
++// ---- Native Publish Now approval (PUB-02: Bluesky publishes through Postmill itself, never without a person's approval) ------
++// Not a batch: the batchId slot carries a one-off request id. Postmill sends the post as ITS SERVER stored it (the preview the server
++// built, with the server's content hash); the host shows it to the person, who must press the button. The host answers with the
++// host-signed approval, or `declined` / `failed`. The approval is useless without the server recomputing the hash from its own database.
++// services/postmill/muapi/src/publish/nativeContent.ts owns the content shape and the hash.
++export interface PublishRequestPayload {
++  /** Postmill's server-built content (see nativeContent.ts). The host rebuilds and re-hashes it; it never trusts this hash. */
++  content: Record<string, unknown>;
++  contentHash: string;
++  display?: { accountName?: string; accountHandle?: string };
++}
++export type PublishApprovalPayload =
++  | { outcome: 'approved'; approval: Record<string, unknown> }
++  | { outcome: 'declined' }
++  | { outcome: 'failed'; code: string; message: string };
++export const PUBLISH_CONTENT_KEYS = ['v', 'tenantId', 'organizationId', 'provider', 'integrationId', 'postId', 'content', 'media', 'settings'] as const;
++
 +export interface PayloadByType {
 +  hello: HelloPayload;
 +  capabilities: CapabilitiesPayload;
@@ -957,6 +973,9 @@ new file mode 100644
 +  /** Asks the host to read the customer's connected MuAPI accounts. Answered with `channels.snapshot`, or `error`. Needs no token (like `hello`); the origin allow-list is the gate. */
 +  'channels.request': ChannelsRequestPayload;
 +  'channels.snapshot': ChannelsSnapshotPayload;
++  /** Asks the host to show the person ONE native post and, if they approve, return the host-signed approval. Tokenless like `hello`; the origin allow-list, envelope, replay and rate checks apply, and the person's click is the gate. */
++  'publish.request': PublishRequestPayload;
++  'publish.approval': PublishApprovalPayload;
 +}
 +
 +export interface BridgeEnvelope<T extends BridgeMessageType = BridgeMessageType> {
@@ -1136,6 +1155,23 @@ new file mode 100644
 +        if (a.name !== undefined && !(typeof a.name === 'string' && a.name.length > 0 && a.name.length <= 120)) return 'bad channel account name';
 +        ids.add(a.id as string);
 +      }
++      return null;
++    }
++    case 'publish.request': {
++      if (Object.keys(p).some((k) => !['content', 'contentHash', 'display'].includes(k))) return 'bad publish.request';
++      if (!isRecord(p.content) || Object.keys(p.content).some((k) => !(PUBLISH_CONTENT_KEYS as readonly string[]).includes(k))) return 'bad publish content';
++      if (typeof p.contentHash !== 'string' || !/^[0-9a-f]{64}$/.test(p.contentHash)) return 'bad contentHash';
++      if (p.display !== undefined && !(isRecord(p.display) && Object.keys(p.display).every((k) => ['accountName', 'accountHandle'].includes(k)) && Object.values(p.display).every((v) => typeof v === 'string' && v.length <= 200))) return 'bad display';
++      return null;
++    }
++    case 'publish.approval': {
++      if (p.outcome === 'declined') return Object.keys(p).length === 1 ? null : 'bad publish.approval';
++      if (p.outcome === 'failed') return Object.keys(p).length === 3 && str(p.code, 64) && typeof p.message === 'string' && p.message.length <= 500 ? null : 'bad publish.approval';
++      if (p.outcome !== 'approved' || Object.keys(p).length !== 2 || !isRecord(p.approval)) return 'bad publish.approval';
++      const a = p.approval;
++      const text = ['postId', 'provider', 'integrationId', 'organizationId', 'contentHash', 'approvedBy', 'approvedAt', 'expiresAt', 'action', 'signature'];
++      if (Object.keys(a).some((k) => ![...text, 'platforms'].includes(k)) || !text.every((k) => str(a[k], 400))) return 'bad approval document';
++      if (!Array.isArray(a.platforms) || a.platforms.length !== 1 || typeof a.platforms[0] !== 'string') return 'bad approval document';
 +      return null;
 +    }
 +    case 'retry-row':

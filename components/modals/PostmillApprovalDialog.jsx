@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { C } from '../../src/features/personalization/shared/personalization/guided/tokens';
 import { buildPublishContent } from '../../services/postmill/host-core/src/content';
+import { buildNativePublishContent } from '../../services/postmill/muapi/src/publish/nativeContent';
+import { buildNativeActionContent } from '../../services/postmill/muapi/src/publish/nativeActionContent';
 import {
-  costHeadline, costLines, defaultSpendCap, formatUsd, publishButtonLabel, publishFacts, spendButtonLabel, spendInputProblem,
+  costHeadline, costLines, defaultSpendCap, formatUsd, nativeActionButtonLabel, nativeActionFacts, nativePublishButtonLabel, nativePublishFacts, nativeThreadButtonLabel, nativeThreadFacts, publishButtonLabel, publishFacts,
+  spendButtonLabel, spendInputProblem,
 } from '../../services/postmill/host-core/src/dialogModel';
+import { commentActionButtonLabel, commentActionFacts, commentActionIntro, commentActionTitle } from '../../services/postmill/host-core/src/commentActionModel';
 
 // ---------------------------------------------------------------------------
 // PostmillApprovalDialog
@@ -11,6 +15,11 @@ import {
 // The explicit human step in front of anything the Postmill / MuAPI layer does for you:
 //   kind="publish"  "Publish now to YouTube and TikTok", with the exact post, media, accounts and its content fingerprint.
 //   kind="spend"    "Approve spend up to $N for M jobs", with the SERVER's estimate; jobs without a price are flagged "Price unknown".
+//   kind="native-comment-action"  "Send reply on Mastodon" / "Like on Bluesky" (PORT-FIX-02 phase 2a): ONE reply or like on ONE comment, exact text shown.
+//   kind="native-action"  "Delete from Bluesky" (PORT-FIX-02 phase 2c): ONE published post, named by account, remote id and link; same fingerprint rule.
+//   kind="native-publish"  "Publish now to Bluesky" (PUB-02): ONE post that the Postmill server stored, exactly as the server will publish it.
+//                   The dialog rebuilds the content and its fingerprint itself and shows the person the text and media; it refuses to offer
+//                   the button when its fingerprint differs from the server's. The signed approval is for that fingerprint only.
 // Nothing is approved until the button is pressed, and the signed approval comes from the server
 // (netlify/functions/postmill-approvals.js), never from this page. There is no schedule, calendar or "later" here: Publish Now only.
 //
@@ -19,7 +28,9 @@ import {
 //   kind        'publish' | 'spend'
 //   userId      Clerk user id (the content fingerprint covers it; the server uses the authenticated user)
 //   client      approval client (createApprovalClient / host.approvals)
-//   content     publish: { postId, asset, copy, thumbnail?, destinations }
+//   content     publish: { postId, asset, copy, thumbnail?, destinations }   native-publish: the Postmill server's preview `content`
+//   expectedHash native-publish: the server's content hash (preview.contentHash)
+//   display     native-publish: { accountName?, accountHandle? } for the "Where" line
 //   plan        spend:   { mode, rows, shared } | { mode: 'full', requests }
 //   limitUsd    optional: highest spend one approval can authorize (shown/enforced again by the server)
 //   onApproved  publish: ({ approval, summary }) => void      spend: ({ authorization, signature, plan }) => void
@@ -80,6 +91,215 @@ function PublishBody({ userId, content, client, onApproved, onCancel }) {
         <button type="button" style={ghost} onClick={onCancel} disabled={busy}>Cancel</button>
         <button type="button" style={primary(busy)} disabled={busy} onClick={approve} data-action="approve-publish">
           {busy ? 'Approving...' : publishButtonLabel(summary)}
+        </button>
+      </div>
+    </>
+  );
+}
+
+function NativePublishBody({ userId, content, expectedHash, display, client, onApproved, onCancel }) {
+  const built = useMemo(() => buildNativePublishContent(content, userId || 'pending', display || {}), [content, userId, display]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const back = (title, text) => (
+    <>
+      <h2 id="postmill-approval-title" style={{ margin: '0 0 8px', fontSize: 18 }}>{title}</h2>
+      <div style={bad} role="alert">{text}</div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}><button type="button" style={ghost} onClick={onCancel}>Back</button></div>
+    </>
+  );
+  if (!userId) return back('Sign in to publish', 'You need to be signed in to SmartVideo to approve a post.');
+  if (!built.ok) return back('This post cannot be published yet', (built.issues || [built.message]).join(' '));
+  // The fingerprint the server computed from ITS copy of the post must equal the one this page computes for the signed-in person.
+  // A difference means a different person, a different post or an edited post: nothing is offered for approval.
+  if (typeof expectedHash !== 'string' || built.contentHash !== expectedHash) {
+    return back('This post changed', 'The post no longer matches what the server stored. Close this window, review the post and press Post now again.');
+  }
+  const { summary } = built;
+  const approve = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await client.approveNativePublish(content, { contentHash: built.contentHash, display: display || undefined });
+      if (res.approval.contentHash !== built.contentHash) throw new Error('The post changed while it was being approved. Review it and try again.');
+      onApproved({ approval: res.approval, summary: res.summary });
+    } catch (e) {
+      setError(e?.message || 'Could not approve this post.');
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <h2 id="postmill-approval-title" style={{ margin: '0 0 4px', fontSize: 18 }}>{nativePublishButtonLabel(summary)}?</h2>
+      <p style={{ margin: '0 0 12px', fontSize: 13, color: C.muted, lineHeight: 1.5 }}>
+        This posts to your connected {summary.providerLabel} account right now. Check exactly what goes out. It cannot be unsent from here.
+        Adding a post to the calendar never publishes it.
+      </p>
+      <div>{nativePublishFacts(summary).map((f) => (
+        <div key={f.label} style={factRow}><div style={factLabel}>{f.label}</div><div style={factValue}>{f.value}</div></div>
+      ))}</div>
+      {error && <div style={bad} role="alert">{error}</div>}
+      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 16 }}>
+        <button type="button" style={ghost} onClick={onCancel} disabled={busy}>Cancel</button>
+        <button type="button" style={primary(busy)} disabled={busy} onClick={approve} data-action="approve-native-publish">
+          {busy ? 'Approving...' : nativePublishButtonLabel(summary)}
+        </button>
+      </div>
+    </>
+  );
+}
+
+// PORT-FIX-02 phase 2b (patch 0072): the server's preview of a thread (or a post with a first comment) says `kind: 'thread'`.
+const isThreadContent = (content) => !!content && typeof content === 'object' && content.kind === 'thread';
+
+// "Publish a thread": the SAME Publish Now step, for a post with several parts. Every part (text and media, first comment last) is listed, the
+// fingerprint covers all of them, and the one approval that is signed is for exactly that list, in that order.
+function NativeThreadBody({ userId, content, expectedHash, display, client, onApproved, onCancel }) {
+  const built = useMemo(() => buildNativeActionContent('thread', content, userId || 'pending', display || {}), [content, userId, display]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const back = (title, text) => (
+    <>
+      <h2 id="postmill-approval-title" style={{ margin: '0 0 8px', fontSize: 18 }}>{title}</h2>
+      <div style={bad} role="alert">{text}</div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}><button type="button" style={ghost} onClick={onCancel}>Back</button></div>
+    </>
+  );
+  if (!userId) return back('Sign in to publish', 'You need to be signed in to SmartVideo to approve a thread.');
+  if (!built.ok) return back('This thread cannot be published yet', (built.issues?.length ? built.issues : [built.message]).join(' '));
+  // Same rule as a single post: the server's fingerprint of ITS copy of every part must equal this page's, or nothing is offered.
+  if (typeof expectedHash !== 'string' || built.contentHash !== expectedHash) {
+    return back('This thread changed', 'The thread no longer matches what the server stored. Close this window, review the thread and press Post now again.');
+  }
+  const { summary } = built;
+  const approve = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await client.approveNativeThread(content, { contentHash: built.contentHash, display: display || undefined });
+      if (res.approval.contentHash !== built.contentHash) throw new Error('The thread changed while it was being approved. Review it and try again.');
+      onApproved({ approval: res.approval, summary: res.summary });
+    } catch (e) {
+      setError(e?.message || 'Could not approve this thread.');
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <h2 id="postmill-approval-title" style={{ margin: '0 0 4px', fontSize: 18 }}>{nativeThreadButtonLabel(summary)}?</h2>
+      <p style={{ margin: '0 0 12px', fontSize: 13, color: C.muted, lineHeight: 1.5 }}>
+        This posts all {summary.itemCount} parts to your connected {summary.providerLabel} account right now, one after the other. Check every part. It cannot be unsent from here,
+        and if a part fails the thread stops with the earlier parts left live. Adding a post to the calendar never publishes it.
+      </p>
+      <div>{nativeThreadFacts(summary).map((f) => (
+        <div key={f.label} style={factRow}><div style={factLabel}>{f.label}</div><div style={{ ...factValue, whiteSpace: 'pre-wrap' }}>{f.value}</div></div>
+      ))}</div>
+      {error && <div style={bad} role="alert">{error}</div>}
+      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 16 }}>
+        <button type="button" style={ghost} onClick={onCancel} disabled={busy}>Cancel</button>
+        <button type="button" style={primary(busy)} disabled={busy} onClick={approve} data-action="approve-native-thread">
+          {busy ? 'Approving...' : nativeThreadButtonLabel(summary)}
+        </button>
+      </div>
+    </>
+  );
+}
+
+function NativeActionBody({ action, userId, content, expectedHash, display, client, onApproved, onCancel }) {
+  const built = useMemo(() => buildNativeActionContent(action, content, userId || 'pending', display || {}), [action, content, userId, display]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const back = (title, text) => (
+    <>
+      <h2 id="postmill-approval-title" style={{ margin: '0 0 8px', fontSize: 18 }}>{title}</h2>
+      <div style={bad} role="alert">{text}</div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}><button type="button" style={ghost} onClick={onCancel}>Back</button></div>
+    </>
+  );
+  if (!userId) return back('Sign in to delete', 'You need to be signed in to SmartVideo to approve a deletion.');
+  if (!built.ok) return back('This post cannot be deleted from the network', (built.issues || [built.message]).join(' '));
+  // The server's fingerprint (built from ITS record of the published post) must equal this page's: nothing else is offered for approval.
+  if (typeof expectedHash !== 'string' || built.contentHash !== expectedHash) {
+    return back('This post changed', 'The post no longer matches what the server stored. Close this window, review the post and try again.');
+  }
+  const { summary } = built;
+  const approve = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await client.approveNativeDelete(content, { contentHash: built.contentHash, display: display || undefined });
+      if (res.approval.contentHash !== built.contentHash) throw new Error('The post changed while it was being approved. Review it and try again.');
+      onApproved({ approval: res.approval, summary: res.summary });
+    } catch (e) {
+      setError(e?.message || 'Could not approve this deletion.');
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <h2 id="postmill-approval-title" style={{ margin: '0 0 4px', fontSize: 18 }}>{nativeActionButtonLabel(summary)}?</h2>
+      <p style={{ margin: '0 0 12px', fontSize: 13, color: C.muted, lineHeight: 1.5 }}>
+        This removes this one post from your connected {summary.providerLabel} account right now. It cannot be undone from here. Nothing else is deleted, and
+        removing a post from SmartSocial alone never deletes it on {summary.providerLabel}.
+      </p>
+      <div>{nativeActionFacts(summary, built.content.kind === 'delete' ? built.content.settings : undefined).map((f) => (
+        <div key={f.label} style={factRow}><div style={factLabel}>{f.label}</div><div style={factValue}>{f.value}</div></div>
+      ))}</div>
+      {error && <div style={bad} role="alert">{error}</div>}
+      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 16 }}>
+        <button type="button" style={ghost} onClick={onCancel} disabled={busy}>Cancel</button>
+        <button type="button" style={primary(busy)} disabled={busy} onClick={approve} data-action="approve-native-delete">
+          {busy ? 'Approving...' : nativeActionButtonLabel(summary)}
+        </button>
+      </div>
+    </>
+  );
+}
+
+// PORT-FIX-02 phase 2a (patch 0071): ONE reply or ONE like on a comment of a native channel (the same fingerprint rule as the delete dialog).
+function NativeCommentActionBody({ action, userId, content, expectedHash, display, client, onApproved, onCancel }) {
+  const built = useMemo(() => buildNativeActionContent(action, content, userId || 'pending', display || {}), [action, content, userId, display]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const back = (title, text) => (
+    <>
+      <h2 id="postmill-approval-title" style={{ margin: '0 0 8px', fontSize: 18 }}>{title}</h2>
+      <div style={bad} role="alert">{text}</div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}><button type="button" style={ghost} onClick={onCancel}>Back</button></div>
+    </>
+  );
+  if (!userId) return back(`Sign in to ${action}`, `You need to be signed in to SmartVideo to approve a ${action}.`);
+  if (!built.ok) return back(`This ${action} cannot be sent`, (built.issues?.length ? built.issues : [built.message]).join(' '));
+  if (typeof expectedHash !== 'string' || built.contentHash !== expectedHash) {
+    return back(`This ${action} changed`, `The ${action} no longer matches what the server stored. Close this window, review it and try again.`);
+  }
+  const { summary } = built;
+  const approve = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = action === 'reply'
+        ? await client.approveNativeReply(content, { contentHash: built.contentHash, display: display || undefined })
+        : await client.approveNativeLike(content, { contentHash: built.contentHash, display: display || undefined });
+      if (res.approval.contentHash !== built.contentHash) throw new Error(`The ${action} changed while it was being approved. Review it and try again.`);
+      onApproved({ approval: res.approval, summary: res.summary });
+    } catch (e) {
+      setError(e?.message || `Could not approve this ${action}.`);
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <h2 id="postmill-approval-title" style={{ margin: '0 0 4px', fontSize: 18 }}>{commentActionTitle(summary)}</h2>
+      <p style={{ margin: '0 0 12px', fontSize: 13, color: C.muted, lineHeight: 1.5 }}>{commentActionIntro(summary)}</p>
+      <div>{commentActionFacts(summary).map((f) => (
+        <div key={f.label} style={factRow}><div style={factLabel}>{f.label}</div><div style={{ ...factValue, whiteSpace: 'pre-wrap' }}>{f.value}</div></div>
+      ))}</div>
+      {error && <div style={bad} role="alert">{error}</div>}
+      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 16 }}>
+        <button type="button" style={ghost} onClick={onCancel} disabled={busy}>Cancel</button>
+        <button type="button" style={primary(busy)} disabled={busy} onClick={approve} data-action={`approve-native-${action}`}>
+          {busy ? 'Approving...' : commentActionButtonLabel(summary)}
         </button>
       </div>
     </>
@@ -192,7 +412,7 @@ export default function PostmillApprovalDialog({ open, kind, onCancel, ...rest }
   return (
     <div style={overlay} onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel?.(); }}>
       <div role="dialog" aria-modal="true" aria-labelledby="postmill-approval-title" style={card}>
-        {kind === 'spend' ? <SpendBody {...rest} onCancel={onCancel} /> : <PublishBody {...rest} onCancel={onCancel} />}
+        {kind === 'spend' ? <SpendBody {...rest} onCancel={onCancel} /> : kind === 'native-comment-action' ? <NativeCommentActionBody {...rest} onCancel={onCancel} /> : kind === 'native-action' ? <NativeActionBody {...rest} onCancel={onCancel} /> : kind === 'native-publish' ? (isThreadContent(rest.content) ? <NativeThreadBody {...rest} onCancel={onCancel} /> : <NativePublishBody {...rest} onCancel={onCancel} />) : <PublishBody {...rest} onCancel={onCancel} />}
       </div>
     </div>
   );

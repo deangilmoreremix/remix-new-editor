@@ -1,0 +1,26 @@
+# 0030: Bulk Create dialog (Hybrid / Full): shows the spend limits SmartVideo approved (caps.spendAuthorization) and warns when a Full batch has more rows
+# than approved requests. Display only: the host enforces the limits and refuses before anything is generated or charged. Frontend only; no protocol change.
+# Generated against the tree after patches 0001..0026; apply with the rest through services/postmill/apply-patches.sh (-p1 -F0).
+diff --git a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
+--- a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
++++ b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
+@@ -528,6 +528,19 @@
+                         ? t('designer_bulk_video_mode_paid', 'Hybrid and Full generate media with AI inside the spend limit you approved in SmartVideo.')
+                         : t('designer_bulk_video_mode_free_only', 'Free renders with your own assets and makes no paid calls. Hybrid and Full unlock when SmartVideo provides a spend authorization.')}
+                     </p>
++                    {videoMode !== 'free' && !!videoCaps?.spendAuthorization && (
++                      <p className="text-[11px] text-textColor/55" data-testid="bulk-video-spend-limits">
++                        {t('designer_bulk_video_spend_limits', 'Approved in SmartVideo for this batch: up to {{jobs}} AI requests and {{usd}} USD. Hybrid makes one request; Full makes one per row that has no image of its own.', { jobs: videoCaps.spendAuthorization.maxJobs, usd: videoCaps.spendAuthorization.maxSpendUsd })}
++                        {videoMode === 'full' && sourceRows.length > videoCaps.spendAuthorization.maxJobs && (
++                          <>
++                            {' '}
++                            <span className="text-amber-500">
++                              {t('designer_bulk_video_spend_rows', '{{rows}} rows could need more than the {{jobs}} approved AI requests. SmartVideo refuses to start, with nothing generated or charged, if it does; rows that bring their own image need no request.', { rows: sourceRows.length, jobs: videoCaps.spendAuthorization.maxJobs })}
++                            </span>
++                          </>
++                        )}
++                      </p>
++                    )}
+                   </fieldset>
+                   <fieldset className="space-y-1" disabled={videoBusy}>
+                     <legend className="text-[12px] text-textColor/70">{t('designer_bulk_video_aspects', 'Aspect ratios')}</legend>

@@ -1,0 +1,12 @@
+[
+ "GET /posts",
+ "POST /posts",
+ "GET /posts",
+ "POST /posts",
+ "GET /smartvideo/publish/preview",
+ "GET /posts",
+ "POST /posts",
+ "GET /smartvideo/publish/preview",
+ "POST /smartvideo/publish/now",
+ "GET /posts"
+]

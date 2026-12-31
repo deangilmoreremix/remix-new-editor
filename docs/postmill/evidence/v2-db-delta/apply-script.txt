@@ -1,0 +1,15 @@
+# services/postmill/db/test/dry-run-0003.sh on a LOCAL scratch database (apply-v2-delta.sh: dry run, wrong hash, pre-flight refusal, approved apply, second apply refused, owner role and schema=public refused)
+tables before: 100
+0003 sha256: 97ba2b529de5a7c0 (15 tables, 1 enum, 75 index creations, 2 index drops, 4 DROP NOT NULL, 0 data statements)
+DRY RUN: nothing applied. To apply after approval: POSTMILL_APPROVED_MIGRATION=97ba2b529de5a7c0 /home/user/remix-new-editor/services/postmill/db/apply-v2-delta.sh
+dry run: ok
+dry run changed nothing: ok
+wrong hash -> still dry run: ok
+pre-flight refuses a duplicate UsedCodes.code before anything runs: ok
+applied 0003. Next: run verify/postmill_objects.sql and the checks listed in DATABASE_MIGRATIONS.md (115 tables, runtime DML on all).
+first approved apply: 1
+postmill tables after apply: 115
+Refusing: 0003 is already applied (postmill.CalendarShareScope exists). It is first-run only; see DATABASE_MIGRATIONS.md for the rollback.
+second apply refused: ok
+owner role refused: ok
+schema=public refused: ok

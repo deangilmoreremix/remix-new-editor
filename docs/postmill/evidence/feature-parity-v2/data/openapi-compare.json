@@ -1,0 +1,24 @@
+{
+ "upstream": {
+  "runtime": 680,
+  "shipped": 680,
+  "runtime_only": [],
+  "shipped_only": []
+ },
+ "patched": {
+  "runtime": 683,
+  "shipped": 680,
+  "runtime_only": [
+   "GET /smartvideo/publish/preview",
+   "POST /smartvideo/channels/sync",
+   "POST /smartvideo/publish/now"
+  ],
+  "shipped_only": []
+ },
+ "runtime_patched_minus_upstream": [
+  "GET /smartvideo/publish/preview",
+  "POST /smartvideo/channels/sync",
+  "POST /smartvideo/publish/now"
+ ],
+ "runtime_upstream_minus_patched": []
+}

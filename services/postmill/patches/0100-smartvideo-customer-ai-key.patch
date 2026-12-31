@@ -1,0 +1,1168 @@
+diff --git a/apps/backend/src/api/routes/copilot.controller.ts b/apps/backend/src/api/routes/copilot.controller.ts
+--- a/apps/backend/src/api/routes/copilot.controller.ts
++++ b/apps/backend/src/api/routes/copilot.controller.ts
+@@ -39,6 +39,17 @@ import {
+   CommsConfirmationGate,
+   type UiExecutionError,
+ } from '@postmill-ai/nestjs-libraries/chat/tools/comms-confirmation.gate';
++import {
++  AgentRuntimeNotReady,
++  AI_MISSING_KEY_MESSAGE,
++  customerKeyMode,
++} from '@postmill-ai/nestjs-libraries/smartvideo/ai/customer-ai-key';
++import {
++  AgentRateLimited,
++  agentLimits,
++  armRequestTimeout,
++  enforceAgentRate,
++} from '@postmill-ai/nestjs-libraries/smartvideo/ai/agent-limits';
+ 
+ /** Stable machine code for a confirmation already used with a different idempotency key. */
+ export const CONFIRMATION_IDEMPOTENCY_CONFLICT_CODE =
+@@ -120,6 +131,10 @@ export class CopilotController {
+   private async _assertAgentConfigured(orgId?: string) {
+     const resolved = await this._aiModelProvider.resolveConfigForScope('agent', orgId);
+     if (!resolved) {
++      // SmartSocial (patch 0100): the customer's own key is the only key. No key, no assistant: say so plainly.
++      if (customerKeyMode()) {
++        throw new HttpException({ statusCode: HttpStatus.UNPROCESSABLE_ENTITY, code: 'ai_key_missing', message: AI_MISSING_KEY_MESSAGE }, HttpStatus.UNPROCESSABLE_ENTITY);
++      }
+       throw new HttpException('AI is not configured for this organization. Go to Settings → AI to configure a provider.', HttpStatus.UNPROCESSABLE_ENTITY);
+     }
+   }
+@@ -137,6 +152,17 @@ export class CopilotController {
+     if (err instanceof GuardrailViolation) {
+       throw new HttpException(err.message, HttpStatus.UNPROCESSABLE_ENTITY);
+     }
++    // SmartSocial (patch 0100): refuse clearly when the schema or the switches are missing, and when a person asks too often.
++    if (err instanceof AgentRuntimeNotReady) {
++      Logger.error(err.message);
++      throw new HttpException({ statusCode: HttpStatus.SERVICE_UNAVAILABLE, code: err.code, message: err.message }, HttpStatus.SERVICE_UNAVAILABLE);
++    }
++    if (err instanceof AgentRateLimited) {
++      throw new HttpException(
++        { statusCode: HttpStatus.TOO_MANY_REQUESTS, code: err.code, message: err.message, retryAfterSeconds: err.retryAfterSeconds },
++        HttpStatus.TOO_MANY_REQUESTS,
++      );
++    }
+     Logger.warn(`AI configuration not available, ${surface} will not work: ${(err as Error)?.message}`);
+   }
+ 
+@@ -152,6 +178,7 @@ export class CopilotController {
+     }
+ 
+     try {
++      if (organization?.id) enforceAgentRate(organization.id, undefined);
+       const model = await this._chatModel(organization?.id);
+       const copilotRuntimeHandler = copilotRuntimeNodeHttpEndpoint({
+         endpoint: '/copilot/chat',
+@@ -161,6 +188,7 @@ export class CopilotController {
+       });
+ 
+       this._reflectCredentialedCors(req, res);
++      armRequestTimeout(res, agentLimits().timeoutMs);
+       return copilotRuntimeHandler(req, res);
+     } catch (err) {
+       this._mapAiError(err, 'chat');
+@@ -189,6 +217,7 @@ export class CopilotController {
+     }
+ 
+     try {
++      enforceAgentRate(organization.id, user.id);
+       await this._assertAgentConfigured(organization.id);
+ 
+       // Resolve the member's current role once per turn. Tool calls read this
+@@ -239,6 +268,7 @@ export class CopilotController {
+       });
+ 
+       this._reflectCredentialedCors(req, res);
++      armRequestTimeout(res, agentLimits().timeoutMs);
+       return copilotRuntimeHandler(req, res);
+     } catch (err) {
+       this._mapAiError(err, 'agent');
+diff --git a/apps/frontend/src/components/agents/agent.chat.tsx b/apps/frontend/src/components/agents/agent.chat.tsx
+--- a/apps/frontend/src/components/agents/agent.chat.tsx
++++ b/apps/frontend/src/components/agents/agent.chat.tsx
+@@ -75,6 +75,10 @@ export const AgentChat: FC = () => {
+             'Configure an AI provider to use the assistant and build agents.'
+           )}
+         </div>
++        {/* SmartSocial (patch 0100): the customer's own OpenAI key is the only key; say exactly what to do. */}
++        <div className="text-[14px] font-[600]" data-testid="ai-missing-key">
++          Add your OpenAI key in Settings &gt; AI.
++        </div>
+         <Button onClick={() => router.push(AI_SETUP_HREF)}>
+           {t('configure_ai_provider', 'Configure AI provider')}
+         </Button>
+diff --git a/apps/frontend/src/components/settings/shared/kit/descriptors/ai.descriptor.spec.ts b/apps/frontend/src/components/settings/shared/kit/descriptors/ai.descriptor.spec.ts
+--- a/apps/frontend/src/components/settings/shared/kit/descriptors/ai.descriptor.spec.ts
++++ b/apps/frontend/src/components/settings/shared/kit/descriptors/ai.descriptor.spec.ts
+@@ -55,3 +55,24 @@ describe('aiDescriptor setup capability labels', () => {
+     });
+   });
+ });
++
++// SmartSocial (patch 0100): the customer pays their own OpenAI usage and the key is theirs alone.
++describe('aiDescriptor customer-key notice', () => {
++  it('states that the key is the customer\'s own, stored encrypted, and that they pay OpenAI', async () => {
++    const { AI_KEY_NOTICE } = await import('./ai.descriptor');
++    expect(aiDescriptor.description).toBe(AI_KEY_NOTICE);
++    expect(AI_KEY_NOTICE).toMatch(/your own OpenAI API key/);
++    expect(AI_KEY_NOTICE).toMatch(/stored encrypted, never shown again/);
++    expect(AI_KEY_NOTICE).toMatch(/pay OpenAI directly/);
++    expect(AI_KEY_NOTICE).toMatch(/no AI key of its own/);
++  });
++
++  it('has no translation key that could bring back older wording', () => {
++    expect(aiDescriptor.descriptionKey).toBeUndefined();
++  });
++
++  it('never seeds a stored API key into the form (secret fields are re-entered)', () => {
++    const seeded = aiDescriptor.form.seedState!({ credentials: {} } as any);
++    expect(JSON.stringify(seeded)).not.toMatch(/apiKey/);
++  });
++});
+diff --git a/apps/frontend/src/components/settings/shared/kit/descriptors/ai.descriptor.ts b/apps/frontend/src/components/settings/shared/kit/descriptors/ai.descriptor.ts
+--- a/apps/frontend/src/components/settings/shared/kit/descriptors/ai.descriptor.ts
++++ b/apps/frontend/src/components/settings/shared/kit/descriptors/ai.descriptor.ts
+@@ -80,6 +80,11 @@ const CAPABILITY_COLORS: Record<string, string> = {
+   tools: 'bg-cyan-500/20 text-cyan-800 dark:text-cyan-400',
+ };
+ 
++/** Shown at the top of Settings > AI: the key is the customer's own and the customer pays OpenAI. */
++export const AI_KEY_NOTICE =
++  'Add your own OpenAI API key. Your key is stored encrypted, never shown again and never shared, and SmartSocial has no AI key of its own. ' +
++  'You pay OpenAI directly for what the assistant uses; use the budget limits below to cap it. Remove the key to switch the assistant off.';
++
+ const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+ 
+ export const aiDescriptor: ProviderSurfaceDescriptor<AiMeta> = {
+@@ -89,9 +94,9 @@ export const aiDescriptor: ProviderSurfaceDescriptor<AiMeta> = {
+   catalogDomain: 'ai',
+   title: 'LLM Providers',
+   titleKey: 'llm_providers',
+-  description:
+-    'Choose the AI for writing and replies. Add your account key and click Make Primary.',
+-  descriptionKey: 'llm_providers_description',
++  // SmartSocial (patch 0100): plain English on purpose (no translation key) so the notice cannot be replaced by an older catalog text. The same
++  // wording lives in the backend (`smartvideo/ai/customer-ai-key.ts`, AI_KEY_NOTICE); customer-ai-key.spec.ts checks the two match.
++  description: AI_KEY_NOTICE,
+ 
+   load: async (fetch: SurfaceFetch) => {
+     const [configRes, providersRes] = await Promise.all([
+diff --git a/libraries/nestjs-libraries/src/ai/ai-model.provider.ts b/libraries/nestjs-libraries/src/ai/ai-model.provider.ts
+--- a/libraries/nestjs-libraries/src/ai/ai-model.provider.ts
++++ b/libraries/nestjs-libraries/src/ai/ai-model.provider.ts
+@@ -1,5 +1,6 @@
+ import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
+ import { randomUUID } from 'crypto';
++import { isAiProviderAllowed } from '@postmill-ai/nestjs-libraries/smartvideo/ai/customer-ai-key';
+ import * as Sentry from '@sentry/nestjs';
+ import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
+ import { OutputParserException } from '@langchain/core/output_parsers';
+@@ -411,7 +412,8 @@ export class AIModelProvider {
+     if (orgId) {
+       const category = options?.reasoning ? 'high-reasoning' : SCOPE_TO_CATEGORY[scope];
+       const defaultModel = await this._defaultsResolution.resolve('ai', category, orgId);
+-      if (defaultModel) {
++      // SmartSocial (patch 0100): a stored default on a provider that is not allowed here is ignored (fail closed).
++      if (defaultModel && isAiProviderAllowed(defaultModel.providerId)) {
+         const adapter = this._resolveAI(defaultModel.providerId, {
+           version: defaultModel.version,
+           credentials: {},
+@@ -471,7 +473,7 @@ export class AIModelProvider {
+     // A switched-off row keeps its `isActive` flag (so re-enabling restores it),
+     // but it is not usable: treat `enabled: false` exactly like no active
+     // provider instead of executing with its retained credentials.
+-    if (!orgActive || orgActive.enabled === false) {
++    if (!orgActive || orgActive.enabled === false || !isAiProviderAllowed(orgActive.identifier)) {
+       throw new AiConfigurationError(AI_NOT_CONFIGURED_MESSAGE);
+     }
+ 
+@@ -643,6 +645,7 @@ export class AIModelProvider {
+     if (!fallbackProvider || fallbackProvider === config.providerId) return null;
+ 
+     const fallbackRef = this._parseProviderRef(fallbackProvider);
++    if (!isAiProviderAllowed(fallbackRef.providerId)) return null; // SmartSocial (patch 0100): customer key, allowed providers only
+     const { config: fallbackOrgConfig, enabled: fallbackEnabled } =
+       await this._fallbackProviderConfig(orgId, fallbackRef);
+     const fallbackCreds = fallbackOrgConfig?.credentials || {};
+@@ -832,6 +835,7 @@ export class AIModelProvider {
+     const fallbackProvider = globalSettings?.[setting];
+     if (!fallbackProvider) return null;
+     const fallbackRef = this._parseProviderRef(fallbackProvider);
++    if (!isAiProviderAllowed(fallbackRef.providerId)) return null; // SmartSocial (patch 0100): customer key, allowed providers only
+     if (fallbackRef.providerId === config.providerId) return null;
+ 
+     const { isActiveProvider, config: fallbackOrgConfig, enabled: fallbackEnabled } =
+@@ -1319,6 +1323,7 @@ export class AIModelProvider {
+     const fallbackProvider = globalSettings?.fallbackProvider;
+     if (!fallbackProvider) return null;
+     const fallbackRef = this._parseProviderRef(fallbackProvider);
++    if (!isAiProviderAllowed(fallbackRef.providerId)) return null; // SmartSocial (patch 0100): customer key, allowed providers only
+     if (fallbackRef.providerId === config.providerId) return null;
+ 
+     const { config: fallbackOrgConfig, enabled: fallbackEnabled } =
+diff --git a/libraries/nestjs-libraries/src/ai/defaults/ai-defaults.service.ts b/libraries/nestjs-libraries/src/ai/defaults/ai-defaults.service.ts
+--- a/libraries/nestjs-libraries/src/ai/defaults/ai-defaults.service.ts
++++ b/libraries/nestjs-libraries/src/ai/defaults/ai-defaults.service.ts
+@@ -27,6 +27,7 @@ import { PROVIDER_KERNEL } from '@postmill-ai/nestjs-libraries/providers/provide
+ import { ProviderKernel, DEFAULT_VERSION } from '@postmill-ai/provider-kernel';
+ import { ProviderConfigDto } from '@postmill-ai/nestjs-libraries/types/provider-config.types';
+ import { ioRedis } from '@postmill-ai/nestjs-libraries/redis/redis.service';
++import { isAiProviderAllowed } from '@postmill-ai/nestjs-libraries/smartvideo/ai/customer-ai-key';
+ import type { TimelineMediaContext } from '@postmill-ai/nestjs-libraries/media/timeline-job-context';
+ 
+ export { DefaultNotConfiguredError, DefaultOperationNotImplementedError };
+@@ -71,6 +72,8 @@ export class AiDefaultsService {
+     for (const manifest of this._kernel?.listManifests('ai') ?? []) {
+       if (seen.has(manifest.providerId)) continue;
+       seen.add(manifest.providerId);
++      // SmartSocial (patch 0100): only the providers SMARTVIDEO_AI_PROVIDERS names are listed (stock Postmill: all).
++      if (!isAiProviderAllowed(manifest.providerId)) continue;
+       const adapter = this.resolveAdapter(manifest.providerId, manifest.version);
+       if (adapter) out.push(adapter);
+     }
+diff --git a/libraries/nestjs-libraries/src/chat/load.tools.service.ts b/libraries/nestjs-libraries/src/chat/load.tools.service.ts
+--- a/libraries/nestjs-libraries/src/chat/load.tools.service.ts
++++ b/libraries/nestjs-libraries/src/chat/load.tools.service.ts
+@@ -6,6 +6,7 @@ import { array, object, string } from 'zod';
+ import { ModuleRef } from '@nestjs/core';
+ import { toolList } from '@postmill-ai/nestjs-libraries/chat/tools/tool.list';
+ import dayjs from 'dayjs';
++import { agentRunDefaults } from '@postmill-ai/nestjs-libraries/smartvideo/ai/agent-limits';
+ import { AIModelProvider } from '@postmill-ai/nestjs-libraries/ai/ai-model.provider';
+ import { ToolFirewallService } from '@postmill-ai/nestjs-libraries/ai/governance/tool-firewall.service';
+ import { BrandsService } from '@postmill-ai/nestjs-libraries/brands/brands.service';
+@@ -352,6 +353,8 @@ ${SMARTVIDEO_PUBLISHING_RULES}`;
+             resolveOrgIdFromModelContext(context),
+           ),
+         tools,
++        // SmartSocial (patch 0100): bounded run (steps and output tokens), see smartvideo/ai/agent-limits.ts.
++        defaultOptions: agentRunDefaults(),
+         memory: new Memory({
+           storage: pStore,
+           options: {
+@@ -378,6 +381,8 @@ ${SMARTVIDEO_PUBLISHING_RULES}`;
+           resolveOrgIdFromModelContext(context),
+         ),
+       tools: supervisorTools,
++      // SmartSocial (patch 0100): bounded run (steps and output tokens), see smartvideo/ai/agent-limits.ts.
++      defaultOptions: agentRunDefaults(),
+       agents: {
+         content: this._contentBuilder.agent(tools),
+         media: this._mediaBuilder.agent(tools),
+diff --git a/libraries/nestjs-libraries/src/chat/mastra.service.fail-closed.spec.ts b/libraries/nestjs-libraries/src/chat/mastra.service.fail-closed.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/chat/mastra.service.fail-closed.spec.ts
+@@ -0,0 +1,63 @@
++import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
++
++vi.mock('@postmill-ai/nestjs-libraries/chat/load.tools.service', () => ({
++  LoadToolsService: class {
++    agent = vi.fn().mockResolvedValue({ id: 'postmill', name: 'postmill' });
++  },
++}));
++vi.mock('@postmill-ai/nestjs-libraries/chat/mastra.store', () => ({ pStore: { _type: 'mock.mastra.store' } }));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/prisma.service', () => ({ PrismaService: class {} }));
++vi.mock('@mastra/core/mastra', () => ({
++  Mastra: class {
++    agents: Record<string, unknown>;
++    constructor(config: any) { this.agents = config.agents ?? {}; }
++  },
++}));
++
++import { MastraService } from './mastra.service';
++import { AgentRuntimeNotReady } from '@postmill-ai/nestjs-libraries/smartvideo/ai/customer-ai-key';
++import { LoadToolsService } from '@postmill-ai/nestjs-libraries/chat/load.tools.service';
++
++// SmartSocial (patch 0100): the agent runtime fails closed when the Mastra schema switch or tables are missing.
++describe('MastraService fail-closed readiness', () => {
++  const tables = (names: string[]) => ({ $queryRaw: vi.fn().mockResolvedValue(names.map((table_name) => ({ table_name }))) });
++
++  beforeEach(() => {
++    (MastraService as any)._mastraPromise = null;
++    (MastraService as any)._schemaChecked = false;
++    vi.stubEnv('SMARTVIDEO_AI_PROVIDERS', 'openai');
++    vi.stubEnv('SMARTVIDEO_SSO', '1');
++  });
++  afterEach(() => vi.unstubAllEnvs());
++
++  it('refuses without SMARTVIDEO_MASTRA_SCHEMA and builds nothing', async () => {
++    vi.stubEnv('SMARTVIDEO_MASTRA_SCHEMA', '');
++    const load = new (LoadToolsService as any)();
++    const svc = new MastraService(load, tables([]) as any);
++    await expect(svc.mastra()).rejects.toBeInstanceOf(AgentRuntimeNotReady);
++    expect(load.agent).not.toHaveBeenCalled();
++  });
++
++  it('refuses when the Mastra tables are not in the schema (no DDL is attempted)', async () => {
++    vi.stubEnv('SMARTVIDEO_MASTRA_SCHEMA', 'postmill');
++    const load = new (LoadToolsService as any)();
++    const svc = new MastraService(load, tables(['mastra_threads']) as any);
++    await expect(svc.mastra()).rejects.toThrow(/Mastra tables are missing/);
++    expect(load.agent).not.toHaveBeenCalled();
++  });
++
++  it('builds the agent when the schema and tables are present, and checks the schema once', async () => {
++    vi.stubEnv('SMARTVIDEO_MASTRA_SCHEMA', 'postmill');
++    const prisma = tables(['mastra_threads', 'mastra_messages', 'mastra_resources']);
++    const svc = new MastraService(new (LoadToolsService as any)(), prisma as any);
++    await svc.mastra();
++    await svc.mastra();
++    expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
++  });
++
++  it('stock Postmill (no SmartSocial switch) is unchanged', async () => {
++    vi.unstubAllEnvs();
++    const svc = new MastraService(new (LoadToolsService as any)());
++    await expect(svc.mastra()).resolves.toBeDefined();
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/chat/mastra.service.ts b/libraries/nestjs-libraries/src/chat/mastra.service.ts
+--- a/libraries/nestjs-libraries/src/chat/mastra.service.ts
++++ b/libraries/nestjs-libraries/src/chat/mastra.service.ts
+@@ -1,8 +1,14 @@
+ import { Mastra } from '@mastra/core/mastra';
+ import { ConsoleLogger } from '@mastra/core/logger';
+ import { pStore } from '@postmill-ai/nestjs-libraries/chat/mastra.store';
+-import { Injectable } from '@nestjs/common';
++import { Injectable, Optional } from '@nestjs/common';
+ import { LoadToolsService } from '@postmill-ai/nestjs-libraries/chat/load.tools.service';
++import { PrismaService } from '@postmill-ai/nestjs-libraries/database/prisma/prisma.service';
++import {
++  AgentRuntimeNotReady,
++  assertAgentRuntimeEnv,
++  mastraSchemaProblems,
++} from '@postmill-ai/nestjs-libraries/smartvideo/ai/customer-ai-key';
+ 
+ @Injectable()
+ export class MastraService {
+@@ -12,9 +18,34 @@ export class MastraService {
+   // handlers. Caching the promise makes the build happen exactly once.
+   private static _mastraPromise: Promise<Mastra> | null = null;
+ 
+-  constructor(private _loadToolsService: LoadToolsService) {}
++  // SmartSocial (patch 0100): true once the schema check passed in this process (a failed check is repeated on the next request).
++  private static _schemaChecked = false;
++
++  constructor(
++    private _loadToolsService: LoadToolsService,
++    @Optional() private _prisma?: PrismaService,
++  ) {}
++
++  /**
++   * Fail closed (patch 0100). In a SmartSocial deployment the agent store runs DDL-free in the SMARTVIDEO_MASTRA_SCHEMA schema (patch 0013):
++   * if the variable is missing, or the Mastra tables are not there, the agents refuse with AgentRuntimeNotReady (HTTP 503 at the route)
++   * instead of sending DDL as the restricted runtime role. Stock Postmill (no SMARTVIDEO_* switches) is unchanged.
++   */
++  async assertReady() {
++    assertAgentRuntimeEnv();
++    if (MastraService._schemaChecked || !this._prisma || !(process.env.SMARTVIDEO_MASTRA_SCHEMA ?? '').trim()) return;
++    const prisma = this._prisma;
++    const problems = await mastraSchemaProblems(async (schema) => {
++      const rows = await prisma.$queryRaw<{ table_name: string }[]>`
++        SELECT table_name FROM information_schema.tables WHERE table_schema = ${schema} AND table_name LIKE 'mastra%'`;
++      return rows.map((r) => r.table_name);
++    });
++    if (problems.length) throw new AgentRuntimeNotReady(problems);
++    MastraService._schemaChecked = true;
++  }
+ 
+   async mastra() {
++    await this.assertReady();
+     if (!MastraService._mastraPromise) {
+       const build = (async () =>
+         new Mastra({
+diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-settings/org-ai-settings.customer-key.spec.ts b/libraries/nestjs-libraries/src/database/prisma/ai-settings/org-ai-settings.customer-key.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/database/prisma/ai-settings/org-ai-settings.customer-key.spec.ts
+@@ -0,0 +1,169 @@
++import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
++import { BadRequestException, NotFoundException } from '@nestjs/common';
++
++const mockRepo = {
++  upsert: vi.fn(),
++  getActive: vi.fn(),
++  getStoredPrimary: vi.fn(),
++  getByOrg: vi.fn(),
++  getByIdentifier: vi.fn(),
++  // 1.2: _getPinnedVersion now reads version-agnostically. Delegate to
++  // getByIdentifier so per-test `getByIdentifier.mockResolvedValue(...)` covers both.
++  findAnyByIdentifier: vi.fn((orgId: string, id: string) =>
++    mockRepo.getByIdentifier(orgId, id),
++  ),
++  setActive: vi.fn(),
++  delete: vi.fn(),
++  getBudget: vi.fn(),
++  upsertBudget: vi.fn(),
++};
++
++const mockEncryption = {
++  encrypt: vi.fn((v: string) => `enc:${v}`),
++  decrypt: vi.fn((v: string) => v.replace(/^enc:/, '')),
++};
++
++const mockResolution = {
++  resolveAI: vi.fn(),
++  resolveWriteVersion: vi.fn((_domain: string, _id: string, version?: string) => version ?? 'v1'),
++  latestActiveVersion: vi.fn().mockReturnValue('v1'),
++  invalidate: vi.fn(),
++};
++
++const mockKernel = {
++  listManifests: vi.fn(),
++  latestActive: vi.fn(),
++};
++
++const mockDefaultsSeed = {
++  seedUnset: vi.fn().mockResolvedValue(undefined),
++};
++
++const mockAiSettings = {
++  createAuditLog: vi.fn().mockResolvedValue(undefined),
++  getOrgBudget: vi.fn().mockResolvedValue(null),
++  updateOrgBudget: vi.fn().mockResolvedValue({ monthlyCap: null, dailyCap: null, alertThresholdPct: null }),
++};
++
++vi.mock('./org-ai-settings.repository', () => ({
++  OrgAiSettingsRepository: vi.fn(() => mockRepo),
++}));
++
++vi.mock('@postmill-ai/nestjs-libraries/ai/defaults/defaults-cache', () => ({
++  bustDefaultsCatalogCache: vi.fn(),
++}));
++
++vi.mock('@postmill-ai/nestjs-libraries/ai/defaults/defaults-seed.service', () => ({
++  DefaultsSeedService: vi.fn(() => mockDefaultsSeed),
++}));
++
++vi.mock('@postmill-ai/nestjs-libraries/dtos/webhooks/webhook.url.validator', () => ({
++  isSafePublicHttpsUrl: vi.fn().mockResolvedValue(true),
++}));
++
++vi.mock('@postmill-ai/nestjs-libraries/encryption/encryption.service', () => ({
++  EncryptionService: vi.fn(() => mockEncryption),
++}));
++
++vi.mock('@postmill-ai/nestjs-libraries/providers/provider-resolution.service', () => ({
++  ProviderResolutionService: vi.fn(() => mockResolution),
++}));
++
++vi.mock('@postmill-ai/nestjs-libraries/providers/providers.module', () => ({
++  PROVIDER_KERNEL: 'PROVIDER_KERNEL',
++}));
++
++vi.mock('@postmill-ai/provider-kernel', () => ({
++  ProviderKernel: vi.fn(),
++  DEFAULT_VERSION: 'v1',
++}));
++
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/media-providers/provider-credential-link.service', () => ({
++  ProviderCredentialLinkService: vi.fn(),
++}));
++
++import { OrgAiSettingsService } from './org-ai-settings.service';
++
++// SmartSocial customer-owned key (patch 0100): provider list, key storage, credentials never returned, no platform fallback.
++describe('OrgAiSettingsService with SMARTVIDEO_AI_PROVIDERS=openai', () => {
++  let service: OrgAiSettingsService;
++  const adapter = (identifier: string) => ({
++    identifier,
++    name: identifier,
++    type: 'direct',
++    capabilities: {},
++    credentialFields: [
++      { key: 'apiKey', label: 'API Key', type: 'password', required: true },
++      { key: 'baseURL', label: 'Base URL', type: 'string', required: false },
++    ],
++  });
++
++  beforeEach(() => {
++    vi.clearAllMocks();
++    vi.stubEnv('SMARTVIDEO_AI_PROVIDERS', 'openai');
++    mockResolution.resolveAI.mockImplementation((id: string) => adapter(id));
++    mockKernel.listManifests.mockReturnValue(
++      ['openai', 'anthropic', 'google', 'groq'].map((providerId) => ({ providerId, version: 'v1' })),
++    );
++    service = new OrgAiSettingsService(
++      mockRepo as any,
++      mockEncryption as any,
++      mockResolution as any,
++      mockKernel as any,
++      mockDefaultsSeed as any,
++      mockAiSettings as any,
++    );
++  });
++
++  afterEach(() => vi.unstubAllEnvs());
++
++  it('lists OpenAI only', async () => {
++    mockRepo.getByOrg.mockResolvedValue([]);
++    const providers = await service.getProviders('org-1');
++    expect(providers.map((p: any) => p.identifier)).toEqual(['openai']);
++  });
++
++  it('refuses to save, activate or test another provider', async () => {
++    await expect(service.upsert('org-1', 'anthropic', { credentials: { apiKey: 'k' } })).rejects.toBeInstanceOf(BadRequestException);
++    await expect(service.setActive('org-1', 'anthropic')).rejects.toBeInstanceOf(BadRequestException);
++    await expect(service.testConnection('org-1', 'groq', { apiKey: 'k' })).rejects.toBeInstanceOf(BadRequestException);
++    expect(mockRepo.upsert).not.toHaveBeenCalled();
++  });
++
++  it('refuses a Base URL on the customer key and never stores it', async () => {
++    await expect(
++      service.upsert('org-1', 'openai', { credentials: { apiKey: 'sk-test', baseURL: 'https://evil.example/v1' } }),
++    ).rejects.toBeInstanceOf(BadRequestException);
++    expect(mockRepo.upsert).not.toHaveBeenCalled();
++  });
++
++  it('stores the key encrypted at rest (never the plaintext)', async () => {
++    mockRepo.getByOrg.mockResolvedValue([{ id: 'cfg-1', identifier: 'openai' }]);
++    mockRepo.getByIdentifier.mockResolvedValue(null);
++    mockRepo.upsert.mockResolvedValue({ id: 'cfg-1' });
++    await service.upsert('org-1', 'openai', { credentials: { apiKey: 'sk-test-123' } });
++    const stored = mockRepo.upsert.mock.calls[0][2];
++    expect(stored.credentials).toBe('enc:{"apiKey":"sk-test-123"}');
++    expect(mockEncryption.encrypt).toHaveBeenCalledWith('{"apiKey":"sk-test-123"}');
++  });
++
++  it('never returns the key from the provider list (password fields are dropped)', async () => {
++    mockRepo.getByOrg.mockResolvedValue([
++      { identifier: 'openai', enabled: true, isActive: true, credentials: 'enc:{"apiKey":"sk-test-123"}', version: 'v1' },
++    ]);
++    const providers = await service.getProviders('org-1');
++    expect(JSON.stringify(providers)).not.toContain('sk-test-123');
++  });
++
++  it('an active row on a provider that is not allowed is not used (no fallback)', async () => {
++    mockRepo.getActive.mockResolvedValue({
++      identifier: 'anthropic', version: 'v1', enabled: true, isActive: true, credentials: 'enc:{"apiKey":"k"}',
++    });
++    expect(await service.getActiveProvider('org-1')).toBeNull();
++  });
++
++  it('no active row means no provider (the deployment never supplies a key)', async () => {
++    mockRepo.getActive.mockResolvedValue(null);
++    expect(await service.getActiveProvider('org-1')).toBeNull();
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/database/prisma/ai-settings/org-ai-settings.service.ts b/libraries/nestjs-libraries/src/database/prisma/ai-settings/org-ai-settings.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/ai-settings/org-ai-settings.service.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/ai-settings/org-ai-settings.service.ts
+@@ -19,6 +19,13 @@ import { bustDefaultsCatalogCache } from '@postmill-ai/nestjs-libraries/ai/defau
+ import { DefaultsSeedService } from '@postmill-ai/nestjs-libraries/ai/defaults/defaults-seed.service';
+ import { AiSettingsService, OrgAiBudget } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/ai-settings.service';
+ import { BudgetService } from '@postmill-ai/nestjs-libraries/ai/governance/budget.service';
++import {
++  AiCredentialsRejected,
++  AiProviderNotAllowed,
++  assertAiProviderAllowed,
++  assertCustomerKeyCredentials,
++  isAiProviderAllowed,
++} from '@postmill-ai/nestjs-libraries/smartvideo/ai/customer-ai-key';
+ 
+ @Injectable()
+ export class OrgAiSettingsService {
+@@ -56,6 +63,8 @@ export class OrgAiSettingsService {
+     for (const manifest of this._kernel.listManifests('ai')) {
+       if (seen.has(manifest.providerId)) continue;
+       seen.add(manifest.providerId);
++      // SmartSocial (patch 0100): only the providers SMARTVIDEO_AI_PROVIDERS names are listed (stock Postmill: all).
++      if (!isAiProviderAllowed(manifest.providerId)) continue;
+       const adapter = this._resolveAdapter(manifest.providerId, manifest.version);
+       if (adapter) adapters.push(adapter);
+     }
+@@ -103,6 +112,8 @@ export class OrgAiSettingsService {
+     // disabled row must never expose decrypted credentials as the org's active
+     // provider. The stored `isActive` flag alone is not enough.
+     if (config.enabled === false) return null;
++    // SmartSocial (patch 0100): a stored provider that is not allowed here is never used (fail closed).
++    if (!isAiProviderAllowed(config.identifier)) return null;
+ 
+     const adapter = this._resolveAdapter(config.identifier, config.version ?? 'v1');
+     if (!adapter) return null;
+@@ -173,6 +184,7 @@ export class OrgAiSettingsService {
+       version?: string;
+     },
+   ) {
++    this._assertSmartSocialKeyRules(identifier, data.credentials);
+     const adapter = this._resolveAdapter(identifier, data.version);
+     if (!adapter) {
+       throw new BadRequestException('Unknown provider');
+@@ -247,6 +259,7 @@ export class OrgAiSettingsService {
+   }
+ 
+   async setActive(orgId: string, identifier: string, version?: string) {
++    this._assertSmartSocialKeyRules(identifier, undefined);
+     const resolvedVersion = this._resolveVersion(identifier, version);
+     const config = await this._repository.getByIdentifier(orgId, identifier, resolvedVersion);
+     if (!config) {
+@@ -319,6 +332,7 @@ export class OrgAiSettingsService {
+     identifier: string,
+     credentials?: Record<string, string>,
+   ) {
++    this._assertSmartSocialKeyRules(identifier, credentials);
+     const adapter = this._resolveAdapter(identifier);
+     if (!adapter) {
+       throw new BadRequestException('Unknown provider');
+@@ -398,6 +412,17 @@ export class OrgAiSettingsService {
+     }
+   }
+ 
++  // SmartSocial customer-owned key (patch 0100): provider allow-list and key-only credentials. No-op unless SMARTVIDEO_AI_PROVIDERS is set.
++  private _assertSmartSocialKeyRules(identifier: string, credentials: Record<string, unknown> | undefined) {
++    try {
++      assertAiProviderAllowed(identifier);
++      assertCustomerKeyCredentials(identifier, credentials);
++    } catch (err) {
++      if (err instanceof AiProviderNotAllowed || err instanceof AiCredentialsRejected) throw new BadRequestException(err.message);
++      throw err;
++    }
++  }
++
+   private async _assertBaseURLSafe(baseURL: string | undefined) {
+     if (typeof baseURL !== 'string' || !baseURL.trim()) return;
+     const safe = await isSafePublicHttpsUrl(baseURL);
+diff --git a/libraries/nestjs-libraries/src/smartvideo/ai/agent-limits.spec.ts b/libraries/nestjs-libraries/src/smartvideo/ai/agent-limits.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/ai/agent-limits.spec.ts
+@@ -0,0 +1,102 @@
++import { describe, it, expect } from 'vitest';
++import { EventEmitter } from 'events';
++import {
++  AgentRateLimited,
++  AgentRateLimiter,
++  agentLimits,
++  agentRunDefaults,
++  armRequestTimeout,
++  enforceAgentRate,
++} from './agent-limits';
++
++const ON = { SMARTVIDEO_AI_PROVIDERS: 'openai' };
++
++describe('agentLimits', () => {
++  it('has bounded defaults', () => {
++    expect(agentLimits({})).toEqual({ perUserPerMinute: 12, perOrgPerMinute: 30, maxSteps: 10, maxOutputTokens: 4096, timeoutMs: 120000 });
++  });
++  it('reads env and clamps it; garbage falls back to the default', () => {
++    const l = agentLimits({ SMARTVIDEO_AGENT_MAX_STEPS: '999', SMARTVIDEO_AGENT_TIMEOUT_MS: '5', SMARTVIDEO_AGENT_RATE_PER_USER_MIN: 'many', SMARTVIDEO_AGENT_MAX_OUTPUT_TOKENS: '1000' });
++    expect(l.maxSteps).toBe(25);
++    expect(l.timeoutMs).toBe(10000);
++    expect(l.perUserPerMinute).toBe(12);
++    expect(l.maxOutputTokens).toBe(1000);
++  });
++});
++
++describe('agentRunDefaults', () => {
++  it('is upstream (undefined) outside customer-key mode', () => {
++    expect(agentRunDefaults({})).toBeUndefined();
++  });
++  it('bounds steps and output tokens in customer-key mode', () => {
++    expect(agentRunDefaults(ON)).toEqual({ maxSteps: 10, modelSettings: { maxOutputTokens: 4096 } });
++    expect(agentRunDefaults({ ...ON, SMARTVIDEO_AGENT_MAX_STEPS: '4' })?.maxSteps).toBe(4);
++  });
++});
++
++describe('rate limits', () => {
++  it('allows the limit, refuses the next call with a wait, then allows after the window', () => {
++    let t = 1_000_000;
++    const lim = new AgentRateLimiter(() => t);
++    const env = { ...ON, SMARTVIDEO_AGENT_RATE_PER_USER_MIN: '3' };
++    for (let i = 0; i < 3; i++) enforceAgentRate('org-1', 'u1', env, lim);
++    try {
++      enforceAgentRate('org-1', 'u1', env, lim);
++      throw new Error('should be limited');
++    } catch (e) {
++      expect(e).toBeInstanceOf(AgentRateLimited);
++      expect((e as AgentRateLimited).scope).toBe('user');
++      expect((e as AgentRateLimited).retryAfterSeconds).toBeGreaterThan(0);
++      expect((e as AgentRateLimited).code).toBe('agent_rate_limited');
++    }
++    t += 61_000;
++    expect(() => enforceAgentRate('org-1', 'u1', env, lim)).not.toThrow();
++  });
++  it('one person cannot use another person\'s allowance, but the org ceiling is shared', () => {
++    const lim = new AgentRateLimiter(() => 5_000_000);
++    const env = { ...ON, SMARTVIDEO_AGENT_RATE_PER_USER_MIN: '2', SMARTVIDEO_AGENT_RATE_PER_ORG_MIN: '3' };
++    enforceAgentRate('o', 'a', env, lim);
++    enforceAgentRate('o', 'a', env, lim);
++    expect(() => enforceAgentRate('o', 'a', env, lim)).toThrow(AgentRateLimited);
++    enforceAgentRate('o', 'b', env, lim); // org count is now 3; the refused call spent nothing
++    expect(() => enforceAgentRate('o', 'c', env, lim)).toThrow(/workspace/);
++    expect(() => enforceAgentRate('other-org', 'a', env, lim)).not.toThrow();
++  });
++  it('does nothing outside customer-key mode (stock Postmill)', () => {
++    const lim = new AgentRateLimiter(() => 1);
++    for (let i = 0; i < 500; i++) enforceAgentRate('o', 'u', {}, lim);
++  });
++  it('bounds memory', () => {
++    const lim = new AgentRateLimiter(() => 1, 60_000, 10);
++    for (let i = 0; i < 100; i++) lim.take(`k${i}`);
++    expect((lim as any).hits.size).toBeLessThanOrEqual(10);
++  });
++});
++
++describe('request timeout', () => {
++  const mk = () => Object.assign(new EventEmitter(), { writableEnded: false, destroyed: [] as any[], destroy(e?: Error) { this.destroyed.push(e?.message); } });
++  it('closes a response that outlives the limit', () => {
++    const res = mk();
++    let fire: () => void = () => undefined;
++    armRequestTimeout(res as any, 1000, ((fn: () => void) => { fire = fn; return {} as any; }) as any, (() => undefined) as any, ON);
++    fire();
++    expect(res.destroyed).toEqual(['agent_timeout']);
++  });
++  it('does not touch a response that already ended, and disarms on close', () => {
++    const res = mk();
++    let fire: () => void = () => undefined;
++    let cleared = 0;
++    armRequestTimeout(res as any, 1000, ((fn: () => void) => { fire = fn; return {} as any; }) as any, (() => { cleared++; }) as any, ON);
++    res.writableEnded = true;
++    fire();
++    expect(res.destroyed).toEqual([]);
++    res.emit('close');
++    expect(cleared).toBe(1);
++  });
++  it('is a no-op outside customer-key mode', () => {
++    const res = mk();
++    let armed = false;
++    armRequestTimeout(res as any, 1000, (() => { armed = true; return {} as any; }) as any, (() => undefined) as any, {});
++    expect(armed).toBe(false);
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/smartvideo/ai/agent-limits.ts b/libraries/nestjs-libraries/src/smartvideo/ai/agent-limits.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/ai/agent-limits.ts
+@@ -0,0 +1,130 @@
++/**
++ * Spend and abuse limits for the AI assistant (carried patch 0100). Pure: no Nest, no imports.
++ *
++ * The customer pays their own OpenAI usage, so one chat must not be able to run away, and nothing runs in the background (no AI cron,
++ * no queue): a run exists only while a person's request is open. Defaults, all overridable by env and clamped:
++ *   SMARTVIDEO_AGENT_RATE_PER_USER_MIN  12 runs a minute per person
++ *   SMARTVIDEO_AGENT_RATE_PER_ORG_MIN   30 runs a minute per organization
++ *   SMARTVIDEO_AGENT_MAX_STEPS          10 model/tool steps per run
++ *   SMARTVIDEO_AGENT_MAX_OUTPUT_TOKENS  4096 tokens per model answer
++ *   SMARTVIDEO_AGENT_TIMEOUT_MS         120000 ms per request (the stream is closed after this)
++ * The window is kept in this process (scale-to-zero friendly: no Redis dependency, resets when the service sleeps, so each running
++ * instance is its own bound). All of it applies only in SmartSocial's customer-key mode (SMARTVIDEO_AI_PROVIDERS set); stock Postmill
++ * keeps upstream behaviour. Approval of publish, reply, like, delete or spend stays with the human confirmation gates (0071-0073, 0091).
++ */
++import { customerKeyMode } from './customer-ai-key';
++
++type Env = Record<string, string | undefined>;
++
++export interface AgentLimits {
++  perUserPerMinute: number;
++  perOrgPerMinute: number;
++  maxSteps: number;
++  maxOutputTokens: number;
++  timeoutMs: number;
++}
++
++const read = (env: Env, key: string, fallback: number, min: number, max: number): number => {
++  const raw = env[key];
++  if (raw === undefined || raw.trim() === '') return fallback;
++  const n = Number(raw);
++  if (!Number.isFinite(n) || !Number.isInteger(n)) return fallback;
++  return Math.min(max, Math.max(min, n));
++};
++
++export function agentLimits(env: Env = process.env): AgentLimits {
++  return Object.freeze({
++    perUserPerMinute: read(env, 'SMARTVIDEO_AGENT_RATE_PER_USER_MIN', 12, 1, 120),
++    perOrgPerMinute: read(env, 'SMARTVIDEO_AGENT_RATE_PER_ORG_MIN', 30, 1, 600),
++    maxSteps: read(env, 'SMARTVIDEO_AGENT_MAX_STEPS', 10, 1, 25),
++    maxOutputTokens: read(env, 'SMARTVIDEO_AGENT_MAX_OUTPUT_TOKENS', 4096, 256, 32768),
++    timeoutMs: read(env, 'SMARTVIDEO_AGENT_TIMEOUT_MS', 120000, 10000, 600000),
++  });
++}
++
++/** Mastra Agent `defaultOptions` that bound one run; undefined (upstream defaults) outside customer-key mode. */
++export function agentRunDefaults(env: Env = process.env) {
++  if (!customerKeyMode(env)) return undefined;
++  const l = agentLimits(env);
++  return { maxSteps: l.maxSteps, modelSettings: { maxOutputTokens: l.maxOutputTokens } };
++}
++
++export class AgentRateLimited extends Error {
++  readonly code = 'agent_rate_limited';
++  constructor(readonly scope: 'user' | 'org', readonly retryAfterSeconds: number) {
++    super(`Too many assistant requests for this ${scope === 'user' ? 'account' : 'workspace'}. Try again in ${retryAfterSeconds} seconds.`);
++    this.name = 'AgentRateLimited';
++  }
++}
++
++/** Sliding window, in memory, bounded key count. */
++export class AgentRateLimiter {
++  private readonly hits = new Map<string, number[]>();
++  constructor(
++    private readonly now: () => number = Date.now,
++    private readonly windowMs = 60_000,
++    private readonly maxKeys = 5_000,
++  ) {}
++
++  private live(key: string): number[] {
++    const cutoff = this.now() - this.windowMs;
++    return (this.hits.get(key) ?? []).filter((x) => x > cutoff);
++  }
++
++  /** Seconds to wait before one more call fits under `limit`; 0 when it fits. Counts nothing. */
++  wait(key: string, limit: number): number {
++    const list = this.live(key);
++    return list.length >= limit ? Math.max(1, Math.ceil((list[0] + this.windowMs - this.now()) / 1000)) : 0;
++  }
++
++  /** Counts one call (call after `wait` returned 0). */
++  take(key: string): void {
++    const list = this.live(key);
++    list.push(this.now());
++    this.hits.delete(key); // re-insert last so the oldest keys are evicted first
++    this.hits.set(key, list);
++    if (this.hits.size > this.maxKeys) {
++      const oldest = this.hits.keys().next().value;
++      if (oldest !== undefined) this.hits.delete(oldest);
++    }
++  }
++}
++
++const shared = new AgentRateLimiter();
++
++/** Throws AgentRateLimited. Nothing is counted unless both the person and the organization have room, so a refused call spends no slot. */
++export function enforceAgentRate(
++  organizationId: string,
++  userId: string | undefined,
++  env: Env = process.env,
++  limiter: AgentRateLimiter = shared,
++): void {
++  if (!customerKeyMode(env)) return;
++  const l = agentLimits(env);
++  const orgKey = `org:${organizationId}`;
++  const userKey = `user:${organizationId}:${userId}`;
++  const user = userId ? limiter.wait(userKey, l.perUserPerMinute) : 0;
++  if (user) throw new AgentRateLimited('user', user);
++  const org = limiter.wait(orgKey, l.perOrgPerMinute);
++  if (org) throw new AgentRateLimited('org', org);
++  limiter.take(orgKey);
++  if (userId) limiter.take(userKey);
++}
++
++interface Closable {
++  writableEnded?: boolean;
++  destroy?: (e?: Error) => unknown;
++  on?(event: 'close', cb: () => void): unknown;
++}
++
++/** Closes the response when a request outlives the limit, so a run cannot loop. Returns a disarm function. */
++export function armRequestTimeout(res: Closable, ms: number, setT: typeof setTimeout = setTimeout, clearT: typeof clearTimeout = clearTimeout, env: Env = process.env): () => void {
++  if (!customerKeyMode(env)) return () => undefined;
++  const timer = setT(() => {
++    if (!res.writableEnded) res.destroy?.(new Error('agent_timeout'));
++  }, ms);
++  (timer as { unref?: () => void }).unref?.();
++  const disarm = () => clearT(timer);
++  res.on?.('close', disarm);
++  return disarm;
++}
+diff --git a/libraries/nestjs-libraries/src/smartvideo/ai/customer-ai-key.spec.ts b/libraries/nestjs-libraries/src/smartvideo/ai/customer-ai-key.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/ai/customer-ai-key.spec.ts
+@@ -0,0 +1,145 @@
++import { describe, it, expect } from 'vitest';
++import { existsSync, readFileSync } from 'fs';
++import { join } from 'path';
++import {
++  AI_KEY_NOTICE,
++  AI_MISSING_KEY_MESSAGE,
++  AgentRuntimeNotReady,
++  AiCredentialsRejected,
++  AiProviderNotAllowed,
++  MASTRA_REQUIRED_TABLES,
++  agentRuntimeEnvProblems,
++  allowedAiProviders,
++  assertAgentRuntimeEnv,
++  assertAiProviderAllowed,
++  assertCustomerKeyCredentials,
++  customerKeyMode,
++  isAiProviderAllowed,
++  mastraSchemaProblems,
++} from './customer-ai-key';
++
++describe('SMARTVIDEO_AI_PROVIDERS (provider allow-list)', () => {
++  it('is not restricted when unset (stock Postmill keeps every provider)', () => {
++    expect(allowedAiProviders({})).toBeNull();
++    expect(customerKeyMode({})).toBe(false);
++    expect(isAiProviderAllowed('anthropic', {})).toBe(true);
++    expect(() => assertAiProviderAllowed('anthropic', {})).not.toThrow();
++  });
++
++  it('allows exactly the listed providers', () => {
++    const env = { SMARTVIDEO_AI_PROVIDERS: ' OpenAI , openai' };
++    expect(allowedAiProviders(env)).toEqual(['openai']);
++    expect(customerKeyMode(env)).toBe(true);
++    expect(isAiProviderAllowed('openai', env)).toBe(true);
++    expect(isAiProviderAllowed('OpenAI', env)).toBe(true);
++    for (const id of ['anthropic', 'google', 'groq', 'openai-compatible', 'custom-proxy']) {
++      expect(isAiProviderAllowed(id, env)).toBe(false);
++      expect(() => assertAiProviderAllowed(id, env)).toThrow(AiProviderNotAllowed);
++    }
++  });
++
++  it('fails closed: set but empty or unreadable allows nothing', () => {
++    for (const v of ['', '  ', ',,', 'op en ai', '../x']) {
++      const env = { SMARTVIDEO_AI_PROVIDERS: v };
++      expect(customerKeyMode(env)).toBe(true);
++      expect(isAiProviderAllowed('openai', env)).toBe(false);
++    }
++  });
++});
++
++describe('customer key credentials', () => {
++  const env = { SMARTVIDEO_AI_PROVIDERS: 'openai' };
++  it('accepts the API key alone, and blank optional fields the form always sends', () => {
++    expect(() => assertCustomerKeyCredentials('openai', { apiKey: 'sk-x' }, env)).not.toThrow();
++    expect(() => assertCustomerKeyCredentials('openai', { apiKey: 'sk-x', baseURL: '', organization: '' }, env)).not.toThrow();
++    expect(() => assertCustomerKeyCredentials('openai', undefined, env)).not.toThrow(); // budget-only edit
++  });
++  it('refuses a Base URL or any other filled field, so the key only reaches the provider host', () => {
++    expect(() => assertCustomerKeyCredentials('openai', { apiKey: 'sk-x', baseURL: 'https://evil.example/v1' }, env)).toThrow(AiCredentialsRejected);
++    expect(() => assertCustomerKeyCredentials('openai', { apiKey: 'sk-x', organization: 'org-1' }, env)).toThrow(AiCredentialsRejected);
++  });
++  it('the error never contains the key', () => {
++    try {
++      assertCustomerKeyCredentials('openai', { apiKey: 'sk-secret-123', baseURL: 'https://x.example' }, env);
++    } catch (e) {
++      expect(String((e as Error).message)).not.toContain('sk-secret-123');
++    }
++  });
++  it('is a no-op outside customer-key mode', () => {
++    expect(() => assertCustomerKeyCredentials('openai', { apiKey: 'k', baseURL: 'https://proxy.example' }, {})).not.toThrow();
++  });
++});
++
++describe('texts', () => {
++  it('missing-key text is the honest instruction', () => {
++    expect(AI_MISSING_KEY_MESSAGE).toBe('Add your OpenAI key in Settings > AI.');
++  });
++  it('the Settings > AI screen carries the same notice text', () => {
++    const f = join(__dirname, '../../../../../apps/frontend/src/components/settings/shared/kit/descriptors/ai.descriptor.ts');
++    if (!existsSync(f)) return; // package checked out alone
++    const src = readFileSync(f, 'utf8');
++    for (const sentence of AI_KEY_NOTICE.split(/(?<=\.) /)) expect(src).toContain(sentence.replace(/\.$/, '.'));
++  });
++  it('notice says the customer pays OpenAI and no shared key exists', () => {
++    expect(AI_KEY_NOTICE).toMatch(/your own OpenAI API key/);
++    expect(AI_KEY_NOTICE).toMatch(/pay OpenAI directly/);
++    expect(AI_KEY_NOTICE).toMatch(/no AI key of its own/);
++  });
++});
++
++describe('agent runtime readiness (fail closed)', () => {
++  const good = { SMARTVIDEO_AI_PROVIDERS: 'openai', SMARTVIDEO_MASTRA_SCHEMA: 'postmill', SMARTVIDEO_SSO: '1' };
++  it('stock Postmill (no SmartSocial switch) has no requirements', () => {
++    expect(agentRuntimeEnvProblems({})).toEqual([]);
++  });
++  it('a SmartSocial deployment with both variables is ready', () => {
++    expect(agentRuntimeEnvProblems(good)).toEqual([]);
++    expect(() => assertAgentRuntimeEnv(good)).not.toThrow();
++  });
++  it('refuses without SMARTVIDEO_MASTRA_SCHEMA, naming the variable', () => {
++    for (const env of [{ ...good, SMARTVIDEO_MASTRA_SCHEMA: undefined }, { ...good, SMARTVIDEO_MASTRA_SCHEMA: ' ' }]) {
++      const p = agentRuntimeEnvProblems(env);
++      expect(p.join(' ')).toMatch(/SMARTVIDEO_MASTRA_SCHEMA is not set/);
++      expect(() => assertAgentRuntimeEnv(env)).toThrow(AgentRuntimeNotReady);
++    }
++  });
++  it('refuses the public schema and unsafe names', () => {
++    for (const s of ['public', 'Postmill', 'a;b']) {
++      expect(agentRuntimeEnvProblems({ ...good, SMARTVIDEO_MASTRA_SCHEMA: s }).join(' ')).toMatch(/other than "public"/);
++    }
++  });
++  it('SSO deployment without the provider allow-list refuses (no open provider list)', () => {
++    expect(agentRuntimeEnvProblems({ SMARTVIDEO_SSO: '1', SMARTVIDEO_MASTRA_SCHEMA: 'postmill' }).join(' ')).toMatch(/SMARTVIDEO_AI_PROVIDERS is not set/);
++  });
++  it('the error carries a stable code', () => {
++    try {
++      assertAgentRuntimeEnv({ SMARTVIDEO_SSO: '1' });
++      throw new Error('should have thrown');
++    } catch (e) {
++      expect((e as AgentRuntimeNotReady).code).toBe('agent_runtime_not_ready');
++    }
++  });
++});
++
++describe('mastra schema check', () => {
++  const env = { SMARTVIDEO_MASTRA_SCHEMA: 'postmill' };
++  it('passes when the core tables exist', async () => {
++    expect(await mastraSchemaProblems(async () => [...MASTRA_REQUIRED_TABLES, 'mastra_agents'], env)).toEqual([]);
++  });
++  it('names the missing tables and the migrations to apply', async () => {
++    const p = await mastraSchemaProblems(async () => ['mastra_threads'], env);
++    expect(p).toHaveLength(1);
++    expect(p[0]).toMatch(/mastra_messages, mastra_resources/);
++    expect(p[0]).toMatch(/0001 and 0004/);
++  });
++  it('an unreachable catalog is a problem, not a pass', async () => {
++    const p = await mastraSchemaProblems(async () => { throw new Error('boom password=secret'); }, env);
++    expect(p[0]).toMatch(/could not be checked/);
++    expect(p[0]).not.toMatch(/secret/);
++  });
++  it('asks the catalog about the configured schema only', async () => {
++    let asked = '';
++    await mastraSchemaProblems(async (s) => { asked = s; return [...MASTRA_REQUIRED_TABLES]; }, env);
++    expect(asked).toBe('postmill');
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/smartvideo/ai/customer-ai-key.ts b/libraries/nestjs-libraries/src/smartvideo/ai/customer-ai-key.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/ai/customer-ai-key.ts
+@@ -0,0 +1,143 @@
++/**
++ * SmartSocial customer-owned AI key (carried patch 0100). Pure: no Nest, no database, no imports.
++ *
++ * Postmill's agents run on the AI provider the CUSTOMER configured in Settings > AI (stored per organization in AIOrgProviderConfig,
++ * credentials encrypted with the existing EncryptionService, never returned to the browser). Upstream already refuses to use a deployment
++ * key (`AIModelProvider._resolveConfig`: no active org provider means AI is off). This file adds what SmartSocial needs on top:
++ *   - SMARTVIDEO_AI_PROVIDERS (comma list, deploy templates set `openai`): the ONLY providers an organization may save, activate, test or
++ *     use. Unset keeps upstream's full list (stock Postmill). Set but empty or unreadable means NO provider (fail closed).
++ *   - in that mode a credential set holds the API key only: no Base URL (the key is sent to the provider's own host, never to an address the
++ *     customer, or a stolen session, typed) and no other fields.
++ *   - the agent runtime needs SMARTVIDEO_MASTRA_SCHEMA (patch 0013) and the 38 Mastra tables; without them it refuses with a clear error
++ *     instead of sending DDL as the restricted runtime role or answering 500.
++ * Each rule has a test in `customer-ai-key.spec.ts`.
++ */
++export const SMARTVIDEO_AI_PROVIDERS_ENV = 'SMARTVIDEO_AI_PROVIDERS';
++
++/** Shown where the agents cannot run because the organization has no usable key. */
++export const AI_MISSING_KEY_MESSAGE = 'Add your OpenAI key in Settings > AI.';
++
++/** Shown in Settings > AI (frontend carries the same text; the spec keeps them equal). */
++export const AI_KEY_NOTICE =
++  'Add your own OpenAI API key. Your key is stored encrypted, never shown again and never shared, and SmartSocial has no AI key of its own. ' +
++  'You pay OpenAI directly for what the assistant uses; use the budget limits below to cap it. Remove the key to switch the assistant off.';
++
++type Env = Record<string, string | undefined>;
++
++const PROVIDER_ID = /^[a-z][a-z0-9-]{0,40}$/;
++
++/** `null` = not restricted (stock Postmill). Otherwise the exact set of provider ids an organization may use (possibly empty). */
++export function allowedAiProviders(env: Env = process.env): readonly string[] | null {
++  const raw = env[SMARTVIDEO_AI_PROVIDERS_ENV];
++  if (raw === undefined || raw === null) return null;
++  const ids = String(raw).split(',').map((s) => s.trim().toLowerCase()).filter((s) => PROVIDER_ID.test(s));
++  return Object.freeze([...new Set(ids)]);
++}
++
++/** True when SmartSocial's customer-key rules apply. */
++export function customerKeyMode(env: Env = process.env): boolean {
++  return allowedAiProviders(env) !== null;
++}
++
++export function isAiProviderAllowed(identifier: string, env: Env = process.env): boolean {
++  const allowed = allowedAiProviders(env);
++  return allowed === null || allowed.includes(String(identifier).toLowerCase());
++}
++
++export class AiProviderNotAllowed extends Error {
++  readonly code = 'ai_provider_not_allowed';
++  constructor(identifier: string, allowed: readonly string[]) {
++    super(
++      allowed.length
++        ? `SmartSocial supports only these AI providers with your own key: ${allowed.join(', ')}. "${identifier}" is not available.`
++        : 'No AI provider is available in this deployment.',
++    );
++    this.name = 'AiProviderNotAllowed';
++  }
++}
++
++export function assertAiProviderAllowed(identifier: string, env: Env = process.env): void {
++  const allowed = allowedAiProviders(env);
++  if (allowed !== null && !allowed.includes(String(identifier).toLowerCase())) throw new AiProviderNotAllowed(identifier, allowed);
++}
++
++export class AiCredentialsRejected extends Error {
++  readonly code = 'ai_credentials_rejected';
++  constructor(message: string) {
++    super(message);
++    this.name = 'AiCredentialsRejected';
++  }
++}
++
++/**
++ * Customer-key mode: the credential set is the API key only. A Base URL (or any other field) is refused, so a key can only reach the
++ * provider's own endpoint. Outside the mode this is a no-op (upstream rules, its own SSRF check, still apply). `undefined` credentials
++ * (a budget-only edit) pass.
++ */
++export function assertCustomerKeyCredentials(
++  identifier: string,
++  credentials: Record<string, unknown> | undefined,
++  env: Env = process.env,
++): void {
++  if (!customerKeyMode(env) || credentials === undefined || credentials === null) return;
++  for (const [key, value] of Object.entries(credentials)) {
++    if (key === 'apiKey') continue;
++    if (value === undefined || value === null || value === '') continue; // an empty optional field the form always sends
++    throw new AiCredentialsRejected(
++      `Only your API key is stored for ${identifier}. "${key}" is not accepted: the key is sent to the provider's own address only.`,
++    );
++  }
++}
++
++// ---- agent runtime readiness (fail closed) ----
++
++export class AgentRuntimeNotReady extends Error {
++  readonly code = 'agent_runtime_not_ready';
++  constructor(readonly problems: string[]) {
++    super(`The AI assistant is not ready: ${problems.join(' ')}`);
++    this.name = 'AgentRuntimeNotReady';
++  }
++}
++
++const SCHEMA_NAME = /^[a-z_][a-z0-9_]{0,62}$/;
++
++/** SmartSocial deployments (customer-key mode or SSO) must run the agent store DDL-free in a non-public schema. */
++export function agentRuntimeEnvProblems(env: Env = process.env): string[] {
++  if (!customerKeyMode(env) && env.SMARTVIDEO_SSO !== '1') return [];
++  const problems: string[] = [];
++  const schema = (env.SMARTVIDEO_MASTRA_SCHEMA ?? '').trim();
++  if (!schema) problems.push('SMARTVIDEO_MASTRA_SCHEMA is not set (it must name the schema that holds the Mastra tables, normally "postmill").');
++  else if (!SCHEMA_NAME.test(schema) || schema === 'public') problems.push('SMARTVIDEO_MASTRA_SCHEMA must be a lower-case schema name other than "public".');
++  if (!customerKeyMode(env)) problems.push('SMARTVIDEO_AI_PROVIDERS is not set (deploy templates set it to "openai").');
++  return problems;
++}
++
++export function assertAgentRuntimeEnv(env: Env = process.env): void {
++  const problems = agentRuntimeEnvProblems(env);
++  if (problems.length) throw new AgentRuntimeNotReady(problems);
++}
++
++/** The tables the agent needs at minimum; the full set of 38 `mastra_*` tables comes from migrations 0001 and 0004. */
++export const MASTRA_REQUIRED_TABLES = Object.freeze(['mastra_threads', 'mastra_messages', 'mastra_resources']);
++
++/**
++ * `listTables(schema)` returns the table names present in the schema (a read-only catalog query, no DDL). Returns the problems found;
++ * throws nothing, so a caller decides. An unreachable catalog is reported as a problem too (fail closed).
++ */
++export async function mastraSchemaProblems(
++  listTables: (schema: string) => Promise<string[]>,
++  env: Env = process.env,
++): Promise<string[]> {
++  const schema = (env.SMARTVIDEO_MASTRA_SCHEMA ?? '').trim();
++  if (!schema) return [];
++  let tables: string[];
++  try {
++    tables = await listTables(schema);
++  } catch {
++    return [`the "${schema}" schema could not be checked for the Mastra tables.`];
++  }
++  const missing = MASTRA_REQUIRED_TABLES.filter((t) => !tables.includes(t));
++  return missing.length
++    ? [`the Mastra tables are missing from the "${schema}" schema (${missing.join(', ')}). Apply services/postmill/db/migrations 0001 and 0004 as the migrator role.`]
++    : [];
++}

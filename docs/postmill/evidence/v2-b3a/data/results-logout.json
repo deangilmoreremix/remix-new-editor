@@ -1,0 +1,67 @@
+{
+  "logout": {
+    "arrived": {
+      "path": "/dashboard"
+    },
+    "refresh status / session expiry unchanged by API calls and a refresh": {
+      "refresh": 200,
+      "before": "2026-12-23 07:27:33.854",
+      "after": "2026-12-23 07:27:33.854",
+      "unchanged": true
+    },
+    "logout driven by": "driven through the UI",
+    "after logout: frame url": "https://social.smartvid.test:6601/sso/logout",
+    "after logout: frame text": "You are signed out of Social\n\nYour Social session has ended. It opens from inside your SmartVideo account, so your existing sign-in is used.\n\nOpen it from the app you use:\n\nSmartVideo AI\nSmartVideo GO AI",
+    "after logout: frame link": [
+      {
+        "href": "https://app.smartvid.test:6602/",
+        "target": "_top"
+      },
+      {
+        "href": "https://go.smartvid.test:6603/",
+        "target": "_top"
+      }
+    ],
+    "sessions of ada (revoked?)": "11|0",
+    "cookies left on Postmill origin": [
+      "ss_brand",
+      "i18next",
+      "csrf_token"
+    ],
+    "after clicking the link: top window url": "https://app.smartvid.test:6602/",
+    "replay of the old auth + refresh cookies after logout": {
+      "self": 401,
+      "refresh": 401,
+      "selfWithAuthHeader": 401
+    },
+    "visiting /auth/login after logout (fresh context) ends at": {
+      "url": "https://social.smartvid.test:6601/sso/authorize?client_id=postmill-2860bd9f334e&scope=openid+profile+email&response_type=code&state=<state>&redirect_uri=https%3A%2F%2Fsocial.smartvid.test%3A6601%2Fsettings",
+      "h1": "Open Social from SmartVideo"
+    },
+    "top-level /auth/logout lands on": "https://go.smartvid.test:6603/",
+    "expired session (stored expiry moved to the past): /user/self and /auth/refresh": {
+      "self": 401,
+      "refresh": 401
+    },
+    "expired session: reopening /dashboard top-level ends at": {
+      "url": "https://social.smartvid.test:6601/dashboard",
+      "h1": "Good night, Ada",
+      "dashboardVisible": 1
+    },
+    "expired session: responses seen by the reopened page": [
+      "302 https://social.smartvid.test:6601/sso/authorize",
+      "200 https://social.smartvid.test:6601/api/user/self"
+    ],
+    "sv_sso cookie present before clearing (path /sso)": false,
+    "expired session AND broker cookie gone: ends at": {
+      "url": "https://app.smartvid.test:6602/",
+      "responses": [
+        "401 https://social.smartvid.test:6601/api/user/self",
+        "302 https://social.smartvid.test:6601/sso/logout"
+      ]
+    },
+    "fresh handoff after expiry": {
+      "path": "/dashboard"
+    }
+  }
+}

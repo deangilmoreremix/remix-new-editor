@@ -1,0 +1,202 @@
+{
+ "roots": {
+  "upstream": {
+   "apps_backend": {
+    "numTotalTests": 2687,
+    "passed": 2687,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 764
+   },
+   "apps_commands": {
+    "numTotalTests": 51,
+    "passed": 51,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 20
+   },
+   "apps_sdk": {
+    "numTotalTests": 28,
+    "passed": 28,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 4
+   },
+   "libraries_helpers": {
+    "numTotalTests": 483,
+    "passed": 483,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 83
+   },
+   "libraries_nestjs-libraries": {
+    "numTotalTests": 13533,
+    "passed": 13519,
+    "failed": 2,
+    "pending": 12,
+    "todo": 0,
+    "suitesFailed": 2,
+    "suites": 3015
+   },
+   "libraries_providers": {
+    "numTotalTests": 5466,
+    "passed": 5456,
+    "failed": 0,
+    "pending": 10,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 1574
+   }
+  },
+  "patched": {
+   "apps_backend": {
+    "numTotalTests": 2759,
+    "passed": 2759,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 782
+   },
+   "apps_commands": {
+    "numTotalTests": 51,
+    "passed": 51,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 20
+   },
+   "apps_sdk": {
+    "numTotalTests": 28,
+    "passed": 28,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 4
+   },
+   "libraries_helpers": {
+    "numTotalTests": 483,
+    "passed": 483,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 83
+   },
+   "libraries_nestjs-libraries": {
+    "numTotalTests": 13695,
+    "passed": 13656,
+    "failed": 2,
+    "pending": 37,
+    "todo": 0,
+    "suitesFailed": 2,
+    "suites": 3049
+   },
+   "libraries_providers": {
+    "numTotalTests": 5578,
+    "passed": 5568,
+    "failed": 0,
+    "pending": 10,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 1589
+   }
+  }
+ },
+ "tests_upstream": 22184,
+ "tests_patched": 22530,
+ "in_both": 22170,
+ "matrix": {
+  "failed/failed": 2,
+  "passed/passed": 22146,
+  "skipped/skipped": 22
+ },
+ "only_upstream": [
+  "apps/backend/src/services/auth/auth.service.spec.ts :: AuthService (backend) getOrgFromCookie returns false for an invalid invite claim: {\"timeLimit\":\"2026-12-23T00:13:11.160Z\"} [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts :: AiRagRepository ensurePgvectorTable embeds a custom dimension into the table DDL [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts :: AiRagRepository ensurePgvectorTable propagates DDL errors so the caller can fall back [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts :: AiRagRepository ensurePgvectorTable runs CREATE EXTENSION, CREATE TABLE, and both indexes with the given dimension [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts :: AiRagRepository replaceSourceChunks upserts embeddings on the same tx client with $1/$2/$3::vector params when pgvector is available [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts :: AiRagRepository vectorSearch issues the cosine search with $1::vector / org / limit and normalizes scores [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts :: DesignShareService rejects invalid expiry Fri Dec 24 2027 01:10:30 GMT+0000 (Coordinated Universal Time) [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts :: DesignShareService rejects invalid expiry Wed Dec 23 2026 01:10:29 GMT+0000 (Coordinated Universal Time) [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/file/file.access.spec.ts :: FileService.assertFileAvailable rejects a missing or soft-deleted file: {\"id\":\"file-1\",\"deletedAt\":\"2026-12-23T01:13:01.534Z\"} [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts :: CalendarShareService rejects invalid expiry 2026-12-23T01:08:55.476Z [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts :: CalendarShareService rejects invalid expiry 2027-12-24T01:08:56.476Z [passed]",
+  "libraries/providers/bluesky/src/v1/social.adapter.spec.ts :: BlueskyProvider custom fields accepts service URLs with top-level domains longer than six characters [passed]",
+  "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts :: LINKEDIN_API_VERSION is the only LinkedIn-Version value in /tmp/claude-0/s/590833020237/scratchpad/v2parity/upstream/libraries/providers/kernel/src/domains/social-families/linkedin-base.ts [passed]",
+  "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts :: LINKEDIN_API_VERSION is the only LinkedIn-Version value in /tmp/claude-0/s/590833020237/scratchpad/v2parity/upstream/libraries/providers/linkedin-page/src/v1/social.adapter.ts [passed]"
+ ],
+ "only_patched_count": 360,
+ "only_patched_by_file": {
+  "libraries/providers/bluesky/src/v1/security.spec.ts": 61,
+  "apps/backend/src/smartvideo-native-gate.spec.ts": 19,
+  "libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts": 40,
+  "libraries/nestjs-libraries/src/chat/load.tools.smartvideo.spec.ts": 5,
+  "libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts": 19,
+  "libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts": 17,
+  "libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts": 49,
+  "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts": 11,
+  "libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native.spec.ts": 5,
+  "libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.spec.ts": 31,
+  "libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.sweep.spec.ts": 6,
+  "libraries/providers/generic/src/v1/auth.adapter.spec.ts": 2,
+  "apps/backend/src/inngest/functions/scale-to-zero.spec.ts": 9,
+  "apps/backend/src/services/auth/auth.middleware.spec.ts": 1,
+  "apps/backend/src/api/routes/auth.controller.sso.spec.ts": 13,
+  "apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts": 12,
+  "apps/backend/src/services/auth/auth.service.spec.ts": 10,
+  "libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.bluesky.spec.ts": 7,
+  "libraries/nestjs-libraries/src/database/prisma/ai-rag/ai-rag.repository.spec.ts": 7,
+  "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts": 2,
+  "libraries/nestjs-libraries/src/smartvideo/sso.spec.ts": 6,
+  "apps/backend/src/inngest/functions/smartvideo-function-gate.spec.ts": 6,
+  "libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.realdb.spec.ts": 8,
+  "apps/backend/src/api/routes/calendar-share.switch.spec.ts": 3,
+  "libraries/providers/bluesky/src/v1/social.adapter.spec.ts": 1,
+  "libraries/nestjs-libraries/src/database/prisma/file/file.access.spec.ts": 1,
+  "libraries/nestjs-libraries/src/database/prisma/organizations/organization.repository.spec.ts": 4,
+  "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts": 2,
+  "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.spec.ts": 1,
+  "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts": 2
+ },
+ "pass_upstream_fail_patched": [],
+ "fail_upstream_pass_patched": [],
+ "fail_both": [
+  "libraries/nestjs-libraries/src/ai-designer/conductor/ai-designer-conductor.service.spec.ts :: AiDesignerConductorService video scene generation + media revise _generateSceneVideos awaits an async media job and links the library file",
+  "libraries/nestjs-libraries/src/ai-designer/conductor/ai-designer-conductor.service.spec.ts :: AiDesignerConductorService video scene generation + media revise _generateSceneVideos layers a generated clip above the background still and reports the count"
+ ],
+ "files_failed_to_run_upstream": {},
+ "files_failed_to_run_patched": {},
+ "files_only_upstream": [],
+ "files_only_patched": [
+  "apps/backend/src/api/routes/auth.controller.sso.spec.ts",
+  "apps/backend/src/api/routes/calendar-share.switch.spec.ts",
+  "apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts",
+  "apps/backend/src/inngest/functions/scale-to-zero.spec.ts",
+  "apps/backend/src/inngest/functions/smartvideo-function-gate.spec.ts",
+  "apps/backend/src/smartvideo-native-gate.spec.ts",
+  "libraries/nestjs-libraries/src/chat/load.tools.smartvideo.spec.ts",
+  "libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.spec.ts",
+  "libraries/nestjs-libraries/src/database/prisma/ai-settings/ai-settings.sweep.spec.ts",
+  "libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.bluesky.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.realdb.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/sso.spec.ts",
+  "libraries/providers/bluesky/src/v1/security.spec.ts",
+  "libraries/providers/bluesky/src/v1/social.adapter.security.spec.ts"
+ ]
+}

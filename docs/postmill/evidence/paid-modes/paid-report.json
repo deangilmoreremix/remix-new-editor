@@ -1,0 +1,1085 @@
+{
+  "startedAt": "2026-12-26T19:25:31.906Z",
+  "repo": "remix-new-editor",
+  "scenarios": {
+    "S1": {
+      "title": "Free: zero provider requests even with the hook installed",
+      "rowDone": [
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 3,
+          "status": "done",
+          "delivery": "uploaded"
+        }
+      ],
+      "errors": [],
+      "lastProgress": {
+        "state": "finished",
+        "counts": {
+          "rows": 4,
+          "ready": 4,
+          "invalid": 0,
+          "duplicates": 0,
+          "rendered": 4,
+          "failed": 0,
+          "cancelled": 0,
+          "queued": 0
+        }
+      },
+      "modes": {
+        "free": true,
+        "hybrid": true,
+        "full": true
+      },
+      "seconds": 31,
+      "newMp4Files": 4,
+      "providerRequests": 0
+    },
+    "S2": {
+      "title": "Hybrid: one approved request reused by every row",
+      "rowDone": [
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "delivery": "uploaded"
+        }
+      ],
+      "errors": [],
+      "lastProgress": {
+        "state": "finished",
+        "counts": {
+          "rows": 3,
+          "ready": 3,
+          "invalid": 0,
+          "duplicates": 0,
+          "rendered": 3,
+          "failed": 0,
+          "cancelled": 0,
+          "queued": 0
+        }
+      },
+      "caps": {
+        "modes": {
+          "free": true,
+          "hybrid": true,
+          "full": true
+        },
+        "spend": {
+          "approved": true,
+          "maxJobs": 3,
+          "maxSpendUsd": 1,
+          "authorizationId": "3b95f2d6-48d9-476f-b4a6-3c0fe1f448f2"
+        }
+      },
+      "usage": {
+        "mode": "hybrid",
+        "model": "qa-standin-image",
+        "kind": "image",
+        "target": "productUrl",
+        "rows": 3,
+        "rowsGenerated": 3,
+        "requests": 1,
+        "providerCalls": 1,
+        "reused": 0,
+        "estimatedSpendUsd": 0.04,
+        "maxJobs": 3,
+        "maxSpendUsd": 1,
+        "authorizationId": "3b95f2d6-48d9-476f-b4a6-3c0fe1f448f2"
+      },
+      "seconds": 20,
+      "newMp4Files": 3,
+      "providerRequests": 1
+    },
+    "S3": {
+      "title": "Full AI: one request per row",
+      "rowDone": [
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "delivery": "uploaded"
+        }
+      ],
+      "errors": [],
+      "lastProgress": {
+        "state": "finished",
+        "counts": {
+          "rows": 3,
+          "ready": 3,
+          "invalid": 0,
+          "duplicates": 0,
+          "rendered": 3,
+          "failed": 0,
+          "cancelled": 0,
+          "queued": 0
+        }
+      },
+      "usage": {
+        "mode": "full",
+        "model": "qa-standin-image",
+        "kind": "image",
+        "target": "productUrl",
+        "rows": 3,
+        "rowsGenerated": 3,
+        "requests": 3,
+        "providerCalls": 3,
+        "reused": 0,
+        "estimatedSpendUsd": 0.12,
+        "maxJobs": 3,
+        "maxSpendUsd": 1,
+        "authorizationId": "ed5e4eca-e13a-4b26-b09f-374a8dac9547"
+      },
+      "seconds": 21,
+      "newMp4Files": 3,
+      "providerRequests": 3
+    },
+    "S4": {
+      "title": "Full over the approved max jobs: refused",
+      "rowDone": [],
+      "errors": [
+        {
+          "code": "generation-failed",
+          "message": "Nothing was generated. 4 generation requests exceed the approved maximum of 2. (4 jobs, estimated cost $0.16, approved up to 2 jobs and $1.00.)"
+        }
+      ],
+      "lastProgress": {
+        "state": "finished",
+        "counts": {
+          "rows": 4,
+          "ready": 0,
+          "invalid": 0,
+          "duplicates": 0,
+          "rendered": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "queued": 0
+        }
+      },
+      "seconds": 0,
+      "newMp4Files": 0,
+      "providerRequests": 0
+    },
+    "S5": {
+      "title": "Hybrid with no spend granted: refused",
+      "rowDone": [],
+      "errors": [
+        {
+          "code": "spend-not-authorized",
+          "message": "Paid generation needs an approved spend authorization."
+        }
+      ],
+      "lastProgress": {
+        "state": "finished",
+        "counts": {
+          "rows": 2,
+          "ready": 0,
+          "invalid": 0,
+          "duplicates": 0,
+          "rendered": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "queued": 0
+        }
+      },
+      "seconds": 0,
+      "newMp4Files": 0,
+      "providerRequests": 0
+    },
+    "S6": {
+      "title": "Free: cancel mid-batch, then retry the cancelled rows one by one",
+      "afterCancel": {
+        "done": 1,
+        "statuses": [
+          {
+            "row": 0,
+            "status": "done",
+            "delivery": "uploaded"
+          },
+          {
+            "row": 1,
+            "status": "cancelled",
+            "delivery": null
+          },
+          {
+            "row": 2,
+            "status": "cancelled",
+            "delivery": null
+          },
+          {
+            "row": 3,
+            "status": "cancelled",
+            "delivery": null
+          }
+        ]
+      },
+      "cancelledRows": [
+        1,
+        2,
+        3
+      ],
+      "finalCounts": {
+        "items": 4,
+        "done": 4,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "withSavedOutput": 4
+      },
+      "items": [
+        {
+          "row": 1,
+          "status": "done",
+          "attempts": 1,
+          "hasOutput": true
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "attempts": 2,
+          "hasOutput": true
+        },
+        {
+          "row": 3,
+          "status": "done",
+          "attempts": 1,
+          "hasOutput": true
+        },
+        {
+          "row": 4,
+          "status": "done",
+          "attempts": 1,
+          "hasOutput": true
+        }
+      ],
+      "seconds": 28,
+      "newMp4Files": 4,
+      "providerRequests": 0
+    },
+    "S8": {
+      "title": "Hybrid: 2 rows x 3 aspect ratios share one generated image",
+      "rowDone": [
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        }
+      ],
+      "errors": [],
+      "lastProgress": {
+        "state": "finished",
+        "counts": {
+          "rows": 2,
+          "ready": 2,
+          "invalid": 0,
+          "duplicates": 0,
+          "rendered": 6,
+          "failed": 0,
+          "cancelled": 0,
+          "queued": 0
+        }
+      },
+      "seconds": 42,
+      "newMp4Files": 6,
+      "providerRequests": 1
+    },
+    "S7": {
+      "title": "Full: reload mid-batch, resume: no second payment",
+      "beforeReload": {
+        "items": 4,
+        "done": 2,
+        "queued": 1,
+        "rendering": 1,
+        "failed": 0,
+        "cancelled": 0,
+        "withSavedOutput": 2
+      },
+      "resumeReport": {
+        "resumed": {
+          "batchId": "batch_reload_000001",
+          "pendingItems": 2,
+          "doneItems": 2,
+          "recovery": {
+            "requeuedFromRendering": [
+              "qa-master:77195477@16:9"
+            ],
+            "requeuedMissingOutput": [],
+            "liveElsewhere": [],
+            "preserved": 2
+          }
+        },
+        "skipped": []
+      },
+      "afterReload": {
+        "items": 4,
+        "done": 4,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "withSavedOutput": 4
+      },
+      "mode": "full",
+      "generation": {
+        "mode": "full",
+        "model": "qa-standin-image",
+        "kind": "image",
+        "target": "productUrl",
+        "rows": 4,
+        "rowsGenerated": 4,
+        "requests": 4,
+        "providerCalls": 4,
+        "reused": 0,
+        "estimatedSpendUsd": 0.16,
+        "maxJobs": 4,
+        "maxSpendUsd": 1,
+        "authorizationId": "53a3ca70-a8ae-4d9b-86c1-7998c3cccbb0"
+      },
+      "items": [
+        {
+          "row": 1,
+          "status": "done",
+          "interruptions": 0,
+          "hasOutput": true
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "interruptions": 0,
+          "hasOutput": true
+        },
+        {
+          "row": 3,
+          "status": "done",
+          "interruptions": 1,
+          "hasOutput": true
+        },
+        {
+          "row": 4,
+          "status": "done",
+          "interruptions": 0,
+          "hasOutput": true
+        }
+      ],
+      "providerRequestsBeforeReload": 4,
+      "providerRequestsTotal": 4,
+      "seconds": 35,
+      "newMp4Files": 4
+    }
+  },
+  "checks": [
+    {
+      "name": "S1 free: 4 rows done",
+      "pass": true,
+      "detail": [
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 3,
+          "status": "done",
+          "delivery": "uploaded"
+        }
+      ]
+    },
+    {
+      "name": "S2 hybrid: 3 rows done",
+      "pass": true,
+      "detail": [
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "delivery": "uploaded"
+        }
+      ]
+    },
+    {
+      "name": "S3 full: 3 rows done",
+      "pass": true,
+      "detail": [
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 2,
+          "status": "done",
+          "delivery": "uploaded"
+        }
+      ]
+    },
+    {
+      "name": "S4 over limit: refused with generation-failed, nothing done",
+      "pass": true,
+      "detail": {
+        "title": "Full over the approved max jobs: refused",
+        "rowDone": [],
+        "errors": [
+          {
+            "code": "generation-failed",
+            "message": "Nothing was generated. 4 generation requests exceed the approved maximum of 2. (4 jobs, estimated cost $0.16, approved up to 2 jobs and $1.00.)"
+          }
+        ],
+        "lastProgress": {
+          "state": "finished",
+          "counts": {
+            "rows": 4,
+            "ready": 0,
+            "invalid": 0,
+            "duplicates": 0,
+            "rendered": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "queued": 0
+          }
+        },
+        "seconds": 0,
+        "newMp4Files": 0,
+        "providerRequests": 0
+      }
+    },
+    {
+      "name": "S5 no spend: refused with spend-not-authorized, nothing done",
+      "pass": true,
+      "detail": {
+        "title": "Hybrid with no spend granted: refused",
+        "rowDone": [],
+        "errors": [
+          {
+            "code": "spend-not-authorized",
+            "message": "Paid generation needs an approved spend authorization."
+          }
+        ],
+        "lastProgress": {
+          "state": "finished",
+          "counts": {
+            "rows": 2,
+            "ready": 0,
+            "invalid": 0,
+            "duplicates": 0,
+            "rendered": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "queued": 0
+          }
+        },
+        "seconds": 0,
+        "newMp4Files": 0,
+        "providerRequests": 0
+      }
+    },
+    {
+      "name": "S6 cancel kept finished rows and cancelled the rest",
+      "pass": true,
+      "detail": {
+        "done": 1,
+        "statuses": [
+          {
+            "row": 0,
+            "status": "done",
+            "delivery": "uploaded"
+          },
+          {
+            "row": 1,
+            "status": "cancelled",
+            "delivery": null
+          },
+          {
+            "row": 2,
+            "status": "cancelled",
+            "delivery": null
+          },
+          {
+            "row": 3,
+            "status": "cancelled",
+            "delivery": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "S6 retry finished every row, 4 saved files",
+      "pass": true,
+      "detail": {
+        "items": 4,
+        "done": 4,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "withSavedOutput": 4
+      }
+    },
+    {
+      "name": "S8 aspects: 6 rows done (2 rows x 3 aspects)",
+      "pass": true,
+      "detail": [
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 0,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        },
+        {
+          "row": 1,
+          "status": "done",
+          "delivery": "uploaded"
+        }
+      ]
+    },
+    {
+      "name": "S7 reload: 4 of 4 saved after resume",
+      "pass": true,
+      "detail": {
+        "items": 4,
+        "done": 4,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "withSavedOutput": 4
+      }
+    },
+    {
+      "name": "S7 reload: the resume did not pay again (provider requests unchanged by the resume)",
+      "pass": true,
+      "detail": {
+        "callsMid": 4,
+        "callsEnd": 4
+      }
+    },
+    {
+      "name": "S7 reload: stored as full with the generation usage",
+      "pass": true,
+      "detail": {
+        "mode": "full",
+        "generation": {
+          "mode": "full",
+          "model": "qa-standin-image",
+          "kind": "image",
+          "target": "productUrl",
+          "rows": 4,
+          "rowsGenerated": 4,
+          "requests": 4,
+          "providerCalls": 4,
+          "reused": 0,
+          "estimatedSpendUsd": 0.16,
+          "maxJobs": 4,
+          "maxSpendUsd": 1,
+          "authorizationId": "53a3ca70-a8ae-4d9b-86c1-7998c3cccbb0"
+        }
+      }
+    },
+    {
+      "name": "S1 free: 0 provider requests",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "S2 hybrid: exactly 1 provider request for 3 rows",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "S2 hybrid: usage reports 1 call, 3 rows reused",
+      "pass": true,
+      "detail": {
+        "mode": "hybrid",
+        "model": "qa-standin-image",
+        "kind": "image",
+        "target": "productUrl",
+        "rows": 3,
+        "rowsGenerated": 3,
+        "requests": 1,
+        "providerCalls": 1,
+        "reused": 0,
+        "estimatedSpendUsd": 0.04,
+        "maxJobs": 3,
+        "maxSpendUsd": 1,
+        "authorizationId": "3b95f2d6-48d9-476f-b4a6-3c0fe1f448f2"
+      }
+    },
+    {
+      "name": "S3 full: exactly 3 provider requests for 3 rows",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "S3 full: usage reports 3 calls, estimate 0.12",
+      "pass": true,
+      "detail": {
+        "mode": "full",
+        "model": "qa-standin-image",
+        "kind": "image",
+        "target": "productUrl",
+        "rows": 3,
+        "rowsGenerated": 3,
+        "requests": 3,
+        "providerCalls": 3,
+        "reused": 0,
+        "estimatedSpendUsd": 0.12,
+        "maxJobs": 3,
+        "maxSpendUsd": 1,
+        "authorizationId": "ed5e4eca-e13a-4b26-b09f-374a8dac9547"
+      }
+    },
+    {
+      "name": "S8 aspects: exactly 1 provider request for 6 videos",
+      "pass": true,
+      "detail": {
+        "r": 1,
+        "f": 6
+      }
+    },
+    {
+      "name": "S4 over limit: 0 provider requests and 0 MP4 files",
+      "pass": true,
+      "detail": {
+        "r": 0,
+        "f": 0
+      }
+    },
+    {
+      "name": "S5 no spend: 0 provider requests and 0 MP4 files",
+      "pass": true,
+      "detail": {
+        "r": 0,
+        "f": 0
+      }
+    },
+    {
+      "name": "every MP4 on disk is playable (h264 + aac, > 4 s, full decode clean)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "every MP4 has the frame size of its aspect ratio",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "no unexpected console errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "consoleErrors": [],
+  "stand_ins": [
+    "The \"Postmill window\" is a same-origin iframe driven with real bridge envelopes. It is NOT the Postmill dialog.",
+    "The token endpoint is a local stand-in for the Netlify function (EdDSA, grants spend only when asked and within a ceiling). The page verifies the token with the real verifier.",
+    "The provider is a local stand-in that returns a local picture. It is NOT a MuAPI model, and no real provider, key or network was used.",
+    "Uploads go to a local sink, not the production uploader."
+  ],
+  "stand_in_note": "S7 uses a persistent browser profile only because Chromium cannot read IndexedDB blobs after a reload in an ephemeral context (see evidence/batch-100).",
+  "providerLog": [
+    {
+      "n": 1,
+      "model": "qa-standin-image",
+      "kind": "image",
+      "prompt": "Bright storefront photo, product centered, clean background"
+    },
+    {
+      "n": 2,
+      "model": "qa-standin-image",
+      "kind": "image",
+      "prompt": "Product photo for Lotus Yoga Studio: First class free"
+    },
+    {
+      "n": 3,
+      "model": "qa-standin-image",
+      "kind": "image",
+      "prompt": "Product photo for Ironclad Auto Repair: Free brake check"
+    },
+    {
+      "n": 4,
+      "model": "qa-standin-image",
+      "kind": "image",
+      "prompt": "Product photo for Sunrise Realty Group: Free home valuation"
+    },
+    {
+      "n": 5,
+      "model": "qa-standin-image",
+      "kind": "image",
+      "prompt": "Aspect-ratio test: shop front photo, soft daylight"
+    },
+    {
+      "n": 6,
+      "model": "qa-standin-image",
+      "kind": "image",
+      "prompt": "Product photo for Prairie Fitness: Free first consultation"
+    },
+    {
+      "n": 7,
+      "model": "qa-standin-image",
+      "kind": "image",
+      "prompt": "Product photo for Lantern Tailoring: 15% off this month"
+    },
+    {
+      "n": 8,
+      "model": "qa-standin-image",
+      "kind": "image",
+      "prompt": "Product photo for Quartz Print: Free estimate, no obligation"
+    },
+    {
+      "n": 9,
+      "model": "qa-standin-image",
+      "kind": "image",
+      "prompt": "Product photo for Birch Florist: Two for one this week"
+    }
+  ],
+  "mp4": {
+    "onDisk": 24,
+    "playable": 24,
+    "distinctSha256": 24,
+    "totalBytes": 44313923,
+    "files": [
+      {
+        "file": "batch_aspects_00001-row01-16x9.mp4",
+        "bytes": 1897231,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_aspects_00001-row01-1x1.mp4",
+        "bytes": 1205702,
+        "video": "h264 1080x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_aspects_00001-row01-9x16.mp4",
+        "bytes": 1945507,
+        "video": "h264 1080x1920",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_aspects_00001-row02-16x9.mp4",
+        "bytes": 1906853,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_aspects_00001-row02-1x1.mp4",
+        "bytes": 1213864,
+        "video": "h264 1080x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_aspects_00001-row02-9x16.mp4",
+        "bytes": 1991342,
+        "video": "h264 1080x1920",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_cancel_00001-row01-16x9.mp4",
+        "bytes": 1891726,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_cancel_00001-row02-16x9.mp4",
+        "bytes": 1890754,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_cancel_00001-row03-16x9.mp4",
+        "bytes": 1890526,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_cancel_00001-row04-16x9.mp4",
+        "bytes": 1849287,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_free_000001-row01-16x9.mp4",
+        "bytes": 1923271,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_free_000001-row02-16x9.mp4",
+        "bytes": 1902752,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_free_000001-row03-16x9.mp4",
+        "bytes": 1925531,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_free_000001-row04-16x9.mp4",
+        "bytes": 1896880,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_full_0000001-row01-16x9.mp4",
+        "bytes": 1895927,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_full_0000001-row02-16x9.mp4",
+        "bytes": 1889855,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_full_0000001-row03-16x9.mp4",
+        "bytes": 1900283,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_hybrid_00001-row01-16x9.mp4",
+        "bytes": 1895691,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_hybrid_00001-row02-16x9.mp4",
+        "bytes": 1921465,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_hybrid_00001-row03-16x9.mp4",
+        "bytes": 1913759,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_reload_000001-row01-16x9.mp4",
+        "bytes": 1881926,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_reload_000001-row02-16x9.mp4",
+        "bytes": 1903520,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_reload_000001-row03-16x9.mp4",
+        "bytes": 1902300,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_reload_000001-row04-16x9.mp4",
+        "bytes": 1877971,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "decodeErrors": 0,
+        "decodeExit": 0,
+        "playable": true
+      }
+    ]
+  },
+  "passed": true,
+  "finishedAt": "2026-12-26T19:28:46.102Z"
+}

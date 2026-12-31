@@ -1,0 +1,1010 @@
+diff -ruN a/apps/backend/src/public-api/routes/v1/public.integrations.controller.ts b/apps/backend/src/public-api/routes/v1/public.integrations.controller.ts
+--- a/apps/backend/src/public-api/routes/v1/public.integrations.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/public-api/routes/v1/public.integrations.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -907,8 +907,16 @@
+     @Body() body: ChangePostStatusDto
+   ) {
+     Sentry.metrics.count('public_api-request', 1);
++    // SMARTVIDEO (patch 0091): the public API only keeps drafts. Moving a draft to the publish queue is a person's step in the app, so an API
++    // key cannot do it (the same rule as POST /posts, where `schedule` is stored as a draft and `now` is refused).
+     if (body.status === 'schedule') {
+-      await this._assertPostScheduleAllowance(org);
++      throw new HttpException(
++        {
++          code: 'draft_only',
++          msg: 'The public API saves drafts only. Review the draft in the app to schedule or publish it.',
++        },
++        403
++      );
+     }
+     return this._postsService.changePostStatus(org.id, id, body.status);
+   }
+diff -ruN a/apps/backend/src/public-api/routes/v1/public.integrations.posts.spec.ts b/apps/backend/src/public-api/routes/v1/public.integrations.posts.spec.ts
+--- a/apps/backend/src/public-api/routes/v1/public.integrations.posts.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/public-api/routes/v1/public.integrations.posts.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -317,7 +317,7 @@
+     );
+ 
+     await expect(
+-      ctrl.changePostStatus({ id: 'org-1' } as any, 'imported-1', { status: 'schedule' }),
++      ctrl.changePostStatus({ id: 'org-1' } as any, 'imported-1', { status: 'draft' }),
+     ).rejects.toMatchObject({ status: 400, message: 'Imported posts are read-only' });
+     expect(postRepository.changeState).not.toHaveBeenCalled();
+     expect(startWorkflow).not.toHaveBeenCalled();
+@@ -373,58 +373,32 @@
+     return { ctrl, postRepository, startWorkflow, validatePosts };
+   };
+ 
+-  it('re-queues a failed ERROR post whose publishDate has passed', async () => {
++  // SMARTVIDEO (patch 0091): the two upstream cases here (re-queue a failed post, schedule a past draft) are replaced by one rule.
++  it.each(['ERROR', 'DRAFT', 'QUEUE'])('refuses status "schedule" for a %s post: an API key cannot move a post to the publish queue', async (state) => {
+     const { ctrl, postRepository, startWorkflow, validatePosts } = make({
+-      id: 'failed-1',
+-      state: 'ERROR',
+-      publishDate: new Date('2020-01-01T00:00:00.000Z'),
+-      integration: {
+-        id: 'int-1',
+-        providerIdentifier: 'youtube',
+-        providerVersion: 'v1',
+-      },
++      id: 'p-1',
++      state,
++      publishDate: new Date('2030-01-01T00:00:00.000Z'),
++      integration: { id: 'int-1', providerIdentifier: 'youtube', providerVersion: 'v1' },
+     });
+ 
+     await expect(
+-      ctrl.changePostStatus({ id: 'org-1' } as any, 'failed-1', {
+-        status: 'schedule',
+-      })
+-    ).resolves.toEqual({ id: 'failed-1', state: 'QUEUE' });
+-    expect(postRepository.changePostStatus).toHaveBeenCalledWith(
+-      'failed-1',
+-      'QUEUE',
+-      'org-1',
+-      expect.any(Date)
+-    );
++      ctrl.changePostStatus({ id: 'org-1' } as any, 'p-1', { status: 'schedule' })
++    ).rejects.toMatchObject({ status: 403, response: { code: 'draft_only' } });
++    expect(postRepository.changePostStatus).not.toHaveBeenCalled();
+     expect(validatePosts).not.toHaveBeenCalled();
+-    expect(startWorkflow).toHaveBeenCalledWith(
+-      'youtube',
+-      'failed-1',
+-      'org-1',
+-      'QUEUE',
+-      'v1'
+-    );
++    expect(startWorkflow).not.toHaveBeenCalled();
+   });
+ 
+-  it('still returns 400 for a DRAFT with a past publishDate', async () => {
+-    const { ctrl, postRepository, startWorkflow } = make({
+-      id: 'draft-1',
+-      state: 'DRAFT',
+-      publishDate: new Date('2020-01-01T00:00:00.000Z'),
+-      integration: { id: 'int-1', providerIdentifier: 'youtube' },
++  it('still lets an API key move a post back to draft', async () => {
++    const { ctrl, postRepository } = make({
++      id: 'p-2',
++      state: 'QUEUE',
++      publishDate: new Date('2030-01-01T00:00:00.000Z'),
++      integration: { id: 'int-1', providerIdentifier: 'youtube', providerVersion: 'v1' },
+     });
+-
+-    await expect(
+-      ctrl.changePostStatus({ id: 'org-1' } as any, 'draft-1', {
+-        status: 'schedule',
+-      })
+-    ).rejects.toMatchObject({
+-      status: 400,
+-      message:
+-        'Cannot schedule a post in the past. Choose a future date before scheduling.',
+-    });
+-    expect(postRepository.changePostStatus).not.toHaveBeenCalled();
+-    expect(startWorkflow).not.toHaveBeenCalled();
++    await ctrl.changePostStatus({ id: 'org-1' } as any, 'p-2', { status: 'draft' });
++    expect(postRepository.changePostStatus).toHaveBeenCalledWith('p-2', 'DRAFT', 'org-1');
+   });
+ });
+ 
+diff -ruN a/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.schedule.post.spec.ts b/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.schedule.post.spec.ts
+--- a/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.schedule.post.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.schedule.post.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,6 +1,5 @@
+ import 'reflect-metadata';
+ import { describe, it, expect, vi, afterEach } from 'vitest';
+-import { HttpStatus } from '@nestjs/common';
+ import { PostsService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service';
+ import { IntegrationSchedulePostTool } from '../integration.schedule.post';
+ import { executeTool, makeUser, makeOrganization } from './tool-test.harness';
+@@ -76,6 +75,10 @@
+       getSocialIntegration: vi.fn().mockResolvedValue({
+         stripLinks: vi.fn().mockReturnValue(false),
+       }),
++      // SMARTVIDEO (patch 0091): every agent request is stored as a draft, and a draft resolves its provider without a channel check.
++      getSocialIntegrationUnchecked: vi.fn().mockReturnValue({
++        stripLinks: vi.fn().mockReturnValue(false),
++      }),
+     } as any,
+     {} as any,
+     {} as any,
+@@ -127,9 +130,10 @@
+     expect(postsService.createPost).not.toHaveBeenCalled();
+   });
+ 
+-  it('1.3 — refuses with the shared 402 message when an org without a subscription is at its cap', async () => {
++  // SMARTVIDEO (patch 0091): the agent tool only stores drafts, and a draft never counts against the monthly post budget
++  // (it is not a publication), so an org at its cap can still save drafts; the 402 stays on the person's own publish route.
++  it('0091 — an agent request is saved as a draft and does not consume the monthly post budget, even at the cap', async () => {
+     process.env.STRIPE_PUBLISHABLE_KEY = 'pk_test_123';
+-    const message = 'Posts per month limit reached (100). This request would create 1 post(s).';
+     const { service: postsService, postRepository, subscriptionService } =
+       makeBudgetPostsService(100);
+     const { integrationService, guardrailService } = makeServices();
+@@ -139,25 +143,23 @@
+       guardrailService as any
+     );
+ 
+-    await expect(
+-      executeTool(tool, {
+-        inputData: baseInput,
+-        organization: makeOrganization(),
+-        user,
+-        access: { mode: 'user' },
+-      })
+-    ).rejects.toMatchObject({
+-      status: HttpStatus.PAYMENT_REQUIRED,
+-      response: { message },
++    const result = await executeTool(tool, {
++      inputData: baseInput,
++      organization: makeOrganization(),
++      user,
++      access: { mode: 'user' },
+     });
+-    expect(subscriptionService.getSubscriptionByOrganizationId).toHaveBeenCalledWith('org-test-1');
+-    expect(postRepository.createOrUpdatePosts).not.toHaveBeenCalled();
++
++    expect(result.output).toBeTruthy();
++    expect(result.note).toMatch(/saved as a draft with a planning date/);
++    expect(subscriptionService.getSubscriptionByOrganizationId).not.toHaveBeenCalled();
++    expect(postRepository.createOrUpdatePosts).toHaveBeenCalledTimes(1);
++    expect(postRepository.createOrUpdatePosts.mock.calls[0][0]).toBe('draft');
+   });
+ 
+   it('1.3 — allows an org without a subscription to create when under the cap', async () => {
+     process.env.STRIPE_PUBLISHABLE_KEY = 'pk_test_123';
+-    const { service: postsService, postRepository, subscriptionService } =
+-      makeBudgetPostsService(5);
++    const { service: postsService, postRepository } = makeBudgetPostsService(5);
+     const { integrationService, guardrailService } = makeServices();
+     const tool = new IntegrationSchedulePostTool(
+       postsService,
+@@ -173,38 +175,55 @@
+     });
+ 
+     expect(result.output).toBeTruthy();
+-    expect(subscriptionService.getSubscriptionByOrganizationId).toHaveBeenCalledWith('org-test-1');
+     expect(postRepository.createOrUpdatePosts).toHaveBeenCalledTimes(1);
+   });
+ 
+-  it('1.3 — checks the whole non-draft batch before creating anything', async () => {
+-    process.env.STRIPE_PUBLISHABLE_KEY = 'pk_test_123';
+-    const message = 'Posts per month limit reached (100). This request would create 2 post(s).';
+-    const { service: postsService, postRepository } = makeBudgetPostsService(99);
+-    const { integrationService, guardrailService } = makeServices();
+-    const tool = new IntegrationSchedulePostTool(
+-      postsService,
+-      integrationService as any,
+-      guardrailService as any
+-    );
++  it('0091 — "now" is refused before anything is validated or stored; the model gets an error it can read', async () => {
++    const { postsService, integrationService, guardrailService } = makeServices();
++    const tool = new IntegrationSchedulePostTool(postsService as any, integrationService as any, guardrailService as any);
++    // The tool's input schema only admits draft | schedule | now; queue and anything else are covered by agent-draft-only.spec.ts.
++    for (const type of ['now']) {
++      const result = await executeTool(tool, {
++        inputData: { socialPost: [{ ...baseInput.socialPost[0], type }] },
++        organization: makeOrganization(),
++        user,
++        access: { mode: 'mcp', scopes: ['mcp:posts:write'] },
++      });
++      expect(result).toEqual({ output: { errors: expect.stringContaining('drafts only') } });
++    }
++    expect(postsService.createPost).not.toHaveBeenCalled();
++    expect(postsService.validatePosts).not.toHaveBeenCalled();
++  });
+ 
+-    await expect(
+-      executeTool(tool, {
+-        inputData: {
+-          socialPost: [baseInput.socialPost[0], baseInput.socialPost[0]],
+-        },
++  it('0091 — "schedule" and "draft" both reach createPost as type draft with the AI draft tag and the MCP creation method', async () => {
++    const { postsService, integrationService, guardrailService } = makeServices();
++    const tool = new IntegrationSchedulePostTool(postsService as any, integrationService as any, guardrailService as any);
++    for (const type of ['schedule', 'draft']) {
++      postsService.createPost.mockClear();
++      const result = await executeTool(tool, {
++        inputData: { socialPost: [{ ...baseInput.socialPost[0], type }] },
+         organization: makeOrganization(),
+         user,
+-        access: { mode: 'user' },
+-      })
+-    ).rejects.toMatchObject({
+-      status: HttpStatus.PAYMENT_REQUIRED,
+-      response: { message },
+-    });
+-    expect(postRepository.createOrUpdatePosts).not.toHaveBeenCalled();
++        access: { mode: 'mcp', scopes: ['mcp:posts:write'] },
++      });
++      expect(result.output).toEqual([{ postId: 'p-1', integration: 'int-1' }]);
++      const [, body, method] = postsService.createPost.mock.calls[0];
++      expect(body.type).toBe('draft');
++      expect(body.tags).toEqual([{ value: 'ai-draft', label: 'AI draft' }]);
++      expect(body.inter).toBeUndefined();
++      expect(method).toBe('MCP');
++    }
+   });
+ 
+-  it('4.2d — refuses to schedule onto a disabled/refresh-needed channel', async () => {
++  it('0091 — the approval card for a requested schedule says draft (prepareApprovalArgs normalises) and refuses now', async () => {
++    const { postsService, integrationService, guardrailService } = makeServices();
++    const tool: any = new IntegrationSchedulePostTool(postsService as any, integrationService as any, guardrailService as any).run();
++    const prepared = await tool.prepareApprovalArgs(baseInput, { requestContext: { get: (k: string) => (k === 'organization' ? JSON.stringify(makeOrganization()) : k === 'user' ? JSON.stringify(user) : undefined) } });
++    expect(prepared.args.socialPost[0].type).toBe('draft');
++    await expect(tool.prepareApprovalArgs({ socialPost: [{ ...baseInput.socialPost[0], type: 'now' }] }, { requestContext: { get: (k: string) => (k === 'organization' ? JSON.stringify(makeOrganization()) : k === 'user' ? JSON.stringify(user) : undefined) } })).rejects.toThrow(/drafts only/);
++  });
++
++  it('4.2d (changed by 0091) — a request for a disabled/refresh-needed channel is still stored, as a draft: nothing is scheduled, so no publish can fail', async () => {
+     const { postsService, integrationService, guardrailService } =
+       makeServices({
+         integration: {
+@@ -230,8 +249,9 @@
+       access: { mode: 'user' },
+     });
+ 
+-    expect(JSON.stringify(result)).toMatch(/disconnected or needs reauthentication/i);
+-    expect(postsService.createPost).not.toHaveBeenCalled();
++    expect(JSON.stringify(result)).not.toMatch(/disconnected or needs reauthentication/i);
++    expect(postsService.createPost).toHaveBeenCalledTimes(1);
++    expect(postsService.createPost.mock.calls[0][1].type).toBe('draft');
+   });
+ });
+ 
+diff -ruN a/libraries/nestjs-libraries/src/chat/tools/__tests__/tool-test.harness.ts b/libraries/nestjs-libraries/src/chat/tools/__tests__/tool-test.harness.ts
+--- a/libraries/nestjs-libraries/src/chat/tools/__tests__/tool-test.harness.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/chat/tools/__tests__/tool-test.harness.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -28,6 +28,8 @@
+   user?: Record<string, any> | string;
+   access?: Record<string, any> | string;
+   ui?: boolean | string;
++  /** The server-recorded confirmed action (a person pressed Approve / answered YES); never part of the model's input. */
++  confirmedAction?: Record<string, any>;
+ };
+ 
+ class RequestContext {
+@@ -80,7 +82,7 @@
+ 
+ export async function executeTool(
+   toolInstance: AgentToolInterface,
+-  { inputData, organization, user, access, ui }: ToolContextInput
++  { inputData, organization, user, access, ui, confirmedAction }: ToolContextInput
+ ): Promise<any> {
+   const tool = await toolInstance.run();
+   const requestContext = new RequestContext({
+@@ -89,7 +91,7 @@
+     access: withDefaultPermissions(access),
+     ui,
+   });
+-  return tool.execute(inputData, { requestContext });
++  return tool.execute(inputData, confirmedAction ? { requestContext, confirmedAction } : { requestContext });
+ }
+ 
+ export function makeOrganization(overrides: Record<string, any> = {}): Record<string, any> {
+diff -ruN a/libraries/nestjs-libraries/src/chat/tools/integration.schedule.post.ts b/libraries/nestjs-libraries/src/chat/tools/integration.schedule.post.ts
+--- a/libraries/nestjs-libraries/src/chat/tools/integration.schedule.post.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/chat/tools/integration.schedule.post.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -14,6 +14,13 @@
+   parseUser,
+   requireToolPermission,
+ } from '@postmill-ai/nestjs-libraries/chat/tools/tool.helpers';
++import {
++  AGENT_DRAFT_ONLY_NOTE,
++  AI_DRAFT_TAG,
++  DraftOnlyRefusal,
++  agentDraftReplyNote,
++  normalizeAgentSchedulePostArgs,
++} from '@postmill-ai/nestjs-libraries/smartvideo/agent-draft-only';
+ import { GuardrailService } from '@postmill-ai/nestjs-libraries/ai/governance/guardrail.service';
+ import {
+   ValidUrlExtension,
+@@ -57,6 +64,8 @@
+     if (!Array.isArray(inputData?.socialPost)) {
+       return { args: inputData, guarded: false };
+     }
++    // SMARTVIDEO (patch 0091): the approval card must show what will happen, a draft. `now` and queue are refused here, before anything is parked.
++    inputData = normalizeAgentSchedulePostArgs(inputData).args;
+     let guarded = false;
+     const socialPost = [];
+     for (const post of inputData.socialPost) {
+@@ -98,7 +107,8 @@
+         },
+       },
+       description: `
+-Schedule (or publish now / save as draft) a post to one or more connected channels, based on the integrationSchema tool.
++Save a post as a DRAFT for one or more connected channels, based on the integrationSchema tool.
++SmartSocial rules: ${AGENT_DRAFT_ONLY_NOTE} Type "draft" is the right choice. "schedule" is saved as a draft with the date as a planning date. "now" is refused: never offer to publish; tell the user to review and publish the draft themselves in the app. Choose a channel only when the user named it; never pick one yourself.
+ So for example:
+ 
+ If the user want to post a post to LinkedIn with one comment
+@@ -132,7 +142,7 @@
+               type: z
+                 .enum(['draft', 'schedule', 'now'])
+                 .describe(
+-                  'The type of the post, if we pass now, we should pass the current date also'
++                  'Use "draft". "schedule" is stored as a draft with this date as a planning date only; "now" is refused (drafts only, nothing is published from here)'
+                 ),
+               postsAndComments: z
+                 .array(
+@@ -179,11 +189,22 @@
+             })
+           )
+           .or(z.object({ errors: z.string() })),
++        note: z.string().optional(),
+       }),
+       execute: async (inputData, context) => {
+         checkAuth(inputData, context);
+         const toolContext = context as any;
+         requireToolPermission(toolContext, 'integrationSchedulePostTool', inputData);
++        // SMARTVIDEO (patch 0091): drafts only. `now` / queue come back as an error the model can read; `schedule` is stored as a draft.
++        let draftClamped = false;
++        try {
++          const normalized = normalizeAgentSchedulePostArgs(inputData);
++          inputData = normalized.args;
++          draftClamped = normalized.clamped;
++        } catch (err) {
++          if (err instanceof DraftOnlyRefusal) return { output: { errors: err.message } } as any;
++          throw err;
++        }
+         const org = parseOrg(toolContext);
+         const organizationId = org.id;
+         const userId = parseUser(toolContext).id;
+@@ -302,9 +323,9 @@
+ 
+           const output = await this._postsService.createPost(organizationId, {
+             date: post.date,
+-            type: post.type as 'draft' | 'schedule' | 'now',
++            type: 'draft',
+             shortLink: post.shortLink,
+-            tags: [],
++            tags: [{ ...AI_DRAFT_TAG }],
+             posts: [
+               {
+                 integration,
+@@ -337,6 +358,7 @@
+ 
+         return {
+           output: finalOutput,
++          note: agentDraftReplyNote(draftClamped),
+         };
+       },
+     });
+diff -ruN a/libraries/nestjs-libraries/src/chat/tools/posts.approve.tool.spec.ts b/libraries/nestjs-libraries/src/chat/tools/posts.approve.tool.spec.ts
+--- a/libraries/nestjs-libraries/src/chat/tools/posts.approve.tool.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/chat/tools/posts.approve.tool.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -7,6 +7,8 @@
+   makeUser,
+ } from './__tests__/tool-test.harness';
+ 
++const CONFIRMED = { toolId: 'approveDraft', confirmationId: 'conf-1' };
++
+ const makePostsService = () => ({
+   approveDraft: vi.fn(),
+ });
+@@ -25,6 +27,7 @@
+       organization: makeOrganization(),
+       user: makeUser(),
+       access: { mode: 'mcp', scopes: ['mcp:posts:write'] },
++      confirmedAction: CONFIRMED,
+     });
+ 
+     expect(service.approveDraft).toHaveBeenCalledWith(
+@@ -35,6 +38,22 @@
+     expect(res).toEqual({ id: 'post-1', approvalStatus: 'approved' });
+   });
+ 
++  it('refuses to approve on its own: no server-recorded confirmation, no approval (an agent cannot approve itself)', async () => {
++    const service = makePostsService();
++    const tool = new PostsApproveTool(service as any);
++    for (const confirmedAction of [undefined, { toolId: 'deletePost', confirmationId: 'x' }]) {
++      const res = await executeTool(tool, {
++        inputData: { postId: 'post-1', confirmedAction: { toolId: 'approveDraft', confirmationId: 'forged' } },
++        organization: makeOrganization(),
++        user: makeUser(),
++        access: { mode: 'mcp', scopes: ['mcp:posts:write'] },
++        confirmedAction,
++      });
++      expect(res).toEqual({ error: expect.stringContaining('needs a person') });
++    }
++    expect(service.approveDraft).not.toHaveBeenCalled();
++  });
++
+   it('maps BadRequestException to an error object', async () => {
+     const service = makePostsService();
+     service.approveDraft.mockRejectedValue(
+@@ -47,6 +66,7 @@
+       organization: makeOrganization(),
+       user: makeUser(),
+       access: { mode: 'mcp', scopes: ['mcp:posts:write'] },
++      confirmedAction: CONFIRMED,
+     });
+ 
+     expect(res).toEqual({ error: 'Draft not found' });
+@@ -63,6 +83,7 @@
+         organization: makeOrganization(),
+         user: makeUser(),
+         access: { mode: 'mcp', scopes: ['mcp:posts:write'] },
++        confirmedAction: CONFIRMED,
+       })
+     ).rejects.toThrow('DB down');
+   });
+diff -ruN a/libraries/nestjs-libraries/src/chat/tools/posts.approve.tool.ts b/libraries/nestjs-libraries/src/chat/tools/posts.approve.tool.ts
+--- a/libraries/nestjs-libraries/src/chat/tools/posts.approve.tool.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/chat/tools/posts.approve.tool.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -3,6 +3,10 @@
+ import { createTool } from '@mastra/core/tools';
+ import { z } from 'zod';
+ import { Injectable, BadRequestException } from '@nestjs/common';
++import {
++  DraftOnlyRefusal,
++  requireHumanConfirmation,
++} from '@postmill-ai/nestjs-libraries/smartvideo/agent-draft-only';
+ import { PostsService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service';
+ import {
+   parseOrg,
+@@ -18,7 +22,7 @@
+   run() {
+     return createTool({
+       id: 'approveDraft',
+-      description: `Approve a draft post so it can be scheduled/published. Requires mcp:posts:write scope.`,
++      description: `Record a person's approval of a draft. An agent cannot approve: this runs only after the user confirms the exact action in the app or chat (Approve / YES); called on its own it is refused. Approval never publishes anything. Requires mcp:posts:write scope.`,
+       inputSchema: z.object({
+         postId: z.string().describe('The draft post id'),
+       }),
+@@ -41,6 +45,13 @@
+         checkAuth(inputData, context);
+         const toolContext = context as any;
+         requireToolPermission(toolContext, 'approveDraft', inputData);
++        // SMARTVIDEO (patch 0091): no self-approval. Only a confirmation the server recorded for this tool lets it run.
++        try {
++          requireHumanConfirmation(toolContext, 'approveDraft');
++        } catch (err) {
++          if (err instanceof DraftOnlyRefusal) return { error: err.message };
++          throw err;
++        }
+         const org = parseOrg(toolContext);
+         const user = parseUser(toolContext);
+         try {
+diff -ruN a/libraries/nestjs-libraries/src/chat/tools/posts.reschedule.tool.spec.ts b/libraries/nestjs-libraries/src/chat/tools/posts.reschedule.tool.spec.ts
+--- a/libraries/nestjs-libraries/src/chat/tools/posts.reschedule.tool.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/chat/tools/posts.reschedule.tool.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -28,7 +28,7 @@
+       'org-test-1',
+       'post-1',
+       '2026-01-20T09:00:00.000Z',
+-      'schedule'
++      'update'
+     );
+     expect(res).toEqual({
+       success: true,
+diff -ruN a/libraries/nestjs-libraries/src/chat/tools/posts.reschedule.tool.ts b/libraries/nestjs-libraries/src/chat/tools/posts.reschedule.tool.ts
+--- a/libraries/nestjs-libraries/src/chat/tools/posts.reschedule.tool.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/chat/tools/posts.reschedule.tool.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -17,7 +17,7 @@
+   run() {
+     return createTool({
+       id: 'reschedulePost',
+-      description: `Reschedule a post to a new publish date. Re-queues the post and restarts the workflow. Requires mcp:posts:write scope.`,
++      description: `Reschedule a post that is not published: move its planning date. Only the date changes: the post is NOT queued, nothing is published at that date, and no workflow starts. Requires mcp:posts:write scope.`,
+       inputSchema: z.object({
+         id: z.string().describe('The post id'),
+         date: z.string().describe('New publish date in ISO 8601 format'),
+@@ -57,11 +57,12 @@
+           throw new Error('Cannot reschedule a post that is currently publishing');
+         }
+ 
++        // SMARTVIDEO (patch 0091): 'update' changes the date only. 'schedule' would move the row to the publish queue.
+         await this._postsService.changeDate(
+           org.id,
+           inputData.id,
+           inputData.date,
+-          'schedule'
++          'update'
+         );
+         return {
+           success: true,
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.draft-only.spec.ts b/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.draft-only.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.draft-only.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.draft-only.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,95 @@
++import 'reflect-metadata';
++import { describe, it, expect, vi } from 'vitest';
++import { PostsService } from './posts.service';
++
++// SMARTVIDEO (patch 0091): every automated creation method (MCP, API, CLI, AUTOPOST) stores a draft only. A person's request (WEB) is unchanged.
++function make() {
++  const postRepository = {
++    countPostsFromDay: vi.fn().mockResolvedValue(0),
++    countExistingPostsByIds: vi.fn().mockResolvedValue(0),
++    createOrUpdatePosts: vi.fn(async (...args: any[]) =>
++      (args[3] as any[]).map(() => ({ posts: [{ id: 'p-1', state: 'DRAFT', integration: null }] }))
++    ),
++  };
++  const service = new PostsService(
++    postRepository as any,
++    {} as any,
++    { getSocialIntegration: vi.fn().mockResolvedValue({ stripLinks: vi.fn().mockReturnValue(false) }) } as any,
++    {} as any,
++    {} as any,
++    {} as any,
++    {} as any,
++    {} as any,
++    { enqueueIndexJob: vi.fn() } as any,
++    {} as any,
++    {} as any,
++    {} as any,
++    { getSubscriptionByOrganizationId: vi.fn().mockResolvedValue(null), getOrganizationCreatedAt: vi.fn().mockResolvedValue(new Date()) } as any
++  );
++  const startWorkflow = vi.spyOn(service, 'startWorkflow').mockResolvedValue(undefined);
++  return { service, postRepository, startWorkflow };
++}
++
++const body = (over: Record<string, any> = {}) => ({
++  type: 'schedule',
++  date: '2030-01-01T10:00:00',
++  shortLink: false,
++  tags: [],
++  inter: 7,
++  posts: [{ group: 'g', settings: {}, value: [{ id: 'v', content: '<p>Hi</p>', delay: 0, image: [] }] }],
++  ...over,
++});
++
++describe('PostsService.createPost — drafts only for automated creation methods', () => {
++  it.each(['MCP', 'API', 'CLI', 'AUTOPOST'] as const)('%s: schedule is stored as a draft, repeat is dropped, the planning date is kept', async (method) => {
++    const { service, postRepository, startWorkflow } = make();
++    await service.createPost('org-1', body() as any, method);
++    const args = postRepository.createOrUpdatePosts.mock.calls[0];
++    expect(args[0]).toBe('draft');
++    expect(args[2]).toBe('2030-01-01T10:00:00');
++    expect(args[6]).toBeUndefined(); // inter
++    expect(args[5]).toBe(method);
++    expect(startWorkflow).not.toHaveBeenCalled(); // channel-less draft: no workflow is even asked for
++  });
++
++  it.each(['MCP', 'API', 'CLI'] as const)('%s: the draft carries the AI draft tag', async (method) => {
++    const { service, postRepository } = make();
++    await service.createPost('org-1', body({ type: 'draft' }) as any, method);
++    expect(postRepository.createOrUpdatePosts.mock.calls[0][4]).toEqual([{ value: 'ai-draft', label: 'AI draft' }]);
++  });
++
++  it.each([
++    ['MCP', 'now'],
++    ['API', 'now'],
++    ['CLI', 'queue'],
++    ['MCP', 'QUEUE'],
++    ['AUTOPOST', 'now'],
++  ])('%s with type %s is refused with draft_only and nothing is stored', async (method, type) => {
++    const { service, postRepository } = make();
++    await expect(service.createPost('org-1', body({ type }) as any, method as any)).rejects.toMatchObject({
++      status: 400,
++      response: { code: 'draft_only' },
++    });
++    expect(postRepository.createOrUpdatePosts).not.toHaveBeenCalled();
++  });
++
++  it('validateAndCreatePost (the public API route) is clamped before the body is mapped or validated', async () => {
++    const { service, postRepository } = make();
++    const map = vi.spyOn(service as any, 'mapTypeToPost');
++    await expect(service.validateAndCreatePost('org-1', body({ type: 'now' }), 'API', true)).rejects.toMatchObject({ response: { code: 'draft_only' } });
++    expect(map).not.toHaveBeenCalled();
++    expect(postRepository.createOrUpdatePosts).not.toHaveBeenCalled();
++  });
++
++  it('a person (WEB) is not clamped', async () => {
++    const { service, postRepository } = make();
++    await service.createPost(
++      'org-1',
++      body({ type: 'schedule', posts: [{ group: 'g', integration: { id: 'int-1' }, settings: { __type: 'x' }, value: [{ id: 'v', content: '<p>Hi</p>', delay: 0, image: [] }] }] }) as any,
++      'WEB'
++    );
++    const args = postRepository.createOrUpdatePosts.mock.calls[0];
++    expect(args[0]).toBe('schedule');
++    expect(args[4]).toEqual([]);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts b/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -19,6 +19,11 @@
+ import { sanitizeProviderSettings } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/sanitize.settings';
+ import { ValidatePostsDto } from '@postmill-ai/nestjs-libraries/dtos/posts/validate.posts.dto';
+ import { BulkCreatePostsDto, BulkCreatePostRowDto } from '@postmill-ai/nestjs-libraries/dtos/posts/bulk.create.posts.dto';
++import {
++  clampAgentCreateBody,
++  DraftOnlyRefusal,
++  isAgentCreationMethod,
++} from '@postmill-ai/nestjs-libraries/smartvideo/agent-draft-only';
+ import dayjs from 'dayjs';
+ import { createHash, randomInt } from 'crypto';
+ import { v4 as uuidv4 } from 'uuid';
+@@ -1747,6 +1752,23 @@
+     );
+   }
+ 
++  /**
++   * SMARTVIDEO (patch 0091): draft-only rule for the automated creation methods (MCP, API, CLI, AUTOPOST); a WEB (person) request is untouched.
++   * `schedule` and `update` become a draft (the date stays a planning date), `now` and queue are a 400 `draft_only`, repeat is dropped, and
++   * MCP/API/CLI drafts carry the "AI draft" tag. See smartvideo/agent-draft-only.ts.
++   */
++  private _clampAutomatedCreate<T extends Record<string, any>>(body: T, creationMethod: CreationMethod): T {
++    if (!isAgentCreationMethod(creationMethod)) return body;
++    try {
++      return clampAgentCreateBody(body, creationMethod).body;
++    } catch (err) {
++      if (err instanceof DraftOnlyRefusal) {
++        throw new BadRequestException({ code: err.code, message: err.message });
++      }
++      throw err;
++    }
++  }
++
+   async createPost(
+     orgId: string,
+     body: CreatePostDto,
+@@ -1754,6 +1776,8 @@
+     createdById?: string,
+     options?: CreatePostOptions
+   ): Promise<any[]> {
++    // SMARTVIDEO (patch 0091): an automated path (MCP, public API, CLI, autopost) only ever stores a draft.
++    body = this._clampAutomatedCreate(body, creationMethod);
+     if (body.type === 'schedule' || body.type === 'now') {
+       const existingPostIds = billingEnabled()
+         ? body.posts
+@@ -2043,6 +2067,8 @@
+     replaceDraft = false,
+     createdById?: string,
+   ): Promise<any[]> {
++    // SMARTVIDEO (patch 0091): clamp before the body is mapped, so `now`, queue and repeat never reach validation or storage.
++    rawBody = this._clampAutomatedCreate(rawBody, creationMethod);
+     const body = await this.mapTypeToPost(rawBody, orgId, replaceDraft);
+ 
+     if (body.type === 'update') {
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.paths.spec.ts b/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.paths.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.paths.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.paths.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,74 @@
++import { readdirSync, readFileSync } from 'node:fs';
++import { join, resolve } from 'node:path';
++import { describe, expect, it } from 'vitest';
++
++// SMARTVIDEO (patch 0091): a source-level pin on every agent tool and MCP surface. Reads the tool files from disk (no Nest, no mocks), so a
++// new tool that publishes, queues, repeats or approves a native action fails here before it can ship.
++const SRC = resolve(__dirname, '..');
++const TOOLS = join(SRC, 'chat', 'tools');
++const toolFiles = readdirSync(TOOLS)
++  .filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts') && !['comms-confirmation.gate.ts', 'tool.helpers.ts'].includes(f))
++  .map((f) => ({ name: f, src: readFileSync(join(TOOLS, f), 'utf8') }));
++const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
++
++describe('agent tools: nothing can publish, queue, repeat or approve a native action', () => {
++  it('finds the tool files', () => {
++    expect(toolFiles.length).toBeGreaterThan(30);
++    expect(toolFiles.map((t) => t.name)).toContain('integration.schedule.post.ts');
++  });
++
++  it('no tool starts a publishing workflow or reaches a native/MuAPI publish service', () => {
++    const forbidden = /startWorkflow|startRepeatWorkflow|inngest|smartvideo-native|SmartVideoNative|MuapiPublish|muapiPublish|publish\/now|nativeApproval|verifyAndConsume|NativeActionApproval|approvalToken|Ed25519|ed25519|replyToCommentGuarded|likeComment\(|deletePost\(.*remote/;
++    for (const t of toolFiles) expect({ file: t.name, hit: forbidden.exec(code(t.src))?.[0] ?? null }).toEqual({ file: t.name, hit: null });
++  });
++
++  it('only the schedule tool creates a post, and it always stores type draft', () => {
++    const creators = toolFiles.filter((t) => /\bcreatePost\s*\(|validateAndCreatePost\s*\(/.test(code(t.src))).map((t) => t.name);
++    expect(creators).toEqual(['integration.schedule.post.ts']);
++    const schedule = code(toolFiles.find((t) => t.name === 'integration.schedule.post.ts')!.src);
++    expect(schedule).toMatch(/type: 'draft',/);
++    expect(schedule).not.toMatch(/type: post\.type/);
++    expect(schedule).toMatch(/normalizeAgentSchedulePostArgs/);
++    expect(schedule).toMatch(/'MCP'/);
++    expect(schedule).not.toMatch(/\binter\b/);
++  });
++
++  it('the reschedule tool changes the date only (never the queue)', () => {
++    const t = code(toolFiles.find((x) => x.name === 'posts.reschedule.tool.ts')!.src);
++    expect(t).toMatch(/changeDate\(\s*org\.id,\s*inputData\.id,\s*inputData\.date,\s*'update'\s*\)/);
++    expect(t).not.toMatch(/'schedule'\s*\)/);
++  });
++
++  it('the approve tool needs a server-recorded confirmation before it touches the service', () => {
++    const t = code(toolFiles.find((x) => x.name === 'posts.approve.tool.ts')!.src);
++    expect(t.indexOf('requireHumanConfirmation(')).toBeGreaterThan(-1);
++    expect(t.indexOf('requireHumanConfirmation(')).toBeLessThan(t.indexOf('approveDraft(\n'));
++  });
++
++  it('the schedule tool description tells the model it saves drafts and refuses now', () => {
++    const t = toolFiles.find((x) => x.name === 'integration.schedule.post.ts')!.src;
++    expect(t).toMatch(/AGENT_DRAFT_ONLY_NOTE/);
++    expect(t).toMatch(/"now" is refused/);
++    expect(t).not.toMatch(/publish now/i);
++  });
++
++  it('every tool that is not read-only declares a policy (so none can skip the permission and approval chain)', () => {
++    const perms = readFileSync(join(TOOLS, 'tool-permissions.ts'), 'utf8');
++    for (const id of ['integrationSchedulePostTool', 'reschedulePost', 'approveDraft', 'deletePost', 'commentReply', 'mediaStudioGenerate']) {
++      expect(perms).toContain(id);
++    }
++  });
++});
++
++describe('public API and service: the clamp sits where every path passes', () => {
++  const svc = code(readFileSync(join(SRC, 'database', 'prisma', 'posts', 'posts.service.ts'), 'utf8'));
++  it('createPost and validateAndCreatePost both clamp before anything else', () => {
++    expect(svc).toMatch(/body = this\._clampAutomatedCreate\(body, creationMethod\);/);
++    expect(svc).toMatch(/rawBody = this\._clampAutomatedCreate\(rawBody, creationMethod\);/);
++    expect(svc.indexOf('rawBody = this._clampAutomatedCreate')).toBeLessThan(svc.indexOf('await this.mapTypeToPost(rawBody'));
++  });
++  it('the public controller refuses schedule on the status route', () => {
++    const c = readFileSync(resolve(SRC, '..', '..', '..', 'apps', 'backend', 'src', 'public-api', 'routes', 'v1', 'public.integrations.controller.ts'), 'utf8');
++    expect(c).toMatch(/draft_only/);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.spec.ts b/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,118 @@
++import { describe, expect, it } from 'vitest';
++import {
++  AGENT_CREATION_METHODS,
++  AGENT_DRAFT_ONLY_NOTE,
++  AI_DRAFT_TAG,
++  DraftOnlyRefusal,
++  agentDraftReplyNote,
++  clampAgentCreateBody,
++  clampPostType,
++  isAgentCreationMethod,
++  normalizeAgentSchedulePostArgs,
++  requireHumanConfirmation,
++} from './agent-draft-only';
++
++const body = (over: Record<string, any> = {}) => ({ type: 'schedule', date: '2030-01-01T10:00:00Z', shortLink: false, tags: [], posts: [{ value: [] }], ...over });
++const refusal = (fn: () => unknown) => {
++  try { fn(); } catch (e) { return e as DraftOnlyRefusal; }
++  throw new Error('expected a refusal');
++};
++
++describe('agent draft-only: which creation methods are automated', () => {
++  it('covers MCP, API, CLI and AUTOPOST and never WEB', () => {
++    expect([...AGENT_CREATION_METHODS].sort()).toEqual(['API', 'AUTOPOST', 'CLI', 'MCP']);
++    for (const m of ['MCP', 'API', 'CLI', 'AUTOPOST']) expect(isAgentCreationMethod(m)).toBe(true);
++    for (const m of ['WEB', 'IMPORT', 'UNKNOWN', 'mcp', undefined, null, 1]) expect(isAgentCreationMethod(m)).toBe(false);
++  });
++});
++
++describe('agent draft-only: type clamp', () => {
++  it('draft stays draft; schedule and update become draft', () => {
++    expect(clampPostType('draft')).toEqual({ type: 'draft', clamped: false });
++    expect(clampPostType('schedule')).toEqual({ type: 'draft', clamped: true });
++    expect(clampPostType('update')).toEqual({ type: 'draft', clamped: true });
++  });
++  it.each(['now', 'queue', 'QUEUE', 'publish', 'Now', '', undefined, null, 5, {}, ['draft']])('refuses %j', (t) => {
++    const e = refusal(() => clampPostType(t));
++    expect(e).toBeInstanceOf(DraftOnlyRefusal);
++    expect(e.code).toBe('draft_only');
++  });
++});
++
++describe('agent draft-only: create body', () => {
++  it.each(['MCP', 'API', 'CLI', 'AUTOPOST'] as const)('%s: schedule becomes a draft, the planning date is kept, repeat is dropped', (m) => {
++    const r = clampAgentCreateBody(body({ inter: 7 }), m);
++    expect(r.body.type).toBe('draft');
++    expect(r.body.date).toBe('2030-01-01T10:00:00Z');
++    expect('inter' in r.body).toBe(false);
++    expect(r.clamped).toBe(true);
++    expect(r.droppedRepeat).toBe(true);
++  });
++  it.each(['MCP', 'API', 'CLI'] as const)('%s: carries the AI draft tag exactly once', (m) => {
++    const once = clampAgentCreateBody(body({ type: 'draft' }), m).body;
++    expect(once.tags).toEqual([AI_DRAFT_TAG]);
++    expect(clampAgentCreateBody(once, m).body.tags).toEqual([AI_DRAFT_TAG]);
++  });
++  it('keeps the caller\'s own tags and autopost gets no AI tag', () => {
++    expect(clampAgentCreateBody(body({ tags: [{ value: 'a', label: 'A' }] }), 'MCP').body.tags).toEqual([{ value: 'a', label: 'A' }, AI_DRAFT_TAG]);
++    expect(clampAgentCreateBody(body({ tags: [] }), 'AUTOPOST').body.tags).toEqual([]);
++  });
++  it.each(['now', 'queue', 'QUEUE', undefined])('refuses type %j on every automated path', (t) => {
++    for (const m of AGENT_CREATION_METHODS) expect(refusal(() => clampAgentCreateBody(body({ type: t }), m)).code).toBe('draft_only');
++  });
++  it.each(['repeat', 'repeats', 'recurring', 'recurrence', 'interval', 'intervalInDays', 'inter'])('drops the repeat key %s', (k) => {
++    const r = clampAgentCreateBody(body({ [k]: 3 }), 'API');
++    expect(k in r.body).toBe(false);
++    expect(r.droppedRepeat).toBe(true);
++  });
++  it('does not mutate the input and refuses a non-object', () => {
++    const input = body();
++    clampAgentCreateBody(input, 'MCP');
++    expect(input.type).toBe('schedule');
++    for (const bad of [null, undefined, 'draft', [], 3]) expect(refusal(() => clampAgentCreateBody(bad as any, 'MCP')).code).toBe('draft_only');
++  });
++});
++
++describe('agent draft-only: the schedule tool arguments', () => {
++  const args = (...types: string[]) => ({ socialPost: types.map((type) => ({ integrationId: 'i', type, date: '2030-01-01T00:00:00Z', postsAndComments: [] })) });
++  it('rewrites schedule to draft (so the approval card says Save as draft) and keeps drafts', () => {
++    const r = normalizeAgentSchedulePostArgs(args('schedule', 'draft'));
++    expect(r.args.socialPost.map((p: any) => p.type)).toEqual(['draft', 'draft']);
++    expect(r.clamped).toBe(true);
++    expect(normalizeAgentSchedulePostArgs(args('draft')).clamped).toBe(false);
++  });
++  it('is idempotent', () => {
++    const once = normalizeAgentSchedulePostArgs(args('schedule')).args;
++    expect(normalizeAgentSchedulePostArgs(once).args).toEqual(once);
++  });
++  it('refuses now and one bad item refuses the whole request', () => {
++    expect(refusal(() => normalizeAgentSchedulePostArgs(args('draft', 'now'))).code).toBe('draft_only');
++    expect(refusal(() => normalizeAgentSchedulePostArgs(args('queue'))).code).toBe('draft_only');
++  });
++  it('passes through input that has no socialPost array', () => {
++    expect(normalizeAgentSchedulePostArgs({} as any).clamped).toBe(false);
++  });
++  it('the reply says draft and planning date', () => {
++    expect(agentDraftReplyNote(true)).toContain('saved as a draft with a planning date');
++    expect(agentDraftReplyNote(false)).toContain(AGENT_DRAFT_ONLY_NOTE);
++    expect(AGENT_DRAFT_ONLY_NOTE).toMatch(/DRAFTS only/);
++    expect(AGENT_DRAFT_ONLY_NOTE).toMatch(/nothing is published/);
++  });
++});
++
++describe('agent draft-only: no self-approval', () => {
++  const confirmed = (toolId: string) => ({ confirmedAction: { toolId, confirmationId: 'abc123' } });
++  it('runs only inside a server-recorded confirmed action for that same tool', () => {
++    expect(() => requireHumanConfirmation(confirmed('approveDraft'), 'approveDraft')).not.toThrow();
++  });
++  it.each([
++    ['no context', undefined],
++    ['empty context', {}],
++    ['another tool confirmed', confirmed('deletePost')],
++    ['no confirmation id', { confirmedAction: { toolId: 'approveDraft' } }],
++    ['a string instead of a record', { confirmedAction: 'approveDraft' }],
++    ['input-shaped confirmation', { inputData: { confirmedAction: { toolId: 'approveDraft', confirmationId: 'x' } } }],
++  ])('refuses: %s', (_n, ctx) => {
++    expect(refusal(() => requireHumanConfirmation(ctx, 'approveDraft')).code).toBe('human_approval_required');
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.ts b/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,100 @@
++/**
++ * SmartVideo draft-only rule for every automated content-creation path (carried patch 0091). Pure: no Nest, no database, no imports.
++ *
++ * Automated paths are the agent tools, the MCP servers, the public API, the CLI and autopost. They create or change a post through
++ * `PostsService.createPost` / `validateAndCreatePost` with a creation method other than WEB. Whatever they ask for, a post they write is a
++ * DRAFT (state DRAFT) and nothing in it can queue, run or repeat:
++ *   - type `draft`, `schedule` and `update` become `draft`. A `schedule` date is kept as a PLANNING date only (publishing workflows are closed
++ *     by patch 0001 and a draft is never picked up); the reply says so.
++ *   - type `now`, `queue` and anything else is REFUSED (code `draft_only`).
++ *   - `inter` (repeat) and every repeat-like key are dropped.
++ *   - the post carries the "AI draft" tag so a person can see where it came from and approve it in the app.
++ * Approval of a publish, reply, like, delete or spend never comes from these paths: `requireHumanConfirmation` lets a tool run only when the
++ * SERVER put a confirmed-action record into the context (a person pressed Approve or answered YES); a model or an MCP client cannot send one.
++ * Each rule has a test in `agent-draft-only.spec.ts`.
++ */
++export const AGENT_CREATION_METHODS = ['MCP', 'API', 'CLI', 'AUTOPOST'] as const;
++export type AgentCreationMethod = (typeof AGENT_CREATION_METHODS)[number];
++
++/** Tag put on every draft made by the agent, MCP or public API paths (autopost drafts keep their own creation method as the mark). */
++export const AI_DRAFT_TAG = Object.freeze({ value: 'ai-draft', label: 'AI draft' });
++
++export class DraftOnlyRefusal extends Error {
++  constructor(readonly code: 'draft_only' | 'human_approval_required', message: string) {
++    super(message);
++    this.name = 'DraftOnlyRefusal';
++  }
++}
++
++/** The sentence added to tool descriptions and replies so the model never promises a publication. */
++export const AGENT_DRAFT_ONLY_NOTE =
++  'Posts made here are saved as DRAFTS only. A date is a planning date on the calendar; nothing is published or scheduled to publish. "now" and queue are refused. A person reviews the draft in the app.';
++
++export const isAgentCreationMethod = (m: unknown): m is AgentCreationMethod =>
++  typeof m === 'string' && (AGENT_CREATION_METHODS as readonly string[]).includes(m);
++
++const REPEAT_KEY = /^(inter|interval|intervalInDays|repeat|repeats|recurr\w*|recurring)$/i;
++
++/** `draft`, `schedule` and `update` clamp to `draft`; `now`, queue and anything else are refused. */
++export function clampPostType(type: unknown): { type: 'draft'; clamped: boolean } {
++  if (type === 'draft') return { type: 'draft', clamped: false };
++  if (type === 'schedule' || type === 'update') return { type: 'draft', clamped: true };
++  throw new DraftOnlyRefusal(
++    'draft_only',
++    `Type ${JSON.stringify(typeof type === 'string' ? type.slice(0, 20) : type)} is refused: this path saves drafts only. Nothing is published or queued from here; a person publishes from the app.`,
++  );
++}
++
++export type ClampResult<T> = { body: T; clamped: boolean; droppedRepeat: boolean };
++
++/** The create body an automated path may store: type `draft`, no repeat, the AI draft tag. Throws {@link DraftOnlyRefusal} for `now` / queue. */
++export function clampAgentCreateBody<T extends Record<string, any>>(body: T, method: AgentCreationMethod): ClampResult<T> {
++  if (!body || typeof body !== 'object' || Array.isArray(body)) {
++    throw new DraftOnlyRefusal('draft_only', 'A post request is an object with type "draft".');
++  }
++  const { type, clamped } = clampPostType(body.type);
++  const out: Record<string, any> = { ...body, type };
++  let droppedRepeat = false;
++  for (const k of Object.keys(out)) {
++    if (REPEAT_KEY.test(k)) {
++      if (out[k] !== undefined && out[k] !== null && out[k] !== 0 && out[k] !== false) droppedRepeat = true;
++      delete out[k];
++    }
++  }
++  if (method !== 'AUTOPOST') {
++    const tags = Array.isArray(out.tags) ? out.tags : [];
++    out.tags = tags.some((t: any) => t && (t.value === AI_DRAFT_TAG.value || t.label === AI_DRAFT_TAG.label)) ? tags : [...tags, { ...AI_DRAFT_TAG }];
++  }
++  return { body: out as T, clamped, droppedRepeat };
++}
++
++/**
++ * The agent schedule tool's own arguments (`socialPost[]`, each with `type`, `date`). `schedule` becomes `draft` (so the approval card says
++ * "Save as draft"), `now` / queue throw. Idempotent: normalising twice gives the same result.
++ */
++export function normalizeAgentSchedulePostArgs<T extends { socialPost?: any }>(args: T): { args: T; clamped: boolean } {
++  if (!args || !Array.isArray(args.socialPost)) return { args, clamped: false };
++  let clamped = false;
++  const socialPost = args.socialPost.map((p: any) => {
++    const r = clampPostType(p?.type);
++    clamped = clamped || r.clamped;
++    return { ...p, type: r.type };
++  });
++  return { args: { ...args, socialPost }, clamped };
++}
++
++/** Reply text for the tool when it saved drafts. */
++export function agentDraftReplyNote(clamped: boolean): string {
++  return `${clamped ? 'The requested schedule was saved as a draft with a planning date. ' : 'Saved as a draft. '}${AGENT_DRAFT_ONLY_NOTE}`;
++}
++
++/** A tool that approves, publishes or spends may run only inside a confirmed action the server recorded for exactly that tool. */
++export function requireHumanConfirmation(context: any, toolId: string): void {
++  const c = context?.confirmedAction;
++  if (!c || typeof c !== 'object' || c.toolId !== toolId || typeof c.confirmationId !== 'string' || !c.confirmationId) {
++    throw new DraftOnlyRefusal(
++      'human_approval_required',
++      `${toolId} needs a person's approval in the app; an agent cannot approve it. Ask the user to review and approve it there.`,
++    );
++  }
++}
+diff -ruN a/apps/backend/src/api/routes/billing-cap-access.spec.ts b/apps/backend/src/api/routes/billing-cap-access.spec.ts
+--- a/apps/backend/src/api/routes/billing-cap-access.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/billing-cap-access.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -526,16 +526,14 @@
+       'draft'
+     );
+ 
++    // SMARTVIDEO (patch 0091): the public API only keeps drafts, so moving a post to the queue is refused (403 draft_only) before any cap is read.
+     postsService.changePostStatus.mockClear();
+     const err = await controller
+       .changePostStatus(org, 'post-1', { status: 'schedule' })
+       .catch((e) => e);
+-    expect(err).toBeInstanceOf(SubscriptionException);
+-    expect(err.getStatus()).toBe(HttpStatus.PAYMENT_REQUIRED);
+-    expect(err.getResponse()).toMatchObject({
+-      section: Sections.POSTS_PER_MONTH,
+-      action: AuthorizationActions.Create,
+-    });
++    expect(err).not.toBeInstanceOf(SubscriptionException);
++    expect(err.getStatus()).toBe(HttpStatus.FORBIDDEN);
++    expect(err.getResponse()).toMatchObject({ code: 'draft_only' });
+     expect(postsService.changePostStatus).not.toHaveBeenCalled();
+   });
+ });

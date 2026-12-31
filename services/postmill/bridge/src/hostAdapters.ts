@@ -9,8 +9,8 @@
  *   storage       uploadPersonalizationAsset (assetUploadService.ts, durable https URL). The BYOK key is read from the host
  *                 via `getApiKey` and used only for the upload; it never enters a bridge message.
  *
- * Paid generation (Hybrid / Full) is intentionally not bound: pass `generate` yourself once a ledger-backed implementation
- * exists. Until then the host advertises those modes as unavailable and refuses them.
+ * Paid generation (Hybrid / Full) is bound only when the caller passes `generate` (the ledger-backed hook from
+ * bulkGeneration.ts `createBulkGenerate`). Without it the host advertises those modes as unavailable and refuses them.
  */
 import { createBulkRenderQueue } from '../../../../src/features/personalization/shared/personalization/bulkRenderQueue';
 import { buildFactoryProjects, type FieldTarget } from '../../../../src/features/personalization/shared/personalization/bulkVideoFactory';
@@ -41,6 +41,26 @@ export interface HostBridgeOptions {
    * `channels-unavailable`. Only ids, platforms and names are returned; the key never enters a bridge message.
    */
   discoverChannels?: HostRuntime<PreviewInputProps>['discoverChannels'];
+  /**
+   * PUB-02: shows the native Publish Now approval dialog for ONE post and returns the host-signed approval (see runner.ts
+   * `requestNativePublish`). Omit and the host answers `publish-unavailable`.
+   */
+  requestNativePublish?: HostRuntime<PreviewInputProps>['requestNativePublish'];
+  /**
+   * PORT-FIX-02 phase 2c: shows the native ACTION approval dialog (remote delete of ONE published post) and returns the host-signed
+   * action approval (see runner.ts `requestNativeAction`). Omit and the host answers `action-unavailable`.
+   */
+  requestNativeAction?: HostRuntime<PreviewInputProps>['requestNativeAction'];
+  /**
+   * Hybrid / Full: the ledger-backed generation hook (`createBulkGenerate`, bulkGeneration.ts). Omit and the modes are not offered.
+   * It runs only for a batch whose verified token carries the `generate` scope and a spend authorization.
+   */
+  generate?: HostRuntime<PreviewInputProps>['generate'];
+  /**
+   * One editable SmartVideo project per row through the host's existing saved-project store (shared/personalization/bulkProjects.ts).
+   * Omit and the host reports no projects (the dialog then shows only videos, as before).
+   */
+  saveProjects?: HostRuntime<PreviewInputProps>['saveProjects'];
   onEvent?: HostRuntime<PreviewInputProps>['onEvent'];
 }
 
@@ -67,6 +87,10 @@ export function createHostBridge(o: HostBridgeOptions): RenderBridgeHost {
     revokeObjectUrl: (url) => URL.revokeObjectURL(url),
     postTo: (source, message, origin) => (source as Window).postMessage(message, origin),
     discoverChannels: o.discoverChannels,
+    requestNativePublish: o.requestNativePublish,
+    requestNativeAction: o.requestNativeAction,
+    generate: o.generate,
+    saveProjects: o.saveProjects,
     onEvent: o.onEvent,
   };
   return createRenderBridgeHost(runtime);

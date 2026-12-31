@@ -1,0 +1,6 @@
+s1 (10 rows: projects, editor open/edit/reload, render 10): 4272 browser requests (3308 are dev-server module loads); requests to MuAPI/OpenAI/Beam/anthropic/elevenlabs hosts or paths: 0
+   hosts: {'app.smartvid.test:8602': 3443, 'social.smartvid.test:8601': 750, 'js.stripe.com': 4, 'www.gravatar.com': 4, 'fonts.googleapis.com': 1, 'fonts.gstatic.com': 3, 'huggingface.co': 6, 'us.gcp.cdn.hf.co': 2, 'www.remotion.pro': 39}
+   paid-generation endpoints hit: []
+s2 (100 rows: projects, render 5, retry, cancel): 1262 browser requests (512 are dev-server module loads); requests to MuAPI/OpenAI/Beam/anthropic/elevenlabs hosts or paths: 0
+   hosts: {'app.smartvid.test:8602': 764, 'social.smartvid.test:8601': 441, 'js.stripe.com': 2, 'www.gravatar.com': 2, 'fonts.googleapis.com': 1, 'fonts.gstatic.com': 3, 'www.remotion.pro': 32}
+   paid-generation endpoints hit: []

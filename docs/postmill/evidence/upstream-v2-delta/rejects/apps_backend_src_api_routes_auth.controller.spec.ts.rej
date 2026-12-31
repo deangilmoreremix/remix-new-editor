@@ -1,0 +1,12 @@
+--- apps/backend/src/api/routes/auth.controller.spec.ts
++++ apps/backend/src/api/routes/auth.controller.spec.ts
+@@ -299,7 +299,8 @@ describe('AuthController — F1 behavioural tests', () => {
+         'X',
+         'code-1',
+         'https://app.example.com/integrations/social/x',
+-        'login.nonce-123'
++        'login.nonce-123',
++        { ip: '1.2.3.4', userAgent: 'agent' }
+       );
+       expect(res.json).toHaveBeenCalledWith({ token: 'provider-token', emailRequired: undefined });
+     });

@@ -67,6 +67,13 @@
 [functions."postmill-bridge-token"]
   node_bundler = "esbuild"
 
+# Postmill agent entitlement + the agent read routes: verify the Ed25519 actor token with TypeScript from services/postmill/host-core.
+[functions."postmill-agent-entitlement"]
+  node_bundler = "esbuild"
+
+[functions."agent-read-api"]
+  node_bundler = "esbuild"
+
 # Postmill approvals (Ed25519-signed Publish Now / spend authorizations): imports the shared TypeScript in services/postmill/host-core.
 [functions."postmill-approvals"]
   node_bundler = "esbuild"
@@ -474,6 +481,33 @@ force = false
   to = "/index.html"
   status = 200
   force = false
+
+# Postmill agent entitlement (GET only; Clerk actor token verified in the function).
+[[redirects]]
+  from = "/api/postmill/agent-entitlement"
+  to = "/.netlify/functions/postmill-agent-entitlement"
+  status = 200
+  force = true
+
+# Read-only listings for the Postmill agent tools (same paths and JSON as OpenHiggsBolt): the asset library, Video Pages and
+# Video Outreach campaigns. GET only, Clerk-verified, scoped to the signed-in user (agent-read-api.js).
+[[redirects]]
+  from = "/api/assets/library"
+  to = "/.netlify/functions/agent-read-api/library"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/landing-pages"
+  to = "/.netlify/functions/agent-read-api/landing-pages"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/outreach/campaigns"
+  to = "/.netlify/functions/agent-read-api/campaigns"
+  status = 200
+  force = true
 
 # SPA fallback: any path that doesn't match a real file or one of the
 # explicit redirects above is served by the SPA shell (`/index.html`), which

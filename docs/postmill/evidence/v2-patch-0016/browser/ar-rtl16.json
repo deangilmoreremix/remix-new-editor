@@ -1,0 +1,182 @@
+[
+ {
+  "loc": "ar",
+  "vp": "desktop",
+  "state": "error",
+  "sentences": [
+   {
+    "sentenceEnd": "المحاولة مرة أخرى.",
+    "dir": "rtl",
+    "periodX": 1065,
+    "prevX": 1069,
+    "sameLine": true,
+    "periodLeftOfPrev": true
+   }
+  ]
+ },
+ {
+  "loc": "ar",
+  "vp": "desktop",
+  "state": "stopped",
+  "sentences": [
+   {
+    "sentenceEnd": " أو حاول مرة أخرى.",
+    "dir": "rtl",
+    "periodX": 1256,
+    "prevX": 1260,
+    "sameLine": true,
+    "periodLeftOfPrev": true
+   }
+  ]
+ },
+ {
+  "loc": "ar",
+  "vp": "mobile",
+  "state": "error",
+  "sentences": [
+   {
+    "sentenceEnd": "المحاولة مرة أخرى.",
+    "dir": "rtl",
+    "periodX": 75,
+    "prevX": 79,
+    "sameLine": true,
+    "periodLeftOfPrev": true
+   }
+  ]
+ },
+ {
+  "loc": "ar",
+  "vp": "mobile",
+  "state": "stopped",
+  "sentences": [
+   {
+    "sentenceEnd": " أو حاول مرة أخرى.",
+    "dir": "rtl",
+    "periodX": 128,
+    "prevX": 132,
+    "sameLine": true,
+    "periodLeftOfPrev": true
+   }
+  ]
+ },
+ {
+  "loc": "ar",
+  "vp": "narrow",
+  "state": "error",
+  "sentences": [
+   {
+    "sentenceEnd": "المحاولة مرة أخرى.",
+    "dir": "rtl",
+    "periodX": 253,
+    "prevX": 257,
+    "sameLine": true,
+    "periodLeftOfPrev": true
+   }
+  ]
+ },
+ {
+  "loc": "ar",
+  "vp": "narrow",
+  "state": "stopped",
+  "sentences": [
+   {
+    "sentenceEnd": " أو حاول مرة أخرى.",
+    "dir": "rtl",
+    "periodX": 253,
+    "prevX": 257,
+    "sameLine": true,
+    "periodLeftOfPrev": true
+   }
+  ]
+ },
+ {
+  "loc": "en",
+  "vp": "desktop",
+  "state": "error",
+  "sentences": [
+   {
+    "sentenceEnd": " Please try again.",
+    "dir": "ltr",
+    "periodX": 373,
+    "prevX": 365,
+    "sameLine": true,
+    "periodLeftOfPrev": false
+   }
+  ]
+ },
+ {
+  "loc": "en",
+  "vp": "desktop",
+  "state": "stopped",
+  "sentences": [
+   {
+    "sentenceEnd": "app, or try again.",
+    "dir": "ltr",
+    "periodX": 311,
+    "prevX": 303,
+    "sameLine": true,
+    "periodLeftOfPrev": false
+   }
+  ]
+ },
+ {
+  "loc": "en",
+  "vp": "mobile",
+  "state": "error",
+  "sentences": [
+   {
+    "sentenceEnd": " Please try again.",
+    "dir": "ltr",
+    "periodX": 313,
+    "prevX": 305,
+    "sameLine": true,
+    "periodLeftOfPrev": false
+   }
+  ]
+ },
+ {
+  "loc": "en",
+  "vp": "mobile",
+  "state": "stopped",
+  "sentences": [
+   {
+    "sentenceEnd": "app, or try again.",
+    "dir": "ltr",
+    "periodX": 69,
+    "prevX": 60,
+    "sameLine": true,
+    "periodLeftOfPrev": false
+   }
+  ]
+ },
+ {
+  "loc": "en",
+  "vp": "narrow",
+  "state": "error",
+  "sentences": [
+   {
+    "sentenceEnd": " Please try again.",
+    "dir": "ltr",
+    "periodX": 69,
+    "prevX": 60,
+    "sameLine": true,
+    "periodLeftOfPrev": false
+   }
+  ]
+ },
+ {
+  "loc": "en",
+  "vp": "narrow",
+  "state": "stopped",
+  "sentences": [
+   {
+    "sentenceEnd": "app, or try again.",
+    "dir": "ltr",
+    "periodX": 219,
+    "prevX": 211,
+    "sameLine": true,
+    "periodLeftOfPrev": false
+   }
+  ]
+ }
+]

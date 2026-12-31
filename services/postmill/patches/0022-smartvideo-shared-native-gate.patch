@@ -1,0 +1,1475 @@
+diff -ruN a/apps/backend/src/smartvideo-native-gate.spec.ts b/apps/backend/src/smartvideo-native-gate.spec.ts
+--- a/apps/backend/src/smartvideo-native-gate.spec.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/smartvideo-native-gate.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -14,6 +14,7 @@
+ import { PostsService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service';
+ import { inngest } from '@postmill-ai/nestjs-libraries/inngest/inngest.client';
+ import { SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS } from '@postmill-ai/nestjs-libraries/smartvideo/native-providers';
++import { classificationOf, enabledNativeProviderIds } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
+ 
+ const registered = (env: Record<string, string | undefined> = {}) => {
+   const saved = process.env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS;
+@@ -30,39 +31,48 @@
+ const socialIds = (r: Array<{ domain: string; id: string }>) => r.filter((x) => x.domain === 'social').map((x) => x.id).sort();
+ const allSocial = providerModules.filter((m: any) => m.manifest.domain === 'social').map((m: any) => m.manifest.providerId as string);
+ 
+-describe('PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers', () => {
++describe('PUB-02 / patches 0021, 0022 registration: the classification table decides what is registered', () => {
+   afterEach(() => { delete process.env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS; });
++  const ENABLED = [...enabledNativeProviderIds()].sort();
+ 
+-  it('the native list is exactly ["bluesky","telegram"] and lives in code', () => {
+-    expect([...SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS]).toEqual(['bluesky', 'telegram']);
++  it('the native list is derived from the table, lives in code and is frozen', () => {
++    expect([...SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS].sort()).toEqual(ENABLED);
+     expect(Object.isFrozen(SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS)).toBe(true);
++    // Bluesky and Telegram keep working exactly as before (patches 0009, 0021).
++    expect(ENABLED).toEqual(expect.arrayContaining(['bluesky', 'telegram']));
+   });
+ 
+-  it('with the env allow-list unset, bluesky and telegram are the ONLY social providers registered', () => {
+-    expect(socialIds(registered())).toEqual(['bluesky', 'telegram']);
++  it('with the env allow-list unset, exactly the table\'s enabled providers are registered', () => {
++    expect(socialIds(registered())).toEqual(ENABLED);
+   });
+ 
+-  it('every other social provider id in providers.generated.ts is NOT registered (X, Mastodon, PeerTube, ...)', () => {
++  it('every other social provider id in providers.generated.ts is NOT registered (X, PeerTube, Misskey, WordPress, ...)', () => {
+     expect(allSocial.length).toBeGreaterThan(30);
+     const got = new Set(socialIds(registered()));
+-    const others = allSocial.filter((id) => id !== 'bluesky' && id !== 'telegram');
++    const others = allSocial.filter((id) => !ENABLED.includes(id));
+     expect(others.length).toBeGreaterThan(30);
+     for (const id of others) expect(got.has(id), id).toBe(false);
+-    for (const id of ['x', 'mastodon', 'peertube', 'discord', 'reddit', 'matrix', 'youtube', 'tiktok', 'instagram', 'facebook', 'linkedin', 'threads', 'pinterest']) {
++    for (const id of ['x', 'peertube', 'misskey', 'wordpress', 'discord', 'reddit', 'matrix', 'youtube', 'tiktok', 'instagram', 'facebook', 'linkedin', 'threads', 'pinterest']) {
+       if (allSocial.includes(id)) expect(got.has(id), id).toBe(false);
+     }
+   });
+ 
++  it('the table classifies every provider module in providers.generated.ts', () => {
++    for (const id of allSocial) expect(classificationOf(id), id).toBeTruthy();
++  });
++
+   it('muapi-* ids are not providers at all (they are synced rows that stay unresolvable)', () => {
+     expect(allSocial.filter((id) => id.startsWith('muapi'))).toEqual([]);
+     expect(socialIds(registered()).some((id) => id.startsWith('muapi'))).toBe(false);
+   });
+ 
+-  it('the env allow-list keeps working exactly as before (it can add, never remove the native provider)', () => {
+-    expect(socialIds(registered({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'mastodon' }))).toEqual(['bluesky', 'mastodon', 'telegram'].filter((x) => x === 'bluesky' || x === 'telegram' || allSocial.includes(x)).sort());
+-    expect(socialIds(registered({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'telegram' }))).toEqual(['bluesky', 'telegram']);
+-    expect(socialIds(registered({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: '' }))).toEqual(['bluesky', 'telegram']);
+-    expect(socialIds(registered({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: ' , ,' }))).toEqual(['bluesky', 'telegram']);
++  it('the env allow-list can only NARROW: it never adds a provider and never registers one the table does not enable', () => {
++    expect(socialIds(registered({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'peertube' }))).toEqual([]);
++    expect(socialIds(registered({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'telegram,peertube,x,misskey' }))).toEqual(['telegram']);
++    expect(socialIds(registered({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'telegram' }))).toEqual(['telegram']);
++    expect(socialIds(registered({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: ENABLED.join(',') }))).toEqual(ENABLED);
++    expect(socialIds(registered({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: '' }))).toEqual(ENABLED);
++    expect(socialIds(registered({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: ' , ,' }))).toEqual(ENABLED);
+   });
+ 
+   it('non-social domains are unaffected by the gate', () => {
+@@ -183,6 +193,12 @@
+     ].filter(Boolean));
+   });
+ 
++  it('the spec-only approved-context helper is imported by spec files and nothing else', () => {
++    const all = [...walk(join(root, 'libraries')), ...walk(join(root, 'apps'))].map((f) => relative(root, f));
++    const importers = all.filter((f) => /approved-native\.testkit/.test(readFileSync(join(root, f), 'utf8')) && !/approved-native\.testkit\.ts$/.test(f));
++    expect(importers).toEqual([]);
++  });
++
+   it('the route is behind the cookie session, CSRF and RBAC', () => {
+     const ctl = readFileSync(join(root, 'apps/backend/src/api/routes/smartvideo-publish.controller.ts'), 'utf8');
+     // publish preview + now (patch 0009), reply preview + now (patch 0021)
+diff -ruN a/apps/backend/src/smartvideo-shared-gate.spec.ts b/apps/backend/src/smartvideo-shared-gate.spec.ts
+--- a/apps/backend/src/smartvideo-shared-gate.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/smartvideo-shared-gate.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,70 @@
++// Patch 0022: for EVERY provider the classification table enables, the real adapter classes (from providers.generated.ts) refuse each
++// write outside an approved Publish Now for that provider, and send nothing. No provider name appears in an assertion: the loop is the table.
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++
++vi.mock('@postmill-ai/nestjs-libraries/inngest/inngest.client', () => ({
++  inngest: { send: vi.fn(), createFunction: vi.fn((opts: any, handler: any) => ({ opts, handler })) },
++  isInngestEnabled: () => true,
++}));
++
++import { providerModules } from './providers.generated';
++import { NativePublishNotApprovedError, runWithApprovedNativePublish, setSocialFetchPorts } from '@postmill-ai/provider-kernel';
++import { enabledNativeProviderIds } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
++
++const ENABLED = [...enabledNativeProviderIds()];
++const net = { calls: [] as string[] };
++const spy = () => vi.fn(async (...a: any[]) => { net.calls.push(String(a[0])); throw new Error('network must not be reached'); });
++
++const providerOf = (id: string): any => {
++  const mod: any = providerModules.find((m: any) => m.manifest.domain === 'social' && m.manifest.providerId === id);
++  if (!mod) throw new Error(`no module for ${id}`);
++  return mod.create({} as any).rawProvider;
++};
++
++const WRITES: Array<[string, (p: any) => Promise<unknown>]> = [
++  ['post', (p) => p.post('acct', 'tok', [{ id: 'p', message: 'hi', settings: {}, media: [] }], { id: 'int-1', internalId: 'acct', customInstanceDetails: '' }, { instanceUrl: 'https://mastodon.example', client_id: 'x', client_secret: 'y' })],
++  ['comment', (p) => p.comment('acct', 'post-1', undefined, 'tok', [{ id: 'c', message: 'hi', settings: {}, media: [] }], { id: 'int-1' }, { instanceUrl: 'https://mastodon.example' })],
++  ['replyToComment', (p) => p.replyToComment('acct', 'tok', 'post-1', '123', 'hi', { id: 'int-1' }, { instanceUrl: 'https://mastodon.example' })],
++  ['likeComment', (p) => p.likeComment('acct', 'tok', 'post-1', '123', true, { id: 'int-1' }, { instanceUrl: 'https://mastodon.example' })],
++  ['deletePost', (p) => p.deletePost('acct', 'tok', { releaseId: '123' }, { id: 'int-1' }, { instanceUrl: 'https://mastodon.example' })],
++];
++
++beforeEach(() => {
++  net.calls.length = 0;
++  const s = spy();
++  setSocialFetchPorts({ safeFetch: s as any, undiciFetch: s as any, ssrfSafeDispatcher: undefined, getVpnDispatcher: () => undefined, isSafePublicHttpsUrl: async () => true, RefreshTokenError: class extends Error {} as any, BadBodyError: class extends Error {} as any, timer: async () => undefined, sharp: undefined as any, readOrFetch: async () => Buffer.from('') } as any);
++  globalThis.fetch = s as any;
++});
++
++describe.each(ENABLED)('shared gate, real adapter: %s', (id) => {
++  for (const [method, call] of WRITES) {
++    it(`${method} outside an approved context is refused before anything is sent`, async () => {
++      const p = providerOf(id);
++      if (typeof p[method] !== 'function') return; // an operation the provider does not implement cannot be reached
++      await expect(call(p)).rejects.toBeInstanceOf(NativePublishNotApprovedError);
++      expect(net.calls).toEqual([]);
++    });
++
++    it(`${method} inside an approved context of ANOTHER provider or ANOTHER operation is refused`, async () => {
++      const p = providerOf(id);
++      if (typeof p[method] !== 'function') return;
++      const op = method === 'post' ? 'post' : method === 'comment' ? 'comment' : method === 'replyToComment' ? 'reply' : method === 'likeComment' ? 'like' : 'delete';
++      const otherOp = op === 'post' ? 'delete' : 'post';
++      for (const ctx of [
++        { provider: 'someone-else', operation: op },
++        { provider: id, operation: otherOp },
++      ]) {
++        await expect(runWithApprovedNativePublish({ ...ctx, postId: 'p', integrationId: 'int-1', approvalId: 'a' } as any, () => call(p))).rejects.toBeInstanceOf(NativePublishNotApprovedError);
++      }
++      expect(net.calls).toEqual([]);
++    });
++  }
++
++  it('post inside an approval for a DIFFERENT connected account is refused', async () => {
++    const p = providerOf(id);
++    await expect(
++      runWithApprovedNativePublish({ provider: id, operation: 'post', postId: 'p', integrationId: 'another-account', approvalId: 'a' }, () => WRITES[0][1](p))
++    ).rejects.toThrow(/approv/i); // each adapter words its own refusal (Telegram has a stricter, account-specific one)
++    expect(net.calls).toEqual([]);
++  });
++});
+diff -ruN a/apps/frontend/src/components/composer/manage.modal.tsx b/apps/frontend/src/components/composer/manage.modal.tsx
+--- a/apps/frontend/src/components/composer/manage.modal.tsx	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/composer/manage.modal.tsx	2026-01-01 00:00:00.000000000 +0000
+@@ -63,6 +63,7 @@
+   isNativePublishIdentifier,
+   useNativePublishNow,
+ } from '@postmill-ai/frontend/components/smartvideo/native-publish/use-native-publish-now';
++import { classificationOf } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
+ import { OverflowTabs } from '@postmill-ai/frontend/components/ui/overflow-tabs';
+ import { KebabMenu } from '@postmill-ai/frontend/components/ui/kebab-menu';
+ import { BestTimePicker } from '@postmill-ai/frontend/components/launches/helpers/best-time.picker';
+@@ -1215,13 +1216,21 @@
+               )
+             : [];
+         for (const target of nativeTargets) {
+-          // Telegram (patch 0021) has its own keys; Bluesky keeps the keys patch 0009 shipped.
+-          const isTelegram = integrationById(target.integration)?.integration?.identifier === 'telegram';
+-          const outcome = await publishNative(target.postId, isTelegram ? 'Telegram' : 'Bluesky');
++          // Telegram (patch 0021) and Bluesky (patch 0009) keep the keys they shipped; every other native provider the classification
++          // table enables (patch 0022) uses the generic keys with its label from the table.
++          const nativeId = integrationById(target.integration)?.integration?.identifier;
++          const isTelegram = nativeId === 'telegram';
++          const isBluesky = nativeId === 'bluesky';
++          const providerLabel = classificationOf(nativeId)?.label ?? 'this channel';
++          const outcome = await publishNative(target.postId, providerLabel);
+           if (outcome.state === 'published') {
+             // The calendar shows the release URL; the toaster HTML-escapes text, so a URL in it would read "https:&#x2F;&#x2F;...".
+             toaster.show(
+-              isTelegram ? t('published_to_telegram', 'Published to Telegram') : t('published_to_bluesky', 'Published to Bluesky'),
++              isTelegram
++                ? t('published_to_telegram', 'Published to Telegram')
++                : isBluesky
++                  ? t('published_to_bluesky', 'Published to Bluesky')
++                  : t('published_to_native', 'Published to {{provider}}', { provider: providerLabel }),
+               'success'
+             );
+           } else if (outcome.state === 'declined') {
+@@ -1231,10 +1240,15 @@
+                     'telegram_publish_declined',
+                     'Not published: you did not approve it. The post stays in your calendar as a planning item.'
+                   )
+-                : t(
+-                    'bluesky_publish_declined',
+-                    'Not published: you did not approve it. The post stays in your calendar as a planning item.'
+-                  ),
++                : isBluesky
++                  ? t(
++                      'bluesky_publish_declined',
++                      'Not published: you did not approve it. The post stays in your calendar as a planning item.'
++                    )
++                  : t(
++                      'native_publish_declined',
++                      'Not published: you did not approve it. The post stays in your calendar as a planning item.'
++                    ),
+               'warning'
+             );
+           } else {
+@@ -1245,9 +1259,13 @@
+                   ? t('telegram_not_published', 'Not published. The post stays in your calendar. {{reason}}', {
+                       reason: outcome.message,
+                     })
+-                  : t('bluesky_not_published', 'Not published. The post stays in your calendar. {{reason}}', {
+-                      reason: outcome.message,
+-                    }),
++                  : isBluesky
++                    ? t('bluesky_not_published', 'Not published. The post stays in your calendar. {{reason}}', {
++                        reason: outcome.message,
++                      })
++                    : t('native_not_published', 'Not published. The post stays in your calendar. {{reason}}', {
++                        reason: outcome.message,
++                      }),
+               'warning'
+             );
+           }
+diff -ruN a/apps/frontend/src/components/launches/add.provider.component.tsx b/apps/frontend/src/components/launches/add.provider.component.tsx
+--- a/apps/frontend/src/components/launches/add.provider.component.tsx	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/add.provider.component.tsx	2026-01-01 00:00:00.000000000 +0000
+@@ -25,6 +25,7 @@
+   canConnectFromAddChannel,
+   canInviteFromAddChannel,
+   getSettingsOnlyChannels,
++  filterOfferedChannels,
+   needsOwnBotBeforeConnect,
+ } from '@postmill-ai/frontend/components/launches/helpers/add-channel-visibility';
+ 
+@@ -66,6 +67,8 @@
+           update={update}
+           campaignId={campaignId}
+           {...data}
++          // SmartSocial (patch 0022): only providers the classification table enables are offered.
++          social={filterOfferedChannels(Array.isArray(data?.social) ? data.social : [])}
+         />
+       ),
+     });
+diff -ruN a/apps/frontend/src/components/launches/helpers/add-channel-visibility.spec.ts b/apps/frontend/src/components/launches/helpers/add-channel-visibility.spec.ts
+--- a/apps/frontend/src/components/launches/helpers/add-channel-visibility.spec.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/helpers/add-channel-visibility.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -5,8 +5,11 @@
+   canInviteFromAddChannel,
+   getSettingsOnlyChannels,
+   needsOwnBotBeforeConnect,
++  isOfferedInAddChannel,
++  filterOfferedChannels,
+   type AddChannelProvider,
+ } from './add-channel-visibility';
++import { PROVIDER_CLASSIFICATION, enabledNativeProviderIds } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
+ 
+ const provider = (
+   overrides: Partial<AddChannelProvider> & Pick<AddChannelProvider, 'identifier'>
+@@ -90,3 +93,21 @@
+     expect(needsOwnBotBeforeConnect('line', undefined)).toBe(false);
+   });
+ });
++
++// Patch 0022: Add Channel offers only what the classification table enables for the native route.
++describe('isOfferedInAddChannel / filterOfferedChannels (classification table)', () => {
++  it('offers exactly the enabled native providers', () => {
++    const offered = PROVIDER_CLASSIFICATION.filter((e) => isOfferedInAddChannel(e.id)).map((e) => e.id);
++    expect(offered).toEqual(PROVIDER_CLASSIFICATION.filter((e) => e.route === 'native' && e.verdict === 'enabled').map((e) => e.id));
++    expect(offered).toEqual(expect.arrayContaining(['bluesky', 'telegram']));
++  });
++  it('does not offer a MuAPI platform, a blocked, unsupported or pending provider, or an unknown id', () => {
++    for (const id of ['x', 'youtube', 'discord', 'peertube', 'lemmy', 'skool', 'nostr', 'misskey', 'wordpress', 'nope', '', undefined, null]) {
++      expect(isOfferedInAddChannel(id as any), String(id)).toBe(false);
++    }
++  });
++  it('filters a catalog down to the offered providers and keeps their order', () => {
++    const catalog = PROVIDER_CLASSIFICATION.map((e) => ({ identifier: e.id, name: e.label }));
++    expect(filterOfferedChannels(catalog).map((p) => p.identifier)).toEqual(enabledNativeProviderIds() as string[]);
++  });
++});
+diff -ruN a/apps/frontend/src/components/launches/helpers/add-channel-visibility.ts b/apps/frontend/src/components/launches/helpers/add-channel-visibility.ts
+--- a/apps/frontend/src/components/launches/helpers/add-channel-visibility.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/helpers/add-channel-visibility.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -1,3 +1,5 @@
++import { classificationOf } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
++
+ export type AddChannelProvider = {
+   identifier: string;
+   name: string;
+@@ -46,3 +48,16 @@
+   identifier: string,
+   savedConfigs: ReadonlyArray<unknown> | undefined
+ ): boolean => identifier === 'telegram' && !(savedConfigs && savedConfigs.length > 0);
++
++/**
++ * SmartSocial (patch 0022): Add Channel lists ONLY providers the classification table enables for the native route. A provider the
++ * backend never registers is not offered; the check here is the same table, so a stale catalog or a hand-built list cannot show one.
++ * MuAPI platforms connect in the host app, never here.
++ */
++export const isOfferedInAddChannel = (identifier: string | undefined | null): boolean => {
++  const entry = classificationOf(identifier);
++  return !!entry && entry.route === 'native' && entry.verdict === 'enabled';
++};
++
++export const filterOfferedChannels = <T extends { identifier: string }>(providers: T[]): T[] =>
++  providers.filter((provider) => isOfferedInAddChannel(provider.identifier));
+diff -ruN a/apps/frontend/src/components/launches/post-detail/comment.composer.tsx b/apps/frontend/src/components/launches/post-detail/comment.composer.tsx
+--- a/apps/frontend/src/components/launches/post-detail/comment.composer.tsx	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/post-detail/comment.composer.tsx	2026-01-01 00:00:00.000000000 +0000
+@@ -7,6 +7,7 @@
+ import { SavedRepliesMenu } from '@postmill-ai/frontend/components/comments/saved-replies';
+ import type { RecoverableChannel } from '@postmill-ai/frontend/components/launches/helpers/use.post.recovery';
+ import { useNativeReplyNow } from '@postmill-ai/frontend/components/smartvideo/native-publish/use-native-publish-now';
++import { classificationOf } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
+ 
+ interface CommentComposerProps {
+   postId: string;
+@@ -210,9 +211,9 @@
+     setSending(true);
+     setError('');
+     setErrorCode(null);
+-    if (replyToCommentId && channel?.providerIdentifier === 'telegram') {
++    if (replyToCommentId && classificationOf(channel?.providerIdentifier)?.replyApproval) {
+       try {
+-        const outcome = await replyNative({ commentId: replyToCommentId, message: trimmedMessage }, 'Telegram');
++        const outcome = await replyNative({ commentId: replyToCommentId, message: trimmedMessage }, classificationOf(channel?.providerIdentifier)?.label ?? 'Telegram');
+         if (outcome.state === 'sent') {
+           setMessage('');
+           submittedMessageRef.current = null;
+diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts b/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts
+--- a/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/native-publish/use-native-publish-now.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -2,6 +2,7 @@
+ 
+ import { useCallback, useEffect, useRef } from 'react';
+ import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
++import { enabledNativeProviderIds } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
+ import { channelSyncHosts } from '@postmill-ai/frontend/components/smartvideo/channel-sync/smartvideo-channel-sync';
+ import { createNativePublishAsk } from '@postmill-ai/frontend/components/media-tools/designer/bulk-video/nativePublish';
+ import {
+@@ -12,8 +13,8 @@
+   type NativeReplyOutcome,
+ } from '@postmill-ai/frontend/components/smartvideo/native-publish/native-publish-now';
+ 
+-/** Only these providers publish through Postmill itself (everything else is planning-only here). Mirrors SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS. */
+-export const NATIVE_PUBLISH_IDENTIFIERS: readonly string[] = ['bluesky', 'telegram'];
++/** Only these providers publish through Postmill itself (everything else is planning-only here): the classification table's enabled native set (patch 0022). */
++export const NATIVE_PUBLISH_IDENTIFIERS: readonly string[] = enabledNativeProviderIds();
+ export const isNativePublishIdentifier = (identifier: string | undefined | null): boolean =>
+   !!identifier && NATIVE_PUBLISH_IDENTIFIERS.includes(identifier);
+ 
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -13,6 +13,7 @@
+ import { IntegrationService } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.service';
+ import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
+ import { isSmartVideoNativeProvider } from '@postmill-ai/nestjs-libraries/smartvideo/native-providers';
++import { classificationOf } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
+ import { ChannelEgressService } from '@postmill-ai/nestjs-libraries/vpn/channel-egress.service';
+ import { runWithVpnDispatcher } from '@postmill-ai/nestjs-libraries/vpn/vpn.context';
+ import { RefreshTokenError } from '@postmill-ai/nestjs-libraries/inngest/errors/refresh-token.error';
+@@ -358,7 +359,7 @@
+           : nativeRemoteDeleteBlocked
+             ? integration.providerIdentifier === 'telegram'
+               ? 'Deleting from Telegram is not available in SmartVideo. Delete the message in Telegram, then remove it here.'
+-              : 'Deleting from Bluesky is not available in SmartVideo. Delete the post on Bluesky, then remove it here.'
++              : `Deleting from ${classificationOf(integration.providerIdentifier)?.label ?? 'this channel'} is not available in SmartVideo. Delete the post on ${classificationOf(integration.providerIdentifier)?.label ?? 'the network'}, then remove it here.`
+             : recurring
+             ? 'Delete everywhere is unavailable for recurring series because earlier occurrences may still be online'
+             : legacyComment
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.shared.spec.ts b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.shared.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.shared.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.shared.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,55 @@
++// Patch 0022: remote delete of a PUBLISHED post is refused for EVERY provider the classification table enables (no approval covers a
++// delete), and so are mixed groups. Parametrized by the table; the provider's own deletePost is never called.
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++import { ConflictException } from '@nestjs/common';
++import { PostDeletionService } from './post-deletion.service';
++import { PROVIDER_CLASSIFICATION, enabledNativeProviderIds } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
++
++const integration = (providerIdentifier: string) => ({
++  id: 'integration-1', organizationId: 'org-1', providerIdentifier, providerVersion: 'v1', internalId: 'did:plc:abcdefghijklmnopqrstuvwx',
++  name: 'Me', token: 'secret-token', refreshToken: 'secret-refresh', providerConfigId: null, customInstanceDetails: 'encrypted', refreshNeeded: false, disabled: false, deletedAt: null,
++});
++const post = (providerIdentifier: string, over: Record<string, unknown> = {}) => ({
++  id: 'post-1', organizationId: 'org-1', integrationId: 'integration-1', integration: integration(providerIdentifier), parentPostId: null,
++  releaseId: 'at://did:plc:abcdefghijklmnopqrstuvwx/app.bsky.feed.post/3k', releaseURL: 'https://bsky.app/profile/x/post/3k', settings: '{}', state: 'PUBLISHED', deletedAt: null, ...over,
++});
++
++
++describe.each([...enabledNativeProviderIds()])('remote delete of a published %s post', (id) => {
++  let service: PostDeletionService;
++  let repo: any, posts: any, provider: any, manager: any, egress: any, audit: any, refresh: any;
++  beforeEach(() => {
++    vi.clearAllMocks();
++    provider = { deletePost: vi.fn().mockResolvedValue({ status: 'deleted' }) };
++    repo = { getPostsByGroupIncludingDeleted: vi.fn() };
++    posts = { deletePost: vi.fn().mockResolvedValue({ error: false }) };
++    manager = { getSocialIntegrationUnchecked: vi.fn().mockReturnValue(provider), requireClientInformation: vi.fn(), mergeExternalInstanceDetails: vi.fn() };
++    egress = { resolve: vi.fn().mockResolvedValue(undefined) };
++    audit = { record: vi.fn().mockResolvedValue(undefined) };
++    refresh = { refresh: vi.fn() };
++    service = new PostDeletionService(repo, posts, manager, refresh, { disconnectChannel: vi.fn() } as any, egress, audit);
++  });
++
++  it('is reported unavailable, naming the network, and the provider is never asked', async () => {
++    repo.getPostsByGroupIncludingDeleted.mockResolvedValue([post(id)]);
++    const r = await service.getCapabilities('org-1', 'group-1');
++    expect(provider.deletePost).not.toHaveBeenCalled();
++    expect(r.canDelete).toBe(false);
++    expect(r.channels[0]).toMatchObject({ providerIdentifier: id, supported: false, releaseCount: 1 });
++    expect(r.channels[0].reason).toMatch(/not available in SmartVideo/i);
++    expect(r.channels[0].reason).toContain(id === 'telegram' ? 'Telegram' : PROVIDER_CLASSIFICATION.find((e) => e.id === id)!.label);
++  });
++
++  it('deleteRemote refuses with REMOTE_DELETE_UNSUPPORTED, alone or in a mixed group, with no provider call and no local delete', async () => {
++    for (const rows of [[post(id)], [post(id), post('x', { id: 'post-2', integrationId: 'integration-2', integration: { ...integration('x'), id: 'integration-2' } })]]) {
++      repo.getPostsByGroupIncludingDeleted.mockResolvedValue(rows);
++      const err = await service.deleteRemote('org-1', 'group-1', 'user-1').then(() => null, (e) => e);
++      expect(err).toBeInstanceOf(ConflictException);
++      expect(err.getResponse()).toMatchObject({ code: 'REMOTE_DELETE_UNSUPPORTED' });
++    }
++    expect(provider.deletePost).not.toHaveBeenCalled();
++    expect(egress.resolve).not.toHaveBeenCalled();
++    expect(refresh.refresh).not.toHaveBeenCalled();
++    expect(posts.deletePost).not.toHaveBeenCalled();
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/integrations/integration.manager.ts b/libraries/nestjs-libraries/src/integrations/integration.manager.ts
+--- a/libraries/nestjs-libraries/src/integrations/integration.manager.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/integrations/integration.manager.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -27,6 +27,7 @@
+   isEnvEnabled,
+ } from '@postmill-ai/nestjs-libraries/integrations/channel-env-credentials';
+ import { isSmartVideoNativeProvider } from '@postmill-ai/nestjs-libraries/smartvideo/native-providers';
++import { describeProviderCapability } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
+ import { IntegrationRepository } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.repository';
+ import { CommsConfigRepository } from '@postmill-ai/nestjs-libraries/comms/comms-config.repository';
+ import { RefreshIntegrationService } from '@postmill-ai/nestjs-libraries/integrations/refresh.integration.service';
+@@ -222,6 +223,8 @@
+                 provider: p,
+               }),
+               toolTip: p.toolTip,
++              // SMARTVIDEO (patch 0022): the one capability description (route, auth, media, replies) read from the classification table.
++              smartvideo: describeProviderCapability(p.identifier),
+               editor: p.editor,
+               isExternal: !!p.externalUrl,
+               isWeb3: !!p.isWeb3,
+@@ -681,6 +684,8 @@
+               refreshNeeded: p.refreshNeeded,
+               commentsRefreshNeeded: p.commentsRefreshNeeded,
+               isCustomFields: !!findIntegration.customFields,
++              // SMARTVIDEO (patch 0022): same capability view, with this account's connection status.
++              smartvideo: describeProviderCapability(p.providerIdentifier, p),
+               ...(findIntegration.customFields
+                 ? { customFields: await findIntegration.customFields() }
+                 : {}),
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/agent-publishing-rules.ts b/libraries/nestjs-libraries/src/smartvideo/agent-publishing-rules.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/agent-publishing-rules.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/agent-publishing-rules.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -1,21 +1,27 @@
++import { PROVIDER_CLASSIFICATION } from './providerClassification';
++
+ /**
+  * SMARTVIDEO AGENT PUBLISHING RULES (carried patch 0016).
+  *
+  * Upstream's agent instructions say the agent can "schedule" and publish posts. On SmartSocial that is not true: calendar dates are
+  * planning only, no timer, workflow, queue or agent tool publishes anything (patch 0001 removes every publishing workflow and the
+- * scheduled-post tools only place a post on the calendar), and the native publish paths (Bluesky and Telegram) are the explicit, host-signed,
++ * scheduled-post tools only place a post on the calendar), and the native publish paths (the providers the classification table enables: Bluesky, Telegram and the Mastodon family) are the explicit, host-signed,
+  * single-use approval flow of patch 0009 (and patch 0021 for Telegram) (`POST /smartvideo/publish/now`). The gate already refuses everything else; this text makes the
+  * model say the same thing to the user.
+  *
+  * The block is APPENDED to the end of the supervisor, flat and four specialist instruction texts and never edits what upstream wrote, so
+  * `instructions(text) === upstream text + SMARTVIDEO_PUBLISHING_RULES` is exactly checkable. It is unconditional in the patched tree: the
+  * publish gate itself has no switch to follow (the Inngest allow-list of patch 0001 and the approval check of patch 0009 are always on).
+- * It deliberately names no environment variable, host URL, key or provider other than Bluesky, Telegram and MuAPI.
++ * It deliberately names no environment variable, host URL or key; the only providers it names are the table's enabled native ones and MuAPI.
+  */
++/** Labels of the providers the classification table enables for the approved native route ("Bluesky, Telegram and Mastodon"). */
++const NATIVE_LABELS = PROVIDER_CLASSIFICATION.filter((e) => e.route === 'native' && e.verdict === 'enabled').map((e) => e.label);
++const NATIVE_LABEL_LIST = NATIVE_LABELS.length > 1 ? `${NATIVE_LABELS.slice(0, -1).join(', ')} or ${NATIVE_LABELS[NATIVE_LABELS.length - 1]}` : NATIVE_LABELS.join('');
++
+ export const SMARTVIDEO_PUBLISHING_RULES = `
+ SmartSocial publishing rules (these replace anything above that says posts are scheduled, published automatically, or published at a set time):
+ - Calendar dates and times are planning only. A post placed on the calendar for a date is a planning item; it is NOT published at that date or time.
+ - Nothing is published automatically. No schedule, repeat, autopost, RSS or queue publishes a post, and no tool you have publishes one.
+-- A post is published only through the explicit approval flow. For a connected Bluesky or Telegram account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.
++- A post is published only through the explicit approval flow. For a connected ${NATIVE_LABEL_LIST} account the user presses Publish now on the post and confirms it in the SmartSocial publish confirmation. A reply to a Telegram comment is sent only the same way, by the user, from the post page; you cannot send it. Other networks are published only through the host app's MuAPI flow, when the host app provides it.
+ - Never tell the user a post "was scheduled to go out", "will be published at" a time, or "was published" unless a tool result shows that it was published. Say it was added to the calendar for planning and, when they want it live, point them to that approval flow.
+ `;
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/native-providers.ts b/libraries/nestjs-libraries/src/smartvideo/native-providers.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/native-providers.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/native-providers.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -1,27 +1,28 @@
++import { enabledNativeProviderIds, registerableSocialProviderIds } from './providerClassification';
++
+ /**
+- * SMARTVIDEO NATIVE SOCIAL PROVIDERS (patch 0009, PUB-02).
++ * SMARTVIDEO NATIVE SOCIAL PROVIDERS (patches 0009, 0021, 0022; PUB-02).
+  *
+- * Social providers that publish through Postmill itself and need NO developer application registered by SmartVideo
+- * (the customer signs in with their own credentials). Exactly two today: Bluesky (handle + app password) and Telegram (the customer's own
+- * bot token, patch 0021; the platform TELEGRAM_TOKEN is never used).
++ * Social providers that publish through Postmill itself and need NO developer application registered by SmartVideo (the customer
++ * signs in with their own credentials). Since patch 0022 this list is DERIVED from the one classification table
++ * (`providerClassification.ts`: every entry whose route is `native` and whose verdict is `enabled`). It is still frozen at module load,
++ * still exported under this name and shape, and still CODE, not configuration: nothing in the environment can add to it.
+  *
+- * This list is CODE, not configuration: adding a provider here is a reviewed change, and nothing in the environment can add to it.
+- * Everything else (X, Mastodon, PeerTube, ...) stays unregistered, and YouTube/TikTok/Instagram/Facebook/LinkedIn/X/
+- * Threads/Pinterest publish through MuAPI (`muapi-<platform>` rows), never through a native Postmill provider.
++ * YouTube/TikTok/Instagram/Facebook/LinkedIn/X/Threads/Pinterest publish through MuAPI (`muapi-<platform>` rows), never through a
++ * native Postmill provider.
+  *
+  * Being listed here does NOT allow publishing. Every post a native provider makes goes through SmartVideoNativePublishService, which
+  * needs a host-signed, single-use, content-bound Publish Now approval (see smartvideo/publish/).
+  */
+-export const SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS: readonly string[] = Object.freeze(['bluesky', 'telegram']);
++export const SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS: readonly string[] = Object.freeze([...enabledNativeProviderIds()]);
+ 
+ export const isSmartVideoNativeProvider = (providerId: unknown): boolean =>
+   typeof providerId === 'string' && SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS.includes(providerId);
+ 
+-/** Same allow-list the original gate (patch 0001) reads: SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS, plus the native providers above. */
++/**
++ * The gate patch 0001 reads, with the semantics of patch 0022: SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS can only NARROW. Empty (the
++ * default) registers every provider the table enables; a non-empty value registers the intersection of that list and the table's
++ * enabled set. An id that is not enabled in the table is ignored whatever the environment says.
++ */
+ export const isSocialProviderRegisterable = (providerId: string, env: Record<string, string | undefined> = process.env): boolean =>
+-  isSmartVideoNativeProvider(providerId) ||
+-  (env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS ?? '')
+-    .split(',')
+-    .map((x) => x.trim())
+-    .filter(Boolean)
+-    .includes(providerId);
++  isSmartVideoNativeProvider(providerId) && registerableSocialProviderIds(env.SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS).includes(providerId);
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/providerClassification.spec.ts b/libraries/nestjs-libraries/src/smartvideo/providerClassification.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/providerClassification.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/providerClassification.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,164 @@
++// Patch 0022: the classification table against upstream's own metadata. Fails if an upstream social provider appears unclassified, if a
++// registered provider's metadata contradicts its entry, or if the table's invariants (what `enabled` may mean) are broken.
++import { describe, it, expect } from 'vitest';
++import { readdirSync, readFileSync, existsSync } from 'node:fs';
++import { join } from 'node:path';
++import { PROVIDER_CAPABILITIES } from '@postmill-ai/provider-kernel/domains/social-capabilities';
++import {
++  PROVIDER_CLASSIFICATION, classificationOf, connectionStatusOf, describeProviderCapability, enabledNativeProviderIds,
++  parseAllowedSocialProviders, registerableSocialProviderIds, verdictCounts, type ProviderClassification,
++} from './providerClassification';
++import { SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS, isSmartVideoNativeProvider, isSocialProviderRegisterable } from './native-providers';
++
++const providersDir = join(__dirname, '..', '..', '..', 'providers');
++const adapterOf = (id: string) => join(providersDir, id, 'src', 'v1', 'social.adapter.ts');
++const upstreamSocialIds = readdirSync(providersDir, { withFileTypes: true })
++  .filter((d) => d.isDirectory() && existsSync(adapterOf(d.name)))
++  .map((d) => d.name)
++  .sort();
++const MUAPI = ['facebook', 'instagram', 'linkedin', 'pinterest', 'threads', 'tiktok', 'x', 'youtube'];
++
++describe('every upstream social module is classified exactly once', () => {
++  it('has an entry for each of the upstream social modules and no entry for anything else', () => {
++    expect(upstreamSocialIds.length).toBe(45);
++    expect(PROVIDER_CLASSIFICATION.map((e) => e.id).sort()).toEqual(upstreamSocialIds);
++    expect(new Set(PROVIDER_CLASSIFICATION.map((e) => e.id)).size).toBe(PROVIDER_CLASSIFICATION.length);
++  });
++  it('is frozen, entry by entry', () => {
++    expect(Object.isFrozen(PROVIDER_CLASSIFICATION)).toBe(true);
++    for (const e of PROVIDER_CLASSIFICATION) expect(Object.isFrozen(e), e.id).toBe(true);
++    expect(() => { (PROVIDER_CLASSIFICATION as any).push({}); }).toThrow();
++    expect(() => { (PROVIDER_CLASSIFICATION[0] as any).verdict = 'enabled'; }).toThrow();
++  });
++  it('counts per verdict are pinned (a change is a reviewed change)', () => {
++    const c = verdictCounts();
++    expect(c.enabled + c['eligible-pending-tests'] + c.blocked + c.unsupported).toBe(45);
++    expect(c.blocked).toBe(22);
++    expect(c.unsupported).toBe(7);
++  });
++});
++
++describe.each(PROVIDER_CLASSIFICATION.map((e) => [e.id, e] as const))('%s agrees with upstream metadata', (id, e: ProviderClassification) => {
++  const src = readFileSync(adapterOf(id), 'utf8');
++  const cap = (PROVIDER_CAPABILITIES as Record<string, any>)[id];
++
++  it('declares the same authType', () => {
++    expect(src.match(/authType:\s*'(oauth1|oauth2|token|direct)'/)?.[1]).toBe(e.auth);
++  });
++  it('declares the same media capabilities', () => {
++    expect(cap, `${id} has no upstream capability row`).toBeTruthy();
++    expect(e.video).toBe(!!cap.video);
++    expect(e.maxMedia).toBe(cap.maxMedia);
++    expect(e.image).toBe(cap.maxMedia > 0);
++    expect(e.comments).toBe(!!cap.comments);
++  });
++  it('has the literal text limit the adapter returns (null when the limit comes from the instance or account)', () => {
++    const literal = /\n\s*(?:override\s+)?maxLength\(\)[^{\n]*\{(?:\s|\/\/[^\n]*\n)*return\s+([0-9_]+)\s*;?/.exec(src)?.[1]?.replace(/_/g, '');
++    expect(e.maxLength).toBe(literal === undefined ? null : Number(literal));
++  });
++  it('is internally consistent', () => {
++    expect(e.reason.length).toBeGreaterThan(20);
++    if (e.auth === 'oauth1' || e.auth === 'oauth2') expect(e.devApp, 'an OAuth provider needs a developer app').toBe(true);
++    if (e.instanceUrl) expect(/externalUrl|customFields|instance|site|server|url/i.test(src), 'instance URL provider must take a customer URL').toBe(true);
++    if (e.route === 'muapi') { expect(MUAPI).toContain(e.id); expect(e.verdict).toBe('blocked'); }
++    if (e.verdict === 'enabled') {
++      expect(e.route).toBe('native');
++      expect(e.devApp).toBe(false);
++      expect(e.rule).toBe('');
++      expect(e.auth === 'direct' || e.auth === 'token').toBe(true);
++    } else {
++      expect(e.rule, 'a verdict other than enabled names the rule that decides it').not.toBe('');
++    }
++    if (e.verdict === 'blocked') expect(e.devApp).toBe(true);
++    if (e.verdict === 'unsupported') expect(['b', 'c', 'e']).toContain(e.rule);
++  });
++});
++
++describe('the MuAPI eight are exactly the table\'s muapi rows, and never native', () => {
++  it('lists the eight platforms', () => {
++    expect(PROVIDER_CLASSIFICATION.filter((e) => e.route === 'muapi').map((e) => e.id).sort()).toEqual(MUAPI);
++  });
++  it('no muapi platform is ever in the native list', () => {
++    for (const id of MUAPI) expect(isSmartVideoNativeProvider(id), id).toBe(false);
++  });
++});
++
++describe('enabled providers: the adapter (or its shared base) refuses every write outside an approved context', () => {
++  const baseOf = (src: string): string => {
++    const m = /extends\s+(MastodonProvider|MastodonProviderBase|MastodonFamilyBase|MisskeyFamilyBase|SocialAbstract)\b/.exec(src);
++    if (!m || m[1] === 'SocialAbstract') return '';
++    const file = m[1].startsWith('Misskey') ? 'misskey-base.ts' : 'mastodon-base.ts';
++    return readFileSync(join(providersDir, 'kernel', 'src', 'domains', 'social-families', file), 'utf8');
++  };
++  it.each(enabledNativeProviderIds().map((id) => [id]))('%s', (id) => {
++    const src = readFileSync(adapterOf(id), 'utf8');
++    const all = src + '\n' + baseOf(src);
++    for (const op of ['post', 'comment', 'reply', 'like', 'delete']) {
++      // An operation the provider does not implement at all (Telegram has no like) cannot be reached, so it needs no check.
++      if (op === 'like' && !/likeComment/.test(all)) continue;
++      expect(all, `${id} ${op}`).toMatch(new RegExp(`requireApprovedNativePublish\\((?:'${id}'|this\\.identifier),\\s*'${op}'\\)`));
++    }
++  });
++});
++
++describe('deployment narrowing (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS can never widen)', () => {
++  const enabled = [...enabledNativeProviderIds()];
++  it('empty, blank and separator-only values mean the table\'s enabled set', () => {
++    for (const v of [undefined, null, '', '  ', ' , ,', ',']) expect([...registerableSocialProviderIds(v)]).toEqual(enabled);
++  });
++  it('a non-empty value is the intersection with the table, in table order', () => {
++    expect([...registerableSocialProviderIds('telegram')]).toEqual(['telegram']);
++    expect([...registerableSocialProviderIds(' telegram , bluesky ')]).toEqual(enabled.filter((x) => x === 'telegram' || x === 'bluesky'));
++  });
++  it('an id the table does not enable is ignored, whatever the value says', () => {
++    for (const id of ['x', 'youtube', 'peertube', 'lemmy', 'nostr', 'skool', 'discord', 'misskey', 'wordpress', '__proto__', 'constructor', '*', 'all']) {
++      expect([...registerableSocialProviderIds(id)], id).toEqual([]);
++      expect([...registerableSocialProviderIds(`telegram,${id}`)], id).toEqual(['telegram']);
++      expect(isSocialProviderRegisterable(id, { SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: id }), id).toBe(false);
++    }
++  });
++  it('isSocialProviderRegisterable follows the same rule', () => {
++    for (const id of enabled) {
++      expect(isSocialProviderRegisterable(id, {})).toBe(true);
++      expect(isSocialProviderRegisterable(id, { SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: id })).toBe(true);
++      expect(isSocialProviderRegisterable(id, { SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'some-other' })).toBe(false);
++    }
++  });
++  it('the environment is never read for the native list itself', () => {
++    expect([...SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS]).toEqual(enabled);
++    expect(parseAllowedSocialProviders('a, b ,,c')).toEqual(['a', 'b', 'c']);
++  });
++});
++
++describe('describeProviderCapability: one description for the dialog, the composer, the agent tools and the host', () => {
++  it('returns null for an unknown id', () => {
++    for (const v of [undefined, null, 5, '', 'nope', {}]) expect(describeProviderCapability(v)).toBeNull();
++    expect(classificationOf('__proto__')).toBeUndefined();
++  });
++  it('native enabled providers are connectable and publish through the approved route', () => {
++    for (const id of enabledNativeProviderIds()) {
++      const v = describeProviderCapability(id)!;
++      expect(v).toMatchObject({ id, publishRoute: 'native-approved', connectable: true, needsDeveloperApp: false, verdict: 'enabled', connection: 'not_connected' });
++      expect(v.media.text).toBe(true);
++    }
++  });
++  it('MuAPI platforms publish through muapi and are not connectable here; everything else is not publishable', () => {
++    for (const id of MUAPI) expect(describeProviderCapability(id)).toMatchObject({ publishRoute: 'muapi', connectable: false });
++    for (const e of PROVIDER_CLASSIFICATION.filter((x) => x.route === 'native' && x.verdict !== 'enabled')) {
++      expect(describeProviderCapability(e.id), e.id).toMatchObject({ publishRoute: 'none', connectable: false, replies: false });
++    }
++  });
++  it('connection status comes from the channel row', () => {
++    expect(connectionStatusOf(undefined)).toBe('not_connected');
++    expect(connectionStatusOf({ deletedAt: new Date() })).toBe('not_connected');
++    expect(connectionStatusOf({})).toBe('connected');
++    expect(connectionStatusOf({ disabled: true })).toBe('disabled');
++    expect(connectionStatusOf({ refreshNeeded: true })).toBe('needs_reconnect');
++    expect(connectionStatusOf({ inBetweenSteps: true })).toBe('needs_reconnect');
++    expect(describeProviderCapability('bluesky', { refreshNeeded: true })!.connection).toBe('needs_reconnect');
++  });
++  it('replies are advertised only where the gate can approve a reply', () => {
++    expect(describeProviderCapability('telegram')!.replies).toBe(true);
++    expect(describeProviderCapability('bluesky')!.replies).toBe(false);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/providerClassification.ts b/libraries/nestjs-libraries/src/smartvideo/providerClassification.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/providerClassification.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/providerClassification.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,236 @@
++/**
++ * SMARTVIDEO PROVIDER CLASSIFICATION (patch 0022): the one table that decides which upstream social provider may publish, and how.
++ *
++ * Pure data and pure functions, NO imports, so the very same file is carried verbatim into the Postmill backend (this path) and mirrored
++ * for the SmartVideo host (services/postmill/muapi/src/providerClassification.ts). `muapi/test/nativePublishPatch.test.ts` fails if the
++ * two copies drift. Nothing here reads the environment, and nothing in the environment can add to it: this is CODE, a reviewed change.
++ *
++ * One entry for every one of the 45 upstream social modules (`libraries/providers/<id>/src/v1/social.adapter.ts`). A spec
++ * (`providerClassification.spec.ts`) fails if a module is missing or if upstream's own metadata (authType, capabilities, text limit)
++ * contradicts an entry, so a new upstream provider can never appear unclassified after an upgrade.
++ *
++ * `verdict` is the only switch:
++ *   enabled                 registered, connectable, publishes ONLY through SmartVideoNativePublishService with a host-signed approval.
++ *   eligible-pending-tests  passes the eligibility rules on paper; not enabled until its hardening and fake-server tests exist.
++ *   blocked                 needs a developer application (rule a) or MuAPI is the exclusive publisher.
++ *   unsupported             fails an eligibility rule (b, c) that no code change here fixes; `rule` and `reason` say which.
++ *
++ * Eligibility rules (all must hold): (a) customer connects with a token, app password, bot token, instance credentials or automatic app
++ * registration, with NO developer application registered by SmartVideo; (b) the credential is not an account password stored for reuse,
++ * not a session cookie, and the flow never needs 2FA disabled; (c) the network surface is a fixed host, or an instance/site URL that goes
++ * through the kernel SSRF-hardened path, proven by tests with hostile inputs; (d) every outward action (post, reply, comment, like,
++ * delete) is behind the server-verified approval or disabled; (e) tests run locally against a fake server.
++ */
++
++export type ProviderRoute = 'muapi' | 'native'
++export type ProviderAuthType = 'oauth1' | 'oauth2' | 'token' | 'direct'
++export type ProviderVerdict = 'enabled' | 'eligible-pending-tests' | 'blocked' | 'unsupported'
++/** Extra destination data that the approval hash must cover besides text, media and the account row. */
++export type ProviderApprovalTarget = 'none' | 'telegram-chat'
++
++export interface ProviderClassification {
++  /** Upstream provider id (directory name under libraries/providers). */
++  readonly id: string
++  readonly label: string
++  readonly route: ProviderRoute
++  /** Upstream `setupDescriptor.authType`. */
++  readonly auth: ProviderAuthType
++  /** What the customer types or pastes (human text). */
++  readonly credential: string
++  /** The network would need SmartVideo (or the customer) to register a developer application. */
++  readonly devApp: boolean
++  /** The customer types an instance / site / homeserver URL (SSRF surface, rule c). */
++  readonly instanceUrl: boolean
++  readonly image: boolean
++  readonly video: boolean
++  /** Upstream capability `maxMedia`. */
++  readonly maxMedia: number
++  /** The adapter's literal `maxLength()`, or null when the limit comes from the instance or the account. */
++  readonly maxLength: number | null
++  /** Upstream capability `comments` (comments/replies exist on the network). */
++  readonly comments: boolean
++  /** The shared gate can approve a reply to an inbound comment for this provider. */
++  readonly replyApproval: boolean
++  readonly approvalTarget: ProviderApprovalTarget
++  readonly verdict: ProviderVerdict
++  /** Eligibility rule(s) that decide the verdict, e.g. 'b' or 'a'; empty for `enabled`. */
++  readonly rule: string
++  readonly reason: string
++}
++
++type Draft = Partial<ProviderClassification> & Pick<ProviderClassification, 'id' | 'label' | 'auth' | 'credential' | 'maxMedia' | 'maxLength' | 'comments' | 'verdict' | 'reason'>
++
++const MUAPI_IDS = ['youtube', 'instagram', 'tiktok', 'facebook', 'linkedin', 'pinterest', 'threads', 'x'] as const
++
++const entry = (d: Draft): ProviderClassification =>
++  Object.freeze({
++    route: (MUAPI_IDS as readonly string[]).includes(d.id) ? 'muapi' : 'native',
++    devApp: false,
++    instanceUrl: false,
++    image: d.maxMedia > 0,
++    video: false,
++    replyApproval: false,
++    approvalTarget: 'none',
++    rule: '',
++    ...d,
++  } as ProviderClassification)
++
++const dev = (id: string, label: string, auth: ProviderAuthType, credential: string, caps: { maxMedia: number; video: boolean; comments: boolean; maxLength: number | null }, reason?: string): ProviderClassification =>
++  entry({
++    id, label, auth, credential, devApp: true, ...caps, verdict: 'blocked', rule: 'a',
++    reason: reason ?? `${label} needs an OAuth or developer application registered with the network (${credential}). SmartVideo registers none and the customer is not asked to.`,
++  })
++
++const muapi = (id: string, label: string, auth: ProviderAuthType, credential: string, caps: { maxMedia: number; video: boolean; comments: boolean; maxLength: number | null }): ProviderClassification =>
++  dev(id, label, auth, credential, caps, `${label} publishes through MuAPI only (route muapi). The upstream native provider needs a developer application (${credential}), so it is never registered.`)
++
++const MASTODON_FAMILY_REASON =
++  'Mastodon-API family: passes rules a and b (instance hostname, automatic app registration). The shared base (mastodon-base.ts) still has the upstream instance check, unscrubbed errors and no approval check on its writes; enabled by patch 0023 once hardened and proven against a local fake instance.'
++
++export const PROVIDER_CLASSIFICATION: readonly ProviderClassification[] = Object.freeze([
++  // ---- enabled (native route, behind the one approval gate) ----
++  entry({ id: 'bluesky', label: 'Bluesky', auth: 'direct', credential: 'handle + app password', maxMedia: 4, video: true, maxLength: 300, comments: true, verdict: 'enabled', reason: 'Fixed host (bsky.social), app password, approved-host fetch without redirects (patch 0009).' }),
++  entry({ id: 'telegram', label: 'Telegram', auth: 'token', credential: "the customer's own BotFather bot token, then /connect <word> in the channel", maxMedia: 10, video: true, maxLength: 4096, comments: true, replyApproval: true, approvalTarget: 'telegram-chat', verdict: 'enabled', reason: 'Fixed host (api.telegram.org), customer-owned bot, token scrubbed everywhere, local upload containment (patches 0020, 0021).' }),
++  entry({ id: 'mastodon', label: 'Mastodon', auth: 'direct', credential: 'instance hostname (automatic app registration)', instanceUrl: true, maxMedia: 4, video: true, maxLength: null, comments: true, verdict: 'eligible-pending-tests', rule: 'c,d,e', reason: MASTODON_FAMILY_REASON }),
++  entry({ id: 'gotosocial', label: 'GoToSocial', auth: 'direct', credential: 'instance hostname (automatic app registration)', instanceUrl: true, maxMedia: 4, video: true, maxLength: 5000, comments: true, verdict: 'eligible-pending-tests', rule: 'c,d,e', reason: MASTODON_FAMILY_REASON }),
++  entry({ id: 'akkoma', label: 'Akkoma', auth: 'direct', credential: 'instance hostname (automatic app registration)', instanceUrl: true, maxMedia: 4, video: true, maxLength: 5000, comments: true, verdict: 'eligible-pending-tests', rule: 'c,d,e', reason: MASTODON_FAMILY_REASON }),
++  entry({ id: 'friendica', label: 'Friendica', auth: 'direct', credential: 'instance hostname (automatic app registration)', instanceUrl: true, maxMedia: 4, video: true, maxLength: 5000, comments: true, verdict: 'eligible-pending-tests', rule: 'c,d,e', reason: MASTODON_FAMILY_REASON }),
++
++  // ---- eligible on paper, not enabled until hardened and tested (rules c-e) ----
++  entry({ id: 'misskey', label: 'Misskey', auth: 'direct', credential: 'instance hostname (MiAuth permission page, no app)', instanceUrl: true, maxMedia: 16, video: true, maxLength: null, comments: true, verdict: 'eligible-pending-tests', rule: 'c,d,e', reason: 'Passes rule a and b. The Misskey base (misskey-base.ts) still has the upstream instance check, unscrubbed errors and no approval check on its writes; it needs the same one-time shared-base hardening and a fake Misskey server before it can be enabled.' }),
++  entry({ id: 'sharkey', label: 'Sharkey', auth: 'direct', credential: 'instance hostname (MiAuth permission page, no app)', instanceUrl: true, maxMedia: 16, video: true, maxLength: null, comments: true, verdict: 'eligible-pending-tests', rule: 'c,d,e', reason: 'Same Misskey base as Misskey; enabled together with it once the shared base is hardened and tested.' }),
++  entry({ id: 'pixelfed', label: 'Pixelfed', auth: 'direct', credential: 'instance URL + access token', instanceUrl: true, maxMedia: 10, video: false, maxLength: 500, comments: false, verdict: 'eligible-pending-tests', rule: 'c,d,e', reason: 'The instance field accepts http:// and any host, so a token could be sent in clear; no approval check on writes; no fake-server tests.' }),
++  entry({ id: 'wordpress', label: 'WordPress', auth: 'direct', credential: 'site URL + username + application password', instanceUrl: true, maxMedia: 10, video: true, maxLength: 100000, comments: true, verdict: 'eligible-pending-tests', rule: 'c,d,e', reason: 'Application password is eligible. The site URL check is the adapter\'s own (https, no localhost, no IP literal) with no hostile-input tests; no approval check on writes; no fake-server tests.' }),
++  entry({ id: 'matrix', label: 'Matrix', auth: 'direct', credential: 'homeserver URL + access token + room id', instanceUrl: true, maxMedia: 10, video: true, maxLength: 10000, comments: false, verdict: 'eligible-pending-tests', rule: 'c,d,e', reason: 'A full-account access token is stored; homeserver URL check has no hostile-input tests; no approval check on writes; no fake-server tests.' }),
++  entry({ id: 'discourse', label: 'Discourse', auth: 'direct', credential: 'forum URL + admin-issued API key + API username', instanceUrl: true, maxMedia: 10, video: true, maxLength: 32000, comments: false, verdict: 'eligible-pending-tests', rule: 'c,d,e', reason: 'Needs a forum admin (narrow audience); forum URL check has no hostile-input tests; no approval check on writes; no fake-server tests.' }),
++  entry({ id: 'devto', label: 'Dev.to', auth: 'direct', credential: 'API key from dev.to settings', maxMedia: 0, video: false, maxLength: 100000, comments: true, verdict: 'eligible-pending-tests', rule: 'd,e', reason: 'Fixed host and API key (rule a, b, c hold); no approval check on writes and no fake-server tests yet.' }),
++  entry({ id: 'hashnode', label: 'Hashnode', auth: 'direct', credential: 'personal access token', maxMedia: 0, video: false, maxLength: 10000, comments: true, verdict: 'eligible-pending-tests', rule: 'd,e', reason: 'Fixed host and personal access token (rule a, b, c hold); no approval check on writes and no fake-server tests yet.' }),
++  entry({ id: 'medium', label: 'Medium', auth: 'direct', credential: 'integration token', maxMedia: 0, video: false, maxLength: 100000, comments: false, verdict: 'eligible-pending-tests', rule: 'd,e', reason: 'Fixed host and integration token; whether Medium still issues new tokens was not verified; no approval check on writes and no fake-server tests yet.' }),
++  entry({ id: 'line', label: 'LINE', auth: 'token', credential: 'channel access token of a LINE Messaging API channel the customer created', maxMedia: 4, video: true, maxLength: 5000, comments: false, verdict: 'eligible-pending-tests', rule: 'd,e', reason: 'Customer-owned channel (no SmartVideo app), fixed host. A post is a broadcast to every friend and costs per message; it needs the approval gate on its writes and fake-server tests first.' }),
++
++  // ---- unsupported: fails rule b or c, no change here fixes it ----
++  entry({ id: 'peertube', label: 'PeerTube', auth: 'direct', credential: 'instance URL + account username and password', instanceUrl: true, maxMedia: 1, video: true, maxLength: 10000, comments: false, verdict: 'unsupported', rule: 'b', reason: 'Stores the account password (OAuth password grant) and has no 2FA path. Needs a token or OTP flow upstream.' }),
++  entry({ id: 'lemmy', label: 'Lemmy', auth: 'direct', credential: 'instance URL + account username and password', instanceUrl: true, maxMedia: 1, video: false, maxLength: 10000, comments: false, verdict: 'unsupported', rule: 'b', reason: 'Stores the account password and has no 2FA field. Needs a token flow upstream.' }),
++  entry({ id: 'listmonk', label: 'Listmonk', auth: 'direct', credential: 'instance URL + admin username and password', instanceUrl: true, maxMedia: 0, video: false, maxLength: 100000000, comments: false, verdict: 'unsupported', rule: 'b', reason: 'Admin password of a self-hosted mailing-list server; not a social channel.' }),
++  entry({ id: 'nostr', label: 'Nostr', auth: 'direct', credential: 'raw private key (nsec)', maxMedia: 0, video: false, maxLength: 100000, comments: false, verdict: 'unsupported', rule: 'b', reason: 'Needs the customer\'s private key, which controls their identity forever (key custody).' }),
++  entry({ id: 'moltbook', label: 'Moltbook', auth: 'direct', credential: 'auto-registered agent, claimed by the customer', maxMedia: 0, video: false, maxLength: 300, comments: false, verdict: 'unsupported', rule: 'e', reason: 'Not a marketing channel and the service could not be verified; no fake server fidelity can be claimed.' }),
++  entry({ id: 'odysee', label: 'Odysee', auth: 'direct', credential: 'self-hosted LBRY daemon URL', instanceUrl: true, maxMedia: 1, video: true, maxLength: 10000, comments: false, verdict: 'unsupported', rule: 'c', reason: 'Self-host only; works only when the operator allows private network ranges (SSRF_ALLOWED_PRIVATE_CIDRS), which must stay unset.' }),
++  entry({ id: 'skool', label: 'Skool', auth: 'direct', credential: 'browser session cookies via extension', maxMedia: 10, video: false, maxLength: 5000, comments: false, verdict: 'unsupported', rule: 'b', reason: 'Uses browser session cookies, never a stored credential we may keep.' }),
++
++  // ---- MuAPI platforms: route muapi, native provider blocked (developer application) ----
++  muapi('youtube', 'YouTube', 'oauth2', 'OAuth client id and secret', { maxMedia: 1, video: true, comments: true, maxLength: 5000 }),
++  muapi('instagram', 'Instagram', 'oauth2', 'Meta app id and secret (plus review)', { maxMedia: 10, video: true, comments: true, maxLength: null }),
++  muapi('tiktok', 'TikTok', 'oauth2', 'client key and secret (plus app review)', { maxMedia: 1, video: true, comments: false, maxLength: 2000 }),
++  muapi('facebook', 'Facebook', 'oauth2', 'Meta app id and secret (plus review)', { maxMedia: 10, video: true, comments: true, maxLength: 63206 }),
++  muapi('linkedin', 'LinkedIn', 'oauth2', 'OAuth client id and secret', { maxMedia: 20, video: true, comments: true, maxLength: null }),
++  muapi('pinterest', 'Pinterest', 'oauth2', 'app id and secret', { maxMedia: 5, video: true, comments: false, maxLength: 500 }),
++  muapi('threads', 'Threads', 'oauth2', 'Threads app id and secret', { maxMedia: 10, video: true, comments: true, maxLength: 500 }),
++  muapi('x', 'X', 'oauth1', 'OAuth1 consumer key and secret', { maxMedia: 4, video: true, comments: true, maxLength: null }),
++
++  // ---- blocked: developer application (rule a) ----
++  dev('instagram-standalone', 'Instagram (standalone)', 'oauth2', 'Meta Instagram app id and secret', { maxMedia: 10, video: true, comments: true, maxLength: 2200 }),
++  dev('linkedin-page', 'LinkedIn Page', 'oauth2', 'OAuth client id and secret plus Community Management API', { maxMedia: 20, video: true, comments: true, maxLength: null }),
++  dev('reddit', 'Reddit', 'oauth2', 'OAuth client id and secret', { maxMedia: 1, video: true, comments: true, maxLength: 10000 }),
++  dev('gmb', 'Google Business Profile', 'oauth2', 'Google Cloud OAuth client plus Business Profile API access', { maxMedia: 1, video: false, comments: false, maxLength: 1500 }),
++  dev('dribbble', 'Dribbble', 'oauth2', 'OAuth client id and secret', { maxMedia: 1, video: false, comments: false, maxLength: 40000 }),
++  dev('discord', 'Discord', 'oauth2', 'OAuth client plus bot', { maxMedia: 10, video: false, comments: true, maxLength: 1980 }),
++  dev('slack', 'Slack', 'oauth2', 'OAuth client plus bot scopes', { maxMedia: 10, video: false, comments: true, maxLength: 400000 }),
++  dev('kick', 'Kick', 'oauth2', 'OAuth client', { maxMedia: 0, video: false, comments: false, maxLength: 500 }),
++  dev('twitch', 'Twitch', 'oauth2', 'OAuth client', { maxMedia: 0, video: false, comments: false, maxLength: 500 }),
++  dev('tumblr', 'Tumblr', 'oauth2', 'OAuth consumer key and secret', { maxMedia: 10, video: true, comments: false, maxLength: 4096 }),
++  dev('vk', 'VK', 'oauth2', 'VK ID application id (PKCE)', { maxMedia: 10, video: true, comments: false, maxLength: 2048 }),
++  dev('whop', 'Whop', 'oauth2', 'OAuth client id (PKCE)', { maxMedia: 0, video: false, comments: false, maxLength: 50000 }),
++  dev('mewe', 'MeWe', 'oauth2', 'OAuth app id and key (developer approval is manual)', { maxMedia: 10, video: true, comments: false, maxLength: 63206 }),
++  dev('wrapcast', 'Warpcast (Farcaster)', 'token', 'Neynar client id and API key (a Neynar developer account)', { maxMedia: 4, video: false, comments: false, maxLength: 800 }),
++])
++
++const BY_ID: ReadonlyMap<string, ProviderClassification> = new Map(PROVIDER_CLASSIFICATION.map((e) => [e.id, e]))
++
++export const classificationOf = (providerId: unknown): ProviderClassification | undefined =>
++  typeof providerId === 'string' ? BY_ID.get(providerId) : undefined
++
++/** Ids that may register and publish natively, derived from the table (code, frozen at module load). */
++export const enabledNativeProviderIds = (): readonly string[] =>
++  Object.freeze(PROVIDER_CLASSIFICATION.filter((e) => e.route === 'native' && e.verdict === 'enabled').map((e) => e.id))
++
++export const verdictCounts = (): Readonly<Record<ProviderVerdict, number>> => {
++  const out: Record<ProviderVerdict, number> = { enabled: 0, 'eligible-pending-tests': 0, blocked: 0, unsupported: 0 }
++  for (const e of PROVIDER_CLASSIFICATION) out[e.verdict]++
++  return Object.freeze(out)
++}
++
++/**
++ * Deployment narrowing (SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS): empty or blank = the table's enabled set; non-empty = the intersection of the
++ * table's enabled set and the listed ids. An id the table does not enable is IGNORED here, so the value can never widen anything.
++ */
++export const parseAllowedSocialProviders = (raw: string | undefined | null): string[] =>
++  (raw ?? '').split(',').map((x) => x.trim()).filter(Boolean)
++
++export const registerableSocialProviderIds = (raw?: string | null): readonly string[] => {
++  const enabled = enabledNativeProviderIds()
++  const listed = parseAllowedSocialProviders(raw)
++  return Object.freeze(listed.length === 0 ? [...enabled] : enabled.filter((id) => listed.includes(id)))
++}
++
++/** What a connected account looks like to the capability function (the channel row's own flags). */
++export interface ProviderConnectionState {
++  disabled?: boolean | null
++  refreshNeeded?: boolean | null
++  inBetweenSteps?: boolean | null
++  deletedAt?: unknown
++}
++
++export type ProviderConnectionStatus = 'not_connected' | 'connected' | 'needs_reconnect' | 'disabled'
++
++export interface ProviderCapabilityView {
++  id: string
++  label: string
++  /** Who publishes: MuAPI (the host app), the native approved route, or nobody. */
++  publishRoute: 'muapi' | 'native-approved' | 'none'
++  authentication: ProviderAuthType
++  credential: string
++  needsDeveloperApp: boolean
++  /** Connectable from Add Channel here (only enabled native providers). */
++  connectable: boolean
++  media: { text: true; image: boolean; video: boolean; maxMedia: number; maxLength: number | null }
++  comments: boolean
++  replies: boolean
++  verdict: ProviderVerdict
++  rule: string
++  reason: string
++  connection: ProviderConnectionStatus
++}
++
++export const connectionStatusOf = (state?: ProviderConnectionState | null): ProviderConnectionStatus => {
++  if (!state || state.deletedAt) return 'not_connected'
++  if (state.disabled) return 'disabled'
++  if (state.refreshNeeded || state.inBetweenSteps) return 'needs_reconnect'
++  return 'connected'
++}
++
++/**
++ * The ONE capability function. The Add Channel dialog filter, the integration list / schema agent tools, the composer channel filter
++ * and the host read this; nothing builds a per-network description by hand. Unknown ids return null.
++ * MuAPI rows describe the route only; their media rules come from the host's capability registry (muapi/src/publish/capabilities.ts).
++ */
++export const describeProviderCapability = (providerId: unknown, state?: ProviderConnectionState | null): ProviderCapabilityView | null => {
++  const e = classificationOf(providerId)
++  if (!e) return null
++  const native = e.route === 'native' && e.verdict === 'enabled'
++  return {
++    id: e.id,
++    label: e.label,
++    publishRoute: e.route === 'muapi' ? 'muapi' : native ? 'native-approved' : 'none',
++    authentication: e.auth,
++    credential: e.credential,
++    needsDeveloperApp: e.devApp,
++    connectable: native,
++    media: { text: true, image: e.image, video: e.video, maxMedia: e.maxMedia, maxLength: e.maxLength },
++    comments: e.comments,
++    replies: native && e.replyApproval,
++    verdict: e.verdict,
++    rule: e.rule,
++    reason: e.reason,
++    connection: connectionStatusOf(state),
++  }
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeContent.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -10,10 +10,15 @@
+  * so an edited post invalidates the approval. Nothing here can schedule anything: any schedule / calendar / automation field refuses.
+  */
+ import { hashOf } from '../hash'
++import { PROVIDER_CLASSIFICATION } from '../providerClassification'
+ 
+-/** Providers that publish through Postmill itself (no MuAPI). Mirrors SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS in the Postmill backend. */
+-export const NATIVE_PUBLISH_PROVIDERS = Object.freeze({ bluesky: 'Bluesky', telegram: 'Telegram' } as const)
+-export type NativePublishProvider = keyof typeof NATIVE_PUBLISH_PROVIDERS
++/**
++ * Providers that publish through Postmill itself (no MuAPI): every `native` + `enabled` entry of the classification table
++ * (providerClassification.ts), the same file the Postmill backend and the host carry. Nothing here names a provider.
++ */
++const NATIVE_ENABLED = PROVIDER_CLASSIFICATION.filter((e) => e.route === 'native' && e.verdict === 'enabled')
++export const NATIVE_PUBLISH_PROVIDERS: Readonly<Record<string, string>> = Object.freeze(Object.fromEntries(NATIVE_ENABLED.map((e) => [e.id, e.label])))
++export type NativePublishProvider = string
+ export const isNativePublishProvider = (v: unknown): v is NativePublishProvider =>
+   typeof v === 'string' && Object.prototype.hasOwnProperty.call(NATIVE_PUBLISH_PROVIDERS, v)
+ 
+@@ -24,8 +29,8 @@
+ 
+ export const MAX_NATIVE_TEXT = 20_000
+ export const MAX_NATIVE_MEDIA = 4
+-/** Telegram sends up to 10 media in one album (the hardened provider enforces its own rules first); Bluesky stays at 4. */
+-export const MAX_NATIVE_MEDIA_BY_PROVIDER: Readonly<Record<NativePublishProvider, number>> = Object.freeze({ bluesky: 4, telegram: 10 })
++/** Per-provider media count: the table's `maxMedia` (the upstream capability; the hardened provider enforces its own rules first). */
++export const MAX_NATIVE_MEDIA_BY_PROVIDER: Readonly<Record<NativePublishProvider, number>> = Object.freeze(Object.fromEntries(NATIVE_ENABLED.map((e) => [e.id, e.maxMedia])))
+ /**
+  * A reply to an inbound comment (Telegram) is approved with the SAME document, signed by the same host code: its `postId` is
+  * `reply:<comment id>`, `content` is the exact reply text and `settings` carries the target message and chat. A real post id never
+@@ -190,7 +195,7 @@
+   if (!isHumanApprover(tenantId)) issues.push('The approving person is not a signed-in user.')
+ 
+   const provider = raw.provider
+-  if (!isNativePublishProvider(provider)) issues.push('provider must be a native provider (bluesky or telegram).')
++  if (!isNativePublishProvider(provider)) issues.push('provider must be an enabled native provider.')
+   const id = (k: string): string => {
+     const v = raw[k]
+     if (typeof v !== 'string' || !ID.test(v)) {
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -11,6 +11,7 @@
+ import { SocialCommentsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/social-comments/social.comments.repository';
+ import { ioRedis } from '@postmill-ai/nestjs-libraries/redis/redis.service';
+ import { isSmartVideoNativeProvider } from '../native-providers';
++import { classificationOf } from '../providerClassification';
+ import { hostAppOf } from '../channels/smartvideo-channels.service';
+ import {
+   NativeApprovalConfigError, loadNativeApprovalKeyLists, verifyNativeApproval, type NativeApprovalRefusalCode,
+@@ -25,7 +26,7 @@
+ const POST_KEY = (postId: string) => `smartvideo:native-publish:${postId}`;
+ const REPLY_KEY = (commentId: string, textHash: string) => `smartvideo:native-reply:${commentId}:${textHash.slice(0, 32)}`;
+ const THIRTY_DAYS = 30 * 24 * 3600;
+-/** The customer-facing name of a native provider (Bluesky, Telegram). */
++/** The customer-facing name of a native provider (its label in the classification table). */
+ const labelOf = (providerIdentifier: string): string =>
+   isNativePublishProvider(providerIdentifier) ? NATIVE_PUBLISH_PROVIDERS[providerIdentifier] : 'this channel';
+ /** Telegram sends to a chat: the chat id is stored as the integration token (a chat id, not a secret) and is part of what is approved. */
+@@ -209,7 +210,8 @@
+    * too; this also covers a re-pointed account). Bluesky settings are hashed exactly as stored (unchanged since patch 0009).
+    */
+   private hashedSettings(integration: Integration, settings: string | null | undefined): string | null | undefined {
+-    if (integration.providerIdentifier !== 'telegram') return settings;
++    // The table says which providers add a destination to the hash (patch 0022); today only Telegram's chat.
++    if (classificationOf(integration.providerIdentifier)?.approvalTarget !== 'telegram-chat') return settings;
+     const chat = typeof integration.token === 'string' ? integration.token.trim() : '';
+     if (!TELEGRAM_CHAT_ID.test(chat)) {
+       throw new NativePublishError(HttpStatus.CONFLICT, 'account_unavailable', 'This Telegram channel has no chat to publish to. Reconnect it.');
+@@ -417,11 +419,11 @@
+       throw new NativePublishError(HttpStatus.NOT_FOUND, 'post_not_found', 'The post of that comment was not found.');
+     }
+     const integration = post.integration;
+-    if (integration.providerIdentifier !== 'telegram') {
+-      throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_wrong_provider', 'Only Telegram replies are sent through this route.');
++    if (!classificationOf(integration.providerIdentifier)?.replyApproval) {
++      throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_wrong_provider', 'Replies to this channel are not sent through this route.');
+     }
+     if (integration.disabled || integration.refreshNeeded || integration.inBetweenSteps || (integration as any).commentsRefreshNeeded) {
+-      throw new NativePublishError(HttpStatus.CONFLICT, 'account_unavailable', 'This Telegram account is disabled or needs to be reconnected.');
++      throw new NativePublishError(HttpStatus.CONFLICT, 'account_unavailable', `This ${labelOf(integration.providerIdentifier)} account is disabled or needs to be reconnected.`);
+     }
+     if (!post.releaseId || post.releaseId === 'missing') {
+       throw new NativePublishError(HttpStatus.CONFLICT, 'post_not_published', 'The post of that comment is not published.');
+@@ -436,13 +438,13 @@
+     const provider = await this.deps.manager.getSocialIntegration(integration.providerIdentifier, orgId, integration.providerVersion);
+     const max = typeof (provider as any).approvalTextLimit === 'function' ? (provider as any).approvalTextLimit(0) : MAX_REPLY_TEXT;
+     if (graphemes(message) > max) {
+-      throw new NativePublishError(HttpStatus.UNPROCESSABLE_ENTITY, 'text_too_long', `Telegram replies can have at most ${max} characters. This one has ${graphemes(message)}.`);
++      throw new NativePublishError(HttpStatus.UNPROCESSABLE_ENTITY, 'text_too_long', `${labelOf(integration.providerIdentifier)} replies can have at most ${max} characters. This one has ${graphemes(message)}.`);
+     }
+     const textHash = createHash('sha256').update(message, 'utf8').digest('hex');
+     const display = { accountName: integration.name || undefined, accountHandle: integration.profile || undefined };
+     const settings = this.hashedSettings(integration, JSON.stringify({ kind: 'reply', target, post: post.id }));
+     const built = buildNativePublishContent(
+-      { provider: 'telegram', organizationId: orgId, integrationId: integration.id, postId: `${NATIVE_REPLY_ID_PREFIX}${commentId}`, content: message, media: [], settings },
++      { provider: integration.providerIdentifier, organizationId: orgId, integrationId: integration.id, postId: `${NATIVE_REPLY_ID_PREFIX}${commentId}`, content: message, media: [], settings },
+       tenant,
+       display
+     );
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.shared.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.shared.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.shared.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.shared.spec.ts	2026-01-01 00:00:00.000000000 +0000
+@@ -0,0 +1,201 @@
++// Patch 0022: the ONE approved Publish Now gate, run for EVERY provider the classification table enables (parametrized by data, no
++// provider names in the assertions). Posts, the activity (postSocial), Redis and audit are in-memory STUBS; no network is touched.
++import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
++vi.mock('bcrypt', () => ({ hashSync: vi.fn(), compareSync: vi.fn() }));
++// The shared ioredis client (offline queue: commands wait forever while Redis is down) is replaced by a controllable double.
++const redisDouble = vi.hoisted(() => ({ mode: 'ok' as 'ok' | 'refused' | 'hang', data: new Map<string, string>() }));
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({
++  ioRedis: {
++    async set(k: string, v: string, ..._a: any[]) { if (redisDouble.mode === 'refused') throw new Error('ECONNREFUSED 127.0.0.1:6379'); if (redisDouble.mode === 'hang') return new Promise(() => undefined); if (_a.includes('NX') && redisDouble.data.has(k)) return null; redisDouble.data.set(k, v); return 'OK'; },
++    async get(k: string) { if (redisDouble.mode === 'refused') throw new Error('ECONNREFUSED'); if (redisDouble.mode === 'hang') return new Promise(() => undefined); return redisDouble.data.get(k) ?? null; },
++    async del(k: string) { if (redisDouble.mode === 'refused') throw new Error('ECONNREFUSED'); if (redisDouble.mode === 'hang') return new Promise(() => undefined); redisDouble.data.delete(k); return 1; },
++  },
++}));
++import { generateKeyPairSync, sign } from 'node:crypto';
++import { NativePublishNotApprovedError, requireApprovedNativePublish } from '@postmill-ai/provider-kernel';
++import { stableStringify } from '../hash';
++import { NATIVE_STORE_TIMEOUT_MS, SmartVideoNativePublishService, hostUserIdOf, redisNativePublishStore, redactSecrets, type NativePublishStore } from './smartvideo-native-publish.service';
++import { buildNativePublishContent } from './nativeContent';
++import { PROVIDER_CLASSIFICATION, classificationOf, enabledNativeProviderIds } from '../providerClassification';
++import { SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS, isSmartVideoNativeProvider } from '../native-providers';
++
++const ORG = 'org-a';
++const USER = { id: 'u-1', providerId: 'smartvid:user_alice' };
++const TENANT = 'user_alice';
++const NOW = Date.parse('2026-12-17T10:00:00.000Z');
++const keys = generateKeyPairSync('ed25519');
++const otherKeys = generateKeyPairSync('ed25519');
++const pubPem = (k: typeof keys) => k.publicKey.export({ type: 'spki', format: 'pem' }) as string;
++const ENV = { SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: pubPem(keys), go: pubPem(otherKeys) }) };
++
++
++const mkIntegration = (id: string, over: any = {}) => ({
++  id: 'int-1', organizationId: ORG, providerIdentifier: id, providerVersion: 'v1', name: 'Alice', profile: 'alice', disabled: false, refreshNeeded: false,
++  inBetweenSteps: false, deletedAt: null, token: classificationOf(id)?.approvalTarget === 'telegram-chat' ? '-1001234567890' : 'ACCESS-TOKEN-SECRET', refreshToken: 'REFRESH-TOKEN-SECRET',
++  customInstanceDetails: 'enc', internalId: 'acct-x', ...over,
++});
++const mkPost = (id: string, over: any = {}) => ({
++  id: 'post-1', organizationId: ORG, content: '<p>Hello world</p>', image: '[]', settings: `{"__type":"${id}"}`, state: 'QUEUE', deletedAt: null, parentPostId: null,
++  publishDate: new Date('2030-01-01T00:00:00Z'), integration: mkIntegration(id), ...over,
++});
++function memStore(durable = true): NativePublishStore & { map: Map<string, string> } {
++  const map = new Map<string, string>();
++  return {
++    map, durable: () => durable,
++    setIfAbsent: async (k, v) => (map.has(k) ? false : (map.set(k, v), true)),
++    get: async (k) => map.get(k) ?? null, set: async (k, v) => void map.set(k, v), del: async (k) => void map.delete(k),
++  };
++}
++
++
++function build(id: string, o: { post?: any; env?: Record<string, string>; store?: ReturnType<typeof memStore>; failProvider?: boolean } = {}) {
++  const state = { post: o.post === undefined ? mkPost(id) : o.post, calls: [] as any[], states: [] as string[], updates: [] as any[], audits: [] as any[] };
++  const store = o.store ?? memStore();
++  const provider = { editor: 'normal', mentionFormat: (a: string) => `@${a}`, maxLength: () => 5000, checkValidity: async () => true as const };
++  const svc = SmartVideoNativePublishService.withDeps({
++    posts: {
++      getPostById: async (pid: string, org: string) => (state.post && state.post.id === pid && state.post.organizationId === org ? state.post : null),
++      getPostsRecursively: async () => [state.post],
++      updateMedia: async (_id: string, list: any[]) => list,
++    } as any,
++    activity: {
++      postSocial: async (integration: any, posts: any[]) => {
++        state.calls.push({ integration, posts });
++        // What the real adapters do first: refuse unless THIS provider runs inside an approved post for THIS account.
++        const ctx = requireApprovedNativePublish(integration.providerIdentifier, 'post');
++        if (ctx.integrationId !== integration.id) throw new NativePublishNotApprovedError(integration.providerIdentifier, 'post');
++        return [{ id: posts[0].id, postId: 'remote-1', status: 'completed', releaseURL: 'https://example.test/p/1' }];
++      },
++      claimForPublish: async () => { if (state.post?.state === 'QUEUE') { state.post.state = 'PUBLISHING'; return 1; } return 0; },
++      updatePost: async (pid: string, rid: string, url: string) => { state.updates.push({ pid, rid, url }); state.post.state = 'PUBLISHED'; },
++      changeState: async (_id: string, st: string) => { state.states.push(st); if (state.post) state.post.state = st; },
++    } as any,
++    manager: { getSocialIntegration: async () => provider } as any,
++    audit: { record: async (e: any) => void state.audits.push(e) } as any,
++    store, now: () => NOW, env: o.env ?? ENV,
++  });
++  return { svc, state, store };
++}
++
++/** What the HOST would sign (same bytes as host-core signing kind `publish`). */
++function approve(id: string, over: Record<string, unknown> = {}, o: { post?: any; key?: typeof keys; tenant?: string; organizationId?: string } = {}) {
++  const post = o.post ?? mkPost(id);
++  const settings = classificationOf(id)?.approvalTarget === 'telegram-chat' ? JSON.stringify({ __type: id, _target: { chat: '-1001234567890' } }) : post.settings;
++  const built = buildNativePublishContent(
++    { provider: id, organizationId: o.organizationId ?? ORG, integrationId: 'int-1', postId: post.id, content: post.content, media: [], settings }, o.tenant ?? TENANT
++  );
++  if (built.ok === false) throw new Error('build ' + JSON.stringify(built));
++  const doc: Record<string, unknown> = {
++    postId: post.id, provider: id, integrationId: 'int-1', organizationId: o.organizationId ?? ORG, platforms: [id], contentHash: built.contentHash, approvedBy: o.tenant ?? TENANT,
++    approvedAt: new Date(NOW - 5_000).toISOString(), expiresAt: new Date(NOW + 5 * 60_000).toISOString(), action: 'publish_now_native', ...over,
++  };
++  const { signature: _s, ...rest } = doc;
++  doc.signature = sign(null, Buffer.from(`postmill-approval/v1\npublish\n${stableStringify(rest)}`, 'utf8'), (o.key ?? keys).privateKey).toString('base64url');
++  return doc;
++}
++const code = async (p: Promise<unknown>) => p.then(() => 'ok', (e) => (e?.code as string) ?? (e?.response?.code as string) ?? e?.message);
++
++const ENABLED = [...enabledNativeProviderIds()];
++
++describe('the table drives the gate', () => {
++  it('SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS is exactly the table\'s enabled native set, frozen', () => {
++    expect([...SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS]).toEqual(PROVIDER_CLASSIFICATION.filter((e) => e.route === 'native' && e.verdict === 'enabled').map((e) => e.id));
++    expect(Object.isFrozen(SMARTVIDEO_NATIVE_SOCIAL_PROVIDERS)).toBe(true);
++    expect(ENABLED.length).toBeGreaterThanOrEqual(2);
++  });
++  it('a provider the table does not enable is not native and cannot be approved: every other entry is refused as the wrong provider', async () => {
++    const id = ENABLED[0];
++    for (const e of PROVIDER_CLASSIFICATION.filter((x) => x.verdict !== 'enabled')) {
++      expect(isSmartVideoNativeProvider(e.id), e.id).toBe(false);
++      const c = build(id, { post: mkPost(e.id) });
++      expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(id, {}, { post: mkPost(id) }) }))).toBe('approval_wrong_provider');
++      expect(c.state.calls, e.id).toHaveLength(0);
++    }
++  });
++});
++
++describe.each(ENABLED)('the shared Publish Now gate: %s', (id) => {
++  let c: ReturnType<typeof build>;
++  beforeEach(() => { c = build(id); });
++
++  it('publishes exactly once with a valid approval, through this provider only, and consumes the approval', async () => {
++    const r = await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(id) });
++    expect(r).toMatchObject({ published: true, postId: 'post-1' });
++    expect(c.state.calls).toHaveLength(1);
++    expect(c.state.calls[0].integration.providerIdentifier).toBe(id);
++    expect(c.state.updates).toHaveLength(1);
++    expect(c.state.audits.at(-1)).toMatchObject({ action: 'publish_now', orgId: ORG, userId: 'u-1', metadata: { ok: true } });
++  });
++
++  it('single use: replaying the same approval is refused, even concurrently, and posts once', async () => {
++    const a = approve(id);
++    const [x, y] = await Promise.all([code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a })), code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))]);
++    expect([x, y].filter((v) => v === 'ok')).toHaveLength(1);
++    expect(c.state.calls).toHaveLength(1);
++    const again = await code(build(id, { store: c.store }).svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }));
++    expect(again).not.toBe('ok');
++  });
++
++  it.each([
++    ['no approval', () => undefined, 'approval_missing'],
++    ['garbage', () => 'x', 'approval_malformed'],
++    ['unsigned', () => ({ ...approve(id), signature: undefined }), 'approval_malformed'],
++    ['forged signature', () => ({ ...approve(id), signature: 'A'.repeat(86) }), 'approval_signature_invalid'],
++    ['signed by another key', () => approve(id, {}, { key: otherKeys }), 'approval_signature_invalid'],
++    ['expired', () => approve(id, { approvedAt: new Date(NOW - 20 * 60_000).toISOString(), expiresAt: new Date(NOW - 10 * 60_000).toISOString() }), 'approval_expired'],
++    ['wrong organization', () => approve(id, { organizationId: 'org-b' }), 'approval_wrong_organization'],
++    ['another person', () => approve(id, {}, { tenant: 'user_mallory' }), 'approval_wrong_user'],
++    ['another post', () => approve(id, { postId: 'post-2' }), 'approval_wrong_post'],
++    ['another account', () => approve(id, { integrationId: 'int-2' }), 'approval_wrong_account'],
++    ['tampered content hash', () => approve(id, { contentHash: 'f'.repeat(64) }), 'approval_content_mismatch'],
++    ['another action', () => approve(id, { action: 'publish_now' }), 'approval_wrong_action'],
++  ])('%s: refused, nothing is sent', async (_n, make, expected) => {
++    const r = await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: make() as any }));
++    expect(r).toBe(expected);
++    expect(c.state.calls).toHaveLength(0);
++  });
++
++  it('an approval for this provider cannot publish a post of another provider, and the reverse', async () => {
++    const other = ENABLED.find((x) => x !== id);
++    if (!other) return;
++    const c2 = build(id, { post: mkPost(other) });
++    expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(id) }))).toMatch(/^approval_/);
++    expect(c2.state.calls).toHaveLength(0);
++  });
++
++  it('an edit after approval (text, media, settings) invalidates it', async () => {
++    const a = approve(id);
++    c.state.post.content = '<p>Hello world EDITED</p>';
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).toBe('approval_content_mismatch');
++    expect(c.state.calls).toHaveLength(0);
++  });
++
++  it('scheduling, calendar and automation fields refuse before any approval is looked at', async () => {
++    for (const settings of [`{"__type":"${id}","scheduleDate":"2030-01-01"}`, `{"__type":"${id}","repeat":{"interval":1}}`, `{"__type":"${id}","autopost":true}`]) {
++      const c2 = build(id, { post: mkPost(id, { settings }) });
++      const r = await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(id) }));
++      expect(r, settings).toBe('scheduled_publish_refused');
++      expect(c2.state.calls).toHaveLength(0);
++    }
++  });
++
++  it('a user who did not sign in through a host app cannot publish', async () => {
++    const r = await code(c.svc.publishNow(ORG, { id: 'u-9', providerId: 'github:1' }, { postId: 'post-1', approval: approve(id) }));
++    expect(r).toBe('approval_key_missing');
++    expect(c.state.calls).toHaveLength(0);
++  });
++
++  it('a disabled or reconnect-needed account is refused', async () => {
++    for (const over of [{ disabled: true }, { refreshNeeded: true }, { inBetweenSteps: true }]) {
++      const c2 = build(id, { post: mkPost(id, { integration: mkIntegration(id, over) }) });
++      expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(id) }))).toBe('account_unavailable');
++      expect(c2.state.calls).toHaveLength(0);
++    }
++  });
++
++  it('a post of another organization is not found', async () => {
++    const c2 = build(id, { post: mkPost(id, { organizationId: 'org-b' }) });
++    expect(await code(c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(id) }))).toBe('post_not_found');
++    expect(c2.state.calls).toHaveLength(0);
++  });
++});
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9542,6 +9542,9 @@
+   "published_to_telegram": "تم النشر على Telegram",
+   "telegram_publish_declined": "لم يتم النشر: لم توافق عليه. يبقى المنشور في تقويمك كعنصر تخطيط.",
+   "telegram_not_published": "لم يتم النشر. يبقى المنشور في تقويمك. {{reason}}",
++  "published_to_native": "تم النشر على {{provider}}",
++  "native_publish_declined": "لم يتم النشر: لم توافق عليه. يبقى المنشور في تقويمك كعنصر تخطيط.",
++  "native_not_published": "لم يتم النشر. يبقى المنشور في تقويمك. {{reason}}",
+   "telegram_reply_declined": "لم يتم الإرسال: لم توافق على الرد.",
+   "telegram_reply_not_sent": "لم يتم الإرسال. {{reason}}",
+   "telegram_connect_code_expired": "انتهت صلاحية رمز الاتصال هذا. انقر على «ربط Telegram» مرة أخرى للحصول على رمز جديد.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9198,6 +9198,9 @@
+   "published_to_telegram": "Auf Telegram veröffentlicht",
+   "telegram_publish_declined": "Nicht veröffentlicht: Du hast es nicht freigegeben. Der Beitrag bleibt als Planungseintrag in deinem Kalender.",
+   "telegram_not_published": "Nicht veröffentlicht. Der Beitrag bleibt in deinem Kalender. {{reason}}",
++  "published_to_native": "Auf {{provider}} veröffentlicht",
++  "native_publish_declined": "Nicht veröffentlicht: Du hast es nicht freigegeben. Der Beitrag bleibt als Planungseintrag in deinem Kalender.",
++  "native_not_published": "Nicht veröffentlicht. Der Beitrag bleibt in deinem Kalender. {{reason}}",
+   "telegram_reply_declined": "Nicht gesendet: Du hast die Antwort nicht freigegeben.",
+   "telegram_reply_not_sent": "Nicht gesendet. {{reason}}",
+   "telegram_connect_code_expired": "Dieser Verbindungscode ist abgelaufen. Klicke erneut auf „Telegram verbinden“, um einen neuen zu erhalten.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9198,6 +9198,9 @@
+   "published_to_telegram": "Published to Telegram",
+   "telegram_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "telegram_not_published": "Not published. The post stays in your calendar. {{reason}}",
++  "published_to_native": "Published to {{provider}}",
++  "native_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
++  "native_not_published": "Not published. The post stays in your calendar. {{reason}}",
+   "telegram_reply_declined": "Not sent: you did not approve the reply.",
+   "telegram_reply_not_sent": "Not sent. {{reason}}",
+   "telegram_connect_code_expired": "This connect code expired. Click Connect Telegram again to get a new one.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9206,6 +9206,9 @@
+   "published_to_telegram": "Publicado en Telegram",
+   "telegram_publish_declined": "No publicado: no lo aprobaste. La publicación sigue en tu calendario como elemento de planificación.",
+   "telegram_not_published": "No publicado. La publicación sigue en tu calendario. {{reason}}",
++  "published_to_native": "Publicado en {{provider}}",
++  "native_publish_declined": "No publicado: no lo aprobaste. La publicación sigue en tu calendario como elemento de planificación.",
++  "native_not_published": "No publicado. La publicación sigue en tu calendario. {{reason}}",
+   "telegram_reply_declined": "No enviado: no aprobaste la respuesta.",
+   "telegram_reply_not_sent": "No enviado. {{reason}}",
+   "telegram_connect_code_expired": "Este código de conexión caducó. Haz clic de nuevo en «Conectar Telegram» para obtener uno nuevo.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9206,6 +9206,9 @@
+   "published_to_telegram": "Publié sur Telegram",
+   "telegram_publish_declined": "Non publié : vous ne l'avez pas approuvé. Le post reste dans votre calendrier comme élément de planification.",
+   "telegram_not_published": "Non publié. Le post reste dans votre calendrier. {{reason}}",
++  "published_to_native": "Publié sur {{provider}}",
++  "native_publish_declined": "Non publié : vous ne l'avez pas approuvé. Le post reste dans votre calendrier comme élément de planification.",
++  "native_not_published": "Non publié. Le post reste dans votre calendrier. {{reason}}",
+   "telegram_reply_declined": "Non envoyé : vous n'avez pas approuvé la réponse.",
+   "telegram_reply_not_sent": "Non envoyé. {{reason}}",
+   "telegram_connect_code_expired": "Ce code de connexion a expiré. Cliquez de nouveau sur « Connecter Telegram » pour en obtenir un nouveau.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9198,6 +9198,9 @@
+   "published_to_telegram": "Dipublikasikan ke Telegram",
+   "telegram_publish_declined": "Tidak dipublikasikan: Anda tidak menyetujuinya. Postingan tetap ada di kalender Anda sebagai item perencanaan.",
+   "telegram_not_published": "Tidak dipublikasikan. Postingan tetap ada di kalender Anda. {{reason}}",
++  "published_to_native": "Dipublikasikan ke {{provider}}",
++  "native_publish_declined": "Tidak dipublikasikan: Anda tidak menyetujuinya. Postingan tetap ada di kalender Anda sebagai item perencanaan.",
++  "native_not_published": "Tidak dipublikasikan. Postingan tetap ada di kalender Anda. {{reason}}",
+   "telegram_reply_declined": "Tidak terkirim: Anda tidak menyetujui balasan.",
+   "telegram_reply_not_sent": "Tidak terkirim. {{reason}}",
+   "telegram_connect_code_expired": "Kode koneksi ini sudah kedaluwarsa. Klik Hubungkan Telegram lagi untuk mendapatkan kode baru.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9206,6 +9206,9 @@
+   "published_to_telegram": "Pubblicato su Telegram",
+   "telegram_publish_declined": "Non pubblicato: non l'hai approvato. Il post resta nel calendario come elemento di pianificazione.",
+   "telegram_not_published": "Non pubblicato. Il post resta nel calendario. {{reason}}",
++  "published_to_native": "Pubblicato su {{provider}}",
++  "native_publish_declined": "Non pubblicato: non l'hai approvato. Il post resta nel calendario come elemento di pianificazione.",
++  "native_not_published": "Non pubblicato. Il post resta nel calendario. {{reason}}",
+   "telegram_reply_declined": "Non inviato: non hai approvato la risposta.",
+   "telegram_reply_not_sent": "Non inviato. {{reason}}",
+   "telegram_connect_code_expired": "Questo codice di collegamento è scaduto. Fai di nuovo clic su «Collega Telegram» per ottenerne uno nuovo.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9198,6 +9198,9 @@
+   "published_to_telegram": "Telegram に投稿しました",
+   "telegram_publish_declined": "投稿されていません: 承認されませんでした。投稿は計画用の項目としてカレンダーに残ります。",
+   "telegram_not_published": "投稿されていません。投稿はカレンダーに残ります。{{reason}}",
++  "published_to_native": "{{provider}} に投稿しました",
++  "native_publish_declined": "投稿されていません: 承認されませんでした。投稿は計画用の項目としてカレンダーに残ります。",
++  "native_not_published": "投稿されていません。投稿はカレンダーに残ります。{{reason}}",
+   "telegram_reply_declined": "送信されていません: 返信が承認されませんでした。",
+   "telegram_reply_not_sent": "送信されていません。{{reason}}",
+   "telegram_connect_code_expired": "この接続コードは期限切れです。「Telegram を接続」をもう一度クリックして新しいコードを取得してください。",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9198,6 +9198,9 @@
+   "published_to_telegram": "Telegram에 게시했습니다",
+   "telegram_publish_declined": "게시되지 않음: 승인하지 않았습니다. 게시물은 계획 항목으로 캘린더에 남아 있습니다.",
+   "telegram_not_published": "게시되지 않음. 게시물은 캘린더에 남아 있습니다. {{reason}}",
++  "published_to_native": "{{provider}}에 게시했습니다",
++  "native_publish_declined": "게시되지 않음: 승인하지 않았습니다. 게시물은 계획 항목으로 캘린더에 남아 있습니다.",
++  "native_not_published": "게시되지 않음. 게시물은 캘린더에 남아 있습니다. {{reason}}",
+   "telegram_reply_declined": "전송되지 않음: 답글을 승인하지 않았습니다.",
+   "telegram_reply_not_sent": "전송되지 않음. {{reason}}",
+   "telegram_connect_code_expired": "이 연결 코드가 만료되었습니다. 'Telegram 연결'을 다시 클릭해 새 코드를 받으세요.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9198,6 +9198,9 @@
+   "published_to_telegram": "Gepubliceerd op Telegram",
+   "telegram_publish_declined": "Niet gepubliceerd: je hebt het niet goedgekeurd. De post blijft als planningsitem in je agenda staan.",
+   "telegram_not_published": "Niet gepubliceerd. De post blijft in je agenda staan. {{reason}}",
++  "published_to_native": "Gepubliceerd op {{provider}}",
++  "native_publish_declined": "Niet gepubliceerd: je hebt het niet goedgekeurd. De post blijft als planningsitem in je agenda staan.",
++  "native_not_published": "Niet gepubliceerd. De post blijft in je agenda staan. {{reason}}",
+   "telegram_reply_declined": "Niet verzonden: je hebt het antwoord niet goedgekeurd.",
+   "telegram_reply_not_sent": "Niet verzonden. {{reason}}",
+   "telegram_connect_code_expired": "Deze verbindingscode is verlopen. Klik opnieuw op Telegram verbinden om een nieuwe te krijgen.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9378,6 +9378,9 @@
+   "published_to_telegram": "Opublikowano na Telegramie",
+   "telegram_publish_declined": "Nie opublikowano: nie zatwierdziłeś tego. Post pozostaje w kalendarzu jako element planowania.",
+   "telegram_not_published": "Nie opublikowano. Post pozostaje w kalendarzu. {{reason}}",
++  "published_to_native": "Opublikowano: {{provider}}",
++  "native_publish_declined": "Nie opublikowano: nie zatwierdziłeś tego. Post pozostaje w kalendarzu jako element planowania.",
++  "native_not_published": "Nie opublikowano. Post pozostaje w kalendarzu. {{reason}}",
+   "telegram_reply_declined": "Nie wysłano: nie zatwierdziłeś odpowiedzi.",
+   "telegram_reply_not_sent": "Nie wysłano. {{reason}}",
+   "telegram_connect_code_expired": "Ten kod połączenia wygasł. Kliknij ponownie „Połącz Telegram”, aby otrzymać nowy.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9206,6 +9206,9 @@
+   "published_to_telegram": "Publicado no Telegram",
+   "telegram_publish_declined": "Não publicado: você não aprovou. A publicação continua no seu calendário como item de planejamento.",
+   "telegram_not_published": "Não publicado. A publicação continua no seu calendário. {{reason}}",
++  "published_to_native": "Publicado em {{provider}}",
++  "native_publish_declined": "Não publicado: você não aprovou. A publicação continua no seu calendário como item de planejamento.",
++  "native_not_published": "Não publicado. A publicação continua no seu calendário. {{reason}}",
+   "telegram_reply_declined": "Não enviado: você não aprovou a resposta.",
+   "telegram_reply_not_sent": "Não enviado. {{reason}}",
+   "telegram_connect_code_expired": "Este código de conexão expirou. Clique em Conectar Telegram novamente para obter um novo.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9370,6 +9370,9 @@
+   "published_to_telegram": "Опубликовано в Telegram",
+   "telegram_publish_declined": "Не опубликовано: вы не подтвердили публикацию. Пост остаётся в календаре как плановый элемент.",
+   "telegram_not_published": "Не опубликовано. Пост остаётся в календаре. {{reason}}",
++  "published_to_native": "Опубликовано: {{provider}}",
++  "native_publish_declined": "Не опубликовано: вы не подтвердили публикацию. Пост остаётся в календаре как плановый элемент.",
++  "native_not_published": "Не опубликовано. Пост остаётся в календаре. {{reason}}",
+   "telegram_reply_declined": "Не отправлено: вы не подтвердили ответ.",
+   "telegram_reply_not_sent": "Не отправлено. {{reason}}",
+   "telegram_connect_code_expired": "Срок действия этого кода подключения истёк. Нажмите «Подключить Telegram» ещё раз, чтобы получить новый.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9198,6 +9198,9 @@
+   "published_to_telegram": "Telegram'da yayımlandı",
+   "telegram_publish_declined": "Yayımlanmadı: onaylamadınız. Gönderi takviminizde planlama öğesi olarak kalır.",
+   "telegram_not_published": "Yayımlanmadı. Gönderi takviminizde kalır. {{reason}}",
++  "published_to_native": "{{provider}} üzerinde yayımlandı",
++  "native_publish_declined": "Yayımlanmadı: onaylamadınız. Gönderi takviminizde planlama öğesi olarak kalır.",
++  "native_not_published": "Yayımlanmadı. Gönderi takviminizde kalır. {{reason}}",
+   "telegram_reply_declined": "Gönderilmedi: yanıtı onaylamadınız.",
+   "telegram_reply_not_sent": "Gönderilmedi. {{reason}}",
+   "telegram_connect_code_expired": "Bu bağlantı kodunun süresi doldu. Yeni bir kod almak için Telegram'ı Bağla'ya tekrar tıklayın.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9198,6 +9198,9 @@
+   "published_to_telegram": "Đã đăng lên Telegram",
+   "telegram_publish_declined": "Chưa đăng: bạn chưa phê duyệt. Bài viết vẫn nằm trong lịch của bạn như một mục lập kế hoạch.",
+   "telegram_not_published": "Chưa đăng. Bài viết vẫn nằm trong lịch của bạn. {{reason}}",
++  "published_to_native": "Đã đăng lên {{provider}}",
++  "native_publish_declined": "Chưa đăng: bạn chưa phê duyệt. Bài viết vẫn nằm trong lịch của bạn như một mục lập kế hoạch.",
++  "native_not_published": "Chưa đăng. Bài viết vẫn nằm trong lịch của bạn. {{reason}}",
+   "telegram_reply_declined": "Chưa gửi: bạn chưa phê duyệt phản hồi.",
+   "telegram_reply_not_sent": "Chưa gửi. {{reason}}",
+   "telegram_connect_code_expired": "Mã kết nối này đã hết hạn. Nhấp lại vào Kết nối Telegram để nhận mã mới.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-01-01 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-01-01 00:00:00.000000000 +0000
+@@ -9198,6 +9198,9 @@
+   "published_to_telegram": "已发布到 Telegram",
+   "telegram_publish_declined": "未发布：你没有批准。该帖子仍作为计划项目保留在日历中。",
+   "telegram_not_published": "未发布。该帖子仍保留在日历中。{{reason}}",
++  "published_to_native": "已发布到 {{provider}}",
++  "native_publish_declined": "未发布：你没有批准。该帖子仍作为计划项目保留在日历中。",
++  "native_not_published": "未发布。该帖子仍保留在日历中。{{reason}}",
+   "telegram_reply_declined": "未发送：你没有批准该回复。",
+   "telegram_reply_not_sent": "未发送。{{reason}}",
+   "telegram_connect_code_expired": "此连接码已过期。请再次点击“连接 Telegram”以获取新的连接码。",

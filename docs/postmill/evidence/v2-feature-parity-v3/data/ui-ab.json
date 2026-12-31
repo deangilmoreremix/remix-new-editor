@@ -1,0 +1,1213 @@
+{
+ "(app)/(site)/agents/[id]/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+ },
+ "(app)/(site)/agents/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+ },
+ "(app)/(site)/analytics/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+ },
+ "(app)/(site)/analytics/v2/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+ },
+ "(app)/(site)/billing/lifetime/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/billing/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/brands/[id]/kit/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/brands/[id]/knowledge/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/brands/[id]/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/brands/[id]/voice/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/brands/knowledge/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/brands/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/campaigns/[id]/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/campaigns/[id]/report/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/campaigns/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/comments/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+ },
+ "(app)/(site)/dashboard/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs); planning-labels (patch 0011/0015: owner decision, calendar dates are planning only); provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+ },
+ "(app)/(site)/err/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/files/[[...path]]/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/ai-designer/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+ },
+ "(app)/(site)/media/azure/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/bedrock/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/black-forest-labs/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/deepgram/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/deepinfra/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/designer/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 1 pixel/text/control-identical",
+  "note": "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+ },
+ "(app)/(site)/media/designer/view/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/did/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/elevenlabs/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/fal/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/fireworks/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/gateway/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/genviral/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/google-ai/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/groq/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/hedra/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/heygen/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/higgsfield/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/ideogram/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/kling-ai/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/kling/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/leonardo/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/ltx/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/luma/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/minimax/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/openai/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/openrouter/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/pika/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/queue/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/qwen/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/recraft/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/reelfarm/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/replicate/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/runway/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/siliconflow/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/stability-ai/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/stock-audio/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/stock-icons/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/stock-photos/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/stock-stickers/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/stock-vectors/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/stock-videos/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/suno/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/tavus/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/togetherai/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/vertex/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/wan/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/media/xai/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/notifications/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs); planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/(site)/posts/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only); provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+ },
+ "(app)/(site)/posts/post/[id]/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/posts/post/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/(site)/profile/[id]/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/replies/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+ },
+ "(app)/(site)/settings/ai/brands/[id]/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 1 pixel/text/control-identical",
+  "note": "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+ },
+ "(app)/(site)/settings/ai/brands/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/ai/llm-providers/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/ai/model-defaults/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/ai/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/ai/prompt-library/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/ai/prompt-templates/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/approved-apps/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/autopost/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/(site)/settings/broadcast/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/channels/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only); provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+ },
+ "(app)/(site)/settings/comms/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/content/ai-media/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/content/content-packs/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/content/media-defaults/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/content/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/content/sets/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/content/signatures/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/data/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/developers/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/(site)/settings/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/(site)/settings/shortlinks/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/storage/audit/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/storage/page.tsx": {
+  "verdict": "modified-by-patch",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs)"
+ },
+ "(app)/(site)/settings/storage/providers/page.tsx": {
+  "verdict": "modified-by-patch",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs)"
+ },
+ "(app)/(site)/settings/storage/usage/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/subscription/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/team/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/templates/callback/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/templates/page.tsx": {
+  "verdict": "modified-by-patch",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs)"
+ },
+ "(app)/(site)/settings/vpn/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/settings/webhooks/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/(site)/user/me/[[...tab]]/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/auth/activate/[code]/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs); planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/auth/activate/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs); planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/auth/forgot/[token]/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs); planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/auth/forgot/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs); planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/auth/login-required/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs); planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/auth/login/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs); planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/auth/native/invite-outcome/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs); planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/auth/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs); planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/auth/verify-email/[code]/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs); planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(app)/integrations/social/[provider]/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/no-workspace/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/oauth/authorize/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(app)/setup/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "brand (SmartSocial vs Postmill; ports in URLs); planning-labels (patch 0011/0015: owner decision, calendar dates are planning only); provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+ },
+ "(extension)/modal/[style]/[platform]/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+ },
+ "(provider)/provider/[p]/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "(provider)/provider/add/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+ },
+ "share/analytics/[token]/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "share/calendar/[token]/page.tsx": {
+  "verdict": "intentionally-different",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 0 pixel/text/control-identical",
+  "note": "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+ },
+ "share/campaign/[token]/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "share/design/[token]/page.tsx": {
+  "verdict": "identical-and-working",
+  "evidence": "Chromium A/B desktop+mobile, 2 captures, 2 pixel/text/control-identical",
+  "note": ""
+ },
+ "_flows": {
+  "i-account-menu": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-add-channel-click-bluesky": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "pixel-only (no text or control difference): dynamic content or toast; ratio 0.0035",
+    "pixel-only (no text or control difference): dynamic content or toast; ratio 0.1405",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest): the scripted click on the provider list lands on a different provider because the list holds 16 providers, so the next page differs"
+   ]
+  },
+  "i-add-channel": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-agent-chat-typed": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-agent-chat": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-agent-thread": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-analytics-channels": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-analytics-insights": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "neither tree reached the state (same click timeout on both: locator.click: Timeout 12000ms exceeded.)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-billing-top": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "i-brand-studio": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "i-bulk-import-posts": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-cal-day": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-cal-filter-panel": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-cal-list-month": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-cal-list": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-cal-month": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-cal-open-post": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-cal-pause-all": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-cal-share-with-client": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "calendar share is off by default (patches 0010, 0014, owner decision): the Share with client button is absent"
+   ]
+  },
+  "i-cal-timezone": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-cal-tour": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-cal-week": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-campaign-detail-tabs": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-composer-ai-menu": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-composer-best-time": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-composer-from-dashboard": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-composer-hashtags": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-composer-insert-media": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-composer-repeat-menu": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-composer-schedule-menu": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-composer-text-style": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-composer-typed": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-composer": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-create-new-menu": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-designer-blank": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "i-designer-browse-templates": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 1,
+   "families": [
+    "neither tree reached the state (same click timeout on both: locator.click: Timeout 12000ms exceeded.)"
+   ]
+  },
+  "i-designer-bulk-create-csv": {
+   "verdict": "modified-by-patch",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "bulk-create video output (patch 0002-smartvideo-bulk-create-video-output: Static PNG stays the default)",
+    "neither tree reached the state (same click timeout on both: locator.click: Timeout 12000ms exceeded.)"
+   ]
+  },
+  "i-designer-bulk-create": {
+   "verdict": "modified-by-patch",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "bulk-create video output (patch 0002-smartvideo-bulk-create-video-output: Static PNG stays the default)",
+    "neither tree reached the state (same click timeout on both: locator.click: Timeout 12000ms exceeded.)"
+   ]
+  },
+  "i-designer-canvas": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 2,
+   "families": []
+  },
+  "i-designer-file-menu": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 1,
+   "families": [
+    "neither tree reached the state (same click timeout on both: locator.click: Timeout 12000ms exceeded.)"
+   ]
+  },
+  "i-designer-new-photo": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 1,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "i-developers-create-key": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-files-list-view": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "i-files-new-folder": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "neither tree reached the state (same click timeout on both: locator.click: Timeout 12000ms exceeded.)"
+   ]
+  },
+  "i-files-open-item": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "i-files-sort-menu": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "neither tree reached the state (same click timeout on both: locator.click: Timeout 12000ms exceeded.)"
+   ]
+  },
+  "i-files-tabs": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "i-inbox-needs-reply": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-inbox-open": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-media-settings": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 2,
+   "families": []
+  },
+  "i-new-campaign": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-notifications": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-org-selector": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "neither tree reached the state (same click timeout on both: locator.click: Timeout 12000ms exceeded.)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-settings-index": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)"
+   ]
+  },
+  "i-settings-tab-channels": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  },
+  "i-settings-tab-team": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 1,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "i-settings-tab-webhooks": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 1,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "i-team-invite": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "i-user-notification-prefs": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "i-user-profile": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "i-user-security-sessions": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)"
+   ]
+  },
+  "w-setup-skip": {
+   "verdict": "identical-and-working",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "neither tree reached the state (same click timeout on both: locator.click: Timeout 12000ms exceeded.)"
+   ]
+  },
+  "w-setup-step1": {
+   "verdict": "intentionally-different",
+   "states": 2,
+   "identicalStates": 0,
+   "families": [
+    "brand (SmartSocial vs Postmill; ports in URLs)",
+    "fixture toast (the capture fixture sends no CSRF cookie; which of two error toasts shows is a race)",
+    "planning-labels (patch 0011/0015: owner decision, calendar dates are planning only)",
+    "provider-gating (patches 0001, 0009, 0021-0024: social providers; MuAPI publishes the rest)"
+   ]
+  }
+ }
+}

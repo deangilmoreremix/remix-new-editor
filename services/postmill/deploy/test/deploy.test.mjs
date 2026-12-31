@@ -77,7 +77,8 @@ test('preflight catches the mistakes that would break sign-in or weaken the depl
   bad({ SSRF_ALLOWED_PRIVATE_CIDRS: '127.0.0.0/8' }, 'SSRF_ALLOWED_PRIVATE_CIDRS')
   bad({ SSO_INSECURE_COOKIE: '1' }, 'SSO_INSECURE_COOKIE')
   bad({ INNGEST_DEV: '1' }, 'INNGEST_DEV')
-  bad({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'x' }, 'no social providers')
+  bad({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'x' }, 'social provider allow-list')
+  bad({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'telegram,peertube' }, 'social provider allow-list')
   bad({ POSTMILL_OAUTH_CLIENT_SECRET: 'different' }, 'OIDC client')
   bad({ POSTMILL_OAUTH_TOKEN_URL: 'https://elsewhere.example/sso/token' }, 'POSTMILL_OAUTH_TOKEN_URL')
   bad({ FRONTEND_URL: 'http://social.smartvid.app' }, 'FRONTEND_URL')
@@ -126,8 +127,9 @@ test('always-on host: --redis-local gives matching Redis URL and compose passwor
   assert.equal(decodeURIComponent(new URL(svc.REDIS_URL).password), compose.REDIS_PASSWORD)
   assert.ok(compose.REDIS_PASSWORD.length >= 32)
   const ready = { ...svc, DATABASE_URL: filled(svc).DATABASE_URL, INNGEST_EVENT_KEY: 'evt', INNGEST_SIGNING_KEY: 'sig' }
-  assert.deepEqual(fails(checkService(ready)), [])
-  assert.ok(fails(checkService({ ...ready, REDIS_URL: 'redis://:pw@cache.example.com:6379' })).includes('REDIS_URL'), 'plain redis:// to a remote host must be refused')
+  assert.deepEqual(fails(checkService(ready, { mode: 'always-on' })), [])
+  assert.ok(fails(checkService(ready)).includes('REDIS_URL'), 'the compose sidecar is accepted only with --mode always-on; the default (Beam) mode needs an external rediss:// Redis')
+  assert.ok(fails(checkService({ ...ready, REDIS_URL: 'redis://:pw@cache.example.com:6379' }, { mode: 'always-on' })).includes('REDIS_URL'), 'plain redis:// to a remote host must be refused')
   assert.ok(fails(checkService({ ...ready, REDIS_URL: 'rediss://cache.example.com:6379' })).includes('REDIS_URL has a password'))
   assert.equal(svc.VIDEO_RENDER_CONCURRENCY, '1')
   assert.equal(buildFiles({ socialHost: 'a.example', apiHost: 'b.example' }).files['compose.env'], undefined)
@@ -186,21 +188,22 @@ test('beam pod definition: explicit entrypoint and ports, no secret values, refu
   assert.match(src, /entrypoint=\["bash", "\/app\/smartvideo\/entrypoint\.sh"\]/)
   assert.match(src, /ports=\[5000, 3000\]/)
   assert.match(src, /endswith\("\.beam\.cloud"\)/)
-  assert.match(src, /SMARTVIDEO_EMBEDDED_REDIS/)
+  assert.doesNotMatch(src, /"SMARTVIDEO_EMBEDDED_REDIS":/, 'a sleeping pod must not hold Redis inside itself')
   assert.doesNotMatch(src, /BEGIN (PRIVATE|PUBLIC) KEY|postgresql:\/\/|redis:\/\/:[^<]/)
   for (const name of ['DATABASE_URL', 'REDIS_URL', 'JWT_SECRET', 'INNGEST_SIGNING_KEY', 'SSO_CLIENT_SECRET']) assert.match(src, new RegExp(`"${name}"`))
   const compiled = spawnSync('python3', ['-c', 'import sys; compile(open(sys.argv[1]).read(), sys.argv[1], "exec")', join(here, '../beam/beam_app.py')])
   assert.equal(compiled.status, 0, String(compiled.stderr))
 })
 
-test('gen-keys: the embedded-Redis host can be loopback (single-container hosts) and preflight accepts it', () => {
+test('gen-keys: a loopback (in-container) Redis can still be generated for local runs, but preflight refuses it in both modes (PORT-FIX-08)', () => {
   const { files } = buildFiles({ socialHost: 'social.smartvid.app', apiHost: 'api.social.smartvid.app', redisLocal: true, redisHost: '127.0.0.1' })
   const svc = parseEnv(files['service.env'])
   assert.equal(new URL(svc.REDIS_URL).host, '127.0.0.1:6379')
-  assert.deepEqual(fails(checkService({ ...svc, DATABASE_URL: filled(svc).DATABASE_URL, INNGEST_EVENT_KEY: 'e', INNGEST_SIGNING_KEY: 's' })), [])
+  const ready = { ...svc, DATABASE_URL: filled(svc).DATABASE_URL, INNGEST_EVENT_KEY: 'e', INNGEST_SIGNING_KEY: 's' }
+  for (const mode of ['beam', 'always-on']) assert.ok(fails(checkService(ready, { mode })).includes('REDIS_URL is not loopback'), mode)
 })
 
-test('seamless login: generated config, example env and the Beam pod turn SMARTVIDEO_SSO on; preflight warns when it is off', () => {
+test('seamless login: generated config, example env and the Beam pod turn SMARTVIDEO_SSO on; preflight fails when it is off', () => {
   const { files } = gen()
   const svc = parseEnv(files['service.env'])
   assert.equal(svc.SMARTVIDEO_SSO, '1')
@@ -208,19 +211,100 @@ test('seamless login: generated config, example env and the Beam pod turn SMARTV
   assert.match(readFileSync(join(here, '../env.example'), 'utf8'), /^SMARTVIDEO_SSO=1$/m)
   const row = (env) => checkService(env).find((r) => r.name === 'SMARTVIDEO_SSO')
   assert.equal(row(filled(svc)).status, 'PASS')
-  assert.equal(row({ ...filled(svc), SMARTVIDEO_SSO: '' }).status, 'WARN')
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_SSO: '' }).status, 'FAIL')
   const patch = readFileSync(join(here, '../../patches/0006-smartvideo-seamless-login.patch'), 'utf8')
-  for (const needle of ['SMARTVIDEO_SSO', 'setupCompletedAt', 'smartvideo-sign-in']) assert.match(patch, new RegExp(needle))
+  for (const needle of ['SMARTVIDEO_SSO', 'setupCompletedAt', 'smartvideo-sign-in', 'SMARTVIDEO_SSO_SESSION_SECONDS']) assert.match(patch, new RegExp(needle))
 })
 
-test('scale-to-zero: generated config and the Beam pod both turn it on; preflight warns when it is off', () => {
+test('scale-to-zero: generated config and the Beam pod both turn it on; preflight fails when it is off on Beam (warns on the always-on host)', () => {
   const { files } = gen()
   const svc = parseEnv(files['service.env'])
   assert.equal(svc.SMARTVIDEO_SCALE_TO_ZERO, '1')
   assert.match(readFileSync(join(here, '../beam/beam_app.py'), 'utf8'), /"SMARTVIDEO_SCALE_TO_ZERO": "1"/)
   const row = (env) => checkService(env).find((r) => r.name === 'SMARTVIDEO_SCALE_TO_ZERO')
   assert.equal(row(filled(svc)).status, 'PASS')
-  assert.equal(row({ ...filled(svc), SMARTVIDEO_SCALE_TO_ZERO: '' }).status, 'WARN')
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_SCALE_TO_ZERO: '' }).status, 'FAIL')
+  assert.equal(checkService({ ...filled(svc), SMARTVIDEO_SCALE_TO_ZERO: '' }, { mode: 'always-on' }).find((r) => r.name === 'SMARTVIDEO_SCALE_TO_ZERO').status, 'WARN')
   const patch = readFileSync(join(here, '../../patches/0005-smartvideo-scale-to-zero-schedules.patch'), 'utf8')
   for (const id of ['comments-collection', 'comms-matrix-sync', 'analytics-collection']) assert.match(patch, new RegExp(id))
+})
+
+test('PUB-02: Bluesky Publish Now needs the hosts\' approval public keys; unset warns (nothing publishes), malformed fails, the provider allow-list stays empty', async () => {
+  const { generateKeyPairSync } = await import('node:crypto')
+  const pub = () => generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' })
+  const p = parsed(gen().files)
+  const row = (service) => checkService(filled(service)).find((r) => r.name === 'SMARTVIDEO_APPROVAL_PUBLIC_KEYS')
+  assert.equal(row(p.service).status, 'WARN')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: 'not json' }).status, 'FAIL')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: 'nope' }) }).status, 'FAIL')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ unknownhost: pub() }) }).status, 'FAIL')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: pub(), go: pub() }) }).status, 'PASS')
+  // key rotation: up to 4 keys per host app (patch 0009); an empty list, 5 keys or a non-Ed25519 entry fail
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [pub(), pub()] }) }).status, 'PASS')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [] }) }).status, 'FAIL')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [pub(), pub(), pub(), pub(), pub()] }) }).status, 'FAIL')
+  assert.equal(row({ ...p.service, SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: [pub(), 'nope'] }) }).status, 'FAIL')
+  // Patch 0022: native providers are enabled in code by the classification table; the allow-list is empty or a SUBSET of the enabled ids.
+  for (const bad of ['x', 'peertube', 'skool', 'nostr', 'telegram,peertube', '*']) assert.deepEqual(fails(checkService(filled({ ...p.service, SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: bad }))), ['social provider allow-list'], bad)
+  for (const good of ['', ' ', 'telegram', 'bluesky, telegram', 'misskey,wordpress,line']) assert.deepEqual(fails(checkService(filled({ ...p.service, SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: good }))), [], JSON.stringify(good))
+  const example = readFileSync(join(here, '../env.example'), 'utf8')
+  assert.match(example, /^SMARTVIDEO_APPROVAL_PUBLIC_KEYS=/m)
+  assert.match(example, /^SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS=$/m)
+  assert.match(gen().files['service.env'], /^SMARTVIDEO_APPROVAL_PUBLIC_KEYS=$/m)
+})
+
+test('native-social-providers.json is generated from the classification table (patch 0022 drift check)', async () => {
+  const { execFileSync } = await import('node:child_process')
+  execFileSync(process.execPath, [join(here, '../gen-native-providers.mjs'), '--check'], { stdio: 'pipe' })
+  const enabled = JSON.parse(readFileSync(join(here, '../native-social-providers.json'), 'utf8')).enabled
+  assert.ok(enabled.includes('bluesky') && enabled.includes('telegram'))
+  for (const never of ['x', 'youtube', 'peertube', 'lemmy', 'nostr', 'skool', 'listmonk', 'odysee', 'moltbook']) assert.ok(!enabled.includes(never), never)
+})
+
+test('PORT-FIX-05 (patch 0100): customer-owned OpenAI key and the postmill Mastra schema are in every deploy template, and preflight fails closed without them', () => {
+  const { files } = gen()
+  const svc = parseEnv(files['service.env'])
+  assert.equal(svc.SMARTVIDEO_AI_PROVIDERS, 'openai')
+  assert.equal(svc.SMARTVIDEO_MASTRA_SCHEMA, 'postmill')
+  const example = readFileSync(join(here, '../env.example'), 'utf8')
+  assert.match(example, /^SMARTVIDEO_AI_PROVIDERS=openai$/m)
+  assert.match(example, /^SMARTVIDEO_MASTRA_SCHEMA=postmill$/m)
+  // the embedding build args are documented next to the runtime variables (build-time, so commented)
+  assert.match(example, /^# SMARTVIDEO_FRAME_ANCESTORS=https:\/\/smartvid\.app,https:\/\/go\.smartvid\.app$/m)
+  assert.match(example, /^# NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS=https:\/\/smartvid\.app=smartvid,https:\/\/go\.smartvid\.app=go$/m)
+  const beam = readFileSync(join(here, '../beam/beam_app.py'), 'utf8')
+  assert.match(beam, /"SMARTVIDEO_AI_PROVIDERS": "openai"/)
+  assert.match(beam, /"SMARTVIDEO_MASTRA_SCHEMA": "postmill"/)
+  const row = (env, name) => checkService(env).find((r) => r.name === name)
+  for (const name of ['SMARTVIDEO_AI_PROVIDERS', 'SMARTVIDEO_MASTRA_SCHEMA', 'no deployment AI key']) assert.equal(row(filled(svc), name).status, 'PASS', name)
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_MASTRA_SCHEMA: '' }, 'SMARTVIDEO_MASTRA_SCHEMA').status, 'FAIL')
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_MASTRA_SCHEMA: 'public' }, 'SMARTVIDEO_MASTRA_SCHEMA').status, 'FAIL')
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_AI_PROVIDERS: '' }, 'SMARTVIDEO_AI_PROVIDERS').status, 'FAIL')
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_AI_PROVIDERS: 'openai,anthropic' }, 'SMARTVIDEO_AI_PROVIDERS').status, 'FAIL')
+  // a deployment-wide AI key is never acceptable: the service has no key of its own
+  for (const k of ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GEMINI_API_KEY']) assert.equal(row({ ...filled(svc), [k]: 'sk-x' }, 'no deployment AI key').status, 'FAIL', k)
+  // the carried patch exists and pins the two safety properties
+  const patch = readFileSync(join(here, '../../patches/0100-smartvideo-customer-ai-key.patch'), 'utf8')
+  for (const needle of ['SMARTVIDEO_AI_PROVIDERS', 'AgentRuntimeNotReady', 'Add your OpenAI key in Settings > AI.', 'enforceAgentRate']) assert.match(patch, new RegExp(needle))
+})
+
+test('PORT-FIX-06 part B (patch 0111): SMARTVIDEO_CALENDAR_SHARE=1 is in every deploy template; preflight warns when it is off and fails a value that silently leaves it off', () => {
+  const { files } = gen()
+  const svc = parseEnv(files['service.env'])
+  assert.equal(svc.SMARTVIDEO_CALENDAR_SHARE, '1')
+  assert.match(readFileSync(join(here, '../env.example'), 'utf8'), /^SMARTVIDEO_CALENDAR_SHARE=1$/m)
+  assert.match(readFileSync(join(here, '../beam/beam_app.py'), 'utf8'), /"SMARTVIDEO_CALENDAR_SHARE": "1"/)
+  const row = (env, name) => checkService(env).find((r) => r.name === name)
+  assert.equal(row(filled(svc), 'SMARTVIDEO_CALENDAR_SHARE').status, 'PASS')
+  assert.equal(row(filled(svc), 'SMARTVIDEO_CALENDAR_SHARE value').status, 'PASS')
+  // unset keeps the code path default-off (every logged-out link answers 404): a warning, not a failure
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_CALENDAR_SHARE: '' }, 'SMARTVIDEO_CALENDAR_SHARE').status, 'WARN')
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_CALENDAR_SHARE: '' }, 'SMARTVIDEO_CALENDAR_SHARE value').status, 'PASS')
+  assert.equal(row({ ...filled(svc), SMARTVIDEO_CALENDAR_SHARE: '0' }, 'SMARTVIDEO_CALENDAR_SHARE value').status, 'PASS')
+  // the backend only accepts the exact value 1, so these would silently leave sharing off
+  for (const bad of ['true', 'yes', 'on', ' 1', '1 ']) assert.equal(row({ ...filled(svc), SMARTVIDEO_CALENDAR_SHARE: bad }, 'SMARTVIDEO_CALENDAR_SHARE value').status, 'FAIL', JSON.stringify(bad))
+  // the carried patches exist and name the same variable
+  for (const f of ['0010-smartvideo-calendar-share-switch.patch', '0111-smartvideo-calendar-share-and-org-settings.patch']) {
+    assert.match(readFileSync(join(here, '../../patches', f), 'utf8'), /SMARTVIDEO_CALENDAR_SHARE/)
+  }
 })

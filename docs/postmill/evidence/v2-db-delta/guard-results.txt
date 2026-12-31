@@ -1,0 +1,66 @@
+# Guard results (node services/postmill/db/cli.mjs and node --test), 2026-12-22T21:01:22Z
+
+## 1. The ORIGINAL guard (git HEAD, before this change) over the final 0003: what it rejected
+0003 under the old guard: ok=false violations=17
+  - ALTER TYPE postmill . "CreationMethod" ADD VALUE IF NOT EXISTS 'IMPORT  => Statement is not on the allow-list (unsupported statements are rejected).
+  - DROP INDEX postmill . "UsedCodes_code_idx"  => DROP is not allowed.
+  - DROP INDEX postmill . "EmailLog_provider_providerMessageId_idx"  => DROP is not allowed.
+  - ALTER TABLE postmill . "UsedCodes" ALTER COLUMN "orgId" DROP NOT NULL  => ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET /
+  - ALTER TABLE postmill . "Post" ADD COLUMN "additionalReleases" JSONB ,   => ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET /
+  - ALTER TABLE postmill . "AuditLog" ALTER COLUMN "organizationId" DROP N  => ALTER TABLE may only ADD COLUMN or ADD CONSTRAINT (no DROP / ALTER COLUMN / RENAME / SET /
+  - CREATE UNIQUE INDEX "AIOrgProviderConfig_organizationId_active_key" ON  => Statement is not on the allow-list (unsupported statements are rejected).
+  - CREATE UNIQUE INDEX "MediaProviderConfig_organizationId_active_key" ON  => Statement is not on the allow-list (unsupported statements are rejected).
+  - CREATE UNIQUE INDEX "OrgShortLinkConfig_organizationId_active_key" ON   => Statement is not on the allow-list (unsupported statements are rejected).
+  - CREATE UNIQUE INDEX "AppRole_system_key_unique" ON "AppRole" ( "key" )  => Statement is not on the allow-list (unsupported statements are rejected).
+  - CREATE UNIQUE INDEX "Post_integrationId_releaseId_key" ON "Post" ( "in  => Statement is not on the allow-list (unsupported statements are rejected).
+  - CREATE UNIQUE INDEX "User_providerName_providerId_key" ON "User" ( "pr  => Statement is not on the allow-list (unsupported statements are rejected).
+  - CREATE INDEX "File_readyNoticePending_createdAt_idx" ON "File" ( "crea  => Statement is not on the allow-list (unsupported statements are rejected).
+  - CREATE INDEX "File_storageIdentityKeys_v5_current_idx" ON "File" ( "id  => Statement is not on the allow-list (unsupported statements are rejected).
+  (the analysis predicted 3 additions; a 4th was needed: partial-index WHERE, for the 8 raw-SQL-only partial indexes)
+
+## 2. The NEW guard over every migration and admin file
+✓ services/postmill/db/migrations/0001_postmill_baseline.sql
+✓ services/postmill/db/migrations/0002_postmill_pgvector.sql
+✓ services/postmill/db/migrations/0003_postmill_v2_delta.sql
+✓ services/postmill/db/admin/00_prepare_postmill.sql
+
+## 3. Full guard test suite
+ok 1 - lexer: comments (line, block, nested) never hide or fake statements
+ok 2 - lexer: quoted identifiers are names, not keywords or schemas
+ok 3 - lexer: string literals, E-strings and escapes
+ok 4 - lexer: dollar-quoted bodies are opaque literals but never smuggle code
+ok 5 - lexer: psql meta-commands, variables and stray characters are rejected
+ok 6 - schema-qualified names: only postmill, and pgvector names in extensions
+ok 7 - foreign-key actions are not DML; real DML is rejected
+ok 8 - DROP, TRUNCATE, ALTER ROLE/DATABASE/SYSTEM, extensions, schemas, dynamic SQL and unsupported statements
+ok 9 - transaction wrapper and search_path are enforced
+ok 10 - admin step: token-exact allow-list, immune to comments and quoting tricks
+ok 11 - committed pgvector migration is fully schema-qualified and creates no extension
+ok 12 - carried pgvector patch qualifies every vector reference and issues no DDL
+ok 13 - ALTER TYPE ... ADD VALUE: allowed only for postmill."Enum" with a plain label
+ok 14 - ALTER COLUMN ... DROP NOT NULL: allowed only on a postmill-qualified table, alone or next to ADD COLUMN
+ok 15 - DROP INDEX: only postmill."<table>_..._idx" that the same file replaces with a UNIQUE "<table>_..._key"
+ok 16 - partial indexes: WHERE predicate is allowed but scanned (no sub-select, no calls, no foreign schema, no LIKE)
+ok 17 - everything rejected before the v2 additions is still rejected
+ok 18 - 0003_postmill_v2_delta.sql passes and contains exactly the reviewed statement kinds
+ok 19 - every committed migration and admin file passes
+ok 20 - baseline is the full upstream datamodel and nothing else
+ok 21 - rejects destructive, foreign-schema, extension, schema-creating and unscoped SQL
+ok 22 - requires the postmill search_path and ignores keywords inside quoted names
+ok 23 - DATABASE_URL must be the approved host, database and schema, with a restricted role
+ok 24 - upstream commands that reset or push are refused
+ok 25 - admin step may only create the postmill schema, two restricted roles and grants
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+
+## 3b. per-file counts
+guard.test.mjs: # tests 7 # pass 7 # fail 0 
+guard-lexer.test.mjs: # tests 12 # pass 12 # fail 0 
+guard-v2-delta.test.mjs: # tests 6 # pass 6 # fail 0 
+
+## 4. The new v2-delta tests run against the ORIGINAL guard (must fail: they have teeth)
+# tests 6 # pass 0 # fail 6 

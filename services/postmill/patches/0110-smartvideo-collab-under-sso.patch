@@ -1,0 +1,2502 @@
+diff -ruN a/apps/backend/src/api/routes/settings.controller.sso-invites.spec.ts b/apps/backend/src/api/routes/settings.controller.sso-invites.spec.ts
+--- a/apps/backend/src/api/routes/settings.controller.sso-invites.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/settings.controller.sso-invites.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,27 @@
++import 'reflect-metadata';
++import { describe, expect, it } from 'vitest';
++import { GUARDS_METADATA } from '@nestjs/common/constants';
++import { SsoNativeAuthDisabledGuard } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
++import { SettingsController } from './settings.controller';
++
++// Patch 0110: under SMARTVIDEO_SSO=1 there is no Postmill password, so "Create user" (e-mail + password) answers 404.
++describe('SettingsController under SSO (patch 0110)', () => {
++  it('closes team/create-user behind the SSO native-auth guard', () => {
++    const guards = Reflect.getMetadata(GUARDS_METADATA, SettingsController.prototype.createTeamUser) as unknown[];
++    expect(guards).toContain(SsoNativeAuthDisabledGuard);
++  });
++
++  it('exposes the invitation list and revoke routes', () => {
++    expect(typeof SettingsController.prototype.getTeamInvites).toBe('function');
++    expect(typeof SettingsController.prototype.revokeTeamInvite).toBe('function');
++  });
++
++  it('the guard answers 404 only in SSO mode', () => {
++    const guard = new SsoNativeAuthDisabledGuard();
++    delete process.env.SMARTVIDEO_SSO;
++    expect(guard.canActivate()).toBe(true);
++    process.env.SMARTVIDEO_SSO = '1';
++    expect(() => guard.canActivate()).toThrow();
++    delete process.env.SMARTVIDEO_SSO;
++  });
++});
+diff -ruN a/apps/backend/src/api/routes/settings.controller.ts b/apps/backend/src/api/routes/settings.controller.ts
+--- a/apps/backend/src/api/routes/settings.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/settings.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,4 +1,6 @@
+-import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
++import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
++import { Throttle } from '@nestjs/throttler';
++import { SsoNativeAuthDisabledGuard } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
+ import { GetOrgFromRequest } from '@postmill-ai/nestjs-libraries/user/org.from.request';
+ import { GetUserFromRequest } from '@postmill-ai/nestjs-libraries/user/user.from.request';
+ import { Organization, User } from '@prisma/client';
+@@ -25,7 +27,29 @@
+     return this._organizationService.getTeam(org.id);
+   }
+ 
++  // SmartVideo (SMARTVIDEO_SSO=1, patch 0110): open invitations of this organization (id, role, creator, expiry; never the signed link,
++  // which is shown once when it is created). Answers { sso: false } without SSO, where upstream's stateless links have no list.
++  @Get('/team/invites')
++  @RequirePermission('members', 'manage')
++  @CheckPolicies([AuthorizationActions.Read, Sections.TEAM_MEMBERS])
++  async getTeamInvites(@GetOrgFromRequest() org: Organization) {
++    return this._organizationService.getTeamInvites(org.id);
++  }
++
++  @Delete('/team/invites/:id')
++  @Throttle({ default: { limit: 30, ttl: 60000 } })
++  @RequirePermission('members', 'manage')
++  @CheckPolicies([AuthorizationActions.Delete, Sections.TEAM_MEMBERS])
++  revokeTeamInvite(
++    @GetOrgFromRequest() org: Organization,
++    @GetUserFromRequest() user: User,
++    @Param('id') id: string
++  ) {
++    return this._organizationService.revokeTeamInvite(org.id, user, id);
++  }
++
+   @Post('/team')
++  @Throttle({ default: { limit: 20, ttl: 60000 } })
+   @RequirePermission('members', 'manage')
+   @CheckPolicies([AuthorizationActions.Create, Sections.TEAM_MEMBERS])
+   async inviteTeamMember(
+@@ -55,7 +79,9 @@
+     );
+   }
+ 
++  // SmartVideo (SMARTVIDEO_SSO=1): there are no Postmill passwords; members join with an invite link and their own host session.
+   @Post('/team/create-user')
++  @UseGuards(SsoNativeAuthDisabledGuard)
+   @RequirePermission('members', 'manage')
+   @CheckPolicies([AuthorizationActions.Create, Sections.TEAM_MEMBERS])
+   async createTeamUser(
+diff -ruN a/apps/backend/src/api/routes/users.controller.ts b/apps/backend/src/api/routes/users.controller.ts
+--- a/apps/backend/src/api/routes/users.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/users.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -16,7 +16,7 @@
+   UseGuards,
+ } from '@nestjs/common';
+ import { Throttle } from '@nestjs/throttler';
+-import { SsoNativeAuthDisabledGuard } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
++import { SsoNativeAuthDisabledGuard, ssoEnabled } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
+ import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
+ import { GetUserFromRequest, GetActorFromRequest } from '@postmill-ai/nestjs-libraries/user/user.from.request';
+ import { sign } from 'jsonwebtoken';
+@@ -296,6 +296,7 @@
+ 
+   @Post('/join-org')
+   @HttpCode(200)
++  @Throttle({ default: { limit: 10, ttl: 60000 } })
+   async joinOrg(
+     @GetUserFromRequest() user: User,
+     @Body('org') org: string
+@@ -314,6 +315,18 @@
+       getOrgFromCookie.roleId,
+     );
+ 
++    if (typeof addedOrg === 'boolean' && ssoEnabled()) {
++      // SmartVideo (patch 0110): a refused link says why (used, revoked, expired, or the workspace could not take a member) so the
++      // page can show it instead of a silent "added".
++      return {
++        id: null,
++        inviteError: await this._orgService.getInviteJoinFailureReason(
++          getOrgFromCookie.id,
++          getOrgFromCookie.orgId,
++        ),
++      };
++    }
++
+     return {
+       id: typeof addedOrg !== 'boolean' ? addedOrg.organizationId : null,
+     };
+diff -ruN a/apps/backend/src/services/auth/auth.service.spec.ts b/apps/backend/src/services/auth/auth.service.spec.ts
+--- a/apps/backend/src/services/auth/auth.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/services/auth/auth.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -3249,6 +3249,38 @@
+       expect(authCheckerMock.signJWT).toHaveBeenCalledWith(expect.objectContaining({ sid: 'session-1' }));
+     });
+ 
++    // Patch 0110: a first-time customer arriving through an invitation link is admitted to the inviting workspace once.
++    const invite = { id: 'inv-1', orgId: 'org-inviter', role: 'USER' as const, roleId: 'role-1' };
++    const exchangeWithInvite = () =>
++      service.checkExists('GENERIC', 'code', undefined, state, state, invite, '1.2.3.4', 'UA');
++
++    it('honours the invitation link for a first-time customer (joins by id, never by e-mail address)', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      newAccount();
++      organizationService.addUserToOrg = vi.fn().mockResolvedValue({ organizationId: 'org-inviter' });
++      const result = await exchangeWithInvite();
++      expect(organizationService.addUserToOrg).toHaveBeenCalledWith('user-sso', 'inv-1', 'org-inviter', 'USER', 'role-1');
++      expect(result).toMatchObject({ userId: 'user-sso', addedOrg: { organizationId: 'org-inviter' } });
++    });
++
++    it('signs a first-time customer in even when the link is refused, and says why', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      newAccount();
++      organizationService.addUserToOrg = vi.fn().mockResolvedValue(false);
++      organizationService.getInviteJoinFailureReason = vi.fn().mockResolvedValue('invitation_already_used');
++      const result = await exchangeWithInvite();
++      expect(result).toMatchObject({ userId: 'user-sso', addedOrg: false, inviteError: 'invitation_already_used' });
++    });
++
++    it('a throwing join never blocks the sign-in', async () => {
++      process.env.SMARTVIDEO_SSO = '1';
++      newAccount();
++      organizationService.addUserToOrg = vi.fn().mockRejectedValue(new Error('store down'));
++      organizationService.getInviteJoinFailureReason = vi.fn().mockResolvedValue(null);
++      const result = await exchangeWithInvite();
++      expect(result).toMatchObject({ userId: 'user-sso', addedOrg: false, inviteError: 'invitation_join_failed' });
++    });
++
+     it('treats the host-verified synthetic address as verified, and never mails it (newsletter, welcome)', async () => {
+       process.env.SMARTVIDEO_SSO = '1';
+       newAccount();
+diff -ruN a/apps/backend/src/services/auth/auth.service.ts b/apps/backend/src/services/auth/auth.service.ts
+--- a/apps/backend/src/services/auth/auth.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/services/auth/auth.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1426,12 +1426,42 @@
+         userAgent
+       );
+       const ssoSession = await this.createSession(ssoUser.id, ip, userAgent);
++      // Patch 0110: a first-time customer who arrived through an invitation link has just been admitted by the host (entitlement and
++      // verified identity), so the link is honoured now, once, instead of being dropped. The customer's own workspace stays; the
++      // invited one is added next to it. A refused link never blocks the sign-in.
++      let ssoAddedOrg: UserOrganization | false = false;
++      let ssoInviteError: InviteJoinFailureReason | undefined;
++      if (addToOrg && typeof addToOrg !== 'boolean') {
++        try {
++          ssoAddedOrg = await this._organizationService.addUserToOrg(
++            ssoUser.id,
++            addToOrg.id,
++            addToOrg.orgId,
++            addToOrg.role,
++            addToOrg.roleId
++          );
++        } catch (err) {
++          Logger.warn(
++            `Invite join failed at first SSO sign-in: ${(err as Error)?.message ?? String(err)}`,
++            AuthService.name
++          );
++        }
++        if (!ssoAddedOrg) {
++          ssoInviteError =
++            (await Promise.resolve(
++              this._organizationService.getInviteJoinFailureReason(
++                addToOrg.id,
++                addToOrg.orgId
++              )
++            ).catch(() => null)) ?? 'invitation_join_failed';
++        }
++      }
+       return {
+         jwt: await this.jwt(ssoUser, ssoSession.sessionId),
+         refreshToken: ssoSession.refreshToken,
+         userId: ssoUser.id,
+-        addedOrg: false as const,
+-        inviteError: undefined as InviteJoinFailureReason | undefined,
++        addedOrg: ssoAddedOrg,
++        inviteError: ssoInviteError,
+       };
+     }
+ 
+diff -ruN a/apps/frontend/src/app/(app)/(site)/layout.tsx b/apps/frontend/src/app/(app)/(site)/layout.tsx
+--- a/apps/frontend/src/app/(app)/(site)/layout.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/app/(app)/(site)/layout.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -1,5 +1,6 @@
+ import { LayoutComponent } from '@postmill-ai/frontend/components/new-layout/layout.component';
+ import { SmartVideoChannelSync } from '@postmill-ai/frontend/components/smartvideo/channel-sync/smartvideo-channel-sync';
++import { SmartVideoInviteNotice } from '@postmill-ai/frontend/components/smartvideo/collab/smartvideo-invite-notice';
+ 
+ export default async function Layout({
+   children,
+@@ -10,7 +11,13 @@
+     <>
+       <LayoutComponent>{children}</LayoutComponent>
+       {/* SMARTVIDEO_SSO is a server variable, so the decision is made here: patch 0008 (AG-01), renders nothing. */}
+-      {process.env.SMARTVIDEO_SSO === '1' ? <SmartVideoChannelSync /> : null}
++      {process.env.SMARTVIDEO_SSO === '1' ? (
++        <>
++          <SmartVideoChannelSync />
++          {/* Patch 0110: tells a customer why an invitation link did not add them to the workspace. */}
++          <SmartVideoInviteNotice />
++        </>
++      ) : null}
+     </>
+   );
+ }
+diff -ruN a/apps/frontend/src/components/settings/teams.component.tsx b/apps/frontend/src/components/settings/teams.component.tsx
+--- a/apps/frontend/src/components/settings/teams.component.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/settings/teams.component.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -27,6 +27,8 @@
+   type TeamMemberStatus,
+ } from '@postmill-ai/frontend/components/settings/team-status';
+ import { shouldRetryReadError } from '@postmill-ai/frontend/components/shared/swr-read-retry';
++import { useSsoCollab } from '@postmill-ai/frontend/components/smartvideo/collab/use-sso-collab';
++import { SsoInviteLinkForm, SsoOpenInvites } from '@postmill-ai/frontend/components/smartvideo/collab/sso-invite-link';
+ 
+ const PAGE_SIZE = 25;
+ 
+@@ -186,6 +188,8 @@
+   const { hasPermission, isOwner } = usePermissions();
+   const { data: rolesList } = useRoles();
+   const canManageMembers = hasPermission('members', 'manage');
++  // SmartVideo (SMARTVIDEO_SSO=1, patch 0110): members are SmartVideo customers; invitations are links the inviter copies.
++  const { collab, refresh: refreshInvites } = useSsoCollab(canManageMembers);
+ 
+   const roleById = useMemo(() => {
+     const map = new Map<string, RoleItem>();
+@@ -284,9 +288,17 @@
+     modals.openModal({
+       title: t('invite_member', 'Invite Member'),
+       withCloseButton: true,
+-      children: <InviteMemberForm onDone={() => { modals.closeAll(); mutate(); }} />,
++      children: collab.sso ? (
++        <SsoInviteLinkForm
++          emailAvailable={collab.emailAvailable}
++          ttlHours={collab.ttlHours}
++          onDone={() => { modals.closeAll(); mutate(); refreshInvites(); }}
++        />
++      ) : (
++        <InviteMemberForm onDone={() => { modals.closeAll(); mutate(); }} />
++      ),
+     });
+-  }, [modals, t, mutate]);
++  }, [modals, t, mutate, collab.sso, collab.emailAvailable, collab.ttlHours, refreshInvites]);
+ 
+   const openCreateUser = useCallback(() => {
+     modals.openModal({
+@@ -444,10 +456,12 @@
+     <div className="flex flex-col">
+       <div className="flex items-center justify-end gap-[8px] mb-[16px]">
+         {canManageMembers && <Button onClick={openInvite}>{t('invite_member', 'Invite Member')}</Button>}
+-        {canManageMembers && <Button secondary onClick={openCreateUser}>{t('create_user', 'Create User')}</Button>}
++        {canManageMembers && !collab.sso && <Button secondary onClick={openCreateUser}>{t('create_user', 'Create User')}</Button>}
+         {canManageMembers && <Button secondary onClick={openManageRoles}>{t('manage_roles', 'Manage roles')}</Button>}
+       </div>
+ 
++      {collab.sso && <SsoOpenInvites invites={collab.invites} onChanged={() => void refreshInvites()} />}
++
+       <div className="flex items-center mobile:flex-col mobile:items-stretch gap-[12px] mb-[16px]">
+         <div className="flex-1">
+           <input
+diff -ruN a/apps/frontend/src/components/smartvideo/collab/smartvideo-invite-notice.spec.tsx b/apps/frontend/src/components/smartvideo/collab/smartvideo-invite-notice.spec.tsx
+--- a/apps/frontend/src/components/smartvideo/collab/smartvideo-invite-notice.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/collab/smartvideo-invite-notice.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,40 @@
++import React from 'react';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { cleanup, fireEvent, render, screen } from '@testing-library/react';
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string) => fallback,
++}));
++
++import { SmartVideoInviteNotice } from './smartvideo-invite-notice';
++
++const visit = (search: string) => window.history.replaceState(null, '', `/dashboard${search}`);
++
++beforeEach(() => visit(''));
++afterEach(cleanup);
++
++describe('SmartVideoInviteNotice', () => {
++  it('says a used, revoked or expired link cannot be used and clears the parameter', () => {
++    visit('?inviteError=invitation_already_used&x=1');
++    render(<SmartVideoInviteNotice />);
++    expect(screen.getByRole('alert').textContent).toContain('already used, was revoked or has expired');
++    expect(window.location.search).toBe('?x=1');
++  });
++
++  it('explains a refused join (limits) with its own words, never text from the URL', () => {
++    visit('?inviteError=%3Cb%3Eevil%3C%2Fb%3E');
++    render(<SmartVideoInviteNotice />);
++    expect(screen.getByRole('alert').textContent).toContain('could not add you right now');
++    expect(document.body.innerHTML).not.toContain('evil');
++  });
++
++  it('renders nothing without the parameter and can be dismissed', () => {
++    const { container } = render(<SmartVideoInviteNotice />);
++    expect(container.innerHTML).toBe('');
++    cleanup();
++    visit('?inviteError=invitation_join_failed');
++    render(<SmartVideoInviteNotice />);
++    fireEvent.click(screen.getByText('Dismiss'));
++    expect(screen.queryByRole('alert')).toBeNull();
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/collab/smartvideo-invite-notice.tsx b/apps/frontend/src/components/smartvideo/collab/smartvideo-invite-notice.tsx
+--- a/apps/frontend/src/components/smartvideo/collab/smartvideo-invite-notice.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/collab/smartvideo-invite-notice.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,49 @@
++'use client';
++
++import React, { useEffect, useState } from 'react';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++
++// SmartVideo (SMARTVIDEO_SSO=1, patch 0110): the proxy sends a customer whose invitation link was refused to `/dashboard?inviteError=<reason>`.
++// This banner says why, in plain words, and offers the next step (ask the inviter for a new link). It only ever shows words chosen here,
++// never text from the URL, and removes the parameter so a reload does not repeat it.
++export const INVITE_NOTICE_PARAM = 'inviteError';
++
++export function SmartVideoInviteNotice() {
++  const t = useT();
++  const [reason, setReason] = useState<string | null>(null);
++
++  useEffect(() => {
++    const url = new URL(window.location.href);
++    const found = url.searchParams.get(INVITE_NOTICE_PARAM);
++    if (!found) return;
++    setReason(found);
++    url.searchParams.delete(INVITE_NOTICE_PARAM);
++    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
++  }, []);
++
++  if (!reason) return null;
++
++  const message =
++    reason === 'invitation_already_used'
++      ? t(
++          'sv_invite_unusable',
++          'This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.'
++        )
++      : t(
++          'sv_invite_join_failed',
++          'You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.'
++        );
++
++  return (
++    <div
++      role="alert"
++      data-testid="sv-invite-notice"
++      className="fixed bottom-4 left-1/2 z-[500] w-[min(560px,92vw)] -translate-x-1/2 rounded-[10px] border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-400"
++    >
++      <p>{message}</p>
++      <button type="button" className="mt-2 underline" onClick={() => setReason(null)}>
++        {t('sv_invite_dismiss', 'Dismiss')}
++      </button>
++    </div>
++  );
++}
+diff -ruN a/apps/frontend/src/components/smartvideo/collab/sso-invite-link.spec.tsx b/apps/frontend/src/components/smartvideo/collab/sso-invite-link.spec.tsx
+--- a/apps/frontend/src/components/smartvideo/collab/sso-invite-link.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/collab/sso-invite-link.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,132 @@
++import React from 'react';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
++
++const mockFetch = vi.fn();
++const mockToast = vi.fn();
++const mockCopy = vi.fn();
++
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => mockFetch }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string, params?: Record<string, string | number>) =>
++    fallback.replace(/\{\{(\w+)\}\}/g, (m, k) => (params?.[k] !== undefined ? String(params[k]) : m)),
++}));
++vi.mock('@postmill-ai/react/toaster/toaster', () => ({ useToaster: () => ({ show: mockToast }) }));
++vi.mock('copy-to-clipboard', () => ({ default: (...a: unknown[]) => mockCopy(...a) }));
++vi.mock('@postmill-ai/react/form/button', () => ({
++  Button: ({ children, secondary: _s, ...rest }: any) => <button {...rest}>{children}</button>,
++}));
++vi.mock('@postmill-ai/frontend/components/settings/roles/hooks/use-roles', () => ({
++  useRoles: () => ({ data: [{ id: 'r1', name: 'Editor' }] }),
++}));
++
++import { SsoInviteLinkForm, SsoOpenInvites } from './sso-invite-link';
++import { normalizeCollab } from './use-sso-collab';
++
++const LINK = 'https://social.example.test/?org=signed.jwt.token';
++const created = (extra: object = {}) => ({ ok: true, status: 200, json: async () => ({ url: LINK, id: 'abc', emailed: false, ...extra }) });
++
++beforeEach(() => {
++  mockFetch.mockReset();
++  mockToast.mockReset();
++  mockCopy.mockReset();
++  mockCopy.mockReturnValue(true);
++});
++afterEach(cleanup);
++
++describe('SsoInviteLinkForm (copy-the-link invitation)', () => {
++  it('creates a link without asking for an e-mail address and shows it with the one-use rules', async () => {
++    mockFetch.mockResolvedValue(created());
++    render(<SsoInviteLinkForm onDone={vi.fn()} emailAvailable={false} ttlHours={72} />);
++    expect(screen.queryByPlaceholderText('Enter email')).toBeNull();
++    fireEvent.click(screen.getByText('Create invite link'));
++    await waitFor(() => expect(screen.getByTestId('sv-invite-created')).toBeTruthy());
++    const body = JSON.parse(mockFetch.mock.calls[0][1].body);
++    expect(body.sendEmail).toBe(false);
++    expect(body.email).toBeUndefined();
++    expect((screen.getByLabelText('Invitation link') as HTMLInputElement).value).toBe(LINK);
++    expect(screen.getByText(/works once and expires in 72 hours/)).toBeTruthy();
++    expect(mockCopy).toHaveBeenCalledWith(LINK);
++    expect(mockToast).toHaveBeenCalledWith('Link copied to clipboard', 'success');
++  });
++
++  it('copies again on request and says so honestly when the browser refuses to copy', async () => {
++    mockFetch.mockResolvedValue(created());
++    mockCopy.mockReturnValue(false);
++    render(<SsoInviteLinkForm onDone={vi.fn()} emailAvailable={false} ttlHours={72} />);
++    fireEvent.click(screen.getByText('Create invite link'));
++    await waitFor(() => screen.getByText('Copy invite link'));
++    expect(mockToast).toHaveBeenCalledWith('Could not copy automatically. Select the link and copy it.', 'warning');
++    expect(mockToast).not.toHaveBeenCalledWith('Link copied to clipboard', 'success');
++    mockCopy.mockReturnValue(true);
++    fireEvent.click(screen.getByText('Copy invite link'));
++    expect(mockCopy).toHaveBeenLastCalledWith(LINK);
++  });
++
++  it('offers the e-mail only when the deployment can send it, and sends the address only when asked', async () => {
++    mockFetch.mockResolvedValue(created({ emailed: true }));
++    render(<SsoInviteLinkForm onDone={vi.fn()} emailAvailable ttlHours={24} />);
++    fireEvent.click(screen.getByLabelText('Also e-mail the link'));
++    fireEvent.change(screen.getByPlaceholderText('Enter email'), { target: { value: 'new@example.com' } });
++    fireEvent.click(screen.getByText('Create invite link'));
++    await waitFor(() => screen.getByText('The link was also sent by e-mail.'));
++    expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toMatchObject({ sendEmail: true, email: 'new@example.com' });
++  });
++
++  it('keeps the form and reports a refusal instead of showing a link that does not exist', async () => {
++    mockFetch.mockResolvedValue({ ok: false, status: 409, json: async () => ({ message: 'This workspace has too many open invitations. Revoke one first.' }) });
++    render(<SsoInviteLinkForm onDone={vi.fn()} emailAvailable={false} ttlHours={72} />);
++    fireEvent.click(screen.getByText('Create invite link'));
++    await waitFor(() => expect(mockToast).toHaveBeenCalledWith('This workspace has too many open invitations. Revoke one first.', 'warning'));
++    expect(screen.queryByTestId('sv-invite-created')).toBeNull();
++    expect(mockCopy).not.toHaveBeenCalled();
++  });
++
++  it('never reports a copied link the server did not return', async () => {
++    mockFetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ id: 'x' }) });
++    render(<SsoInviteLinkForm onDone={vi.fn()} emailAvailable={false} ttlHours={72} />);
++    fireEvent.click(screen.getByText('Create invite link'));
++    await waitFor(() => expect(mockToast).toHaveBeenCalledWith('Invitation created, but the link could not be copied', 'warning'));
++    expect(mockCopy).not.toHaveBeenCalled();
++  });
++
++  it('Done closes the dialog', async () => {
++    mockFetch.mockResolvedValue(created());
++    const onDone = vi.fn();
++    render(<SsoInviteLinkForm onDone={onDone} emailAvailable={false} ttlHours={72} />);
++    fireEvent.click(screen.getByText('Create invite link'));
++    await waitFor(() => screen.getByText('Done'));
++    fireEvent.click(screen.getByText('Done'));
++    expect(onDone).toHaveBeenCalled();
++  });
++});
++
++describe('SsoOpenInvites', () => {
++  const invites = [{ id: 'abcdefghijklmnopqrstuv', role: 'USER' as const, roleId: 'r1', createdBy: 'u', createdAt: 1, expiresAt: Date.now() + 1e6, label: 'Sam' }];
++
++  it('lists open invitations without any link and revokes one', async () => {
++    mockFetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ revoked: true }) });
++    const onChanged = vi.fn();
++    render(<SsoOpenInvites invites={invites} onChanged={onChanged} />);
++    expect(screen.getByText(/Sam · Editor/)).toBeTruthy();
++    expect(document.body.innerHTML).not.toContain('?org=');
++    fireEvent.click(screen.getByText('Revoke'));
++    await waitFor(() => expect(onChanged).toHaveBeenCalled());
++    expect(mockFetch).toHaveBeenCalledWith('/settings/team/invites/abcdefghijklmnopqrstuv', { method: 'DELETE' });
++    expect(mockToast).toHaveBeenCalledWith('Invitation revoked. Its link no longer works.', 'success');
++  });
++
++  it('renders nothing when there is nothing open', () => {
++    const { container } = render(<SsoOpenInvites invites={[]} onChanged={vi.fn()} />);
++    expect(container.innerHTML).toBe('');
++  });
++});
++
++describe('normalizeCollab', () => {
++  it('is off for anything that is not an explicit SSO answer (upstream, errors, a team array)', () => {
++    for (const raw of [null, undefined, [], [{ user: {} }], { sso: false }, { users: [] }, 'x']) {
++      expect(normalizeCollab(raw).sso).toBe(false);
++    }
++    expect(normalizeCollab({ sso: true, emailAvailable: true, ttlHours: 24, invites: [] })).toMatchObject({ sso: true, emailAvailable: true, ttlHours: 24 });
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/collab/sso-invite-link.tsx b/apps/frontend/src/components/smartvideo/collab/sso-invite-link.tsx
+--- a/apps/frontend/src/components/smartvideo/collab/sso-invite-link.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/collab/sso-invite-link.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,222 @@
++'use client';
++
++import React, { useCallback, useState } from 'react';
++import copy from 'copy-to-clipboard';
++import { Button } from '@postmill-ai/react/form/button';
++import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
++import { useToaster } from '@postmill-ai/react/toaster/toaster';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { useRoles, RoleItem } from '@postmill-ai/frontend/components/settings/roles/hooks/use-roles';
++import type { SsoOpenInvite } from '@postmill-ai/frontend/components/smartvideo/collab/use-sso-collab';
++
++// SmartVideo (SMARTVIDEO_SSO=1, patch 0110): the invitation form and the list of open invitations for the copy-the-link model.
++// No e-mail is needed. The link is shown once, here, and can be copied again from this screen only until it is closed.
++
++const readMessage = async (res: Response, fallback: string) => {
++  const body = await res.json().catch(() => ({} as { message?: unknown }));
++  const m = (body as { message?: unknown })?.message;
++  if (Array.isArray(m)) return m.filter(Boolean).join(', ') || fallback;
++  return typeof m === 'string' && m ? m : fallback;
++};
++
++export const SsoInviteLinkForm = ({
++  onDone,
++  emailAvailable,
++  ttlHours,
++}: {
++  onDone: () => void;
++  emailAvailable: boolean;
++  ttlHours: number;
++}) => {
++  const fetch = useFetch();
++  const toast = useToaster();
++  const t = useT();
++  const { data: rolesList } = useRoles();
++  const [roleId, setRoleId] = useState('');
++  const [label, setLabel] = useState('');
++  const [email, setEmail] = useState('');
++  const [alsoEmail, setAlsoEmail] = useState(false);
++  const [busy, setBusy] = useState(false);
++  const [created, setCreated] = useState<{ url: string; emailed: boolean } | null>(null);
++
++  const copyLink = useCallback(
++    (url: string) => {
++      const ok = copy(url);
++      toast.show(
++        ok
++          ? t('link_copied_to_clipboard', 'Link copied to clipboard')
++          : t('sv_invite_copy_manually', 'Could not copy automatically. Select the link and copy it.'),
++        ok ? 'success' : 'warning'
++      );
++    },
++    [toast, t]
++  );
++
++  const submit = useCallback(async () => {
++    setBusy(true);
++    try {
++      const wantsEmail = emailAvailable && alsoEmail && email.trim().length > 0;
++      const res = await fetch('/settings/team', {
++        method: 'POST',
++        body: JSON.stringify({
++          sendEmail: wantsEmail,
++          ...(wantsEmail ? { email: email.trim() } : {}),
++          ...(label.trim() ? { label: label.trim() } : {}),
++          ...(roleId ? { roleId } : {}),
++        }),
++      });
++      if (!res.ok) {
++        if (res.status !== 429) {
++          toast.show(await readMessage(res, t('failed_to_invite_member', 'Failed to send invitation')), 'warning');
++        }
++        return;
++      }
++      const body = await res.json();
++      if (typeof body?.url !== 'string' || !body.url) {
++        // Never claim a link exists when the server did not return one.
++        toast.show(t('invite_link_unavailable', 'Invitation created, but the link could not be copied'), 'warning');
++        return;
++      }
++      setCreated({ url: body.url, emailed: body.emailed === true });
++      copyLink(body.url);
++    } finally {
++      setBusy(false);
++    }
++  }, [fetch, emailAvailable, alsoEmail, email, label, roleId, toast, t, copyLink]);
++
++  if (created) {
++    return (
++      <div className="flex flex-col gap-[10px] p-[16px] pt-0" data-testid="sv-invite-created">
++        <p className="text-[13px]">
++          {t('sv_invite_ready', 'Your invitation link is ready. Send it to the person you want to add.')}
++        </p>
++        <input
++          readOnly
++          aria-label={t('sv_invite_link', 'Invitation link')}
++          value={created.url}
++          onFocus={(e) => e.currentTarget.select()}
++          className="w-full px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[13px] outline-hidden"
++        />
++        <p className="text-[12px] opacity-80">
++          {t(
++            'sv_invite_rules',
++            'It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.',
++            { hours: ttlHours }
++          )}
++        </p>
++        {created.emailed && <p className="text-[12px]">{t('sv_invite_emailed', 'The link was also sent by e-mail.')}</p>}
++        <div className="flex gap-[8px]">
++          <Button onClick={() => copyLink(created.url)}>{t('sv_invite_copy_link', 'Copy invite link')}</Button>
++          <Button secondary onClick={onDone}>{t('sv_invite_done', 'Done')}</Button>
++        </div>
++      </div>
++    );
++  }
++
++  return (
++    <form
++      onSubmit={(e) => {
++        e.preventDefault();
++        void submit();
++      }}
++      className="flex flex-col gap-[10px] p-[16px] pt-0"
++    >
++      <p className="text-[12px] opacity-80">
++        {t(
++          'sv_invite_explainer',
++          'Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.'
++        )}
++      </p>
++      <label className="flex flex-col gap-[4px] text-[13px]">
++        {t('sv_invite_label', 'Who is this for? (optional note)')}
++        <input
++          value={label}
++          maxLength={80}
++          onChange={(e) => setLabel(e.target.value)}
++          className="px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
++        />
++      </label>
++      <label className="flex flex-col gap-[4px] text-[13px]">
++        {t('role', 'Role')}
++        <select
++          value={roleId}
++          onChange={(e) => setRoleId(e.target.value)}
++          className="px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
++        >
++          <option value="">{t('select_role', 'Select Role')}</option>
++          {(rolesList || []).map((r: RoleItem) => (
++            <option key={r.id} value={r.id}>{r.name}</option>
++          ))}
++        </select>
++      </label>
++      {emailAvailable && (
++        <>
++          <label className="flex gap-[6px] items-center text-[13px]">
++            <input type="checkbox" checked={alsoEmail} onChange={(e) => setAlsoEmail(e.target.checked)} />
++            {t('sv_invite_also_email', 'Also e-mail the link')}
++          </label>
++          {alsoEmail && (
++            <input
++              type="email"
++              aria-label={t('email', 'Email')}
++              placeholder={t('enter_email', 'Enter email')}
++              value={email}
++              onChange={(e) => setEmail(e.target.value)}
++              className="px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
++            />
++          )}
++        </>
++      )}
++      <Button type="submit" disabled={busy} className="mt-[18px]">
++        {t('sv_invite_create', 'Create invite link')}
++      </Button>
++    </form>
++  );
++};
++
++export const SsoOpenInvites = ({
++  invites,
++  onChanged,
++}: {
++  invites: SsoOpenInvite[];
++  onChanged: () => void;
++}) => {
++  const fetch = useFetch();
++  const toast = useToaster();
++  const t = useT();
++  const { data: rolesList } = useRoles();
++
++  const revoke = useCallback(
++    async (id: string) => {
++      const res = await fetch(`/settings/team/invites/${encodeURIComponent(id)}`, { method: 'DELETE' });
++      if (!res.ok && res.status !== 404 && res.status !== 429) {
++        toast.show(await readMessage(res, t('sv_invite_revoke_failed', 'Failed to revoke the invitation')), 'warning');
++      } else if (res.ok) {
++        toast.show(t('sv_invite_revoked', 'Invitation revoked. Its link no longer works.'), 'success');
++      }
++      onChanged();
++    },
++    [fetch, toast, t, onChanged]
++  );
++
++  if (!invites.length) return null;
++  return (
++    <div className="mb-[16px] rounded-[8px] border border-newTableBorder p-[12px]" data-testid="sv-open-invites">
++      <div className="mb-[8px] text-[14px] font-[600]">{t('sv_open_invites', 'Open invitations')}</div>
++      <ul className="flex flex-col gap-[6px]">
++        {invites.map((i) => {
++          const roleName = (rolesList || []).find((r: RoleItem) => r.id === i.roleId)?.name ?? (i.role === 'ADMIN' ? 'Admin' : 'Member');
++          return (
++            <li key={i.id} className="flex items-center justify-between gap-[8px] text-[13px]">
++              <span>
++                {i.label || t('sv_invite_unnamed', 'Invitation link')} · {roleName} ·{' '}
++                {t('sv_invite_expires', 'expires {{when}}', { when: new Date(i.expiresAt).toLocaleString() })}
++              </span>
++              <Button secondary onClick={() => void revoke(i.id)}>{t('sv_invite_revoke', 'Revoke')}</Button>
++            </li>
++          );
++        })}
++      </ul>
++    </div>
++  );
++};
+diff -ruN a/apps/frontend/src/components/smartvideo/collab/use-sso-collab.ts b/apps/frontend/src/components/smartvideo/collab/use-sso-collab.ts
+--- a/apps/frontend/src/components/smartvideo/collab/use-sso-collab.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/collab/use-sso-collab.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,52 @@
++'use client';
++
++import useSWR from 'swr';
++import { useCallback } from 'react';
++import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
++
++// SmartVideo (SMARTVIDEO_SSO=1, patch 0110): what the team page needs to switch from upstream's e-mail invitation to the copy-the-link model.
++// The backend answers `{ sso: false }` outside SSO mode, so this hook costs one request and changes nothing there.
++export interface SsoOpenInvite {
++  id: string;
++  role: 'USER' | 'ADMIN';
++  roleId?: string;
++  createdBy: string;
++  createdAt: number;
++  expiresAt: number;
++  label?: string;
++}
++
++export interface SsoCollab {
++  sso: boolean;
++  emailAvailable: boolean;
++  ttlHours: number;
++  invites: SsoOpenInvite[];
++}
++
++const OFF: SsoCollab = { sso: false, emailAvailable: false, ttlHours: 0, invites: [] };
++
++export const normalizeCollab = (raw: unknown): SsoCollab => {
++  const v = raw as Partial<SsoCollab> | null | undefined;
++  if (!v || typeof v !== 'object' || (v as { sso?: unknown }).sso !== true) return OFF;
++  return {
++    sso: true,
++    emailAvailable: v.emailAvailable === true,
++    ttlHours: typeof v.ttlHours === 'number' ? v.ttlHours : 72,
++    invites: Array.isArray(v.invites) ? v.invites : [],
++  };
++};
++
++export function useSsoCollab(enabled: boolean) {
++  const fetch = useFetch();
++  const load = useCallback(async () => {
++    const res = await fetch('/settings/team/invites');
++    if (!res.ok) return OFF;
++    return normalizeCollab(await res.json().catch(() => null));
++  }, [fetch]);
++  const { data, mutate } = useSWR(enabled ? '/api/teams/invites' : null, load, {
++    revalidateOnFocus: false,
++    revalidateOnReconnect: false,
++    shouldRetryOnError: false,
++  });
++  return { collab: normalizeCollab(data), refresh: mutate };
++}
+diff -ruN a/apps/frontend/src/proxy.spec.ts b/apps/frontend/src/proxy.spec.ts
+--- a/apps/frontend/src/proxy.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/proxy.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -511,6 +511,52 @@
+   });
+ });
+ 
++describe('proxy invitation links under SSO (patch 0110)', () => {
++  it('sends a customer whose link was refused to the dashboard with the fixed reason, not to a silent "added"', async () => {
++    internalFetchMock.mockResolvedValueOnce({
++      json: async () => ({ id: null, inviteError: 'invitation_already_used' }),
++    } as any);
++    const request = new NextRequest('https://app.example.com/?org=invite-jwt');
++    request.cookies.set('auth', 'session-token');
++
++    const response = await proxy(request);
++    const location = new URL(response.headers.get('location')!);
++
++    expect(location.pathname).toBe('/dashboard');
++    expect(location.searchParams.get('inviteError')).toBe('invitation_already_used');
++    expect(location.searchParams.get('added')).toBeNull();
++  });
++
++  it('keeps the parked invitation 24 hours under SSO (the invitee may need to sign up or pick a plan at the host first)', async () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    try {
++      const response = await proxy(new NextRequest('https://app.example.com/auth?org=invite-jwt'));
++      const setCookie = response.headers.getSetCookie().find((cookie) => cookie.startsWith('org='));
++      const expires = /expires=([^;]+)/i.exec(setCookie!)?.[1];
++      const hours = (new Date(expires!).getTime() - Date.now()) / 3_600_000;
++      expect(hours).toBeGreaterThan(23);
++      expect(hours).toBeLessThan(25);
++    } finally {
++      delete process.env.SMARTVIDEO_SSO;
++    }
++  });
++
++  it('forwards only a plain reason word (never arbitrary text from the answer)', async () => {
++    internalFetchMock.mockResolvedValueOnce({
++      json: async () => ({ id: null, inviteError: '<script>alert(1)</script>' }),
++    } as any);
++    const request = new NextRequest('https://app.example.com/?org=invite-jwt');
++    request.cookies.set('auth', 'session-token');
++
++    const response = await proxy(request);
++    const location = new URL(response.headers.get('location')!);
++
++    expect(location.pathname).toBe('/');
++    expect(location.searchParams.get('added')).toBe('true');
++    expect(location.searchParams.get('inviteError')).toBeNull();
++  });
++});
++
+ describe('proxy NOT_SECURED cookie hardening', () => {
+   const setEnv = (nodeEnv: string, notSecured: string) => {
+     process.env.NODE_ENV = nodeEnv;
+diff -ruN a/apps/frontend/src/proxy.ts b/apps/frontend/src/proxy.ts
+--- a/apps/frontend/src/proxy.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/proxy.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -291,7 +291,9 @@
+         // Match the invite JWT's 1-hour timeLimit — a 15-minute cookie made
+         // slow registrations silently land the invitee in a fresh personal
+         // tenant instead of the inviter's org.
+-        expires: new Date(Date.now() + 60 * 60 * 1000),
++        // SmartVideo (SMARTVIDEO_SSO=1, patch 0110): the invitee may have to create a SmartVideo account and pick a plan at the host app
++        // before the sign-in comes back here, so the parked link is kept 24 hours (the link itself expires on the server).
++        expires: new Date(Date.now() + (ssoMode ? 24 : 1) * 60 * 60 * 1000),
+       });
+       return redirect;
+     }
+@@ -299,7 +301,7 @@
+   }
+   try {
+     if (org) {
+-      const { id } = await (
++      const { id, inviteError } = await (
+         await internalFetch('/user/join-org', {
+           body: JSON.stringify({
+             org,
+@@ -307,8 +309,15 @@
+           method: 'POST',
+         })
+       ).json();
++      // SmartVideo (SMARTVIDEO_SSO=1, patch 0110): a refused invitation link (used, revoked, expired, no seat) is reported on the
++      // landing page instead of a silent "added". Only the backend's fixed reason words are forwarded.
++      const refused =
++        !id && typeof inviteError === 'string' && /^[a-z_]{1,64}$/.test(inviteError);
+       const redirect = NextResponse.redirect(
+-        new URL(`/?added=true`, nextUrl.href)
++        new URL(
++          refused ? `/dashboard?inviteError=${inviteError}` : `/?added=true`,
++          nextUrl.href
++        )
+       );
+       if (id) {
+         redirect.cookies.set('showorg', id, {
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/organizations/organization.service.sso-invite.spec.ts b/libraries/nestjs-libraries/src/database/prisma/organizations/organization.service.sso-invite.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/organizations/organization.service.sso-invite.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/organizations/organization.service.sso-invite.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,130 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++
++const mockRepo = {
++  getOrgsByUserId: vi.fn(),
++  addUserToOrg: vi.fn(),
++  getInviteJoinFailureReason: vi.fn(),
++};
++const mockRoles = { assertCanAssignRole: vi.fn(), assertCanAssignRoleKey: vi.fn() };
++const mockNotifications = { hasEmailProvider: vi.fn(), sendEmail: vi.fn() };
++const mockAudit = { record: vi.fn() };
++
++vi.mock('./organization.repository', () => ({ OrganizationRepository: vi.fn(() => mockRepo) }));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/ai-settings/org-ai-settings.service', () => ({ OrgAiSettingsService: vi.fn() }));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/notifications/notification.service', () => ({ NotificationService: vi.fn() }));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/roles/roles.service', () => ({ RolesService: vi.fn() }));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service', () => ({ AuditService: vi.fn() }));
++
++import { OrganizationService } from './organization.service';
++import type { InviteStore } from '@postmill-ai/nestjs-libraries/smartvideo/collab/invite-ledger';
++import { AuthService } from '@postmill-ai/helpers/auth/auth.service';
++
++const memoryStore = (): InviteStore => {
++  const kv = new Map<string, string>();
++  const sets = new Map<string, Set<string>>();
++  let n = 0;
++  return {
++    set: async (k, v) => void kv.set(k, v),
++    get: async (k) => kv.get(k) ?? null,
++    take: async (k) => {
++      const v = kv.get(k) ?? null;
++      kv.delete(k);
++      return v;
++    },
++    del: async (k) => void kv.delete(k),
++    sadd: async (k, m) => void (sets.get(k) ?? sets.set(k, new Set()).get(k)!).add(m),
++    srem: async (k, m) => void sets.get(k)?.delete(m),
++    smembers: async (k) => [...(sets.get(k) ?? [])],
++    incr: async () => ++n,
++  };
++};
++
++const actor = { id: 'u-owner', isSuperAdmin: false } as any;
++const make = () =>
++  new OrganizationService(mockRepo as any, mockNotifications as any, {} as any, mockRoles as any, mockAudit as any, memoryStore());
++
++describe('OrganizationService invitations under SMARTVIDEO_SSO=1 (patch 0110)', () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++    process.env.SMARTVIDEO_SSO = '1';
++    process.env.JWT_SECRET = 'test-secret-test-secret-test-secret';
++    process.env.FRONTEND_URL = 'https://social.example.test';
++    mockNotifications.hasEmailProvider.mockReturnValue(false);
++    mockRepo.getOrgsByUserId.mockResolvedValue([]);
++    mockRepo.addUserToOrg.mockImplementation(async (userId: string, _id: string, orgId: string) => ({ userId, organizationId: orgId }));
++  });
++  afterEach(() => {
++    delete process.env.SMARTVIDEO_SSO;
++  });
++
++  it('creates a copyable link with no e-mail address and sends nothing', async () => {
++    const svc = make();
++    const out: any = await svc.inviteTeamMember('org-1', actor, { sendEmail: false, roleId: 'r1' } as any);
++    expect(out.url.startsWith('https://social.example.test/?org=')).toBe(true);
++    expect(out.emailed).toBe(false);
++    expect(out.emailSkipped).toBe('not_requested');
++    expect(mockNotifications.sendEmail).not.toHaveBeenCalled();
++    const payload: any = AuthService.verifyJWT(out.url.split('?org=')[1]);
++    expect(payload).toMatchObject({ purpose: 'invite', orgId: 'org-1', id: out.id, roleId: 'r1' });
++    expect(payload.email).toBeUndefined();
++    expect(mockAudit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'invite.created', orgId: 'org-1' }));
++  });
++
++  it('keeps the inviter role ceiling', async () => {
++    mockRoles.assertCanAssignRole.mockRejectedValue(new Error('above your role'));
++    await expect(make().inviteTeamMember('org-1', actor, { sendEmail: false, roleId: 'owner' } as any)).rejects.toThrow('above your role');
++  });
++
++  it('never fails the invite over e-mail: no provider and synthetic addresses are skipped quietly', async () => {
++    const svc = make();
++    const none: any = await svc.inviteTeamMember('org-1', actor, { sendEmail: true, email: 'a@example.com' } as any);
++    expect(none.emailSkipped).toBe('no_email_provider');
++    mockNotifications.hasEmailProvider.mockReturnValue(true);
++    const synthetic: any = await svc.inviteTeamMember('org-1', actor, { sendEmail: true, email: 'u@app.sso.smartvid.app' } as any);
++    expect(synthetic.emailSkipped).toBe('synthetic_address');
++    expect(mockNotifications.sendEmail).not.toHaveBeenCalled();
++    mockNotifications.sendEmail.mockRejectedValueOnce(new Error('smtp down'));
++    const failing: any = await svc.inviteTeamMember('org-1', actor, { sendEmail: true, email: 'a@example.com' } as any);
++    expect(failing.url).toContain('?org=');
++    expect(failing.emailed).toBe(false);
++  });
++
++  it('accepts a created invite once, only through the ledger, and refuses the replay', async () => {
++    const svc = make();
++    const out: any = await svc.inviteTeamMember('org-1', actor, { sendEmail: false } as any);
++    const p: any = AuthService.verifyJWT(out.url.split('?org=')[1]);
++    expect(await svc.addUserToOrg('u2', p.id, p.orgId, p.role, p.roleId)).toMatchObject({ organizationId: 'org-1' });
++    expect(await svc.addUserToOrg('u3', p.id, p.orgId, p.role, p.roleId)).toBe(false);
++    expect(await svc.getInviteJoinFailureReason(p.id, p.orgId)).toBe('invitation_already_used');
++    expect(mockRepo.addUserToOrg).toHaveBeenCalledTimes(1);
++  });
++
++  it('refuses an upstream style stateless link (short id, no ledger record) under SSO', async () => {
++    expect(await make().addUserToOrg('u2', 'abcde', 'org-1', 'USER')).toBe(false);
++    expect(mockRepo.addUserToOrg).not.toHaveBeenCalled();
++  });
++
++  it('revoking from another organization finds nothing; revoking from the right one kills the link', async () => {
++    const svc = make();
++    const out: any = await svc.inviteTeamMember('org-1', actor, { sendEmail: false } as any);
++    await expect(svc.revokeTeamInvite('org-2', actor, out.id)).rejects.toThrow();
++    await svc.revokeTeamInvite('org-1', actor, out.id);
++    expect(await svc.addUserToOrg('u2', out.id, 'org-1', 'USER')).toBe(false);
++    expect(mockAudit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'invite.revoked' }));
++  });
++
++  it('lists only this organization and reports the SSO mode; outside SSO it reports none', async () => {
++    const svc = make();
++    await svc.inviteTeamMember('org-1', actor, { sendEmail: false } as any);
++    expect(((await svc.getTeamInvites('org-1')) as any).invites).toHaveLength(1);
++    expect(((await svc.getTeamInvites('org-2')) as any).invites).toHaveLength(0);
++    delete process.env.SMARTVIDEO_SSO;
++    expect(await svc.getTeamInvites('org-1')).toEqual({ sso: false, invites: [] });
++  });
++
++  it('without SSO the upstream path is untouched', async () => {
++    delete process.env.SMARTVIDEO_SSO;
++    await make().addUserToOrg('u2', 'abcde', 'org-1', 'USER');
++    expect(mockRepo.addUserToOrg).toHaveBeenCalledWith('u2', 'abcde', 'org-1', 'USER', undefined);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/organizations/organization.service.ts b/libraries/nestjs-libraries/src/database/prisma/organizations/organization.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/organizations/organization.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/organizations/organization.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -7,7 +7,9 @@
+   HttpStatus,
+   Inject,
+   Injectable,
++  Logger,
+   NotFoundException,
++  Optional,
+ } from '@nestjs/common';
+ import {
+   InviteJoinFailureReason,
+@@ -22,6 +24,25 @@
+ import { makeId } from '@postmill-ai/nestjs-libraries/services/make.is';
+ import { Organization, ShortLinkPreference, User } from '@prisma/client';
+ import { AutopostService } from '@postmill-ai/nestjs-libraries/database/prisma/autopost/autopost.service';
++import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
++import { ssoEnabled } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
++import { isPlaceholderLoginEmail } from '@postmill-ai/nestjs-libraries/database/prisma/users/email-verification';
++import {
++  inviteTtlSeconds,
++  issueInvite,
++  listInvites,
++  redisInviteStore,
++  revokeInvite,
++  INVITE_ID_PATTERN,
++  InviteLimitError,
++  InviteStoreUnavailableError,
++  type InviteRecord,
++  type InviteStore,
++} from '@postmill-ai/nestjs-libraries/smartvideo/collab/invite-ledger';
++import {
++  acceptSsoInvite,
++  planInviteEmail,
++} from '@postmill-ai/nestjs-libraries/smartvideo/collab/team-invites';
+ 
+ export type { InviteJoinFailureReason };
+ 
+@@ -38,7 +59,11 @@
+     private _notificationsService: NotificationService,
+     @Inject(forwardRef(() => OrgAiSettingsService))
+     private _orgAiSettingsService: OrgAiSettingsService,
+-    private _rolesService: RolesService
++    private _rolesService: RolesService,
++    // SmartVideo (patch 0110): audit trail for invitations. Optional so a module that does not provide it keeps working.
++    @Optional() private _auditService?: AuditService,
++    // Test seam; production uses Redis.
++    @Optional() private _inviteStore: InviteStore = redisInviteStore()
+   ) {}
+   async createOrgAndUser(
+     body: Omit<CreateOrgUserDto, 'providerToken'> & { providerId?: string },
+@@ -98,13 +123,67 @@
+     role: 'USER' | 'ADMIN',
+     roleId?: string,
+   ) {
++    if (ssoEnabled()) {
++      return this._acceptSsoInvite(userId, id, orgId, role, roleId);
++    }
+     return this._organizationRepository.addUserToOrg(userId, id, orgId, role, roleId);
+   }
+ 
+-  getInviteJoinFailureReason(
++  // SmartVideo (SMARTVIDEO_SSO=1, patch 0110): the link is honoured only while its server-side record exists (not revoked, not used,
++  // not expired), once, for the signed-in customer who presents it. Resolves false (never throws) when it is refused; the reason is
++  // answered by getInviteJoinFailureReason below.
++  private async _acceptSsoInvite(
++    userId: string,
++    id: string,
++    orgId: string,
++    role: 'USER' | 'ADMIN',
++    roleId?: string,
++  ) {
++    const result = await acceptSsoInvite(
++      {
++        store: this._inviteStore,
++        membershipOf: async (uid, oid) => {
++          const orgs = await this._organizationRepository.getOrgsByUserId(uid);
++          const found = orgs.find((o) => o.id === oid);
++          return found ? { userId: uid, organizationId: oid } : null;
++        },
++        join: (uid, inviteId, oid, r, rid) =>
++          this._organizationRepository.addUserToOrg(uid, inviteId, oid, r, rid),
++        audit: (event) =>
++          this._auditService?.record({
++            orgId: event.orgId,
++            userId: event.userId,
++            action: 'invite.accepted',
++            resource: 'team_invite',
++            resourceId: event.resourceId,
++            metadata: event.metadata,
++          }),
++      },
++      userId,
++      { id, orgId, role, roleId },
++    );
++    if (!result.ok) {
++      Logger.warn(
++        `SSO invite refused: user=${userId} org=${orgId} reason=${(result as { reason?: string }).reason}`,
++        OrganizationService.name,
++      );
++      return false as const;
++    }
++    return result.membership as unknown as Awaited<
++      ReturnType<OrganizationRepository['addUserToOrg']>
++    >;
++  }
++
++  async getInviteJoinFailureReason(
+     id: string,
+     orgId: string,
+   ): Promise<InviteJoinFailureReason | null> {
++    if (ssoEnabled()) {
++      // The ledger record is consumed on success and restored when the organization refused (seats), so: still there means the join
++      // failed on the organization's side; gone means used, revoked or expired.
++      const open = (await listInvites(this._inviteStore, orgId).catch(() => [])).some((i) => i.id === id);
++      return open ? 'invitation_join_failed' : 'invitation_already_used';
++    }
+     return this._organizationRepository.getInviteJoinFailureReason(id, orgId);
+   }
+ 
+@@ -198,6 +277,9 @@
+       const roleKey = body.role === 'ADMIN' ? 'admin' : 'member';
+       await this._rolesService.assertCanAssignRoleKey(orgId, actor, roleKey);
+     }
++    if (ssoEnabled()) {
++      return this._inviteTeamMemberSso(orgId, actor, body);
++    }
+     const timeLimit = dayjs().add(1, 'hour').format('YYYY-MM-DD HH:mm:ss');
+     const id = makeId(5);
+     const url =
+@@ -213,6 +295,96 @@
+     return { url };
+   }
+ 
++  // SmartVideo (SMARTVIDEO_SSO=1, patch 0110): an invite is a copyable link backed by a server-side record. The e-mail, when sent at
++  // all, is an optional extra that can never fail the invite.
++  private async _inviteTeamMemberSso(orgId: string, actor: User, body: AddTeamMemberDto) {
++    const role: 'USER' | 'ADMIN' = body.role === 'ADMIN' ? 'ADMIN' : 'USER';
++    let record: InviteRecord;
++    try {
++      record = await issueInvite(this._inviteStore, {
++        orgId,
++        createdBy: actor.id,
++        role,
++        roleId: body.roleId,
++        label: body.label,
++      });
++    } catch (err) {
++      if (err instanceof InviteLimitError) {
++        throw new HttpException(
++          err.message,
++          err.code === 'invite_rate_limited' ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.CONFLICT,
++        );
++      }
++      if (err instanceof InviteStoreUnavailableError) {
++        throw new HttpException('Invitations are temporarily unavailable. Try again in a moment.', HttpStatus.SERVICE_UNAVAILABLE);
++      }
++      throw err;
++    }
++    const ttl = inviteTtlSeconds();
++    const timeLimit = dayjs(record.expiresAt).format('YYYY-MM-DD HH:mm:ss');
++    const token = AuthService.signJWT(
++      { purpose: 'invite', orgId, id: record.id, role, ...(body.roleId ? { roleId: body.roleId } : {}), timeLimit },
++      ttl,
++    );
++    const url = `${process.env.FRONTEND_URL}/?org=${token}`;
++    const plan = planInviteEmail({
++      sendEmail: !!body.sendEmail,
++      email: body.email,
++      hasProvider: this._notificationsService.hasEmailProvider(),
++      isUnmailable: isPlaceholderLoginEmail,
++    });
++    let outcome = plan.outcome;
++    if (plan.send) {
++      try {
++        await this._notificationsService.sendEmail(
++          body.email,
++          'You have been invited to join a SmartVideo workspace',
++          `You have been invited to join a SmartVideo workspace. Open <a href="${url}">this link</a> while signed in to your own SmartVideo account.<br />The link works once and expires in ${Math.round(ttl / 3600)} hours.`,
++        );
++      } catch {
++        outcome = { emailed: false, emailSkipped: 'no_email_provider' };
++      }
++    }
++    await Promise.resolve(
++      this._auditService?.record({
++        orgId,
++        userId: actor.id,
++        action: 'invite.created',
++        resource: 'team_invite',
++        resourceId: record.id,
++        metadata: { role, roleId: body.roleId, expiresAt: record.expiresAt, emailed: outcome.emailed },
++      }),
++    ).catch(() => undefined);
++    return { url, id: record.id, expiresAt: record.expiresAt, role, ...outcome };
++  }
++
++  /** Team page data for the SSO invite model: open invites of THIS organization only. Not SSO: the upstream flow has none. */
++  async getTeamInvites(orgId: string) {
++    if (!ssoEnabled()) return { sso: false as const, invites: [] };
++    return {
++      sso: true as const,
++      emailAvailable: this._notificationsService.hasEmailProvider(),
++      ttlHours: Math.round(inviteTtlSeconds() / 3600),
++      invites: await listInvites(this._inviteStore, orgId),
++    };
++  }
++
++  async revokeTeamInvite(orgId: string, actor: User, id: string) {
++    if (!ssoEnabled() || !INVITE_ID_PATTERN.test(id)) throw new NotFoundException();
++    const revoked = await revokeInvite(this._inviteStore, orgId, id);
++    if (!revoked) throw new NotFoundException('Invitation not found');
++    await Promise.resolve(
++      this._auditService?.record({
++        orgId,
++        userId: actor.id,
++        action: 'invite.revoked',
++        resource: 'team_invite',
++        resourceId: id,
++      }),
++    ).catch(() => undefined);
++    return { revoked: true };
++  }
++
+   async deleteTeamMember(org: Organization, userId: string, actorId: string) {
+     // Self-removal is not a team-management action, so clearing a bulk selection
+     // can never delete the caller — or, for an owner, the last owner. There is
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/users/email-verification.sso.spec.ts b/libraries/nestjs-libraries/src/database/prisma/users/email-verification.sso.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/users/email-verification.sso.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/users/email-verification.sso.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,42 @@
++import { afterEach, describe, expect, it } from 'vitest';
++import { isPlaceholderLoginEmail, isProviderVerifiedEmail } from './email-verification';
++
++// Patch 0110: the broker's synthetic addresses are not mailboxes. Every e-mail path (transactional send, digests, notification fan-out,
++// backfill) already asks this one question, so answering it here silences all of them without a bounce or an error.
++describe('isPlaceholderLoginEmail with SMARTVIDEO_SSO', () => {
++  afterEach(() => {
++    delete process.env.SMARTVIDEO_SSO;
++  });
++
++  it('treats the broker synthetic address as unmailable only in SSO mode', () => {
++    expect(isPlaceholderLoginEmail('user_2abc@smartvideo.sso.smartvid.app')).toBe(false);
++    process.env.SMARTVIDEO_SSO = '1';
++    expect(isPlaceholderLoginEmail('user_2abc@smartvideo.sso.smartvid.app')).toBe(true);
++    expect(isPlaceholderLoginEmail('  USER_2ABC@SmartVideo.SSO.smartvid.app ')).toBe(true);
++  });
++
++  it('keeps real addresses and the existing placeholders as they were', () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    expect(isPlaceholderLoginEmail('person@example.com')).toBe(false);
++    expect(isPlaceholderLoginEmail('person@smartvid.app')).toBe(false);
++    expect(isPlaceholderLoginEmail('x@x.sso.smartvid.app.evil.com')).toBe(false);
++    expect(isPlaceholderLoginEmail('7@facebook.login.postmill.local')).toBe(true);
++    expect(isPlaceholderLoginEmail('0xwallet')).toBe(true);
++    expect(isPlaceholderLoginEmail(null)).toBe(true);
++  });
++});
++
++describe('isProviderVerifiedEmail with SMARTVIDEO_SSO', () => {
++  afterEach(() => {
++    delete process.env.SMARTVIDEO_SSO;
++  });
++
++  it('counts the host-verified synthetic address as verified (it is never mailed), and still refuses the other placeholders', () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    expect(isProviderVerifiedEmail('user_2abc@smartvideo.sso.smartvid.app', true)).toBe(true);
++    expect(isProviderVerifiedEmail('user_2abc@smartvideo.sso.smartvid.app', false)).toBe(false);
++    expect(isProviderVerifiedEmail('7@facebook.login.postmill.local', true)).toBe(false);
++    expect(isProviderVerifiedEmail('0xwallet', true)).toBe(false);
++    expect(isProviderVerifiedEmail(undefined, true)).toBe(false);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/users/email-verification.ts b/libraries/nestjs-libraries/src/database/prisma/users/email-verification.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/users/email-verification.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/users/email-verification.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,3 +1,5 @@
++import { isSsoSyntheticEmail } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
++
+ // Placeholder addresses are minted for provider identities that expose no real
+ // inbox: `<id>@<provider>.login.postmill.local` (Facebook/X) and the wallet /
+ // Farcaster synthetic ids (which contain no `@` at all). They can never be
+@@ -10,7 +12,12 @@
+   }
+   const normalized = email.trim().toLowerCase();
+   return (
+-    !normalized.includes('@') || normalized.endsWith('.login.postmill.local')
++    !normalized.includes('@') ||
++    normalized.endsWith('.login.postmill.local') ||
++    // SmartVideo (SMARTVIDEO_SSO=1, patch 0110): the identity broker's `<id>@<app>.sso.smartvid.app` addresses are not mailboxes. This is
++    // the one test every e-mail path already asks (transactional send, digests, notification fan-out, backfill), so no mail is attempted,
++    // bounced or logged as an error for them.
++    isSsoSyntheticEmail(normalized)
+   );
+ }
+ 
+@@ -21,5 +28,11 @@
+   email: string | null | undefined,
+   emailVerified: boolean | undefined
+ ): boolean {
+-  return Boolean(email && emailVerified && !isPlaceholderLoginEmail(email));
++  // SmartVideo (patch 0110): the broker's synthetic address is no mailbox (so nothing is ever mailed to it), but the host only signs for a person whose
++  // real address it verified and the broker passes that on as `email_verified`, so an account made through SSO is verified.
++  return Boolean(
++    email &&
++      emailVerified &&
++      (!isPlaceholderLoginEmail(email) || isSsoSyntheticEmail(email.trim().toLowerCase()))
++  );
+ }
+diff -ruN a/libraries/nestjs-libraries/src/dtos/settings/add.team.member.dto.ts b/libraries/nestjs-libraries/src/dtos/settings/add.team.member.dto.ts
+--- a/libraries/nestjs-libraries/src/dtos/settings/add.team.member.dto.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/dtos/settings/add.team.member.dto.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -5,6 +5,7 @@
+   IsIn,
+   IsOptional,
+   IsString,
++  MaxLength,
+   ValidateIf,
+ } from 'class-validator';
+ 
+@@ -27,4 +28,10 @@
+   @IsDefined()
+   @IsBoolean()
+   sendEmail: boolean;
++
++  /** SmartVideo SSO invites (patch 0110): optional note on who the link is for. Display only; never used to match an account. */
++  @IsOptional()
++  @IsString()
++  @MaxLength(80)
++  label?: string;
+ }
+diff -ruN a/libraries/nestjs-libraries/src/services/email.service.spec.ts b/libraries/nestjs-libraries/src/services/email.service.spec.ts
+--- a/libraries/nestjs-libraries/src/services/email.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/services/email.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -119,6 +119,19 @@
+ 
+   // --- sendEmail ---
+ 
++  it('queues nothing for the SmartVideo SSO synthetic address, only in SSO mode (patch 0110)', async () => {
++    vi.mocked(registry.getActiveAdapter).mockReturnValue(mockAdapter);
++    const to = 'user_1@smartvid.sso.smartvid.app';
++    process.env.SMARTVIDEO_SSO = '1';
++    try {
++      await expect(service.sendEmail(to, 'S', '<p>x</p>', 'top')).resolves.toMatchObject({ status: 'skipped' });
++      expect(inngest.send).not.toHaveBeenCalled();
++    } finally {
++      delete process.env.SMARTVIDEO_SSO;
++    }
++    await expect(service.sendEmail(to, 'S', '<p>x</p>', 'top')).resolves.toEqual({ status: 'queued' });
++  });
++
+   it('delegates to inngest.send with correct args when addTo is top', async () => {
+     vi.mocked(registry.getActiveAdapter).mockReturnValue(mockAdapter);
+ 
+diff -ruN a/libraries/nestjs-libraries/src/services/email.service.ts b/libraries/nestjs-libraries/src/services/email.service.ts
+--- a/libraries/nestjs-libraries/src/services/email.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/services/email.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -10,6 +10,7 @@
+ } from '@postmill-ai/nestjs-libraries/inngest/inngest.client';
+ import { timer } from '@postmill-ai/helpers/utils/timer';
+ import { isPlaceholderLoginEmail } from '@postmill-ai/nestjs-libraries/database/prisma/users/email-verification';
++import { isSsoSyntheticEmail } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
+ 
+ export type EmailEnqueueResult =
+   | { status: 'queued' }
+@@ -62,6 +63,13 @@
+     // deduplicated even after the default minute bucket changes.
+     eventId?: string,
+   ): Promise<EmailEnqueueResult> {
++    // SmartVideo (SMARTVIDEO_SSO=1, patch 0110): the broker's synthetic addresses are not mailboxes. Nothing is queued, so there is no
++    // bounce, no retry and no error line; the caller sees an ordinary skip.
++    if (isSsoSyntheticEmail(to)) {
++      this._logger.debug('Skipping email/send event — recipient is a SmartVideo SSO placeholder address');
++      return { status: 'skipped', reason: 'recipient is a SmartVideo SSO placeholder address' };
++    }
++
+     const unavailableReason = this._deliveryUnavailableReason();
+     if (unavailableReason) {
+       this._logger.debug(`Skipping email/send event — ${unavailableReason}`);
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/collab/invite-ledger.spec.ts b/libraries/nestjs-libraries/src/smartvideo/collab/invite-ledger.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/collab/invite-ledger.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/collab/invite-ledger.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,161 @@
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({ ioRedis: {} }));
++import {
++  claimInvite,
++  INVITE_CREATE_LIMIT_PER_HOUR,
++  INVITE_ID_PATTERN,
++  INVITE_MAX_OPEN_PER_ORG,
++  InviteLimitError,
++  inviteTtlSeconds,
++  issueInvite,
++  listInvites,
++  restoreInvite,
++  revokeInvite,
++  type InviteStore,
++} from './invite-ledger';
++
++const memory = () => {
++  const kv = new Map<string, { v: string; exp: number }>();
++  const sets = new Map<string, Set<string>>();
++  const counters = new Map<string, number>();
++  let clock = 1_000_000;
++  const store: InviteStore & { kv: typeof kv; tick(ms: number): void } = {
++    kv,
++    tick: (ms) => void (clock += ms),
++    set: async (k, v, ttl) => void kv.set(k, { v, exp: clock + ttl * 1000 }),
++    get: async (k) => {
++      const e = kv.get(k);
++      return e && e.exp > clock ? e.v : null;
++    },
++    take: async (k) => {
++      const e = kv.get(k);
++      kv.delete(k);
++      return e && e.exp > clock ? e.v : null;
++    },
++    del: async (k) => void kv.delete(k),
++    sadd: async (k, m) => void (sets.get(k) ?? sets.set(k, new Set()).get(k)!).add(m),
++    srem: async (k, m) => void sets.get(k)?.delete(m),
++    smembers: async (k) => [...(sets.get(k) ?? [])],
++    incr: async (k) => {
++      counters.set(k, (counters.get(k) ?? 0) + 1);
++      return counters.get(k)!;
++    },
++  };
++  return store;
++};
++
++const input = (orgId = 'org-a') => ({ orgId, createdBy: 'user-1', role: 'USER' as const });
++
++describe('invite ledger (patch 0110)', () => {
++  beforeEach(() => {
++    delete process.env.SMARTVIDEO_INVITE_TTL_HOURS;
++  });
++
++  it('issues an unguessable 128-bit id, records role and creator, and carries no e-mail address', async () => {
++    const store = memory();
++    const a = await issueInvite(store, { ...input(), roleId: 'role-1', label: ' for\u0000 Sam ' }, 5000);
++    const b = await issueInvite(store, input(), 5000);
++    expect(a.id).toMatch(INVITE_ID_PATTERN);
++    expect(a.id).not.toBe(b.id);
++    expect(a.label).toBe('for Sam');
++    expect(a.roleId).toBe('role-1');
++    expect(JSON.stringify(a)).not.toMatch(/@/);
++  });
++
++  it('lifetime defaults to 72 hours and is bounded to 1 hour .. 14 days', () => {
++    expect(inviteTtlSeconds({} as NodeJS.ProcessEnv)).toBe(72 * 3600);
++    expect(inviteTtlSeconds({ SMARTVIDEO_INVITE_TTL_HOURS: '0.01' } as unknown as NodeJS.ProcessEnv)).toBe(3600);
++    expect(inviteTtlSeconds({ SMARTVIDEO_INVITE_TTL_HOURS: '99999' } as unknown as NodeJS.ProcessEnv)).toBe(14 * 24 * 3600);
++    expect(inviteTtlSeconds({ SMARTVIDEO_INVITE_TTL_HOURS: 'abc' } as unknown as NodeJS.ProcessEnv)).toBe(72 * 3600);
++  });
++
++  it('is single use: the first claim wins, a replay and a second person get nothing', async () => {
++    const store = memory();
++    const rec = await issueInvite(store, input());
++    const [first, second] = await Promise.all([claimInvite(store, 'org-a', rec.id), claimInvite(store, 'org-a', rec.id)]);
++    expect([first, second].filter(Boolean)).toHaveLength(1);
++    expect(await claimInvite(store, 'org-a', rec.id)).toBeNull();
++  });
++
++  it('expires on the server clock even when the key outlives its TTL', async () => {
++    const store = memory();
++    const rec = await issueInvite(store, input(), 1000);
++    expect(await claimInvite(store, 'org-a', rec.id, rec.expiresAt + 1)).toBeNull();
++    const rec2 = await issueInvite(store, input(), 1000);
++    store.tick(inviteTtlSeconds() * 1000 + 1);
++    expect(await claimInvite(store, 'org-a', rec2.id)).toBeNull();
++  });
++
++  it('revoke removes the invite; revoking twice, or from another organization, does nothing', async () => {
++    const store = memory();
++    const rec = await issueInvite(store, input('org-a'));
++    expect(await revokeInvite(store, 'org-b', rec.id)).toBe(false);
++    expect(await listInvites(store, 'org-a')).toHaveLength(1);
++    expect(await revokeInvite(store, 'org-a', rec.id)).toBe(true);
++    expect(await revokeInvite(store, 'org-a', rec.id)).toBe(false);
++    expect(await claimInvite(store, 'org-a', rec.id)).toBeNull();
++    expect(await revokeInvite(store, 'org-a', '../etc/passwd')).toBe(false);
++  });
++
++  it('keeps organizations apart: lists, claims and revokes are scoped by organization id', async () => {
++    const store = memory();
++    const a = await issueInvite(store, input('org-a'));
++    const b = await issueInvite(store, input('org-b'));
++    expect((await listInvites(store, 'org-a')).map((i) => i.id)).toEqual([a.id]);
++    expect((await listInvites(store, 'org-b')).map((i) => i.id)).toEqual([b.id]);
++    expect(await claimInvite(store, 'org-b', a.id)).toBeNull();
++    expect(await claimInvite(store, 'org-a', b.id)).toBeNull();
++    expect(await claimInvite(store, 'org-a', a.id)).not.toBeNull();
++  });
++
++  it('the list never exposes more than the summary fields', async () => {
++    const store = memory();
++    await issueInvite(store, input());
++    const [item] = await listInvites(store, 'org-a');
++    expect(Object.keys(item).sort()).toEqual(['createdAt', 'createdBy', 'expiresAt', 'id', 'label', 'role', 'roleId']);
++  });
++
++  it('limits creation per hour and open invitations per organization', async () => {
++    const s1 = memory();
++    for (let i = 0; i < INVITE_MAX_OPEN_PER_ORG; i += 1) await issueInvite(s1, input());
++    await expect(issueInvite(s1, input())).rejects.toMatchObject({ code: 'invite_cap_reached' });
++    const s2 = memory();
++    for (let i = 0; i < INVITE_CREATE_LIMIT_PER_HOUR; i += 1) {
++      const r = await issueInvite(s2, input(), 0);
++      await revokeInvite(s2, 'org-a', r.id);
++    }
++    const err = await issueInvite(s2, input(), 0).catch((e) => e);
++    expect(err).toBeInstanceOf(InviteLimitError);
++    expect(err.code).toBe('invite_rate_limited');
++  });
++
++  it('refuses ids that are not in the issued format (the legacy 5 character upstream ids can never match)', async () => {
++    const store = memory();
++    await issueInvite(store, input());
++    expect(await claimInvite(store, 'org-a', 'abcde')).toBeNull();
++    expect(await claimInvite(store, 'org-a', undefined as unknown as string)).toBeNull();
++  });
++
++  it('restore gives a claimed invite back with its remaining life only', async () => {
++    const store = memory();
++    const rec = await issueInvite(store, input(), 1000);
++    const claimed = await claimInvite(store, 'org-a', rec.id, 2000);
++    await restoreInvite(store, claimed!, 3000);
++    expect(await claimInvite(store, 'org-a', rec.id, 4000)).not.toBeNull();
++    await restoreInvite(store, rec, rec.expiresAt + 5);
++    expect(await claimInvite(store, 'org-a', rec.id)).toBeNull();
++  });
++});
++
++describe('Redis-backed store (patch 0110)', () => {
++  it('claims with one atomic script call and fails closed when Redis cannot do it', async () => {
++    const redis = await import('@postmill-ai/nestjs-libraries/redis/redis.service');
++    const { redisInviteStore, InviteStoreUnavailableError } = await import('./invite-ledger');
++    const calls: unknown[][] = [];
++    (redis as any).ioRedis = { eval: async (...a: unknown[]) => (calls.push(a), '{"x":1}') };
++    expect(await redisInviteStore().take('k')).toBe('{"x":1}');
++    expect(String(calls[0][0])).toContain("redis.call('DEL'");
++    (redis as any).ioRedis = {};
++    await expect(redisInviteStore().take('k')).rejects.toBeInstanceOf(InviteStoreUnavailableError);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/collab/invite-ledger.ts b/libraries/nestjs-libraries/src/smartvideo/collab/invite-ledger.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/collab/invite-ledger.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/collab/invite-ledger.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,208 @@
++/**
++ * SMARTVIDEO COLLABORATION UNDER SSO (carried patch 0110): the server-side ledger of team invites.
++ *
++ * Upstream's invitation is a stateless signed link valid for one hour: it cannot be revoked, it is not listed anywhere, and the only
++ * "used" marker is a single `User.inviteId` column that a later invitation overwrites (which re-opens the older link). With
++ * `SMARTVIDEO_SSO=1` members are SmartVideo customers signed in by the host app, so the invite is a link the inviter copies and the
++ * acceptance needs the invitee's own host session. This ledger gives that link the missing server-side life cycle:
++ *   - one record per invite, keyed by organization AND invite id, so another organization can never read, list, revoke or claim it;
++ *   - expiry (default 72 hours, bounded 1 hour .. 14 days) enforced by the key's TTL, not by the clock of the browser;
++ *   - single use: a claim is an atomic read-and-delete, so two simultaneous acceptances cannot both win;
++ *   - revocation: the record is deleted; the signed link is then worthless even though its signature is still valid;
++ *   - a creation rate limit and a cap on open invites per organization.
++ * Redis only (no migration, no table). A Redis failure is an error to the caller, never an accepted invite: nothing is guessed or
++ * defaulted. The invite carries NO e-mail address and is never matched to an account by e-mail; whoever holds the link AND signs in
++ * through the host app with an entitled account of their own can use it once.
++ */
++import { randomBytes } from 'node:crypto';
++
++export const INVITE_TTL_ENV = 'SMARTVIDEO_INVITE_TTL_HOURS';
++export const INVITE_DEFAULT_TTL_HOURS = 72;
++export const INVITE_MIN_TTL_HOURS = 1;
++export const INVITE_MAX_TTL_HOURS = 14 * 24;
++export const INVITE_MAX_OPEN_PER_ORG = 25;
++export const INVITE_CREATE_LIMIT_PER_HOUR = 30;
++export const INVITE_ID_PATTERN = /^[A-Za-z0-9_-]{22}$/;
++const STORE_TIMEOUT_MS = 3000;
++
++/** Lifetime of a new invite in seconds, from `SMARTVIDEO_INVITE_TTL_HOURS`; unparsable values fall back to the default. */
++export const inviteTtlSeconds = (env: NodeJS.ProcessEnv = process.env): number => {
++  const raw = Number(env[INVITE_TTL_ENV]);
++  const hours =
++    Number.isFinite(raw) && raw > 0
++      ? Math.min(INVITE_MAX_TTL_HOURS, Math.max(INVITE_MIN_TTL_HOURS, raw))
++      : INVITE_DEFAULT_TTL_HOURS;
++  return Math.floor(hours * 3600);
++};
++
++export interface InviteRecord {
++  id: string;
++  orgId: string;
++  role: 'USER' | 'ADMIN';
++  roleId?: string;
++  createdBy: string;
++  createdAt: number;
++  expiresAt: number;
++  /** Optional free-text label the inviter typed (who the link is for). Display only; never used to match an account. */
++  label?: string;
++}
++
++/** What the team page may show: no secret, no signed link (the link is shown exactly once, when it is created). */
++export type InviteSummary = Pick<InviteRecord, 'id' | 'role' | 'roleId' | 'createdBy' | 'createdAt' | 'expiresAt' | 'label'>;
++
++export interface InviteStore {
++  set(key: string, value: string, ttlSeconds: number): Promise<void>;
++  get(key: string): Promise<string | null>;
++  /** Atomic read-and-delete: exactly one caller receives the value. */
++  take(key: string): Promise<string | null>;
++  del(key: string): Promise<void>;
++  sadd(key: string, member: string): Promise<void>;
++  srem(key: string, member: string): Promise<void>;
++  smembers(key: string): Promise<string[]>;
++  /** Increments a counter and gives it `ttlSeconds` on first use; returns the new value. */
++  incr(key: string, ttlSeconds: number): Promise<number>;
++}
++
++export class InviteStoreUnavailableError extends Error {
++  readonly code = 'invite_store_unavailable';
++}
++export class InviteLimitError extends Error {
++  constructor(readonly code: 'invite_rate_limited' | 'invite_cap_reached', message: string) {
++    super(message);
++  }
++}
++
++const bounded = async <T>(op: () => Promise<T>): Promise<T> => {
++  let timer: ReturnType<typeof setTimeout> | undefined;
++  try {
++    return await Promise.race([
++      op(),
++      new Promise<never>((_, reject) => {
++        timer = setTimeout(() => reject(new Error('timeout')), STORE_TIMEOUT_MS);
++      }),
++    ]);
++  } catch {
++    throw new InviteStoreUnavailableError('The invitation store is unavailable.');
++  } finally {
++    if (timer) clearTimeout(timer);
++  }
++};
++
++const TAKE_LUA = "local v = redis.call('GET', KEYS[1]); if v then redis.call('DEL', KEYS[1]) end; return v";
++const INCR_LUA = "local n = redis.call('INCR', KEYS[1]); if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end; return n";
++
++// Loaded on first use, so importing this module (the organization service does, in every mode) never opens a Redis connection.
++const redis = async (): Promise<any> => (await import('../../redis/redis.service')).ioRedis;
++
++export const redisInviteStore = (): InviteStore => ({
++  set: (k, v, ttl) => bounded(async () => void (await (await redis()).set(k, v, 'EX', ttl))),
++  get: (k) => bounded(async () => (await redis()).get(k)),
++  take: (k) => bounded(async () => (await redis()).eval(TAKE_LUA, 1, k)),
++  del: (k) => bounded(async () => void (await (await redis()).del(k))),
++  sadd: (k, m) => bounded(async () => void (await (await redis()).sadd(k, m))),
++  srem: (k, m) => bounded(async () => void (await (await redis()).srem(k, m))),
++  smembers: (k) => bounded(async () => (await redis()).smembers(k)),
++  incr: (k, ttl) => bounded(async () => Number(await (await redis()).eval(INCR_LUA, 1, k, ttl))),
++});
++
++const recordKey = (orgId: string, id: string) => `smartvideo:collab:invite:${orgId}:${id}`;
++const indexKey = (orgId: string) => `smartvideo:collab:invites:${orgId}`;
++const rateKey = (orgId: string, now: number) => `smartvideo:collab:invite-rate:${orgId}:${Math.floor(now / 3_600_000)}`;
++
++const cleanLabel = (label: unknown): string | undefined => {
++  if (typeof label !== 'string') return undefined;
++  const v = label.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
++  return v || undefined;
++};
++
++const parse = (raw: string | null): InviteRecord | null => {
++  if (!raw) return null;
++  try {
++    const v = JSON.parse(raw);
++    if (v && typeof v.id === 'string' && typeof v.orgId === 'string' && typeof v.expiresAt === 'number') return v as InviteRecord;
++  } catch {
++    /* fall through */
++  }
++  return null;
++};
++
++/** Create an invite record. Throws InviteLimitError past the hourly creation limit or the open-invite cap. */
++export async function issueInvite(
++  store: InviteStore,
++  input: { orgId: string; createdBy: string; role: 'USER' | 'ADMIN'; roleId?: string; label?: string },
++  now: number = Date.now(),
++  random: (n: number) => Buffer = randomBytes
++): Promise<InviteRecord> {
++  const created = await store.incr(rateKey(input.orgId, now), 3600);
++  if (created > INVITE_CREATE_LIMIT_PER_HOUR) {
++    throw new InviteLimitError('invite_rate_limited', 'Too many invitations were created in the last hour. Try again later.');
++  }
++  const open = await listInvites(store, input.orgId, now);
++  if (open.length >= INVITE_MAX_OPEN_PER_ORG) {
++    throw new InviteLimitError('invite_cap_reached', 'This workspace has too many open invitations. Revoke one first.');
++  }
++  const ttl = inviteTtlSeconds();
++  const record: InviteRecord = {
++    id: random(16).toString('base64url'),
++    orgId: input.orgId,
++    role: input.role === 'ADMIN' ? 'ADMIN' : 'USER',
++    ...(input.roleId ? { roleId: input.roleId } : {}),
++    createdBy: input.createdBy,
++    createdAt: now,
++    expiresAt: now + ttl * 1000,
++    ...(cleanLabel(input.label) ? { label: cleanLabel(input.label) } : {}),
++  };
++  await store.set(recordKey(record.orgId, record.id), JSON.stringify(record), ttl);
++  await store.sadd(indexKey(record.orgId), record.id);
++  return record;
++}
++
++/** Open invites of ONE organization (expired or consumed ids are pruned from the index). */
++export async function listInvites(store: InviteStore, orgId: string, now: number = Date.now()): Promise<InviteSummary[]> {
++  const ids = await store.smembers(indexKey(orgId));
++  const out: InviteSummary[] = [];
++  for (const id of ids) {
++    const rec = parse(await store.get(recordKey(orgId, id)));
++    if (!rec || rec.orgId !== orgId || rec.expiresAt <= now) {
++      await store.srem(indexKey(orgId), id);
++      continue;
++    }
++    const { id: rid, role, roleId, createdBy, createdAt, expiresAt, label } = rec;
++    out.push({ id: rid, role, roleId, createdBy, createdAt, expiresAt, label });
++  }
++  return out.sort((a, b) => b.createdAt - a.createdAt);
++}
++
++/** Revoke one invite of this organization. Returns false when it does not exist here (wrong org, expired, used, already revoked). */
++export async function revokeInvite(store: InviteStore, orgId: string, id: string): Promise<boolean> {
++  if (!INVITE_ID_PATTERN.test(id)) return false;
++  const rec = parse(await store.take(recordKey(orgId, id)));
++  await store.srem(indexKey(orgId), id);
++  return !!rec && rec.orgId === orgId;
++}
++
++/**
++ * Claim an invite for acceptance: atomic, so exactly one caller gets the record; every later caller (replay, a second person) gets null.
++ * Expired records are refused even if the key outlived its TTL by a clock skew.
++ */
++export async function claimInvite(
++  store: InviteStore,
++  orgId: string,
++  id: string,
++  now: number = Date.now()
++): Promise<InviteRecord | null> {
++  if (typeof id !== 'string' || !INVITE_ID_PATTERN.test(id)) return null;
++  const rec = parse(await store.take(recordKey(orgId, id)));
++  if (!rec || rec.orgId !== orgId || rec.id !== id) return null;
++  await store.srem(indexKey(orgId), id);
++  if (rec.expiresAt <= now) return null;
++  return rec;
++}
++
++/** Give a claimed invite back (the join itself failed for a reason that is not the invitee's fault, e.g. the store blipped). */
++export async function restoreInvite(store: InviteStore, rec: InviteRecord, now: number = Date.now()): Promise<void> {
++  const ttl = Math.floor((rec.expiresAt - now) / 1000);
++  if (ttl <= 0) return;
++  await store.set(recordKey(rec.orgId, rec.id), JSON.stringify(rec), ttl);
++  await store.sadd(indexKey(rec.orgId), rec.id);
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/collab/team-invites.spec.ts b/libraries/nestjs-libraries/src/smartvideo/collab/team-invites.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/collab/team-invites.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/collab/team-invites.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,122 @@
++import { describe, it, expect, vi } from 'vitest';
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({ ioRedis: {} }));
++import { issueInvite, claimInvite, type InviteStore } from './invite-ledger';
++import { acceptSsoInvite, planInviteEmail } from './team-invites';
++
++const memory = (): InviteStore => {
++  const kv = new Map<string, string>();
++  const sets = new Map<string, Set<string>>();
++  let n = 0;
++  return {
++    set: async (k, v) => void kv.set(k, v),
++    get: async (k) => kv.get(k) ?? null,
++    take: async (k) => {
++      const v = kv.get(k) ?? null;
++      kv.delete(k);
++      return v;
++    },
++    del: async (k) => void kv.delete(k),
++    sadd: async (k, m) => void (sets.get(k) ?? sets.set(k, new Set()).get(k)!).add(m),
++    srem: async (k, m) => void sets.get(k)?.delete(m),
++    smembers: async (k) => [...(sets.get(k) ?? [])],
++    incr: async () => ++n,
++  };
++};
++
++const setup = async (role: 'USER' | 'ADMIN' = 'USER') => {
++  const store = memory();
++  const rec = await issueInvite(store, { orgId: 'org-a', createdBy: 'owner', role, roleId: 'role-1' });
++  const members = new Map<string, string[]>();
++  const join = vi.fn(async (uid: string, _id: string, oid: string) => {
++    members.set(oid, [...(members.get(oid) ?? []), uid]);
++    return { userId: uid, organizationId: oid };
++  });
++  const audit = vi.fn();
++  const deps = {
++    store,
++    membershipOf: async (uid: string, oid: string) => (members.get(oid)?.includes(uid) ? { userId: uid, organizationId: oid } : null),
++    join,
++    audit,
++  };
++  return { store, rec, deps, join, audit };
++};
++
++describe('accepting an invite under SSO (patch 0110)', () => {
++  it('admits the signed-in user once, with the role recorded on the server, and writes an audit event', async () => {
++    const { rec, deps, join, audit } = await setup('ADMIN');
++    const r = await acceptSsoInvite(deps, 'user-2', { id: rec.id, orgId: 'org-a', role: 'USER', roleId: 'forged' });
++    expect(r.ok).toBe(true);
++    expect(join).toHaveBeenCalledWith('user-2', rec.id, 'org-a', 'ADMIN', 'role-1');
++    expect(audit).toHaveBeenCalledWith(expect.objectContaining({ orgId: 'org-a', userId: 'user-2', action: 'accept', resourceId: rec.id }));
++  });
++
++  it('refuses a replay: a second customer with the same link is told it was used', async () => {
++    const { rec, deps, join } = await setup();
++    await acceptSsoInvite(deps, 'user-2', { id: rec.id, orgId: 'org-a', role: 'USER' });
++    const again = await acceptSsoInvite(deps, 'user-3', { id: rec.id, orgId: 'org-a', role: 'USER' });
++    expect(again).toEqual({ ok: false, reason: 'invitation_already_used' });
++    expect(join).toHaveBeenCalledTimes(1);
++  });
++
++  it('two simultaneous acceptances admit exactly one person', async () => {
++    const { rec, deps, join } = await setup();
++    const out = await Promise.all(['u1', 'u2', 'u3'].map((u) => acceptSsoInvite(deps, u, { id: rec.id, orgId: 'org-a', role: 'USER' })));
++    expect(out.filter((o) => o.ok)).toHaveLength(1);
++    expect(join).toHaveBeenCalledTimes(1);
++  });
++
++  it('an existing member re-opening the link is told they are in and the link is NOT spent', async () => {
++    const { rec, deps } = await setup();
++    await acceptSsoInvite(deps, 'user-2', { id: rec.id, orgId: 'org-a', role: 'USER' });
++    const rec2 = await issueInvite(deps.store, { orgId: 'org-a', createdBy: 'owner', role: 'USER' });
++    const r = await acceptSsoInvite(deps, 'user-2', { id: rec2.id, orgId: 'org-a', role: 'USER' });
++    expect(r).toMatchObject({ ok: true, alreadyMember: true });
++    expect(await claimInvite(deps.store, 'org-a', rec2.id)).not.toBeNull();
++  });
++
++  it('a revoked or foreign-organization link is refused and joins nobody', async () => {
++    const { rec, deps, join } = await setup();
++    const wrongOrg = await acceptSsoInvite(deps, 'user-2', { id: rec.id, orgId: 'org-b', role: 'USER' });
++    expect(wrongOrg.ok).toBe(false);
++    await deps.store.take(`smartvideo:collab:invite:org-a:${rec.id}`);
++    const revoked = await acceptSsoInvite(deps, 'user-2', { id: rec.id, orgId: 'org-a', role: 'USER' });
++    expect(revoked).toEqual({ ok: false, reason: 'invitation_already_used' });
++    expect(join).not.toHaveBeenCalled();
++  });
++
++  it('gives the link back when the organization refuses the join (no seat), so it works after the limit is fixed', async () => {
++    const { rec, deps } = await setup();
++    const refusing = { ...deps, join: vi.fn(async () => false as const) };
++    const r = await acceptSsoInvite(refusing, 'user-2', { id: rec.id, orgId: 'org-a', role: 'USER' });
++    expect(r).toEqual({ ok: false, reason: 'invitation_join_failed' });
++    const retry = await acceptSsoInvite(deps, 'user-2', { id: rec.id, orgId: 'org-a', role: 'USER' });
++    expect(retry.ok).toBe(true);
++  });
++
++  it('gives the link back and rethrows when the join throws', async () => {
++    const { rec, deps } = await setup();
++    const throwing = { ...deps, join: vi.fn(async () => { throw new Error('db down'); }) };
++    await expect(acceptSsoInvite(throwing, 'user-2', { id: rec.id, orgId: 'org-a', role: 'USER' })).rejects.toThrow('db down');
++    expect((await acceptSsoInvite(deps, 'user-2', { id: rec.id, orgId: 'org-a', role: 'USER' })).ok).toBe(true);
++  });
++
++  it('never looks an account up by e-mail: the only identity the join receives is the signed-in user id', async () => {
++    const { rec, deps, join } = await setup();
++    await acceptSsoInvite(deps, 'user-2', { id: rec.id, orgId: 'org-a', role: 'USER', email: 'someone@example.com' } as never);
++    for (const arg of join.mock.calls[0]) expect(String(arg)).not.toContain('@');
++  });
++});
++
++describe('optional invitation e-mail (patch 0110)', () => {
++  const unmailable = (e: string) => e.endsWith('.sso.smartvid.app');
++  const base = { hasProvider: true, isUnmailable: unmailable };
++  it('is skipped quietly when not asked for, when there is no address, for synthetic addresses, and without an e-mail provider', () => {
++    expect(planInviteEmail({ ...base, sendEmail: false, email: 'a@b.com' }).outcome).toEqual({ emailed: false, emailSkipped: 'not_requested' });
++    expect(planInviteEmail({ ...base, sendEmail: true, email: '  ' }).outcome).toEqual({ emailed: false, emailSkipped: 'no_address' });
++    expect(planInviteEmail({ ...base, sendEmail: true, email: 'u1@app.sso.smartvid.app' }).outcome).toEqual({ emailed: false, emailSkipped: 'synthetic_address' });
++    expect(planInviteEmail({ ...base, hasProvider: false, sendEmail: true, email: 'a@b.com' }).outcome).toEqual({ emailed: false, emailSkipped: 'no_email_provider' });
++  });
++  it('sends only a requested, real address with a provider', () => {
++    expect(planInviteEmail({ ...base, sendEmail: true, email: 'a@b.com' })).toEqual({ send: true, outcome: { emailed: true } });
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/collab/team-invites.ts b/libraries/nestjs-libraries/src/smartvideo/collab/team-invites.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/collab/team-invites.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/collab/team-invites.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,99 @@
++/**
++ * SMARTVIDEO COLLABORATION UNDER SSO (carried patch 0110): the invitation and acceptance rules, free of Nest and Prisma so they can be
++ * tested on their own. `OrganizationService` calls these only when `SMARTVIDEO_SSO=1`; with the variable unset upstream's flow is
++ * untouched.
++ *
++ * The model:
++ *   - A member is a SmartVideo customer. They are signed in by the host app (Clerk); Postmill never sees a password, never mints a login,
++ *     and the "Create user" (e-mail + password) route is closed.
++ *   - The invite is a link the inviter copies (shown once, when it is created). E-mail is an optional extra: only when the inviter
++ *     typed an address AND the deployment has an e-mail provider AND the address is a real one. Otherwise nothing is sent and nothing
++ *     fails.
++ *   - Acceptance needs the invitee's own signed-in session, which the host only grants to an entitled customer (an unentitled or
++ *     other-product customer stops at the host's locked preview and never reaches this code). The link is never matched to an account by
++ *     e-mail address: whoever holds it and signs in as an entitled customer can use it once.
++ *   - Roles are the upstream RBAC roles; the inviter's role ceiling is enforced at creation (as upstream does) and the role is
++ *     re-resolved in the organization when the member joins.
++ */
++import {
++  claimInvite,
++  type InviteRecord,
++  type InviteStore,
++  restoreInvite,
++} from '@postmill-ai/nestjs-libraries/smartvideo/collab/invite-ledger';
++
++export type InviteRefusal = 'invitation_already_used' | 'invitation_join_failed';
++
++export interface AcceptDeps<M> {
++  store: InviteStore;
++  /** The caller's existing membership of the invited organization, or null. */
++  membershipOf(userId: string, orgId: string): Promise<M | null>;
++  /** Upstream's seat-checked, organization-locked join. Resolves false when the organization refuses (seats, deletion). */
++  join(userId: string, inviteId: string, orgId: string, role: 'USER' | 'ADMIN', roleId?: string): Promise<M | false>;
++  audit?(event: { orgId: string; userId: string; action: string; resourceId: string; metadata?: Record<string, unknown> }): Promise<unknown> | unknown;
++  now?: () => number;
++}
++
++export type AcceptResult<M> =
++  | { ok: true; membership: M; alreadyMember: boolean }
++  | { ok: false; reason: InviteRefusal };
++
++/**
++ * Accept an invite for the signed-in user. Order matters: an existing member is told "joined" without spending the link; otherwise the
++ * link is claimed atomically BEFORE the join, so a replay or a second person finds nothing. If the join itself is refused for a reason
++ * that is the organization's (no seat left, store hiccup) the link is given back so the invitee can try again after it is fixed.
++ */
++export async function acceptSsoInvite<M>(
++  deps: AcceptDeps<M>,
++  userId: string,
++  invite: { id: string; orgId: string; role: 'USER' | 'ADMIN'; roleId?: string }
++): Promise<AcceptResult<M>> {
++  const now = deps.now ?? Date.now;
++  const existing = await deps.membershipOf(userId, invite.orgId);
++  if (existing) return { ok: true, membership: existing, alreadyMember: true };
++
++  const claimed: InviteRecord | null = await claimInvite(deps.store, invite.orgId, invite.id, now());
++  if (!claimed) return { ok: false, reason: 'invitation_already_used' };
++
++  let membership: M | false;
++  try {
++    // The role comes from the server-side record, not from the link: a link edited by hand cannot change it (it is signed anyway).
++    membership = await deps.join(userId, claimed.id, claimed.orgId, claimed.role, claimed.roleId);
++  } catch (err) {
++    await restoreInvite(deps.store, claimed, now()).catch(() => undefined);
++    throw err;
++  }
++  if (!membership) {
++    await restoreInvite(deps.store, claimed, now()).catch(() => undefined);
++    return { ok: false, reason: 'invitation_join_failed' };
++  }
++  await Promise.resolve(
++    deps.audit?.({
++      orgId: claimed.orgId,
++      userId,
++      action: 'accept',
++      resourceId: claimed.id,
++      metadata: { role: claimed.role, roleId: claimed.roleId, createdBy: claimed.createdBy },
++    })
++  ).catch(() => undefined);
++  return { ok: true, membership, alreadyMember: false };
++}
++
++export type EmailOutcome =
++  | { emailed: true }
++  | { emailed: false; emailSkipped: 'not_requested' | 'no_address' | 'synthetic_address' | 'no_email_provider' };
++
++/** Decide whether the optional e-mail may go out. Never throws; a skipped e-mail is information, not an error. */
++export function planInviteEmail(opts: {
++  sendEmail: boolean;
++  email: string | null | undefined;
++  hasProvider: boolean;
++  isUnmailable: (email: string) => boolean;
++}): { send: boolean; outcome: EmailOutcome } {
++  if (!opts.sendEmail) return { send: false, outcome: { emailed: false, emailSkipped: 'not_requested' } };
++  const email = (opts.email ?? '').trim();
++  if (!email || !email.includes('@')) return { send: false, outcome: { emailed: false, emailSkipped: 'no_address' } };
++  if (opts.isUnmailable(email)) return { send: false, outcome: { emailed: false, emailSkipped: 'synthetic_address' } };
++  if (!opts.hasProvider) return { send: false, outcome: { emailed: false, emailSkipped: 'no_email_provider' } };
++  return { send: true, outcome: { emailed: true } };
++}
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9661,5 +9661,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9317,5 +9317,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9317,5 +9317,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9325,5 +9325,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9325,5 +9325,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9317,5 +9317,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9325,5 +9325,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9317,5 +9317,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9317,5 +9317,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9317,5 +9317,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9497,5 +9497,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9325,5 +9325,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9489,5 +9489,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9317,5 +9317,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9317,5 +9317,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9317,5 +9317,25 @@
+   "ai_draft_badge": "AI draft",
+   "ai_draft_tooltip": "AI draft created from a feed when you clicked Generate drafts now. Review it before scheduling.",
+   "creation_method_ai_draft": "AI draft from a feed",
+-  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published."
++  "autopost_on_demand_description": "Save RSS or web feed sources, then click Generate drafts now to turn new items into drafts. Nothing runs automatically and nothing is published.",
++  "sv_invite_unusable": "This invitation link was already used, was revoked or has expired. Ask the person who invited you for a new link.",
++  "sv_invite_join_failed": "You are signed in, but the workspace could not add you right now. Ask the person who invited you to check the workspace limits and send the link again.",
++  "sv_invite_dismiss": "Dismiss",
++  "sv_invite_copy_manually": "Could not copy automatically. Select the link and copy it.",
++  "sv_invite_ready": "Your invitation link is ready. Send it to the person you want to add.",
++  "sv_invite_link": "Invitation link",
++  "sv_invite_rules": "It works once and expires in {{hours}} hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here.",
++  "sv_invite_emailed": "The link was also sent by e-mail.",
++  "sv_invite_copy_link": "Copy invite link",
++  "sv_invite_done": "Done",
++  "sv_invite_explainer": "Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created.",
++  "sv_invite_label": "Who is this for? (optional note)",
++  "sv_invite_also_email": "Also e-mail the link",
++  "sv_invite_create": "Create invite link",
++  "sv_invite_revoke_failed": "Failed to revoke the invitation",
++  "sv_invite_revoked": "Invitation revoked. Its link no longer works.",
++  "sv_open_invites": "Open invitations",
++  "sv_invite_unnamed": "Invitation link",
++  "sv_invite_expires": "expires {{when}}",
++  "sv_invite_revoke": "Revoke"
+ }

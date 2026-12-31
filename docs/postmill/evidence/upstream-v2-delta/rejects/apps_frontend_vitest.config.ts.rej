@@ -1,0 +1,10 @@
+--- apps/frontend/vitest.config.ts	2026-12-17 10:30:50.876983655 +0000
++++ apps/frontend/vitest.config.ts	2026-12-17 10:48:58.396661125 +0000
+@@ -106,6 +106,7 @@
+       'src/proxy.spec.ts',
+       'src/proxy.smartsocial.spec.ts',
+       'src/frame-ancestors.spec.ts',
++      'src/components/smartvideo/**/*.spec.{ts,tsx}',
+       'src/app/**/*.spec.{ts,tsx}',
+       'src/components/auth/**/*.spec.{ts,tsx}',
+     ],

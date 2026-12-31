@@ -1,0 +1,2115 @@
+# 0121: PORT-FIX-07 part B. Webhooks, chat-app channels and (not done) the host notification bridge.
+# (1) Webhooks fire INLINE at the point where an approved action completes: Publish Now (native, thread, and the MuAPI result the host reported)
+#     -> post.published / post.failed, approved remote delete -> post.deleted, approved like -> comment.like (the reply already fires
+#     upstream's comment.reply), the customer's import click -> posts.imported, an AI path saving a draft -> draft.created. No cron, no queue,
+#     no Inngest event: smartvideo/webhooks/webhook-sink.ts hands the event to WebhooksService, which delivers it bounded (short timeout), signed
+#     (X-Postmill-Signature, the upstream HMAC), to public https addresses only (safeFetch), with redirects REFUSED (new safeFetch option), under
+#     a per-organization webhook cap and delivery rate, with no retry. A failing webhook never changes the action's result. The last delivery of
+#     each webhook (kept in memory on the server, no migration) is shown honestly in Settings > Webhooks, which lists only events that can fire.
+# (2) Settings > Chat no longer offers Telegram and LINE chat (their chat adapters cannot send; they stay publishing channels). Under
+#     SMARTVIDEO_SSO=1 they are not listed, not saveable and not resolvable; Slack, Discord and Matrix (with "Sync now", patch 0025) are untouched.
+# (3) The host notification bridge is NOT built: no existing bridge message can carry an action result back to the host shell.
+# Generated against the tree after patches 0001..0111; apply with the rest through services/postmill/apply-patches.sh (-p1 -F0).
+diff -ruN a/apps/backend/src/api/routes/comms-settings.controller.ts b/apps/backend/src/api/routes/comms-settings.controller.ts
+--- a/apps/backend/src/api/routes/comms-settings.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/comms-settings.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -14,6 +14,7 @@
+ import { GetUserFromRequest } from '@postmill-ai/nestjs-libraries/user/user.from.request';
+ import { RequirePermission } from '@postmill-ai/backend/services/auth/rbac/require-permission.decorator';
+ import { CommsConfigService } from '@postmill-ai/nestjs-libraries/comms/comms-config.service';
++import { isCommsChannelAvailable } from '@postmill-ai/nestjs-libraries/smartvideo/comms/chat-channels';
+ import { CommsLinkService } from '@postmill-ai/nestjs-libraries/comms/comms-link.service';
+ import { OrganizationService } from '@postmill-ai/nestjs-libraries/database/prisma/organizations/organization.service';
+ import { RolesService } from '@postmill-ai/nestjs-libraries/database/prisma/roles/roles.service';
+@@ -51,7 +52,8 @@
+     ]);
+     return {
+       providers,
+-      links,
++      // SmartVideo (patch 0121): a link to a chat app that is not offered here (Telegram, LINE) is not shown either.
++      links: (links as Array<{ identifier?: string }>).filter((l) => isCommsChannelAvailable(l.identifier)),
+       members: canReadMembers
+         ? (team?.users ?? []).map(
+             (member: {
+diff -ruN a/apps/backend/src/api/routes/webhooks.controller.ts b/apps/backend/src/api/routes/webhooks.controller.ts
+--- a/apps/backend/src/api/routes/webhooks.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/webhooks.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -28,7 +28,8 @@
+ 
+   @Get('/')
+   async getStatistics(@GetOrgFromRequest() org: Organization) {
+-    return this._webhooksService.getWebhooks(org.id);
++    // SmartVideo (patch 0121): each webhook also carries what its last inline delivery did on this server (null if none yet).
++    return this._webhooksService.getWebhooksWithStatus(org.id);
+   }
+ 
+   @Post('/')
+diff -ruN a/apps/backend/src/api/routes/webhooks.smartvideo.spec.ts b/apps/backend/src/api/routes/webhooks.smartvideo.spec.ts
+--- a/apps/backend/src/api/routes/webhooks.smartvideo.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/webhooks.smartvideo.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,38 @@
++import 'reflect-metadata';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { WebhookController } from './webhooks.controller';
++import { CommsSettingsController } from './comms-settings.controller';
++
++// PORT-FIX-07 part B (patch 0121): the webhook list carries the last delivery; the chat settings never return Telegram or LINE links.
++describe('GET /webhooks carries the last delivery (patch 0121)', () => {
++  it('returns the webhooks with their last delivery from the service', async () => {
++    const service = { getWebhooksWithStatus: vi.fn().mockResolvedValue([{ id: 'h', lastDelivery: null }]) };
++    const out = await new WebhookController(service as any).getStatistics({ id: 'org-1' } as any);
++    expect(service.getWebhooksWithStatus).toHaveBeenCalledWith('org-1');
++    expect(out).toEqual([{ id: 'h', lastDelivery: null }]);
++  });
++});
++
++describe('GET /settings/comms/config hides chat apps that cannot work (patch 0121)', () => {
++  const saved = process.env.SMARTVIDEO_SSO;
++  afterEach(() => { if (saved === undefined) delete process.env.SMARTVIDEO_SSO; else process.env.SMARTVIDEO_SSO = saved; });
++  const build = () =>
++    new CommsSettingsController(
++      { getProviders: vi.fn().mockResolvedValue([]) } as any,
++      { listForOrg: vi.fn().mockResolvedValue([{ id: '1', identifier: 'telegram' }, { id: '2', identifier: 'slack' }, { id: '3', identifier: 'line' }, { id: '4', identifier: 'matrix' }]) } as any,
++      { getTeam: vi.fn().mockResolvedValue({ users: [] }) } as any,
++      { getEffectivePermissions: vi.fn().mockResolvedValue({ permissions: [] }) } as any,
++    );
++
++  it('drops Telegram and LINE links under SmartSocial', async () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    const out = await build().getConfig({ id: 'org-1' } as any, { id: 'u', isSuperAdmin: false } as any);
++    expect(out.links.map((l: any) => l.identifier)).toEqual(['slack', 'matrix']);
++  });
++
++  it('is upstream without SMARTVIDEO_SSO', async () => {
++    delete process.env.SMARTVIDEO_SSO;
++    const out = await build().getConfig({ id: 'org-1' } as any, { id: 'u', isSuperAdmin: false } as any);
++    expect(out.links).toHaveLength(4);
++  });
++});
+diff -ruN a/apps/backend/src/inngest/functions/webhook-events.registry.spec.ts b/apps/backend/src/inngest/functions/webhook-events.registry.spec.ts
+--- a/apps/backend/src/inngest/functions/webhook-events.registry.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/inngest/functions/webhook-events.registry.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,32 @@
++import { readFileSync } from 'node:fs';
++import { resolve } from 'node:path';
++import { describe, expect, it } from 'vitest';
++import { SUPPORTED_WEBHOOK_EVENTS } from '@postmill-ai/nestjs-libraries/dtos/webhooks/webhooks.events';
++import { WEBHOOK_EVENT_SOURCES } from '@postmill-ai/nestjs-libraries/smartvideo/webhooks/webhook-events';
++import { SMARTVIDEO_ALLOWED_FUNCTION_IDS, isSmartvideoBlocked } from './smartvideo-function-gate';
++
++// PORT-FIX-07 part B (patch 0121): Settings > Webhooks lists only events that can fire. The post-publish workflows are closed (patch 0001),
++// so an event that only a closed workflow could send must not be offered.
++describe('the webhook events Settings offers can all fire', () => {
++  it('every event sent by a workflow is sent by a workflow that is registered', () => {
++    for (const [event, src] of Object.entries(WEBHOOK_EVENT_SOURCES)) {
++      if (src.kind !== 'inngest') continue;
++      expect(SMARTVIDEO_ALLOWED_FUNCTION_IDS.has(src.functionId), `${event} <- ${src.functionId}`).toBe(true);
++      expect(isSmartvideoBlocked(src.functionId), `${event} <- ${src.functionId}`).toBe(false);
++    }
++  });
++
++  it('the Settings page lists exactly the supported events (no event that cannot fire, none missing)', () => {
++    const tsx = readFileSync(resolve(__dirname, '../../../../frontend/src/components/webhooks/webhooks.tsx'), 'utf8');
++    const block = /const EVENT_OPTIONS = \[([\s\S]*?)\n\];/.exec(tsx)?.[1] ?? '';
++    const listed = [...block.matchAll(/value: '([a-z._]+)'/g)].map((m) => m[1]);
++    expect(listed.sort()).toEqual([...SUPPORTED_WEBHOOK_EVENTS].sort());
++    expect(listed.sort()).toEqual(Object.keys(WEBHOOK_EVENT_SOURCES).sort());
++  });
++
++  it('the publish events fire from the inline call sites, not from the closed publish workflows', () => {
++    expect(WEBHOOK_EVENT_SOURCES['post.published'].kind).toBe('inline');
++    expect(WEBHOOK_EVENT_SOURCES['post.failed'].kind).toBe('inline');
++    expect(isSmartvideoBlocked('post-publish-now')).toBe(true);
++  });
++});
+diff -ruN a/apps/frontend/src/components/webhooks/webhooks.delivery-status.spec.tsx b/apps/frontend/src/components/webhooks/webhooks.delivery-status.spec.tsx
+--- a/apps/frontend/src/components/webhooks/webhooks.delivery-status.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/webhooks/webhooks.delivery-status.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,74 @@
++import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
++import { SWRConfig } from 'swr';
++import type { ReactNode } from 'react';
++
++// PORT-FIX-07 part B (patch 0121): the webhook list says what the last inline delivery really did, offers only events that can fire, and says
++// that delivery is best effort. The "Active" label it replaces was always shown and meant nothing.
++const mocks = vi.hoisted(() => ({
++  fetchFn: vi.fn(),
++  openModal: vi.fn(),
++  t: vi.fn((_key: string, fallback?: string, opts?: Record<string, string>) =>
++    (fallback ?? _key).replace(/\{\{(\w+)\}\}/g, (_m, k) => (opts && k in opts ? String(opts[k]) : ''))),
++}));
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => mocks.fetchFn }));
++vi.mock('@postmill-ai/react/toaster/toaster', () => ({ useToaster: () => ({ show: vi.fn() }) }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({ useT: () => mocks.t }));
++vi.mock('@postmill-ai/frontend/components/layout/new-modal', () => ({
++  useModals: () => ({ openModal: mocks.openModal, closeAll: vi.fn(), closeById: vi.fn() }),
++}));
++
++import { Webhooks, deliveryLabel } from '@postmill-ai/frontend/components/webhooks/webhooks';
++
++const base = { events: ['post.published'], integrations: [], createdAt: '2026-01-01T00:00:00.000Z' };
++const hooks = [
++  { ...base, id: 'a', name: 'A', url: 'https://a.example/hook', lastDelivery: { ok: true, status: 200, code: 'delivered', at: 1, event: 'post.published' } },
++  { ...base, id: 'b', name: 'B', url: 'https://b.example/hook', lastDelivery: { ok: false, status: 503, code: 'http_status', at: 2, event: 'post.failed' } },
++  { ...base, id: 'c', name: 'C', url: 'https://c.example/hook', lastDelivery: { ok: false, status: 0, code: 'redirect_refused', at: 3, event: 'post.failed' } },
++  { ...base, id: 'd', name: 'D', url: 'https://d.example/hook', lastDelivery: null },
++];
++const res = (body: unknown) => ({ ok: true, status: 200, json: async () => body }) as unknown as Response;
++const wrapper = ({ children }: { children: ReactNode }) => (
++  <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0, errorRetryCount: 0 }}>{children}</SWRConfig>
++);
++
++describe('webhook list: honest delivery status (patch 0121)', () => {
++  beforeEach(() => {
++    mocks.fetchFn.mockReset().mockImplementation((url: string) => Promise.resolve(res(url === '/webhooks' ? hooks : url === '/integrations/list' ? { integrations: [] } : {})));
++  });
++
++  it('shows what the last delivery of each webhook did, and "No delivery yet" when none was attempted', async () => {
++    render(<Webhooks />, { wrapper });
++    await screen.findByText('https://a.example/hook');
++    const cells = screen.getAllByTestId('webhook-last-delivery').map((c) => c.textContent);
++    expect(cells).toEqual(['Delivered (200)', 'Failed: answered with status 503', 'Failed: redirect refused', 'No delivery yet']);
++    expect(screen.queryByText('Active')).toBeNull();
++  });
++
++  it('says delivery is best effort and not retried', async () => {
++    render(<Webhooks />, { wrapper });
++    const note = await screen.findByTestId('webhooks-best-effort-note');
++    expect(note.textContent).toMatch(/best effort/);
++    expect(note.textContent).toMatch(/nothing retries it/);
++  });
++
++  it('deliveryLabel maps every failure code and falls back to a network error', () => {
++    const t = mocks.t as any;
++    expect(deliveryLabel(t, { ok: false, status: 0, code: 'timeout', at: 0, event: 'x' }).text).toBe('Failed: timed out');
++    expect(deliveryLabel(t, { ok: false, status: 0, code: 'blocked_url', at: 0, event: 'x' }).text).toBe('Failed: address not allowed');
++    expect(deliveryLabel(t, { ok: false, status: 0, code: 'weird', at: 0, event: 'x' }).text).toBe('Failed: could not connect');
++    expect(deliveryLabel(t, undefined)).toEqual({ text: 'No delivery yet', ok: null });
++  });
++
++  it('the add form offers the four events SmartSocial adds and only supported ones', async () => {
++    render(<Webhooks />, { wrapper });
++    fireEvent.click(await screen.findByRole('button', { name: 'Add webhook' }));
++    await waitFor(() => expect(mocks.openModal).toHaveBeenCalled());
++    const { children } = mocks.openModal.mock.calls[0][0];
++    const form = render(children, { wrapper });
++    const labels = within(form.container).getAllByRole('checkbox').map((c) => c.closest('label')?.textContent);
++    expect(labels).toEqual([
++      'Post Published', 'Post Failed', 'New Comment', 'Comment Reply', 'Post Deleted on the Network', 'Comment Like', 'Posts Imported', 'AI Draft Created',
++      'Analytics Snapshot', 'Analytics Anomaly Detected',
++    ]);
++  });
++});
+diff -ruN a/apps/frontend/src/components/webhooks/webhooks.tsx b/apps/frontend/src/components/webhooks/webhooks.tsx
+--- a/apps/frontend/src/components/webhooks/webhooks.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/webhooks/webhooks.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -27,6 +27,11 @@
+   { value: 'post.failed', labelKey: 'event_post_failed', label: 'Post Failed' },
+   { value: 'comment.new', labelKey: 'event_new_comment', label: 'New Comment' },
+   { value: 'comment.reply', labelKey: 'event_comment_reply', label: 'Comment Reply' },
++  // SmartVideo (patch 0121): events of the approved actions SmartSocial keeps. Every one fires inline when the action completes.
++  { value: 'post.deleted', labelKey: 'event_post_deleted', label: 'Post Deleted on the Network' },
++  { value: 'comment.like', labelKey: 'event_comment_like', label: 'Comment Like' },
++  { value: 'posts.imported', labelKey: 'event_posts_imported', label: 'Posts Imported' },
++  { value: 'draft.created', labelKey: 'event_draft_created', label: 'AI Draft Created' },
+   { value: 'analytics.snapshot_complete', labelKey: 'event_analytics_snapshot', label: 'Analytics Snapshot' },
+   { value: 'analytics.anomaly_detected', labelKey: 'event_analytics_anomaly_detected', label: 'Analytics Anomaly Detected' },
+ ];
+@@ -39,6 +44,23 @@
+     integrations: array(),
+   });
+ 
++// SmartVideo (patch 0121): the honest result of the last inline delivery (kept in memory on the server; null until one was attempted).
++type LastDelivery = { ok: boolean; status: number; code: string; at: number; event: string } | null | undefined;
++const DELIVERY_REASONS: Record<string, [string, string]> = {
++  http_status: ['webhook_delivery_reason_http_status', 'answered with status {{status}}'],
++  timeout: ['webhook_delivery_reason_timeout', 'timed out'],
++  blocked_url: ['webhook_delivery_reason_blocked_url', 'address not allowed'],
++  redirect_refused: ['webhook_delivery_reason_redirect_refused', 'redirect refused'],
++  network_error: ['webhook_delivery_reason_network_error', 'could not connect'],
++};
++export const deliveryLabel = (t: (key: string, fallback: string, opts?: any) => string, d: LastDelivery): { text: string; ok: boolean | null } => {
++  if (!d) return { text: t('webhook_delivery_none', 'No delivery yet'), ok: null };
++  if (d.ok) return { text: t('webhook_delivery_ok', 'Delivered ({{status}})', { status: String(d.status), interpolation: { escapeValue: false } }), ok: true };
++  const [key, fallback] = DELIVERY_REASONS[d.code] ?? DELIVERY_REASONS.network_error;
++  const reason = t(key, fallback, { status: String(d.status), interpolation: { escapeValue: false } });
++  return { text: t('webhook_delivery_failed', 'Failed: {{reason}}', { reason, interpolation: { escapeValue: false } }), ok: false };
++};
++
+ const getWebhookOptions = (t: (key: string, fallback: string) => string) => [
+   { label: t('all_integrations', 'All integrations'), value: 'all' },
+   { label: t('specific_integrations', 'Specific integrations'), value: 'specific' },
+@@ -314,6 +336,10 @@
+         <Button onClick={addWebhook()}>{t('add_webhook', 'Add webhook')}</Button>
+       </div>
+ 
++      <p className="text-[12px] text-newTableText mb-[12px]" data-testid="webhooks-best-effort-note">
++        {t('webhooks_best_effort_note', 'Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.')}
++      </p>
++
+       <div className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] overflow-x-auto">
+         {isLoading && (
+           <div className="flex flex-col gap-[8px] py-[16px]">
+@@ -351,7 +377,7 @@
+             <div className="grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr] gap-[12px] text-[12px] text-newTableText uppercase font-medium pb-[12px] border-b border-newTableBorder items-center">
+               <div>{t('url', 'URL')}</div>
+               <div>{t('events', 'Events')}</div>
+-              <div>{t('status', 'Status:')}</div>
++              <div>{t('webhook_last_delivery', 'Last delivery')}</div>
+               <div>{t('created', 'Created')}</div>
+               <div className="text-end">{t('actions', 'Actions')}</div>
+             </div>
+@@ -371,9 +397,18 @@
+                     )}
+                   </div>
+                   <div>
+-                    <span className={clsx('text-[12px]', w.active !== false ? 'text-(--positive,#32d583)' : 'text-newTableText')}>
+-                      {w.active !== false ? t('active', 'Active') : t('disabled', 'Disabled')}
+-                    </span>
++                    {(() => {
++                      const d = deliveryLabel(t as unknown as Parameters<typeof deliveryLabel>[0], w.lastDelivery);
++                      return (
++                        <span
++                          data-testid="webhook-last-delivery"
++                          className={clsx('text-[12px]', d.ok === true ? 'text-(--positive,#32d583)' : d.ok === false ? 'text-dangerText' : 'text-newTableText')}
++                          title={w.lastDelivery?.at ? new Date(w.lastDelivery.at).toLocaleString() : undefined}
++                        >
++                          {d.text}
++                        </span>
++                      );
++                    })()}
+                   </div>
+                   <div className="text-newTableText text-[12px]">{formatDateForLanguage(w.createdAt, t('webhook_date_format', 'MMM D, YYYY'))}</div>
+                   <div className="flex justify-end gap-[8px]">
+diff -ruN a/libraries/nestjs-libraries/src/comms/comms-config.service.chat-channels.spec.ts b/libraries/nestjs-libraries/src/comms/comms-config.service.chat-channels.spec.ts
+--- a/libraries/nestjs-libraries/src/comms/comms-config.service.chat-channels.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/comms/comms-config.service.chat-channels.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,55 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({ ioRedis: { get: vi.fn(), set: vi.fn(), del: vi.fn() } }));
++
++import { CommsConfigService } from './comms-config.service';
++
++// PORT-FIX-07 part B (patch 0121): Settings > Chat offers only chat apps that can work in SmartSocial. No dead toggles.
++const manifest = (providerId: string, displayName: string) => ({
++  providerId, displayName, version: 'v1', capabilities: {}, credentialFields: [{ key: 'botToken', label: 'Token', type: 'password', required: true }], setupNotes: '',
++});
++
++describe('CommsConfigService under SmartSocial (patch 0121)', () => {
++  const saved = process.env.SMARTVIDEO_SSO;
++  let service: CommsConfigService;
++  let resolution: any;
++  let repository: any;
++
++  beforeEach(() => {
++    process.env.SMARTVIDEO_SSO = '1';
++    repository = { getByOrg: vi.fn().mockResolvedValue([]), getByIdentifier: vi.fn().mockResolvedValue(null), upsert: vi.fn() };
++    resolution = {
++      listManifests: vi.fn().mockReturnValue([manifest('slack', 'Slack'), manifest('telegram', 'Telegram'), manifest('discord', 'Discord'), manifest('line', 'LINE'), manifest('matrix', 'Matrix')]),
++      resolveComms: vi.fn().mockReturnValue({ capabilities: {}, testConnection: vi.fn() }),
++      resolveWriteVersion: vi.fn().mockReturnValue('v1'),
++    };
++    service = new CommsConfigService(
++      repository, { encrypt: (v: string) => v, decrypt: (v: string) => v } as any, resolution, { record: vi.fn() } as any,
++      { getDecryptedConfigs: vi.fn().mockResolvedValue([]) } as any,
++      { isTokenUsedByAnyTelegramChannel: vi.fn().mockResolvedValue(false), isTokenUsedByAnyTelegramComms: vi.fn().mockResolvedValue(false) } as any,
++    );
++  });
++  afterEach(() => { if (saved === undefined) delete process.env.SMARTVIDEO_SSO; else process.env.SMARTVIDEO_SSO = saved; });
++
++  it('lists Slack, Discord and Matrix, and neither Telegram nor LINE', async () => {
++    const list = await service.getProviders('org-1');
++    expect(list.map((p) => p.identifier).sort()).toEqual(['discord', 'matrix', 'slack']);
++  });
++
++  it('refuses to save, mint a webhook for or resolve Telegram and LINE, with the honest reason', async () => {
++    await expect(service.upsert('org-1', 'telegram', { credentials: { botToken: '123:abc' } } as any, 'u1')).rejects.toThrow(/not available in SmartSocial/);
++    await expect(service.ensureWebhookUrl('org-1', 'line')).rejects.toThrow(/not available in SmartSocial/);
++    await expect(service.resolveAdapter('org-1', 'telegram')).rejects.toBeTruthy();
++    expect(repository.upsert).not.toHaveBeenCalled();
++    expect(resolution.resolveComms).not.toHaveBeenCalledWith('telegram', expect.anything());
++  });
++
++  it('keeps Matrix connectable (its Sync now button is patch 0025)', async () => {
++    await expect(service.ensureWebhookUrl('org-1', 'matrix')).resolves.toMatchObject({ webhookUrl: expect.stringContaining('/webhooks/comms/matrix/') });
++  });
++
++  it('outside SmartSocial (SMARTVIDEO_SSO unset) Telegram and LINE are listed as upstream', async () => {
++    delete process.env.SMARTVIDEO_SSO;
++    expect((await service.getProviders('org-1')).map((p) => p.identifier)).toContain('telegram');
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/comms/comms-config.service.ts b/libraries/nestjs-libraries/src/comms/comms-config.service.ts
+--- a/libraries/nestjs-libraries/src/comms/comms-config.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/comms/comms-config.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -9,6 +9,7 @@
+ import { ioRedis } from '@postmill-ai/nestjs-libraries/redis/redis.service';
+ import { safeFetch } from '@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch';
+ import { CommsConfigRepository } from './comms-config.repository';
++import { commsUnavailableMessage, isCommsChannelAvailable } from '@postmill-ai/nestjs-libraries/smartvideo/comms/chat-channels';
+ import { TelegramBotTokenConflictRepository } from '@postmill-ai/nestjs-libraries/database/prisma/provider-configs/telegram-bot-token-conflict.repository';
+ import {
+   getCommsPlatformCredentials,
+@@ -118,6 +119,10 @@
+     orgId: string,
+     version = 'v1',
+   ): CommsCapability {
++    // SMARTVIDEO (patch 0121): chat apps that can never work here are refused everywhere (save, connect, inbound, delivery), not only hidden.
++    if (!isCommsChannelAvailable(identifier)) {
++      throw new BadRequestException(commsUnavailableMessage(identifier));
++    }
+     try {
+       return this._resolution.resolveComms(identifier, {
+         version,
+@@ -155,6 +160,8 @@
+     const items: CommsProviderListItem[] = [];
+     for (const manifest of this._resolution.listManifests('comms')) {
+       if (seen.has(manifest.providerId)) continue;
++      // SMARTVIDEO (patch 0121): Telegram and LINE chat cannot work here, so they are not listed (see smartvideo/comms/chat-channels.ts).
++      if (!isCommsChannelAvailable(manifest.providerId)) continue;
+       seen.add(manifest.providerId);
+       const config = configs.find((c) => c.identifier === manifest.providerId);
+       const decrypted = this._decryptCredentials(config?.credentials);
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts b/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -24,6 +24,7 @@
+   DraftOnlyRefusal,
+   isAgentCreationMethod,
+ } from '@postmill-ai/nestjs-libraries/smartvideo/agent-draft-only';
++import { emitWebhook } from '@postmill-ai/nestjs-libraries/smartvideo/webhooks/webhook-sink';
+ import dayjs from 'dayjs';
+ import { createHash, randomInt } from 'crypto';
+ import { v4 as uuidv4 } from 'uuid';
+@@ -1924,6 +1925,11 @@
+ 
+       Sentry.metrics.count('post_created', 1);
+ 
++      // SMARTVIDEO (patch 0121): `draft.created` fires inline for a draft an AI path saved (agent, MCP, public API, autopost click).
++      if (isAgentCreationMethod(creationMethod) && body.type === 'draft') {
++        emitWebhook(orgId, 'draft.created', { postId: posts[0].id, creationMethod: String(creationMethod), channel: !!post.integration?.id });
++      }
++
+       const postText = (post.value || []).map((v: any) => v.content).join('\n');
+       this._ragService.enqueueIndexJob({
+         organizationId: orgId,
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/webhooks/webhooks.service.smartvideo.spec.ts b/libraries/nestjs-libraries/src/database/prisma/webhooks/webhooks.service.smartvideo.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/webhooks/webhooks.service.smartvideo.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/webhooks/webhooks.service.smartvideo.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,125 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { BadRequestException } from '@nestjs/common';
++import { createHmac } from 'node:crypto';
++
++const safeFetchMock = vi.fn();
++vi.mock('@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch', async (importActual) => ({
++  ...(await importActual<typeof import('@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch')>()),
++  safeFetch: (...args: any[]) => safeFetchMock(...args),
++}));
++
++import { WebhooksService } from './webhooks.service';
++import { emitWebhook, setWebhookSink } from '@postmill-ai/nestjs-libraries/smartvideo/webhooks/webhook-sink';
++
++// SmartVideo patch 0121: inline delivery of the events of the actions SmartSocial keeps.
++const hook = (over: Record<string, any> = {}) => ({ id: 'h1', name: 'n', url: 'https://hooks.example/a', events: [], integrations: [], ...over });
++
++describe('WebhooksService inline delivery (patch 0121)', () => {
++  let repo: any;
++  let service: WebhooksService;
++  const env = { ...process.env };
++
++  beforeEach(() => {
++    process.env.JWT_SECRET = 'jwt-secret-for-spec';
++    delete process.env.WEBHOOK_SIGNING_SECRET;
++    safeFetchMock.mockReset().mockResolvedValue({ status: 200 });
++    repo = { getWebhooks: vi.fn().mockResolvedValue([hook({ events: ['post.published'] })]), createWebhook: vi.fn().mockResolvedValue({ id: 'h1' }), getTotal: vi.fn(), deleteWebhook: vi.fn() };
++    service = new WebhooksService(repo, { getIntegrationIds: vi.fn().mockResolvedValue(['i1', 'i2']) } as any);
++  });
++  afterEach(() => {
++    setWebhookSink(null);
++    process.env = { ...env };
++  });
++
++  it('signs the exact body with the upstream HMAC header, refuses redirects and bounds the wait', async () => {
++    await service.dispatchEvent('org', 'post.published', { postId: 'p1' });
++    const [url, init] = safeFetchMock.mock.calls[0];
++    expect(url).toBe('https://hooks.example/a');
++    const expected = 'sha256=' + createHmac('sha256', 'jwt-secret-for-spec').update(init.body).digest('hex');
++    expect(init.headers['X-Postmill-Signature']).toBe(expected);
++    expect(init.refuseRedirects).toBe(true);
++    expect(init.signal).toBeInstanceOf(AbortSignal);
++    expect(JSON.parse(init.body)).toEqual({ event: 'post.published', postId: 'p1' });
++  });
++
++  it('an action that emits reaches the service through the sink and its delivery failing changes nothing for the caller', async () => {
++    safeFetchMock.mockRejectedValue(new Error('connect ECONNREFUSED'));
++    let actionResult: string | undefined;
++    const action = () => { emitWebhook('org', 'post.published', { postId: 'p1' }); return 'published'; };
++    expect(() => { actionResult = action(); }).not.toThrow();
++    expect(actionResult).toBe('published');
++    await new Promise((r) => setTimeout(r, 10));
++    expect(safeFetchMock).toHaveBeenCalledTimes(1);
++  });
++
++  it('keeps the last delivery of each webhook, honestly (failed, then delivered)', async () => {
++    safeFetchMock.mockResolvedValueOnce({ status: 503 });
++    await service.dispatchEvent('org', 'post.published', { postId: 'p1' });
++    let [first] = await service.getWebhooksWithStatus('org');
++    expect(first.lastDelivery).toMatchObject({ ok: false, status: 503, code: 'http_status', event: 'post.published' });
++    await service.dispatchEvent('org', 'post.published', { postId: 'p2' });
++    [first] = await service.getWebhooksWithStatus('org');
++    expect(first.lastDelivery).toMatchObject({ ok: true, status: 200, code: 'delivered' });
++  });
++
++  it('a webhook that was never delivered to says so (null), and a blocked address is recorded as blocked', async () => {
++    expect((await service.getWebhooksWithStatus('org'))[0].lastDelivery).toBeNull();
++    safeFetchMock.mockRejectedValue(new Error('Blocked URL'));
++    await service.dispatchEvent('org', 'post.published', {});
++    expect((await service.getWebhooksWithStatus('org'))[0].lastDelivery).toMatchObject({ ok: false, code: 'blocked_url' });
++  });
++
++  it('a redirect answer is a failed delivery and the redirect is never followed', async () => {
++    safeFetchMock.mockRejectedValue(new Error('Redirects are not followed'));
++    await service.dispatchEvent('org', 'post.published', {});
++    expect(safeFetchMock).toHaveBeenCalledTimes(1);
++    expect((await service.getWebhooksWithStatus('org'))[0].lastDelivery?.code).toBe('redirect_refused');
++  });
++
++  it('one failing webhook does not stop the others', async () => {
++    repo.getWebhooks.mockResolvedValue([hook({ id: 'h1', url: 'https://a.example/x', events: [] }), hook({ id: 'h2', url: 'https://b.example/x', events: [] })]);
++    safeFetchMock.mockImplementation(async (url: string) => { if (url.includes('a.example')) throw new Error('down'); return { status: 200 }; });
++    await expect(service.dispatchEvent('org', 'draft.created', { postId: 'd1' })).resolves.toBeUndefined();
++    expect(safeFetchMock).toHaveBeenCalledTimes(2);
++  });
++
++  it('caps deliveries per organization per minute (the rest are dropped, not queued)', async () => {
++    process.env.SMARTVIDEO_WEBHOOKS_MAX_PER_MINUTE = '2';
++    for (let i = 0; i < 5; i++) await service.dispatchEvent('org', 'post.published', { i });
++    expect(safeFetchMock).toHaveBeenCalledTimes(2);
++    safeFetchMock.mockClear();
++    await service.dispatchEvent('other-org', 'post.published', {});
++    expect(safeFetchMock).toHaveBeenCalledTimes(1);
++  });
++
++  it('caps webhooks per organization: a new one is refused over the cap, editing an existing one is not', async () => {
++    process.env.SMARTVIDEO_WEBHOOKS_MAX_PER_ORG = '2';
++    repo.getWebhooks.mockResolvedValue([hook({ id: 'a' }), hook({ id: 'b' })]);
++    const body = (id?: string) => ({ id, name: 'x', url: 'https://hooks.example/n', events: ['post.published'], integrations: [] }) as any;
++    await expect(service.createWebhook('org', body())).rejects.toBeInstanceOf(BadRequestException);
++    await expect(service.createWebhook('org', body('zzz'))).rejects.toBeInstanceOf(BadRequestException);
++    expect(repo.createWebhook).not.toHaveBeenCalled();
++    await expect(service.createWebhook('org', body('a'))).resolves.toEqual({ id: 'h1' });
++  });
++
++  it('channel events reach a channel-scoped webhook only for its own channels; unscoped webhooks get them all', async () => {
++    repo.getWebhooks.mockResolvedValue([
++      hook({ id: 'scoped', url: 'https://s.example/x', events: [], integrations: [{ id: 'i1' }] }),
++      hook({ id: 'all', url: 'https://all.example/x', events: [], integrations: [] }),
++    ]);
++    await service.dispatchEvent('org', 'post.failed', { postId: 'p' }, { integrationId: 'i2' });
++    expect(safeFetchMock.mock.calls.map((c) => c[0])).toEqual(['https://all.example/x']);
++    safeFetchMock.mockClear();
++    await service.dispatchEvent('org', 'post.failed', { postId: 'p' }, { integrationId: 'i1' });
++    expect(safeFetchMock.mock.calls.map((c) => c[0]).sort()).toEqual(['https://all.example/x', 'https://s.example/x']);
++    safeFetchMock.mockClear();
++    await service.dispatchEvent('org', 'draft.created', { postId: 'd' });
++    expect(safeFetchMock.mock.calls.map((c) => c[0])).toEqual(['https://all.example/x']);
++  });
++
++  it('subscriptions still filter: a webhook that did not ask for the event gets nothing', async () => {
++    repo.getWebhooks.mockResolvedValue([hook({ events: ['post.published'] })]);
++    await service.dispatchEvent('org', 'comment.like', { commentId: 'c' });
++    expect(safeFetchMock).not.toHaveBeenCalled();
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/webhooks/webhooks.service.spec.ts b/libraries/nestjs-libraries/src/database/prisma/webhooks/webhooks.service.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/webhooks/webhooks.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/webhooks/webhooks.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -2,7 +2,8 @@
+ import { BadRequestException } from '@nestjs/common';
+ 
+ const safeFetchMock = vi.fn().mockResolvedValue({ status: 200 });
+-vi.mock('@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch', () => ({
++vi.mock('@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch', async (importActual) => ({
++  ...(await importActual<typeof import('@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch')>()),
+   safeFetch: (...args: any[]) => safeFetchMock(...args),
+ }));
+ 
+@@ -356,6 +357,11 @@
+         'post.failed',
+         'comment.new',
+         'comment.reply',
++        // SmartVideo patch 0121
++        'post.deleted',
++        'comment.like',
++        'posts.imported',
++        'draft.created',
+         'analytics.snapshot_complete',
+         'analytics.anomaly_detected',
+       ]);
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/webhooks/webhooks.service.ts b/libraries/nestjs-libraries/src/database/prisma/webhooks/webhooks.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/webhooks/webhooks.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/webhooks/webhooks.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -2,7 +2,12 @@
+ import { WebhooksRepository } from '@postmill-ai/nestjs-libraries/database/prisma/webhooks/webhooks.repository';
+ import { IntegrationRepository } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.repository';
+ import { WebhooksDto } from '@postmill-ai/nestjs-libraries/dtos/webhooks/webhooks.dto';
+-import { safeFetch } from '@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch';
++import { safeFetch, webhookSignature, webhookTimeoutMs } from '@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch';
++import { setWebhookSink } from '@postmill-ai/nestjs-libraries/smartvideo/webhooks/webhook-sink';
++import { CHANNEL_SCOPED_WEBHOOK_EVENTS } from '@postmill-ai/nestjs-libraries/smartvideo/webhooks/webhook-events';
++import {
++  createDeliveryLog, createOrgRateLimiter, deliverWebhook, inlineWebhookTimeoutMs, webhookCapPerOrg, webhookRatePerMinute,
++} from '@postmill-ai/nestjs-libraries/smartvideo/webhooks/webhook-delivery';
+ import { redactErrorFields, redactSecrets } from '@postmill-ai/provider-kernel';
+ import {
+   SUPPORTED_WEBHOOK_EVENTS,
+@@ -20,7 +25,20 @@
+     // layering: sanctioned leaf-read of IntegrationRepository (ownership check needs
+     // only the org's integration ids — getIntegrationIds is id-only, no token decrypt)
+     private _integrationRepository: IntegrationRepository,
+-  ) {}
++  ) {
++    // SMARTVIDEO (patch 0121): actions that complete in this process hand their event to this service inline (smartvideo/webhooks).
++    setWebhookSink((orgId, event, data, opts) => this.dispatchEvent(orgId, event, data, opts));
++  }
++
++  // SMARTVIDEO (patch 0121): per-organization delivery budget and the last delivery of every webhook (in memory, per server).
++  private readonly _rate = createOrgRateLimiter(() => webhookRatePerMinute());
++  private readonly _deliveries = createDeliveryLog();
++
++  /** The webhooks of the organization with what the last inline delivery did (empty until one was attempted on this server). */
++  async getWebhooksWithStatus(orgId: string) {
++    const hooks = await this._webhooksRepository.getWebhooks(orgId);
++    return hooks.map((w) => ({ ...w, lastDelivery: this._deliveries.get(w.id) ?? null }));
++  }
+ 
+   getSupportedEventTypes(): string[] {
+     return [...SUPPORTED_WEBHOOK_EVENTS];
+@@ -42,6 +60,12 @@
+     if (body.integrations.some((i) => !owned.has(i.id))) {
+       throw new BadRequestException('Unknown integration');
+     }
++    // SMARTVIDEO (patch 0121): a cap on webhooks per organization (creating a new one; editing one that exists is always allowed).
++    const existing = await this._webhooksRepository.getWebhooks(orgId);
++    const cap = webhookCapPerOrg();
++    if (!(body.id && existing.some((w) => w.id === body.id)) && existing.length >= cap) {
++      throw new BadRequestException(`You can have at most ${cap} webhooks. Delete one before adding another.`);
++    }
+     return this._webhooksRepository.createWebhook(orgId, body);
+   }
+ 
+@@ -49,13 +73,17 @@
+     return this._webhooksRepository.deleteWebhook(orgId, id);
+   }
+ 
+-  async dispatchEvent(orgId: string, eventType: string, payload: Record<string, any>): Promise<void> {
++  async dispatchEvent(orgId: string, eventType: string, payload: Record<string, any>, opts: { integrationId?: string } = {}): Promise<void> {
+     // A webhook with an empty events list predates event subscriptions and
+     // receives every event; otherwise it must be subscribed to eventType.
+     const webhooks = (await this._webhooksRepository.getWebhooks(orgId)).filter(
+       (w) =>
+         (w.events.length === 0 || w.events.includes(eventType)) &&
+-        (w.integrations.length === 0 || eventType === 'post.published')
++        (w.integrations.length === 0 ||
++          // A webhook limited to channels gets channel events (post.published as upstream; patch 0121 adds failed and deleted).
++          // When the event names its channel, only a webhook that lists that channel receives it.
++          (CHANNEL_SCOPED_WEBHOOK_EVENTS.has(eventType) &&
++            (!opts.integrationId || w.integrations.some((i: { id: string }) => i.id === opts.integrationId))))
+     );
+ 
+     if (!webhooks.length) return;
+@@ -65,14 +93,26 @@
+     // author names are never rewritten by the secret redactor.
+     const safePayload = redactErrorFields(payload);
+ 
++    // SMARTVIDEO (patch 0121): the organization's delivery budget for this minute. Over it, the event is dropped (no queue to hold it).
++    if (!this._rate.take(orgId, webhooks.length)) {
++      this._logger.warn(`Webhook delivery skipped: organization ${orgId} is over its per-minute budget`);
++      return;
++    }
++
++    const rawBody = JSON.stringify({ event: eventType, ...safePayload });
+     await Promise.allSettled(
+       webhooks.map(async (webhook) => {
+         try {
+-          await safeFetch(webhook.url, {
+-            method: 'POST',
+-            headers: { 'Content-Type': 'application/json' },
+-            body: JSON.stringify({ event: eventType, ...safePayload }),
++          // Signed (X-Postmill-Signature, the upstream scheme), short timeout, redirects refused, no retry. Failure never reaches the caller.
++          const outcome = await deliverWebhook(webhook.url, eventType, rawBody, {
++            fetch: (url, init) => safeFetch(url, init as any),
++            sign: webhookSignature,
++            timeoutMs: inlineWebhookTimeoutMs(webhookTimeoutMs()),
+           });
++          this._deliveries.record(webhook.id, { ...outcome, at: Date.now(), event: eventType });
++          if (!outcome.ok) {
++            this._logger.warn(`Webhook delivery failed for ${redactSecrets(webhook.url)}: ${outcome.code}${outcome.status ? ` (${outcome.status})` : ''}`);
++          }
+         } catch (err) {
+           this._logger.warn(
+             `Webhook dispatch failed for ${redactSecrets(webhook.url)}: ${redactSecrets(
+diff -ruN a/libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.refuse-redirects.spec.ts b/libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.refuse-redirects.spec.ts
+--- a/libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.refuse-redirects.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.refuse-redirects.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,48 @@
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++
++const mocks = vi.hoisted(() => ({ fetch: vi.fn() }));
++vi.mock('undici', () => ({ fetch: mocks.fetch }));
++// The real URL validator runs here (literal addresses need no DNS): SmartVideo patch 0121 relies on it for outbound webhooks.
++vi.mock('./ssrf.safe.dispatcher', () => ({ getSsrfSafeDispatcher: () => ({}) }));
++
++import { safeFetch } from './safe.fetch';
++
++const answer = (status: number, headers: Record<string, string> = {}) => ({ status, ok: status < 300, headers: new Map(Object.entries(headers)) });
++
++describe('safeFetch with refuseRedirects (outbound webhooks, patch 0121)', () => {
++  beforeEach(() => mocks.fetch.mockReset());
++
++  it('treats a 3xx answer as an error and does not follow it', async () => {
++    mocks.fetch.mockResolvedValueOnce(answer(302, { location: 'https://example.org/elsewhere' }));
++    await expect(safeFetch('https://93.184.216.34/hook', { method: 'POST', body: '{}', refuseRedirects: true })).rejects.toThrow('Redirects are not followed');
++    expect(mocks.fetch).toHaveBeenCalledTimes(1);
++  });
++
++  it('does not pass the option on to undici', async () => {
++    mocks.fetch.mockResolvedValueOnce(answer(200));
++    await safeFetch('https://93.184.216.34/hook', { method: 'POST', refuseRedirects: true });
++    expect(mocks.fetch.mock.calls[0][1]).not.toHaveProperty('refuseRedirects');
++    expect(mocks.fetch.mock.calls[0][1].redirect).toBe('manual');
++  });
++
++  it('still follows (and re-checks) redirects for every other caller', async () => {
++    mocks.fetch.mockResolvedValueOnce(answer(302, { location: 'https://93.184.216.35/next' })).mockResolvedValueOnce(answer(200));
++    const res = await safeFetch('https://93.184.216.34/hook');
++    expect(res.status).toBe(200);
++    expect(mocks.fetch).toHaveBeenCalledTimes(2);
++  });
++
++  it.each([
++    ['http (not https)', 'http://93.184.216.34/hook'],
++    ['loopback', 'https://127.0.0.1/hook'],
++    ['localhost', 'https://localhost/hook'],
++    ['private 10/8', 'https://10.0.0.5/hook'],
++    ['private 192.168/16', 'https://192.168.1.10/hook'],
++    ['link-local metadata address', 'https://169.254.169.254/latest/meta-data/'],
++    ['IPv6 loopback', 'https://[::1]/hook'],
++    ['IPv4-mapped IPv6 loopback', 'https://[::ffff:127.0.0.1]/hook'],
++  ])('refuses %s before any request is made', async (_label, url) => {
++    await expect(safeFetch(url, { method: 'POST', body: '{}', refuseRedirects: true })).rejects.toThrow('Blocked URL');
++    expect(mocks.fetch).not.toHaveBeenCalled();
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.ts b/libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.ts
+--- a/libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/dtos/webhooks/safe.fetch.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -103,6 +103,8 @@
+   timeoutMs?: number;
+   ipFamily?: SafeFetchIpFamily;
+   allowLoopbackHttp?: boolean;
++  /** SMARTVIDEO (patch 0121): a 3xx answer is an error instead of being followed (outbound webhooks never follow redirects). */
++  refuseRedirects?: boolean;
+ };
+ 
+ export async function safeFetch(
+@@ -146,6 +148,7 @@
+       timeoutMs: _timeoutMs,
+       ipFamily: _ipFamily,
+       allowLoopbackHttp: _allowLoopbackHttp,
++      refuseRedirects: _refuseRedirects,
+       ...requestInit
+     } = currentInit || {};
+     try {
+@@ -168,6 +171,9 @@
+     }
+ 
+     if (response.status >= 300 && response.status < 400) {
++      if (init?.refuseRedirects) {
++        throw new Error('Redirects are not followed');
++      }
+       const location = response.headers.get('location');
+       if (!location) {
+         throw new Error('Redirect without Location');
+diff -ruN a/libraries/nestjs-libraries/src/dtos/webhooks/webhooks.dto.spec.ts b/libraries/nestjs-libraries/src/dtos/webhooks/webhooks.dto.spec.ts
+--- a/libraries/nestjs-libraries/src/dtos/webhooks/webhooks.dto.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/dtos/webhooks/webhooks.dto.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -88,6 +88,11 @@
+       'post.failed',
+       'comment.new',
+       'comment.reply',
++      // SmartVideo patch 0121
++      'post.deleted',
++      'comment.like',
++      'posts.imported',
++      'draft.created',
+       'analytics.snapshot_complete',
+       'analytics.anomaly_detected',
+     ]);
+diff -ruN a/libraries/nestjs-libraries/src/dtos/webhooks/webhooks.events.ts b/libraries/nestjs-libraries/src/dtos/webhooks/webhooks.events.ts
+--- a/libraries/nestjs-libraries/src/dtos/webhooks/webhooks.events.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/dtos/webhooks/webhooks.events.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -6,6 +6,11 @@
+   'post.failed',
+   'comment.new',
+   'comment.reply',
++  // SmartVideo (patch 0121): events of the approved actions SmartSocial keeps, fired inline when the action completes.
++  'post.deleted',
++  'comment.like',
++  'posts.imported',
++  'draft.created',
+   'analytics.snapshot_complete',
+   'analytics.anomaly_detected',
+ ] as const;
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/comms/chat-channels.spec.ts b/libraries/nestjs-libraries/src/smartvideo/comms/chat-channels.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/comms/chat-channels.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/comms/chat-channels.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,33 @@
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import { SMARTVIDEO_UNAVAILABLE_COMMS, commsUnavailableMessage, isCommsChannelAvailable } from './chat-channels';
++
++// PORT-FIX-07 part B (patch 0121): Settings > Chat offers only chat apps that can work.
++describe('chat-app availability', () => {
++  const saved = process.env.SMARTVIDEO_SSO;
++  beforeEach(() => { process.env.SMARTVIDEO_SSO = '1'; });
++  afterEach(() => { if (saved === undefined) delete process.env.SMARTVIDEO_SSO; else process.env.SMARTVIDEO_SSO = saved; });
++
++  it('outside SmartSocial (SMARTVIDEO_SSO unset) nothing changes from upstream', () => {
++    delete process.env.SMARTVIDEO_SSO;
++    expect(isCommsChannelAvailable('telegram')).toBe(true);
++    expect(isCommsChannelAvailable('line')).toBe(true);
++  });
++
++  it('Telegram and LINE chat are not available (their chat adapters cannot send); the others are', () => {
++    expect(isCommsChannelAvailable('telegram')).toBe(false);
++    expect(isCommsChannelAvailable('LINE')).toBe(false);
++    for (const id of ['slack', 'discord', 'matrix']) expect(isCommsChannelAvailable(id), id).toBe(true);
++    expect(Object.keys(SMARTVIDEO_UNAVAILABLE_COMMS).sort()).toEqual(['line', 'telegram']);
++  });
++
++  it('answers honestly, and says publishing to those networks still works', () => {
++    expect(commsUnavailableMessage('telegram')).toMatch(/not available in SmartSocial/);
++    expect(commsUnavailableMessage('telegram')).toMatch(/still publish/);
++    expect(commsUnavailableMessage('line')).toMatch(/LINE/);
++  });
++
++  it('refuses a non-string identifier', () => {
++    expect(isCommsChannelAvailable(undefined)).toBe(false);
++    expect(isCommsChannelAvailable({})).toBe(false);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/comms/chat-channels.ts b/libraries/nestjs-libraries/src/smartvideo/comms/chat-channels.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/comms/chat-channels.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/comms/chat-channels.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,22 @@
++/**
++ * SMARTVIDEO CHAT-APP CHANNELS (carried patch 0121, PORT-FIX-07 part B).
++ *
++ * Settings > Chat connects a chat app so a teammate can talk to the agent and get notifications there. Telegram and LINE are PUBLISHING
++ * channels in SmartSocial (a post to a Telegram channel / LINE account, with approval), but their chat adapters send direct messages
++ * (patches 0021 and 0024 make `sendDirectMessage` throw) and register no webhook, so a chat connection to them can never work. They are
++ * not offered: not listed, not saveable, not resolvable. Slack, Discord and Matrix are untouched (Matrix keeps its "Sync now" button, 0025).
++ *
++ * Applies when `SMARTVIDEO_SSO=1` (every SmartSocial deployment, like patches 0110 and 0111); a tree without it behaves as upstream.
++ */
++import { ssoEnabled } from '../sso';
++
++export const SMARTVIDEO_UNAVAILABLE_COMMS: Readonly<Record<string, string>> = Object.freeze({
++  telegram: 'Telegram chat is not available in SmartSocial. Telegram channels can still publish posts.',
++  line: 'LINE chat is not available in SmartSocial. LINE accounts can still publish posts.',
++});
++
++export const isCommsChannelAvailable = (identifier: unknown): boolean =>
++  typeof identifier === 'string' && (!ssoEnabled() || !Object.prototype.hasOwnProperty.call(SMARTVIDEO_UNAVAILABLE_COMMS, identifier.toLowerCase()));
++
++export const commsUnavailableMessage = (identifier: string): string =>
++  SMARTVIDEO_UNAVAILABLE_COMMS[identifier.toLowerCase()] ?? 'This chat app is not available in SmartSocial.';
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.spec.ts b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,4 +1,5 @@
+-import { describe, expect, it, vi } from 'vitest';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { setWebhookSink } from '../webhooks/webhook-sink';
+ import { CreationMethod, State } from '@prisma/client';
+ import { PostsRepository } from '../../database/prisma/posts/posts.repository';
+ import { getVpnDispatcher } from '../../vpn/vpn.context';
+@@ -311,3 +312,30 @@
+     expect(findMany).toHaveBeenCalledTimes(1);
+   });
+ });
++
++// PORT-FIX-07 part B (patch 0121): the customer's import click fires `posts.imported` inline, only when something was added.
++describe('import fires a webhook inline (patch 0121)', () => {
++  afterEach(() => setWebhookSink(null));
++
++  it('fires posts.imported with counts and the channel, never the imported text', async () => {
++    const sink = vi.fn().mockResolvedValue(undefined);
++    setWebhookSink(sink as any);
++    const { service } = build({ listed: [published('1', 1), published('2', 2)] });
++    await service.importSelected('org-1', user, { integrationId: 'int-1', postIds: ['1', '2'] });
++    expect(sink).toHaveBeenCalledTimes(1);
++    expect(sink.mock.calls[0].slice(0, 2)).toEqual(['org-1', 'posts.imported']);
++    expect(sink.mock.calls[0][2]).toEqual({ provider: 'mastodon', inserted: 2, alreadyImported: 0 });
++    expect(sink.mock.calls[0][3]).toEqual({ integrationId: 'int-1' });
++    expect(JSON.stringify(sink.mock.calls)).not.toContain('post 1');
++  });
++
++  it('fires nothing when nothing was added (repeat import, unknown id), and a throwing sink does not change the answer', async () => {
++    const sink = vi.fn();
++    setWebhookSink(sink as any);
++    const ctx = build({ listed: [published('1', 1)] });
++    await ctx.service.importSelected('org-1', user, { integrationId: 'int-1', postIds: ['zzz'] });
++    expect(sink).not.toHaveBeenCalled();
++    sink.mockImplementation(() => { throw new Error('exploded'); });
++    await expect(ctx.service.importSelected('org-1', user, { integrationId: 'int-1', postIds: ['1'] })).resolves.toMatchObject({ inserted: 1 });
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -10,6 +10,7 @@
+ import { IMPORT_MAX_SELECTED, hashtagsOf, providerSupportsImport, resolveImportWindow, type ImportWindow } from '../providerImport';
+ import { isMuapiChannelIdentifier } from '../publish/muapiPublish';
+ import { NATIVE_PUBLISH_AUDIT_ENTITY, NativePublishError, redactSecrets } from '../publish/smartvideo-native-publish.service';
++import { emitWebhook } from '../webhooks/webhook-sink';
+ import { listPublishedViaProvider, type ListPublishedDeps } from './listPublishedForImport';
+ import { SmartVideoNoticeService } from '../notices/notice.service';
+ import { importFailed, importSucceeded } from '../notices/notice-outcomes';
+@@ -254,6 +255,10 @@
+     }
+     await this.audit(orgId, user, 'import_selected', integration.id, integration.providerIdentifier, { requested: wanted.size, inserted: result.inserted, skipped: result.skipped, notFound: notFound.length });
+     if (picked.length) await this.tell(orgId, importSucceeded(integration, wanted, result));
++    // PORT-FIX-07 (patch 0121): `posts.imported` fires inline once the customer's click has added posts (not for an empty import).
++    if (result.inserted > 0) {
++      emitWebhook(orgId, 'posts.imported', { provider: integration.providerIdentifier, inserted: result.inserted, alreadyImported: result.skipped }, { integrationId: integration.id });
++    }
+     return { integrationId: integration.id, requested: wanted.size, inserted: result.inserted, alreadyImported: result.skipped, notFound };
+   }
+ }
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,7 +1,8 @@
+ // Patch 0071 (PORT-FIX-02 phase 2a): approved reply and like on comments, provider by provider. The service is driven with the REAL approval
+ // verifier and the REAL provider-side gate (`requireApprovedNativeAction`); the provider itself is a stand-in that counts the calls that
+ // would reach the network. Nothing here is live: it proves what is sent, when, and never without an approval.
+-import { describe, it, expect, vi } from 'vitest';
++import { afterEach, describe, it, expect, vi } from 'vitest';
++import { setWebhookSink } from '../webhooks/webhook-sink';
+ vi.mock('bcrypt', () => ({ hashSync: vi.fn(), compareSync: vi.fn() }));
+ 
+ import { generateKeyPairSync, sign } from 'node:crypto';
+@@ -373,3 +374,35 @@
+     expect(r.state.sent).toEqual([{ op: 'like', target: TARGETS.mastodon, like: false }]);
+   });
+ });
++
++// PORT-FIX-07 part B (patch 0121): an approved like fires `comment.like` inline. A reply does not fire it here: upstream's `comment.reply`
++// is dispatched by the comments service when the reply is sent (webhooks.service spec and WEBHOOK_EVENT_SOURCES).
++describe('approved like fires a webhook inline (patch 0121)', () => {
++  afterEach(() => setWebhookSink(null));
++  const provider = SUPPORTED('like')[0];
++
++  it('fires comment.like after the provider confirmed, and nothing for a refused like', async () => {
++    const sink = vi.fn().mockResolvedValue(undefined);
++    setWebhookSink(sink as any);
++    const { svc } = rig(provider);
++    const body = bodyOf('like');
++    await expect(svc.perform('like', ORG, USER, { ...body, approval: undefined } as any, actors)).rejects.toMatchObject({ code: 'approval_missing' });
++    expect(sink).not.toHaveBeenCalled();
++    const approval = await approve(svc, 'like');
++    await svc.perform('like', ORG, USER, { ...body, approval }, actors);
++    expect(sink).toHaveBeenCalledTimes(1);
++    expect(sink.mock.calls[0][1]).toBe('comment.like');
++    expect(sink.mock.calls[0][2]).toMatchObject({ provider, liked: true });
++  });
++
++  it('a reply fires no comment.like, and a throwing sink does not change the result', async () => {
++    const sink = vi.fn().mockImplementation(() => { throw new Error('exploded'); });
++    setWebhookSink(sink as any);
++    const { svc } = rig(SUPPORTED('reply')[0]);
++    const approval = await approve(svc, 'reply');
++    await expect(svc.perform('reply', ORG, USER, { ...bodyOf('reply'), approval }, actors)).resolves.toMatchObject({ done: true });
++    expect(sink).not.toHaveBeenCalled();
++    const like = rig(provider);
++    await expect(like.svc.perform('like', ORG, USER, { ...bodyOf('like'), approval: await approve(like.svc, 'like') }, actors)).resolves.toMatchObject({ done: true });
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -15,6 +15,7 @@
+ import { verifyAndConsumeNativeActionApproval, type NativeActionRefusalCode } from './nativeActionApproval';
+ import { NATIVE_ACTION_APPROVAL_ACTIONS, buildNativeActionContent, type NativeActionContent, type NativeActionSummary } from './nativeActionContent';
+ import { canonicalSettings } from './nativeContent';
++import { emitWebhook } from '../webhooks/webhook-sink';
+ import { SmartVideoNoticeService } from '../notices/notice.service';
+ import { actionFailed, actionSucceeded, type ActionTrace } from '../notices/notice-outcomes';
+ import {
+@@ -243,6 +244,10 @@
+       const out = await this.run(kind, orgId, user, body, actors, (p) => { provider = p; }, trace);
+       await this.audit(orgId, user, `${kind}_now`, body?.commentId, { ok: true, approvalId: out.approvalId }, provider);
+       await this.tell(orgId, actionSucceeded(kind, body?.approval, trace, out.result));
++      // PORT-FIX-07 (patch 0121): a like fires `comment.like` inline. A reply already fires upstream's `comment.reply` inside the comments service.
++      if (kind === 'like') {
++        emitWebhook(orgId, 'comment.like', { commentId: typeof body?.commentId === 'string' ? body.commentId : null, provider, liked: (out.result as any)?.liked === true });
++      }
+       return out.result;
+     } catch (raw) {
+       // Redis down or silent: the approval could not be consumed, so nothing was sent. Fail closed with a definite answer.
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,7 +1,8 @@
+ // Patch 0073 (PORT-FIX-02 phase 2c): approved remote delete of ONE published post. Posts, the provider adapter, Redis and audit are
+ // in-memory STUBS: no network is touched. The adapter stub calls requireApprovedNativePublish(provider, 'delete') exactly as the real
+ // adapters do, so a call outside the approved context would fail here too.
+-import { describe, it, expect, vi } from 'vitest';
++import { afterEach, describe, it, expect, vi } from 'vitest';
++import { setWebhookSink } from '../webhooks/webhook-sink';
+ vi.mock('bcrypt', () => ({ hashSync: vi.fn(), compareSync: vi.fn() }));
+ vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({ ioRedis: { async set() { return 'OK'; }, async get() { return null; }, async del() { return 1; } } }));
+ import { generateKeyPairSync, sign } from 'node:crypto';
+@@ -310,3 +311,29 @@
+     expect(state.calls).toHaveLength(0);
+   });
+ });
++
++// PORT-FIX-07 part B (patch 0121): an approved remote delete fires `post.deleted` inline; a refused or failed one fires nothing.
++describe('remote delete fires a webhook inline (patch 0121)', () => {
++  afterEach(() => setWebhookSink(null));
++
++  it('fires post.deleted with the channel after the network confirmed, and nothing for a refusal', async () => {
++    const sink = vi.fn().mockResolvedValue(undefined);
++    setWebhookSink(sink as any);
++    const { svc } = build('telegram', '4821');
++    expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1' }))).toBe('approval_missing');
++    expect(sink).not.toHaveBeenCalled();
++    await svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve('telegram', '4821') });
++    expect(sink).toHaveBeenCalledTimes(1);
++    expect(sink.mock.calls[0][0]).toBe(ORG);
++    expect(sink.mock.calls[0][1]).toBe('post.deleted');
++    expect(sink.mock.calls[0][2]).toMatchObject({ postId: 'post-1', provider: 'telegram', status: 'deleted' });
++    expect(sink.mock.calls[0][3]).toEqual({ integrationId: 'int-1' });
++    expect(JSON.stringify(sink.mock.calls)).not.toMatch(/TOKEN-SECRET/);
++  });
++
++  it('a sink that throws does not change the delete result', async () => {
++    setWebhookSink((() => { throw new Error('webhook layer exploded'); }) as any);
++    const { svc } = build('telegram', '4821');
++    await expect(svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve('telegram', '4821') })).resolves.toMatchObject({ deleted: true });
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -14,6 +14,7 @@
+ import { buildNativeActionContent, type NativeActionSummary, type NativeDeleteContent } from './nativeActionContent';
+ import { nativeDeleteTargetOf, type NativeDeleteBlockCode } from './nativeDeleteTarget';
+ import { isMuapiChannelIdentifier } from './muapiPublish';
++import { emitWebhook } from '../webhooks/webhook-sink';
+ import {
+   NATIVE_PUBLISH_AUDIT_ENTITY, NativePublishError, NativeStoreUnavailableError, hostUserIdOf, redactSecrets, redisNativePublishStore, type NativePublishStore,
+ } from './smartvideo-native-publish.service';
+@@ -225,9 +226,11 @@
+   async deleteNow(orgId: string, user: Actor | undefined, body: { postId?: unknown; approval?: unknown }) {
+     const postId = body?.postId;
+     const trace: ActionTrace = { postId: typeof postId === 'string' ? postId : undefined };
++    let integrationId: string | undefined; // PORT-FIX-07 (patch 0121): the channel, for the webhook below
+     try {
+-      const out = await this.run(orgId, user, postId, body?.approval, trace);
++      const out = await this.run(orgId, user, postId, body?.approval, trace, (id) => { integrationId = id; });
+       await this.audit(orgId, user, 'delete_now', postId, { ok: true, status: out.result.status, approvalId: out.approvalId }, out.provider);
++      emitWebhook(orgId, 'post.deleted', { postId: typeof postId === 'string' ? postId : null, provider: out.provider, status: String(out.result.status ?? 'deleted') }, { integrationId });
+       await this.tell(orgId, deleteSucceeded(body?.approval, { ...trace, provider: out.provider }, out.result));
+       return out.result;
+     } catch (raw) {
+@@ -240,13 +243,14 @@
+     }
+   }
+ 
+-  private async run(orgId: string, user: Actor | undefined, postId: unknown, approval: unknown, trace: ActionTrace = {}) {
++  private async run(orgId: string, user: Actor | undefined, postId: unknown, approval: unknown, trace: ActionTrace = {}, seen?: (integrationId: string) => void) {
+     const { store } = this.deps;
+     if (approval === undefined || approval === null) {
+       throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_missing', 'Deleting from the network needs an explicit approval. None was given.');
+     }
+     // 1. what the server itself would delete (also refuses unsupported providers, other organizations, posts without a stored remote id)
+     const l = await this.load(orgId, user, postId);
++    seen?.(l.integration.id);
+     const lbl = l.summary.providerLabel;
+     trace.provider = l.integration.providerIdentifier;
+     trace.postId = l.post.id;
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -21,6 +21,8 @@
+   type NativePublishContent, type NativePublishSummary,
+ } from './nativeContent';
+ import { checkMuapiPost, isMuapiChannelIdentifier, muapiPlatformOf } from './muapiPublish';
++import { emitWebhook } from '../webhooks/webhook-sink';
++import { PUBLISH_FAILED_WEBHOOK_CODES } from '../webhooks/webhook-events';
+ import { isThreadedPost, loadThread, runThread, type ThreadActivity, type ThreadHost, type ThreadLoadedResult } from './nativeThread';
+ import { SmartVideoNoticeService } from '../notices/notice.service';
+ import { actionFailed, actionSucceeded, publishFailed, publishSucceeded, type ActionTrace } from '../notices/notice-outcomes';
+@@ -333,9 +335,16 @@
+   async publishNow(orgId: string, user: Actor | undefined, body: { postId?: unknown; approval?: unknown }) {
+     const postId = body?.postId;
+     const trace: ActionTrace = { postId: typeof postId === 'string' ? postId : undefined };
++    // PORT-FIX-07 (patch 0121): which channel this attempt was for, learned by `run` once the post is loaded (for the webhook below).
++    const seenOn: { integrationId?: string; provider?: string } = {};
+     try {
+-      const out = await this.run(orgId, user, postId, body?.approval, trace);
++      const out = await this.run(orgId, user, postId, body?.approval, trace, (integrationId, provider) => { seenOn.integrationId = integrationId; seenOn.provider = provider; });
+       await this.audit(orgId, user, 'publish_now', postId, { ok: true, uncertain: false, approvalId: out.approvalId }, out.provider);
++      // Inline webhook at the point of completion (native, thread, or a MuAPI channel the host reported as published). Never changes the result.
++      emitWebhook(orgId, 'post.published', {
++        postId: typeof postId === 'string' ? postId : null, provider: out.provider, route: (out.result as any)?.route ?? 'native',
++        releaseURL: (out.result as any)?.releaseURL ?? null, recovered: (out.result as any)?.recovered === true,
++      }, { integrationId: seenOn.integrationId });
+       await this.tell(orgId, publishSucceeded(body?.approval, { ...trace, provider: out.provider }, out));
+       return out.result;
+     } catch (raw) {
+@@ -345,18 +354,24 @@
+         : raw;
+       const code = (e as NativePublishError).code ?? 'publish_failed';
+       await this.audit(orgId, user, 'publish_now', postId, { ok: false, code, uncertain: code === 'publish_outcome_uncertain' });
++      if (PUBLISH_FAILED_WEBHOOK_CODES.has(code)) {
++        emitWebhook(orgId, 'post.failed', {
++          postId: typeof postId === 'string' ? postId : null, provider: seenOn.provider ?? null, code, uncertain: code !== 'publish_failed',
++        }, { integrationId: seenOn.integrationId });
++      }
+       await this.tell(orgId, publishFailed(body?.approval, trace, e));
+       throw e;
+     }
+   }
+ 
+-  private async run(orgId: string, user: Actor | undefined, postId: unknown, approval: unknown, trace: ActionTrace = {}) {
++  private async run(orgId: string, user: Actor | undefined, postId: unknown, approval: unknown, trace: ActionTrace = {}, seen?: (integrationId: string, provider: string) => void) {
+     const { store } = this.deps;
+     // 1. what the server itself would publish (also refuses non-native providers, other orgs, edited/invalid posts)
+     if (approval === undefined || approval === null) {
+       throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_missing', 'Publishing needs an explicit Publish Now approval. None was given.');
+     }
+     const l = await this.load(orgId, user, postId);
++    seen?.(l.integration.id, l.integration.providerIdentifier);
+     trace.provider = l.integration.providerIdentifier;
+     trace.postId = l.post.id;
+     if (l.thread) return this.runThreaded(orgId, user, l, approval);
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.webhooks.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.webhooks.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.webhooks.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.webhooks.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,113 @@
++// PORT-FIX-07 part B (patch 0121): Publish Now fires `post.published` / `post.failed` INLINE at the point of completion (native, thread and the
++// MuAPI result the host reported), through the webhook sink. The sink is a spy here: delivery itself is covered by webhooks.service.smartvideo.spec.ts.
++import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
++vi.mock('bcrypt', () => ({ hashSync: vi.fn(), compareSync: vi.fn() }));
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({ ioRedis: {} }));
++import { generateKeyPairSync, sign } from 'node:crypto';
++import { stableStringify } from '../hash';
++import { setWebhookSink } from '../webhooks/webhook-sink';
++import { SmartVideoNativePublishService, type NativePublishStore } from './smartvideo-native-publish.service';
++import { buildNativePublishContent } from './nativeContent';
++
++const ORG = 'org-a';
++const USER = { id: 'u-1', providerId: 'smartvid:user_alice' };
++const TENANT = 'user_alice';
++const NOW = Date.parse('2026-12-17T10:00:00.000Z');
++const keys = generateKeyPairSync('ed25519');
++const ENV = { SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: keys.publicKey.export({ type: 'spki', format: 'pem' }) }) };
++const MEDIA = [{ path: 'https://cdn.example.com/a.mp4', alt: '' }];
++
++const bluesky = (over: any = {}) => ({
++  id: 'int-1', organizationId: ORG, providerIdentifier: 'bluesky', providerVersion: 'v1', name: 'Alice', profile: 'alice.bsky.social', disabled: false, refreshNeeded: false,
++  inBetweenSteps: false, deletedAt: null, token: 'ACCESS-TOKEN-SECRET', refreshToken: 'REFRESH-TOKEN-SECRET', internalId: 'did:plc:x', ...over,
++});
++const muapi = () => bluesky({ id: 'ssint1', providerIdentifier: 'muapi-youtube', token: '', refreshToken: undefined });
++const mkPost = (integration: any, over: any = {}) => ({
++  id: 'post-1', organizationId: ORG, content: '<p>Hello</p>', image: integration.providerIdentifier.startsWith('muapi') ? JSON.stringify(MEDIA) : '[]',
++  settings: `{"__type":"${integration.providerIdentifier}"${integration.providerIdentifier.startsWith('muapi') ? ',"title":"T"' : ''}}`, state: 'QUEUE', deletedAt: null, parentPostId: null,
++  publishDate: new Date('2030-01-01T00:00:00Z'), integration, ...over,
++});
++const memStore = (): NativePublishStore => {
++  const map = new Map<string, string>();
++  return { durable: () => true, setIfAbsent: async (k, v) => (map.has(k) ? false : (map.set(k, v), true)), get: async (k) => map.get(k) ?? null, set: async (k, v) => void map.set(k, v), del: async (k) => void map.delete(k) };
++};
++function build(integration: any, o: { postSocial?: () => Promise<any> } = {}) {
++  const post = mkPost(integration);
++  const svc = SmartVideoNativePublishService.withDeps({
++    posts: { getPostById: async (id: string, org: string) => (post.id === id && post.organizationId === org ? post : null), getPostsRecursively: async () => [post], updateMedia: async (_i: string, l: any[]) => l } as any,
++    activity: {
++      postSocial: async () => (o.postSocial ? o.postSocial() : [{ id: 'post-1', postId: 'at://did:plc:x/app.bsky.feed.post/abc', status: 'completed', releaseURL: 'https://bsky.app/profile/did:plc:x/post/abc' }]),
++      claimForPublish: async () => { post.state = 'PUBLISHING'; return 1; },
++      updatePost: async () => { post.state = 'PUBLISHED'; },
++      changeState: async (_i: string, st: string) => { post.state = st; },
++    } as any,
++    manager: { getSocialIntegration: async () => ({ editor: 'normal', mentionFormat: (a: string) => `@${a}`, maxLength: () => 300, checkValidity: async () => true as const }) } as any,
++    audit: { record: async () => undefined } as any,
++    store: memStore(), now: () => NOW, env: ENV,
++  });
++  return { svc, post };
++}
++function approve(post: any) {
++  const i = post.integration;
++  const built = buildNativePublishContent({ provider: i.providerIdentifier, organizationId: ORG, integrationId: i.id, postId: post.id, content: post.content, media: JSON.parse(post.image), settings: post.settings }, TENANT);
++  if (built.ok === false) throw new Error('build ' + built.message);
++  const doc: Record<string, unknown> = {
++    postId: post.id, provider: i.providerIdentifier, integrationId: i.id, organizationId: ORG, platforms: [i.providerIdentifier], contentHash: built.contentHash, approvedBy: TENANT,
++    approvedAt: new Date(NOW - 5_000).toISOString(), expiresAt: new Date(NOW + 5 * 60_000).toISOString(), action: 'publish_now_native',
++  };
++  doc.signature = sign(null, Buffer.from(`postmill-approval/v1\npublish\n${stableStringify(doc)}`, 'utf8'), keys.privateKey).toString('base64url');
++  return doc;
++}
++
++describe('Publish Now fires webhooks inline (patch 0121)', () => {
++  const sink = vi.fn();
++  beforeEach(() => { sink.mockReset().mockResolvedValue(undefined); setWebhookSink(sink as any); });
++  afterEach(() => setWebhookSink(null));
++
++  it('a native publish fires post.published with the channel, the link and no secret', async () => {
++    const { svc, post } = build(bluesky());
++    const r = await svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(post) });
++    expect(r).toMatchObject({ published: true });
++    expect(sink).toHaveBeenCalledTimes(1);
++    const [org, event, data, opts] = sink.mock.calls[0];
++    expect(org).toBe(ORG);
++    expect(event).toBe('post.published');
++    expect(opts).toEqual({ integrationId: 'int-1' });
++    expect(data).toMatchObject({ postId: 'post-1', provider: 'bluesky', route: 'native', releaseURL: 'https://bsky.app/profile/did:plc:x/post/abc' });
++    expect(JSON.stringify(sink.mock.calls)).not.toMatch(/TOKEN-SECRET|signature|approvalId/i);
++  });
++
++  it('a MuAPI post the host reported as published fires post.published with route muapi', async () => {
++    const { svc, post } = build(muapi());
++    await svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(post) });
++    expect(sink).toHaveBeenCalledTimes(1);
++    expect(sink.mock.calls[0][1]).toBe('post.published');
++    expect(sink.mock.calls[0][2]).toMatchObject({ provider: 'muapi-youtube', route: 'muapi' });
++    expect(sink.mock.calls[0][3]).toEqual({ integrationId: 'ssint1' });
++  });
++
++  it('a provider that refused the post fires post.failed with a code, never the provider text', async () => {
++    const { svc, post } = build(bluesky(), { postSocial: async () => { throw new Error('Bearer SECRET-VALUE rejected the request'); } });
++    await expect(svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(post) })).rejects.toMatchObject({ code: 'publish_failed' });
++    expect(sink).toHaveBeenCalledTimes(1);
++    expect(sink.mock.calls[0][1]).toBe('post.failed');
++    expect(sink.mock.calls[0][2]).toMatchObject({ postId: 'post-1', provider: 'bluesky', code: 'publish_failed', uncertain: false });
++    expect(JSON.stringify(sink.mock.calls)).not.toContain('SECRET-VALUE');
++  });
++
++  it('a refused attempt (no approval, forged approval, other organization) fires nothing: nothing was attempted', async () => {
++    const { svc, post } = build(bluesky());
++    await expect(svc.publishNow(ORG, USER, { postId: 'post-1' })).rejects.toMatchObject({ code: 'approval_missing' });
++    await expect(svc.publishNow(ORG, USER, { postId: 'post-1', approval: { ...approve(post), signature: 'A'.repeat(86) } })).rejects.toMatchObject({ code: 'approval_signature_invalid' });
++    await expect(svc.publishNow('org-b', USER, { postId: 'post-1', approval: approve(post) })).rejects.toMatchObject({ code: 'post_not_found' });
++    expect(sink).not.toHaveBeenCalled();
++  });
++
++  it('a sink that throws never changes the publish result or the error', async () => {
++    sink.mockImplementation(() => { throw new Error('webhook layer exploded'); });
++    const ok = build(bluesky());
++    await expect(ok.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(ok.post) })).resolves.toMatchObject({ published: true });
++    const bad = build(bluesky(), { postSocial: async () => { throw new Error('nope'); } });
++    await expect(bad.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approve(bad.post) })).rejects.toMatchObject({ code: 'publish_failed' });
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-call-sites.spec.ts b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-call-sites.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-call-sites.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-call-sites.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,70 @@
++import { readFileSync, readdirSync } from 'node:fs';
++import { join, resolve } from 'node:path';
++import { describe, expect, it } from 'vitest';
++import { SUPPORTED_WEBHOOK_EVENTS } from '@postmill-ai/nestjs-libraries/dtos/webhooks/webhooks.events';
++import { WEBHOOK_EVENT_SOURCES } from './webhook-events';
++
++// PORT-FIX-07 part B (patch 0121): a source-level pin. The webhook layer is inline only (no queue, cron or Inngest event), every `inline`
++// event in the table has a call site, and the one place that cannot be unit tested here (PostsService.createPost) fires only for AI drafts.
++const SRC = resolve(__dirname, '..', '..');
++const read = (p: string) => readFileSync(join(SRC, p), 'utf8');
++const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
++
++describe('the webhook layer is inline only', () => {
++  const files = readdirSync(__dirname).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts'));
++  it('has the three carried modules and no queue, cron, Inngest or timer-based retry', () => {
++    expect(files.sort()).toEqual(['webhook-delivery.ts', 'webhook-events.ts', 'webhook-sink.ts']);
++    for (const f of files) {
++      const c = code(readFileSync(join(__dirname, f), 'utf8'));
++      const imports = c.split('\n').filter((l) => /^\s*(import|export)\b.*\bfrom\b/.test(l)).join('\n');
++      expect(imports, f).not.toMatch(/inngest|bull|cron|queue/i);
++      if (f !== 'webhook-events.ts') {
++        expect(c, f).not.toMatch(/inngest|bullmq|\bBull\b|node-cron|setInterval|\.schedule\(|retry\(/i);
++        expect(c, f).not.toMatch(/setTimeout/);
++      }
++    }
++  });
++});
++
++describe('every inline event has a call site', () => {
++  const sites: Record<string, Array<[string, RegExp]>> = {
++    'post.published': [['smartvideo/publish/smartvideo-native-publish.service.ts', /emitWebhook\(orgId, 'post\.published'/]],
++    'post.failed': [['smartvideo/publish/smartvideo-native-publish.service.ts', /emitWebhook\(orgId, 'post\.failed'/]],
++    'post.deleted': [['smartvideo/publish/smartvideo-native-delete.service.ts', /emitWebhook\(orgId, 'post\.deleted'/]],
++    'comment.like': [['smartvideo/publish/smartvideo-native-action.service.ts', /emitWebhook\(orgId, 'comment\.like'/]],
++    'posts.imported': [['smartvideo/import/smartvideo-import.service.ts', /emitWebhook\(orgId, 'posts\.imported'/]],
++    'draft.created': [['database/prisma/posts/posts.service.ts', /emitWebhook\(orgId, 'draft\.created'/]],
++    // upstream's own inline dispatch of the approved reply
++    'comment.reply': [['database/prisma/social-comments/social.comments.service.ts', /dispatchEvent\(orgId, 'comment\.reply'/]],
++  };
++  it('lists a call site for every inline event of the table, and only those', () => {
++    const inline = Object.entries(WEBHOOK_EVENT_SOURCES).filter(([, s]) => s.kind === 'inline').map(([e]) => e).sort();
++    expect(Object.keys(sites).sort()).toEqual(inline);
++    for (const [event, list] of Object.entries(sites)) for (const [file, re] of list) expect(code(read(file)), `${event} in ${file}`).toMatch(re);
++  });
++
++  it('an event that no call site and no allow-listed workflow can fire is not in the supported list', () => {
++    for (const e of SUPPORTED_WEBHOOK_EVENTS) expect(WEBHOOK_EVENT_SOURCES[e], e).toBeTruthy();
++  });
++
++  it('draft.created fires only for an AI path and only for a draft', () => {
++    const c = code(read('database/prisma/posts/posts.service.ts'));
++    expect(c).toMatch(/if \(isAgentCreationMethod\(creationMethod\) && body\.type === 'draft'\) \{\s*emitWebhook\(orgId, 'draft\.created'/);
++  });
++
++  it('every emit is a bare call (never awaited, so a slow receiver cannot delay an action)', () => {
++    for (const f of ['smartvideo/publish/smartvideo-native-publish.service.ts', 'smartvideo/publish/smartvideo-native-delete.service.ts', 'smartvideo/publish/smartvideo-native-action.service.ts', 'smartvideo/import/smartvideo-import.service.ts', 'database/prisma/posts/posts.service.ts']) {
++      const c = code(read(f));
++      expect(c, f).toMatch(/\bemitWebhook\(/);
++      expect(c, f).not.toMatch(/await\s+emitWebhook|return\s+emitWebhook/);
++    }
++  });
++});
++
++describe('chat apps that cannot work are not offered (comms)', () => {
++  it('the config service lists and resolves only available chat apps', () => {
++    const c = code(read('comms/comms-config.service.ts'));
++    expect(c).toMatch(/if \(!isCommsChannelAvailable\(identifier\)\) \{\s*throw new BadRequestException\(commsUnavailableMessage\(identifier\)\)/);
++    expect(c).toMatch(/if \(!isCommsChannelAvailable\(manifest\.providerId\)\) continue;/);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-delivery.spec.ts b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-delivery.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-delivery.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-delivery.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,101 @@
++import { createHmac } from 'node:crypto';
++import { describe, expect, it, vi } from 'vitest';
++import {
++  DEFAULT_WEBHOOK_MAX_PER_MINUTE, DEFAULT_WEBHOOK_MAX_PER_ORG, classifyDeliveryError, createDeliveryLog, createOrgRateLimiter, deliverWebhook,
++  inlineWebhookTimeoutMs, webhookCapPerOrg, webhookRatePerMinute,
++} from './webhook-delivery';
++
++const sign = (body: string) => 'sha256=' + createHmac('sha256', 'test-secret').update(body).digest('hex');
++const deps = (fetch: any, timeoutMs = 5000) => ({ fetch, sign, timeoutMs });
++
++describe('deliverWebhook (patch 0121)', () => {
++  it('POSTs the body signed with the upstream HMAC header, with the event name, a timeout signal, and refuses redirects', async () => {
++    const fetch = vi.fn().mockResolvedValue({ status: 200 });
++    const body = JSON.stringify({ event: 'post.published', postId: 'p1' });
++    const out = await deliverWebhook('https://hooks.example/x', 'post.published', body, deps(fetch));
++    expect(out).toEqual({ ok: true, status: 200, code: 'delivered' });
++    const [url, init] = fetch.mock.calls[0];
++    expect(url).toBe('https://hooks.example/x');
++    expect(init.method).toBe('POST');
++    expect(init.body).toBe(body);
++    expect(init.headers['X-Postmill-Signature']).toBe(sign(body));
++    expect(init.headers['X-Postmill-Event']).toBe('post.published');
++    expect(init.refuseRedirects).toBe(true);
++    expect(init.signal).toBeInstanceOf(AbortSignal);
++  });
++
++  it('a non-2xx answer is a failed delivery with the status', async () => {
++    const out = await deliverWebhook('https://hooks.example/x', 'post.failed', '{}', deps(vi.fn().mockResolvedValue({ status: 500 })));
++    expect(out).toEqual({ ok: false, status: 500, code: 'http_status' });
++  });
++
++  it('a 3xx answer (refused by safeFetch) is classified as a refused redirect, not followed', async () => {
++    const out = await deliverWebhook('https://hooks.example/x', 'post.failed', '{}', deps(vi.fn().mockRejectedValue(new Error('Redirects are not followed'))));
++    expect(out.code).toBe('redirect_refused');
++    expect(out.ok).toBe(false);
++  });
++
++  it('a slow receiver times out: the signal fires and the delivery ends as `timeout`', async () => {
++    const fetch = vi.fn((_u: string, init: any) => new Promise((_res, rej) => init.signal.addEventListener('abort', () => rej(Object.assign(new Error('x'), { name: 'TimeoutError' })))));
++    const t0 = Date.now();
++    const out = await deliverWebhook('https://hooks.example/slow', 'post.failed', '{}', deps(fetch, 30));
++    expect(out.code).toBe('timeout');
++    expect(Date.now() - t0).toBeLessThan(2000);
++  });
++
++  it('never throws and never exposes the raw error (a URL secret cannot leak)', async () => {
++    const out = await deliverWebhook('https://hooks.example/x', 'post.failed', '{}', deps(vi.fn().mockRejectedValue(new Error('connect ECONNREFUSED https://hooks.example/x?token=SECRET'))));
++    expect(out).toEqual({ ok: false, status: 0, code: 'network_error' });
++    expect(JSON.stringify(out)).not.toContain('SECRET');
++  });
++
++  it('classifies a blocked address', () => {
++    expect(classifyDeliveryError(new Error('Blocked URL'))).toBe('blocked_url');
++    expect(classifyDeliveryError(new Error('safeFetch request timed out after 5000ms'))).toBe('timeout');
++  });
++});
++
++describe('limits (patch 0121)', () => {
++  it('the inline timeout never exceeds 5 seconds and never drops below 500 ms', () => {
++    expect(inlineWebhookTimeoutMs(10_000)).toBe(5000);
++    expect(inlineWebhookTimeoutMs(2000)).toBe(2000);
++    expect(inlineWebhookTimeoutMs(10)).toBe(500);
++    expect(inlineWebhookTimeoutMs(NaN)).toBe(5000);
++  });
++
++  it('the per-organization caps have safe defaults and ignore nonsense', () => {
++    expect(webhookCapPerOrg({})).toBe(DEFAULT_WEBHOOK_MAX_PER_ORG);
++    expect(webhookCapPerOrg({ SMARTVIDEO_WEBHOOKS_MAX_PER_ORG: '3' })).toBe(3);
++    expect(webhookCapPerOrg({ SMARTVIDEO_WEBHOOKS_MAX_PER_ORG: '9999' })).toBe(DEFAULT_WEBHOOK_MAX_PER_ORG);
++    expect(webhookCapPerOrg({ SMARTVIDEO_WEBHOOKS_MAX_PER_ORG: 'abc' })).toBe(DEFAULT_WEBHOOK_MAX_PER_ORG);
++    expect(webhookRatePerMinute({})).toBe(DEFAULT_WEBHOOK_MAX_PER_MINUTE);
++    expect(webhookRatePerMinute({ SMARTVIDEO_WEBHOOKS_MAX_PER_MINUTE: '5' })).toBe(5);
++  });
++
++  it('the rate limiter budgets per organization per minute and resets', () => {
++    let now = 1_000_000;
++    const rl = createOrgRateLimiter(() => 3, () => now);
++    expect([rl.take('a'), rl.take('a'), rl.take('a'), rl.take('a')]).toEqual([true, true, true, false]);
++    expect(rl.take('b', 3)).toBe(true);
++    expect(rl.take('b')).toBe(false);
++    now += 60_001;
++    expect(rl.take('a')).toBe(true);
++  });
++
++  it('a batch larger than the budget is refused whole (nothing is half sent)', () => {
++    const rl = createOrgRateLimiter(() => 2, () => 0);
++    expect(rl.take('a', 3)).toBe(false);
++    expect(rl.take('a', 2)).toBe(true);
++  });
++
++  it('the delivery log keeps the last result per webhook and is bounded', () => {
++    const log = createDeliveryLog(2);
++    log.record('w1', { ok: true, status: 200, code: 'delivered', at: 1, event: 'post.published' });
++    log.record('w2', { ok: false, status: 0, code: 'timeout', at: 2, event: 'post.failed' });
++    log.record('w1', { ok: false, status: 500, code: 'http_status', at: 3, event: 'post.failed' });
++    log.record('w3', { ok: true, status: 204, code: 'delivered', at: 4, event: 'draft.created' });
++    expect(log.get('w1')?.status).toBe(500);
++    expect(log.get('w2')).toBeUndefined();
++    expect(log.get('w3')?.ok).toBe(true);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-delivery.ts b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-delivery.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-delivery.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-delivery.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,95 @@
++/**
++ * SMARTVIDEO INLINE WEBHOOK DELIVERY (carried patch 0121). Pure: the network call, the clock and the signer are passed in.
++ *
++ * One POST per webhook, at the moment the action completes: https only, public addresses only (DNS pinned, checked by the shared
++ * safeFetch), REDIRECTS REFUSED (a 3xx is a failed delivery, never followed), a short timeout, the upstream HMAC header, and no retry
++ * (there is no worker). The result is classified into a code, never the raw error text, so a URL with a secret in it cannot leak.
++ */
++export type DeliveryOutcome = { ok: boolean; status: number; code: 'delivered' | 'http_status' | 'timeout' | 'blocked_url' | 'redirect_refused' | 'network_error' };
++export type DeliveryRecord = DeliveryOutcome & { at: number; event: string };
++
++export const DEFAULT_WEBHOOK_MAX_PER_ORG = 10;
++export const DEFAULT_WEBHOOK_MAX_PER_MINUTE = 60;
++export const WEBHOOK_INLINE_TIMEOUT_CEILING_MS = 5_000;
++
++const intFromEnv = (raw: string | undefined, fallback: number, min: number, max: number): number => {
++  const n = Number(raw);
++  return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
++};
++
++/** Webhooks one organization may have (SMARTVIDEO_WEBHOOKS_MAX_PER_ORG, 1 to 50, default 10). */
++export const webhookCapPerOrg = (env: Record<string, string | undefined> = process.env): number =>
++  intFromEnv(env.SMARTVIDEO_WEBHOOKS_MAX_PER_ORG, DEFAULT_WEBHOOK_MAX_PER_ORG, 1, 50);
++
++/** Deliveries one organization may make per minute on one server (SMARTVIDEO_WEBHOOKS_MAX_PER_MINUTE, 1 to 600, default 60). */
++export const webhookRatePerMinute = (env: Record<string, string | undefined> = process.env): number =>
++  intFromEnv(env.SMARTVIDEO_WEBHOOKS_MAX_PER_MINUTE, DEFAULT_WEBHOOK_MAX_PER_MINUTE, 1, 600);
++
++/** The inline budget: never longer than 5 seconds, whatever WEBHOOK_TIMEOUT_MS says. */
++export const inlineWebhookTimeoutMs = (configuredMs: number): number =>
++  Math.max(500, Math.min(Number.isFinite(configuredMs) && configuredMs > 0 ? configuredMs : WEBHOOK_INLINE_TIMEOUT_CEILING_MS, WEBHOOK_INLINE_TIMEOUT_CEILING_MS));
++
++export function classifyDeliveryError(err: unknown): DeliveryOutcome['code'] {
++  const text = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
++  if (/timed out|timeout|aborted/i.test(text) || (err as { name?: string } | null)?.name === 'TimeoutError') return 'timeout';
++  if (/Redirects are not followed/i.test(text)) return 'redirect_refused';
++  if (/Blocked URL|Blocked IP/i.test(text)) return 'blocked_url';
++  return 'network_error';
++}
++
++export type DeliverDeps = {
++  fetch: (url: string, init: Record<string, unknown>) => Promise<{ status: number }>;
++  sign: (rawBody: string) => string;
++  timeoutMs: number;
++};
++
++export async function deliverWebhook(url: string, event: string, rawBody: string, deps: DeliverDeps): Promise<DeliveryOutcome> {
++  try {
++    const res = await deps.fetch(url, {
++      method: 'POST',
++      headers: { 'Content-Type': 'application/json', 'X-Postmill-Signature': deps.sign(rawBody), 'X-Postmill-Event': event },
++      body: rawBody,
++      signal: AbortSignal.timeout(deps.timeoutMs),
++      refuseRedirects: true,
++    });
++    const status = Number(res?.status) || 0;
++    return status >= 200 && status < 300 ? { ok: true, status, code: 'delivered' } : { ok: false, status, code: 'http_status' };
++  } catch (err) {
++    return { ok: false, status: 0, code: classifyDeliveryError(err) };
++  }
++}
++
++/** A fixed one-minute window per organization. In memory: it limits one server, which is what protects the receiver and this process. */
++export function createOrgRateLimiter(limit: () => number, now: () => number = Date.now, maxOrgs = 2000) {
++  const windows = new Map<string, { start: number; used: number }>();
++  return {
++    /** true when `count` more deliveries fit in the organization's current minute (and reserves them). */
++    take(orgId: string, count = 1): boolean {
++      const t = now();
++      let w = windows.get(orgId);
++      if (!w || t - w.start >= 60_000) {
++        if (!w && windows.size >= maxOrgs) windows.delete(windows.keys().next().value as string);
++        w = { start: t, used: 0 };
++        windows.set(orgId, w);
++      }
++      if (w.used + count > limit()) return false;
++      w.used += count;
++      return true;
++    },
++  };
++}
++
++/** Last delivery per webhook, in memory (per server, gone on restart). There is no table for it and no migration: the Settings page says so. */
++export function createDeliveryLog(maxEntries = 2000) {
++  const last = new Map<string, DeliveryRecord>();
++  return {
++    record(webhookId: string, entry: DeliveryRecord): void {
++      last.delete(webhookId);
++      last.set(webhookId, entry);
++      if (last.size > maxEntries) last.delete(last.keys().next().value as string);
++    },
++    get(webhookId: string): DeliveryRecord | undefined {
++      return last.get(webhookId);
++    },
++  };
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-events.spec.ts b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-events.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-events.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-events.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,26 @@
++import { describe, expect, it } from 'vitest';
++import { SUPPORTED_WEBHOOK_EVENTS } from '@postmill-ai/nestjs-libraries/dtos/webhooks/webhooks.events';
++import { CHANNEL_SCOPED_WEBHOOK_EVENTS, PUBLISH_FAILED_WEBHOOK_CODES, WEBHOOK_EVENT_SOURCES } from './webhook-events';
++
++describe('webhook event table (patch 0121)', () => {
++  it('has a source for every listed event and no source for an event that is not listed', () => {
++    expect(Object.keys(WEBHOOK_EVENT_SOURCES).sort()).toEqual([...SUPPORTED_WEBHOOK_EVENTS].sort());
++  });
++
++  it('never lists an event whose only source is a closed workflow', () => {
++    for (const [event, src] of Object.entries(WEBHOOK_EVENT_SOURCES)) {
++      if (src.kind === 'inngest') expect(src.functionId, event).not.toMatch(/^(post-publish-|autopost-process|missing-post-finder|post-import-published)/);
++    }
++  });
++
++  it('channel events are listed events', () => {
++    for (const e of CHANNEL_SCOPED_WEBHOOK_EVENTS) expect(SUPPORTED_WEBHOOK_EVENTS as readonly string[]).toContain(e);
++  });
++
++  it('post.failed is reported only for attempts that reached or may have reached the network', () => {
++    expect([...PUBLISH_FAILED_WEBHOOK_CODES].sort()).toEqual(['publish_failed', 'publish_outcome_uncertain', 'thread_partial']);
++    for (const refused of ['approval_missing', 'approval_replayed', 'redis_unavailable', 'post_not_found', 'media_not_allowed']) {
++      expect(PUBLISH_FAILED_WEBHOOK_CODES.has(refused)).toBe(false);
++    }
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-events.ts b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-events.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-events.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-events.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,35 @@
++import { SUPPORTED_WEBHOOK_EVENTS, type WebhookEventType } from '@postmill-ai/nestjs-libraries/dtos/webhooks/webhooks.events';
++
++/**
++ * SMARTVIDEO WEBHOOK EVENTS (carried patch 0121, PORT-FIX-07 part B).
++ *
++ * Upstream fires `post.published` / `post.failed` from its publishing workflows. Those workflows are closed (patch 0001), so for SmartSocial
++ * the same events fire INLINE, at the moment an approved action completes (no cron, no queue, no Inngest event). This table says, for every
++ * event the Settings page may list, WHERE it fires from. `webhook-events.spec.ts` pins it: every listed event has a source, an `inngest`
++ * source must be an allow-listed function (apps/backend `webhook-events.registry.spec.ts`), and the Settings list is read from the source
++ * and compared with this table, so an event that can never fire cannot be offered.
++ */
++export type WebhookEventSource =
++  | { kind: 'inline'; where: string }
++  | { kind: 'inngest'; functionId: string; where: string };
++
++export const WEBHOOK_EVENT_SOURCES: Readonly<Record<WebhookEventType, WebhookEventSource>> = Object.freeze({
++  'post.published': { kind: 'inline', where: 'Publish Now for a native channel, a thread, or a MuAPI channel the host reported as published (SmartVideoNativePublishService.publishNow)' },
++  'post.failed': { kind: 'inline', where: 'Publish Now that reached the provider and failed, whose outcome is unknown, or a thread that stopped part way (publishNow)' },
++  'post.deleted': { kind: 'inline', where: 'an approved remote delete finished (SmartVideoNativeDeleteService.deleteNow)' },
++  'comment.reply': { kind: 'inline', where: 'an approved reply was sent (SocialCommentsService.replyToComment, unchanged upstream dispatch)' },
++  'comment.like': { kind: 'inline', where: 'an approved like or unlike was sent (SmartVideoNativeActionService.perform)' },
++  'comment.new': { kind: 'inngest', functionId: 'comments-collection', where: 'a comment sync found a new comment (CommentsActivity; the sync starts when a person opens or refreshes comments)' },
++  'posts.imported': { kind: 'inline', where: 'the customer clicked Import and posts were added (SmartVideoImportService.importSelected)' },
++  'draft.created': { kind: 'inline', where: 'an AI path (agent, MCP, public API, autopost click) saved a draft (PostsService.createPost, patch 0091 paths)' },
++  'analytics.snapshot_complete': { kind: 'inngest', functionId: 'analytics-collection', where: 'an analytics collection run finished (AnalyticsActivity)' },
++  'analytics.anomaly_detected': { kind: 'inngest', functionId: 'analytics-collection', where: 'the analytics anomaly check after a collection run (AnalyticsService)' },
++});
++
++/** Events about ONE channel. A webhook limited to specific channels receives these only for those channels. */
++export const CHANNEL_SCOPED_WEBHOOK_EVENTS: ReadonlySet<string> = new Set(['post.published', 'post.failed', 'post.deleted']);
++
++export const listedWebhookEvents = (): WebhookEventType[] => [...SUPPORTED_WEBHOOK_EVENTS];
++
++/** The failure codes of a Publish Now attempt that mean "the post may not be on the network": the ones that are reported as `post.failed`. */
++export const PUBLISH_FAILED_WEBHOOK_CODES: ReadonlySet<string> = new Set(['publish_failed', 'publish_outcome_uncertain', 'thread_partial']);
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-sink.spec.ts b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-sink.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-sink.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-sink.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,51 @@
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { emitWebhook, sanitizeWebhookData, setWebhookSink } from './webhook-sink';
++
++afterEach(() => setWebhookSink(null));
++
++describe('emitWebhook (patch 0121)', () => {
++  it('is a no-op without a sink and for an empty organization', () => {
++    expect(() => emitWebhook('org', 'post.published', { postId: 'p' })).not.toThrow();
++    const sink = vi.fn();
++    setWebhookSink(sink);
++    emitWebhook('', 'post.published', {});
++    emitWebhook(undefined, 'post.published', {});
++    expect(sink).not.toHaveBeenCalled();
++  });
++
++  it('hands the event to the sink without awaiting it', () => {
++    let resolve!: () => void;
++    const sink = vi.fn(() => new Promise<void>((r) => { resolve = r; }));
++    setWebhookSink(sink);
++    const returned = emitWebhook('org-1', 'post.published', { postId: 'p1' }, { integrationId: 'i1' });
++    expect(returned).toBeUndefined();
++    expect(sink).toHaveBeenCalledWith('org-1', 'post.published', { postId: 'p1' }, { integrationId: 'i1' });
++    resolve();
++  });
++
++  it('a sink that throws or rejects never reaches the caller (failure isolation)', async () => {
++    setWebhookSink(() => { throw new Error('boom'); });
++    expect(() => emitWebhook('o', 'post.failed', {})).not.toThrow();
++    setWebhookSink(() => Promise.reject(new Error('async boom')));
++    expect(() => emitWebhook('o', 'post.failed', {})).not.toThrow();
++    await new Promise((r) => setTimeout(r, 5)); // no unhandled rejection: vitest would fail the run
++  });
++});
++
++describe('sanitizeWebhookData (patch 0121)', () => {
++  it('keeps flat scalars, drops anything credential-shaped, nested values and prototype keys, and bounds strings', () => {
++    const out = sanitizeWebhookData({
++      postId: 'p1', n: 2, ok: true, none: null, releaseURL: 'https://x.test/p/1',
++      accessToken: 'AAA', refreshToken: 'BBB', apiKey: 'CCC', Authorization: 'Bearer D', password: 'E', approvalId: 'F', signature: 'G',
++      nested: { a: 1 }, list: [1], fn: () => 1, undef: undefined, big: 'x'.repeat(2000), ['__proto__']: 'x',
++    } as any);
++    expect(Object.keys(out).sort()).toEqual(['big', 'none', 'n', 'ok', 'postId', 'releaseURL'].sort());
++    expect((out.big as string).length).toBe(500);
++    expect(JSON.stringify(out)).not.toMatch(/AAA|BBB|CCC|Bearer|"E"|"F"|"G"/);
++  });
++
++  it('caps the number of keys', () => {
++    const many = Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`k${i}`, i]));
++    expect(Object.keys(sanitizeWebhookData(many)).length).toBe(20);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-sink.ts b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-sink.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-sink.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/webhooks/webhook-sink.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,43 @@
++/**
++ * SMARTVIDEO INLINE WEBHOOK EMITTER (carried patch 0121).
++ *
++ * `emitWebhook` is what an action calls at the point where it completes. It never awaits, never throws and never changes the action's
++ * result: the delivery is handed to the sink that `WebhooksService` registers when it is constructed (bounded, signed, SSRF-checked there).
++ * No queue, no cron, no Inngest event. Delivery is best effort: a webhook that is down misses the event and nothing retries it.
++ */
++export type WebhookSink = (orgId: string, event: string, data: Record<string, unknown>, opts: { integrationId?: string }) => Promise<unknown>;
++
++let sink: WebhookSink | null = null;
++
++export const setWebhookSink = (next: WebhookSink | null): void => {
++  sink = next;
++};
++
++const SECRETISH_KEY = /token|secret|password|passwd|authorization|approval|signature|credential|cookie|api[-_]?key|bearer|jwt/i;
++const MAX_STRING = 500;
++const MAX_KEYS = 20;
++
++/** Flat payloads only: scalars, short strings, no key that looks like a credential. Anything else is dropped, never rewritten. */
++export function sanitizeWebhookData(data: Record<string, unknown> | null | undefined): Record<string, string | number | boolean | null> {
++  const out: Record<string, string | number | boolean | null> = {};
++  if (!data || typeof data !== 'object') return out;
++  for (const [key, value] of Object.entries(data)) {
++    if (Object.keys(out).length >= MAX_KEYS) break;
++    if (key === '__proto__' || key === 'constructor' || key === 'prototype' || SECRETISH_KEY.test(key)) continue;
++    if (value === null || typeof value === 'boolean') out[key] = value as boolean | null;
++    else if (typeof value === 'number') {
++      if (Number.isFinite(value)) out[key] = value;
++    } else if (typeof value === 'string') out[key] = value.slice(0, MAX_STRING);
++  }
++  return out;
++}
++
++export function emitWebhook(orgId: string | undefined, event: string, data: Record<string, unknown>, opts: { integrationId?: string } = {}): void {
++  try {
++    if (!sink || typeof orgId !== 'string' || !orgId) return;
++    const pending = sink(orgId, event, sanitizeWebhookData(data), opts);
++    Promise.resolve(pending).catch(() => undefined);
++  } catch {
++    // an action never fails because of a webhook
++  }
++}
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9698,5 +9698,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9354,5 +9354,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9354,5 +9354,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9362,5 +9362,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9362,5 +9362,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9354,5 +9354,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9362,5 +9362,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9354,5 +9354,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9354,5 +9354,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9354,5 +9354,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9534,5 +9534,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9362,5 +9362,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9526,5 +9526,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9354,5 +9354,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9354,5 +9354,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9354,5 +9354,23 @@
+   "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
+   "notice_open_post": "Open post",
+   "notice_open_calendar": "Open calendar",
+-  "notice_reconnect_account": "Reconnect account"
++  "notice_reconnect_account": "Reconnect account",
++  "event_post_deleted": "Post Deleted on the Network",
++  "event_comment_like": "Comment Like",
++  "event_posts_imported": "Posts Imported",
++  "event_draft_created": "AI Draft Created",
++  "webhook_event_post_deleted": "post deleted",
++  "webhook_event_comment_like": "comment like",
++  "webhook_event_posts_imported": "posts imported",
++  "webhook_event_draft_created": "draft created",
++  "webhook_last_delivery": "Last delivery",
++  "webhook_delivery_none": "No delivery yet",
++  "webhook_delivery_ok": "Delivered ({{status}})",
++  "webhook_delivery_failed": "Failed: {{reason}}",
++  "webhook_delivery_reason_http_status": "answered with status {{status}}",
++  "webhook_delivery_reason_timeout": "timed out",
++  "webhook_delivery_reason_blocked_url": "address not allowed",
++  "webhook_delivery_reason_redirect_refused": "redirect refused",
++  "webhook_delivery_reason_network_error": "could not connect",
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
+ }

@@ -1,0 +1,467 @@
+diff --git a/apps/frontend/src/app/(app)/auth/layout.tsx b/apps/frontend/src/app/(app)/auth/layout.tsx
+--- a/apps/frontend/src/app/(app)/auth/layout.tsx
++++ b/apps/frontend/src/app/(app)/auth/layout.tsx
+@@ -33,6 +33,16 @@ export default async function AuthLayout({
+   children: ReactNode;
+ }) {
+   const t = await getT();
++  // SMARTVIDEO (patch 0018, finding F7): SmartSocial connects Bluesky natively plus MuAPI networks, so in SSO mode the marketing
++  // panel makes no channel-count claim and does not promise posting. Outside SSO mode the upstream text is unchanged.
++  const sso = process.env.SMARTVIDEO_SSO === '1';
++  const shellFeatures = sso
++    ? features.map((feature) =>
++        feature.key === 'auth_feature_channels'
++          ? { key: 'smartvideo_sso_feature_channels', text: 'Your connected channels in one composer' }
++          : feature
++      )
++    : features;
+ 
+   return (
+     <div className="bg-[#0E0E0E] flex flex-1 p-[12px] gap-[12px] min-h-screen w-screen text-white">
+@@ -55,11 +65,13 @@ export default async function AuthLayout({
+               <Wordmark height={32} className="text-textColor" />
+             </div>
+             <h1 className="text-[28px] font-[700] text-textColor text-center leading-tight">
+-              {t('auth_tagline', 'Create. Post. Track. Engage.')}
++              {sso
++                ? t('smartvideo_sso_tagline', 'Plan, create and review your social content')
++                : t('auth_tagline', 'Create. Post. Track. Engage.')}
+             </h1>
+           </div>
+           <div className="flex flex-col gap-[14px] w-full">
+-            {features.map((feature) => (
++            {shellFeatures.map((feature) => (
+               <div
+                 key={feature.key}
+                 className="flex items-center gap-[12px] text-[15px] text-textColor"
+diff --git a/apps/frontend/src/app/(app)/auth/page.tsx b/apps/frontend/src/app/(app)/auth/page.tsx
+--- a/apps/frontend/src/app/(app)/auth/page.tsx
++++ b/apps/frontend/src/app/(app)/auth/page.tsx
+@@ -7,10 +7,15 @@ import { cookies } from 'next/headers';
+ import { getT } from '@postmill-ai/react/translation/get.translation.service.backend';
+ import { LoginWithOidc } from '@postmill-ai/frontend/components/auth/login.with.oidc';
+ import { SmartVideoSignIn } from '@postmill-ai/frontend/components/auth/smartvideo-sign-in';
+-export const metadata: Metadata = {
++const registerMetadata: Metadata = {
+   title: `Postmill Register`,
+   description: '',
+ };
++// SMARTVIDEO (patch 0018, finding F7): in SSO mode this route shows the sign-in panel, never a register form, so the tab title says so.
++export const generateMetadata = async (): Promise<Metadata> =>
++  process.env.SMARTVIDEO_SSO === '1'
++    ? { title: `Sign in | SmartSocial`, description: '' }
++    : registerMetadata;
+ export default async function Auth(params: {searchParams: Promise<{provider?: string; error?: string; code?: string}>}) {
+   const t = await getT();
+   const { provider, error, code } = await params.searchParams;
+diff --git a/apps/frontend/src/app/(app)/auth/sso-shell-copy.spec.tsx b/apps/frontend/src/app/(app)/auth/sso-shell-copy.spec.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/app/(app)/auth/sso-shell-copy.spec.tsx
+@@ -0,0 +1,64 @@
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++// Patch 0018 (finding F7): SSO-mode tab title and marketing copy of the auth shell; non-SSO mode keeps upstream's text.
++vi.mock('next/headers', () => ({ cookies: async () => ({ has: () => false }) }));
++vi.mock('next/dynamic', () => ({ default: () => () => null }));
++vi.mock('@postmill-ai/helpers/utils/internal.fetch', () => ({ internalFetch: vi.fn() }));
++vi.mock('@postmill-ai/react/translation/get.translation.service.backend', () => ({
++  getT: async () => (key: string, fallback: string) => fallback || key,
++}));
++vi.mock('@postmill-ai/frontend/components/auth/register', () => ({ Register: () => <div>register-form</div> }));
++vi.mock('@postmill-ai/frontend/components/auth/login.with.oidc', () => ({ LoginWithOidc: () => <div>oidc-login</div> }));
++vi.mock('@postmill-ai/frontend/components/auth/smartvideo-sign-in', () => ({ SmartVideoSignIn: () => <div>sso-panel</div> }));
++vi.mock('@postmill-ai/frontend/components/new-layout/logo', () => ({ Logo: () => <i>logo</i> }));
++vi.mock('@postmill-ai/frontend/components/new-layout/wordmark', () => ({ Wordmark: () => <i>wordmark</i> }));
++
++import { generateMetadata } from './page';
++import AuthLayout from './layout';
++
++const saved = { ...process.env };
++afterEach(() => {
++  process.env = { ...saved };
++});
++
++const shell = async () => renderToStaticMarkup(await AuthLayout({ children: <span>child</span> }));
++
++describe('auth page title', () => {
++  it('is "Sign in | SmartSocial" in SSO mode', async () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    expect(await generateMetadata()).toMatchObject({ title: 'Sign in | SmartSocial' });
++  });
++
++  it('keeps the upstream register title outside SSO mode', async () => {
++    delete process.env.SMARTVIDEO_SSO;
++    const meta = await generateMetadata();
++    expect(String(meta.title)).toMatch(/Register$/);
++    expect(String(meta.title)).not.toMatch(/Sign in/);
++  });
++
++  it('treats any value but 1 as non-SSO', async () => {
++    process.env.SMARTVIDEO_SSO = 'true';
++    expect(String((await generateMetadata()).title)).toMatch(/Register$/);
++  });
++});
++
++describe('auth shell marketing copy', () => {
++  it('SSO mode: no channel count and no "Post." tagline', async () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    const html = await shell();
++    expect(html).toContain('Plan, create and review your social content');
++    expect(html).toContain('Your connected channels in one composer');
++    expect(html).not.toContain('45+');
++    expect(html).not.toContain('Create. Post. Track. Engage.');
++    expect(html).toContain('child');
++  });
++
++  it('non-SSO mode: upstream text unchanged', async () => {
++    delete process.env.SMARTVIDEO_SSO;
++    const html = await shell();
++    expect(html).toContain('Create. Post. Track. Engage.');
++    expect(html).toContain('45+ social &amp; chat channels, one composer');
++    expect(html).not.toContain('Plan, create and review your social content');
++  });
++});
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+@@ -9530,11 +9530,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "لم يكتمل تسجيل الدخول",
++  "smartvideo_sso_retry": "حاول مرة أخرى",
++  "smartvideo_sso_signing_in": "جارٍ تسجيل دخولك…",
++  "smartvideo_sso_start_failed": "تعذّر بدء تسجيل الدخول. يرجى المحاولة مرة أخرى.",
++  "smartvideo_sso_stopped": "تعذّر تسجيل دخولك تلقائيًا. افتح Social مرة أخرى من تطبيق SmartVideo، أو حاول مرة أخرى.",
++  "smartvideo_sso_tagline": "خطّط لمحتواك الاجتماعي وأنشئه وراجعه",
++  "smartvideo_sso_feature_channels": "قنواتك المتصلة في أداة نشر واحدة",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+@@ -9186,11 +9186,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "Anmeldung nicht abgeschlossen",
++  "smartvideo_sso_retry": "Erneut versuchen",
++  "smartvideo_sso_signing_in": "Sie werden angemeldet…",
++  "smartvideo_sso_start_failed": "Die Anmeldung konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
++  "smartvideo_sso_stopped": "Wir konnten Sie nicht automatisch anmelden. Öffnen Sie Social erneut in Ihrer SmartVideo-App oder versuchen Sie es noch einmal.",
++  "smartvideo_sso_tagline": "Planen, erstellen und prüfen Sie Ihre Social-Media-Inhalte",
++  "smartvideo_sso_feature_channels": "Ihre verbundenen Kanäle in einem Composer",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+@@ -9191,6 +9191,8 @@
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+   "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_tagline": "Plan, create and review your social content",
++  "smartvideo_sso_feature_channels": "Your connected channels in one composer",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+@@ -9194,11 +9194,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "El inicio de sesión no se completó",
++  "smartvideo_sso_retry": "Intentar de nuevo",
++  "smartvideo_sso_signing_in": "Iniciando sesión…",
++  "smartvideo_sso_start_failed": "No se pudo iniciar el inicio de sesión. Inténtalo de nuevo.",
++  "smartvideo_sso_stopped": "No pudimos iniciar tu sesión automáticamente. Abre Social de nuevo desde tu app de SmartVideo o inténtalo otra vez.",
++  "smartvideo_sso_tagline": "Planifica, crea y revisa tu contenido social",
++  "smartvideo_sso_feature_channels": "Tus canales conectados en un solo editor",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+@@ -9194,11 +9194,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "La connexion n’a pas abouti",
++  "smartvideo_sso_retry": "Réessayer",
++  "smartvideo_sso_signing_in": "Connexion en cours…",
++  "smartvideo_sso_start_failed": "Impossible de démarrer la connexion. Veuillez réessayer.",
++  "smartvideo_sso_stopped": "Nous n’avons pas pu vous connecter automatiquement. Rouvrez Social depuis votre application SmartVideo, ou réessayez.",
++  "smartvideo_sso_tagline": "Planifiez, créez et relisez votre contenu social",
++  "smartvideo_sso_feature_channels": "Vos canaux connectés dans un seul éditeur",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+@@ -9186,11 +9186,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "Proses masuk belum selesai",
++  "smartvideo_sso_retry": "Coba lagi",
++  "smartvideo_sso_signing_in": "Sedang memasukkan Anda…",
++  "smartvideo_sso_start_failed": "Tidak dapat memulai proses masuk. Silakan coba lagi.",
++  "smartvideo_sso_stopped": "Kami tidak dapat memasukkan Anda secara otomatis. Buka Social lagi dari aplikasi SmartVideo Anda, atau coba lagi.",
++  "smartvideo_sso_tagline": "Rencanakan, buat, dan tinjau konten sosial Anda",
++  "smartvideo_sso_feature_channels": "Saluran terhubung Anda dalam satu editor",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+@@ -9194,11 +9194,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "Accesso non completato",
++  "smartvideo_sso_retry": "Riprova",
++  "smartvideo_sso_signing_in": "Accesso in corso…",
++  "smartvideo_sso_start_failed": "Impossibile avviare l’accesso. Riprova.",
++  "smartvideo_sso_stopped": "Non siamo riusciti a farti accedere automaticamente. Riapri Social dalla tua app SmartVideo oppure riprova.",
++  "smartvideo_sso_tagline": "Pianifica, crea e rivedi i tuoi contenuti social",
++  "smartvideo_sso_feature_channels": "I tuoi canali collegati in un unico editor",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+@@ -9186,11 +9186,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "サインインが完了しませんでした",
++  "smartvideo_sso_retry": "再試行",
++  "smartvideo_sso_signing_in": "サインインしています…",
++  "smartvideo_sso_start_failed": "サインインを開始できませんでした。もう一度お試しください。",
++  "smartvideo_sso_stopped": "自動でサインインできませんでした。SmartVideo アプリから Social をもう一度開くか、再試行してください。",
++  "smartvideo_sso_tagline": "ソーシャルコンテンツを計画・作成・レビューしましょう",
++  "smartvideo_sso_feature_channels": "接続済みチャンネルを1つの作成画面に",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+@@ -9186,11 +9186,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "로그인이 완료되지 않았습니다",
++  "smartvideo_sso_retry": "다시 시도",
++  "smartvideo_sso_signing_in": "로그인하는 중…",
++  "smartvideo_sso_start_failed": "로그인을 시작할 수 없습니다. 다시 시도해 주세요.",
++  "smartvideo_sso_stopped": "자동으로 로그인하지 못했습니다. SmartVideo 앱에서 Social을 다시 열거나 다시 시도해 주세요.",
++  "smartvideo_sso_tagline": "소셜 콘텐츠를 계획하고, 만들고, 검토하세요",
++  "smartvideo_sso_feature_channels": "연결된 채널을 하나의 작성 화면에서",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+@@ -9186,11 +9186,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "Inloggen is niet voltooid",
++  "smartvideo_sso_retry": "Opnieuw proberen",
++  "smartvideo_sso_signing_in": "Je wordt ingelogd…",
++  "smartvideo_sso_start_failed": "Inloggen kon niet worden gestart. Probeer het opnieuw.",
++  "smartvideo_sso_stopped": "We konden je niet automatisch inloggen. Open Social opnieuw vanuit je SmartVideo-app of probeer het opnieuw.",
++  "smartvideo_sso_tagline": "Plan, maak en beoordeel je socialemedia-inhoud",
++  "smartvideo_sso_feature_channels": "Je gekoppelde kanalen in één editor",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+@@ -9366,11 +9366,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "Logowanie nie zostało ukończone",
++  "smartvideo_sso_retry": "Spróbuj ponownie",
++  "smartvideo_sso_signing_in": "Trwa logowanie…",
++  "smartvideo_sso_start_failed": "Nie udało się rozpocząć logowania. Spróbuj ponownie.",
++  "smartvideo_sso_stopped": "Nie udało się zalogować Cię automatycznie. Otwórz ponownie Social w aplikacji SmartVideo lub spróbuj jeszcze raz.",
++  "smartvideo_sso_tagline": "Planuj, twórz i sprawdzaj swoje treści w mediach społecznościowych",
++  "smartvideo_sso_feature_channels": "Połączone kanały w jednym edytorze",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+@@ -9194,11 +9194,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "O login não foi concluído",
++  "smartvideo_sso_retry": "Tentar novamente",
++  "smartvideo_sso_signing_in": "Entrando…",
++  "smartvideo_sso_start_failed": "Não foi possível iniciar o login. Tente novamente.",
++  "smartvideo_sso_stopped": "Não foi possível fazer seu login automaticamente. Abra o Social novamente no app SmartVideo ou tente de novo.",
++  "smartvideo_sso_tagline": "Planeje, crie e revise seu conteúdo social",
++  "smartvideo_sso_feature_channels": "Seus canais conectados em um só editor",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+@@ -9358,11 +9358,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "Вход не завершён",
++  "smartvideo_sso_retry": "Повторить",
++  "smartvideo_sso_signing_in": "Выполняется вход…",
++  "smartvideo_sso_start_failed": "Не удалось начать вход. Повторите попытку.",
++  "smartvideo_sso_stopped": "Не удалось войти автоматически. Снова откройте Social в приложении SmartVideo или повторите попытку.",
++  "smartvideo_sso_tagline": "Планируйте, создавайте и проверяйте свой контент для соцсетей",
++  "smartvideo_sso_feature_channels": "Подключённые каналы в одном редакторе",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+@@ -9186,11 +9186,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "Oturum açma tamamlanmadı",
++  "smartvideo_sso_retry": "Tekrar dene",
++  "smartvideo_sso_signing_in": "Oturumunuz açılıyor…",
++  "smartvideo_sso_start_failed": "Oturum açma başlatılamadı. Lütfen tekrar deneyin.",
++  "smartvideo_sso_stopped": "Otomatik olarak oturum açamadık. Social’ı SmartVideo uygulamanızdan yeniden açın veya tekrar deneyin.",
++  "smartvideo_sso_tagline": "Sosyal medya içeriğinizi planlayın, oluşturun ve gözden geçirin",
++  "smartvideo_sso_feature_channels": "Bağlı kanallarınız tek bir editörde",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+@@ -9186,11 +9186,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "Đăng nhập chưa hoàn tất",
++  "smartvideo_sso_retry": "Thử lại",
++  "smartvideo_sso_signing_in": "Đang đăng nhập cho bạn…",
++  "smartvideo_sso_start_failed": "Không thể bắt đầu đăng nhập. Vui lòng thử lại.",
++  "smartvideo_sso_stopped": "Chúng tôi không thể tự động đăng nhập cho bạn. Hãy mở lại Social từ ứng dụng SmartVideo của bạn, hoặc thử lại.",
++  "smartvideo_sso_tagline": "Lên kế hoạch, tạo và xem xét nội dung mạng xã hội của bạn",
++  "smartvideo_sso_feature_channels": "Các kênh đã kết nối của bạn trong một trình soạn thảo",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+@@ -9186,11 +9186,13 @@
+   "published_to_bluesky": "Published to Bluesky",
+   "bluesky_publish_declined": "Not published: you did not approve it. The post stays in your calendar as a planning item.",
+   "bluesky_not_published": "Not published. The post stays in your calendar. {{reason}}",
+-  "smartvideo_sso_failed_title": "Sign-in did not finish",
+-  "smartvideo_sso_retry": "Try again",
+-  "smartvideo_sso_signing_in": "Signing you in…",
+-  "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "smartvideo_sso_failed_title": "登录未完成",
++  "smartvideo_sso_retry": "重试",
++  "smartvideo_sso_signing_in": "正在登录…",
++  "smartvideo_sso_start_failed": "无法开始登录。请重试。",
++  "smartvideo_sso_stopped": "我们无法自动为你登录。请从 SmartVideo 应用重新打开 Social，或重试。",
++  "smartvideo_sso_tagline": "规划、创建并审阅你的社交内容",
++  "smartvideo_sso_feature_channels": "已连接的渠道，一个编辑器",
+   "repeat_trigger_aria": "Repeat: Never (planning only)",
+   "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }

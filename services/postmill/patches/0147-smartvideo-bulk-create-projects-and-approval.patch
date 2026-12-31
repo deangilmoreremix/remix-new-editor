@@ -1,0 +1,900 @@
+# 0147: Bulk Create "Personalized video" (SmartSocial) keeps what it makes. The host now saves ONE editable SmartVideo project per row (through the app's
+# existing saved-project store), the dialog counts projects created separately from videos rendered, shows "Open project" and "Open video" on each row,
+# lets the person create every project first and approve which videos render (render-rows), and its introduction text is truthful for video output
+# (patch 0002 left the design-variation wording in place). Protocol additions are optional and announced by host features ("projects", "render-rows"), so an
+# older host keeps working. The three bulk-video files are byte-identical copies of services/postmill/bridge/src/{client,protocol,videoOptions}.ts.
+# Generated against the tree after 0001..0146 (the brand script runs after all patches).
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+@@ -9356,6 +9356,24 @@
+   "designer_bulk_video_mode_paid": "Tryby Hybrydowy i Pełny generują media za pomocą AI w ramach limitu wydatków zatwierdzonego w SmartVideo.",
+   "designer_bulk_video_spend_limits": "Zatwierdzone w SmartVideo dla tej partii: do {{jobs}} żądań AI i {{usd}} USD. Hybrydowy wykonuje jedno żądanie; Pełny wykonuje jedno na każdy wiersz bez własnego obrazu.",
+   "designer_bulk_video_spend_rows": "{{rows}} wierszy może wymagać więcej niż zatwierdzone {{jobs}} żądań AI. W takim przypadku SmartVideo odmawia uruchomienia, bez generowania i pobierania opłat; wiersze z własnym obrazem nie wymagają żądania.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "Rozpocznij nową partię",
+   "designer_bulk_video_no_host": "SmartVideo nie jest połączone. Otwórz Bulk Create z SmartVideo, aby renderować spersonalizowane filmy.",
+   "designer_bulk_video_open": "Otwórz film",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+@@ -9176,6 +9176,24 @@
+   "designer_bulk_video_mode_paid": "Hybrid und Voll erzeugen Medien mit KI innerhalb des Ausgabenlimits, das Sie in SmartVideo genehmigt haben.",
+   "designer_bulk_video_spend_limits": "In SmartVideo für diesen Stapel genehmigt: bis zu {{jobs}} KI-Anfragen und {{usd}} USD. Hybrid stellt eine Anfrage; Voll stellt eine pro Zeile, die kein eigenes Bild hat.",
+   "designer_bulk_video_spend_rows": "{{rows}} Zeilen könnten mehr als die {{jobs}} genehmigten KI-Anfragen benötigen. SmartVideo verweigert in diesem Fall den Start, ohne dass etwas erzeugt oder berechnet wird; Zeilen mit eigenem Bild benötigen keine Anfrage.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "Neuen Stapel starten",
+   "designer_bulk_video_no_host": "SmartVideo ist nicht verbunden. Öffnen Sie Bulk Create aus SmartVideo, um personalisierte Videos zu rendern.",
+   "designer_bulk_video_open": "Video öffnen",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+@@ -9176,6 +9176,24 @@
+   "designer_bulk_video_mode_paid": "Hybrid and Full generate media with AI inside the spend limit you approved in SmartVideo.",
+   "designer_bulk_video_spend_limits": "Approved in SmartVideo for this batch: up to {{jobs}} AI requests and {{usd}} USD. Hybrid makes one request; Full makes one per row that has no image of its own.",
+   "designer_bulk_video_spend_rows": "{{rows}} rows could need more than the {{jobs}} approved AI requests. SmartVideo refuses to start, with nothing generated or charged, if it does; rows that bring their own image need no request.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "Start a new batch",
+   "designer_bulk_video_no_host": "SmartVideo is not connected. Open Bulk Create from SmartVideo to render personalized videos.",
+   "designer_bulk_video_open": "Open video",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+@@ -9176,6 +9176,24 @@
+   "designer_bulk_video_mode_paid": "ハイブリッドとフルは、SmartVideoで承認した支出上限の範囲内でAIを使ってメディアを生成します。",
+   "designer_bulk_video_spend_limits": "このバッチについてSmartVideoで承認済み:最大{{jobs}}件のAIリクエストと{{usd}} USD。ハイブリッドは1件のリクエストを行い、フルは独自の画像がない行ごとに1件行います。",
+   "designer_bulk_video_spend_rows": "{{rows}}行は、承認済みの{{jobs}}件のAIリクエストを超えて必要になる可能性があります。その場合、SmartVideoは何も生成せず課金もせずに開始を拒否します。独自の画像を持つ行にはリクエストは不要です。",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "新しいバッチを開始",
+   "designer_bulk_video_no_host": "SmartVideoに接続されていません。パーソナライズ動画をレンダリングするには、SmartVideoからBulk Createを開いてください。",
+   "designer_bulk_video_open": "動画を開く",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+@@ -9176,6 +9176,24 @@
+   "designer_bulk_video_mode_paid": "하이브리드와 전체는 SmartVideo에서 승인한 지출 한도 내에서 AI로 미디어를 생성합니다.",
+   "designer_bulk_video_spend_limits": "이 배치에 대해 SmartVideo에서 승인됨: 최대 AI 요청 {{jobs}}건과 {{usd}} USD. 하이브리드는 요청 1건을 보내고, 전체는 자체 이미지가 없는 행마다 1건을 보냅니다.",
+   "designer_bulk_video_spend_rows": "{{rows}}개 행은 승인된 AI 요청 {{jobs}}건보다 더 많이 필요할 수 있습니다. 그런 경우 SmartVideo는 아무것도 생성하거나 청구하지 않고 시작을 거부합니다. 자체 이미지를 가져오는 행은 요청이 필요하지 않습니다.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "새 배치 시작",
+   "designer_bulk_video_no_host": "SmartVideo가 연결되어 있지 않습니다. 개인화 동영상을 렌더링하려면 SmartVideo에서 Bulk Create를 여세요.",
+   "designer_bulk_video_open": "동영상 열기",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+@@ -9184,6 +9184,24 @@
+   "designer_bulk_video_mode_paid": "Híbrido y Completo generan medios con IA dentro del límite de gasto que aprobaste en SmartVideo.",
+   "designer_bulk_video_spend_limits": "Aprobado en SmartVideo para este lote: hasta {{jobs}} solicitudes de IA y {{usd}} USD. Híbrido hace una solicitud; Completo hace una por cada fila que no tiene imagen propia.",
+   "designer_bulk_video_spend_rows": "{{rows}} filas podrían necesitar más de las {{jobs}} solicitudes de IA aprobadas. Si es así, SmartVideo se niega a iniciar, sin generar ni cobrar nada; las filas que traen su propia imagen no necesitan solicitud.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "Iniciar un nuevo lote",
+   "designer_bulk_video_no_host": "SmartVideo no está conectado. Abre Bulk Create desde SmartVideo para renderizar vídeos personalizados.",
+   "designer_bulk_video_open": "Abrir vídeo",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+@@ -9348,6 +9348,24 @@
+   "designer_bulk_video_mode_paid": "Режимы «Гибридный» и «Полный» создают медиа с помощью ИИ в пределах лимита расходов, который вы одобрили в SmartVideo.",
+   "designer_bulk_video_spend_limits": "Одобрено в SmartVideo для этой партии: до {{jobs}} запросов к ИИ и {{usd}} USD. «Гибридный» делает один запрос; «Полный» — по одному на каждую строку без собственного изображения.",
+   "designer_bulk_video_spend_rows": "Для {{rows}} строк может понадобиться больше, чем одобренные {{jobs}} запросов к ИИ. В этом случае SmartVideo откажется запускаться, ничего не создав и не списав; строкам со своим изображением запрос не нужен.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "Запустить новую партию",
+   "designer_bulk_video_no_host": "SmartVideo не подключён. Откройте Bulk Create из SmartVideo, чтобы рендерить персонализированные видео.",
+   "designer_bulk_video_open": "Открыть видео",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+@@ -9176,6 +9176,24 @@
+   "designer_bulk_video_mode_paid": "Hybrid và Đầy đủ tạo phương tiện bằng AI trong giới hạn chi tiêu mà bạn đã chấp thuận trong SmartVideo.",
+   "designer_bulk_video_spend_limits": "Đã chấp thuận trong SmartVideo cho lô này: tối đa {{jobs}} yêu cầu AI và {{usd}} USD. Hybrid thực hiện một yêu cầu; Đầy đủ thực hiện một yêu cầu cho mỗi hàng không có hình ảnh riêng.",
+   "designer_bulk_video_spend_rows": "{{rows}} hàng có thể cần nhiều hơn {{jobs}} yêu cầu AI đã được chấp thuận. Nếu vậy, SmartVideo từ chối bắt đầu, không tạo hay tính phí gì; các hàng tự kèm hình ảnh không cần yêu cầu.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "Bắt đầu một lô mới",
+   "designer_bulk_video_no_host": "SmartVideo chưa được kết nối. Hãy mở Bulk Create từ SmartVideo để kết xuất video cá nhân hóa.",
+   "designer_bulk_video_open": "Mở video",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+@@ -9184,6 +9184,24 @@
+   "designer_bulk_video_mode_paid": "Hybride et Complet génèrent des médias avec l'IA dans la limite de dépense que vous avez approuvée dans SmartVideo.",
+   "designer_bulk_video_spend_limits": "Approuvé dans SmartVideo pour ce lot : jusqu'à {{jobs}} requêtes IA et {{usd}} USD. Hybride effectue une requête ; Complet en effectue une par ligne sans image propre.",
+   "designer_bulk_video_spend_rows": "{{rows}} lignes pourraient nécessiter plus que les {{jobs}} requêtes IA approuvées. Dans ce cas, SmartVideo refuse de démarrer, sans rien générer ni facturer ; les lignes qui apportent leur propre image n'ont besoin d'aucune requête.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "Démarrer un nouveau lot",
+   "designer_bulk_video_no_host": "SmartVideo n'est pas connecté. Ouvrez Bulk Create depuis SmartVideo pour rendre des vidéos personnalisées.",
+   "designer_bulk_video_open": "Ouvrir la vidéo",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+@@ -9176,6 +9176,24 @@
+   "designer_bulk_video_mode_paid": "Hibrida dan Penuh membuat media dengan AI dalam batas pengeluaran yang Anda setujui di SmartVideo.",
+   "designer_bulk_video_spend_limits": "Disetujui di SmartVideo untuk batch ini: hingga {{jobs}} permintaan AI dan {{usd}} USD. Hibrida membuat satu permintaan; Penuh membuat satu per baris yang tidak memiliki gambar sendiri.",
+   "designer_bulk_video_spend_rows": "{{rows}} baris mungkin memerlukan lebih dari {{jobs}} permintaan AI yang disetujui. Jika begitu, SmartVideo menolak untuk memulai, tanpa membuat atau menagih apa pun; baris yang membawa gambar sendiri tidak memerlukan permintaan.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "Mulai batch baru",
+   "designer_bulk_video_no_host": "SmartVideo tidak terhubung. Buka Bulk Create dari SmartVideo untuk merender video yang dipersonalisasi.",
+   "designer_bulk_video_open": "Buka video",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+@@ -9184,6 +9184,24 @@
+   "designer_bulk_video_mode_paid": "Ibrida e Completa generano contenuti multimediali con l'IA entro il limite di spesa che hai approvato in SmartVideo.",
+   "designer_bulk_video_spend_limits": "Approvato in SmartVideo per questo batch: fino a {{jobs}} richieste IA e {{usd}} USD. Ibrida effettua una richiesta; Completa ne effettua una per ogni riga senza un'immagine propria.",
+   "designer_bulk_video_spend_rows": "{{rows}} righe potrebbero richiedere più delle {{jobs}} richieste IA approvate. In tal caso SmartVideo rifiuta di avviare, senza generare né addebitare nulla; le righe che portano la propria immagine non richiedono alcuna richiesta.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "Avvia un nuovo batch",
+   "designer_bulk_video_no_host": "SmartVideo non è connesso. Apri Bulk Create da SmartVideo per renderizzare video personalizzati.",
+   "designer_bulk_video_open": "Apri video",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+@@ -9176,6 +9176,24 @@
+   "designer_bulk_video_mode_paid": "Hibrit ve Tam modlar, SmartVideo'da onayladığınız harcama sınırı içinde yapay zekayla medya üretir.",
+   "designer_bulk_video_spend_limits": "Bu toplu iş için SmartVideo'da onaylandı: en fazla {{jobs}} yapay zeka isteği ve {{usd}} USD. Hibrit bir istek yapar; Tam, kendi görseli olmayan her satır için bir istek yapar.",
+   "designer_bulk_video_spend_rows": "{{rows}} satır, onaylanan {{jobs}} yapay zeka isteğinden fazlasına ihtiyaç duyabilir. Böyle olursa SmartVideo hiçbir şey üretmeden ve ücretlendirmeden başlamayı reddeder; kendi görselini getiren satırlar istek gerektirmez.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "Yeni bir toplu iş başlat",
+   "designer_bulk_video_no_host": "SmartVideo bağlı değil. Kişiselleştirilmiş videolar oluşturmak için SmartVideo'dan Bulk Create'i açın.",
+   "designer_bulk_video_open": "Videoyu aç",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+@@ -9184,6 +9184,24 @@
+   "designer_bulk_video_mode_paid": "Híbrido e Completo geram mídia com IA dentro do limite de gasto que você aprovou no SmartVideo.",
+   "designer_bulk_video_spend_limits": "Aprovado no SmartVideo para este lote: até {{jobs}} solicitações de IA e {{usd}} USD. O Híbrido faz uma solicitação; o Completo faz uma por linha que não tem imagem própria.",
+   "designer_bulk_video_spend_rows": "{{rows}} linhas podem precisar de mais do que as {{jobs}} solicitações de IA aprovadas. Se isso acontecer, o SmartVideo se recusa a iniciar, sem gerar nem cobrar nada; linhas que trazem a própria imagem não precisam de solicitação.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "Iniciar um novo lote",
+   "designer_bulk_video_no_host": "O SmartVideo não está conectado. Abra o Bulk Create a partir do SmartVideo para renderizar vídeos personalizados.",
+   "designer_bulk_video_open": "Abrir vídeo",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+@@ -9176,6 +9176,24 @@
+   "designer_bulk_video_mode_paid": "混合和完整模式会在您于 SmartVideo 中批准的支出上限内使用 AI 生成媒体。",
+   "designer_bulk_video_spend_limits": "已在 SmartVideo 中为此批次批准：最多 {{jobs}} 次 AI 请求和 {{usd}} USD。混合模式发出一次请求；完整模式为每个没有自带图片的行各发出一次。",
+   "designer_bulk_video_spend_rows": "{{rows}} 行所需的请求可能超过已批准的 {{jobs}} 次 AI 请求。如果出现这种情况，SmartVideo 会拒绝启动，不会生成任何内容，也不会收费；自带图片的行不需要请求。",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "开始新批次",
+   "designer_bulk_video_no_host": "SmartVideo 未连接。请从 SmartVideo 打开 Bulk Create 来渲染个性化视频。",
+   "designer_bulk_video_open": "打开视频",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+@@ -9176,6 +9176,24 @@
+   "designer_bulk_video_mode_paid": "Hybride en Volledig genereren media met AI binnen de bestedingslimiet die je in SmartVideo hebt goedgekeurd.",
+   "designer_bulk_video_spend_limits": "In SmartVideo goedgekeurd voor deze batch: maximaal {{jobs}} AI-verzoeken en {{usd}} USD. Hybride doet één verzoek; Volledig doet er één per rij die geen eigen afbeelding heeft.",
+   "designer_bulk_video_spend_rows": "{{rows}} rijen hebben mogelijk meer dan de {{jobs}} goedgekeurde AI-verzoeken nodig. SmartVideo weigert dan te starten, zonder dat er iets wordt gegenereerd of in rekening gebracht; rijen met een eigen afbeelding hebben geen verzoek nodig.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "Een nieuwe batch starten",
+   "designer_bulk_video_no_host": "SmartVideo is niet verbonden. Open Bulk Create vanuit SmartVideo om gepersonaliseerde video's te renderen.",
+   "designer_bulk_video_open": "Video openen",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+@@ -9520,6 +9520,24 @@
+   "designer_bulk_video_mode_paid": "ينشئ الوضعان المختلط والكامل الوسائط بالذكاء الاصطناعي ضمن حد الإنفاق الذي وافقت عليه في SmartVideo.",
+   "designer_bulk_video_spend_limits": "تمت الموافقة في SmartVideo لهذه الدفعة: حتى {{jobs}} طلب ذكاء اصطناعي و{{usd}} USD. يجري الوضع المختلط طلبًا واحدًا؛ ويجري الوضع الكامل طلبًا واحدًا لكل صف لا يحتوي على صورة خاصة به.",
+   "designer_bulk_video_spend_rows": "قد تحتاج {{rows}} صفوف إلى أكثر من {{jobs}} طلب ذكاء اصطناعي تمت الموافقة عليها. في هذه الحالة يرفض SmartVideo البدء دون إنشاء أي شيء أو احتساب أي رسوم؛ أما الصفوف التي تأتي بصورتها الخاصة فلا تحتاج إلى طلب.",
++  "designer_bulk_description_video": "Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.",
++  "designer_bulk_video_awaiting_count": "{{count}} not rendered yet",
++  "designer_bulk_video_open_project": "Open project",
++  "designer_bulk_video_project_missing": "Project not saved",
++  "designer_bulk_video_projects_count": "{{count}} projects created",
++  "designer_bulk_video_projects_failed": "{{count}} could not be saved",
++  "designer_bulk_video_projects_ready": "Projects created",
++  "designer_bulk_video_projects_saving": "Creating projects… {{created}} of {{total}}",
++  "designer_bulk_video_render_all": "Render every video now",
++  "designer_bulk_video_render_first": "How many videos to render now",
++  "designer_bulk_video_render_first_tail": "videos now (0 = projects only)",
++  "designer_bulk_video_render_next": "Render next",
++  "designer_bulk_video_render_next_count": "How many videos to render next",
++  "designer_bulk_video_render_row": "Render",
++  "designer_bulk_video_render_some": "Create every project first and render only",
++  "designer_bulk_video_render_when": "Rendering",
++  "designer_bulk_video_row_awaiting": "Project only",
++  "designer_bulk_video_start_projects": "Create {{count}} projects",
+   "designer_bulk_video_new_batch": "بدء دفعة جديدة",
+   "designer_bulk_video_no_host": "SmartVideo غير متصل. افتح Bulk Create من SmartVideo لتصيير مقاطع الفيديو المخصَّصة.",
+   "designer_bulk_video_open": "فتح الفيديو",
+diff --git a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
+--- a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
++++ b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
+@@ -104,6 +104,10 @@
+   const [videoAspects, setVideoAspects] = useState<VideoAspect[]>(['16:9']);
+   const [videoColumns, setVideoColumns] = useState<Record<string, string>>({});
+   const [videoMasterId, setVideoMasterId] = useState('');
++  // 'all': render every video now (the original behaviour). 'some': create every project, render only the first N now, approve the rest later.
++  const [videoRender, setVideoRender] = useState<'all' | 'some'>('all');
++  const [videoRenderFirst, setVideoRenderFirst] = useState(5);
++  const [videoRenderNext, setVideoRenderNext] = useState(5);
+   const [bridge, setBridge] = useState<BridgeClientState | null>(null);
+   // Per finished row: 'busy' while a download is being fetched, otherwise why it could not be downloaded (the Open link still works).
+   const [videoDownloads, setVideoDownloads] = useState<Record<string, string>>({});
+@@ -339,6 +343,10 @@
+   // `reconnecting` is a batch the host stopped answering for (its window was reloaded): nothing can be started or changed meanwhile.
+   const videoBusy = videoPhase === 'running' || videoPhase === 'reconnecting';
+   const videoRetryable = (bridge?.rows || []).filter((row) => row.status === 'failed' || row.status === 'cancelled').length;
++  const videoProjects = bridge?.projects ?? null;
++  const videoCanApprove = !!videoCaps?.features?.includes('render-rows');
++  // Rows that only have a project so far: they render when the person approves them.
++  const videoAwaiting = new Set((bridge?.rows || []).filter((row) => row.status === 'awaiting').map((row) => row.rowIndex)).size;
+ 
+   const startVideo = async () => {
+     const client = bridgeRef.current;
+@@ -351,6 +359,7 @@
+       const result = await client.startBatch(buildStartPayload({
+         caps: videoCaps, rowCount: sourceRows.length, columnFor: videoColumns, aspects: videoAspects, masterId: videoMaster,
+         mode: videoMode, sourceRows, nameBase: store.getState().designName || 'Bulk video',
++        ...(videoRender === 'some' ? { renderFirst: videoRenderFirst } : {}),
+       }));
+       if (result.ok === false) setError(result.error);
+     } finally {
+@@ -367,6 +376,14 @@
+     if (result.ok === false) setError(result.error);
+   };
+ 
++  const renderVideoRows = async (which: { next: number } | { rowIndexes: number[] }) => {
++    const client = bridgeRef.current;
++    if (!client) return;
++    setError('');
++    const result = await client.renderRows(which);
++    if (result.ok === false) setError(result.error);
++  };
++
+   // Browsers ignore `download` on a cross-origin link and a cross-origin fetch needs the storage server's permission, so: a link the
+   // storage server serves as an attachment when SmartVideo supplies one, else try a CORS fetch, else leave "Open video".
+   const downloadVideo = async (row: BridgeRowResult) => {
+@@ -423,7 +440,9 @@
+   return (
+     <div className="flex flex-col gap-4">
+       <p className="text-[12px] text-newTextColor/65">
+-        {t('designer_bulk_description', 'Generate editable design variations from CSV or TSV data. Map columns to text, image, and color variables, preview one row, then create the batch.')}
++        {output === 'video'
++          ? t('designer_bulk_description_video', 'Turn a spreadsheet into personalized videos. SmartSocial saves an editable project for every row and renders the videos one at a time in your own browser. Map columns to names, logos and colors, then create the batch.')
++          : t('designer_bulk_description', 'Generate editable design variations from CSV or TSV data. Map columns to text, image, and color variables, preview one row, then create the batch.')}
+       </p>
+       <p className="text-[12px] text-textColor/70">
+         {t('designer_bulk_source', 'Source: {{name}}', { name: resolvedSource.name })}
+@@ -575,10 +594,36 @@
+                       ))}
+                     </div>
+                   )}
++                  {!!sourceRows.length && videoCanApprove && (
++                    <fieldset className="space-y-1" disabled={videoBusy}>
++                      <legend className="text-[12px] text-textColor/70">{t('designer_bulk_video_render_when', 'Rendering')}</legend>
++                      <label className="flex items-center gap-2 text-[12px]">
++                        <input type="radio" name="bulk-video-render" value="all" checked={videoRender === 'all'} onChange={() => setVideoRender('all')} />
++                        {t('designer_bulk_video_render_all', 'Render every video now')}
++                      </label>
++                      <label className="flex flex-wrap items-center gap-2 text-[12px]">
++                        <input type="radio" name="bulk-video-render" value="some" checked={videoRender === 'some'} onChange={() => setVideoRender('some')} />
++                        {t('designer_bulk_video_render_some', 'Create every project first and render only')}
++                        <input
++                          type="number"
++                          min={0}
++                          max={sourceRows.length}
++                          value={videoRenderFirst}
++                          aria-label={t('designer_bulk_video_render_first', 'How many videos to render now')}
++                          className="w-16 rounded border border-studioBorder bg-transparent px-1"
++                          onFocus={() => setVideoRender('some')}
++                          onChange={(event) => setVideoRenderFirst(Math.max(0, Math.min(sourceRows.length, Number(event.target.value) || 0)))}
++                        />
++                        {t('designer_bulk_video_render_first_tail', 'videos now (0 = projects only)')}
++                      </label>
++                    </fieldset>
++                  )}
+                   {!!sourceRows.length && (
+                     <div className="flex flex-wrap items-center gap-2">
+                       <Button loading={starting} disabled={!!videoBlockers.length || videoBusy} onClick={startVideo}>
+-                        {t('designer_bulk_video_start', 'Create {{count}} videos', { count: sourceRows.length * videoAspects.length })}
++                        {videoRender === 'some' && videoCanApprove
++                          ? t('designer_bulk_video_start_projects', 'Create {{count}} projects', { count: sourceRows.length })
++                          : t('designer_bulk_video_start', 'Create {{count}} videos', { count: sourceRows.length * videoAspects.length })}
+                       </Button>
+                       {videoPhase === 'running' && (
+                         <Button secondary onClick={() => bridgeRef.current?.cancel()}>
+@@ -594,7 +639,9 @@
+                 <div className="space-y-2">
+                   <div className="text-[13px] font-medium text-textColor">
+                     {videoPhase === 'finished'
+-                      ? t('designer_bulk_video_complete', 'Videos rendered')
++                      ? ((bridge?.counts?.rendered ?? 0) === 0 && videoAwaiting > 0
++                        ? t('designer_bulk_video_projects_ready', 'Projects created')
++                        : t('designer_bulk_video_complete', 'Videos rendered'))
+                       : videoPhase === 'cancelled'
+                         ? t('designer_bulk_video_cancelled', 'Rendering cancelled')
+                         : videoPhase === 'reconnecting'
+@@ -620,17 +667,57 @@
+                       </p>
+                     </div>
+                   )}
++                  {videoProjects?.saving && (
++                    <div role="status" className="text-[12px] text-textColor/60">
++                      {t('designer_bulk_video_projects_saving', 'Creating projects… {{created}} of {{total}}', { created: videoProjects.created + videoProjects.failed, total: videoProjects.total })}
++                    </div>
++                  )}
+                   {bridge?.counts && (
+-                    <div className="text-[12px] text-textColor/60">
++                    <div className="text-[12px] text-textColor/60" data-testid="bulk-video-progress">
++                      {videoProjects && (
++                        <>
++                          {t('designer_bulk_video_projects_count', '{{count}} projects created', { count: videoProjects.created })}
++                          {videoProjects.failed > 0 ? ` (${t('designer_bulk_video_projects_failed', '{{count}} could not be saved', { count: videoProjects.failed })})` : ''}
++                          {' · '}
++                        </>
++                      )}
+                       {t('designer_bulk_video_progress', '{{done}} rendered · {{failed}} failed · {{queued}} waiting', {
+                         done: bridge.counts.rendered, failed: bridge.counts.failed, queued: bridge.counts.queued,
+                       })}
++                      {videoAwaiting > 0 ? ` · ${t('designer_bulk_video_awaiting_count', '{{count}} not rendered yet', { count: videoAwaiting })}` : ''}
++                    </div>
++                  )}
++                  {videoAwaiting > 0 && videoCanApprove && !videoBusy && videoPhase !== 'lost' && (
++                    <div className="flex flex-wrap items-center gap-2 text-[12px]">
++                      <label className="flex items-center gap-2">
++                        {t('designer_bulk_video_render_next', 'Render next')}
++                        <input
++                          type="number"
++                          min={1}
++                          max={videoAwaiting}
++                          value={videoRenderNext}
++                          aria-label={t('designer_bulk_video_render_next_count', 'How many videos to render next')}
++                          className="w-16 rounded border border-studioBorder bg-transparent px-1"
++                          onChange={(event) => setVideoRenderNext(Math.max(1, Math.min(videoAwaiting, Number(event.target.value) || 1)))}
++                        />
++                      </label>
++                      <Button secondary onClick={() => { void renderVideoRows({ next: Math.min(videoRenderNext, videoAwaiting) }); }}>
++                        {t('designer_bulk_video_render_row', 'Render')}
++                      </Button>
+                     </div>
+                   )}
+                   <div className="max-h-[260px] overflow-y-auto rounded-md border border-studioBorder divide-y divide-studioBorder">
+                     {(bridge?.rows || []).map((row) => (
+                       <div key={`${row.rowIndex}:${row.aspect ?? '-'}`} className="flex items-center justify-between gap-3 p-2 text-[12px]">
+                         <span className="text-textColor/70">{videoRowLabel(row)} · {row.label}</span>
++                        {videoProjects?.byRow[row.rowIndex]?.projectUrl && (
++                          <a href={videoProjects.byRow[row.rowIndex]!.projectUrl!} target="_blank" rel="noreferrer" className="text-btnPrimaryAccent hover:underline">
++                            {t('designer_bulk_video_open_project', 'Open project')}
++                          </a>
++                        )}
++                        {!!videoProjects && !!videoProjects.byRow[row.rowIndex] && !videoProjects.byRow[row.rowIndex]!.projectId && (
++                          <span className="text-dangerText" title={videoProjects.byRow[row.rowIndex]!.error}>{t('designer_bulk_video_project_missing', 'Project not saved')}</span>
++                        )}
+                         {row.status === 'done' && row.delivery?.kind === 'uploaded' && (
+                           <span className="flex flex-wrap items-center justify-end gap-3">
+                             {videoDownloads[`${row.rowIndex}:${row.aspect ?? '-'}`] && videoDownloads[`${row.rowIndex}:${row.aspect ?? '-'}`] !== 'busy' && (
+@@ -674,6 +761,16 @@
+                           <span className="text-textColor/60">{Math.round((row.progress ?? 0) * 100)}%</span>
+                         )}
+                         {row.status === 'queued' && <span className="text-textColor/60">{t('designer_bulk_video_row_waiting', 'Waiting')}</span>}
++                        {row.status === 'awaiting' && (
++                          <span className="flex items-center gap-2">
++                            <span className="text-textColor/60">{t('designer_bulk_video_row_awaiting', 'Project only')}</span>
++                            {videoCanApprove && !videoBusy && videoPhase !== 'lost' && (
++                              <button type="button" className="text-btnPrimaryAccent hover:underline" onClick={() => { void renderVideoRows({ rowIndexes: [row.rowIndex] }); }}>
++                                {t('designer_bulk_video_render_row', 'Render')}
++                              </button>
++                            )}
++                          </span>
++                        )}
+                         {row.status === 'cancelled' && (
+                           <span className="flex items-center gap-2">
+                             <span className="text-textColor/60">{t('designer_bulk_video_row_cancelled', 'Cancelled')}</span>
+diff --git a/apps/frontend/src/components/media-tools/designer/bulk-video/client.ts b/apps/frontend/src/components/media-tools/designer/bulk-video/client.ts
+--- a/apps/frontend/src/components/media-tools/designer/bulk-video/client.ts
++++ b/apps/frontend/src/components/media-tools/designer/bulk-video/client.ts
+@@ -6,7 +6,7 @@
+  * appId, batchId, replay, content guard) and folds host messages into a small immutable state the dialog renders.
+  */
+ import {
+-  type BatchCounts, type BridgeAppId, type BridgeMessage, type CapabilitiesPayload, type RowDelivery, type RowStatus, type StartBatchPayload,
++  type BatchCounts, type BridgeAppId, type BridgeMessage, type CapabilitiesPayload, type ProjectItem, type RowDelivery, type RowStatus, type StartBatchPayload,
+   type VideoAspect, NonceCache, buildEnvelope, normalizeOrigin, parseEnvelope, randomId,
+ } from './protocol';
+ 
+@@ -20,8 +20,11 @@
+   rowIndex: number;
+   aspect: VideoAspect | null;
+   label: string;
+-  /** `queued`: the person asked for a retry and the host has not started that row yet. */
+-  status: RowStatus | 'rendering' | 'queued';
++  /**
++   * `queued`: the person asked for it (or every row renders) and the host has not started that row yet.
++   * `awaiting`: the row only has a project so far; it renders when the person approves it (`render-rows`).
++   */
++  status: RowStatus | 'rendering' | 'queued' | 'awaiting';
+   progress?: number;
+   error?: string;
+   issues?: Array<{ column: string; message: string }>;
+@@ -34,6 +37,8 @@
+  */
+ export type BridgePhase = 'idle' | 'connecting' | 'ready' | 'no-host' | 'running' | 'reconnecting' | 'lost' | 'finished' | 'cancelled' | 'error';
+ export type LostReason = 'host-restarted' | 'no-response';
++/** The editable SmartVideo projects the host saved for this batch (one per ready row), separate from the videos rendered. */
++export interface BridgeProjects { total: number; created: number; failed: number; saving: boolean; byRow: Record<number, ProjectItem> }
+ export interface BridgeClientState {
+   phase: BridgePhase;
+   /** Why the batch cannot be followed any more (phase `lost`). */
+@@ -43,11 +48,13 @@
+   capabilities: CapabilitiesPayload | null;
+   counts: BatchCounts | null;
+   rows: BridgeRowResult[];
++  /** Null until the host reports projects (an older host never does). */
++  projects: BridgeProjects | null;
+   error: { code: string; message: string } | null;
+ }
+ 
+ export const initialBridgeState = (batchId: string): BridgeClientState => ({
+-  phase: 'idle', lost: null, appId: null, batchId, capabilities: null, counts: null, rows: [], error: null,
++  phase: 'idle', lost: null, appId: null, batchId, capabilities: null, counts: null, rows: [], projects: null, error: null,
+ });
+ 
+ const rowKey = (r: { rowIndex: number; aspect: VideoAspect | null }) => `${r.rowIndex}:${r.aspect ?? '-'}`;
+@@ -70,8 +77,23 @@
+         else if (existing) rows = rows.map((r) => (rowKey(r) === key ? { ...r, status: 'rendering', progress: cur.progress } : r));
+         else rows = [...rows, { rowIndex: cur.rowIndex, aspect: cur.aspect, label: cur.label, status: 'rendering', progress: cur.progress }];
+       }
++      // The host is idle (finished or cancelled): a row still "queued" is not waiting for a render, it was never approved.
++      if (p.state === 'finished' || p.state === 'cancelled') rows = rows.map((r) => (r.status === 'queued' ? { ...r, status: 'awaiting' } : r));
+       return { ...state, phase, lost: phase === 'reconnecting' || phase === 'lost' ? state.lost : null, error: state.error?.code === 'unknown-batch' ? null : state.error, counts: p.counts, rows };
+     }
++    case 'projects': {
++      const p = msg.payload;
++      const byRow = { ...(state.projects?.byRow ?? {}) };
++      let rows = state.rows;
++      for (const item of p.items) {
++        byRow[item.rowIndex] = item;
++        // A row that has a project but no video yet is listed as waiting (once per aspect), in row order after the rows already shown.
++        for (const aspect of item.aspects) {
++          if (!rows.some((r) => rowKey(r) === rowKey({ rowIndex: item.rowIndex, aspect }))) rows = [...rows, { rowIndex: item.rowIndex, aspect, label: item.label, status: item.approved ? 'queued' : 'awaiting' }];
++        }
++      }
++      return { ...state, rows, projects: { total: p.total, created: p.created, failed: p.failed, saving: p.state === 'saving', byRow } };
++    }
+     case 'row-done': {
+       const p = msg.payload;
+       const next: BridgeRowResult = {
+@@ -232,7 +254,7 @@
+     return refreshing;
+   };
+ 
+-  const post = (type: 'start-batch' | 'cancel' | 'retry-row' | 'status', payload: unknown): StartResult => {
++  const post = (type: 'start-batch' | 'cancel' | 'retry-row' | 'render-rows' | 'status', payload: unknown): StartResult => {
+     if (!options.target || !hostOrigin || !token) return { ok: false, error: 'Not connected to SmartVideo.' };
+     const appId = hosts.get(hostOrigin)!;
+     const envelope = buildEnvelope(type, appId, batchId, payload as never, { now: now(), token: token.value });
+@@ -281,6 +303,24 @@
+       if (!state.capabilities?.features?.includes('retry-all')) return { ok: false, error: 'This SmartVideo version cannot retry all rows at once.' };
+       return retry({ all: true }, () => true);
+     },
++    /**
++     * Approve rows that have a project but no video yet (needs the host's `render-rows` feature): the next `n` waiting rows, or exactly
++     * `rowIndexes`. They render one at a time; the host reports each one as usual.
++     */
++    async renderRows(which: { next: number } | { rowIndexes: number[] }): Promise<StartResult> {
++      if (!state.capabilities?.features?.includes('render-rows')) return { ok: false, error: 'This SmartVideo version cannot render rows one batch at a time.' };
++      if (state.phase !== 'finished' && state.phase !== 'cancelled') return { ok: false, error: 'Wait for the batch to stop before rendering more rows.' };
++      if (!(await freshToken())) return { ok: false, error: 'The SmartVideo session expired. Reconnect and try again.' };
++      const result = post('render-rows', which);
++      if (result.ok) {
++        // The same choice the host makes: the next rows that only have a project, in row order (or exactly the rows asked for).
++        const waiting = [...new Set(state.rows.filter((r) => r.status === 'awaiting').map((r) => r.rowIndex))].sort((a, b) => a - b);
++        const chosen = new Set('next' in which ? waiting.slice(0, which.next) : which.rowIndexes);
++        const rows = state.rows.map((r): BridgeRowResult => (r.status === 'awaiting' && chosen.has(r.rowIndex) ? { ...r, status: 'queued' } : r));
++        set({ ...state, phase: 'running', rows, error: null });
++      }
++      return result;
++    },
+     /** After a finished/cancelled batch: new batch id, same host. */
+     reset() {
+       batchId = `b${randomId(12)}`;
+diff --git a/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts b/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts
+--- a/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts
++++ b/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts
+@@ -35,8 +35,8 @@
+ export const BRIDGE_APP_IDS = ['smartvid', 'go'] as const;
+ export type BridgeAppId = (typeof BRIDGE_APP_IDS)[number];
+ 
+-export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status', 'channels.request', 'publish.request', 'action.request'] as const;
+-export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error', 'channels.snapshot', 'publish.approval', 'action.approval'] as const;
++export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'render-rows', 'status', 'channels.request', 'publish.request', 'action.request'] as const;
++export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'projects', 'error', 'channels.snapshot', 'publish.approval', 'action.approval'] as const;
+ export type PostmillToHostType = (typeof POSTMILL_TO_HOST)[number];
+ export type HostToPostmillType = (typeof HOST_TO_POSTMILL)[number];
+ export type BridgeMessageType = PostmillToHostType | HostToPostmillType;
+@@ -107,11 +107,13 @@
+   spendAuthorization?: SpendAuthorization;
+   /**
+    * Optional protocol extensions this host understands (additive; an older host omits it and the dialog then does not use them):
+-   * `status` (answers a `status` request with the batch's progress or `unknown-batch`) and `retry-all` (`retry-row {all:true}`).
++   * `status` (answers a `status` request with the batch's progress or `unknown-batch`), `retry-all` (`retry-row {all:true}`),
++   * `projects` (the host saves one editable SmartVideo project per row and reports them in `projects` messages) and
++   * `render-rows` (a batch started with `renderFirst` renders only that many rows now; `render-rows` approves more later).
+    */
+   features?: string[];
+ }
+-export const HOST_FEATURES = ['status', 'retry-all'] as const;
++export const HOST_FEATURES = ['status', 'retry-all', 'projects', 'render-rows'] as const;
+ export interface StartBatchPayload {
+   masterId: string;
+   mode: FactoryModeId;
+@@ -120,9 +122,22 @@
+   fieldMap: Record<string, VideoFieldTarget | null>;
+   rows: Array<Record<string, string>>;
+   nameBase?: string;
++  /**
++   * Needs the host's `render-rows` feature. Render only the first N ready rows now (0 = create the projects and render nothing);
++   * the person approves the rest later with `render-rows`. Omitted = render every row (the original behaviour).
++   */
++  renderFirst?: number;
++  /** Host-internal (a batch resumed after a reload): the exact row indexes that were already approved for rendering. */
++  renderRows?: number[];
+ }
+ export type BatchState = 'accepted' | 'running' | 'finished' | 'cancelled' | 'idle';
+-export interface BatchCounts { rows: number; ready: number; invalid: number; duplicates: number; rendered: number; failed: number; cancelled: number; queued: number }
++export interface BatchCounts {
++  rows: number; ready: number; invalid: number; duplicates: number; rendered: number; failed: number; cancelled: number;
++  /** Approved for rendering and not rendered yet. */
++  queued: number;
++  /** Have a project but wait for the person to approve rendering (`render-rows`). Absent from an older host. */
++  awaiting?: number;
++}
+ export interface ProgressPayload {
+   state: BatchState;
+   counts: BatchCounts;
+@@ -142,6 +157,23 @@
+   issues?: Array<{ column: string; message: string }>;
+   delivery?: RowDelivery;
+ }
++/** Approve rows that have a project but no video yet: the next N waiting rows in row order, or exactly these rows (needs the `render-rows` feature). */
++export type RenderRowsPayload = { next: number } | { rowIndexes: number[] };
++/** One editable SmartVideo project the host saved for a row (or why it could not). `projectUrl` opens it in the SmartVideo editor. */
++export interface ProjectItem {
++  rowIndex: number; label: string; aspects: VideoAspect[]; projectId: string | null; projectUrl: string | null; error?: string;
++  /** The row renders now (the person approved it, or every row does). false = it only has a project and waits for `render-rows`. */
++  approved: boolean;
++}
++export interface ProjectsPayload {
++  /** `saving`: more may follow; `done`: the host has finished creating projects for this batch. */
++  state: 'saving' | 'done';
++  total: number;
++  created: number;
++  failed: number;
++  /** Only the items that are new since the last `projects` message (the dialog merges them by `rowIndex`). */
++  items: ProjectItem[];
++}
+ /** One row (`rowIndex`, optionally one `aspect`) or, with `all`, every failed or cancelled row (needs the `retry-all` feature). */
+ export type RetryRowPayload = { rowIndex: number; aspect?: VideoAspect } | { all: true };
+ export interface ErrorPayload { code: string; message: string; rowIndex?: number; fatal: boolean }
+@@ -224,6 +256,8 @@
+   'row-done': RowDonePayload;
+   cancel: Record<string, never>;
+   'retry-row': RetryRowPayload;
++  'render-rows': RenderRowsPayload;
++  projects: ProjectsPayload;
+   /** Asks the host for the batch's current progress. Answered with `progress`, or `error` `unknown-batch` when the host has no such batch. */
+   status: Record<string, never>;
+   error: ErrorPayload;
+@@ -385,7 +419,8 @@
+ // ---- Payload validation ---------------------------------------------------------------------------------------------
+ 
+ const isCounts = (c: unknown): c is BatchCounts => isRecord(c)
+-  && ['rows', 'ready', 'invalid', 'duplicates', 'rendered', 'failed', 'cancelled', 'queued'].every((k) => Number.isInteger(c[k]) && (c[k] as number) >= 0);
++  && ['rows', 'ready', 'invalid', 'duplicates', 'rendered', 'failed', 'cancelled', 'queued'].every((k) => Number.isInteger(c[k]) && (c[k] as number) >= 0)
++  && (c.awaiting === undefined || (Number.isInteger(c.awaiting) && (c.awaiting as number) >= 0));
+ const originOf = (url: string): string | null => { try { return new URL(url).origin; } catch { return null; } };
+ const isDelivery = (d: unknown): d is RowDelivery => {
+   if (!isRecord(d) || !str(d.url, 4096) || !str(d.mimeType, 100) || !str(d.extension, 10)) return false;
+@@ -473,6 +508,24 @@
+     case 'retry-row':
+       if (p.all !== undefined) return p.all === true && Object.keys(p).length === 1 ? null : 'bad retry-row';
+       return Number.isInteger(p.rowIndex) && (p.rowIndex as number) >= 0 && (p.aspect === undefined || isAspect(p.aspect)) ? null : 'bad retry-row';
++    case 'render-rows': {
++      if (p.next !== undefined) return Object.keys(p).length === 1 && Number.isInteger(p.next) && (p.next as number) >= 1 && (p.next as number) <= MAX_BRIDGE_ROWS ? null : 'bad render-rows';
++      return Object.keys(p).length === 1 && Array.isArray(p.rowIndexes) && p.rowIndexes.length >= 1 && p.rowIndexes.length <= MAX_BRIDGE_ROWS
++        && p.rowIndexes.every((n) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < MAX_BRIDGE_ROWS) ? null : 'bad render-rows';
++    }
++    case 'projects': {
++      if (p.state !== 'saving' && p.state !== 'done') return 'bad projects state';
++      for (const k of ['total', 'created', 'failed']) if (!Number.isInteger(p[k]) || (p[k] as number) < 0 || (p[k] as number) > MAX_BRIDGE_ROWS) return 'bad projects counts';
++      if (!Array.isArray(p.items) || p.items.length > MAX_BRIDGE_ROWS) return 'bad projects items';
++      for (const i of p.items) {
++        if (!isRecord(i) || !Number.isInteger(i.rowIndex) || (i.rowIndex as number) < 0 || typeof i.label !== 'string' || i.label.length > 300) return 'bad project item';
++        if (!Array.isArray(i.aspects) || i.aspects.length > VIDEO_ASPECTS.length || !i.aspects.every(isAspect)) return 'bad project item aspects';
++        if (!(i.projectId === null || str(i.projectId, 128)) || !(i.projectUrl === null || (str(i.projectUrl, 2048) && urlSchemeOf(i.projectUrl as string) === 'https'))) return 'bad project item link';
++        if (i.error !== undefined && !(typeof i.error === 'string' && i.error.length <= 300)) return 'bad project item error';
++        if (typeof i.approved !== 'boolean') return 'bad project item approved';
++      }
++      return null;
++    }
+     case 'start-batch': {
+       if (!str(p.masterId, 128) || !isMode(p.mode)) return 'bad masterId or mode';
+       if (!Array.isArray(p.aspectRatios) || p.aspectRatios.length === 0 || p.aspectRatios.length > VIDEO_ASPECTS.length
+@@ -495,6 +548,8 @@
+         for (const [k, v] of entries) if (k.length > 64 || typeof v !== 'string' || v.length > MAX_CELL_LENGTH) return 'row cells must be short strings';
+       }
+       if (p.nameBase !== undefined && !(typeof p.nameBase === 'string' && p.nameBase.length <= 200)) return 'bad nameBase';
++      if (p.renderFirst !== undefined && !(Number.isInteger(p.renderFirst) && (p.renderFirst as number) >= 0 && (p.renderFirst as number) <= MAX_BRIDGE_ROWS)) return 'bad renderFirst';
++      if (p.renderRows !== undefined && !(Array.isArray(p.renderRows) && p.renderRows.length <= MAX_BRIDGE_ROWS && p.renderRows.every((n) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < MAX_BRIDGE_ROWS))) return 'bad renderRows';
+       return null;
+     }
+     case 'capabilities': {
+diff --git a/apps/frontend/src/components/media-tools/designer/bulk-video/videoOptions.ts b/apps/frontend/src/components/media-tools/designer/bulk-video/videoOptions.ts
+--- a/apps/frontend/src/components/media-tools/designer/bulk-video/videoOptions.ts
++++ b/apps/frontend/src/components/media-tools/designer/bulk-video/videoOptions.ts
+@@ -70,6 +70,11 @@
+   aspects: VideoAspect[];
+   masterId: string;
+   mode: FactoryModeId;
++  /**
++   * Render only this many rows now (0 = create the projects only). Needs the host's `render-rows` feature; leave out to render every row.
++   * Ignored when the host cannot approve rows later.
++   */
++  renderFirst?: number;
+ }
+ /** Why the Start button is disabled (empty = ready). */
+ export function videoStartBlockers(i: StartInputs): string[] {
+@@ -89,6 +94,7 @@
+   return {
+     masterId: i.masterId, mode: i.mode, aspectRatios: i.aspects, fieldMap, rows,
+     ...(i.nameBase ? { nameBase: i.nameBase.slice(0, 200) } : {}),
++    ...(i.renderFirst !== undefined && i.caps?.features?.includes('render-rows') ? { renderFirst: Math.max(0, Math.min(Math.floor(i.renderFirst), i.rowCount)) } : {}),
+   };
+ }
+ 

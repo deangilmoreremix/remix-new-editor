@@ -76,6 +76,18 @@ function readSourceDemoId(row: unknown): string | null {
 /** Marks a value the sanitizer drops instead of saving. */
 const DROPPED = Symbol('dropped')
 
+/** The statuses the table's check constraint (`personalization_saved_projects_status_check`) accepts. */
+const SAVED_PROJECT_STATUSES = new Set(['idle', 'generating', 'complete', 'failed', 'error'])
+
+/**
+ * The editor autosaves a project that has no finished video as "draft", which the table does not accept: every save of a restored
+ * project (an edited text layer, a Bulk Create row) was refused with a 500 by the constraint. Anything outside the accepted set is
+ * saved as "idle" (nothing generated yet), the table's own default.
+ */
+export function savedProjectStatus(value: unknown): string {
+  return typeof value === 'string' && SAVED_PROJECT_STATUSES.has(value) ? value : 'idle'
+}
+
 /**
  * Cap long strings before saving. Text is truncated, but a `data:` URL is
  * media: cutting it would save a corrupt image that still looks saved, so
@@ -440,7 +452,7 @@ export async function POST(req: NextRequest) {
         p_generation: generation as never,
         p_output_type: typeof project.outputType === 'string' ? project.outputType : 'prompt',
         p_mode: typeof project.mode === 'string' ? project.mode : null,
-        p_status: typeof project.status === 'string' ? project.status : 'idle',
+        p_status: savedProjectStatus(project.status),
         p_error_message: typeof project.errorMessage === 'string' ? project.errorMessage : null,
       })
 

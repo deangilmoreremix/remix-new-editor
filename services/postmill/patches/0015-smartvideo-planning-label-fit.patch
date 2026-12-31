@@ -1,0 +1,656 @@
+diff --git a/apps/frontend/src/components/launches/repeat-label-fit.spec.ts b/apps/frontend/src/components/launches/repeat-label-fit.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/launches/repeat-label-fit.spec.ts
+@@ -0,0 +1,36 @@
++import { readFileSync } from 'node:fs';
++import { resolve } from 'node:path';
++import { describe, expect, it } from 'vitest';
++
++// SmartVideo patch 0014 (UI parity finding U3): the composer's Repeat label must be upstream's short text so it wraps like upstream's in its
++// 42 px box; the planning-only meaning lives in the accessible name / tooltip keys, which exist in every locale.
++const LOCALES = 'ar de en es fr id it ja ko nl pl pt ru tr vi zh'.split(' ');
++const dir = resolve(__dirname, '../../../../../libraries/react-shared-libraries/src/translation/locales');
++const load = (lng: string): Record<string, string> => JSON.parse(readFileSync(resolve(dir, lng, 'translation.json'), 'utf8'));
++
++describe('Repeat label catalog (patch 0014)', () => {
++  it('English visible labels are upstream\'s short text', () => {
++    const en = load('en');
++    expect(en.repeat_post_every).toBe('Repeat: Never');
++    expect(en.repeat_post_every_label_value).toBe('Repeat: {{interval}}');
++  });
++
++  it('English accessible names start with the visible label and say planning only', () => {
++    const en = load('en');
++    expect(en.repeat_trigger_aria).toBe('Repeat: Never (planning only)');
++    expect(en.repeat_trigger_aria_value).toBe('Repeat: {{interval}} (planning only)');
++    expect(en.repeat_trigger_aria.startsWith(en.repeat_post_every)).toBe(true);
++    expect(en.repeat_interval).toMatch(/planning only/);
++  });
++
++  it.each(LOCALES)('%s carries all four keys and a visible label that does not spell out "planning only"', (lng) => {
++    const c = load(lng);
++    for (const k of ['repeat_post_every', 'repeat_post_every_label_value', 'repeat_trigger_aria', 'repeat_trigger_aria_value']) {
++      expect(typeof c[k], `${lng}.${k}`).toBe('string');
++      expect(c[k].length).toBeGreaterThan(0);
++    }
++    expect(c.repeat_post_every).not.toMatch(/planning only/i);
++    expect(c.repeat_post_every_label_value).toContain('{{interval}}');
++    expect(c.repeat_trigger_aria_value).toContain('{{interval}}');
++  });
++});
+diff --git a/apps/frontend/src/components/launches/repeat.component.spec.tsx b/apps/frontend/src/components/launches/repeat.component.spec.tsx
+--- a/apps/frontend/src/components/launches/repeat.component.spec.tsx
++++ b/apps/frontend/src/components/launches/repeat.component.spec.tsx
+@@ -28,10 +28,10 @@ describe('RepeatComponent copy', () => {
+       <RepeatComponent repeat={null} onChange={vi.fn()} />
+     );
+ 
+-    expect(screen.getByText('Repeat (planning only): Never')).toBeTruthy();
++    expect(screen.getByText('Repeat: Never')).toBeTruthy();
+ 
+     rerender(<RepeatComponent repeat={7} onChange={vi.fn()} />);
+-    expect(screen.getByText('Repeat (planning only): Week')).toBeTruthy();
++    expect(screen.getByText('Repeat: Week')).toBeTruthy();
+     expect(screen.queryByText(/\.\.\./)).toBeNull();
+   });
+ 
+@@ -39,7 +39,7 @@ describe('RepeatComponent copy', () => {
+     const onChange = vi.fn();
+     render(<RepeatComponent repeat={null} onChange={onChange} />);
+ 
+-    fireEvent.click(screen.getByText('Repeat (planning only): Never'));
++    fireEvent.click(screen.getByText('Repeat: Never'));
+     fireEvent.click(screen.getByText('Week'));
+ 
+     expect(onChange).toHaveBeenCalledWith(7);
+@@ -51,7 +51,7 @@ describe('RepeatComponent keyboard operation (KAN-1263)', () => {
+     render(<RepeatComponent repeat={null} onChange={vi.fn()} />);
+ 
+     const trigger = screen.getByRole('button', {
+-      name: 'Repeat (planning only): Never',
++      name: 'Repeat: Never (planning only)',
+     });
+ 
+     expect(trigger.tagName).toBe('BUTTON');
+@@ -64,7 +64,7 @@ describe('RepeatComponent keyboard operation (KAN-1263)', () => {
+     render(<RepeatComponent repeat={null} onChange={vi.fn()} />);
+ 
+     const trigger = screen.getByRole('button', {
+-      name: 'Repeat (planning only): Never',
++      name: 'Repeat: Never (planning only)',
+     });
+     fireEvent.click(trigger);
+ 
+@@ -83,7 +83,7 @@ describe('RepeatComponent keyboard operation (KAN-1263)', () => {
+     render(<RepeatComponent repeat={7} onChange={vi.fn()} />);
+ 
+     const trigger = screen.getByRole('button', {
+-      name: 'Repeat (planning only): Week',
++      name: 'Repeat: Week (planning only)',
+     });
+     fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+ 
+@@ -97,7 +97,7 @@ describe('RepeatComponent keyboard operation (KAN-1263)', () => {
+   it('moves through options with the arrow, Home and End keys', () => {
+     render(<RepeatComponent repeat={null} onChange={vi.fn()} />);
+ 
+-    fireEvent.click(screen.getByRole('button', { name: 'Repeat (planning only): Never' }));
++    fireEvent.click(screen.getByRole('button', { name: 'Repeat: Never (planning only)' }));
+     const menu = screen.getByRole('menu');
+     const options = within(menu).getAllByRole('menuitemradio');
+ 
+@@ -119,7 +119,7 @@ describe('RepeatComponent keyboard operation (KAN-1263)', () => {
+     render(<RepeatComponent repeat={null} onChange={onChange} />);
+ 
+     const trigger = screen.getByRole('button', {
+-      name: 'Repeat (planning only): Never',
++      name: 'Repeat: Never (planning only)',
+     });
+     fireEvent.click(trigger);
+     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Week' }));
+@@ -134,7 +134,7 @@ describe('RepeatComponent keyboard operation (KAN-1263)', () => {
+     render(<RepeatComponent repeat={7} onChange={onChange} />);
+ 
+     const trigger = screen.getByRole('button', {
+-      name: 'Repeat (planning only): Week',
++      name: 'Repeat: Week (planning only)',
+     });
+     fireEvent.click(trigger);
+     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+@@ -150,13 +150,13 @@ describe('RepeatComponent keyboard operation (KAN-1263)', () => {
+       <RepeatComponent repeat={7} onChange={onChange} />
+     );
+ 
+-    fireEvent.click(screen.getByRole('button', { name: 'Repeat (planning only): Week' }));
++    fireEvent.click(screen.getByRole('button', { name: 'Repeat: Week (planning only)' }));
+     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Cancel' }));
+ 
+     expect(onChange).toHaveBeenCalledWith(0);
+ 
+     rerender(<RepeatComponent repeat={0} onChange={onChange} />);
+-    fireEvent.click(screen.getByRole('button', { name: 'Repeat (planning only): Never' }));
++    fireEvent.click(screen.getByRole('button', { name: 'Repeat: Never (planning only)' }));
+ 
+     const cancel = screen.getByRole('menuitemradio', { name: 'Cancel' });
+     expect(cancel.getAttribute('aria-checked')).toBe('true');
+diff --git a/apps/frontend/src/components/launches/repeat.component.tsx b/apps/frontend/src/components/launches/repeat.component.tsx
+--- a/apps/frontend/src/components/launches/repeat.component.tsx
++++ b/apps/frontend/src/components/launches/repeat.component.tsx
+@@ -159,6 +159,14 @@ export const RepeatComponent: FC<{
+     [close, focusOption, list.length]
+   );
+ 
++  // Patch 0014: the visible label is upstream's short "Repeat: Never" (it wraps in the composer bar like upstream); the planning-only meaning
++  // is carried by the accessible name and the tooltip, which start with the visible text (WCAG 2.5.3 label in name).
++  const triggerAriaLabel = repeat
++    ? t('repeat_trigger_aria_value', 'Repeat: {{interval}} (planning only)', {
++        interval: everyLabel || '',
++      })
++    : t('repeat_trigger_aria', 'Repeat: Never (planning only)');
++
+   return (
+     <div
+       ref={ref}
+@@ -173,6 +181,8 @@ export const RepeatComponent: FC<{
+         aria-haspopup="menu"
+         aria-expanded={isOpen}
+         aria-controls={isOpen ? menuId : undefined}
++        aria-label={triggerAriaLabel}
++        title={triggerAriaLabel}
+         onClick={() => setIsOpen((open) => !open)}
+         onKeyDown={(event) => {
+           if (!isOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+@@ -185,10 +195,10 @@ export const RepeatComponent: FC<{
+         <RepeatIcon aria-hidden="true" />
+         <span>
+           {repeat
+-            ? t('repeat_post_every_label_value', 'Repeat (planning only): {{interval}}', {
++            ? t('repeat_post_every_label_value', 'Repeat: {{interval}}', {
+                 interval: everyLabel || '',
+               })
+-            : t('repeat_post_every', 'Repeat (planning only): Never')}
++            : t('repeat_post_every', 'Repeat: Never')}
+         </span>
+         <DropdownArrowIcon rotated={isOpen} aria-hidden="true" />
+       </button>
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+@@ -288,7 +288,7 @@
+   "short_link": "رابط مختصر",
+   "original_link": "الرابط الأصلي",
+   "clicks": "النقرات",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "التكرار: أبدًا",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "استخدم هذه الوسائط",
+@@ -5070,7 +5070,7 @@
+   "delay_comment_by_label": "تم تأخير التعليق بمقدار {{label}}",
+   "post_name_identifier_too_long": "{{name}} ({{identifier}}) المنشور طويل جدًا، يرجى إصلاحه",
+   "stock_import_failed_with_message": "فشل استيراد {{item}}: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "التكرار: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}} (افتراضي)",
+@@ -9534,5 +9534,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+@@ -276,7 +276,7 @@
+   "short_link": "Kurzlink",
+   "original_link": "Originaler Link",
+   "clicks": "Klicks",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "Wiederholen: Nie",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "Diese Media verwenden",
+@@ -5038,7 +5038,7 @@
+   "delay_comment_by_label": "Kommentar um {{label}} verzögert",
+   "post_name_identifier_too_long": "{{name}} ({{identifier}}) Beitrag ist zu lang, bitte korrigieren",
+   "stock_import_failed_with_message": "{{item}} Import fehlgeschlagen: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "Wiederholen: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}} (Standard)",
+@@ -9190,5 +9190,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+@@ -277,7 +277,7 @@
+   "short_link": "Short Link",
+   "original_link": "Original Link",
+   "clicks": "Clicks",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "Repeat: Never",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "Use this media",
+@@ -5055,7 +5055,7 @@
+   "delay_comment_by_label": "Comment delayed by {{label}}",
+   "post_name_identifier_too_long": "{{name}} ({{identifier}}) post is too long, please fix it",
+   "stock_import_failed_with_message": "{{item}} Import failed: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "Repeat: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}} (Default)",
+@@ -9190,5 +9190,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+@@ -279,7 +279,7 @@
+   "short_link": "Enlace corto",
+   "original_link": "Enlace original",
+   "clicks": "Clics",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "Repetir: Nunca",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "Usar este medio",
+@@ -5043,7 +5043,7 @@
+   "delay_comment_by_label": "Comentario retrasado por {{label}}",
+   "post_name_identifier_too_long": "La publicación {{name}} ({{identifier}}) es demasiado larga, corrígela",
+   "stock_import_failed_with_message": "Error al importar {{item}}: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "Repetir: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}} (Predeterminado)",
+@@ -9198,5 +9198,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+@@ -279,7 +279,7 @@
+   "short_link": "Lien court",
+   "original_link": "Lien original",
+   "clicks": "Clics",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "Répéter : Jamais",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "Utiliser ce média",
+@@ -5043,7 +5043,7 @@
+   "delay_comment_by_label": "Commentaire retardé de {{label}}",
+   "post_name_identifier_too_long": "La publication {{name}} ({{identifier}}) est trop longue, corrige-la",
+   "stock_import_failed_with_message": "Échec de l'importation de {{item}} : {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "Répéter : {{interval}}",
+   "filter_applied_label": "{{label}} : {{value}}",
+   "filter_search_label": "{{label}} : \"{{value}}\"",
+   "brand_name_default": "{{name}} (Par défaut)",
+@@ -9198,5 +9198,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+@@ -277,7 +277,7 @@
+   "short_link": "Tautan pendek",
+   "original_link": "Tautan asli",
+   "clicks": "Klik",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "Ulangi: Tidak pernah",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "Gunakan media ini",
+@@ -5038,7 +5038,7 @@
+   "delay_comment_by_label": "Komentar ditunda {{label}}",
+   "post_name_identifier_too_long": "Postingan {{name}} ({{identifier}}) terlalu panjang, harap perbaiki",
+   "stock_import_failed_with_message": "{{item}} Impor gagal: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "Ulangi: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}} (Default)",
+@@ -9190,5 +9190,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+@@ -279,7 +279,7 @@
+   "short_link": "Link breve",
+   "original_link": "Link originale",
+   "clicks": "Click",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "Ripeti: Mai",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "Usa questo media",
+@@ -5043,7 +5043,7 @@
+   "delay_comment_by_label": "Commento ritardato di {{label}}",
+   "post_name_identifier_too_long": "Il post {{name}} ({{identifier}}) è troppo lungo, correggilo",
+   "stock_import_failed_with_message": "Importazione di {{item}} fallita: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "Ripeti: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}} (Predefinito)",
+@@ -9198,5 +9198,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+@@ -276,7 +276,7 @@
+   "short_link": "短縮リンク",
+   "original_link": "元のリンク",
+   "clicks": "クリック数",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "繰り返し: なし",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "このメディアを使用",
+@@ -5038,7 +5038,7 @@
+   "delay_comment_by_label": "コメントを{{label}}遅延",
+   "post_name_identifier_too_long": "{{name}}（{{identifier}}）の投稿が長すぎます。修正してください",
+   "stock_import_failed_with_message": "{{item}}のインポートに失敗しました: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "繰り返し: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}}（デフォルト）",
+@@ -9190,5 +9190,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+@@ -276,7 +276,7 @@
+   "short_link": "단축 링크",
+   "original_link": "원본 링크",
+   "clicks": "클릭수",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "반복: 안 함",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "이 미디어 사용",
+@@ -5038,7 +5038,7 @@
+   "delay_comment_by_label": "댓글이 {{label}} 지연됨",
+   "post_name_identifier_too_long": "{{name}}({{identifier}}) 게시물이 너무 깁니다. 수정해 주세요",
+   "stock_import_failed_with_message": "{{item}} 가져오기 실패: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "반복: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}}(기본값)",
+@@ -9190,5 +9190,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+@@ -277,7 +277,7 @@
+   "short_link": "Korte link",
+   "original_link": "Originele link",
+   "clicks": "Klikken",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "Herhalen: Nooit",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "Deze media gebruiken",
+@@ -5038,7 +5038,7 @@
+   "delay_comment_by_label": "Reactie vertraagd met {{label}}",
+   "post_name_identifier_too_long": "Bericht voor {{name}} ({{identifier}}) is te lang, pas het aan",
+   "stock_import_failed_with_message": "{{item}} importeren mislukt: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "Herhalen: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}} (standaard)",
+@@ -9190,5 +9190,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+@@ -285,7 +285,7 @@
+   "short_link": "Krótki link",
+   "original_link": "Oryginalny link",
+   "clicks": "Kliknięcia",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "Powtarzaj: Nigdy",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "Użyj tego pliku",
+@@ -5056,7 +5056,7 @@
+   "delay_comment_by_label": "Komentarz opóźniony o {{label}}",
+   "post_name_identifier_too_long": "Post {{name}} ({{identifier}}) jest za długi, popraw go",
+   "stock_import_failed_with_message": "{{item}} Import nie powiódł się: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "Powtarzaj: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: „{{value}}”",
+   "brand_name_default": "{{name}} (domyślna)",
+@@ -9370,5 +9370,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+@@ -279,7 +279,7 @@
+   "short_link": "Link curto",
+   "original_link": "Link original",
+   "clicks": "Cliques",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "Repetir: Nunca",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "Usar esta mídia",
+@@ -5043,7 +5043,7 @@
+   "delay_comment_by_label": "Comentário atrasado em {{label}}",
+   "post_name_identifier_too_long": "A publicação {{name}} ({{identifier}}) está muito longa, corrija",
+   "stock_import_failed_with_message": "Falha ao importar {{item}}: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "Repetir: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}} (Padrão)",
+@@ -9198,5 +9198,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+@@ -282,7 +282,7 @@
+   "short_link": "Короткая ссылка",
+   "original_link": "Оригинальная ссылка",
+   "clicks": "Клики",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "Повтор: Никогда",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "Использовать этот медиафайл",
+@@ -5054,7 +5054,7 @@
+   "delay_comment_by_label": "Комментарий отложен на {{label}}",
+   "post_name_identifier_too_long": "Пост {{name}} ({{identifier}}) слишком длинный, исправьте его",
+   "stock_import_failed_with_message": "Не удалось импортировать {{item}}: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "Повтор: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: «{{value}}»",
+   "brand_name_default": "{{name}} (По умолчанию)",
+@@ -9362,5 +9362,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+@@ -276,7 +276,7 @@
+   "short_link": "Kısa Link",
+   "original_link": "Orijinal Link",
+   "clicks": "Tıklamalar",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "Tekrar: Hiçbir zaman",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "Bu medyayı kullan",
+@@ -5038,7 +5038,7 @@
+   "delay_comment_by_label": "Yorum {{label}} geciktirildi",
+   "post_name_identifier_too_long": "{{name}} ({{identifier}}) gönderisi çok uzun, lütfen düzelt",
+   "stock_import_failed_with_message": "{{item}} içe aktarılamadı: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "Tekrar: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}} (Varsayılan)",
+@@ -9190,5 +9190,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+@@ -276,7 +276,7 @@
+   "short_link": "Liên kết rút gọn",
+   "original_link": "Liên kết gốc",
+   "clicks": "Lượt nhấp",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "Lặp lại: Không bao giờ",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "Sử dụng phương tiện này",
+@@ -5038,7 +5038,7 @@
+   "delay_comment_by_label": "Bình luận bị trì hoãn {{label}}",
+   "post_name_identifier_too_long": "Bài đăng {{name}} ({{identifier}}) quá dài, vui lòng sửa",
+   "stock_import_failed_with_message": "Nhập {{item}} thất bại: {{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "Lặp lại: {{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}} (Mặc định)",
+@@ -9190,5 +9190,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+@@ -276,7 +276,7 @@
+   "short_link": "短链接",
+   "original_link": "原始链接",
+   "clicks": "点击量",
+-  "repeat_post_every": "Repeat (planning only): Never",
++  "repeat_post_every": "重复：从不",
+   "repeat": "Repeat (planning only)",
+   "repeat_interval": "Repeat interval (planning only)",
+   "use_this_media": "使用此媒体",
+@@ -5038,7 +5038,7 @@
+   "delay_comment_by_label": "评论延迟 {{label}}",
+   "post_name_identifier_too_long": "{{name}}（{{identifier}}）帖子太长，请修改",
+   "stock_import_failed_with_message": "{{item}} 导入失败：{{message}}",
+-  "repeat_post_every_label_value": "Repeat (planning only): {{interval}}",
++  "repeat_post_every_label_value": "重复：{{interval}}",
+   "filter_applied_label": "{{label}}: {{value}}",
+   "filter_search_label": "{{label}}: \"{{value}}\"",
+   "brand_name_default": "{{name}}（默认）",
+@@ -9190,5 +9190,7 @@
+   "smartvideo_sso_retry": "Try again",
+   "smartvideo_sso_signing_in": "Signing you in…",
+   "smartvideo_sso_start_failed": "Could not start the sign-in. Please try again.",
+-  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
++  "smartvideo_sso_stopped": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again.",
++  "repeat_trigger_aria": "Repeat: Never (planning only)",
++  "repeat_trigger_aria_value": "Repeat: {{interval}} (planning only)"
+ }

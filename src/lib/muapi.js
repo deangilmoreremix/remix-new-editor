@@ -1920,7 +1920,9 @@ export class MuapiClient {
 
             const data = await response.json();
             if (data && data.error) {
-                throw new Error(`Social API error: ${data.error}${data.details ? ` — ${data.details}` : ''}`);
+                // The parsed answer rides on the error so a caller that polls can tell a finished-and-failed prediction (status `failed` or
+                // `error` with an `error` text) from a transient fault, instead of re-polling a failure for minutes.
+                throw Object.assign(new Error(`Social API error: ${data.error}${data.details ? ` — ${data.details}` : ''}`), { data });
             }
 
             // NEW: Validate output integrity for passthrough responses

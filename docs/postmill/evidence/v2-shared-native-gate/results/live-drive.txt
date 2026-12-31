@@ -1,0 +1,97 @@
+--- registry / Add Channel
+PASS Add Channel API returns exactly the table's enabled native providers :: ["akkoma","bluesky","friendica","gotosocial","mastodon","telegram"]
+PASS no MuAPI platform and no pending/blocked/unsupported provider is offered
+PASS catalog entry carries the shared capability description (native-approved, instance hostname) :: {"id":"mastodon","label":"Mastodon","publishRoute":"native-approved","authentication":"direct","credential":"instance hostname (automatic app registration)","needsDeveloperApp":false,"connectable":tru
+--- hostile instance URLs never reach the instance
+PASS refused: https://127.0.0.1 :: 400 {"message":"Instance URL must be a public server name, not an IP address","error":"Bad Req
+PASS refused: https://localhost :: 400 {"message":"Instance URL must be a full public server name (for example mastodon.social)",
+PASS refused: https://user:pw@mastodon.example :: 400 {"message":"Instance URL must not embed credentials","error":"Bad Request","statusCode":40
+PASS refused: https://[::1] :: 400 {"message":"Instance URL must be a public server name, not an IP address","error":"Bad Req
+PASS refused: https://0x7f.1 :: 400 {"message":"Instance URL must be a public server name, not an IP address","error":"Bad Req
+PASS refused: https://2130706433 :: 400 {"message":"Instance URL must be a public server name, not an IP address","error":"Bad Req
+PASS refused: https://[::ffff:7f00:1] :: 400 {"message":"Instance URL must be a public server name, not an IP address","error":"Bad Req
+PASS refused: https://mastodon.example:8443 :: 400 {"message":"Instance URL must use the default https port (443)","error":"Bad Request","sta
+PASS refused: http://mastodon.example :: 400 {"message":"Instance URL must use https","error":"Bad Request","statusCode":400}
+PASS refused: https://mastodon.example/path :: 400 {"message":"Instance URL must be a bare server host (no path, query, or fragment)","error"
+PASS refused: https://169.254.169.254 :: 400 {"message":"Instance URL must be a public server name, not an IP address","error":"Bad Req
+PASS refused: https://intranet.local :: 400 {"message":"Instance URL must be a public server name","error":"Bad Request","statusCode":
+PASS the fake instance saw none of those
+--- connect (automatic app registration, no developer app)
+PASS org A connects through the existing flow (app registered on the instance, token exchanged) :: 200 201 {"id":"cmy1e7gfj000d7dwi0y9ehwcx","internalId":"109","organizationId":"02eccc70-b7f6-453c-9c74-2c48a7c52b16","name":"Tester","picture":"https://cdn.example.test
+PASS the fake saw POST /api/v1/apps, POST /oauth/token and GET verify_credentials :: POST /api/v1/apps, POST /oauth/token, GET /api/v1/accounts/verify_credentials
+PASS no connect response contains the access token or the client secret
+PASS Mastodon channel row exists for org A :: cmy1e7gfj000d7dwi0y9ehwcx
+PASS access token and client secret are stored encrypted (not plaintext in any column)
+PASS the instance binding is stored (encrypted) on the row
+PASS org B connects the same instance as its OWN row (org-scoped credentials) :: 201
+PASS org A and org B have different rows with different encrypted tokens
+--- channel list / sync never expose credentials
+PASS integrations/list shows the channel with the capability description and no credential :: 1207 bytes
+PASS the list row carries connection status and native-approved route :: {"id":"mastodon","label":"Mastodon","publishRoute":"native-approved","authentication":"direct","credential":"instance hostname (automatic app registration)","needsDeveloperApp":false,"connectable":tru
+PASS org B does not see org A's channel
+PASS channels/sync never returns a credential :: 400
+--- route authorization
+PASS creating a post for the channel stores a planning row; nothing sent :: create 201 post cmy1e7guw000o7dwiox1m26fc
+PASS no session: 401 :: 401
+PASS owner without approval: 403 approval_missing :: 403 {"statusCode":403,"code":"approval_missing","message":"Publishing needs an explicit Publish Now appr
+PASS preview: server-built content and hash, no credential, names the provider :: {"postId":"cmy1e7guw000o7dwiox1m26fc","content":{"v":1,"tenantId":"user_t2_A_my1e76co","organizationId":"02eccc70-b7f6-453c-9c74-2c48a7c52b16","provider":"mastodon","integrationId":"cmy1e7gfj000d7dwi0y9ehwcx","postId":"c
+PASS another organization cannot publish it (404/403) :: 404
+PASS wrong content hash: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it was approv
+PASS wrong organization in the approval: 403 :: 403 {"statusCode":403,"code":"approval_wrong_organization","message":"The approval is for a different or
+PASS approval granted to another person: 403 :: 403 {"statusCode":403,"code":"approval_wrong_user","message":"The approval was granted to a different pe
+PASS expired approval: 403 approval_expired :: 403 {"statusCode":403,"code":"approval_expired","message":"The approval has expired. Confirm Publish Now
+PASS approval for another provider (bluesky): 403 :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"The approval is for a different channe
+PASS approval for another account (org B's row): 403 :: 403 {"statusCode":403,"code":"approval_wrong_account","message":"The approval is for a different connect
+PASS approval for another post: 403 :: 403 {"statusCode":403,"code":"approval_wrong_post","message":"The approval is for a different post."}
+PASS forged signature: 403 :: 403 {"statusCode":403,"code":"approval_signature_invalid","message":"The approval signature is not valid
+PASS nothing reached the fake instance so far
+--- tampering after approval
+PASS tampered text after approval: 403 approval_content_mismatch :: 403 {"statusCode":403,"code":"approval_content_mismatch","message":"The post changed after it was approv
+PASS still nothing sent
+--- valid approval: exactly one status
+PASS valid approval: 200 published :: 200 {"published":true,"recovered":false,"postId":"cmy1e7guw000o7dwiox1m26fc","releaseURL":"http://127.0.0.1:8811/statuses/1001"}
+PASS the fake instance received exactly ONE status :: ["/api/v1/statuses"]
+PASS ...with the approved text and the Bearer token of this channel :: {"url":"/api/v1/statuses","auth":"Bearer FAKE_AC","body":"------postmillform2231ce05ad4503e27327274a\r\nContent-Disposition: form-data; name=\"status\"\r\n\r\nHello fediverse one\r\n------postmillform2231ce05ad4503e27327
+PASS post PUBLISHED with a release id; no credential in the response
+PASS reused approval: refused and nothing more sent :: 409 {"statusCode":409,"code":"already_published","message":"This post is already published."}
+PASS a second use of a used approval is refused (single use, 4xx not 5xx) :: 409
+PASS org B publishes through its own row with its own approval (one more status) :: 200 {"published":true,"recovered":false,"postId":"cmy1e7hur001t7dwiusfki34p","releaseURL":"http://127.0.0.1:8811/statuses/10
+--- comment / reply / like / delete are not reachable without the gate
+PASS the approved-reply route is not offered for Mastodon (4xx) :: 403 {"statusCode":403,"code":"approval_wrong_provider","message":"Replies to this channel are not sent through this route."}
+PASS ordinary reply route: refused, nothing sent :: 403 {"code":"native_reply_needs_approval","message":"Replies on this channel need your approval in SmartVideo before they ar
+PASS ordinary add-comment route: refused, nothing sent :: 403 {"code":"native_reply_needs_approval","message":"Adding a comment to a Telegram post is not available. Reply to a single
+PASS like: refused with 403 native_like_unavailable, nothing sent :: 403 {"code":"native_like_unavailable","message":"Liking comments on this channel is not available: every outward action need
+PASS none of those routes sent a status, favourite or delete to the instance :: 9 -> 9
+PASS capabilities: canDelete false, Mastodon unsupported :: {"group":"1c6b3931-ec8b-4110-8960-b2369d34969d","canDelete":false,"releaseCount":1,"channels":[{"integrationId":"cmy1e7gfj000d7dwi0y9ehwcx","providerIdentifier":"mastodon","providerVersion":"v1","chan
+PASS remote delete refused: 409 REMOTE_DELETE_UNSUPPORTED :: 409 {"code":"REMOTE_DELETE_UNSUPPORTED","channels":[{"integrationId":"cmy1e7gfj000d7dwi0y9ehwcx","providerIdentifier":"mastodon","providerVersio
+PASS no DELETE reached the instance
+--- schedule / autopost / repeat never send
+PASS now / future / past / repeat rows are planning only: nothing sent after 6 s :: 3 -> 3
+PASS those rows are not published :: QUEUE|2
+--- other providers of the family share the gate (registered, same refusals)
+PASS bluesky: the connect route exists (registered) and the hostile hostname is refused where it takes one :: 200
+PASS telegram: the connect route exists (registered) and the hostile hostname is refused where it takes one :: 200
+PASS mastodon: the connect route exists (registered) and the hostile hostname is refused where it takes one :: 400
+PASS gotosocial: the connect route exists (registered) and the hostile hostname is refused where it takes one :: 400
+PASS akkoma: the connect route exists (registered) and the hostile hostname is refused where it takes one :: 400
+PASS friendica: the connect route exists (registered) and the hostile hostname is refused where it takes one :: 400
+PASS misskey: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS sharkey: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS pixelfed: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS wordpress: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS matrix: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS discourse: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS devto: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS hashnode: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS medium: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS line: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS peertube: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS lemmy: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS nostr: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS skool: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS x: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS youtube: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+PASS discord: not registered (no connect route) :: 400 {"message":"Integration not allowed","error":"Bad Request","
+--- logs
+PASS server log contains no access token, client secret, authorization code or JWT
+ALL LIVE CHECKS PASSED (85/85)

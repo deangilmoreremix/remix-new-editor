@@ -1,0 +1,421 @@
+{
+  "arrive": {
+    "ada first time (iframe)": {
+      "app": "smartvid",
+      "user": "ada",
+      "mode": "iframe",
+      "clicks": 0,
+      "popups": [],
+      "frameUrls": [
+        "https://app.smartvid.test:6602/social?mode=iframe",
+        "about:blank",
+        "https://social.smartvid.test:6601/auth",
+        "https://social.smartvid.test:6601/auth",
+        "https://social.smartvid.test:6601/auth?code=<code>&state=<state>&provider=GENERIC",
+        "https://social.smartvid.test:6601/auth?code=<code>&state=<state>&provider=GENERIC",
+        "https://social.smartvid.test:6601/dashboard",
+        "https://social.smartvid.test:6601/dashboard"
+      ],
+      "seen": {
+        "signInButton": false,
+        "companyField": false,
+        "passwordOrEmailInput": false,
+        "setupWizard": false,
+        "anyInput": false
+      },
+      "finalPath": "/dashboard",
+      "functionStatus": "200",
+      "functionLine": "postmill-session -> 200 url",
+      "elapsedMs": 892
+    },
+    "cookies on Postmill origin": [
+      {
+        "name": "ss_brand",
+        "httpOnly": false,
+        "secure": true,
+        "sameSite": "Lax",
+        "path": "/",
+        "domain": "social.smartvid.test",
+        "ttlHours": 8760
+      },
+      {
+        "name": "auth",
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "None",
+        "path": "/",
+        "domain": ".smartvid.test",
+        "ttlHours": 8760
+      },
+      {
+        "name": "refresh_token",
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "None",
+        "path": "/",
+        "domain": ".smartvid.test",
+        "ttlHours": 720
+      },
+      {
+        "name": "csrf_token",
+        "httpOnly": false,
+        "secure": true,
+        "sameSite": "None",
+        "path": "/",
+        "domain": ".smartvid.test",
+        "ttlHours": 720
+      },
+      {
+        "name": "i18next",
+        "httpOnly": false,
+        "secure": false,
+        "sameSite": "Lax",
+        "path": "/",
+        "domain": "social.smartvid.test",
+        "ttlHours": 8760
+      }
+    ],
+    "users after ada": "parity@example.invalid|LOCAL||f|t|f|parity-org|t\nada@smartvid.sso.smartvid.app|GENERIC|smartvid:ada|t|t|f|SmartVideo AI workspace|t\nbo@go.sso.smartvid.app|GENERIC|go:bo|t|t|f|SmartVideo GO AI workspace|t",
+    "role of ada in own org": "owner",
+    "session of ada (hours until expiry, revoked)": "8.00|f",
+    "/user/self": {
+      "status": 200,
+      "setupCompleted": true,
+      "email": "ada@smartvid.sso.smartvid.app"
+    },
+    "ada returning": {
+      "functionStatus": "200",
+      "finalPath": "/dashboard",
+      "elapsedMs": 888,
+      "anyInput": false,
+      "setupWizard": false
+    },
+    "ada user rows": "1",
+    "bo smartvid": {
+      "status": "200",
+      "path": "/dashboard"
+    },
+    "bo go": {
+      "status": "200",
+      "path": "/dashboard"
+    },
+    "separate accounts, same real e-mail": "go:bo|bo@go.sso.smartvid.app|t|SmartVideo GO AI workspace\nsmartvid:ada|ada@smartvid.sso.smartvid.app|t|SmartVideo AI workspace\nsmartvid:bo|bo@smartvid.sso.smartvid.app|t|SmartVideo AI workspace",
+    "org of go:bo differs from smartvid:bo": "2",
+    "direct visit": {
+      "url": "https://social.smartvid.test:6601/sso/authorize?client_id=postmill-597902ab0f59&scope=openid+profile+email&response_type=code&state=<state>&redirect_uri=https%3A%2F%2Fsocial.smartvid.test%3A6601%2Fsettings",
+      "authorizeResponses": [
+        {
+          "status": 401,
+          "ct": "text/html; charset=utf-8",
+          "cache": "no-store"
+        }
+      ],
+      "inputs": 0,
+      "h1": "Open Social from SmartVideo",
+      "links": [
+        "https://app.smartvid.test:6602/",
+        "https://go.smartvid.test:6603/"
+      ]
+    },
+    "top-level arrival": {
+      "status": null,
+      "finalPath": null,
+      "anyInput": false,
+      "url": "https://social.smartvid.test:6601/dashboard"
+    }
+  },
+  "native": {
+    "backend routes (status as seen through the edge)": [
+      {
+        "route": "POST /api/auth/register",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/login",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/forgot",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/forgot-return",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/activate",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/verify-email",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/resend-activation",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/native/v1/oauth/GENERIC/exists",
+        "status": 404
+      },
+      {
+        "route": "GET /api/auth/oauth-mobile-callback",
+        "status": 404
+      },
+      {
+        "route": "GET /api/auth/oauth/GITHUB",
+        "status": 404
+      },
+      {
+        "route": "GET /api/auth/oauth/GOOGLE",
+        "status": 404
+      },
+      {
+        "route": "GET /api/auth/oauth/LOCAL",
+        "status": 404
+      },
+      {
+        "route": "POST /api/auth/oauth/GITHUB/exists",
+        "status": 404
+      },
+      {
+        "route": "GET /api/auth/oauth/GENERIC",
+        "status": 200
+      },
+      {
+        "route": "GET /api/auth/can-register",
+        "status": 200
+      },
+      {
+        "route": "POST /api/auth/refresh",
+        "status": 401
+      }
+    ],
+    "frontend pages": [
+      {
+        "page": "/auth/register",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/forgot",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/forgot/abc",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/activate/abc",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/verify-email/abc",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/native/login",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/native/register",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      },
+      {
+        "page": "/auth/callback/apple",
+        "rawFetch": 307,
+        "location": "/auth/login",
+        "landed": "/sso/authorize"
+      }
+    ],
+    "/auth/login content": {
+      "inputs": 0,
+      "url": "https://social.smartvid.test:6601/sso/authorize?client_id=postmill-597902ab0f59&scope=openid+profile+email&response_type=code&state=<state>&redirect_uri=https%3A%2F%2Fsocial.smartvid.test%3A6601%2Fsettings"
+    }
+  },
+  "assertions": {
+    "valid (control)": {
+      "status": 302,
+      "reason": null,
+      "setCookie": true
+    },
+    "replay: first use": {
+      "status": 302,
+      "reason": null,
+      "setCookie": true
+    },
+    "replay: second use": {
+      "status": 401,
+      "reason": "replayed",
+      "setCookie": false
+    },
+    "expired (exp in the past)": {
+      "status": 401,
+      "reason": "expired",
+      "setCookie": false
+    },
+    "ttl too long (3600 s)": {
+      "status": 401,
+      "reason": "ttl-too-long",
+      "setCookie": false
+    },
+    "wrong audience": {
+      "status": 401,
+      "reason": "bad-audience",
+      "setCookie": false
+    },
+    "signed with another app key (go key claiming smartvid)": {
+      "status": 401,
+      "reason": "bad-signature",
+      "setCookie": false
+    },
+    "signed with an unregistered key": {
+      "status": 401,
+      "reason": "bad-signature",
+      "setCookie": false
+    },
+    "unknown issuer": {
+      "status": 401,
+      "reason": "unknown-app",
+      "setCookie": false
+    },
+    "no entitlement claim": {
+      "status": 401,
+      "reason": "not-entitled",
+      "setCookie": false
+    },
+    "no jti": {
+      "status": 401,
+      "reason": "no-jti",
+      "setCookie": false
+    },
+    "alg none": {
+      "status": 401,
+      "reason": "bad-alg",
+      "setCookie": false
+    },
+    "tampered payload (sub changed after signing)": {
+      "status": 401,
+      "reason": "bad-signature",
+      "setCookie": false
+    },
+    "prototype-key issuer": {
+      "status": 401,
+      "reason": "unknown-app",
+      "setCookie": false
+    },
+    "garbage": {
+      "status": 401,
+      "reason": "malformed",
+      "setCookie": false
+    },
+    "host: unpaid customer": {
+      "postmillSessionStatus": "403",
+      "line": "postmill-session -> 403 not_entitled",
+      "iframes": [
+        ""
+      ]
+    },
+    "host: unverified e-mail": {
+      "postmillSessionStatus": "403",
+      "line": "postmill-session -> 403 email_not_verified",
+      "iframes": [
+        ""
+      ]
+    },
+    "host: not signed in": {
+      "postmillSessionStatus": "401",
+      "line": "postmill-session -> 401 not_signed_in",
+      "iframes": [
+        ""
+      ]
+    },
+    "Postmill users created by rejected/unpaid attempts": "0",
+    "valid control created exactly the forge_ok user": "",
+    "authorize with a wrong client id": 400
+  },
+  "logout": {
+    "arrived": {
+      "path": "/dashboard"
+    },
+    "refresh status / session expiry unchanged by API calls and a refresh": {
+      "refresh": 200,
+      "before": "2026-12-23 08:24:09.46",
+      "after": "2026-12-23 08:24:09.46",
+      "unchanged": true
+    },
+    "logout driven by": "driven through the UI",
+    "after logout: frame url": "https://social.smartvid.test:6601/sso/logout",
+    "after logout: frame text": "You are signed out of Social\n\nYour Social session has ended. It opens from inside your SmartVideo account, so your existing sign-in is used.\n\nOpen it from the app you use:\n\nSmartVideo AI\nSmartVideo GO AI",
+    "after logout: frame link": [
+      {
+        "href": "https://app.smartvid.test:6602/",
+        "target": "_top"
+      },
+      {
+        "href": "https://go.smartvid.test:6603/",
+        "target": "_top"
+      }
+    ],
+    "sessions of ada (revoked?)": "4|0",
+    "cookies left on Postmill origin": [
+      "ss_brand",
+      "i18next",
+      "csrf_token"
+    ],
+    "after clicking the link: top window url": "https://app.smartvid.test:6602/",
+    "replay of the old auth + refresh cookies after logout": {
+      "self": 401,
+      "refresh": 401,
+      "selfWithAuthHeader": 401
+    },
+    "visiting /auth/login after logout (fresh context) ends at": {
+      "url": "https://social.smartvid.test:6601/sso/authorize?client_id=postmill-597902ab0f59&scope=openid+profile+email&response_type=code&state=<state>&redirect_uri=https%3A%2F%2Fsocial.smartvid.test%3A6601%2Fsettings",
+      "h1": "Open Social from SmartVideo"
+    },
+    "top-level /auth/logout lands on": "https://go.smartvid.test:6603/",
+    "expired session (stored expiry moved to the past): /user/self and /auth/refresh": {
+      "self": 401,
+      "refresh": 401
+    },
+    "expired session: reopening /dashboard top-level ends at": {
+      "url": "https://social.smartvid.test:6601/dashboard",
+      "h1": "Working late, Ada?",
+      "dashboardVisible": 0
+    },
+    "expired session: responses seen by the reopened page": [
+      "302 https://social.smartvid.test:6601/sso/authorize",
+      "200 https://social.smartvid.test:6601/api/user/self"
+    ],
+    "sv_sso cookie present before clearing (path /sso)": true,
+    "expired session AND broker cookie gone: ends at": {
+      "url": "https://app.smartvid.test:6602/",
+      "responses": [
+        "401 https://social.smartvid.test:6601/api/user/self",
+        "302 https://social.smartvid.test:6601/sso/logout"
+      ]
+    },
+    "fresh handoff after expiry": {
+      "path": "/dashboard"
+    }
+  },
+  "api": {
+    "public API with the org key / with a wrong key": {
+      "withKey": 200,
+      "wrongKey": 401
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+ "patched-apps_backend": {
+  "numTotalTestSuites": 782,
+  "numPassedTestSuites": 782,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 2759,
+  "numPassedTests": 2759,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0
+ },
+ "patched-apps_commands": {
+  "numTotalTestSuites": 20,
+  "numPassedTestSuites": 20,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 51,
+  "numPassedTests": 51,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0
+ },
+ "patched-apps_sdk": {
+  "numTotalTestSuites": 4,
+  "numPassedTestSuites": 4,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 28,
+  "numPassedTests": 28,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0
+ },
+ "patched-libraries_helpers": {
+  "numTotalTestSuites": 83,
+  "numPassedTestSuites": 83,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 483,
+  "numPassedTests": 483,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0
+ },
+ "patched-libraries_nestjs-libraries": {
+  "numTotalTestSuites": 3049,
+  "numPassedTestSuites": 3047,
+  "numFailedTestSuites": 2,
+  "numTotalTests": 13695,
+  "numPassedTests": 13656,
+  "numFailedTests": 2,
+  "numPendingTests": 37,
+  "numTodoTests": 0
+ },
+ "patched-libraries_providers": {
+  "numTotalTestSuites": 1589,
+  "numPassedTestSuites": 1589,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 5578,
+  "numPassedTests": 5568,
+  "numFailedTests": 0,
+  "numPendingTests": 10,
+  "numTodoTests": 0
+ },
+ "upstream-apps_backend": {
+  "numTotalTestSuites": 764,
+  "numPassedTestSuites": 764,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 2687,
+  "numPassedTests": 2687,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0
+ },
+ "upstream-apps_commands": {
+  "numTotalTestSuites": 20,
+  "numPassedTestSuites": 20,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 51,
+  "numPassedTests": 51,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0
+ },
+ "upstream-apps_sdk": {
+  "numTotalTestSuites": 4,
+  "numPassedTestSuites": 4,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 28,
+  "numPassedTests": 28,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0
+ },
+ "upstream-libraries_helpers": {
+  "numTotalTestSuites": 83,
+  "numPassedTestSuites": 83,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 483,
+  "numPassedTests": 483,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0
+ },
+ "upstream-libraries_nestjs-libraries": {
+  "numTotalTestSuites": 3015,
+  "numPassedTestSuites": 3013,
+  "numFailedTestSuites": 2,
+  "numTotalTests": 13533,
+  "numPassedTests": 13519,
+  "numFailedTests": 2,
+  "numPendingTests": 12,
+  "numTodoTests": 0
+ },
+ "upstream-libraries_providers": {
+  "numTotalTestSuites": 1574,
+  "numPassedTestSuites": 1574,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 5466,
+  "numPassedTests": 5456,
+  "numFailedTests": 0,
+  "numPendingTests": 10,
+  "numTodoTests": 0
+ }
+}

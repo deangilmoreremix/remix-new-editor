@@ -1,0 +1,1081 @@
+# 0131: PORT-FIX-09 part B. Upstream composer and data-integrity bug fixes, ported WITHOUT upgrading the vendored v2.0.0 snapshot.
+# Each fix below was read against the post-0121 tree first (the pre-fix code is present), then ported by hand from the upstream
+# postmill-app history after 28dbf3bc (sha in parentheses; the full table is docs/postmill/PUBLISHING_ARCHITECTURE.md section 22).
+#  1. Calendar day view: a daily posting slot is kept on the shown day and a repeated DST fall-back hour keeps the occurrence the stored
+#     UTC minute means (6b4398ce2 day-view hunk, f5e48b442). Before: rows west of UTC read "-6:00 AM" and sorted out of order.
+#  2. Dialog focus trap: Tab from the focused dialog container, and in a dialog with no focusable control, stays inside it
+#     (25469dd18, e32462991, c4897d824).
+#  3. Earlier-posts picker (canonical link): the dialog really renders (a `!a || (b && ...)` precedence slip rendered `true`), closing it
+#     no longer wipes the saved canonical value (c64a28cec), the list is cached per requested date (4626cdedb), a response that is not a
+#     list is treated as an error and not iterated (09e93c8a6), and the trigger is a named button, with dialog semantics, Escape and
+#     backdrop cancel (f41fc6425, 5c1ce7740). One new key, select_post, in all 16 catalogs (English text in the other 15).
+#  4. Composer group edit: a sibling channel with no settings of its own no longer inherits the settings of the channel the group was
+#     opened from (0470a3547, 610d6338e).
+#  5. Post details: the "Post not found" state has a Close button (the modal chrome's close is hidden there) (6b4398ce2 hunk).
+# Not ported (documented, with reasons, in PUBLISHING_ARCHITECTURE.md section 22): the dirty-state chain KAN-2843..2895, stacked composer
+# sessions (855d4cfef), the media queue artifact feature and its hourly purge job, Template Store retention, leave-organization removal,
+# the avatar privacy fix (already in patch 0130) and every dependency change.
+# Generated against the tree after patches 0001..0130; apply with the rest through services/postmill/apply-patches.sh (-p1 -F0).
+diff -ruN a/apps/frontend/src/components/composer/composer.spec.tsx b/apps/frontend/src/components/composer/composer.spec.tsx
+--- a/apps/frontend/src/components/composer/composer.spec.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/composer/composer.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -359,6 +359,48 @@
+     expect(useLaunchStore.getState().current).toBe(secondChannel.id);
+   });
+ 
++  it('does not copy the opened channel settings to a null-settings sibling', async () => {
++    const groupData = {
++      group: 'group-1',
++      integration: channel.id,
++      settings: { post_type: 'story' },
++      posts: [
++        {
++          ...existingData.posts[0],
++          integration: { id: channel.id },
++          settings: JSON.stringify({ post_type: 'story' }),
++        },
++        {
++          ...existingData.posts[0],
++          id: 'post-2',
++          integration: { id: secondChannel.id },
++          settings: null,
++        },
++      ],
++    };
++    render(
++      <ExistingDataContextProvider value={groupData as any}>
++        <Composer
++          allIntegrations={[channel, secondChannel] as any}
++          integrations={[channel, secondChannel] as any}
++        />
++      </ExistingDataContextProvider>
++    );
++
++    await waitFor(() =>
++      expect(useLaunchStore.getState().selectedIntegrations).toHaveLength(2)
++    );
++    expect(
++      useLaunchStore.getState().selectedIntegrations.map((selected) => ({
++        id: selected.integration.id,
++        settings: selected.settings,
++      }))
++    ).toEqual([
++      { id: channel.id, settings: { post_type: 'story' } },
++      { id: secondChannel.id, settings: {} },
++    ]);
++  });
++
+   it('seeds a flat thread for one channel without clearing the channel', async () => {
+     const flatThread = {
+       group: 'group-1',
+diff -ruN a/apps/frontend/src/components/composer/composer.tsx b/apps/frontend/src/components/composer/composer.tsx
+--- a/apps/frontend/src/components/composer/composer.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/composer/composer.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -224,6 +224,10 @@
+       !(props.integrations || []).some(
+         (integration) => integration.id === existingData.integration
+       );
++    const settingsSourceIntegrationId =
++      (existingData.posts?.[0] as { integration?: { id?: string } } | undefined)?.integration?.id ||
++      existingData.posts?.[0]?.integrationId ||
++      existingData.integration;
+     const loadedChannels = isDisconnectedRecovery
+       ? []
+       : groupPostsByChannel(existingData.posts || []).filter(
+@@ -239,9 +243,16 @@
+         if (!integration) {
+           continue;
+         }
++        // `existingData.settings` belong to the channel the group was opened
++        // from; a sibling with no settings of its own must not inherit them.
+         addOrRemoveSelectedIntegration(
+           integration,
+-          parsePostSettings(root.settings, existingData.settings)
++          parsePostSettings(
++            root.settings,
++            integrationId === settingsSourceIntegrationId
++              ? existingData.settings
++              : {}
++          )
+         );
+         addInternalValue(0, integrationId, thread.map(toInternalValue));
+       }
+diff -ruN a/apps/frontend/src/components/launches/calendar/day.view.posting-slots.spec.tsx b/apps/frontend/src/components/launches/calendar/day.view.posting-slots.spec.tsx
+--- a/apps/frontend/src/components/launches/calendar/day.view.posting-slots.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/calendar/day.view.posting-slots.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,83 @@
++import React from 'react';
++import { render } from '@testing-library/react';
++import dayjs from 'dayjs';
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++
++// Default posting slots are minutes after UTC midnight (02:00, 06:40, 11:40 UTC).
++// West of UTC the first two fall on the previous calendar day as instants.
++const calendar: any = {
++  startDate: '2026-12-21',
++  timezone: 'America/Los_Angeles',
++  userTimezone: 'America/Los_Angeles',
++  integrations: [
++    {
++      id: 'channel-1',
++      name: 'Channel',
++      identifier: 'bluesky',
++      picture: '',
++      time: [{ time: 120 }, { time: 400 }, { time: 700 }],
++    },
++  ],
++  posts: [],
++};
++
++vi.mock('./context', () => ({
++  CalendarContext: { Provider: ({ children }: any) => children },
++  useCalendar: () => calendar,
++}));
++
++vi.mock('./grid', () => ({
++  CalendarColumn: ({ getDate }: { getDate: any }) => (
++    <div data-testid="calendar-column">{getDate.toISOString()}</div>
++  ),
++}));
++
++// Keep the day off "today" so DayView does not add its synthetic now row.
++vi.mock('./now-line', () => ({
++  NowLine: (): null => null,
++  useCurrentMinute: () => dayjs('2027-02-01T12:00:00.000Z'),
++}));
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string) => fallback,
++}));
++
++import { DayView } from './day.view';
++
++describe('DayView posting slots', () => {
++  beforeEach(() => {
++    window.localStorage.setItem('isUS', 'US');
++  });
++
++  it('places every daily slot on the shown day, in time order', () => {
++    const { container, getAllByTestId } = render(<DayView />);
++
++    // 02:00, 06:40 and 11:40 UTC are 6:00 PM, 10:40 PM and 3:40 AM in Los Angeles.
++    const labels = [...container.querySelectorAll('.text-center span')].map((el) => el.textContent);
++    expect(labels).toEqual(['03:40 AM', '6:00 PM', '10:40 PM']);
++    const rows = getAllByTestId('calendar-column').map((row) => row.textContent);
++    expect(rows).toEqual([
++      '2026-12-21T11:40:00.000Z', // 3:40 AM
++      '2026-12-22T02:00:00.000Z', // 6:00 PM
++      '2026-12-22T06:40:00.000Z', // 10:40 PM
++    ]);
++  });
++
++  it('keeps the first occurrence of a repeated fall-back hour (stored UTC minute)', () => {
++    // 2026-11-01 in Los Angeles repeats 01:00–02:00. Minute 510 is 08:30Z, the
++    // first 01:30 (PDT); rebuilding from "01:30" alone would give 09:30Z.
++    const original = { ...calendar };
++    Object.assign(calendar, {
++      startDate: '2026-11-01',
++      integrations: [{ ...calendar.integrations[0], time: [{ time: 510 }] }],
++    });
++    try {
++      const { getAllByTestId } = render(<DayView />);
++      expect(getAllByTestId('calendar-column').map((row) => row.textContent)).toEqual([
++        '2026-11-01T08:30:00.000Z',
++      ]);
++    } finally {
++      Object.assign(calendar, original);
++    }
++  });
++});
+diff -ruN a/apps/frontend/src/components/launches/calendar/day.view.tsx b/apps/frontend/src/components/launches/calendar/day.view.tsx
+--- a/apps/frontend/src/components/launches/calendar/day.view.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/calendar/day.view.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -21,6 +21,39 @@
+   return dayOffset * 24 * 60 + date.hour() * 60 + date.minute();
+ };
+ 
++/**
++ * A posting slot is a daily time stored as minutes after UTC midnight. As an
++ * instant it can land on the previous or next calendar day (west/east of UTC),
++ * which labelled rows "-6:00 AM" and sorted them out of order. Keep the stored
++ * instant when it already falls on the shown day, so a repeated fall-back hour
++ * keeps the occurrence the stored minute means. Only a slot that crossed into a
++ * neighbouring day moves to the same wall time on the shown day, keeping its UTC
++ * offset when that offset exists there and otherwise resolving the wall time.
++ */
++export const slotOnShownDay = (
++  startDate: string,
++  slotMinutes: number,
++  day: dayjs.Dayjs,
++  timezone: string
++) => {
++  const instant = newDayjs(
++    dayjs.utc(startDate).startOf('day').add(slotMinutes, 'minute'),
++    timezone
++  );
++  const dayKey = day.format('YYYY-MM-DD');
++  if (instant.format('YYYY-MM-DD') === dayKey) return instant;
++
++  const wallTime = instant.format('HH:mm');
++  const sameOffset = newDayjs(
++    dayjs(`${dayKey}T${wallTime}:00${instant.format('Z')}`).valueOf(),
++    timezone
++  );
++  if (sameOffset.format('YYYY-MM-DD HH:mm') === `${dayKey} ${wallTime}`) {
++    return sameOffset;
++  }
++  return newDayjs(`${dayKey} ${wallTime}`, timezone);
++};
++
+ export const DayView = () => {
+   const calendar = useCalendar();
+   const { integrations, posts, startDate, timezone } = calendar;
+@@ -58,10 +91,7 @@
+       ...createdPosts,
+       ...integrations.flatMap((integration) =>
+         integration.time.flatMap((slot) => {
+-          const date = newDayjs(
+-            dayjs.utc(startDate).startOf('day').add(slot.time, 'minute'),
+-            timezone
+-          );
++          const date = slotOnShownDay(startDate, slot.time, currentDay, timezone);
+           return {
+             integration,
+             identifier: integration?.identifier,
+diff -ruN a/apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx b/apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx
+--- a/apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -431,6 +431,13 @@
+     expect(screen.getByText('Post not found')).toBeTruthy();
+   });
+ 
++  it('offers a way out of the not-found state (the chrome close is hidden)', () => {
++    stubData({ postData: null });
++    render(<PostDetailModal postId="post-1" />);
++    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
++    expect(mockCloseCurrentFn).toHaveBeenCalled();
++  });
++
+   it('shows "Post not found" when postData is undefined', () => {
+     stubData({ postData: undefined });
+     render(<PostDetailModal postId="post-1" />);
+diff -ruN a/apps/frontend/src/components/launches/post-detail/post.detail.modal.tsx b/apps/frontend/src/components/launches/post-detail/post.detail.modal.tsx
+--- a/apps/frontend/src/components/launches/post-detail/post.detail.modal.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/post-detail/post.detail.modal.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -908,9 +908,14 @@
+   }
+ 
+   if (postError || !postData) {
++    // The modal chrome's own close button is hidden for post details (the
++    // loaded view's header carries it), so this state needs its own way out.
+     return (
+-      <div className="text-center py-[60px] text-newTableText">
++      <div className="flex flex-col items-center gap-[16px] py-[60px] text-center text-newTableText">
+         {t('post_not_found', 'Post not found')}
++        <Button secondary onClick={() => modal.closeCurrent()}>
++          {t('close', 'Close')}
++        </Button>
+       </div>
+     );
+   }
+diff -ruN a/apps/frontend/src/components/layout/modal-focus.ts b/apps/frontend/src/components/layout/modal-focus.ts
+--- a/apps/frontend/src/components/layout/modal-focus.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/layout/modal-focus.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -34,11 +34,19 @@
+ 
+     const handler = (e: KeyboardEvent) => {
+       const focusable = focusableRef.current;
+-      if (e.key !== 'Tab' || focusable.length === 0) return;
++      if (e.key !== 'Tab') return;
++      if (focusable.length === 0) {
++        e.preventDefault();
++        container.focus();
++        return;
++      }
+ 
+       const first = focusable[0];
+       const last = focusable[focusable.length - 1];
+-      if (e.shiftKey && document.activeElement === first) {
++      if (document.activeElement === container) {
++        e.preventDefault();
++        (e.shiftKey ? last : first).focus();
++      } else if (e.shiftKey && document.activeElement === first) {
+         e.preventDefault();
+         last.focus();
+       } else if (!e.shiftKey && document.activeElement === last) {
+diff -ruN a/apps/frontend/src/components/layout/new-modal.spec.tsx b/apps/frontend/src/components/layout/new-modal.spec.tsx
+--- a/apps/frontend/src/components/layout/new-modal.spec.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/layout/new-modal.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -208,4 +208,54 @@
+       expect(screen.getAllByRole('dialog')).toHaveLength(1)
+     );
+   });
++
++  it('keeps Tab on a dialog with no focusable controls', () => {
++    const dialog = renderModal({ withCloseButton: false });
++    expect(document.activeElement).toBe(dialog);
++
++    expect(fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })).toBe(false);
++    expect(document.activeElement).toBe(dialog);
++    expect(fireEvent.keyDown(dialog, { key: 'Tab' })).toBe(false);
++    expect(document.activeElement).toBe(dialog);
++  });
++
++  it('wraps Tab from the focused dialog container in both directions', () => {
++    const offsetParent = Object.getOwnPropertyDescriptor(
++      HTMLElement.prototype,
++      'offsetParent'
++    );
++    Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
++      configurable: true,
++      get() {
++        return this.parentElement;
++      },
++    });
++
++    try {
++      render(
++        <ModalManager>
++          <Harness body={<button type="button">Approve</button>} />
++        </ModalManager>
++      );
++      fireEvent.click(screen.getByText('close-all'));
++      fireEvent.click(screen.getByText('open'));
++      const dialog = screen.getByRole('dialog');
++      const close = screen.getByRole('button', { name: 'Close' });
++      const approve = screen.getByRole('button', { name: 'Approve' });
++      expect(document.activeElement).toBe(close);
++
++      fireEvent.click(screen.getByText('Test modal'));
++      dialog.focus();
++      fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
++      expect(document.activeElement).toBe(approve);
++
++      dialog.focus();
++      fireEvent.keyDown(dialog, { key: 'Tab' });
++      expect(document.activeElement).toBe(close);
++    } finally {
++      if (offsetParent) {
++        Object.defineProperty(HTMLElement.prototype, 'offsetParent', offsetParent);
++      }
++    }
++  });
+ });
+diff -ruN a/apps/frontend/src/components/post-url-selector/post.url.selector.catalog.spec.ts b/apps/frontend/src/components/post-url-selector/post.url.selector.catalog.spec.ts
+--- a/apps/frontend/src/components/post-url-selector/post.url.selector.catalog.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/post-url-selector/post.url.selector.catalog.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,26 @@
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const localeRoot = path.resolve(
++  __dirname,
++  '../../../../../libraries/react-shared-libraries/src/translation/locales',
++);
++
++const locales = fs
++  .readdirSync(localeRoot, { withFileTypes: true })
++  .filter((entry) => entry.isDirectory())
++  .map((entry) => entry.name)
++  .sort();
++
++describe('earlier-posts picker translations', () => {
++  it('names the picker button in all 16 catalogs', () => {
++    expect(locales).toHaveLength(16);
++    for (const locale of locales) {
++      const catalog = JSON.parse(
++        fs.readFileSync(path.join(localeRoot, locale, 'translation.json'), 'utf8'),
++      ) as Record<string, string>;
++      expect(catalog.select_post, locale).toBeTruthy();
++    }
++  });
++});
+diff -ruN a/apps/frontend/src/components/post-url-selector/post.url.selector.spec.tsx b/apps/frontend/src/components/post-url-selector/post.url.selector.spec.tsx
+--- a/apps/frontend/src/components/post-url-selector/post.url.selector.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/post-url-selector/post.url.selector.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,200 @@
++import React from 'react';
++import {
++  act,
++  cleanup,
++  fireEvent,
++  render,
++  screen,
++  waitFor,
++} from '@testing-library/react';
++import { FormProvider, useForm } from 'react-hook-form';
++import { SWRConfig } from 'swr';
++import dayjs from 'dayjs';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { Canonical } from '@postmill-ai/react/form/canonical';
++import { ShowPostSelector, useShowPostSelector } from './post.url.selector';
++
++const mocks = vi.hoisted(() => ({
++  fetch: vi.fn(),
++}));
++
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({
++  useFetch: () => mocks.fetch,
++}));
++
++vi.mock('next/image', () => ({
++  default: ({
++    priority: _priority,
++    ...props
++  }: React.ImgHTMLAttributes<HTMLImageElement> & { priority?: boolean }) => (
++    <img alt="" {...props} />
++  ),
++}));
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string) => fallback,
++}));
++
++const savedCanonical = 'https://blog.example.com/saved-post';
++const date = dayjs('2026-12-23T12:00:00Z');
++
++const CanonicalHarness = ({
++  selector,
++}: {
++  selector?: (date: dayjs.Dayjs) => Promise<string | null | undefined>;
++}) => {
++  const form = useForm({ defaultValues: { canonical: savedCanonical } });
++  const defaultSelector = useShowPostSelector(date);
++
++  return (
++    <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
++      <FormProvider {...form}>
++        <Canonical
++          date={date}
++          label="Canonical Link"
++          name="canonical"
++          postSelector={selector ?? defaultSelector}
++        />
++        <output data-testid="dirty">{String(form.formState.isDirty)}</output>
++        <ShowPostSelector />
++      </FormProvider>
++    </SWRConfig>
++  );
++};
++
++const openPicker = async (container: HTMLElement) => {
++  await act(async () => {
++    fireEvent.click(
++      container.querySelector('button[aria-label="Select post"]')!,
++    );
++  });
++};
++
++describe('Canonical post selector', () => {
++  beforeEach(() => {
++    mocks.fetch.mockResolvedValue({
++      json: vi.fn().mockResolvedValue([]),
++    });
++  });
++
++  afterEach(() => {
++    cleanup();
++    vi.clearAllMocks();
++  });
++
++  it('keeps the saved canonical value and a clean form when cancelled', async () => {
++    const { container } = render(<CanonicalHarness />);
++    const input = screen.getByRole('textbox') as HTMLInputElement;
++
++    expect(input.value).toBe(savedCanonical);
++    expect(screen.getByTestId('dirty').textContent).toBe('false');
++
++    await openPicker(container);
++    fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
++
++    await waitFor(() => {
++      expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
++    });
++    expect(input.value).toBe(savedCanonical);
++    expect(screen.getByTestId('dirty').textContent).toBe('false');
++  });
++
++  it('writes a selected post and marks the form dirty', async () => {
++    mocks.fetch.mockResolvedValue({
++      json: vi.fn().mockResolvedValue([
++        {
++          id: 'post-1',
++          content: 'Selected post',
++          state: 'PUBLISHED',
++          integration: {
++            name: 'Engineering blog',
++            type: 'article',
++            picture: 'https://cdn.example.com/avatar.png',
++            providerIdentifier: 'devto',
++          },
++        },
++      ]),
++    });
++    const { container } = render(<CanonicalHarness />);
++
++    await openPicker(container);
++    fireEvent.click(
++      await screen.findByRole('button', { name: /Engineering blog/ }),
++    );
++
++    await waitFor(() => {
++      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe(
++        '(post:post-1)',
++      );
++    });
++    expect(screen.getByTestId('dirty').textContent).toBe('true');
++  });
++
++  it('still writes an explicit empty selection', async () => {
++    const { container } = render(
++      <CanonicalHarness selector={() => Promise.resolve('')} />,
++    );
++
++    await openPicker(container);
++
++    await waitFor(() => {
++      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('');
++    });
++    expect(screen.getByTestId('dirty').textContent).toBe('true');
++  });
++
++  it('asks for the posts before the date the picker was opened for', async () => {
++    const { container } = render(<CanonicalHarness />);
++
++    await openPicker(container);
++    await screen.findByRole('button', { name: 'Close' });
++
++    expect(mocks.fetch.mock.calls[0][0]).toBe(
++      '/posts/old?date=2026-12-23T12:00:00',
++    );
++  });
++
++  it('does not offer posts from a response that is not a list', async () => {
++    mocks.fetch.mockResolvedValue({
++      json: vi.fn().mockResolvedValue({ message: 'Forbidden' }),
++    });
++    const { container } = render(<CanonicalHarness />);
++
++    await openPicker(container);
++
++    expect(await screen.findByRole('button', { name: 'Close' })).toBeTruthy();
++    expect(screen.queryByText('Forbidden')).toBeNull();
++    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe(
++      savedCanonical,
++    );
++  });
++
++  it('opens from a named keyboard-reachable button and exposes a dialog', async () => {
++    const { container } = render(<CanonicalHarness />);
++    const trigger = container.querySelector('button[aria-label="Select post"]');
++
++    expect(trigger?.getAttribute('type')).toBe('button');
++    expect(container.querySelector('svg.cursor-pointer')).toBeNull();
++
++    await openPicker(container);
++    const dialog = await screen.findByRole('dialog');
++    expect(dialog.getAttribute('aria-modal')).toBe('true');
++    expect(dialog.getAttribute('aria-labelledby')).toBeTruthy();
++  });
++
++  it('cancels with Escape without touching the saved canonical value', async () => {
++    const { container } = render(<CanonicalHarness />);
++    await openPicker(container);
++    await screen.findByRole('dialog');
++
++    fireEvent.keyDown(document.body, { key: 'Escape' });
++
++    await waitFor(() => {
++      expect(screen.queryByRole('dialog')).toBeNull();
++    });
++    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe(
++      savedCanonical,
++    );
++    expect(screen.getByTestId('dirty').textContent).toBe('false');
++  });
++});
+diff -ruN a/apps/frontend/src/components/post-url-selector/post.url.selector.tsx b/apps/frontend/src/components/post-url-selector/post.url.selector.tsx
+--- a/apps/frontend/src/components/post-url-selector/post.url.selector.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/post-url-selector/post.url.selector.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -1,7 +1,15 @@
+ 'use client';
+ 
+ import { EventEmitter } from 'events';
+-import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
++import React, {
++  FC,
++  useCallback,
++  useEffect,
++  useId,
++  useMemo,
++  useRef,
++  useState,
++} from 'react';
+ import { TopTitle } from '@postmill-ai/frontend/components/launches/helpers/top.title.component';
+ import dayjs from 'dayjs';
+ import useSWR from 'swr';
+@@ -11,13 +19,14 @@
+ import Image from 'next/image';
+ import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
+ import { newDayjs } from '@postmill-ai/frontend/components/layout/set.timezone';
++import { useModalFocusTrap } from '@postmill-ai/frontend/components/layout/modal-focus';
+ const postUrlEmitter = new EventEmitter();
+ export const ShowPostSelector = () => {
+   const [showPostSelector, setShowPostSelector] = useState(false);
+   const [callback, setCallback] = useState<{
+-    callback: (tag: string | undefined) => void;
++    callback: (tag: string | null | undefined) => void;
+   } | null>({
+-    callback: (tag: string | undefined) => {
++    callback: (tag: string | null | undefined) => {
+       return tag;
+     },
+   } as any);
+@@ -25,7 +34,7 @@
+   const handleShow = useCallback(
+     (params: {
+       date: dayjs.Dayjs;
+-      callback: (url: string | undefined) => void;
++      callback: (url: string | null | undefined) => void;
+     }) => {
+       setCallback(params);
+       setDate(params.date);
+@@ -56,10 +65,10 @@
+   );
+ };
+ export const showPostSelector = (date: dayjs.Dayjs) => {
+-  return new Promise<string>((resolve) => {
++  return new Promise<string | null | undefined>((resolve) => {
+     postUrlEmitter.emit('show', {
+       date,
+-      callback: (tag: string) => {
++      callback: (tag: string | null | undefined) => {
+         resolve(tag);
+       },
+     });
+@@ -72,29 +81,50 @@
+ };
+ export const PostSelector: FC<{
+   onClose: () => void;
+-  onSelect: (tag: string | undefined) => void;
++  onSelect: (tag: string | null | undefined) => void;
+   only?: 'article' | 'social';
+   noModal?: boolean;
+   date: dayjs.Dayjs;
+ }> = (props) => {
+   const { onClose, onSelect, only, date, noModal } = props;
+   const fetch = useFetch();
++  const requestDate = date.utc().format('YYYY-MM-DDTHH:mm:00');
+   const fetchOldPosts = useCallback(() => {
+-    return fetch(
+-      '/posts/old?date=' + date.utc().format('YYYY-MM-DDTHH:mm:00'),
+-      {
+-        method: 'GET',
+-        headers: {
+-          'Content-Type': 'application/json',
+-        },
+-      }
+-    ).then((res) => res.json());
+-  }, [date, fetch]);
+-  const onCloseWithEmptyString = useCallback(() => {
+-    onSelect('');
++    return fetch('/posts/old?date=' + requestDate, {
++      method: 'GET',
++      headers: {
++        'Content-Type': 'application/json',
++      },
++    })
++      .then((res) => res.json())
++      .then((body) => {
++        if (!Array.isArray(body)) {
++          throw new Error('Unexpected earlier-posts response');
++        }
++        return body;
++      });
++  }, [requestDate, fetch]);
++  const cancel = useCallback(() => {
++    onSelect(null);
+     onClose();
+   }, [onClose, onSelect]);
+   const [current, setCurrent] = useState<string | undefined>(undefined);
++  const dialogRef = useModalFocusTrap(!noModal);
++  const backdropMouseDown = useRef(false);
++  const titleId = useId();
++
++  useEffect(() => {
++    if (noModal) return;
++    const escape = (event: KeyboardEvent) => {
++      if (event.key !== 'Escape') return;
++      event.preventDefault();
++      event.stopPropagation();
++      cancel();
++    };
++    document.addEventListener('keydown', escape, true);
++    return () => document.removeEventListener('keydown', escape, true);
++  }, [cancel, noModal]);
++
+   const select = useCallback(
+     (id: string) => () => {
+       setCurrent(current === id ? undefined : id);
+@@ -103,24 +133,52 @@
+     },
+     [current, onClose, onSelect]
+   );
+-  const { data: loadData } = useSWR('old-posts', fetchOldPosts);
++  const { data: loadData } = useSWR(['old-posts', requestDate], fetchOldPosts);
+   const data = useMemo(() => {
++    if (!Array.isArray(loadData)) {
++      return undefined;
++    }
+     if (!only) {
+       return loadData;
+     }
+-    return loadData?.filter((p: any) => p.integration.type === only);
++    return loadData.filter((p: any) => p.integration.type === only);
+   }, [loadData, only]);
+ 
+   const t = useT();
+ 
+   return (
+     <>
+-      {!noModal ||
+-        (data?.length > 0 && (
+-          <div
++      {(!noModal || data?.length > 0) && (
++        <div
++            ref={dialogRef}
++            role={noModal ? undefined : 'dialog'}
++            aria-modal={noModal ? undefined : true}
++            aria-labelledby={noModal ? undefined : titleId}
++            tabIndex={noModal ? undefined : -1}
++            onMouseDown={
++              noModal
++                ? undefined
++                : (event) => {
++                    backdropMouseDown.current =
++                      event.target === event.currentTarget;
++                  }
++            }
++            onClick={
++              noModal
++                ? undefined
++                : (event) => {
++                    if (
++                      backdropMouseDown.current &&
++                      event.target === event.currentTarget
++                    ) {
++                      cancel();
++                    }
++                    backdropMouseDown.current = false;
++                  }
++            }
+             className={
+               !noModal
+-                ? 'text-textColor fixed start-0 top-0 bg-primary/80 z-300 w-full h-full p-[60px] animate-fade'
++                ? 'text-textColor fixed start-0 top-0 bg-primary/80 z-300 w-full h-full p-[60px] animate-fade outline-hidden'
+                 : ''
+             }
+           >
+@@ -133,7 +191,7 @@
+             >
+               {!noModal && (
+                 <div className="flex">
+-                  <div className="flex-1">
++                  <div className="flex-1" id={titleId}>
+                     <TopTitle
+                       title={t('select_post_before', 'Select Post Before {{date}}', {
+                         date: date.format(t('post_selector_date_format', 'DD/MM/YYYY HH:mm:ss')),
+@@ -141,7 +199,7 @@
+                     />
+                   </div>
+                   <button
+-                    onClick={onCloseWithEmptyString}
++                    onClick={cancel}
+                     aria-label={t('close', 'Close')}
+                     className="outline-hidden absolute inset-e-[20px] top-[20px] mantine-UnstyledButton-root mantine-ActionIcon-root bg-primary hover:bg-tableBorder cursor-pointer mantine-Modal-close mantine-1dcetaa"
+                     type="button"
+@@ -210,8 +268,8 @@
+                 </div>
+               )}
+             </div>
+-          </div>
+-        ))}
++        </div>
++      )}
+     </>
+   );
+ };
+diff -ruN a/apps/frontend/vitest.config.ts b/apps/frontend/vitest.config.ts
+--- a/apps/frontend/vitest.config.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/vitest.config.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -138,6 +138,7 @@
+       'src/app/(app)/integrations/social/meta/meta-callbacks.route.spec.{ts,tsx}',
+       'src/components/notifications/*.spec.{ts,tsx}',
+       'src/components/settings/roles/**/*.spec.{ts,tsx}',
++      'src/components/post-url-selector/*.spec.{ts,tsx}',
+       'src/components/new-layout/layout.component.spec.{ts,tsx}',
+       'src/components/new-layout/change.dir.spec.{ts,tsx}',
+       'src/components/new-layout/sentry.feedback.component.spec.{ts,tsx}',
+diff -ruN a/libraries/react-shared-libraries/src/form/canonical.tsx b/libraries/react-shared-libraries/src/form/canonical.tsx
+--- a/libraries/react-shared-libraries/src/form/canonical.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/form/canonical.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -10,6 +10,7 @@
+ import { useFormContext } from 'react-hook-form';
+ import dayjs from 'dayjs';
+ import { TranslatedLabel } from '../translation/translated-label';
++import { useT } from '../translation/get.transation.service.client';
+ 
+ export const Canonical: FC<
+   DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement> & {
+@@ -20,7 +21,9 @@
+     name: string;
+     translationKey?: string;
+     translationParams?: Record<string, string | number>;
+-    postSelector?: (date: dayjs.Dayjs) => Promise<string>;
++    postSelector?: (
++      date: dayjs.Dayjs
++    ) => Promise<string | null | undefined>;
+   }
+ > = (props) => {
+   const {
+@@ -35,6 +38,7 @@
+     ...rest
+   } = props;
+   const form = useFormContext();
++  const t = useT();
+   const err =
+     error ||
+     (form && form.formState.errors[props?.name!]
+@@ -45,6 +49,9 @@
+       return;
+     }
+     const id = await postSelector(date);
++    if (id === null) {
++      return;
++    }
+     if (disableForm) {
+       // @ts-ignore
+       return rest.onChange({
+@@ -55,7 +62,7 @@
+         },
+       });
+     }
+-    return form.setValue(props.name, id);
++    return form.setValue(props.name, id, { shouldDirty: true });
+   }, [form, postSelector, date, disableForm, props.name, rest.onChange]);
+   return (
+     <div className="flex flex-col gap-[6px]">
+@@ -68,20 +75,25 @@
+           />
+         </div>
+         <div>
+-          <svg
++          <button
++            type="button"
+             onClick={onPostSelector}
++            aria-label={t('select_post', 'Select post')}
+             className="cursor-pointer"
+-            xmlns="http://www.w3.org/2000/svg"
+-            width="13"
+-            height="13"
+-            viewBox="0 0 32 32"
+-            fill="none"
+           >
+-            <path
+-              d="M27.4602 14.6576C27.4039 14.4173 27.2893 14.1947 27.1264 14.0093C26.9635 13.824 26.7575 13.6817 26.5264 13.5951L19.7214 11.0438L21.4714 2.2938C21.5354 1.97378 21.4933 1.64163 21.3514 1.34773C21.2095 1.05382 20.9757 0.814201 20.6854 0.665207C20.395 0.516214 20.064 0.465978 19.7425 0.52212C19.421 0.578262 19.1266 0.737718 18.9039 0.976302L4.90393 15.9763C4.73549 16.1566 4.61413 16.3756 4.55059 16.614C4.48705 16.8525 4.4833 17.1028 4.53968 17.343C4.59605 17.5832 4.7108 17.8058 4.87377 17.9911C5.03673 18.1763 5.24287 18.3185 5.47393 18.4051L12.2789 20.9563L10.5289 29.7063C10.465 30.0263 10.5071 30.3585 10.649 30.6524C10.7908 30.9463 11.0247 31.1859 11.315 31.3349C11.6054 31.4839 11.9364 31.5341 12.2579 31.478C12.5794 31.4218 12.8738 31.2624 13.0964 31.0238L27.0964 16.0238C27.2647 15.8435 27.3859 15.6245 27.4494 15.3862C27.5128 15.1479 27.5165 14.8976 27.4602 14.6576ZM14.5064 25.1163L15.4714 20.2938C15.5412 19.9446 15.4845 19.5819 15.3113 19.2706C15.1382 18.9594 14.86 18.7199 14.5264 18.5951L8.62518 16.3838L17.4914 6.8838L16.5264 11.7063C16.4566 12.0555 16.5134 12.4182 16.6865 12.7295C16.8597 13.0407 17.1379 13.2802 17.4714 13.4051L23.3752 15.6163L14.5064 25.1163Z"
+-              fill="#fff"
+-            />
+-          </svg>
++            <svg
++              xmlns="http://www.w3.org/2000/svg"
++              width="13"
++              height="13"
++              viewBox="0 0 32 32"
++              fill="none"
++            >
++              <path
++                d="M27.4602 14.6576C27.4039 14.4173 27.2893 14.1947 27.1264 14.0093C26.9635 13.824 26.7575 13.6817 26.5264 13.5951L19.7214 11.0438L21.4714 2.2938C21.5354 1.97378 21.4933 1.64163 21.3514 1.34773C21.2095 1.05382 20.9757 0.814201 20.6854 0.665207C20.395 0.516214 20.064 0.465978 19.7425 0.52212C19.421 0.578262 19.1266 0.737718 18.9039 0.976302L4.90393 15.9763C4.73549 16.1566 4.61413 16.3756 4.55059 16.614C4.48705 16.8525 4.4833 17.1028 4.53968 17.343C4.59605 17.5832 4.7108 17.8058 4.87377 17.9911C5.03673 18.1763 5.24287 18.3185 5.47393 18.4051L12.2789 20.9563L10.5289 29.7063C10.465 30.0263 10.5071 30.3585 10.649 30.6524C10.7908 30.9463 11.0247 31.1859 11.315 31.3349C11.6054 31.4839 11.9364 31.5341 12.2579 31.478C12.5794 31.4218 12.8738 31.2624 13.0964 31.0238L27.0964 16.0238C27.2647 15.8435 27.3859 15.6245 27.4494 15.3862C27.5128 15.1479 27.5165 14.8976 27.4602 14.6576ZM14.5064 25.1163L15.4714 20.2938C15.5412 19.9446 15.4845 19.5819 15.3113 19.2706C15.1382 18.9594 14.86 18.7199 14.5264 18.5951L8.62518 16.3838L17.4914 6.8838L16.5264 11.7063C16.4566 12.0555 16.5134 12.4182 16.6865 12.7295C16.8597 13.0407 17.1379 13.2802 17.4714 13.4051L23.3752 15.6163L14.5064 25.1163Z"
++                fill="#fff"
++              />
++            </svg>
++          </button>
+         </div>
+       </div>
+       <input
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9716,5 +9716,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9372,5 +9372,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9372,5 +9372,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9380,5 +9380,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9380,5 +9380,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9372,5 +9372,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9380,5 +9380,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9372,5 +9372,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9372,5 +9372,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9372,5 +9372,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9552,5 +9552,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9380,5 +9380,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9544,5 +9544,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9372,5 +9372,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9372,5 +9372,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9372,5 +9372,6 @@
+   "webhook_delivery_reason_blocked_url": "address not allowed",
+   "webhook_delivery_reason_redirect_refused": "redirect refused",
+   "webhook_delivery_reason_network_error": "could not connect",
+-  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts."
++  "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
++  "select_post": "Select post"
+ }

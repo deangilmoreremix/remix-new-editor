@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL, SMARTSOCIAL_ICONS, SMARTSOCIAL_MARK, SMARTSOCIAL_LOGO, SMARTSOCIAL_DEMO_URL } from '../components/guides/renderSmartSocial.js';
+import { SMARTSOCIAL_HOST } from '../components/guides/renderSmartSocial.js';
+import { NAV_GROUPS } from '../lib/studioRoutes.js';
 import { mountSmartSocialPage } from '../components/guides/mountSmartSocialPage.js';
 
 describe('SmartSocial public page', () => {
@@ -58,5 +60,19 @@ describe('SmartSocial public page', () => {
     mountSmartSocialPage(app);
     expect(app.querySelector('[data-smartsocial]')).not.toBeNull();
     expect(document.title).toMatch(/SmartSocial/);
+  });
+  it('carries this app\'s own branding: SmartVideo AI, a way back, and its own Terms, Privacy and support links', () => {
+    expect(SMARTSOCIAL_HOST.name).toBe('SmartVideo AI');
+    expect(html).toContain('Back to SmartVideo AI');
+    expect(html).toContain('part of SmartVideo AI');
+    expect(html).toContain('<a href="/terms">Terms</a>');
+    expect(html).toContain('<a href="/privacy">Privacy</a>');
+    expect(html).toContain('<a href="mailto:support@smartvid.app">Support</a>');
+    expect(smartsocialHead('https://smartvid.app').title).toMatch(/\| SmartVideo AI$/);
+    expect(html).not.toMatch(/GO AI/);
+  });
+  it('SmartSocial is in the side menu, Utilities group', () => {
+    const utilities = NAV_GROUPS.find((g) => g.title === 'Utilities');
+    expect(utilities.items.map((i) => i.id)).toContain('social');
   });
 });
