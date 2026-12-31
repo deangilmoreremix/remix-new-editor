@@ -1,0 +1,16 @@
+{
+ "lowSpanSec": 2.02,
+ "expectedLowSpanSec": 2,
+ "mode": "envelope",
+ "stallMs": 1500,
+ "stallFrame": 111,
+ "frameEnd": 261,
+ "steadyRms": 0.0442,
+ "floorRatio": 0.3,
+ "expectedFloor": 0.3,
+ "worstDropPer50ms": -0.082,
+ "worstDropAt": 3.74,
+ "expectedSmoothDropPer50ms": -0.07,
+ "binsOnTheRamp50ms": 9,
+ "expectedBinsOnTheRamp": 10
+}

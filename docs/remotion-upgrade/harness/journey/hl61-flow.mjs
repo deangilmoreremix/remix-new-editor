@@ -101,6 +101,13 @@ const setTypo = async (weight, italic, para) => {
   const slider = page.locator('[data-testid="typo-paragraph-spacing"]'); await slider.scrollIntoViewIfNeeded()
   await slider.evaluate((el, v) => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, String(v)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })) }, para); await sleep(900)
 }
+const chain = () => page.evaluate(() => {
+  const cands = [...document.querySelectorAll('div')].filter((d) => d.style.aspectRatio && d.querySelector('div[aria-label="Move Headline"]'))
+  const player = cands.sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width).pop(); const fr = player.getBoundingClientRect(); const k = 1920 / fr.width
+  const w = document.createTreeWalker(player, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/^Fast,/.test(n.textContent.trim()) && !/12/.test('')) break
+  const out = []; for (let e = n && n.parentElement; e && e !== player.parentElement; e = e.parentElement) { const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); out.push({ tag: e.tagName, al: e.getAttribute('aria-label'), top: +((r.top - fr.top) * k).toFixed(1), h: +(r.height * k).toFixed(1), fs: cs.fontSize, lh: cs.lineHeight, ff: cs.fontFamily.slice(0, 30), tr: cs.transform.slice(0, 40), mt: cs.marginTop, pt: cs.paddingTop }) }
+  return out
+})
 const R = globalThis.__R = {}
 const readGate = () => page.evaluate(() => ({ status: document.querySelector('[data-testid=layout-quality-bar-status]')?.textContent, score: document.querySelector('[data-testid=layout-quality-bar-score]')?.textContent, issues: [...document.querySelectorAll('[data-testid=layout-quality-issues] li')].map((li) => ({ code: li.getAttribute('data-code'), sev: li.getAttribute('data-severity'), text: li.innerText.replace(/\n+/g, ' / ').slice(0, 140) })) }))
 await step('headline 3 paragraphs (+ typography when VARIANT=typo) in the Overlays editor', async () => {
@@ -108,7 +115,7 @@ await step('headline 3 paragraphs (+ typography when VARIANT=typo) in the Overla
   const ta = page.locator('textarea').first(); await ta.scrollIntoViewIfNeeded(); await ta.fill(HEAD3); await sleep(900)
   if (VARIANT !== 'base') await setTypo(900, true, 0.8)
   if (VARIANT === 'typo-up') { const box = await page.locator('[aria-label="Move Headline"]').boundingBox(); await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - Number(process.env.DRAG ?? 26), { steps: 8 }); await page.mouse.up(); await sleep(900); R.dragged = (await measure()).handles.filter((h) => /Headline/.test(h.label)) }
-  R.editor = await rows(); await shot('editor')
+  R.editor = await rows(); R.editorChain = await chain(); R.editorStageW = await page.evaluate(() => { const e = document.querySelector('[aria-label="Video overlay stage"]'); const r = e.getBoundingClientRect(); const t = [...document.querySelectorAll('div[aria-label="Move Headline"]')][0].getBoundingClientRect(); return { stageW: r.width, stageH: r.height, headlineBoxTop: t.top - r.top, headlineBoxH: t.height, headlineBoxLeft: t.left - r.left } }); await shot('editor')
   return R.editor.out.map((o) => [o.text.slice(0, 12), o.l, o.r, o.fs])
 })
 await step('Simple Mode, Step 3, Step 4 preview', async () => {
@@ -117,7 +124,7 @@ await step('Simple Mode, Step 3, Step 4 preview', async () => {
   await cont(); await page.locator('#guided-headline').waitFor({ timeout: 20000 })
   R.step3Headline = await page.locator('#guided-headline').inputValue()
   await page.getByRole('button', { name: /preview my video/i }).click(); await sleep(6000)
-  R.step4 = await rows(); R.step4Handles = (await measure()).handles; await shot('step4'); await playerShot('step4-player')
+  R.step4 = await rows(); R.step4Chain = await chain(); R.step4Handles = (await measure()).handles; await shot('step4'); await playerShot('step4-player')
   R.gateBefore = await readGate(); return { step3Headline: R.step3Headline, gate: R.gateBefore, rows: R.step4.out.map((o) => [o.text.slice(0, 12), o.l, o.r, o.t, o.b, o.fs]) }
 })
 await step('open the layout-quality panel', async () => {
@@ -132,6 +139,7 @@ if (VARIANT === 'typo-fix') await step('Apply all safe corrections, then read th
   R.step4After = await rows(); R.step4AfterHandles = (await measure()).handles; R.gateAfter = await readGate(); await shot('step4-after-fix'); await playerShot('step4-after-fix-player')
   return { applyCount: R.applyCount, gate: R.gateAfter, rows: R.step4After.out.filter((o) => /^(Fast,|Call|Book)$/.test(o.text)).map((o) => [o.text, o.l, o.r, o.t, o.b, o.fs]) }
 })
+if (process.env.STOP) { fs.writeFileSync(`${OUT}/rows-${VARIANT}.json`, JSON.stringify(R, null, 1)); console.log('STOPPED'); process.exit(0) }
 await step('approve and render (Render anyway when the gate stops it)', async () => {
   const b = page.getByRole('button', { name: /approve this personalization/i }); await b.scrollIntoViewIfNeeded(); await b.click(); await page.getByRole('button', { name: /approved/i }).waitFor({ timeout: 10000 })
   const rights = page.locator('[data-testid=guided-rights-confirm] input'); if (await rights.count()) await rights.check()

@@ -1,0 +1,18 @@
+{
+ "scenario": "coldStart",
+ "mode": "legacy",
+ "policy": "no-user-gesture-required",
+ "whileHeld": {
+  "maxRms": 0,
+  "ctxStates": [
+   "suspended"
+  ],
+  "frame": 71
+ },
+ "afterAllowed": {
+  "ratio": 0,
+  "max": 0,
+  "expectedRatio": 1,
+  "bufferSources": 44
+ }
+}

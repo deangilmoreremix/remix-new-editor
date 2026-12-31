@@ -1,0 +1,16 @@
+{
+ "scenario": "unmount",
+ "mode": "legacy",
+ "policy": "no-user-gesture-required",
+ "afterUnmount": {
+  "maxRmsAfter400ms": 0
+ },
+ "nodes": {
+  "contexts": 1,
+  "bufferSources": 98,
+  "sourcesEnded": 55,
+  "gainsCreated": 2,
+  "gainsDisconnected": 1,
+  "sourcesStillRunning": 43
+ }
+}

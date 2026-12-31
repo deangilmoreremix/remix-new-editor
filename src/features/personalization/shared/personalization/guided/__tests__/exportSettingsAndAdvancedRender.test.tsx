@@ -45,6 +45,70 @@ describe('ExportSettingsPanel', () => {
     await act(async () => { sel.value = 'low'; sel.dispatchEvent(new Event('change', { bubbles: true })) })
     expect(getExportPrefs().quality).toBe('low')
   })
+  it('offers codecs gated by the browser probe: HEVC is greyed out with the compatibility message, AV1 can be chosen and is stored', async () => {
+    probe.value = {
+      mp4: { ok: true, codec: 'h264', reason: null }, webm: { ok: true, codec: 'vp9', reason: null }, mkv: { ok: true, reason: null }, mov: { ok: true, reason: null },
+      codecs: { h264: { ok: true, reason: null }, h265: { ok: false, reason: 'This browser cannot encode HEVC (H.265). Use H.264 (MP4) or AV1/VP9 instead.' }, vp9: { ok: true, reason: null }, vp8: { ok: true, reason: null }, av1: { ok: true, reason: null } },
+    }
+    const s = setup()
+    const el = await mount(<ExportSettingsPanel inputProps={s.inputProps} />)
+    const sel = q(el, 'export-codec') as unknown as HTMLSelectElement
+    const hevc = Array.from(sel.options).find((o) => o.value === 'h265')!
+    expect(hevc.disabled).toBe(true)
+    expect(hevc.title).toMatch(/cannot encode HEVC/)
+    expect(q(el, 'export-codec-unsupported')!.textContent).toMatch(/HEVC \(H\.265\)/)
+    await act(async () => { sel.value = 'av1'; sel.dispatchEvent(new Event('change', { bubbles: true })) })
+    expect(getExportPrefs().codec).toBe('av1')
+    expect(q(el, 'export-codec-note')!.textContent).toMatch(/MP4, WebM, MKV, MOV/)
+    await click(q(el, 'export-format-mkv'))
+    expect(getExportPrefs()).toMatchObject({ format: 'mkv', codec: 'av1' })
+    // H.264 cannot go in WebM: choosing WebM drops the codec rather than failing at render time.
+    await act(async () => { sel.value = 'h264'; sel.dispatchEvent(new Event('change', { bubbles: true })) })
+    await click(q(el, 'export-format-webm'))
+    expect(getExportPrefs().format).toBe('webm')
+    expect(getExportPrefs().codec).toBeUndefined()
+  })
+  it('a stored HEVC choice this browser cannot encode shows the message instead of silently falling back', async () => {
+    probe.value = { mp4: { ok: true, codec: 'h264', reason: null }, webm: { ok: true, codec: 'vp9', reason: null }, codecs: { h264: { ok: true, reason: null }, h265: { ok: false, reason: 'This browser cannot encode HEVC (H.265).' }, vp9: { ok: true, reason: null }, vp8: { ok: true, reason: null }, av1: { ok: true, reason: null } } }
+    setExportPrefs({ codec: 'h265' })
+    const s = setup()
+    const el = await mount(<ExportSettingsPanel inputProps={s.inputProps} />)
+    expect(q(el, 'export-codec-missing')!.textContent).toMatch(/cannot encode HEVC.*never swaps in another codec silently/)
+  })
+  it('an exact bitrate in kbps or Mbps is stored (kbps) beside the presets, can be cleared, and out-of-range values are flagged and not stored', async () => {
+    const s = setup()
+    const el = await mount(<ExportSettingsPanel inputProps={s.inputProps} />)
+    const input = q(el, 'export-bitrate') as unknown as HTMLInputElement
+    const unit = q(el, 'export-bitrate-unit') as unknown as HTMLSelectElement
+    const type = async (v: string) => act(async () => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!; set.call(input, v); input.dispatchEvent(new Event('input', { bubbles: true })) })
+    await type('2500')
+    expect(getExportPrefs().bitrateKbps).toBe(2500)
+    expect((q(el, 'export-quality') as unknown as HTMLSelectElement).disabled).toBe(true)
+    expect(q(el, 'export-bitrate-note')!.textContent).toMatch(/2\.5 Mbps.*MB for 5\.0 s/)
+    await act(async () => { unit.value = 'mbps'; unit.dispatchEvent(new Event('change', { bubbles: true })) })
+    expect(getExportPrefs().bitrateKbps).toBeUndefined() // 2500 Mbps is out of range: flagged, not stored
+    expect(q(el, 'export-bitrate-invalid')).not.toBeNull()
+    await type('4')
+    expect(getExportPrefs().bitrateKbps).toBe(4000)
+    await type('0.01')
+    expect(q(el, 'export-bitrate-invalid')).not.toBeNull()
+    await type('4')
+    await click(q(el, 'export-bitrate-clear'))
+    expect(getExportPrefs().bitrateKbps).toBeUndefined()
+  })
+  it('transparent is offered for WebM/MKV with VP9, and for MP4 or H.264 the panel explains why not and offers transparent WebM', async () => {
+    const s = setup()
+    const el = await mount(<ExportSettingsPanel inputProps={s.inputProps} />)
+    expect((q(el, 'export-transparent') as unknown as HTMLInputElement).disabled).toBe(false)
+    await click(q(el, 'export-format-mp4'))
+    expect((q(el, 'export-transparent') as unknown as HTMLInputElement).disabled).toBe(true)
+    expect(q(el, 'export-transparent-note')!.textContent).toMatch(/H\.264 has no alpha channel/)
+    await click(q(el, 'export-transparent-switch'))
+    expect(getExportPrefs()).toMatchObject({ format: 'webm', transparent: true })
+    expect(getExportPrefs().codec).toBeUndefined()
+    await click(q(el, 'export-format-mkv'))
+    expect((q(el, 'export-transparent') as unknown as HTMLInputElement).disabled).toBe(false)
+  })
   it('Animated WebP is greyed out with the reason in a browser whose canvas cannot save WebP, and chosen once it can (final27)', async () => {
     const toDataURL = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL')
     try {

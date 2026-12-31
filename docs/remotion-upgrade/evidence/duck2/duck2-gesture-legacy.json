@@ -1,0 +1,12 @@
+{
+ "scenario": "gesture",
+ "mode": "legacy",
+ "policy": "document-user-activation-required (gesture needed)",
+ "playWithoutGesture": {
+  "maxRms": 0.0449
+ },
+ "afterClick": {
+  "ratioToSteady": 1,
+  "maxRms": 0.0449
+ }
+}
