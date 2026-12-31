@@ -8,7 +8,10 @@
 //         from the remote origin and answers { results: [{ ok, dataUrl }] } as the real route does. The real route was NOT exercised.
 //   node tests/e2e/thumbnail-demo/gifremote.mjs --out /some/dir      (dev server on :3100; PLAYWRIGHT_MODULE points at playwright)
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+import { routeDevWorker } from './harness/devWorker.mjs';
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './gifremote-out'); const URL_ = arg('url', 'http://localhost:3100'); const PUB = path.resolve('public'); fs.mkdirSync(OUT, { recursive: true });
 const results = []; const ok = (name, pass, detail = '') => { results.push({ name, pass: !!pass, detail: String(detail) }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? '  - ' + detail : ''}`); };
@@ -24,7 +27,7 @@ const hits = []; const srv = http.createServer((req, res) => {
 });
 await new Promise((r) => srv.listen(4100, '127.0.0.1', r)); const REMOTE = 'http://127.0.0.1:4100';
 
-const b = await chromium.launch({ args: ['--no-sandbox'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {}));
 let proxyCalls = [];
 async function session(name, personalization) {
   const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true }); const page = await ctx.newPage();
@@ -109,7 +112,7 @@ try {
   ok('GIF signature is GIF89a/GIF87a', /^GIF8[79]a$/.test(R.meta.sig), R.meta.sig);
   ok('GIF is 600x338', R.meta.w === 600 && R.meta.h === 338 && R.an.W === 600 && R.an.H === 338, `${R.meta.w}x${R.meta.h}`);
   ok('GIF has 24 frames', R.an.frames === 24, R.an.frames);
-  ok('GIF loops forever (NETSCAPE2.0, loop count 0; ImageDecoder repetitionCount Infinity)', R.meta.loops && R.meta.loopCount === 0 && R.an.repetitionCount === Infinity, `loopCount=${R.meta.loopCount} rep=${R.an.repetitionCount}`);
+  ok('GIF loops forever (NETSCAPE2.0, loop count 0; ImageDecoder repetitionCount Infinity, or -1 in WebKit, which reads the same loop-forever bytes that way)', R.meta.loops && R.meta.loopCount === 0 && (R.an.repetitionCount === Infinity || (BROWSER === 'webkit' && R.an.repetitionCount === -1)), `loopCount=${R.meta.loopCount} rep=${R.an.repetitionCount}`);
   ok('GIF is within the 2 MB limit and the panel says it fits', R.gifBytes <= 2 * 1048576 && /Fits the/.test(R.info), `${R.gifBytes} bytes; ${R.info.replace(/\s+/g, ' ').slice(0, 120)}`);
   ok('GIF download button saved a file; still JPEG download saved a file', fs.statSync(R.gifPath).size > 1000 && fs.statSync(R.stillPath).size > 1000, `${fs.statSync(R.stillPath).size} bytes still`);
   const still = fs.readFileSync(R.stillPath); ok('Still fallback is a JPEG', still[0] === 0xff && still[1] === 0xd8);

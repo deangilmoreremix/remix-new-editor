@@ -6,8 +6,11 @@
 // Supplied by the test: nothing is mocked. Face detection runs only if this browser or the app's local model can; the result says which.
 //   dev server on :3100, then:  node tests/e2e/thumbnail-demo/frames.mjs --out /some/dir     (PLAYWRIGHT_MODULE points at playwright; ffmpeg on the path)
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { execFileSync } from 'node:child_process'; import { createRequire } from 'node:module';
+import { routeDevWorker } from './harness/devWorker.mjs';
 const req = createRequire(import.meta.url);
-const { chromium } = req(process.env.PLAYWRIGHT_MODULE || 'playwright');
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = req(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const { createCanvas, loadImage } = req('@napi-rs/canvas');
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './frames-out'); const URL_ = arg('url', 'http://localhost:3100'); const PUB = arg('public', path.resolve('public')); fs.mkdirSync(OUT, { recursive: true });
@@ -32,7 +35,7 @@ const STRETCH = { dark: [0, 4], A: [4, 8], blur: [8, 12], A2: [12, 16], face: [1
 const inStretch = (t, k) => t >= STRETCH[k][0] && t < STRETCH[k][1];
 const mmss = (s) => { const m = /^(\d+):(\d+)$/.exec(s); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; };
 
-const b = await chromium.launch({ args: ['--no-sandbox'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {}));
 const ctx = await b.newContext({ viewport: { width: 1440, height: 1100 }, acceptDownloads: true });
 await ctx.addInitScript(() => {
   try { localStorage.setItem('smartvideo-tours-v1:guest', JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* storage blocked */ }

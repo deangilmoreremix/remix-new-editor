@@ -12,7 +12,10 @@
 //   Needs a dev server started with VITE_SUPABASE_URL=https://stub.supabase.test VITE_SUPABASE_ANON_KEY=stub on --url, and ffmpeg.
 //   PLAYWRIGHT_MODULE=$(npm root -g)/playwright node tests/e2e/thumbnail-demo/appworkflow.mjs --out DIR [--url http://localhost:3142]
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+import { routeDevWorker } from './harness/devWorker.mjs';
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './appworkflow-out'); const URL_ = arg('url', 'http://localhost:3142'); const PUB = path.resolve('public'); fs.mkdirSync(OUT, { recursive: true });
 const results = []; const ok = (name, pass, detail = '') => { results.push({ name, pass: !!pass, detail: String(detail) }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? '  - ' + String(detail).slice(0, 300) : ''}`); };
@@ -26,7 +29,7 @@ const VID = fs.readFileSync(VIDEO); const LOGO_FILE = need(`${PUB}/icon-512.png`
 const SHOT = fs.readFileSync(need(`${PUB}/landing-previews/app-window.jpg`));
 
 const stored = new Map(); const rec = { saves: [], paid: [], fnCalls: [], videoHits: { one: 0, two: 0 }, discover: 0 };
-const b = await chromium.launch({ args: ['--no-sandbox'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {}));
 const ctx = await b.newContext({ viewport: { width: 1440, height: 1100 }, acceptDownloads: true });
 await ctx.addInitScript(() => {
   try {

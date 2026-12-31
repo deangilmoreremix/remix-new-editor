@@ -7,7 +7,9 @@
 //   dev server on :3100, then:  node tests/e2e/thumbnail-demo/templates.mjs --out /some/dir     (PLAYWRIGHT_MODULE points at playwright)
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { createRequire } from 'node:module';
 const req = createRequire(import.meta.url);
-const { chromium } = req(process.env.PLAYWRIGHT_MODULE || 'playwright');
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = req(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const { createCanvas, loadImage } = req('@napi-rs/canvas');
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './templates-out'); const URL_ = arg('url', 'http://localhost:3100'); const PUB = arg('public', path.resolve('public')); fs.mkdirSync(OUT, { recursive: true });
@@ -16,8 +18,11 @@ for (const f of [LOGO, SHOT]) if (!fs.existsSync(f)) { console.error(`missing: $
 const results = []; const ok = (name, pass, detail = '') => { results.push({ name, pass: !!pass, detail: String(detail) }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 const sha = (buf) => crypto.createHash('sha1').update(buf).digest('hex').slice(0, 12);
 
-const b = await chromium.launch({ args: ['--no-sandbox'] });
-const newCtx = async (init) => { const c = await b.newContext({ viewport: { width: 1440, height: 1100 }, acceptDownloads: true }); await c.addInitScript(() => { try { for (const who of ['guest', 'user_test']) localStorage.setItem(`smartvideo-tours-v1:${who}`, JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* storage blocked */ } }); if (init) await c.addInitScript(init); return c; };
+const b = await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {});
+const newCtx = async (init) => { const c = await b.newContext({ viewport: { width: 1440, height: 1100 }, acceptDownloads: true });
+  // The dev server hands a ?worker_file TypeScript worker out unstripped (the production build strips it; engine-prod.mjs checks that build). Serve the
+  // worker module the way the build does so the REAL worker code runs here too, in browsers that report worker script errors as page errors (WebKit).
+  await c.route('**/personalized/renderWorker.ts?worker_file*', async (route) => { const plain = route.request().url().split('?')[0]; const res = await c.request.get(plain); await route.fulfill({ status: 200, contentType: 'text/javascript', body: await res.text() }); }); await c.addInitScript(() => { try { for (const who of ['guest', 'user_test']) localStorage.setItem(`smartvideo-tours-v1:${who}`, JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* storage blocked */ } }); if (init) await c.addInitScript(init); return c; };
 const ctx = await newCtx();
 const page = await ctx.newPage(); page.setDefaultTimeout(30000);
 const errs = []; page.on('pageerror', (e) => errs.push(e.message));

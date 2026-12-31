@@ -9,8 +9,11 @@
 //   Needs a dev server started with VITE_SUPABASE_URL=https://stub.supabase.test VITE_SUPABASE_ANON_KEY=stub on --url (default :3101), ffmpeg.
 //   PLAYWRIGHT_MODULE=$(npm root -g)/playwright node tests/e2e/thumbnail-demo/puck.mjs --out DIR --thumbs DIR_WITH_TWO_REAL_THUMBNAILS
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { execFileSync } from 'node:child_process'; import { createRequire } from 'node:module';
+import { routeDevWorker } from './harness/devWorker.mjs';
 const req = createRequire(import.meta.url);
-const { chromium } = req(process.env.PLAYWRIGHT_MODULE || 'playwright');
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = req(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './puck-out'); const URL_ = arg('url', 'http://localhost:3101'); const PUB = arg('public', path.resolve('public')); const THUMBS = arg('thumbs', '');
 fs.mkdirSync(OUT, { recursive: true });
@@ -45,7 +48,7 @@ function multipartFile(buf, ct) {
   return { body: buf, type: 'application/octet-stream' };
 }
 const rec = { cdn: {}, storagePuts: 0, paid: [] };
-const b = await chromium.launch({ args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] } : {}));
 const mkCtx = async (opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, ...opts });
   await ctx.addInitScript(() => { try { localStorage.setItem('smartvideo-tours-v1:guest', JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* storage blocked */ } });
