@@ -22,7 +22,7 @@
     "Bulk Create: import a spreadsheet or saved business profiles and map the columns to video layers.",
     "Free mode creates videos in your browser with no paid AI generation.",
     "Publishing only after you approve each post.",
-    "Bulk Create saves one editable project per row, shows 'N projects created' separately from 'M videos rendered', and resumes an interrupted batch after a reload."
+    "Bulk Create saves one editable project per row, shows 'N projects created' separately from 'M videos rendered', and resumes an interrupted batch after a reload, including batches of more than 50 rows; if the saved video a batch was made from has been deleted, the batch says so instead of waiting. Headlines and offers wrap inside their own column beside a product picture instead of running over it."
   ],
   "featureExplanations": [
     {
