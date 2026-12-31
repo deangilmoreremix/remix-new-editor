@@ -22,9 +22,9 @@ const RESIZERS = [
 
 /**
  * srcset/sizes for a picture, only when its host really serves resized versions; otherwise the plain URL with no
- * srcset (a wrong guess would 404). `sizes` defaults to full width on phones and a column on large screens.
+ * srcset (a wrong guess would 404). `sizes` defaults to the full viewport width: the block's real column width is not known here, and over-fetching is safer than a soft picture.
  */
-export function responsiveImage(url, { sizes = '(max-width: 640px) 100vw, 640px', widths = SRCSET_WIDTHS } = {}) {
+export function responsiveImage(url, { sizes = '100vw', widths = SRCSET_WIDTHS } = {}) {
   let u; try { u = new URL(String(url)); } catch { return { src: '', srcSet: '', sizes: '' }; }
   if (u.protocol !== 'https:') return { src: '', srcSet: '', sizes: '' };
   const r = RESIZERS.find((x) => x.test(u));
