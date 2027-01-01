@@ -23,7 +23,9 @@ export function CustomerStoriesSection() {
         ${STORIES.map((s) => `
           <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
             <video class="aspect-video w-full bg-black" controls playsinline preload="none"
-              poster="/testimonials/${s.id}.jpg" src="/testimonials/${s.id}.mp4" aria-label="${s.name}: ${s.result}"></video>
+              poster="/testimonials/${s.id}.jpg" src="/testimonials/${s.id}.mp4" aria-label="${s.name}: ${s.result}">
+              <track kind="captions" srclang="en" label="English" src="/testimonials/${s.id}.vtt">
+            </video>
             <figcaption class="p-4">
               <div class="font-semibold text-white">${s.name}</div>
               <div class="text-sm text-gray-400">${s.result}</div>
