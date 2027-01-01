@@ -1,77 +1,77 @@
 {
   "video": "r1.mp4",
-  "transcript": " Hi Al, welcome to Oak Dental. We have a free checkup, call today.",
+  "transcript": " Hi, Al. Welcome to Oak Dental. We have a free checkup. Call today.",
   "words": [
     {
-      "word": "Hi",
-      "startSec": 0.64,
-      "endSec": 0.94
+      "word": "Hi,",
+      "startSec": 0.52,
+      "endSec": 0.68
     },
     {
-      "word": "Al,",
-      "startSec": 0.94,
-      "endSec": 1.18
+      "word": "Al.",
+      "startSec": 0.86,
+      "endSec": 1.06
     },
     {
-      "word": "welcome",
-      "startSec": 1.4,
-      "endSec": 1.68
+      "word": "Welcome",
+      "startSec": 1.32,
+      "endSec": 1.6
     },
     {
       "word": "to",
-      "startSec": 1.68,
-      "endSec": 1.82
+      "startSec": 1.6,
+      "endSec": 1.76
     },
     {
       "word": "Oak",
-      "startSec": 1.82,
-      "endSec": 2
+      "startSec": 1.76,
+      "endSec": 1.9
     },
     {
       "word": "Dental.",
-      "startSec": 2,
-      "endSec": 2.44
+      "startSec": 1.9,
+      "endSec": 2.34
     },
     {
       "word": "We",
-      "startSec": 2.52,
-      "endSec": 2.64
+      "startSec": 2.56,
+      "endSec": 2.68
     },
     {
       "word": "have",
-      "startSec": 2.64,
-      "endSec": 2.76
+      "startSec": 2.68,
+      "endSec": 2.78
     },
     {
       "word": "a",
-      "startSec": 2.76,
-      "endSec": 2.94
+      "startSec": 2.78,
+      "endSec": 2.96
     },
     {
       "word": "free",
-      "startSec": 2.94,
-      "endSec": 3.2
+      "startSec": 2.96,
+      "endSec": 3.22
     },
     {
-      "word": "checkup,",
-      "startSec": 3.2,
-      "endSec": 3.7
+      "word": "checkup.",
+      "startSec": 3.22,
+      "endSec": 3.72
     },
     {
-      "word": "call",
-      "startSec": 3.86,
-      "endSec": 4.18
+      "word": "Call",
+      "startSec": 3.96,
+      "endSec": 4.28
     },
     {
       "word": "today.",
-      "startSec": 4.18,
-      "endSec": 4.24
+      "startSec": 4.28,
+      "endSec": 4.48
     }
   ],
   "cues": [
     {
       "kind": "headline",
-      "startSec": 1.3333333333333333,
+      "startSec": 1.25,
       "spoken": "Welcome",
       "show": [
         "Welcome"
@@ -83,12 +83,12 @@
         0.5
       ],
       "heardAt": {
-        "word": "welcome",
-        "startSec": 1.4,
-        "endSec": 1.68
+        "word": "Welcome",
+        "startSec": 1.32,
+        "endSec": 1.6
       },
       "offsetSec": -0.07,
-      "appearsAt": 1.53,
+      "appearsAt": 1.45,
       "appearsAfterCueSec": 0.2,
       "stableBefore": true,
       "before": {
@@ -99,83 +99,83 @@
         "file": "cue0-headline-after.png",
         "text": "Welcome"
       },
-      "afterT": 2.53,
+      "afterT": 2.45,
       "shownAfter": [
         "Welcome"
       ],
       "shownBefore": [],
-      "pixelChange": 11.19,
+      "pixelChange": 11.25,
       "curve": [
         {
-          "t": 0.73,
+          "t": 0.65,
           "diff": 0
         },
         {
-          "t": 0.93,
+          "t": 0.85,
           "diff": 0
         },
         {
-          "t": 1.13,
+          "t": 1.05,
           "diff": 0
         },
         {
-          "t": 1.33,
+          "t": 1.25,
           "diff": 0
         },
         {
-          "t": 1.53,
-          "diff": 10.72
+          "t": 1.45,
+          "diff": 10.76
         },
         {
-          "t": 1.73,
-          "diff": 10.71
+          "t": 1.65,
+          "diff": 10.77
         },
         {
-          "t": 1.93,
-          "diff": 10.71
+          "t": 1.85,
+          "diff": 10.77
         },
         {
-          "t": 2.13,
-          "diff": 10.71
+          "t": 2.05,
+          "diff": 10.77
         },
         {
-          "t": 2.33,
-          "diff": 10.71
+          "t": 2.25,
+          "diff": 10.77
         },
         {
-          "t": 2.53,
-          "diff": 10.71
+          "t": 2.45,
+          "diff": 10.77
         },
         {
-          "t": 2.73,
-          "diff": 10.96
+          "t": 2.65,
+          "diff": 10.77
         },
         {
-          "t": 2.93,
+          "t": 2.85,
           "diff": 11.07
         },
         {
-          "t": 3.13,
-          "diff": 11.19
+          "t": 3.05,
+          "diff": 11.2
         },
         {
-          "t": 3.33,
-          "diff": 11.19
+          "t": 3.25,
+          "diff": 11.25
         },
         {
-          "t": 3.53,
-          "diff": 11.19
+          "t": 3.45,
+          "diff": 11.25
         },
         {
-          "t": 3.73,
-          "diff": 11.19
+          "t": 3.65,
+          "diff": 11.25
         }
       ],
       "verdict": "PASS"
     },
     {
       "kind": "offer",
-      "startSec": 2.6666666666666665,
+      "startSec": 2.7083333333333335,
       "spoken": "free",
       "show": [
         "free"
@@ -188,98 +188,98 @@
       ],
       "heardAt": {
         "word": "free",
-        "startSec": 2.94,
-        "endSec": 3.2
+        "startSec": 2.96,
+        "endSec": 3.22
       },
-      "offsetSec": -0.27,
-      "appearsAt": 2.47,
+      "offsetSec": -0.25,
+      "appearsAt": 2.51,
       "appearsAfterCueSec": -0.2,
       "stableBefore": true,
       "before": {
         "file": "cue1-offer-before.png",
-        "text": "Il Al WEI ACAOMNMNMETNS AANVY"
+        "text": "Il Al WEI AONE TNS AANVY"
       },
       "after": {
         "file": "cue1-offer-after.png",
         "text": "a free checkup"
       },
-      "afterT": 3.47,
+      "afterT": 3.51,
       "shownAfter": [
         "free"
       ],
       "shownBefore": [],
-      "pixelChange": 36.11,
+      "pixelChange": 36.09,
       "curve": [
         {
-          "t": 2.07,
+          "t": 2.11,
           "diff": 0
         },
         {
-          "t": 2.27,
+          "t": 2.31,
           "diff": 0
         },
         {
-          "t": 2.47,
-          "diff": 19.52
-        },
-        {
-          "t": 2.67,
+          "t": 2.51,
           "diff": 19.53
         },
         {
-          "t": 2.87,
-          "diff": 28.86
+          "t": 2.71,
+          "diff": 19.55
         },
         {
-          "t": 3.07,
-          "diff": 34.89
+          "t": 2.91,
+          "diff": 28.83
         },
         {
-          "t": 3.27,
+          "t": 3.11,
+          "diff": 34.8
+        },
+        {
+          "t": 3.31,
           "diff": 35.75
         },
         {
-          "t": 3.47,
+          "t": 3.51,
           "diff": 36
         },
         {
-          "t": 3.67,
+          "t": 3.71,
+          "diff": 36.02
+        },
+        {
+          "t": 3.91,
           "diff": 36.03
         },
         {
-          "t": 3.87,
-          "diff": 36.01
+          "t": 4.11,
+          "diff": 36.04
         },
         {
-          "t": 4.07,
-          "diff": 36.02
+          "t": 4.31,
+          "diff": 36.04
         },
         {
-          "t": 4.27,
-          "diff": 36.02
+          "t": 4.51,
+          "diff": 36.03
         },
         {
-          "t": 4.47,
-          "diff": 36.01
+          "t": 4.71,
+          "diff": 36.03
         },
         {
-          "t": 4.67,
-          "diff": 36.01
+          "t": 4.91,
+          "diff": 36.03
         },
         {
-          "t": 4.87,
-          "diff": 36.01
-        },
-        {
-          "t": 5.07,
-          "diff": 36.11
+          "t": 5.11,
+          "diff": 36.09
         }
       ],
       "verdict": "PASS"
     },
     {
       "kind": "cta",
-      "startSec": 3.7916666666666665,
+      "startSec": 3.875,
       "spoken": "Call",
       "show": [
         "Call"
@@ -291,13 +291,13 @@
         0.9
       ],
       "heardAt": {
-        "word": "call",
-        "startSec": 3.86,
-        "endSec": 4.18
+        "word": "Call",
+        "startSec": 3.96,
+        "endSec": 4.28
       },
-      "offsetSec": -0.07,
-      "appearsAt": 3.99,
-      "appearsAfterCueSec": 0.2,
+      "offsetSec": -0.08,
+      "appearsAt": 4.08,
+      "appearsAfterCueSec": 0.21,
       "stableBefore": true,
       "before": {
         "file": "cue2-cta-before.png",
@@ -307,76 +307,76 @@
         "file": "cue2-cta-after.png",
         "text": "Call today"
       },
-      "afterT": 4.99,
+      "afterT": 5.08,
       "shownAfter": [
         "Call"
       ],
       "shownBefore": [],
-      "pixelChange": 29.99,
+      "pixelChange": 30.04,
       "curve": [
         {
-          "t": 3.19,
+          "t": 3.27,
           "diff": 0
         },
         {
-          "t": 3.39,
+          "t": 3.48,
           "diff": 0
         },
         {
-          "t": 3.59,
+          "t": 3.68,
           "diff": 0
         },
         {
-          "t": 3.79,
+          "t": 3.88,
           "diff": 0.01
         },
         {
-          "t": 3.99,
-          "diff": 20.31
+          "t": 4.08,
+          "diff": 20.3
         },
         {
-          "t": 4.19,
-          "diff": 28.66
-        },
-        {
-          "t": 4.39,
-          "diff": 29.17
-        },
-        {
-          "t": 4.59,
-          "diff": 28.42
-        },
-        {
-          "t": 4.79,
-          "diff": 26.97
-        },
-        {
-          "t": 4.99,
-          "diff": 26.38
-        },
-        {
-          "t": 5.19,
-          "diff": 27.28
-        },
-        {
-          "t": 5.39,
+          "t": 4.28,
           "diff": 28.49
         },
         {
-          "t": 5.59,
-          "diff": 29.49
+          "t": 4.48,
+          "diff": 29.13
         },
         {
-          "t": 5.79,
-          "diff": 29.99
+          "t": 4.68,
+          "diff": 28.39
         },
         {
-          "t": 5.99,
+          "t": 4.88,
+          "diff": 26.91
+        },
+        {
+          "t": 5.08,
+          "diff": 26.38
+        },
+        {
+          "t": 5.28,
+          "diff": 27.25
+        },
+        {
+          "t": 5.48,
+          "diff": 28.5
+        },
+        {
+          "t": 5.68,
+          "diff": 29.53
+        },
+        {
+          "t": 5.88,
+          "diff": 30.04
+        },
+        {
+          "t": 6.08,
           "diff": 29.05
         },
         {
-          "t": 6.19,
-          "diff": 28
+          "t": 6.28,
+          "diff": 28.01
         }
       ],
       "verdict": "PASS"

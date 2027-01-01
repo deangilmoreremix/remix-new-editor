@@ -1,7 +1,7 @@
 {
   "hosts": [
     "",
-    "127.0.0.1:3631",
+    "127.0.0.1:3661",
     "cdn.jsdelivr.net",
     "cdn.muapi.ai",
     "fonts.googleapis.com",
@@ -9,7 +9,6 @@
     "huggingface.co",
     "placeholder.supabase.co",
     "us.aws.cdn.hf.co",
-    "wise-yeti-37.clerk.accounts.dev",
     "www.remotion.pro"
   ],
   "paid": []

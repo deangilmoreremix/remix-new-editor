@@ -36,26 +36,26 @@
         "marker": "Maple Dental"
       },
       {
-        "where": "idb:keyval-store/keyval/personalization-batch-video-meta:batch-myamlxc1",
+        "where": "idb:keyval-store/keyval/personalization-batch-video-meta:batch-mycpcbdy",
         "marker": "Sarah"
       },
       {
-        "where": "idb:keyval-store/keyval/personalization-batch-video-meta:batch-myamlxc1",
+        "where": "idb:keyval-store/keyval/personalization-batch-video-meta:batch-mycpcbdy",
         "marker": "Marcus"
       },
       {
-        "where": "idb:keyval-store/keyval/personalization-batch-video-meta:batch-myamlxc1",
+        "where": "idb:keyval-store/keyval/personalization-batch-video-meta:batch-mycpcbdy",
         "marker": "Maple Dental"
       },
       {
-        "where": "idb:keyval-store/keyval/personalization-batch-video-meta:batch-myamlxc1",
+        "where": "idb:keyval-store/keyval/personalization-batch-video-meta:batch-mycpcbdy",
         "marker": "Iron Anchor"
       }
     ],
     "bigBlobs": [
       {
         "where": "idb:keyval-store/keyval/personalization-batch-speech:86abc059e876d96b348f2040a6ec4d9240aa11129209dc1bff8.wav",
-        "size": 182204,
+        "size": 187004,
         "type": "audio/wav"
       },
       {
@@ -64,18 +64,18 @@
         "type": "audio/wav"
       },
       {
-        "where": "idb:keyval-store/keyval/personalization-batch-video-mp4:batch-myamlxc1/row-2__Maple_Dental.mp4",
-        "size": 113695,
+        "where": "idb:keyval-store/keyval/personalization-batch-video-mp4:batch-mycpcbdy/row-2__Maple_Dental.mp4",
+        "size": 114083,
         "type": "video/mp4"
       },
       {
-        "where": "idb:keyval-store/keyval/personalization-batch-video-mp4:batch-myamlxc1/row-3__Iron_Anchor_Roofing.mp4",
-        "size": 119320,
+        "where": "idb:keyval-store/keyval/personalization-batch-video-mp4:batch-mycpcbdy/row-3__Iron_Anchor_Roofing.mp4",
+        "size": 119853,
         "type": "video/mp4"
       },
       {
         "where": "idb:keyval-store/keyval/personalization-voice:7331b14e594ea334-84.samples",
-        "size": 364320,
+        "size": 373920,
         "type": "view"
       },
       {
@@ -97,7 +97,7 @@
     "bigBlobs": [
       {
         "where": "idb:keyval-store/keyval/personalization-voice:7331b14e594ea334-84.samples",
-        "size": 364320,
+        "size": 373920,
         "type": "view"
       },
       {
@@ -121,13 +121,13 @@
     ],
     "opfs": [
       "remotion-probe-web-fs-support",
-      "__remotion_render:b06f0dbb-1d54-42b0-82b6-1083131f3810:94d3df82-0bb2-46ae-97ac-340444acab59",
-      "__remotion_render:b06f0dbb-1d54-42b0-82b6-1083131f3810:2c12b618-80ab-40d9-849c-c379b30eb9c3"
+      "__remotion_render:1e42a0d1-638d-417b-8047-fdca264dba4a:adfaa129-a772-45e0-a9dd-cdb4d949d8b9",
+      "__remotion_render:1e42a0d1-638d-417b-8047-fdca264dba4a:7b6eacfb-6e16-483e-9bce-221f8b672a19"
     ]
   },
   "hosts": [
     "",
-    "127.0.0.1:3471",
+    "127.0.0.1:3661",
     "cdn.jsdelivr.net",
     "cdn.muapi.ai",
     "fonts.googleapis.com",
@@ -135,7 +135,6 @@
     "huggingface.co",
     "placeholder.supabase.co",
     "us.aws.cdn.hf.co",
-    "wise-yeti-37.clerk.accounts.dev",
     "www.remotion.pro"
   ]
 }

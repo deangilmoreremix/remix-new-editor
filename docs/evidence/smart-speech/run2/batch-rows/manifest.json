@@ -1,8 +1,8 @@
 {
   "manifestVersion": 1,
-  "batchId": "batch-myb46fxo",
-  "createdAt": "2026-12-31T05:19:16.524Z",
-  "exportedAt": "2026-12-31T05:19:48.792Z",
+  "batchId": "batch-mycpan5j",
+  "createdAt": "2027-01-01T07:58:10.616Z",
+  "exportedAt": "2027-01-01T07:58:50.967Z",
   "note": "One MP4 per recipient, made in the browser with a free local voice. Spoken text and recipient fields are the data you supplied.",
   "config": {
     "provider": "piper",
@@ -31,14 +31,14 @@
     "running": 0,
     "duplicate": 0,
     "madeThisSession": 2,
-    "wallMs": 31836,
-    "avgVideoMs": 15918,
-    "avgRenderMs": 8745,
-    "avgSpeechMs": 7118,
+    "wallMs": 38002,
+    "avgVideoMs": 19001,
+    "avgRenderMs": 10779,
+    "avgSpeechMs": 8152,
     "speechCacheHits": 0,
     "speechCacheMisses": 2,
     "speechCacheHitRate": 0,
-    "peakHeapMB": 400
+    "peakHeapMB": 461
   },
   "items": [
     {
@@ -47,8 +47,8 @@
       "email": null,
       "status": "done",
       "file": "run2-a__Oak_Dental.mp4",
-      "bytes": 727363,
-      "sha256": "bce3fc805b654999a3236b342edf6a67c739acb30fe318e4f6cfa53f2c20bb18",
+      "bytes": 721279,
+      "sha256": "4c7b1130bb7fe139e6e60b46f4cf5c0f35225aed7a2b9a8ba1bc6c4ca654de33",
       "spokenText": "Hi Al, welcome to Oak Dental. We have a free checkup. Call today.",
       "onScreen": {
         "businessName": "Oak Dental",
@@ -62,7 +62,7 @@
       "modelRevision": "piper-voices@840e38a7e26d813bd6221b78cfbaefa3585b3f71+vits-web@vendored",
       "speechKey": "4829db96520b1ad7dc58c4dd3c97f67cf2b403d756941e20a242a0579dcd6436",
       "speechCacheHit": false,
-      "speechSec": 4.2,
+      "speechSec": 4.27,
       "qa": {
         "ok": true,
         "summary": {
@@ -114,7 +114,7 @@
             "id": "overflow",
             "label": "Speech fits its scene",
             "status": "pass",
-            "detail": "Ends at 4.30 s of 14.00 s."
+            "detail": "Ends at 4.46 s of 14.00 s."
           },
           {
             "id": "container",
@@ -162,13 +162,13 @@
             "id": "exportSilent",
             "label": "Audio is not silent",
             "status": "pass",
-            "detail": "Level 0.048 (RMS), 0% silent windows."
+            "detail": "Level 0.046 (RMS), 0% silent windows."
           },
           {
             "id": "exportClip",
             "label": "Audio is not clipped",
             "status": "pass",
-            "detail": "Peak 0.60."
+            "detail": "Peak 0.62."
           },
           {
             "id": "personalizedContent",
@@ -195,8 +195,8 @@
         "audioCodec": "aac",
         "durationSec": 14.02,
         "plannedSec": 14,
-        "outputRms": 0.047,
-        "outputPeak": 0.598,
+        "outputRms": 0.0445,
+        "outputPeak": 0.617,
         "checks": [
           {
             "id": "silent",
@@ -241,25 +241,25 @@
           {
             "id": "exportSilent",
             "status": "pass",
-            "detail": "Level 0.048 (RMS), 0% silent windows."
+            "detail": "Level 0.046 (RMS), 0% silent windows."
           },
           {
             "id": "exportClip",
             "status": "pass",
-            "detail": "Peak 0.60."
+            "detail": "Peak 0.62."
           },
           {
             "id": "outputAudible",
             "status": "pass",
-            "detail": "Audio in the finished file: level 0.047, peak 0.60."
+            "detail": "Audio in the finished file: level 0.045, peak 0.62."
           }
         ]
       },
       "ms": {
-        "speech": 7340,
-        "render": 8531,
-        "verify": 55,
-        "total": 15929
+        "speech": 8061,
+        "render": 10537,
+        "verify": 79,
+        "total": 18680
       },
       "warnings": []
     },
@@ -269,8 +269,8 @@
       "email": null,
       "status": "done",
       "file": "run2-b__Wellington_Heating_and_Plumbing.mp4",
-      "bytes": 827603,
-      "sha256": "2fe435ac25f49e80dab9f3b567abb234010057717ff5652ec002f87a911db68b",
+      "bytes": 825531,
+      "sha256": "2983b16fd562753b5486f2b82fc0fe3a7d32e1358a39e87e28cb09cbb928f1c0",
       "spokenText": "Hi Bartholomew, welcome to Wellington Heating and Plumbing. We have a boiler service discount this winter. Book online now.",
       "onScreen": {
         "businessName": "Wellington Heating and Plumbing",
@@ -284,7 +284,7 @@
       "modelRevision": "piper-voices@840e38a7e26d813bd6221b78cfbaefa3585b3f71+vits-web@vendored",
       "speechKey": "346bdee091e84fee9c1c5efba95cb4d448054d12a339504b83d110a023721a6d",
       "speechCacheHit": false,
-      "speechSec": 6.86,
+      "speechSec": 7.07,
       "qa": {
         "ok": true,
         "summary": {
@@ -330,13 +330,13 @@
             "id": "timing",
             "label": "Word timing is measured",
             "status": "pass",
-            "detail": "Source: transcribed, confidence 0.90."
+            "detail": "Source: transcribed, confidence 0.87."
           },
           {
             "id": "overflow",
             "label": "Speech fits its scene",
             "status": "pass",
-            "detail": "Ends at 7.02 s of 14.00 s."
+            "detail": "Ends at 7.30 s of 14.00 s."
           },
           {
             "id": "container",
@@ -384,13 +384,13 @@
             "id": "exportSilent",
             "label": "Audio is not silent",
             "status": "pass",
-            "detail": "Level 0.058 (RMS), 0% silent windows."
+            "detail": "Level 0.056 (RMS), 0% silent windows."
           },
           {
             "id": "exportClip",
             "label": "Audio is not clipped",
             "status": "pass",
-            "detail": "Peak 0.61."
+            "detail": "Peak 0.58."
           },
           {
             "id": "personalizedContent",
@@ -417,8 +417,8 @@
         "audioCodec": "aac",
         "durationSec": 14.02,
         "plannedSec": 14,
-        "outputRms": 0.0568,
-        "outputPeak": 0.608,
+        "outputRms": 0.0547,
+        "outputPeak": 0.576,
         "checks": [
           {
             "id": "silent",
@@ -463,25 +463,25 @@
           {
             "id": "exportSilent",
             "status": "pass",
-            "detail": "Level 0.058 (RMS), 0% silent windows."
+            "detail": "Level 0.056 (RMS), 0% silent windows."
           },
           {
             "id": "exportClip",
             "status": "pass",
-            "detail": "Peak 0.61."
+            "detail": "Peak 0.58."
           },
           {
             "id": "outputAudible",
             "status": "pass",
-            "detail": "Audio in the finished file: level 0.057, peak 0.61."
+            "detail": "Audio in the finished file: level 0.055, peak 0.58."
           }
         ]
       },
       "ms": {
-        "speech": 6896,
-        "render": 8959,
-        "verify": 49,
-        "total": 15907
+        "speech": 8242,
+        "render": 11020,
+        "verify": 57,
+        "total": 19321
       },
       "warnings": []
     }

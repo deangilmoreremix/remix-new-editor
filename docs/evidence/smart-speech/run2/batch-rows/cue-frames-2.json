@@ -1,16 +1,16 @@
 {
   "video": "r2.mp4",
-  "transcript": " Hi Bartholomew, welcome to Wellington Heating and Plumbing. We have a boiler service discount this winter. Book online now.",
+  "transcript": " Hi Bartholomew, welcome to Wellington Heating and Plumbing. We have a boiler service to scout this winter. Book online now.",
   "words": [
     {
       "word": "Hi",
-      "startSec": 0.52,
-      "endSec": 0.7
+      "startSec": 0.48,
+      "endSec": 0.74
     },
     {
       "word": "Bartholomew,",
-      "startSec": 0.7,
-      "endSec": 1.36
+      "startSec": 0.74,
+      "endSec": 1.4
     },
     {
       "word": "welcome",
@@ -20,88 +20,93 @@
     {
       "word": "to",
       "startSec": 2.12,
-      "endSec": 2.32
+      "endSec": 2.36
     },
     {
       "word": "Wellington",
-      "startSec": 2.32,
-      "endSec": 2.72
+      "startSec": 2.36,
+      "endSec": 2.7
     },
     {
       "word": "Heating",
-      "startSec": 2.72,
-      "endSec": 3.08
+      "startSec": 2.7,
+      "endSec": 3.02
     },
     {
       "word": "and",
-      "startSec": 3.08,
-      "endSec": 3.28
+      "startSec": 3.02,
+      "endSec": 3.22
     },
     {
       "word": "Plumbing.",
-      "startSec": 3.28,
-      "endSec": 3.6
+      "startSec": 3.22,
+      "endSec": 3.74
     },
     {
       "word": "We",
-      "startSec": 3.76,
-      "endSec": 3.88
+      "startSec": 3.86,
+      "endSec": 4.02
     },
     {
       "word": "have",
-      "startSec": 3.88,
-      "endSec": 3.98
+      "startSec": 4.02,
+      "endSec": 4.14
     },
     {
       "word": "a",
-      "startSec": 3.98,
-      "endSec": 4.2
+      "startSec": 4.14,
+      "endSec": 4.34
     },
     {
       "word": "boiler",
-      "startSec": 4.2,
-      "endSec": 4.62
+      "startSec": 4.34,
+      "endSec": 4.76
     },
     {
       "word": "service",
-      "startSec": 4.62,
-      "endSec": 5.06
+      "startSec": 4.76,
+      "endSec": 5
     },
     {
-      "word": "discount",
-      "startSec": 5.06,
-      "endSec": 5.32
+      "word": "to",
+      "startSec": 5,
+      "endSec": 5.24
+    },
+    {
+      "word": "scout",
+      "startSec": 5.24,
+      "endSec": 5.5
     },
     {
       "word": "this",
-      "startSec": 5.32,
-      "endSec": 5.64
+      "startSec": 5.5,
+      "endSec": 5.78
     },
     {
       "word": "winter.",
-      "startSec": 5.64,
-      "endSec": 5.92
+      "startSec": 5.78,
+      "endSec": 6.16
     },
     {
       "word": "Book",
-      "startSec": 6.2,
-      "endSec": 6.48
+      "startSec": 6.44,
+      "endSec": 6.8
     },
     {
       "word": "online",
-      "startSec": 6.48,
-      "endSec": 6.94
+      "startSec": 6.8,
+      "endSec": 7.26
     },
     {
       "word": "now.",
-      "startSec": 6.94,
-      "endSec": 7.2
+      "startSec": 7.26,
+      "endSec": 7.32
     }
   ],
   "cues": [
     {
       "kind": "headline",
-      "startSec": 1.75,
+      "startSec": 1.7916666666666667,
       "spoken": "Welcome",
       "show": [
         "Welcome"
@@ -117,8 +122,8 @@
         "startSec": 1.86,
         "endSec": 2.12
       },
-      "offsetSec": -0.11,
-      "appearsAt": 1.95,
+      "offsetSec": -0.07,
+      "appearsAt": 1.99,
       "appearsAfterCueSec": 0.2,
       "stableBefore": true,
       "before": {
@@ -129,83 +134,83 @@
         "file": "cue0-headline-after.png",
         "text": "HEATING / Welcome"
       },
-      "afterT": 2.95,
+      "afterT": 2.99,
       "shownAfter": [
         "Welcome"
       ],
       "shownBefore": [],
-      "pixelChange": 25.61,
+      "pixelChange": 25.57,
       "curve": [
         {
-          "t": 1.15,
+          "t": 1.19,
           "diff": 0
         },
         {
-          "t": 1.35,
+          "t": 1.39,
           "diff": 0
         },
         {
-          "t": 1.55,
+          "t": 1.59,
           "diff": 0
         },
         {
-          "t": 1.75,
+          "t": 1.79,
           "diff": 0
         },
         {
-          "t": 1.95,
-          "diff": 10.51
+          "t": 1.99,
+          "diff": 10.49
         },
         {
-          "t": 2.15,
-          "diff": 10.51
+          "t": 2.19,
+          "diff": 10.48
         },
         {
-          "t": 2.35,
-          "diff": 10.51
+          "t": 2.39,
+          "diff": 10.48
         },
         {
-          "t": 2.55,
-          "diff": 10.51
+          "t": 2.59,
+          "diff": 10.48
         },
         {
-          "t": 2.75,
-          "diff": 13.38
+          "t": 2.79,
+          "diff": 13.36
         },
         {
-          "t": 2.95,
-          "diff": 13.38
+          "t": 2.99,
+          "diff": 13.36
         },
         {
-          "t": 3.15,
-          "diff": 10.76
+          "t": 3.19,
+          "diff": 10.78
         },
         {
-          "t": 3.35,
+          "t": 3.39,
           "diff": 23.48
         },
         {
-          "t": 3.55,
+          "t": 3.59,
           "diff": 23.48
         },
         {
-          "t": 3.75,
+          "t": 3.79,
           "diff": 23.48
         },
         {
-          "t": 3.95,
-          "diff": 25.43
+          "t": 3.99,
+          "diff": 25.25
         },
         {
-          "t": 4.15,
-          "diff": 25.61
+          "t": 4.19,
+          "diff": 25.57
         }
       ],
       "verdict": "PASS"
     },
     {
       "kind": "offer",
-      "startSec": 3.9166666666666665,
+      "startSec": 4.041666666666667,
       "spoken": "boiler",
       "show": [
         "boiler"
@@ -218,11 +223,11 @@
       ],
       "heardAt": {
         "word": "boiler",
-        "startSec": 4.2,
-        "endSec": 4.62
+        "startSec": 4.34,
+        "endSec": 4.76
       },
-      "offsetSec": -0.28,
-      "appearsAt": 4.12,
+      "offsetSec": -0.3,
+      "appearsAt": 4.24,
       "appearsAfterCueSec": 0.2,
       "stableBefore": true,
       "before": {
@@ -233,83 +238,83 @@
         "file": "cue1-offer-after.png",
         "text": "boiler service discount this winte"
       },
-      "afterT": 5.12,
+      "afterT": 5.24,
       "shownAfter": [
         "boiler"
       ],
       "shownBefore": [],
-      "pixelChange": 30.05,
+      "pixelChange": 30.24,
       "curve": [
         {
-          "t": 3.32,
+          "t": 3.44,
           "diff": 0
         },
         {
-          "t": 3.52,
+          "t": 3.64,
           "diff": 0
         },
         {
-          "t": 3.72,
+          "t": 3.84,
           "diff": 0
         },
         {
-          "t": 3.92,
+          "t": 4.04,
           "diff": 0
         },
         {
-          "t": 4.12,
-          "diff": 16.21
+          "t": 4.24,
+          "diff": 16.14
         },
         {
-          "t": 4.32,
-          "diff": 25.77
+          "t": 4.44,
+          "diff": 27.97
         },
         {
-          "t": 4.52,
-          "diff": 29.21
+          "t": 4.64,
+          "diff": 29.39
         },
         {
-          "t": 4.72,
+          "t": 4.84,
           "diff": 29.71
         },
         {
-          "t": 4.92,
-          "diff": 29.78
+          "t": 5.04,
+          "diff": 30.14
         },
         {
-          "t": 5.12,
-          "diff": 30.05
+          "t": 5.24,
+          "diff": 30.24
         },
         {
-          "t": 5.32,
-          "diff": 30.05
+          "t": 5.44,
+          "diff": 30.22
         },
         {
-          "t": 5.52,
-          "diff": 30.05
+          "t": 5.64,
+          "diff": 30.22
         },
         {
-          "t": 5.72,
-          "diff": 30.05
+          "t": 5.84,
+          "diff": 30.22
         },
         {
-          "t": 5.92,
-          "diff": 30.05
+          "t": 6.04,
+          "diff": 30.22
         },
         {
-          "t": 6.12,
-          "diff": 30.05
+          "t": 6.24,
+          "diff": 30.22
         },
         {
-          "t": 6.32,
-          "diff": 30.05
+          "t": 6.44,
+          "diff": 30.22
         }
       ],
       "verdict": "PASS"
     },
     {
       "kind": "cta",
-      "startSec": 6.083333333333333,
+      "startSec": 6.333333333333333,
       "spoken": "Book",
       "show": [
         "Book"
@@ -322,11 +327,11 @@
       ],
       "heardAt": {
         "word": "Book",
-        "startSec": 6.2,
-        "endSec": 6.48
+        "startSec": 6.44,
+        "endSec": 6.8
       },
-      "offsetSec": -0.12,
-      "appearsAt": 6.28,
+      "offsetSec": -0.11,
+      "appearsAt": 6.53,
       "appearsAfterCueSec": 0.2,
       "stableBefore": true,
       "before": {
@@ -335,82 +340,82 @@
       },
       "after": {
         "file": "cue2-cta-after.png",
-        "text": "Book online now"
+        "text": "~ Book online now"
       },
-      "afterT": 7.28,
+      "afterT": 7.53,
       "shownAfter": [
         "Book"
       ],
       "shownBefore": [],
-      "pixelChange": 43.82,
+      "pixelChange": 43.72,
       "curve": [
         {
-          "t": 5.48,
+          "t": 5.73,
           "diff": 0
         },
         {
-          "t": 5.68,
+          "t": 5.93,
           "diff": 0
         },
         {
-          "t": 5.88,
+          "t": 6.13,
           "diff": 0
         },
         {
-          "t": 6.08,
+          "t": 6.33,
           "diff": 0
         },
         {
-          "t": 6.28,
-          "diff": 29.45
+          "t": 6.53,
+          "diff": 29.23
         },
         {
-          "t": 6.48,
-          "diff": 41.54
+          "t": 6.73,
+          "diff": 41.81
         },
         {
-          "t": 6.68,
+          "t": 6.93,
+          "diff": 42.2
+        },
+        {
+          "t": 7.13,
+          "diff": 41.45
+        },
+        {
+          "t": 7.33,
+          "diff": 39.19
+        },
+        {
+          "t": 7.53,
+          "diff": 38.5
+        },
+        {
+          "t": 7.73,
+          "diff": 39.93
+        },
+        {
+          "t": 7.93,
+          "diff": 41.66
+        },
+        {
+          "t": 8.13,
+          "diff": 42.88
+        },
+        {
+          "t": 8.33,
+          "diff": 43.72
+        },
+        {
+          "t": 8.53,
           "diff": 42.35
         },
         {
-          "t": 6.88,
-          "diff": 41.53
+          "t": 8.73,
+          "diff": 40.9
         },
         {
-          "t": 7.08,
-          "diff": 39.28
-        },
-        {
-          "t": 7.28,
-          "diff": 38.54
-        },
-        {
-          "t": 7.48,
-          "diff": 39.98
-        },
-        {
-          "t": 7.68,
-          "diff": 41.69
-        },
-        {
-          "t": 7.88,
-          "diff": 42.99
-        },
-        {
-          "t": 8.08,
-          "diff": 43.82
-        },
-        {
-          "t": 8.28,
-          "diff": 42.47
-        },
-        {
-          "t": 8.48,
-          "diff": 40.95
-        },
-        {
-          "t": 8.68,
-          "diff": 38.9
+          "t": 8.93,
+          "diff": 38.81
         }
       ],
       "verdict": "PASS"
