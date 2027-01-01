@@ -28,7 +28,17 @@ export function SmartDramaStudio() {
   Object.assign(frame.style, { flex: '1 1 0%', minHeight: '0', width: '100%', border: '0', background: '#050505' });
   container.append(createEditorBanner('microdrama', 'SmartDrama', 'Turn one story idea into a short drama'), frame);
 
+  // The frame has no key screen of its own: it asks for this app's API keys window.
+  const onMessage = (event) => {
+    if (event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
+    if (event.data?.type === 'smartvid:open-api-keys') {
+      window.dispatchEvent(new CustomEvent('navigate', { detail: { page: 'settings' } }));
+    }
+  };
+  window.addEventListener('message', onMessage);
+
   container.cleanup = () => {
+    window.removeEventListener('message', onMessage);
     window.removeEventListener('resize', fit);
     window.removeEventListener('sv:chrome-changed', fit);
   };
