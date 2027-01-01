@@ -73,4 +73,16 @@ describe('prospect table', () => {
     box.querySelector('[data-outreach-link-row="s"] [data-outreach-delete]').click();
     expect(remove).toHaveBeenCalledWith(expect.objectContaining({ contactId: 's' }));
   });
+
+  it('shows the saved Video Pages profile of a prospect\u2019s business, and nothing for a prospect without one', () => {
+    const asked = [];
+    const box = renderProspectTable({ links, contacts, stats, savedProfileName: (c) => { asked.push(c.id); return c.id === 'm' ? 'Brightline Logistics HQ' : ''; } });
+    document.body.appendChild(box);
+    const chips = [...document.querySelectorAll('[data-shared-profile]')];
+    expect(chips.map((n) => n.getAttribute('data-shared-profile'))).toEqual(['m']);
+    expect(chips[0].textContent).toBe('Saved Video Pages profile: Brightline Logistics HQ');
+    // only prospects with a website are asked about
+    expect(asked).not.toContain('p');
+    expect(asked).not.toContain('a');
+  });
 });

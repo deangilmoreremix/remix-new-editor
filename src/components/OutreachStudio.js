@@ -19,6 +19,7 @@ import { publishedPageUrl, publishedLinkLookup, withPreviewThumb } from '../lib/
 import { emailFor, mailtoUrl, mailMergeCsv, gmailUrl, outlookUrl, linkedinMessage, csvCell } from '../lib/outreach/email.js';
 import { WRITER_LANGUAGES } from '../lib/outreach/aiWriter.js';
 import { renderProspectTable } from './outreach/ProspectTable.js';
+import { sharedPayloadFor } from '../shared/profileBridge/savedProfileStore.ts';
 import { hasPaidAccess } from '../lib/clerkEntitlements.js';
 import { createTabGuard } from '../lib/outreach/tabGuard.js';
 import { validateContacts, dedupeContacts, restoreDuplicates, mergeFieldReport } from '../lib/outreach/contactQa.js';
@@ -458,6 +459,15 @@ export function OutreachStudio() {
   // The browser keeps up to 500 business profiles; the ones this campaign points at are dropped last, so a prospect of the open campaign is never left without its profile.
   const researchStore = createResearchStore(undefined, { protect: () => researchRefs(draft?.research) });
   const cloud = createCloudSync({ getClient: ownerClient, getUserId: () => globalThis.window?.Clerk?.user?.id || '' });
+  // A business saved on another device lives on the account; Video Pages pulls it when it opens, so the studio does too, once (the first time a prospect
+  // list is drawn and the owner is known), and repaints if the list changed, so a prospect whose website matches a saved business shows its saved profile.
+  // Best effort: offline or signed out changes nothing.
+  let profilesPulled = false;
+  const pullSavedProfilesOnce = () => {
+    if (profilesPulled || !userId()) return;
+    profilesPulled = true;
+    import('../shared/profileBridge/profileServerSync.ts').then(({ pullSavedClients }) => pullSavedClients(userId())).then((r) => { if (r?.changed) render(); }).catch(() => {});
+  };
   // Campaign tiers (Prospects step) and the campaign-wide review (Generate step). Decisions are saved inside each prospect's research record, so they reach the account through the same sync.
   let overflowContacts = []; // contacts an import did not have room for: kept aside, never dropped (campaignReview.planAddContacts)
   const campaignReview = createCampaignReviewPanel({
@@ -3942,6 +3952,7 @@ export function OutreachStudio() {
       list.appendChild(renderProspectTable({
         links, contacts: draft.contacts, total: draft.contacts.length,
         stats: linkStats.byContact, filter: prospectFilter,
+        savedProfileName: (c) => { pullSavedProfilesOnce(); return sharedPayloadFor(userId(), c.website)?.business?.name || ''; },
         setFilter: (k) => { prospectFilter = k; render(); },
         onAddProspects: () => { goStep(4, ''); },
         share: (l) => openShare(l),
