@@ -98,12 +98,15 @@ export async function getVideoMetadata(videoUrl) {
 
     function onLoadedMetadata() {
       clearTimeout(timeout);
-      cleanup();
-      resolve({
+      // Read the values first: cleanup() empties the source and reloads the element, which resets duration to NaN
+      // and the size to 0, so reading them afterwards made Render show "NaN:NaN" and "0 x 0" for every video.
+      const meta = {
         duration: video.duration,
         width: video.videoWidth,
         height: video.videoHeight,
-      });
+      };
+      cleanup();
+      resolve(meta);
     }
 
     function onError() {
