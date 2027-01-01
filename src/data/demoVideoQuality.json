@@ -1,0 +1,289 @@
+{
+  "_about": "Quality verdict for each studio demo video, from a frame-by-frame review (OpenMontage video_analyzer + frame_sampler, every contact sheet reviewed) on 2026-12-31. Scale: strong > ok > weak > broken. The landing page hides 'broken' videos, plays the better of a studio's reel and tour first, skips weak hover previews and only features studios whose best video is ok or better. A video that is not listed here has not been reviewed and is shown as before. Update an entry when a video is re-recorded. For the four studios whose hover preview is a local file (timeline-editor, smartagentsdr, website-builder, smartviddownloader) the clip verdict is for that local file.",
+  "reviewed": "2026-12-31",
+  "studios": {
+    "ai-influencer": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "ai-vfx-studio": {
+      "clip": "strong",
+      "tour": "strong",
+      "reel": "ok"
+    },
+    "animate-studio": {
+      "clip": "ok",
+      "tour": "weak",
+      "reel": "ok"
+    },
+    "apps": {
+      "clip": "weak",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "asset-editor": {
+      "clip": "broken",
+      "tour": "ok",
+      "reel": "strong"
+    },
+    "audio-studio": {
+      "clip": "ok",
+      "tour": "weak",
+      "reel": "ok"
+    },
+    "avatar-studio": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "weak"
+    },
+    "brand-dna-editor": {
+      "clip": "broken",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "brand-studio": {
+      "clip": "weak",
+      "tour": "weak",
+      "reel": "weak"
+    },
+    "campaign-studio": {
+      "clip": "broken",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "character-studio": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "cinema-studio": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "cinema-templates": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "weak"
+    },
+    "content-library": {
+      "clip": "weak",
+      "tour": "weak",
+      "reel": "weak"
+    },
+    "director": {
+      "clip": "ok",
+      "tour": "weak",
+      "reel": "weak"
+    },
+    "edit-studio": {
+      "clip": "strong",
+      "tour": "weak",
+      "reel": "ok"
+    },
+    "effects-studio": {
+      "clip": "ok",
+      "tour": "weak",
+      "reel": "weak"
+    },
+    "explore": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "find-my-brand": {
+      "clip": "weak",
+      "tour": "weak",
+      "reel": "weak"
+    },
+    "image-studio": {
+      "clip": "strong",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "image-to-image": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "image-to-video": {
+      "clip": "weak",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "lead-finder": {
+      "clip": "broken",
+      "tour": "weak",
+      "reel": "weak"
+    },
+    "library": {
+      "clip": "weak",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "lip-sync-studio": {
+      "clip": "ok",
+      "tour": "weak",
+      "reel": "weak"
+    },
+    "microdrama-studio": {
+      "tour": "ok"
+    },
+    "motion-director": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "weak"
+    },
+    "personalizer": {
+      "clip": "weak",
+      "tour": "ok"
+    },
+    "photo-studio": {
+      "clip": "ok",
+      "tour": "weak",
+      "reel": "ok"
+    },
+    "product-shot-studio": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "recorder": {
+      "clip": "weak",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "smart-video-academy": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "smart-video-scheduler": {
+      "clip": "broken",
+      "tour": "weak",
+      "reel": "weak"
+    },
+    "smart-video-viral": {
+      "clip": "weak",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "smartagentsdr": {
+      "tour": "strong",
+      "clip": "ok"
+    },
+    "smartchat": {
+      "tour": "ok"
+    },
+    "smartdrama": {
+      "tour": "weak"
+    },
+    "smartreports": {
+      "tour": "ok"
+    },
+    "smartsales": {
+      "reel": "ok",
+      "tour": "ok"
+    },
+    "smartsocial": {
+      "tour": "weak"
+    },
+    "smartvid-studio": {
+      "tour": "weak"
+    },
+    "smartviddownloader": {
+      "clip": "weak",
+      "tour": "broken"
+    },
+    "smartwarmupai": {
+      "clip": "ok",
+      "tour": "ok"
+    },
+    "storyboard-studio": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "templates": {
+      "clip": "strong",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "text-to-image": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "weak"
+    },
+    "text-to-video": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "weak"
+    },
+    "timeline-editor": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "upscale-suite": {
+      "clip": "weak",
+      "tour": "weak",
+      "reel": "ok"
+    },
+    "video-agent": {
+      "clip": "weak",
+      "tour": "weak",
+      "reel": "weak"
+    },
+    "video-analytics-retarget": {
+      "tour": "ok"
+    },
+    "video-outreach": {
+      "clip": "ok",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "video-pages": {
+      "tour": "ok"
+    },
+    "video-render": {
+      "clip": "weak",
+      "tour": "weak",
+      "reel": "weak"
+    },
+    "video-studio": {
+      "clip": "strong",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "video-to-video": {
+      "clip": "weak",
+      "tour": "weak",
+      "reel": "weak"
+    },
+    "video-tools": {
+      "clip": "weak",
+      "tour": "weak",
+      "reel": "ok"
+    },
+    "video-watermark-remover": {
+      "clip": "weak",
+      "tour": "weak",
+      "reel": "weak"
+    },
+    "website-builder": {
+      "tour": "broken",
+      "clip": "ok"
+    },
+    "workbench": {
+      "clip": "weak",
+      "tour": "ok",
+      "reel": "ok"
+    },
+    "zack-d-studio": {
+      "clip": "strong",
+      "tour": "ok",
+      "reel": "ok"
+    }
+  }
+}

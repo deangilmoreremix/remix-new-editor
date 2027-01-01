@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createDemoPlayer, tourFor, reelFor, promoFor, formatDuration } from '../common/demoPlayer.js';
 import PROMOS from '../../../data/promoVideos.json';
+import { isShowable } from '../common/demoQuality.js';
 import { ProductDemoSection } from '../sections/ProductDemoSection.jsx';
 import { PromoVideosSection } from '../sections/PromoVideosSection.jsx';
 import { StudioDemosSection } from '../sections/StudioDemosSection.jsx';
@@ -155,7 +156,10 @@ describe('landing demo sections', () => {
 
   it('Studio Demos makes every tour reachable through the All and category tabs', () => {
     const s = StudioDemosSection();
-    const total = Object.keys(GUIDE_VIDEOS.studios).length;
+    // Every studio that has a guide page and something watchable: a tour or reel not reviewed as broken.
+    const inGuides = new Set(GUIDE_INDEX.flatMap((c) => c.guides.map((g) => g.slug)));
+    const total = Object.keys(GUIDE_VIDEOS.studios).filter((slug) => inGuides.has(slug)
+      && (isShowable(slug, 'tour') || (reelFor(slug) && isShowable(slug, 'reel')))).length;
     const tab = (key) => s.querySelector(`[data-demo-tab="${key}"]`);
     tab('all').click();
     expect(s.querySelectorAll('[data-demo-slug]').length).toBe(total);

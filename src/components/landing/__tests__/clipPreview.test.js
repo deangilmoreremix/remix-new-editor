@@ -29,7 +29,8 @@ describe('studio clip previews', () => {
 
   it('serves the clips listed under local in the manifest from the site, next to the Timeline Editor one', () => {
     expect(clipUrl('smartagentsdr')).toBe('/guides/smartagentsdr/clip.mp4');
-    expect(clipUrl('smartviddownloader')).toBe('/guides/smartviddownloader/clip.mp4');
+    // smartviddownloader's local clip was reviewed as weak (an empty list on a dark screen), so it is not played.
+    expect(clipUrl('smartviddownloader')).toBeNull();
     expect(clipUrl('website-builder')).toBe('/guides/website-builder/clip.mp4');
     expect(clipUrl('timeline-editor')).toBe('/timeline-demo/timeline-editor-preview.mp4');
   });

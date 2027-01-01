@@ -9,7 +9,7 @@
 // A studio with no guide slug, or whose guide has no tour video yet, falls back to its in-app route: a link must not point at a demo
 // that is not on the page.
 import { guideSlugFor } from '../guideLinks.js';
-import { tourFor } from './demoPlayer.js';
+import { hasWatchableDemo } from './demoPlayer.js';
 import { scrollToSection } from './scrollToSection.js';
 
 export const STUDIO_MENU_INTRO =
@@ -157,15 +157,18 @@ function buildItem(id, { navigate, onPick }) {
   const [name, description, badge] = STUDIO_MENU_ITEMS[id];
   const a = el('a', 'block rounded-lg px-2.5 py-1.5 transition hover:bg-white/5 focus-visible:bg-white/5');
   const guideSlug = guideSlugFor(id);
-  const slug = guideSlug && tourFor(guideSlug) ? guideSlug : '';
+  const slug = guideSlug && hasWatchableDemo(guideSlug) ? guideSlug : '';
   a.href = slug ? demoHref(slug) : `/${id}`;
   a.setAttribute('data-studio', id);
   a.addEventListener('click', (e) => {
     onPick();
+    // Ctrl/Cmd/Shift-click and middle-click keep the browser's own behaviour (open in a new tab or window).
+    const modified = e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1;
+    if (modified) return;
     if (!slug) {
       e.preventDefault();
       navigate(id);
-    } else if (onLandingPage() && !(e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) {
+    } else if (onLandingPage()) {
       e.preventDefault();
       showDemo(slug);
     }

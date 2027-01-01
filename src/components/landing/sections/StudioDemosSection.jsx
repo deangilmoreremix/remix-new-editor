@@ -5,34 +5,54 @@
 import GUIDE_INDEX from '../../../data/studioGuideIndex.json';
 import { createDemoPlayer, tourFor, reelFor, promoFor, formatDuration } from '../common/demoPlayer.js';
 import { attachClipPreviews, startClip, stopClip } from '../common/clipPreview.js';
+import { isShowable, qualityRank, OK_RANK } from '../common/demoQuality.js';
 import { onAnchorClick } from '../common/scrollToSection.js';
 import { upgradeProductFor, openUpgradePricing, upgradePriceSummary, watchUpgradeExit } from '../common/upgradePricing.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// Headline studios, shown on the first tab. A slug with no guide or no tour is skipped.
+// Headline studios, shown on the first tab, in this order. Only studios whose best video was reviewed as ok or
+// better are featured (src/data/demoVideoQuality.json); the others are replaced from FEATURED_BACKUP, in order.
 const FEATURED = [
   'video-studio', 'image-studio', 'cinema-studio', 'director',
   'character-studio', 'avatar-studio', 'lip-sync-studio', 'ai-vfx-studio',
   'edit-studio', 'storyboard-studio', 'brand-studio', 'timeline-editor',
 ];
+const FEATURED_BACKUP = ['product-shot-studio', 'templates', 'explore', 'smartagentsdr', 'zack-d-studio', 'text-to-image'];
+const FEATURED_COUNT = FEATURED.length;
 
-/** Every studio that has a guide and a tour, plus the tabs that group them. */
+/** The video that plays first: the reel unless the tour was reviewed as better. */
+function bestMode(slug, reel, tour) {
+  if (reel && tour) return qualityRank(slug, 'reel') >= qualityRank(slug, 'tour') ? 'reel' : 'tour';
+  return reel ? 'reel' : 'tour';
+}
+
+/** Every studio with something watchable, plus the tabs that group them. */
 function buildTabs() {
   const bySlug = new Map();
   const categories = [];
   for (const c of GUIDE_INDEX) {
     const items = [];
     for (const g of c.guides) {
-      const tour = tourFor(g.slug);
-      if (!tour) continue;
-      const entry = { guide: g, tour, reel: reelFor(g.slug), promo: promoFor(g.slug) };
+      if (!tourFor(g.slug)) continue;
+      // A video reviewed as broken is left out; a studio with nothing else to show drops out of the picker
+      // (it keeps its guide page).
+      const tour = isShowable(g.slug, 'tour') ? tourFor(g.slug) : null;
+      const reel = isShowable(g.slug, 'reel') ? reelFor(g.slug) : null;
+      if (!tour && !reel) continue;
+      const best = bestMode(g.slug, reel, tour);
+      const rank = Math.max(reel ? qualityRank(g.slug, 'reel') : 0, tour ? qualityRank(g.slug, 'tour') : 0);
+      const entry = { guide: g, tour, reel, promo: promoFor(g.slug), best, rank };
       bySlug.set(g.slug, entry);
       items.push(entry);
     }
     if (items.length) categories.push({ key: c.id, label: c.title, items });
   }
-  const featured = FEATURED.map((slug) => bySlug.get(slug)).filter(Boolean);
+  const featured = [];
+  for (const slug of [...FEATURED, ...FEATURED_BACKUP]) {
+    const entry = bySlug.get(slug);
+    if (entry && entry.rank >= OK_RANK && !featured.includes(entry) && featured.length < FEATURED_COUNT) featured.push(entry);
+  }
   const all = categories.flatMap((c) => c.items);
   const tabs = [];
   if (featured.length) tabs.push({ key: 'featured', label: 'Featured', items: featured });
@@ -43,6 +63,7 @@ function buildTabs() {
 
 export function StudioDemosSection() {
   const { tabs, all } = buildTabs();
+  const guideTotal = GUIDE_INDEX.reduce((n, c) => n + c.guides.length, 0);
 
   const section = document.createElement('section');
   section.id = 'studio-demos';
@@ -100,7 +121,7 @@ export function StudioDemosSection() {
       </div>
 
       <div class="text-center mt-10">
-        <a href="/studios/" class="inline-flex items-center gap-2 text-cyan-300 font-semibold hover:text-cyan-200 transition-colors">Browse all ${all.length} studio guides →</a>
+        <a href="/studios/" class="inline-flex items-center gap-2 text-cyan-300 font-semibold hover:text-cyan-200 transition-colors">Browse all ${guideTotal} studio guides →</a>
       </div>
     </div>`;
 
@@ -121,8 +142,8 @@ export function StudioDemosSection() {
   const modeButtons = Array.from(section.querySelectorAll('[data-demo-mode-btn]'));
   let current = null;
   let currentSlug = null;
-  // 'reel' (a short music-only walkthrough) when the studio has one, else the narrated tour.
-  let mode = 'reel';
+  // The video type the visitor picked, if any; until then each studio plays its better video first (reel, then tour).
+  let userMode = null;
 
   const markSelected = () => {
     picker.querySelectorAll('[data-demo-slug]').forEach((b) => {
@@ -141,8 +162,8 @@ export function StudioDemosSection() {
     if (current) current.stop();
     currentSlug = slug;
     // The modes this studio offers. A studio without the chosen mode falls back to reel, then tour.
-    const available = { reel: Boolean(reel), tour: true, promo: Boolean(promo) };
-    const shown = available[mode] ? mode : (reel ? 'reel' : 'tour');
+    const available = { reel: Boolean(reel), tour: Boolean(tour), promo: Boolean(promo) };
+    const shown = userMode && available[userMode] ? userMode : entry.best;
     const media = shown === 'promo' ? promo : shown === 'reel' ? reel : tour;
     current = createDemoPlayer({
       label: shown === 'promo' ? `${promo.name} promo video` : shown === 'reel' ? `${guide.name} step-by-step reel` : `${guide.name} tour`,
@@ -185,14 +206,14 @@ export function StudioDemosSection() {
       b.classList.toggle('ring-2', on);
       b.classList.toggle('ring-cyan-400', on);
     });
-    picker.innerHTML = tab.items.map(({ guide, tour }) => `
+    picker.innerHTML = tab.items.map(({ guide, tour, reel, best }) => `
       <li>
         <button type="button" data-demo-slug="${esc(guide.slug)}" aria-pressed="false"
           class="demo-pick group w-full text-left rounded-xl border border-white/10 bg-white/5 overflow-hidden hover:border-cyan-400/50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
           <span class="relative block aspect-video bg-black">
             <img src="${esc(guide.thumbnail)}" alt="" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity">
             <span data-clip-frame class="absolute inset-0 block"></span>
-            <span class="absolute bottom-1.5 right-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white">${formatDuration(tour.seconds)}</span>
+            <span class="absolute bottom-1.5 right-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white">${formatDuration((best === 'reel' ? reel : tour).seconds)}</span>
           </span>
           <span class="block px-3 py-2 text-sm font-semibold text-gray-200 group-hover:text-white">${esc(guide.name)}${upgradeProductFor(guide.slug) ? ' <span class="ml-1 rounded-full bg-cyan-400/15 px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wider text-cyan-200">Upgrade</span>' : ''}</span>
         </button>
@@ -201,7 +222,7 @@ export function StudioDemosSection() {
   };
 
   modeButtons.forEach((b) => b.addEventListener('click', () => {
-    mode = b.getAttribute('data-demo-mode-btn');
+    userMode = b.getAttribute('data-demo-mode-btn');
     if (currentSlug) select(currentSlug);
   }));
   tabButtons.forEach((b) => b.addEventListener('click', () => showTab(b.getAttribute('data-demo-tab'))));

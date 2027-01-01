@@ -6,6 +6,7 @@
 // Studio Demos sections.
 import GUIDE_VIDEOS from '../../../data/guideVideos.json';
 import PROMOS from '../../../data/promoVideos.json';
+import { isShowable } from './demoQuality.js';
 
 
 export function formatDuration(seconds) {
@@ -33,6 +34,14 @@ export function reelFor(slug) {
   const r = GUIDE_VIDEOS.studios?.[key]?.reel;
   if (!r) return null;
   return { seconds: r.seconds, mp4: r.src, poster: r.poster };
+}
+
+/**
+ * True when the Studio Demos picker has something to play for a studio: a tour or a reel that was not reviewed as broken.
+ * The header's All studios menu uses it, so it never links to a demo the picker leaves out.
+ */
+export function hasWatchableDemo(slug) {
+  return (Boolean(tourFor(slug)) && isShowable(slug, 'tour')) || (Boolean(reelFor(slug)) && isShowable(slug, 'reel'));
 }
 
 /** The narrated promo video for a studio slug (src/data/promoVideos.json), or null when it has none. */
