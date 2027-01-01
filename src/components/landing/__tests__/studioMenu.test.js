@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { NAV_GROUPS } from '../../../lib/studioRoutes.js';
-import { STUDIO_MENU_ITEMS, menuItemIds } from '../common/studioMenu.js';
+import { STUDIO_MENU_ITEMS, menuItemIds, buildStudioMenu } from '../common/studioMenu.js';
 import { LandingHeader } from '../common/Header.jsx';
 
 describe('landing header: All studios menu', () => {
@@ -101,5 +101,42 @@ describe('All studios menu: links go to the demo videos', () => {
     expect(section.querySelector('[data-demo-name]').textContent).toMatch(/^Lip Sync/);
     section.cleanup();
     window.location.hash = '';
+  });
+});
+
+describe('All studios menu: modified clicks', () => {
+  // Website Builder has no watchable demo, so its link is the studio's own route (the fallback branch).
+  const fallbackLink = async () => {
+    const { guideSlugFor } = await import('../guideLinks.js');
+    const { hasWatchableDemo } = await import('../common/demoPlayer.js');
+    const navigate = vi.fn();
+    const menu = buildStudioMenu({ navigate });
+    const link = [...menu.querySelectorAll('a[data-studio]')].find((a) => {
+      const slug = guideSlugFor(a.getAttribute('data-studio'));
+      return !(slug && hasWatchableDemo(slug));
+    });
+    return { link, navigate };
+  };
+  const click = (link, init) => {
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
+    link.dispatchEvent(ev);
+    return ev;
+  };
+
+  it('a plain click on a studio without a demo navigates inside the app', async () => {
+    const { link, navigate } = await fallbackLink();
+    expect(link).toBeTruthy();
+    const ev = click(link, {});
+    expect(ev.defaultPrevented).toBe(true);
+    expect(navigate).toHaveBeenCalledWith(link.getAttribute('data-studio'));
+  });
+
+  it('Ctrl, Cmd, Shift and middle clicks keep the browser new-tab behaviour', async () => {
+    const { link, navigate } = await fallbackLink();
+    for (const init of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { button: 1 }]) {
+      const ev = click(link, init);
+      expect(ev.defaultPrevented, JSON.stringify(init)).toBe(false);
+    }
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

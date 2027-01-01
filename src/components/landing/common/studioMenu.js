@@ -162,10 +162,13 @@ function buildItem(id, { navigate, onPick }) {
   a.setAttribute('data-studio', id);
   a.addEventListener('click', (e) => {
     onPick();
+    // Ctrl/Cmd/Shift-click and middle-click keep the browser's own behaviour (open in a new tab or window).
+    const modified = e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1;
+    if (modified) return;
     if (!slug) {
       e.preventDefault();
       navigate(id);
-    } else if (onLandingPage() && !(e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) {
+    } else if (onLandingPage()) {
       e.preventDefault();
       showDemo(slug);
     }
