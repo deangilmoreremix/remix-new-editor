@@ -46,11 +46,11 @@ Every card is resolved in `gallery/api/library.json` (style-key = card name unle
 | overview, approval | typography/pill-slot-cycle (`pill-slot-cycle`) | `demos/typography/pill-slot-cycle/PillSlotCycle.tsx` | beat 24 f (card: 21 f, pills here are longer phrases), swap 8 f, in +120 / out -130 px, stem anchored (never centred while cycling), single overshoot only on the conclusion, centring after the conclusion, hold >= 45 f |
 | overview, locked preview | transition/card-flip-reveal (`card-flip-reveal`) | `demos/transition/card-flip-reveal/CardFlipReveal.tsx` | perspective 1600, 4 f anticipation -10 deg, 16 f flip to 194 deg, spring (damping 15) back to 180, stagger 14 f, face shading by angle, edge light band peaking at 90 deg, back face = one big word + one line (no metrics) |
 | overview, outro | outro/ui-to-brand-morph (`icon-flip-bloom`) | `demos/outro/ui-to-brand-morph/IconFlipBloomLogo.tsx` | anticipation wobble 12-34 f, flip to scaleX .04 in 12 f with ease-in cubic and two ghosts, swap only at scaleX <= .05, bloom spring (11/130), per-letter scale 1.9->1 with blur 14->0, stagger 2.6 f, hold >= 1.5 s |
-| composer (phase 2) | interaction/type-and-filter (`type-and-filter`) | `demos/interaction/type-and-filter/TypeAndFilter.tsx` | typing on the real textarea (texture states `comp-0` -> `comp-2`), previews update; do not skip the click/focus beat |
-| calendar (phase 2) | data/timeline-travel (`timeline-travel`) | `demos/data/timeline-travel/TimelineTravel.tsx` | camera travels along Mon..Sun on `cal-0`/`cal-1`; each day pops a short card spring; end on `cal-1` note "it was not posted" |
-| bulk-create (phase 2) | interaction/canvas-materialize-moves (`panel-to-canvas`) | `demos/interaction/canvas-materialize-moves/PanelToCanvasMaterialize.tsx` | sheet rows (texture `bulk-0` cards/facts) fly along an arc to become project cards; counter "N projects created" separate from "M videos rendered" |
-| approval (phase 2) | effects/scan-bracket-sweep (`scan-bracket-sweep`) | `demos/effects/scan-bracket-sweep/ScanBracketSweep.tsx` | the exact post content is scanned (brackets + sweep) on the `appr-*` panel, then the approve checkbox (`appr-3b`) ticks and Publish is pressed by the user |
-| locked-preview (phase 2) | effects/spotlight-sweep-moves (`glow-wake-sleep-panel`) | `demos/effects/spotlight-sweep-moves/GlowWakeSleepPanel.tsx` | a light wakes the dimmed locked-preview tile (`locked-*` textures per brand) and leaves; ends on the banner "Unlock Social" |
+| composer (implemented) | interaction/type-and-filter (`type-and-filter`) | `demos/interaction/type-and-filter/TypeAndFilter.tsx` | typing on the real textarea (texture states `comp-0` -> `comp-2`), previews update; do not skip the click/focus beat |
+| calendar (implemented) | data/timeline-travel (`timeline-travel`) | `demos/data/timeline-travel/TimelineTravel.tsx` | camera travels along Mon..Sun on `cal-0`/`cal-1`; each day pops a short card spring; end on `cal-1` note "it was not posted" |
+| bulk-create (implemented) | interaction/canvas-materialize-moves (`panel-to-canvas`) | `demos/interaction/canvas-materialize-moves/PanelToCanvasMaterialize.tsx` | sheet rows (texture `bulk-0` cards/facts) fly along an arc to become project cards; counter "N projects created" separate from "M videos rendered" |
+| approval (implemented) | effects/scan-bracket-sweep (`scan-bracket-sweep`) | `demos/effects/scan-bracket-sweep/ScanBracketSweep.tsx` | the exact post content is scanned (brackets + sweep) on the `appr-*` panel, then the approve checkbox (`appr-3b`) ticks and Publish is pressed by the user |
+| locked-preview (implemented) | effects/spotlight-sweep-moves (`glow-wake-sleep-panel`) | `demos/effects/spotlight-sweep-moves/GlowWakeSleepPanel.tsx` | a light wakes the dimmed locked-preview tile (`locked-*` textures per brand) and leaves; ends on the banner "Unlock Social" |
 
 No card is used twice across the five feature videos and the overview uses seven further cards. Same-verb cards are never combined in one scene.
 
@@ -70,7 +70,7 @@ All times at 30 fps. Brand: header bar (SmartSocial mark + "in {host}") appears 
 | 5 | 1170-1410 | Locked preview | real locked-preview banner with this app's own line; three real workspace screenshots flip to Plan / Write / Make | "Not on your plan? You see screenshots and an upgrade prompt. No workspace or account is created." | flip per card |
 | 6 | 1410-1680 | Outro | icon-flip-bloom: {host} icon flips into the SmartSocial icon, wordmark letters land; "Included with {host} full access. No second login." + host URL; hold 2 s+ | same | whoosh, impact, sparkle |
 
-### 4.2 smartsocial-composer (phase 2, 15-25 s, recipe type-and-filter)
+### 4.2 smartsocial-composer (15-25 s, recipe type-and-filter) - implemented
 
 1. 0-60 Title: "Post composer" as one plain line in the brand accent (no shot card; blur-slide belongs to the overview).
 2. 60-200 Real textarea (`comp-0` textarea box) types the sample post; X / LinkedIn previews update live (type-and-filter grammar: typing drives the result set).
@@ -79,27 +79,27 @@ All times at 30 fps. Brand: header bar (SmartSocial mark + "in {host}") appears 
 5. 460-560 "Save as draft" (`comp-3`): the draft note ("Saved as a draft ... Nothing was posted"). Hold 1 s.
 Captions: "Write once." / "See each channel's preview." / "Watch every length limit." / "Save it as a draft."
 
-### 4.3 smartsocial-calendar (phase 2, recipe timeline-travel)
+### 4.3 smartsocial-calendar (recipe timeline-travel) - implemented
 
 1. Camera starts on the empty week (patched `cal-0`), travels Mon -> Sun; each day's post springs in as the camera passes (timeline-travel: each tick pops a short card).
 2. Camera stops; one post moves to Sat (`cal-1`), seam glow; note line "it was not posted" zooms large.
 3. Caption: "A date is only a plan. Nothing posts on its own."
 
-### 4.4 smartsocial-bulk-create (phase 2, recipe panel-to-canvas)
+### 4.4 smartsocial-bulk-create (recipe panel-to-canvas) - implemented
 
 1. Sheet-like panel (`bulk-0` mapping selects + mode cards), columns highlighted and mapped to "Headline layer" / "Subtitle layer".
 2. Rows fly out along arcs and materialize as the six project cards (panel-to-canvas), the row with no offer shows "layer left off".
 3. Counter "6 projects created" then a separate "videos render one at a time" progress line (do not invent a number of rendered videos; show "0 of 6" only as an idle state if needed and caption it "you choose how many to render now").
 4. Modes row (Free / Hybrid / Full AI) from the real panel; caption "Free mode needs no paid AI generation."
 
-### 4.5 smartsocial-approval (phase 2, recipe scan-bracket-sweep)
+### 4.5 smartsocial-approval (recipe scan-bracket-sweep) - implemented
 
 1. The post panel appears; four L-brackets land, a scan band sweeps the exact post text (the same copy that will be published).
 2. Status flow advances Draft -> Sent for approval -> Approved by client -> Ready to publish (`appr-0..3`).
 3. Checkbox "I approve publishing this post" ticks by the user's hand, Publish pressed (`appr-3b`, `appr-4` without its demo-only note).
 4. Caption: "Exact content, your approval, then publish. Nothing posts on its own."
 
-### 4.6 smartsocial-locked-preview (phase 2, recipe glow-wake-sleep-panel)
+### 4.6 smartsocial-locked-preview (recipe glow-wake-sleep-panel) - implemented
 
 1. Dark tile (the real `locked-*` screenshot, brand-specific banner line) in the dark; a light wakes it, moves across, leaves.
 2. Banner "Preview: upgrade to {host} full access to use Social" and "Unlock Social" highlighted.
