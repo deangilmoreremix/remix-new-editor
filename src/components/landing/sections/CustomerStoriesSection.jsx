@@ -19,7 +19,7 @@ export function CustomerStoriesSection() {
   section.setAttribute('aria-labelledby', 'customer-stories-title');
   section.innerHTML = `
     <div class="mx-auto max-w-6xl">
-      <h2 id="customer-stories-title" class="text-center text-3xl md:text-5xl font-bold text-white">How customers made money with personalized video</h2>
+      <h2 id="customer-stories-title" class="text-center text-3xl md:text-5xl font-bold text-white">What customers reported after using personalized video</h2>
       <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         ${STORIES.map((s) => `
           <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
