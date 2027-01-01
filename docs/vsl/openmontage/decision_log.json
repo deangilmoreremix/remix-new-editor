@@ -71,6 +71,54 @@
       "selected": "kokoro_am_michael",
       "reason": "Owner approved keeping the same voice",
       "user_approved": true
+    },
+    {
+      "decision_id": "d-004",
+      "stage": "edit",
+      "category": "playbook_override",
+      "subject": "Feature-card treatment",
+      "options_considered": [
+        {
+          "option_id": "flash",
+          "label": "Cards flash past, no voice",
+          "score": 0.9,
+          "reason": "Owner: show there is more, do not say it"
+        },
+        {
+          "option_id": "spoken",
+          "label": "Spoken line over each list",
+          "score": 0.2,
+          "reason": "Previously approved",
+          "rejected_because": "Owner changed it"
+        }
+      ],
+      "selected": "flash",
+      "reason": "Owner instruction",
+      "user_approved": true
+    },
+    {
+      "decision_id": "d-005",
+      "stage": "edit",
+      "category": "composition_mode_selection",
+      "subject": "Composition mode",
+      "options_considered": [
+        {
+          "option_id": "templated",
+          "label": "Templated",
+          "score": 0.8,
+          "reason": "Reuses the approved section layouts"
+        },
+        {
+          "option_id": "atelier",
+          "label": "Atelier",
+          "score": 0.3,
+          "reason": "Bespoke design would change the approved look",
+          "rejected_because": "Not asked for"
+        }
+      ],
+      "selected": "templated",
+      "reason": "Keeps the approved look. Not put to the owner as a separate question.",
+      "user_approved": false
     }
   ]
 }

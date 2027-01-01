@@ -1,0 +1,29 @@
+{
+  "version": "1.0",
+  "outputs": [
+    {
+      "path": "compose/renders/smartvid-bundle-webinar.mp4",
+      "format": "mp4",
+      "codec": "h264",
+      "audio_codec": "aac",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "duration_seconds": 3071.213,
+      "file_size_bytes": 746929850
+    },
+    {
+      "path": "compose/renders/smartvid-bundle-webinar-monthly.mp4",
+      "format": "mp4",
+      "codec": "h264",
+      "audio_codec": "aac",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "duration_seconds": 2421.409,
+      "file_size_bytes": 571940351
+    }
+  ],
+  "verification_notes": [
+    "True peak -2.9/-2.8 dBFS, -16.9 LUFS",
+    "Sampled frames of both versions and 20 feature-card screens"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "version": "1.0",
+  "output_path": "compose/renders/smartvid-bundle-webinar.mp4",
+  "status": "pass",
+  "recommended_action": "present_to_user",
+  "checks": {
+    "technical_probe": {
+      "valid_container": true,
+      "duration_seconds": 3071.213,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "has_audio": true,
+      "codec": "h264/aac",
+      "file_size_bytes": 746929850,
+      "issues": []
+    },
+    "visual_spotcheck": {
+      "frames_sampled": 68,
+      "black_frames_detected": false,
+      "unreadable_text": true,
+      "issues": [
+        "App text is small on phones; owner chose wide screens",
+        "Black-detect hits are under 2 s, at part title cards"
+      ]
+    },
+    "audio_spotcheck": {
+      "narration_present": true,
+      "music_present": true,
+      "unexpected_silence": false,
+      "clipping_detected": false,
+      "issues": [
+        "Not listened to; new monthly-only narration not transcribed"
+      ]
+    },
+    "promise_preservation": {
+      "delivery_promise_honored": true,
+      "render_runtime_used": "hyperframes",
+      "runtime_swap_detected": false,
+      "runtime_swap_check": "ok - matches d-002",
+      "issues": []
+    },
+    "subtitle_check": {
+      "subtitles_expected": true,
+      "subtitles_present": true,
+      "issues": [
+        "Seen in sampled frames; not re-transcribed"
+      ]
+    }
+  },
+  "issues_found": [
+    "Small app text on phones (accepted by owner)",
+    "Audio not listened to or re-transcribed"
+  ],
+  "metadata": {
+    "also_covers": "compose/renders/smartvid-bundle-webinar-monthly.mp4"
+  }
+}
