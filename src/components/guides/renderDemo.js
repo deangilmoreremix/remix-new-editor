@@ -2,6 +2,7 @@
 // Same look and pure-string approach as renderGuide.js, so the prerender and the browser match.
 // A demo page is the guide's own video, a three-step summary (src/data/demoSteps.json) and the guide's features.
 import { SITE_NAME } from '../../data/studioGuides.core.js';
+import agentsdrVideos from '../../data/agentsdrFeatureVideos.json' with { type: 'json' };
 import { esc, img, section, featureCard, topBar, footer, isoDuration, videoUploadDate } from './renderGuide.js';
 
 const clock = (s) => { const r = Math.round(s); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; };
@@ -37,6 +38,13 @@ export function renderDemosHubHtml(groups, guideCount, notFound = '') {
   </main>${footer(guideCount, groups)}</div>`;
 }
 
+// One short video per SmartAgentSDR feature, in this site's colours (source: OpenHiggsBolt video/agentsdr-features).
+function featureVideos(g) {
+  if (![g.route, g.openRoute, g.slug].includes('agentsdr')) return '';
+  const cards = agentsdrVideos.map((f) => `<div class="sg-card"><video controls preload="none" playsinline poster="/feature-videos/agentsdr/${f.id}.jpg" src="/feature-videos/agentsdr/${f.id}.mp4" aria-label="${esc(f.name)} video" style="display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#000"></video><h3>${esc(f.name)}</h3><p>${esc(f.what)}</p></div>`).join('');
+  return section('feature-videos', 'Every feature, on video', `${agentsdrVideos.length} short videos made from real screens with sample data. They have sound effects and no narration.`, `<div class="sg-grid">${cards}</div>`);
+}
+
 /** Body HTML of one demo page. The studio must have a video (demoVideo). */
 export function renderDemoHtml(g, steps = [], guideCount = 0, groups = []) {
   const v = demoVideo(g);
@@ -54,6 +62,7 @@ export function renderDemoHtml(g, steps = [], guideCount = 0, groups = []) {
     <div class="sg-cta"><a class="sg-btn primary" href="${open}">Open ${esc(g.name)} →</a><a class="sg-btn ghost" href="${guide}">Read the full guide</a></div>
   </div><figure id="demo-video" class="sg-shot-video" style="margin:0"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(v.poster)}" src="${esc(v.src)}" aria-label="${esc(g.name)} demo video"></video><button type="button" class="sg-play" data-keep-fill aria-label="Play the ${esc(g.name)} demo, ${len}"></button><span class="sg-tour-len">VIDEO · ${len}</span></div></figure></section>
   ${steps.length ? section('steps', `${g.name} in three steps`, '', `<ol class="sg-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`) : ''}
+  ${featureVideos(g)}
   ${g.features.length ? section('features', `${g.name} features`, `${g.features.length} features, from the studio guide.`, g.features.map((f, i) => featureCard(g, f, i)).join('')) : ''}
   ${more.length ? section('more', 'More demos', '', `<div class="sg-rel">${more.map(tile).join('')}</div>`) : ''}
   <div class="sg-band"><h2>Try ${esc(g.name)} yourself</h2><p>Open the studio, or watch the demos for the other studios.</p>

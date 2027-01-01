@@ -1,0 +1,346 @@
+[
+ {
+  "id": "analytics",
+  "href": "/analytics",
+  "name": "Analytics",
+  "what": "Sends, opens, replies and meetings over time across email, LinkedIn and WhatsApp.",
+  "use": "Pick a date range and a channel tab to see what is working before you change anything.",
+  "needs": "Campaigns that have sent."
+ },
+ {
+  "id": "crm-actions",
+  "href": "/crm/actions",
+  "name": "Action required",
+  "what": "Your to-do queue: replies to review, AI drafts to approve and tasks that are due.",
+  "use": "Work from the top: open a reply, check the drafted answer, then send, change or put it aside.",
+  "needs": "Replies from a running campaign."
+ },
+ {
+  "id": "crm-pipeline",
+  "href": "/crm/pipeline",
+  "name": "Funnel",
+  "what": "Every deal in stage columns. Drag a card to move a lead along.",
+  "use": "Filter to the stages you care about, open a card for its history, and save the filters as a view.",
+  "needs": "Leads that are in a stage."
+ },
+ {
+  "id": "leads",
+  "href": "/leads",
+  "name": "Leads",
+  "what": "Your people and companies. Import from CSV or Excel, filter, and see each one's history.",
+  "use": "Import or add people, filter the list, and open someone to see every message with them.",
+  "needs": "A CSV or Excel file, or people added by hand."
+ },
+ {
+  "id": "crm-meetings",
+  "href": "/crm/meetings",
+  "name": "Meetings",
+  "what": "Booked and recorded meetings. Connect Google Calendar or Fathom in Settings to fill it.",
+  "use": "Check upcoming meetings, say whether past ones happened, and link any that have no lead.",
+  "needs": "Google Calendar, Fathom or Cal.com connected."
+ },
+ {
+  "id": "crm-sequences",
+  "href": "/crm/sequences",
+  "name": "Sequences",
+  "what": "Timed follow-up steps for each stage. A sequence stops when the lead replies.",
+  "use": "Create one, write its steps and waits, publish it, then assign it to a stage in Lead categories.",
+  "needs": "Lead categories to assign it to."
+ },
+ {
+  "id": "outreach-campaigns",
+  "href": "/outreach/campaigns",
+  "name": "Email campaigns",
+  "what": "Multi-step email campaigns: write the steps, pick leads and mailboxes, then start.",
+  "use": "Create a campaign, add leads, write each step, review, then launch.",
+  "needs": "A connected mailbox and leads with email addresses."
+ },
+ {
+  "id": "outreach-inbox",
+  "href": "/outreach/inbox",
+  "name": "Email inbox",
+  "what": "Replies from every connected mailbox, sorted by meaning, with a drafted answer to edit.",
+  "use": "Open a conversation, edit the drafted reply and send it. Tasks and Notes are at the top.",
+  "needs": "A connected mailbox receiving replies."
+ },
+ {
+  "id": "outreach-tasks",
+  "href": "/outreach/tasks",
+  "name": "Tasks",
+  "what": "Your to-dos on leads, with their due dates.",
+  "use": "Add a task with a due date, open one to read or change it, and tick it off when done.",
+  "needs": ""
+ },
+ {
+  "id": "linkedin-campaigns",
+  "href": "/linkedin/campaigns",
+  "name": "LinkedIn campaigns",
+  "what": "Connection requests and messages sent as a sequence from your LinkedIn account.",
+  "use": "Choose senders, add leads, write the steps and start. Watch how many accept and reply.",
+  "needs": "A LinkedIn account connected through Unipile."
+ },
+ {
+  "id": "linkedin-messages",
+  "href": "/linkedin/messages",
+  "name": "LinkedIn messages",
+  "what": "Your LinkedIn conversations.",
+  "use": "Filter to those needing a reply, open one and answer it here.",
+  "needs": "A connected LinkedIn account."
+ },
+ {
+  "id": "linkedin-search",
+  "href": "/linkedin/search",
+  "name": "LinkedIn search",
+  "what": "Search LinkedIn for people and add them to your leads.",
+  "use": "Start a search from a LinkedIn search link or a spreadsheet, then add the people to your leads.",
+  "needs": "A connected LinkedIn account."
+ },
+ {
+  "id": "whatsapp-campaigns",
+  "href": "/whatsapp/campaigns",
+  "name": "WhatsApp message campaigns",
+  "what": "WhatsApp message sequences to leads that have a phone number.",
+  "use": "Pick numbers and leads, write the messages and waits, then launch.",
+  "needs": "A linked WhatsApp number and leads with phone numbers."
+ },
+ {
+  "id": "calling-campaigns",
+  "href": "/calling/campaigns",
+  "name": "Call campaigns",
+  "what": "Call lists, dialled by you or by an AI voice agent.",
+  "use": "Make a list for your own team to dial, or one for an AI voice agent.",
+  "needs": "A linked number; AI calls also need an AI provider."
+ },
+ {
+  "id": "calling-messages",
+  "href": "/calling/messages",
+  "name": "WhatsApp messages",
+  "what": "Your WhatsApp conversations.",
+  "use": "Open a chat to read and reply.",
+  "needs": "A linked WhatsApp number."
+ },
+ {
+  "id": "tables",
+  "href": "/tables",
+  "name": "Tables",
+  "what": "Spreadsheet-style tables with AI and lookup columns that fill in missing details.",
+  "use": "Make a table, bring in rows, then add AI or lookup columns and run them.",
+  "needs": "Keys for any data providers you use."
+ },
+ {
+  "id": "domains",
+  "href": "/domains",
+  "name": "All domains",
+  "what": "Company websites you have added to check.",
+  "use": "Filter the list by country, category or sales, then send a set to a qualification campaign.",
+  "needs": "Websites added to the list."
+ },
+ {
+  "id": "campaigns",
+  "href": "/campaigns",
+  "name": "Qualification campaigns",
+  "what": "Qualification runs: score a list of domains against your criteria.",
+  "use": "Choose domains and the job titles wanted, then run it and review the results.",
+  "needs": "Domains in your list."
+ },
+ {
+  "id": "linkedin-connections",
+  "href": "/linkedin/connections",
+  "name": "Connections",
+  "what": "The LinkedIn connections of your accounts.",
+  "use": "See who accepted, from which campaign and account.",
+  "needs": "Accepted invitations."
+ },
+ {
+  "id": "linkedin-jobs",
+  "href": "/linkedin/jobs",
+  "name": "Job history",
+  "what": "Background LinkedIn jobs and how each one went.",
+  "use": "Check this when LinkedIn activity is not happening as expected.",
+  "needs": "LinkedIn jobs that have run."
+ },
+ {
+  "id": "linkedin-webhooks",
+  "href": "/linkedin/webhooks",
+  "name": "LinkedIn webhooks",
+  "what": "LinkedIn events received from Unipile, for troubleshooting.",
+  "use": "Check whether new replies and acceptances are arriving.",
+  "needs": "The LinkedIn connection set up."
+ },
+ {
+  "id": "settings-organization",
+  "href": "/settings/organization",
+  "name": "General settings",
+  "what": "Your workspace's name and general settings. Settings start here.",
+  "use": "Set your workspace name, time zone and country.",
+  "needs": ""
+ },
+ {
+  "id": "settings-members",
+  "href": "/settings/members",
+  "name": "Members",
+  "what": "Who is in this workspace.",
+  "use": "Invite a teammate with a role, or remove one.",
+  "needs": "Owner or admin rights."
+ },
+ {
+  "id": "settings-teams",
+  "href": "/settings/teams",
+  "name": "Teams",
+  "what": "Group members into teams.",
+  "use": "Create a team and add members to it.",
+  "needs": ""
+ },
+ {
+  "id": "settings-api-keys",
+  "href": "/settings/api-keys",
+  "name": "API keys",
+  "what": "Keys for connecting your own tools to this workspace.",
+  "use": "Create a key, copy it straight away, and revoke it when no longer used.",
+  "needs": ""
+ },
+ {
+  "id": "settings-ai-assistants",
+  "href": "/settings/ai-assistants",
+  "name": "AI assistants",
+  "what": "Connect Claude or another MCP client to work your queue from a chat.",
+  "use": "Copy the server address into your assistant and follow the steps shown.",
+  "needs": "Claude or another MCP client."
+ },
+ {
+  "id": "settings-email-accounts",
+  "href": "/settings/email-accounts",
+  "name": "Mailboxes",
+  "what": "The mailboxes you send from. Connect one before starting an email campaign.",
+  "use": "Add each address, then set its daily limit and sending hours.",
+  "needs": "The Google Workspace connection."
+ },
+ {
+  "id": "settings-email-connection",
+  "href": "/settings/email-connection",
+  "name": "Email connection",
+  "what": "The Google Workspace connection that lets the app send and read mail.",
+  "use": "Follow How to connect, then upload the service account key.",
+  "needs": "Google Workspace admin access."
+ },
+ {
+  "id": "settings-email-rules",
+  "href": "/settings/email-rules",
+  "name": "Email sending rules",
+  "what": "Daily limits and sending hours for email.",
+  "use": "Set daily limits, gaps and hours. Keep new mailboxes low.",
+  "needs": ""
+ },
+ {
+  "id": "settings-linkedin-accounts",
+  "href": "/settings/linkedin-accounts",
+  "name": "LinkedIn accounts",
+  "what": "The LinkedIn accounts you send from.",
+  "use": "Connect each account and reconnect any that need attention.",
+  "needs": "The LinkedIn connection (Unipile)."
+ },
+ {
+  "id": "settings-linkedin-connection",
+  "href": "/settings/linkedin-connection",
+  "name": "LinkedIn connection",
+  "what": "Your Unipile keys, needed for LinkedIn.",
+  "use": "Enter your Unipile details and save.",
+  "needs": "A Unipile subscription."
+ },
+ {
+  "id": "settings-linkedin-rules",
+  "href": "/settings/linkedin-rules",
+  "name": "LinkedIn sending rules",
+  "what": "Daily limits and sending hours for LinkedIn.",
+  "use": "Set daily invitation and search limits and sending hours.",
+  "needs": ""
+ },
+ {
+  "id": "settings-whatsapp-accounts",
+  "href": "/settings/whatsapp-accounts",
+  "name": "WhatsApp numbers",
+  "what": "The WhatsApp numbers you message and call from.",
+  "use": "Add a number, then link it with the code typed on the phone.",
+  "needs": "The WhatsApp services connected."
+ },
+ {
+  "id": "settings-whatsapp-connection",
+  "href": "/settings/whatsapp-connection",
+  "name": "WhatsApp connection",
+  "what": "The services WhatsApp needs: Unipile, or GoLogin and storage.",
+  "use": "Enter the keys for the services shown and save.",
+  "needs": "Accounts with those services."
+ },
+ {
+  "id": "settings-whatsapp-rules",
+  "href": "/settings/whatsapp-rules",
+  "name": "WhatsApp sending rules",
+  "what": "Daily limits and sending hours for WhatsApp.",
+  "use": "Set warm-up, daily limits, gaps and hours to protect your numbers.",
+  "needs": ""
+ },
+ {
+  "id": "settings-instructions",
+  "href": "/settings/instructions",
+  "name": "AI instructions",
+  "what": "How the AI should write: tone, rules and things to avoid.",
+  "use": "Add one rule at a time for drafting, sorting replies or calls.",
+  "needs": ""
+ },
+ {
+  "id": "settings-knowledge",
+  "href": "/settings/knowledge",
+  "name": "Knowledge base",
+  "what": "Facts about your offer. The AI can only use what you add here.",
+  "use": "Add documents about your product, pricing and objections.",
+  "needs": "Text about your offer."
+ },
+ {
+  "id": "settings-ai",
+  "href": "/settings/ai",
+  "name": "AI provider",
+  "what": "Your AI provider key and the model used for drafting and sorting replies.",
+  "use": "Paste your provider key, pick a default model and save.",
+  "needs": "A key from an AI provider."
+ },
+ {
+  "id": "settings-lead-categories",
+  "href": "/settings/lead-categories",
+  "name": "Lead categories",
+  "what": "The stages a lead can be in, and what happens in each.",
+  "use": "Edit stages, give each a sequence and owner, and add pipelines.",
+  "needs": ""
+ },
+ {
+  "id": "settings-meetings",
+  "href": "/settings/meetings",
+  "name": "Meetings and calls",
+  "what": "Connect Google Calendar and Fathom so meetings and recordings appear.",
+  "use": "Connect your calendar and Fathom, then press Sync now.",
+  "needs": "Google Calendar or a Fathom key."
+ },
+ {
+  "id": "settings-columns",
+  "href": "/settings/columns",
+  "name": "Lead columns",
+  "what": "Choose the extra details you keep about each lead.",
+  "use": "Add fields for people or companies and choose their type.",
+  "needs": ""
+ },
+ {
+  "id": "settings-deal-fields",
+  "href": "/settings/deal-fields",
+  "name": "Deal fields",
+  "what": "Your own fields on a deal, such as plan or monthly value.",
+  "use": "Add fields such as plan or value; they appear on each lead. A field's type cannot be changed later.",
+  "needs": ""
+ },
+ {
+  "id": "settings-appearance",
+  "href": "/settings/appearance",
+  "name": "Appearance",
+  "what": "Light or dark theme.",
+  "use": "Choose light, dark or your computer's setting.",
+  "needs": ""
+ }
+]
