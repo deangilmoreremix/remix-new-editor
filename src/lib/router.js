@@ -1,5 +1,4 @@
 import { buildUrl } from './routeUrl.js';
-import { smartDramaUrl } from './smartDramaUrl.js';
 import { applyStudioFocus } from './studioFocus.js';
 import { claimSavedItemsIfSignedIn } from './savedClaim.js';
 import { isStaleChunkError, loadWithRetry } from './staleVersion.js';
@@ -143,8 +142,8 @@ const pageLoaders = {
   'video-agent-studio': () => import('../components/studios/VideoAgentStudio/VideoAgentStudio.js').then(m => m.VideoAgentStudio()),
   // SmartChat = the OpenChatCut editor (apps/video-agent-studio), framed by its own shell.
   smartchat: () => import('../components/VideoAgentStudioShell.js').then(m => m.VideoAgentStudioShell()),
-  microdrama: () => import('../components/studios/MicroDramaStudio/MicroDramaStudio.js').then(m => m.MicroDramaStudio()),
-  'microdrama-studio': () => import('../components/studios/MicroDramaStudio/MicroDramaStudio.js').then(m => m.MicroDramaStudio()),
+  microdrama: () => import('../components/studios/SmartDramaStudio/SmartDramaStudio.js').then(m => m.SmartDramaStudio()),
+  'microdrama-studio': () => import('../components/studios/SmartDramaStudio/SmartDramaStudio.js').then(m => m.SmartDramaStudio()),
   zackd: () => import('../components/studios/ZackDStudio/ZackDStudio.js').then(m => m.ZackDStudio()),
   'zackd-studio': () => import('../components/studios/ZackDStudio/ZackDStudio.js').then(m => m.ZackDStudio()),
   director: () => import('../components/DirectorPage.js').then(m => m.DirectorPage()),
@@ -276,13 +275,6 @@ export async function navigate(page, params = {}, opts = {}) {
 
   if (RETIRED_ROUTES[page]) page = RETIRED_ROUTES[page];
   claimSavedItemsIfSignedIn();
-
-  // A full page load, not an in-app page. Direct visits and Back/Forward replace, so Back still leaves.
-  const external = smartDramaUrl(page);
-  if (external) {
-    window.location[(opts.history || 'push') === 'push' ? 'assign' : 'replace'](external);
-    return;
-  }
 
   isNavigating = true;
   currentPage = page;

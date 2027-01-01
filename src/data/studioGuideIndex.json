@@ -364,8 +364,8 @@
         "slug": "smartdrama",
         "name": "SmartDrama",
         "route": "microdrama",
-        "shortDescription": "Turns a story idea, or your own scene script, into a short drama on your MuAPI key: in one click, or step by step with editable script, reusable characters, scenes and props, storyboard, clips, voices, lip sync and export with subtitles.",
-        "features": 10,
+        "shortDescription": "Turn an idea or script into a short film or series on your MuAPI key.",
+        "features": 4,
         "thumbnail": "/thumbnails/studios/storyboard.webp"
       },
       {

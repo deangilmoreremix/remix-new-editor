@@ -284,3 +284,13 @@ describe('findHelp inside the personalization modal', () => {
     expect(findHelp(document.querySelector('button'))).toBeNull();
   });
 });
+
+describe('framed studios', () => {
+  it('shows no card for an iframe: it would sit on the Menu tab while the person works inside the frame', () => {
+    const frame = document.createElement('iframe');
+    frame.title = 'SmartDrama';
+    document.body.appendChild(frame);
+    expect(findHelp(frame)).toBeNull();
+    frame.remove();
+  });
+});
