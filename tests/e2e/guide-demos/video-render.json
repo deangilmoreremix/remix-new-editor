@@ -1,10 +1,4 @@
 {
- "choosing-a-video": {
-  "setup": "(async()=>{const O=location.origin;const r=await import('/src/lib/router.js');await r.navigate('render',{videoId:'vid_demo',videoUrl:O+'/media/awesome-seedance/videos/vicky.mp4',prompt:'Chef plating a dessert in a warm kitchen'});await new Promise(r=>setTimeout(r,5000));})()",
-  "reload": false,
-  "selector": "text=Chef plating a dessert in a warm kitchen",
-  "click": false
- },
  "presets": {
   "setup": "(async()=>{const O=location.origin;const r=await import('/src/lib/router.js');await r.navigate('render',{videoId:'vid_demo',videoUrl:O+'/media/awesome-seedance/videos/vicky.mp4',prompt:'Chef plating a dessert in a warm kitchen'});await new Promise(r=>setTimeout(r,5000));})()",
   "reload": false,

@@ -26,10 +26,10 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { TARGETS, DANGEROUS, SKIP_STUDIOS } from './guide-screenshot-targets.js';
-import { BASE, apiModalOpen, closeApiModal, open, findControl, useSampleStartState } from './guide-helpers.js';
+import { BASE, apiModalOpen, closeApiModal, open as openStudio, findControl } from './guide-helpers.js';
 
 // This recorder answers /__tour_media/ itself, so studios can open with the sample video and asset already loaded.
-useSampleStartState();
+const open = (page, route, opts = {}) => openStudio(page, route, { sampleStart: true, ...opts });
 import { loadGuides, loadNarration, wordCount } from '../../scripts/guide-videos/lib.mjs';
 
 const ROOT = process.cwd();

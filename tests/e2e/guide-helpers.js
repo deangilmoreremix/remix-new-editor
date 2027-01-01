@@ -101,17 +101,14 @@ const START_QUERY = {
   render: () => `videoUrl=${encodeURIComponent(`${BASE}/__tour_media/sample-video.mp4`)}&prompt=${encodeURIComponent('Spring launch ad')}`,
 };
 
-// Off unless the video recorder turns it on: the screenshot runner has no handler for /__tour_media/, so it keeps the
-// studios' default (empty) start.
-let sampleStartState = false;
-export function useSampleStartState(on = true) { sampleStartState = on; }
-
-// `plain` opens the studio without the start query, for a segment that needs the default state (Render's video picker).
-export async function open(page, route, { plain = false } = {}) {
+// The sample video/asset start state is opt-in per call (`sampleStart`): the screenshot runner does not serve
+// /__tour_media/, so it keeps the studios' default start. `plain` wins over it, for a segment that needs the default
+// state (Render's video picker).
+export async function open(page, route, { sampleStart = false, plain = false } = {}) {
   // ?dev= is the form the app rewrites ?dev to (no navigation race). Going via about:blank forces a
   // real load even when only the hash changes, so seeded localStorage is read again.
   await page.goto('about:blank');
-  const extra = sampleStartState && !plain && START_QUERY[route] ? `&${START_QUERY[route]()}` : '';
+  const extra = sampleStart && !plain && START_QUERY[route] ? `&${START_QUERY[route]()}` : '';
   await page.goto(`${BASE}/?dev=${extra}#/${route}`, { waitUntil: 'domcontentloaded' });
   await waitForStudio(page);
   await dismissOverlays(page);
