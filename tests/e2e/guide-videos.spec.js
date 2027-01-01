@@ -26,7 +26,10 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { TARGETS, DANGEROUS, SKIP_STUDIOS } from './guide-screenshot-targets.js';
-import { BASE, apiModalOpen, closeApiModal, open, findControl } from './guide-helpers.js';
+import { BASE, apiModalOpen, closeApiModal, open, findControl, useSampleStartState } from './guide-helpers.js';
+
+// This recorder answers /__tour_media/ itself, so studios can open with the sample video and asset already loaded.
+useSampleStartState();
 import { loadGuides, loadNarration, wordCount } from '../../scripts/guide-videos/lib.mjs';
 
 const ROOT = process.cwd();
@@ -423,9 +426,9 @@ for (const guide of GUIDES) {
 
     // One narrated segment: ready the page (unrecorded), then record `body` with the caption up.
     // `body(extend)` returns once the visuals are done; the rest of the line's time is held.
-    async function segment(key, text, { route = guide.route, prepare, body, tag, slide } = {}) {
+    async function segment(key, text, { route = guide.route, prepare, body, tag, slide, plain = false } = {}) {
       if (CAPTION_ONLY.has(guide.slug)) await showSlide(page, slide || { kicker: guide.name, title: guide.name });
-      else await open(page, route);
+      else await open(page, route, { plain });
       if (prepare) await prepare();
       await installOverlay(page);
       const need = lineSeconds(guide.slug, key, text);
@@ -486,12 +489,13 @@ for (const guide of GUIDES) {
 
       await segment(id, text, {
         route,
+        plain: Boolean(target?.plain), // the target needs the studio's default state, not the sample video
         prepare: async () => {
           // A heavy studio can still be mounting after the page load: wait until this element exists.
           if (target?.waitFor) await page.waitForSelector(target.waitFor, { timeout: 90000 }).catch(() => console.log(`    waitFor timed out: ${target.waitFor}`));
           if (target?.setup) {
             await page.evaluate(target.setup).catch(() => {});
-            if (target.reload !== false) await open(page, route);
+            if (target.reload !== false) await open(page, route, { plain: Boolean(target?.plain) });
           }
           for (const step of target?.steps || []) {
             // Look in the page and in any embedded studio frame (the dashboard studios live in iframes).
