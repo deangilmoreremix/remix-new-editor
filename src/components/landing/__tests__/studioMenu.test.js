@@ -65,17 +65,17 @@ describe('landing header: All studios menu', () => {
 });
 
 describe('All studios menu: links go to the demo videos', () => {
-  it('every link is /#studio-demos-<guide slug> when that studio has a tour video, and its own route otherwise', async () => {
+  it('every link is /#studio-demos-<guide slug> when that studio has a watchable demo, and its own route otherwise', async () => {
     const { guideSlugFor } = await import('../guideLinks.js');
-    const { tourFor } = await import('../common/demoPlayer.js');
+    const { hasWatchableDemo } = await import('../common/demoPlayer.js');
     const menu = LandingHeader().querySelector('[data-testid="studio-menu"]');
     const links = [...menu.querySelectorAll('a[data-studio]')];
     expect(links.length).toBe(menuItemIds().length);
     links.forEach((a) => {
       const id = a.getAttribute('data-studio');
       const slug = guideSlugFor(id);
-      // A studio with a tour video links to its demo; one without (yet) links to the studio itself, never to a demo that is not there.
-      if (slug && tourFor(slug)) expect(a.getAttribute('href')).toBe(`/#studio-demos-${slug}`);
+      // A studio with a watchable demo links to it; one without (none yet, or only a broken video) links to the studio itself, never to a demo that is not there.
+      if (slug && hasWatchableDemo(slug)) expect(a.getAttribute('href')).toBe(`/#studio-demos-${slug}`);
       else expect(a.getAttribute('href'), id).toBe(`/${id}`);
     });
   });

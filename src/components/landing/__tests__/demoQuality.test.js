@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import QUALITY from '../../../data/demoVideoQuality.json';
 import { qualityRank, isShowable, isGoodEnough } from '../common/demoQuality.js';
 import { clipUrl } from '../common/clipPreview.js';
+import { hasWatchableDemo } from '../common/demoPlayer.js';
 import { StudioDemosSection } from '../sections/StudioDemosSection.jsx';
 
 beforeEach(() => {
@@ -33,6 +34,19 @@ describe('demo video quality gate', () => {
     expect(clipUrl('smart-video-scheduler')).toBeNull(); // one unchanging empty calendar
     expect(clipUrl('library')).toBeNull();               // empty state
     expect(clipUrl('video-studio')).toMatch(/\/clips\/video-studio\.mp4$/);
+  });
+
+  it('a studio whose only video is broken has no demo for the header menu to link to', () => {
+    expect(hasWatchableDemo('website-builder')).toBe(false);
+    expect(hasWatchableDemo('smartviddownloader')).toBe(false);
+    expect(hasWatchableDemo('video-studio')).toBe(true);
+    expect(hasWatchableDemo('director')).toBe(true); // weak videos are still shown
+  });
+
+  it('applies the clip verdict to local clips too, and keeps the good local ones', () => {
+    expect(clipUrl('timeline-editor')).toBe('/timeline-demo/timeline-editor-preview.mp4');
+    expect(clipUrl('smartagentsdr')).toBe('/guides/smartagentsdr/clip.mp4');
+    expect(clipUrl('smartviddownloader')).toBeNull();
   });
 
   it('leaves out studios whose only video is broken, but keeps weak ones', () => {

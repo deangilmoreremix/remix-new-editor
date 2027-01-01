@@ -1,5 +1,5 @@
 {
-  "_about": "Quality verdict for each studio demo video, from a frame-by-frame review (OpenMontage video_analyzer + frame_sampler, every contact sheet reviewed) on 2026-12-31. Scale: strong > ok > weak > broken. The landing page hides 'broken' videos, plays the better of a studio's reel and tour first, skips weak hover previews and only features studios whose best video is ok or better. A video that is not listed here has not been reviewed and is shown as before. Update an entry when a video is re-recorded.",
+  "_about": "Quality verdict for each studio demo video, from a frame-by-frame review (OpenMontage video_analyzer + frame_sampler, every contact sheet reviewed) on 2026-12-31. Scale: strong > ok > weak > broken. The landing page hides 'broken' videos, plays the better of a studio's reel and tour first, skips weak hover previews and only features studios whose best video is ok or better. A video that is not listed here has not been reviewed and is shown as before. Update an entry when a video is re-recorded. For the four studios whose hover preview is a local file (timeline-editor, smartagentsdr, website-builder, smartviddownloader) the clip verdict is for that local file.",
   "reviewed": "2026-12-31",
   "studios": {
     "ai-influencer": {
@@ -170,7 +170,8 @@
       "reel": "ok"
     },
     "smartagentsdr": {
-      "tour": "strong"
+      "tour": "strong",
+      "clip": "ok"
     },
     "smartchat": {
       "tour": "ok"
@@ -192,7 +193,7 @@
       "tour": "weak"
     },
     "smartviddownloader": {
-      "clip": "broken",
+      "clip": "weak",
       "tour": "broken"
     },
     "smartwarmupai": {
@@ -220,7 +221,7 @@
       "reel": "weak"
     },
     "timeline-editor": {
-      "clip": "broken",
+      "clip": "ok",
       "tour": "ok",
       "reel": "ok"
     },
@@ -271,7 +272,8 @@
       "reel": "weak"
     },
     "website-builder": {
-      "tour": "broken"
+      "tour": "broken",
+      "clip": "ok"
     },
     "workbench": {
       "clip": "weak",

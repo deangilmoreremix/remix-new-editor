@@ -22,9 +22,10 @@ function saveData() {
 
 /** URL of a studio's preview clip, or null when it has none. */
 export function clipUrl(slug) {
-  if (LOCAL[slug]) return LOCAL[slug];
   // A clip reviewed as weak or broken (an empty page, one unchanging screen, an error) is not shown: the still stays.
+  // For a studio with a local clip, the verdict in demoVideoQuality.json is for that local file.
   if (!isGoodEnough(slug, 'clip')) return null;
+  if (LOCAL[slug]) return LOCAL[slug];
   return SLUGS.has(slug) ? `${CLIPS.base}/${slug}.mp4` : null;
 }
 
