@@ -24,7 +24,53 @@
       ],
       "selected": "hybrid",
       "reason": "Source footage anchored with support layers",
-      "user_approved": false
+      "user_approved": true
+    },
+    {
+      "decision_id": "d-002",
+      "stage": "idea",
+      "category": "render_runtime_selection",
+      "subject": "Composition runtime",
+      "options_considered": [
+        {
+          "option_id": "hyperframes",
+          "label": "HyperFrames",
+          "score": 0.9,
+          "reason": "Current look is HTML/GSAP; carries over with least change"
+        },
+        {
+          "option_id": "remotion",
+          "label": "Remotion",
+          "score": 0.6,
+          "reason": "Good for footage plus React overlays, but every graphic would be rebuilt"
+        }
+      ],
+      "selected": "hyperframes",
+      "reason": "Owner approved HyperFrames",
+      "user_approved": true
+    },
+    {
+      "decision_id": "d-003",
+      "stage": "idea",
+      "category": "voice_selection",
+      "subject": "Narration TTS provider",
+      "options_considered": [
+        {
+          "option_id": "kokoro_am_michael",
+          "label": "Kokoro am_michael (custom script)",
+          "score": 0.9,
+          "reason": "Voice the owner approved"
+        },
+        {
+          "option_id": "openmontage_tts",
+          "label": "OpenMontage TTS tools (e.g. Piper)",
+          "score": 0.3,
+          "reason": "Built in, but a different voice"
+        }
+      ],
+      "selected": "kokoro_am_michael",
+      "reason": "Owner approved keeping the same voice",
+      "user_approved": true
     }
   ]
 }
