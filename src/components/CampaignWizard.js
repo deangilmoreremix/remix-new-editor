@@ -1,20 +1,18 @@
 // src/components/CampaignWizard.js
-// Campaign Studio — goal picker → concept generation → platform-specific assets.
-// Follows the exact pattern of existing studios (vanilla DOM + mountStudioChrome).
+// New campaign — goal + optional direction -> 4 concepts (port of Open-Pomelli's campaigns/new form).
+// The concepts, platform picker and asset generation live on the campaign page (CampaignPage.js).
 
 import { navigate } from '../lib/brandNavigation.js';
+import { friendlyApiError } from '../lib/brandUiHelpers.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
-import { getBrand, resolveBrandId, rememberBrandId, saveCampaign, saveAsset } from '../lib/brandStore.js';
-import { CAMPAIGN_GOALS, generateCampaignConcepts, generateAssetForConcept } from '../lib/campaignGenerator.js';
-import { generateId } from '../lib/brandStore.js';
-import { PLATFORMS } from '../lib/platforms.js';
-import { createSafeImage } from '../lib/security.js';
-import { showToast, createLoadingOverlay } from '../lib/loading.js';
-import { saveGeneration } from '../lib/generationHistory.js';
+import { getBrand, resolveBrandId, rememberBrandId, saveCampaign, generateId } from '../lib/brandStore.js';
+import { CAMPAIGN_GOALS, generateCampaignConcepts } from '../lib/campaignGenerator.js';
+import { spaLink } from '../lib/brandLinks.js';
 import { mountContentPlan } from './bizintel/content/mountContentPlan';
 import { profileFromBrand } from '../lib/bizintel/content/profileFromBrand';
 
-const CONCURRENCY = 3;
+export const DEFAULT_GOAL = 'product-launch';
+export const DIRECTION_PLACEHOLDER = 'e.g. focus on the new pricing tier, target indie devs, summer angle';
 
 export function CampaignWizard(params = {}) {
   const container = document.createElement('div');
@@ -38,38 +36,31 @@ export function CampaignWizard(params = {}) {
     return container;
   }
 
-  // ---- State ----
-  const state = {
-    step: 'goal',
-    goal: '',
-    direction: '',
-    concepts: [],
-    selectedConcept: null,
-    selectedPlatforms: [],
-    assets: [],
-    assetStatus: {},
-    loading: false,
-    error: null,
-  };
+  const state = { goal: DEFAULT_GOAL, direction: '', loading: false, error: '' };
 
   const root = document.createElement('div');
   root.className = 'w-full max-w-3xl mx-auto px-4 py-8 animate-fade-in-up';
 
   // ---- Header ----
   const header = document.createElement('div');
-  header.className = 'flex items-center gap-3 mb-6';
-  header.innerHTML = `
-    <div class="flex-1">
-      <h1 class="text-2xl md:text-3xl font-black text-white tracking-tight">Campaign Studio</h1>
-      <p class="text-secondary text-sm mt-1">${brand.brandName || 'Untitled Brand'} · ${brand.industry || 'General'}</p>
-    </div>
-    <button class="btn-secondary-modern" data-action="back">Back to Brand</button>
-  `;
+  header.className = 'flex items-start gap-3 mb-6';
+  const titles = document.createElement('div');
+  titles.className = 'flex-1';
+  const h1 = document.createElement('h1');
+  h1.className = 'text-2xl md:text-3xl font-black text-white tracking-tight';
+  h1.textContent = 'New campaign';
+  const sub = document.createElement('p');
+  sub.className = 'text-secondary text-sm mt-1';
+  sub.dataset.forBrand = '';
+  sub.textContent = `For ${brand.brandName || brand.url || 'Untitled Brand'}`; // scraped text: set as text, not markup
+  titles.append(h1, sub);
+  header.appendChild(titles);
+  header.appendChild(spaLink('brand-dna', { id: brand.id }, { className: 'text-xs text-secondary hover:text-white transition-colors whitespace-nowrap', text: '← Back to DNA' }));
   root.appendChild(header);
 
   // Content plan (suggestions built from the brand profile, no outside calls).
   const planHost = document.createElement('div');
-  planHost.className = 'mb-8';
+  planHost.className = 'mb-6';
   planHost.innerHTML = '<button type="button" class="btn-secondary-modern" aria-expanded="false" data-action="toggle-content-plan">Content plan (suggestions)</button><div data-content-plan class="mt-4" hidden></div>';
   const planToggle = planHost.querySelector('[data-action="toggle-content-plan"]');
   const planBody = planHost.querySelector('[data-content-plan]');
@@ -82,391 +73,107 @@ export function CampaignWizard(params = {}) {
   };
   root.appendChild(planHost);
 
-  // ---- Error Banner ----
-  const errorBanner = document.createElement('div');
-  errorBanner.className = 'mb-6 hidden';
-  root.appendChild(errorBanner);
-
-  // ---- Step: Goal Picker ----
+  // ---- Goal ----
   const goalSection = document.createElement('div');
-  goalSection.className = 'mb-8';
-
-  const goalLabel = document.createElement('label');
-  goalLabel.className = 'text-xs font-bold text-secondary uppercase tracking-wider block mb-3';
-  goalLabel.textContent = 'Campaign Goal';
-  goalSection.appendChild(goalLabel);
-
+  goalSection.className = 'mb-6';
+  const goalLabelEl = document.createElement('label');
+  goalLabelEl.className = 'text-xs font-bold text-secondary uppercase tracking-wider block mb-3';
+  goalLabelEl.textContent = 'Goal';
+  goalSection.appendChild(goalLabelEl);
   const goalGrid = document.createElement('div');
-  goalGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4';
-
-  // The goal stays visible after it is picked, so it can be changed (and a direction added)
-  // before generating. Changing it starts a new campaign.
+  goalGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+  goalGrid.setAttribute('role', 'radiogroup');
   const goalCards = [];
-  CAMPAIGN_GOALS.forEach(g => {
+  CAMPAIGN_GOALS.forEach((g) => {
     const card = document.createElement('div');
-    card.className = 'bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-xl p-4 cursor-pointer hover:bg-white/[0.06] hover:border-white/10 transition-all';
+    card.className = 'bg-card-bg/90 backdrop-blur-xl border rounded-xl p-4 cursor-pointer hover:bg-white/[0.06] transition-all';
     card.dataset.goal = g.value;
-    card.innerHTML = `
-      <div class="text-sm font-bold text-white">${g.label}</div>
-    `;
-    card.onclick = () => {
-      if (state.goal !== g.value) {
-        state.goal = g.value;
-        state.concepts = [];
-        state.selectedConcept = null;
-        state.assets = [];
-        state.campaignId = null;
-        renderConcepts();
-        renderAssets();
-      }
-      state.step = 'concepts';
-      render();
-    };
+    card.setAttribute('role', 'radio');
+    card.tabIndex = 0;
+    const name = document.createElement('div');
+    name.className = 'text-sm font-bold text-white';
+    name.textContent = g.label;
+    const desc = document.createElement('div');
+    desc.className = 'text-xs text-muted mt-0.5';
+    desc.textContent = g.description || '';
+    card.append(name, desc);
+    const pick = () => { state.goal = g.value; paintGoals(); };
+    card.onclick = pick;
+    card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
     goalCards.push(card);
     goalGrid.appendChild(card);
   });
-
   goalSection.appendChild(goalGrid);
-
-  const directionRow = document.createElement('div');
-  directionRow.className = 'flex gap-2';
-  const directionInput = document.createElement('input');
-  directionInput.type = 'text';
-  directionInput.placeholder = 'Optional direction or theme...';
-  directionInput.className = 'flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors';
-  directionInput.oninput = () => { state.direction = directionInput.value; };
-  directionRow.appendChild(directionInput);
-  goalSection.appendChild(directionRow);
-
   root.appendChild(goalSection);
-
-  // ---- Step: Concepts ----
-  const conceptSection = document.createElement('div');
-  conceptSection.className = 'mb-8';
-
-  const conceptHeader = document.createElement('div');
-  conceptHeader.className = 'flex items-center justify-between mb-4';
-  conceptHeader.innerHTML = `
-    <div>
-      <h2 class="text-lg font-bold text-white">Concepts</h2>
-      <p class="text-xs text-muted mt-1">4 on-brand concepts generated for your goal.</p>
-    </div>
-    <button class="btn-primary-modern" data-action="generate-concepts">Generate Concepts</button>
-  `;
-  conceptSection.appendChild(conceptHeader);
-
-  const conceptList = document.createElement('div');
-  conceptList.className = 'flex flex-col gap-3';
-  conceptSection.appendChild(conceptList);
-
-  root.appendChild(conceptSection);
-
-  // ---- Step: Assets ----
-  const assetSection = document.createElement('div');
-  assetSection.className = 'mb-8';
-
-  const assetHeader = document.createElement('div');
-  assetHeader.className = 'flex items-center justify-between mb-4';
-  assetHeader.innerHTML = `
-    <div>
-      <h2 class="text-lg font-bold text-white">Assets</h2>
-      <p class="text-xs text-muted mt-1">Platform-specific creatives for the selected concept.</p>
-    </div>
-    <button class="btn-primary-modern" data-action="generate-assets">Generate Assets</button>
-  `;
-  assetSection.appendChild(assetHeader);
-
-  const platformRow = document.createElement('div');
-  platformRow.className = 'flex flex-wrap gap-2 mb-4';
-  assetSection.appendChild(platformRow);
-
-  const assetStatusRow = document.createElement('div');
-  assetStatusRow.className = 'flex flex-col gap-2 mb-4';
-  assetSection.appendChild(assetStatusRow);
-
-  const assetGrid = document.createElement('div');
-  assetGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
-  assetSection.appendChild(assetGrid);
-
-  root.appendChild(assetSection);
-
-  container.appendChild(root);
-
-  // ---- Actions ----
-  header.querySelector('button[data-action="back"]').onclick = () => {
-    navigate('brand-dna', { id: brand.id });
-  };
-
-  conceptHeader.querySelector('button[data-action="generate-concepts"]').onclick = async () => {
-    if (!state.goal) return;
-    state.loading = true;
-    state.error = null;
-    conceptHeader.querySelector('button[data-action="generate-concepts"]').disabled = true;
-    conceptHeader.querySelector('button[data-action="generate-concepts"]').textContent = 'Generating…';
-
-    const overlay = createLoadingOverlay('Generating campaign concepts...');
-    container.appendChild(overlay);
-
-    try {
-      // Open-Pomelli's campaign generator, run client-side through MuAPI.
-      const concepts = await generateCampaignConcepts(brand, state.goal, state.direction || '');
-      state.concepts = concepts.map((c, index) => ({ ...c, index }));
-      // Regenerating for the same goal updates this campaign instead of saving another one.
-      state.campaignId = state.campaignId || generateId();
-      // Persist the campaign so the campaign page and asset editor can open it later.
-      saveCampaign({
-        id: state.campaignId,
-        brandId: brand.id,
-        goal: state.goal,
-        direction: state.direction || '',
-        concepts: state.concepts,
-        createdAt: new Date().toISOString(),
-      });
-      renderConcepts();
-    } catch (err) {
-      state.error = String(err);
-      showToast(state.error, 'error');
-    } finally {
-      state.loading = false;
-      conceptHeader.querySelector('button[data-action="generate-concepts"]').disabled = false;
-      conceptHeader.querySelector('button[data-action="generate-concepts"]').textContent = 'Generate Concepts';
-      overlay.remove();
-    }
-  };
-
-  assetHeader.querySelector('button[data-action="generate-assets"]').onclick = async () => {
-    if (!state.selectedConcept || state.selectedPlatforms.length === 0) return;
-    state.loading = true;
-    state.error = null;
-    state.assetStatus = {};
-    assetHeader.querySelector('button[data-action="generate-assets"]').disabled = true;
-    assetHeader.querySelector('button[data-action="generate-assets"]').textContent = 'Generating…';
-
-    const overlay = createLoadingOverlay('Generating platform assets...');
-    container.appendChild(overlay);
-    renderAssetStatus();
-
-    try {
-      const queue = [...state.selectedPlatforms];
-      const results = [];
-      const errors = [];
-
-      while (queue.length > 0) {
-        const batch = queue.splice(0, CONCURRENCY);
-        const batchResults = await Promise.allSettled(
-          batch.map(async (platform) => {
-            const platformMeta = PLATFORMS.find(p => p.id === platform) || PLATFORMS[0];
-            state.assetStatus[platform] = { status: 'running', label: platformMeta.label };
-            renderAssetStatus();
-
-            try {
-              const asset = await generateAssetForConcept(brand, state.selectedConcept, platform);
-              asset.campaignId = state.campaignId || brand.id;
-              saveAsset(asset);
-              state.assetStatus[platform] = { status: 'done', label: platformMeta.label };
-              renderAssetStatus();
-
-              if (asset.imageUrl) {
-                saveGeneration({
-                  studio: 'campaign',
-                  type: 'image',
-                  url: asset.imageUrl,
-                  prompt: state.direction || asset.headline || '',
-                  model: 'brandApi/campaign-asset',
-                  parameters: { platform, campaignId: state.campaignId, conceptIndex: state.selectedConcept.index },
-                });
-              }
-
-              return asset;
-            } catch (err) {
-              state.assetStatus[platform] = { status: 'error', label: platformMeta.label, error: String(err) };
-              renderAssetStatus();
-              throw err;
-            }
-          })
-        );
-
-        for (const r of batchResults) {
-          if (r.status === 'fulfilled') {
-            results.push(r.value);
-          } else {
-            errors.push(r.reason);
-          }
-        }
-      }
-
-      state.assets = results;
-      renderAssets();
-      if (results.length > 0 && !assetSection.querySelector('[data-view-campaign]')) {
-        const view = document.createElement('button');
-        view.className = 'btn-secondary-modern mt-4';
-        view.dataset.viewCampaign = '';
-        view.textContent = 'View campaign';
-        view.onclick = () => navigate('campaign-page', { campaignId: state.campaignId });
-        assetSection.appendChild(view);
-      }
-
-      if (errors.length > 0) {
-        showToast(`${errors.length} platform(s) failed`, 'error');
-      }
-      if (results.length > 0) {
-        showToast(`Generated ${results.length} assets`, 'success');
-      }
-    } catch (err) {
-      state.error = String(err);
-      showToast(state.error, 'error');
-    } finally {
-      state.loading = false;
-      assetHeader.querySelector('button[data-action="generate-assets"]').disabled = false;
-      assetHeader.querySelector('button[data-action="generate-assets"]').textContent = 'Generate Assets';
-      overlay.remove();
-    }
-  };
-
-  function renderConcepts() {
-    conceptList.innerHTML = '';
-    state.concepts.forEach((concept, idx) => {
-      const card = document.createElement('div');
-      card.className = 'bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-xl p-5 cursor-pointer hover:bg-white/[0.06] hover:border-white/10 transition-all';
-      card.innerHTML = `
-        <div class="flex items-start justify-between mb-2">
-          <div class="text-sm font-bold text-white">${concept.title || `Concept ${idx + 1}`}</div>
-          <button class="text-[10px] font-bold text-primary uppercase tracking-wider" data-action="select-concept" data-index="${idx}">Select</button>
-        </div>
-        <div class="text-xs text-secondary mb-2">${concept.key_message || concept.body || ''}</div>
-        <div class="text-[10px] text-muted uppercase tracking-wider mb-2">CTA</div>
-        <div class="text-xs text-white mb-3">${concept.cta || ''}</div>
-        <div class="text-[10px] text-muted uppercase tracking-wider mb-1">Tone Notes</div>
-        <div class="text-xs text-secondary">${concept.tone_notes || concept.rationale || ''}</div>
-      `;
-      conceptList.appendChild(card);
-    });
-
-    conceptList.querySelectorAll('button[data-action="select-concept"]').forEach(btn => {
-      btn.onclick = () => {
-        const index = parseInt(btn.dataset.index, 10);
-        state.selectedConcept = { ...state.concepts[index], index };
-        state.step = 'assets';
-        renderPlatforms();
-        render(); // reveal the platform + asset section
-        conceptList.querySelectorAll('button[data-action="select-concept"]').forEach((b, i) => {
-          b.textContent = i === index ? 'Selected' : 'Select';
-        });
-        assetSection.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-      };
-    });
-  }
-
-  function renderPlatforms() {
-    platformRow.innerHTML = '';
-    state.selectedPlatforms = [];
-    PLATFORMS.forEach(p => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-xs font-bold text-white hover:bg-white/10 transition-colors';
-      chip.textContent = p.label;
-      chip.onclick = () => {
-        const idx = state.selectedPlatforms.indexOf(p.id);
-        if (idx >= 0) {
-          state.selectedPlatforms.splice(idx, 1);
-          chip.classList.remove('bg-primary', 'text-black', 'border-primary');
-          chip.classList.add('bg-white/5', 'text-white', 'border-white/10');
-        } else {
-          state.selectedPlatforms.push(p.id);
-          chip.classList.remove('bg-white/5', 'text-white', 'border-white/10');
-          chip.classList.add('bg-primary', 'text-black', 'border-primary');
-        }
-      };
-      platformRow.appendChild(chip);
-    });
-  }
-
-  function renderAssetStatus() {
-    assetStatusRow.innerHTML = '';
-    Object.entries(state.assetStatus).forEach(([platformId, status]) => {
-      const row = document.createElement('div');
-      row.className = 'flex items-center gap-3 text-xs';
-      const statusColors = { running: 'text-yellow-400', done: 'text-green-400', error: 'text-red-400', queued: 'text-muted' };
-      const statusIcons = { running: '⏳', done: '✅', error: '❌', queued: '○' };
-      row.innerHTML = `
-        <span class="font-bold text-white w-32">${status.label}</span>
-        <span class="${statusColors[status.status] || 'text-muted'}">${statusIcons[status.status] || '○'} ${status.status}</span>
-        ${status.error ? `<span class="text-red-400 truncate">${escapeHtml(status.error)}</span>` : ''}
-      `;
-      assetStatusRow.appendChild(row);
-    });
-  }
-
-  function renderAssets() {
-    assetGrid.innerHTML = '';
-    state.assets.forEach(asset => {
-      const card = document.createElement('div');
-      card.className = 'bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-xl overflow-hidden';
-
-      if (asset.imageUrl) {
-        const img = createSafeImage(asset.imageUrl, asset.format, 'w-full h-40 object-cover');
-        card.appendChild(img);
-      }
-
-      const body = document.createElement('div');
-      body.className = 'p-4';
-      body.innerHTML = `
-        <div class="text-xs font-bold text-white mb-1">${escapeHtml(PLATFORMS.find((p) => p.id === asset.platform)?.label || asset.platform)}</div>
-        <div class="text-xs text-secondary mb-2">${asset.format}</div>
-        ${asset.headline ? `<div class="text-xs text-white font-bold mb-1">${escapeHtml(asset.headline)}</div>` : ''}
-        ${asset.body ? `<div class="text-xs text-secondary mb-2">${escapeHtml(asset.body)}</div>` : ''}
-        ${asset.cta ? `<div class="text-[10px] text-primary font-bold uppercase tracking-wider">${escapeHtml(asset.cta)}</div>` : ''}
-      `;
-      card.appendChild(body);
-
-      const actions = document.createElement('div');
-      actions.className = 'flex gap-2 px-4 pb-4';
-      actions.innerHTML = `
-        <button class="btn-secondary-modern flex-1" data-asset-edit="${escapeHtml(asset.id)}">Edit</button>
-        <button class="btn-secondary-modern flex-1" data-asset-animate="${escapeHtml(asset.id)}">Animate</button>
-      `;
-      actions.querySelector('[data-asset-edit]').onclick = () => navigate('asset-edit', { id: asset.id, brandId: brand.id });
-      actions.querySelector('[data-asset-animate]').onclick = () => {
-        if (!asset.imageUrl) return showToast('This asset has no image to animate', 'error');
-        try { sessionStorage.setItem('storyboard_animate_frame', JSON.stringify({ imageUrl: asset.imageUrl, sourceType: 'asset', sourceId: asset.id })); } catch { /* storage unavailable */ }
-        navigate('animate');
-      };
-      card.appendChild(actions);
-      assetGrid.appendChild(card);
-    });
-  }
-
-  function render() {
+  function paintGoals() {
     goalCards.forEach((c) => {
       const on = c.dataset.goal === state.goal;
       c.classList.toggle('border-primary', on);
       c.classList.toggle('border-white/10', !on);
+      c.setAttribute('aria-checked', String(on));
       c.setAttribute('aria-pressed', String(on));
     });
-    conceptSection.style.display = state.step === 'concepts' || state.step === 'assets' ? '' : 'none';
-    assetSection.style.display = state.step === 'assets' ? '' : 'none';
-
-    if (state.error) {
-      errorBanner.className = 'mb-6 bg-red-900/30 border border-red-500/40 rounded-xl p-4';
-      errorBanner.innerHTML = `
-        <div class="text-xs font-bold text-red-400 mb-1">Error</div>
-        <div class="text-xs text-red-300">${escapeHtml(state.error)}</div>
-      `;
-      errorBanner.classList.remove('hidden');
-    } else {
-      errorBanner.className = 'mb-6 hidden';
-      errorBanner.innerHTML = '';
-    }
   }
+  paintGoals();
 
-  render();
+  // ---- Direction ----
+  const dirSection = document.createElement('div');
+  dirSection.className = 'mb-6';
+  const dirLabel = document.createElement('label');
+  dirLabel.className = 'text-xs font-bold text-secondary uppercase tracking-wider block mb-2';
+  dirLabel.textContent = 'Custom direction (optional)';
+  const direction = document.createElement('textarea');
+  direction.rows = 3;
+  direction.maxLength = 2000;
+  direction.placeholder = DIRECTION_PLACEHOLDER;
+  direction.dataset.direction = '';
+  direction.className = 'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors resize-none';
+  direction.oninput = () => { state.direction = direction.value; };
+  dirSection.append(dirLabel, direction);
+  root.appendChild(dirSection);
 
+  // ---- Submit ----
+  const errorBox = document.createElement('div');
+  errorBox.className = 'hidden mb-4 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200';
+  errorBox.setAttribute('role', 'alert');
+  root.appendChild(errorBox);
+
+  const submit = document.createElement('button');
+  submit.type = 'button';
+  submit.dataset.action = 'generate-concepts';
+  submit.className = 'btn-primary-modern';
+  submit.textContent = 'Generate 4 concepts';
+  submit.onclick = async () => {
+    if (state.loading) return;
+    state.loading = true;
+    state.error = '';
+    errorBox.classList.add('hidden');
+    submit.disabled = true;
+    submit.textContent = 'Generating concepts…';
+    try {
+      const prompt = state.direction.trim();
+      const concepts = (await generateCampaignConcepts(brand, state.goal, prompt)).map((c, index) => ({ ...c, index }));
+      const campaign = saveCampaign({
+        id: generateId(),
+        brandId: brand.id,
+        goal: state.goal,
+        direction: prompt || null,
+        concepts,
+        createdAt: new Date().toISOString(),
+      });
+      navigate('campaign-page', { campaignId: campaign.id });
+    } catch (err) {
+      state.error = friendlyApiError(err);
+      errorBox.textContent = state.error;
+      errorBox.classList.remove('hidden');
+    } finally {
+      state.loading = false;
+      submit.disabled = false;
+      submit.textContent = 'Generate 4 concepts';
+    }
+  };
+  root.appendChild(submit);
+
+  container.appendChild(root);
   return container;
-}
-
-function escapeHtml(text) {
-  if (text == null) return '';
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
 }

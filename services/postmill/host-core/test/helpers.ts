@@ -13,12 +13,12 @@ export function newKeyEnv(extra: Record<string, string> = {}) {
   } as Record<string, string>
 }
 
-export function makeHost(extraEnv: Record<string, string> = {}) {
+export function makeHost(extraEnv: Record<string, string> = {}, extraOpts: Record<string, unknown> = {}) {
   const clock = new FakeClock()
   const rows = createInMemoryApprovalRows()
   const audit: any[] = []
   const env = newKeyEnv(extraEnv)
-  const host = createApprovalServiceFromEnv(env, { rows, now: () => clock.now(), audit: (e) => audit.push(e) })
+  const host = createApprovalServiceFromEnv(env, { rows, now: () => clock.now(), audit: (e) => audit.push(e), ...extraOpts })
   return { ...host, clock, rows, audit, env }
 }
 

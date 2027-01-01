@@ -1,0 +1,12 @@
+{
+ "a": "out/introspect-upstream-equiv.json",
+ "b": "out/introspect-patched-unset.json",
+ "identical": false,
+ "diffs": [
+  {
+   "path": ".label",
+   "a": "upstream-equiv",
+   "b": "patched-unset"
+  }
+ ]
+}

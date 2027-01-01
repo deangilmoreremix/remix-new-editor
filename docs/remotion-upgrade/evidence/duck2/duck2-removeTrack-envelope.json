@@ -1,0 +1,15 @@
+{
+ "scenario": "removeTrack",
+ "mode": "envelope",
+ "policy": "no-user-gesture-required",
+ "afterTrackRemoved": {
+  "maxRms": 0
+ },
+ "nodes": {
+  "bufferSources": 1,
+  "sourcesEnded": 1,
+  "gainsCreated": 2,
+  "gainsDisconnected": 1,
+  "sourcesStillRunning": 0
+ }
+}

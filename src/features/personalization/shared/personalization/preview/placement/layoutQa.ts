@@ -42,7 +42,7 @@ const HELP: Partial<Record<QualityIssueCode, { why: string; fix: string }>> = {
   'text-contrast-bright': { why: 'On bright footage this colour may be hard to read.', fix: 'Add a stronger soft band behind the text. The text colour is not changed.' },
   'design-collision': { why: 'Text inside a design runs into other text or a layer you placed, as measured on the preview.', fix: 'Move your text layer clear of the design (one click moves it by the smallest amount that clears it, and can be undone), shorten the text, or pick a different design or video shape. Nothing inside a design is changed.' },
   'text-overflow': { why: 'Too many lines of text crowd the picture.', fix: 'Shorten the text or make it a little smaller.' },
-  'off-frame': { why: 'Part of the layer is cut off by the edge of the video.', fix: 'Move it back inside the frame.' },
+  'off-frame': { why: 'Part of the layer is cut off by the edge of the video, or sits inside the 2% safe margin along it.', fix: 'Move it back inside the frame.' },
   'overlay-collision': { why: 'Two layers are drawn on top of each other.', fix: 'Move one of them.' },
   'text-over-subject': { why: 'The text covers the main subject of the footage.', fix: 'Move the text off the subject.' },
   'media-over-subject': { why: 'The picture covers the main subject of the footage.', fix: 'Move the picture off the subject.' },

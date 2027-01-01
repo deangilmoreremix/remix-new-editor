@@ -17,6 +17,7 @@
  * helpers below build those equivalents so they can be unit tested without a browser.
  */
 import { useRemotionEnvironment } from 'remotion'
+import { parseLinearGradient } from './shatterCanvas'
 
 let forced: boolean | null = null
 
@@ -375,4 +376,61 @@ function sig(n: number): string {
 
 function trim(n: number): string {
   return String(Math.round(n * 1000) / 1000)
+}
+
+type Rgba = [number, number, number, number]
+
+/** `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()` / `rgba()` -> [r, g, b, a] (a 0..1); null for anything else (names, hsl, var, calc). */
+export function parseCssColor(value: string): Rgba | null {
+  const v = value.trim()
+  const hex = /^#([0-9a-f]{3,8})$/i.exec(v)
+  if (hex) {
+    let h = hex[1]
+    if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join('')
+    if (h.length !== 6 && h.length !== 8) return null
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1]
+  }
+  const fn = /^rgba?\(([^)]*)\)$/i.exec(v)
+  if (!fn) return null
+  const n = fn[1].split(/[\s,/]+/).filter(Boolean).map((x) => (x.endsWith('%') ? (parseFloat(x) / 100) : parseFloat(x)))
+  if (n.length < 3 || n.some((x) => Number.isNaN(x))) return null
+  return [n[0], n[1], n[2], n.length > 3 ? n[3] : 1]
+}
+
+/**
+ * A CSS gradient interpolates PREMULTIPLIED colours: `linear-gradient(135deg, #22c55e, #ffffff22)` fades the green out and the white barely shows. A canvas
+ * gradient (the web renderer) interpolates the straight RGBA, so the same stops give a green that turns white (probe: the social-reel avatar is washed out
+ * in the export). This returns the same gradient with extra stops sampled in premultiplied space (`steps` per segment), which a straight interpolation
+ * then reproduces closely. Gradients with only opaque stops, or that are not a plain `linear-gradient(<n>deg, ...)`, are returned unchanged.
+ */
+let premultipliedOn = true
+
+/** Harness/test hook: switch the premultiplied expansion off to compare before / after in the same build. */
+export function setPremultipliedGradientEnabled(value: boolean): void {
+  premultipliedOn = value
+}
+
+export function premultipliedGradient(css: string, steps = 8): string {
+  if (!premultipliedOn) return css
+  const g = parseLinearGradient(css)
+  if (!g) return css
+  const colors = g.stops.map((s) => parseCssColor(s.color))
+  if (colors.some((c) => c === null) || colors.every((c) => (c as Rgba)[3] >= 1)) return css
+  const cols = colors as Rgba[]
+  const out: Array<{ at: number; c: Rgba }> = []
+  for (let i = 0; i < g.stops.length - 1; i++) {
+    const a = cols[i]
+    const b = cols[i + 1]
+    const p0 = g.stops[i].position
+    const p1 = g.stops[i + 1].position
+    for (let k = 0; k < steps; k++) {
+      const t = k / steps
+      const alpha = a[3] + (b[3] - a[3]) * t
+      const ch = (j: number) => (alpha > 0 ? (a[j] * a[3] + (b[j] * b[3] - a[j] * a[3]) * t) / alpha : a[j] + (b[j] - a[j]) * t)
+      out.push({ at: p0 + (p1 - p0) * t, c: [ch(0), ch(1), ch(2), alpha] })
+    }
+  }
+  out.push({ at: g.stops[g.stops.length - 1].position, c: cols[cols.length - 1] })
+  const fmt = (c: Rgba) => `rgba(${c.slice(0, 3).map((x) => Math.round(Math.max(0, Math.min(255, x)))).join(', ')}, ${+c[3].toFixed(4)})`
+  return `linear-gradient(${g.angleDeg}deg, ${out.map((o) => `${fmt(o.c)} ${+(o.at * 100).toFixed(3)}%`).join(', ')})`
 }

@@ -55,13 +55,25 @@ export function fitCaptionLine(text: string, style: CaptionStyle, language: stri
 }
 
 /**
+ * A dragged height is the CENTRE of the caption block, limited to 4-96% of the frame, so a block of two or three lines dragged to either end used to
+ * leave the frame (Chromium, 51-character caption at 0.96: the lower lines cut off at the bottom edge in every shape). The block is kept inside the
+ * 2% safe margin; a block taller than the frame allows starts at the margin.
+ */
+export function clampBlockTop(top: number, blockHeight: number, height: number): number {
+  const minTop = height * 0.02
+  const maxTop = height * 0.98 - blockHeight
+  if (maxTop < minTop) return minTop
+  return Math.min(maxTop, Math.max(minTop, top))
+}
+
+/**
  * Where the caption line's top edge sits before any manual offset, px from the top of the frame: the dragged height (centred on it), else
  * the top, middle or bottom place. Mirrors the placement CaptionsLayer draws.
  */
 export function nominalCaptionTop(style: Pick<CaptionStyle, 'position' | 'positionY'>, fit: Pick<CaptionFit, 'fontPx' | 'layout' | 'padY'>, height: number): number {
   const h = fit.layout.heightPx + fit.padY
   const edge = Math.round(height * 0.07)
-  if (typeof style.positionY === 'number') return style.positionY * height - h / 2
+  if (typeof style.positionY === 'number') return clampBlockTop(style.positionY * height - h / 2, h, height)
   if (style.position === 'top') return edge
   if (style.position === 'middle') return height / 2 - fit.fontPx
   return height - edge - h
@@ -73,4 +85,24 @@ export function clampOffsetToFrame(offsetPx: number, nominalTop: number, boxHeig
   const maxTop = height * 0.98 - boxHeight
   if (maxTop < minTop) return offsetPx
   return Math.min(maxTop, Math.max(minTop, nominalTop + offsetPx)) - nominalTop
+}
+
+/**
+ * Where the shared layout starts each wrapped line of a caption, as character offsets into the words joined by single spaces (the offset of a line's first letter), or null when the
+ * lines do not map onto that text. A text in a script without spaces (Japanese, Chinese, Thai, Korean) is drawn with these breaks instead of the browser's: the browser breaks
+ * between any two syllables or ideographs, and the exporter draws a word the browser split over two lines as one block on top of itself (final43: Korean and Japanese
+ * captions overlapped in 9:16 and 1:1).
+ */
+export function captionLineStarts(words: readonly string[], lines: readonly string[]): number[] | null {
+  const joined = words.join(' ')
+  const starts: number[] = []
+  let at = 0
+  for (const line of lines) {
+    if (!line) return null
+    const i = joined.indexOf(line, at)
+    if (i < 0 || joined.slice(at, i).trim() !== '') return null
+    starts.push(i)
+    at = i + line.length
+  }
+  return at >= joined.trimEnd().length ? starts.slice(1) : null
 }

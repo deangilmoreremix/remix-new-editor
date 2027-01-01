@@ -19,7 +19,7 @@ export function TextBackgroundBox({
   origin,
 }: {
   background: TextBackground | undefined
-  metrics: Pick<LayerBoxMetrics, 'leftPx' | 'topPx' | 'widthPx' | 'heightPx' | 'fontSizePx' | 'lineWidthsPx' | 'lineHeightPx' | 'inkLeftPx' | 'inkWidthPx'>
+  metrics: Pick<LayerBoxMetrics, 'leftPx' | 'topPx' | 'widthPx' | 'heightPx' | 'fontSizePx' | 'lineWidthsPx' | 'lineHeightPx' | 'inkLeftPx' | 'inkWidthPx'> & { paragraphStarts?: number[]; paragraphGapPx?: number }
   align: 'left' | 'center' | 'right' | 'justify'
   factor?: number
   rotation?: number
@@ -42,6 +42,7 @@ export function TextBackgroundBox({
     inkLeftPx: metrics.inkLeftPx ?? metrics.leftPx,
     inkWidthPx: metrics.inkWidthPx ?? metrics.widthPx,
     align,
+    gapBeforePx: metrics.paragraphStarts?.length ? widths.map((_, i) => (metrics.paragraphStarts!.includes(i) ? metrics.paragraphGapPx ?? 0 : 0)) : undefined,
   })
   if (!shape) return null
   const ox = origin?.leftPx ?? 0

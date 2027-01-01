@@ -1,0 +1,2165 @@
+{
+"rows": [
+{
+"id": "instagram-follow",
+"kind": "hf",
+"exportMs": 13162,
+"times": [
+{
+"t": 0.8,
+"exportPx": 10023,
+"previewPx": 9911,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.398,
+"unionMad": 4.83,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 8882,
+"previewPx": 8692,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.355,
+"unionMad": 5.09,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 8711,
+"previewPx": 8800,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.302,
+"unionMad": 5.06,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 5.09,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "ai-chat-reveal",
+"kind": "hf",
+"exportMs": 45858,
+"times": [
+{
+"t": 0.8,
+"exportPx": 164157,
+"previewPx": 164160,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.317,
+"unionMad": 1.29,
+"mismatchPx": 3,
+"mismatchFrac": 0,
+"mismatchPx0": 3,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 164012,
+"previewPx": 164000,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.297,
+"unionMad": 1.3,
+"mismatchPx": 3,
+"mismatchFrac": 0,
+"mismatchPx0": 3,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 163894,
+"previewPx": 163867,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.578,
+"unionMad": 1.35,
+"mismatchPx": 3,
+"mismatchFrac": 0,
+"mismatchPx0": 3,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 1.35,
+"maxMismatchPx": 3,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "claude-exchange",
+"kind": "hf",
+"status": "FAIL",
+"reason": "export: The animations could not be added: \"claude-exchange\" could not be loaded from the library",
+"exportMs": 3334
+},
+{
+"id": "heygen-avatar-promo-card",
+"kind": "hf",
+"status": "FAIL",
+"reason": "export: The animations could not be added: \"heygen-avatar-promo-card\" could not be loaded from the library",
+"exportMs": 3416
+},
+{
+"id": "notes-reveal",
+"kind": "hf",
+"status": "FAIL",
+"reason": "export: The animations could not be added: \"notes-reveal\" could not be loaded from the library",
+"exportMs": 3870
+},
+{
+"id": "share-sheet-carousel",
+"kind": "hf",
+"exportMs": 14850,
+"times": [
+{
+"t": 0.8,
+"exportPx": 164160,
+"previewPx": 164160,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 3.581,
+"unionMad": 8.44,
+"mismatchPx": 4549,
+"mismatchFrac": 0.0277,
+"mismatchPx0": 4549,
+"mismatchFrac0": 0.0277,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 163576,
+"previewPx": 163346,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 0.999981659901208,
+"mad": 3.448,
+"unionMad": 8.1,
+"mismatchPx": 3059,
+"mismatchFrac": 0.0187,
+"mismatchPx0": 3059,
+"mismatchFrac0": 0.0187,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 161253,
+"previewPx": 160148,
+"previewCoveredByExport": 0.9975709968279342,
+"exportCoveredByPreview": 0.9977550805256337,
+"mad": 2.901,
+"unionMad": 8.78,
+"mismatchPx": 2708,
+"mismatchFrac": 0.0167,
+"mismatchPx0": 2708,
+"mismatchFrac0": 0.0167,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 0.998,
+"maxUnionMad": 8.78,
+"maxMismatchPx": 4549,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "spotify-card",
+"kind": "hf",
+"status": "FAIL",
+"reason": "export: The animations could not be added: \"spotify-card\" could not be loaded from the library",
+"exportMs": 3874
+},
+{
+"id": "vignelli",
+"kind": "hf",
+"status": "FAIL",
+"reason": "export: The animations could not be added: \"vignelli\" could not be loaded from the library",
+"exportMs": 4385
+},
+{
+"id": "lt-neon-border",
+"kind": "hf",
+"exportMs": 23933,
+"times": [
+{
+"t": 0.8,
+"exportPx": 46549,
+"previewPx": 46278,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.301,
+"unionMad": 1.13,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 45907,
+"previewPx": 45910,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.267,
+"unionMad": 1.21,
+"mismatchPx": 79,
+"mismatchFrac": 0.0017,
+"mismatchPx0": 79,
+"mismatchFrac0": 0.0017,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 45566,
+"previewPx": 45533,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.314,
+"unionMad": 1.25,
+"mismatchPx": 79,
+"mismatchFrac": 0.0017,
+"mismatchPx0": 79,
+"mismatchFrac0": 0.0017,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 1.25,
+"maxMismatchPx": 79,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "hw-write-title",
+"kind": "hf",
+"exportMs": 11310,
+"times": [
+{
+"t": 0.8,
+"exportPx": 415,
+"previewPx": 408,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.333,
+"unionMad": 4.41,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 1145,
+"previewPx": 1138,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.303,
+"unionMad": 4.24,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 1753,
+"previewPx": 1739,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.205,
+"unionMad": 3.89,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 4.41,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "code-diff",
+"kind": "hf",
+"exportMs": 29271,
+"times": [
+{
+"t": 0.8,
+"exportPx": 492051,
+"previewPx": 488944,
+"previewCoveredByExport": 0.9996093622173501,
+"exportCoveredByPreview": 0.9943115652645762,
+"mad": 1.207,
+"unionMad": 1.24,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 518290,
+"previewPx": 518313,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.759,
+"unionMad": 0.76,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 517140,
+"previewPx": 517298,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.326,
+"unionMad": 1.32,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 0.994,
+"maxUnionMad": 1.32,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "logo-outro",
+"kind": "hf",
+"exportMs": 11469,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518397,
+"previewPx": 518390,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.344,
+"unionMad": 1.34,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 518257,
+"previewPx": 518315,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.839,
+"unionMad": 1.84,
+"mismatchPx": 2522,
+"mismatchFrac": 0.0049,
+"mismatchPx0": 2869,
+"mismatchFrac0": 0.0055,
+"shift": [
+-1,
+-1
+]
+},
+{
+"t": 2.4,
+"exportPx": 518248,
+"previewPx": 518189,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.358,
+"unionMad": 1.36,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 1.84,
+"maxMismatchPx": 2522,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "world-map",
+"kind": "hf",
+"exportMs": 20820,
+"times": [
+{
+"t": 0.8,
+"exportPx": 278224,
+"previewPx": 240500,
+"previewCoveredByExport": 0.9963783783783784,
+"exportCoveredByPreview": 0.9648340905169935,
+"mad": 0.677,
+"unionMad": 0.71,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 276424,
+"previewPx": 264567,
+"previewCoveredByExport": 0.9905694965736468,
+"exportCoveredByPreview": 0.9991317685873875,
+"mad": 0.687,
+"unionMad": 0.71,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 507135,
+"previewPx": 503583,
+"previewCoveredByExport": 0.9998927684214916,
+"exportCoveredByPreview": 1,
+"mad": 0.698,
+"unionMad": 0.7,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 0.965,
+"maxUnionMad": 0.71,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "beat-freeze-cut",
+"kind": "hf",
+"exportMs": 55725,
+"times": [
+{
+"t": 0.8,
+"exportPx": 480608,
+"previewPx": 478590,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 0.9999417404620814,
+"mad": 0.723,
+"unionMad": 0.71,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 455029,
+"previewPx": 454555,
+"previewCoveredByExport": 0.9997954042965098,
+"exportCoveredByPreview": 0.9996813389915807,
+"mad": 0.719,
+"unionMad": 0.7,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 423583,
+"previewPx": 423885,
+"previewCoveredByExport": 0.9954610330632129,
+"exportCoveredByPreview": 0.9952736535696664,
+"mad": 1.452,
+"unionMad": 1.49,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 0.995,
+"maxUnionMad": 1.49,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-dissolve",
+"kind": "hf",
+"exportMs": 14356,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518155,
+"previewPx": 518222,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.853,
+"unionMad": 0.85,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 517956,
+"previewPx": 518109,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.909,
+"unionMad": 0.91,
+"mismatchPx": 6,
+"mismatchFrac": 0,
+"mismatchPx0": 6,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 517977,
+"previewPx": 518052,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.909,
+"unionMad": 0.91,
+"mismatchPx": 6,
+"mismatchFrac": 0,
+"mismatchPx0": 6,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 0.91,
+"maxMismatchPx": 6,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-scale",
+"kind": "hf",
+"exportMs": 10357,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518193,
+"previewPx": 518240,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.84,
+"unionMad": 0.84,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 518012,
+"previewPx": 518128,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.893,
+"unionMad": 0.89,
+"mismatchPx": 22,
+"mismatchFrac": 0,
+"mismatchPx0": 22,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 518053,
+"previewPx": 518103,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.893,
+"unionMad": 0.89,
+"mismatchPx": 22,
+"mismatchFrac": 0,
+"mismatchPx0": 22,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 0.89,
+"maxMismatchPx": 22,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "tiktok-follow",
+"kind": "hf",
+"exportMs": 12388,
+"times": [
+{
+"t": 0.8,
+"exportPx": 9457,
+"previewPx": 9446,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.397,
+"unionMad": 4.99,
+"mismatchPx": 1,
+"mismatchFrac": 0.0001,
+"mismatchPx0": 1,
+"mismatchFrac0": 0.0001,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 8509,
+"previewPx": 8131,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 0.9998824773768951,
+"mad": 1.353,
+"unionMad": 5.06,
+"mismatchPx": 1,
+"mismatchFrac": 0.0001,
+"mismatchPx0": 1,
+"mismatchFrac0": 0.0001,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 8142,
+"previewPx": 8207,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.305,
+"unionMad": 5.23,
+"mismatchPx": 1,
+"mismatchFrac": 0.0001,
+"mismatchPx0": 1,
+"mismatchFrac0": 0.0001,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 5.23,
+"maxMismatchPx": 1,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "chatgpt-exchange",
+"kind": "hf",
+"status": "FAIL",
+"reason": "export: The animations could not be added: \"chatgpt-exchange\" could not be loaded from the library",
+"exportMs": 4060
+},
+{
+"id": "flowchart-vertical",
+"kind": "hf",
+"exportMs": 17276,
+"times": [
+{
+"t": 0.8,
+"exportPx": 164160,
+"previewPx": 164160,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.246,
+"unionMad": 1.06,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 164160,
+"previewPx": 164160,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.213,
+"unionMad": 1.03,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 164160,
+"previewPx": 164160,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.495,
+"unionMad": 1.11,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 1.11,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "message-thread-reveal",
+"kind": "hf",
+"status": "FAIL",
+"reason": "export: The animations could not be added: \"message-thread-reveal\" could not be loaded from the library",
+"exportMs": 5360
+},
+{
+"id": "notification-cascade",
+"kind": "hf",
+"exportMs": 15967,
+"times": [
+{
+"t": 0.8,
+"exportPx": 163769,
+"previewPx": 163653,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.474,
+"unionMad": 1.76,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 161883,
+"previewPx": 161792,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.366,
+"unionMad": 1.52,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 162057,
+"previewPx": 161881,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 0.9999444639848942,
+"mad": 0.708,
+"unionMad": 1.77,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 1.77,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "slack-notification-ad",
+"kind": "hf",
+"exportMs": 72650,
+"times": [
+{
+"t": 0.8,
+"exportPx": 160729,
+"previewPx": 158787,
+"previewCoveredByExport": 0.9998425563805601,
+"exportCoveredByPreview": 0.9951657759334034,
+"mad": 1.634,
+"unionMad": 2.3,
+"mismatchPx": 861,
+"mismatchFrac": 0.0053,
+"mismatchPx0": 861,
+"mismatchFrac0": 0.0053,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 120674,
+"previewPx": 120378,
+"previewCoveredByExport": 0.9945588064264235,
+"exportCoveredByPreview": 0.9922021313621824,
+"mad": 1.785,
+"unionMad": 3.29,
+"mismatchPx": 862,
+"mismatchFrac": 0.0068,
+"mismatchPx0": 862,
+"mismatchFrac0": 0.0068,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 99923,
+"previewPx": 97548,
+"previewCoveredByExport": 0.9982982736703981,
+"exportCoveredByPreview": 0.9974880658106742,
+"mad": 1.034,
+"unionMad": 3.65,
+"mismatchPx": 864,
+"mismatchFrac": 0.0086,
+"mismatchPx0": 864,
+"mismatchFrac0": 0.0086,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 0.992,
+"maxUnionMad": 3.65,
+"maxMismatchPx": 864,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "week-in-merges",
+"kind": "hf",
+"exportMs": 13142,
+"times": [
+{
+"t": 0.8,
+"exportPx": 233280,
+"previewPx": 233280,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.087,
+"unionMad": 0.79,
+"mismatchPx": 2,
+"mismatchFrac": 0,
+"mismatchPx0": 2,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 233087,
+"previewPx": 233143,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.068,
+"unionMad": 0.79,
+"mismatchPx": 2,
+"mismatchFrac": 0,
+"mismatchPx0": 2,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 232985,
+"previewPx": 233033,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.463,
+"unionMad": 0.79,
+"mismatchPx": 2,
+"mismatchFrac": 0,
+"mismatchPx0": 2,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 0.79,
+"maxMismatchPx": 2,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "app-showcase",
+"kind": "hf",
+"exportMs": 33978,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518400,
+"previewPx": 518400,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.164,
+"unionMad": 1.16,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 518149,
+"previewPx": 518168,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.099,
+"unionMad": 1.1,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 516679,
+"previewPx": 515957,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 1.295,
+"unionMad": 1.29,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 1.29,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "us-map-flow",
+"kind": "hf",
+"exportMs": 20446,
+"times": [
+{
+"t": 0.8,
+"exportPx": 226133,
+"previewPx": 200231,
+"previewCoveredByExport": 0.999965040378363,
+"exportCoveredByPreview": 0.9627387422446083,
+"mad": 0.771,
+"unionMad": 0.95,
+"mismatchPx": 4,
+"mismatchFrac": 0,
+"mismatchPx0": 4,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 229028,
+"previewPx": 219823,
+"previewCoveredByExport": 0.9969657406185886,
+"exportCoveredByPreview": 0.9987861746162041,
+"mad": 0.764,
+"unionMad": 0.95,
+"mismatchPx": 4,
+"mismatchFrac": 0,
+"mismatchPx0": 4,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 428821,
+"previewPx": 425112,
+"previewCoveredByExport": 0.9998494514386796,
+"exportCoveredByPreview": 1,
+"mad": 0.774,
+"unionMad": 0.83,
+"mismatchPx": 4,
+"mismatchFrac": 0,
+"mismatchPx0": 4,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 0.963,
+"maxUnionMad": 0.95,
+"maxMismatchPx": 4,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "code-morph",
+"kind": "hf",
+"exportMs": 26340,
+"times": [
+{
+"t": 0.8,
+"exportPx": 491736,
+"previewPx": 488873,
+"previewCoveredByExport": 0.9995397577694002,
+"exportCoveredByPreview": 0.9944848455268681,
+"mad": 0.868,
+"unionMad": 0.88,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 517836,
+"previewPx": 517872,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.779,
+"unionMad": 0.78,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 517863,
+"previewPx": 517915,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.784,
+"unionMad": 0.78,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 0.994,
+"maxUnionMad": 0.88,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "yt-lcd-background",
+"kind": "hf",
+"exportMs": 32335,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518400,
+"previewPx": 518400,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 5.276,
+"unionMad": 5.28,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 517393,
+"previewPx": 517501,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 4.244,
+"unionMad": 4.25,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 517652,
+"previewPx": 517596,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 3.767,
+"unionMad": 3.77,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 5.28,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "code-highlight",
+"kind": "hf",
+"exportMs": 27088,
+"times": [
+{
+"t": 0.8,
+"exportPx": 491620,
+"previewPx": 488700,
+"previewCoveredByExport": 0.9996541845713116,
+"exportCoveredByPreview": 0.9943940441804646,
+"mad": 0.865,
+"unionMad": 0.87,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 517401,
+"previewPx": 517320,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.846,
+"unionMad": 0.84,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 517326,
+"previewPx": 517417,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.854,
+"unionMad": 0.85,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 0.994,
+"maxUnionMad": 0.87,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "ui-3d-reveal",
+"kind": "hf",
+"exportMs": 39177,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518313,
+"previewPx": 518315,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.229,
+"unionMad": 0.23,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 518400,
+"previewPx": 518400,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.227,
+"unionMad": 0.23,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 467917,
+"previewPx": 469256,
+"previewCoveredByExport": 0.9994224900693864,
+"exportCoveredByPreview": 0.9999978628688421,
+"mad": 0.648,
+"unionMad": 0.67,
+"mismatchPx": 35,
+"mismatchFrac": 0.0001,
+"mismatchPx0": 35,
+"mismatchFrac0": 0.0001,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 0.999,
+"maxUnionMad": 0.67,
+"maxMismatchPx": 35,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-light",
+"kind": "hf",
+"exportMs": 13835,
+"times": [
+{
+"t": 0.8,
+"exportPx": 97220,
+"previewPx": 75634,
+"previewCoveredByExport": 0.9937197556654415,
+"exportCoveredByPreview": 1,
+"mad": 0.907,
+"unionMad": 1.57,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 349185,
+"previewPx": 311646,
+"previewCoveredByExport": 0.998841634418539,
+"exportCoveredByPreview": 0.9539355928805647,
+"mad": 0.909,
+"unionMad": 0.99,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 518121,
+"previewPx": 517606,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.909,
+"unionMad": 0.91,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 0.954,
+"maxUnionMad": 1.57,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-push",
+"kind": "hf",
+"exportMs": 9675,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518212,
+"previewPx": 518273,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.818,
+"unionMad": 0.82,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 518037,
+"previewPx": 518154,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.865,
+"unionMad": 0.86,
+"mismatchPx": 8,
+"mismatchFrac": 0,
+"mismatchPx0": 8,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 518067,
+"previewPx": 518105,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.865,
+"unionMad": 0.86,
+"mismatchPx": 8,
+"mismatchFrac": 0,
+"mismatchPx0": 8,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 0.86,
+"maxMismatchPx": 8,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-cover",
+"kind": "hf",
+"exportMs": 9145,
+"times": [
+{
+"t": 0.8,
+"exportPx": 97257,
+"previewPx": 75636,
+"previewCoveredByExport": 0.9937067005129833,
+"exportCoveredByPreview": 0.9996504107673484,
+"mad": 0.901,
+"unionMad": 1.53,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 348984,
+"previewPx": 311699,
+"previewCoveredByExport": 0.9988418313821988,
+"exportCoveredByPreview": 0.9546368887971941,
+"mad": 0.902,
+"unionMad": 0.98,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 517991,
+"previewPx": 517519,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.902,
+"unionMad": 0.9,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 0.955,
+"maxUnionMad": 1.53,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-blur",
+"kind": "hf",
+"exportMs": 11875,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518254,
+"previewPx": 518289,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.806,
+"unionMad": 0.81,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 518053,
+"previewPx": 518171,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.851,
+"unionMad": 0.85,
+"mismatchPx": 8,
+"mismatchFrac": 0,
+"mismatchPx0": 8,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 518099,
+"previewPx": 518127,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.851,
+"unionMad": 0.85,
+"mismatchPx": 8,
+"mismatchFrac": 0,
+"mismatchPx0": 8,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 0.85,
+"maxMismatchPx": 8,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-radial",
+"kind": "hf",
+"exportMs": 8552,
+"times": [
+{
+"t": 0.8,
+"exportPx": 517796,
+"previewPx": 518197,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.89,
+"unionMad": 0.89,
+"mismatchPx": 31,
+"mismatchFrac": 0.0001,
+"mismatchPx0": 31,
+"mismatchFrac0": 0.0001,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 518076,
+"previewPx": 518147,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.89,
+"unionMad": 0.89,
+"mismatchPx": 31,
+"mismatchFrac": 0.0001,
+"mismatchPx0": 31,
+"mismatchFrac0": 0.0001,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 518075,
+"previewPx": 518168,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.89,
+"unionMad": 0.89,
+"mismatchPx": 31,
+"mismatchFrac": 0.0001,
+"mismatchPx0": 31,
+"mismatchFrac0": 0.0001,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 0.89,
+"maxMismatchPx": 31,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-grid",
+"kind": "hf",
+"exportMs": 10527,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518377,
+"previewPx": 518395,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.515,
+"unionMad": 0.51,
+"mismatchPx": 57,
+"mismatchFrac": 0.0001,
+"mismatchPx0": 57,
+"mismatchFrac0": 0.0001,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 518098,
+"previewPx": 518147,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.405,
+"unionMad": 0.4,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 518067,
+"previewPx": 518119,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.405,
+"unionMad": 0.4,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 0.51,
+"maxMismatchPx": 57,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-other",
+"kind": "hf",
+"exportMs": 12714,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518211,
+"previewPx": 518282,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.827,
+"unionMad": 0.83,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 518018,
+"previewPx": 518168,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.878,
+"unionMad": 0.88,
+"mismatchPx": 7,
+"mismatchFrac": 0,
+"mismatchPx0": 7,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 518066,
+"previewPx": 518128,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.878,
+"unionMad": 0.88,
+"mismatchPx": 7,
+"mismatchFrac": 0,
+"mismatchPx0": 7,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 0.88,
+"maxMismatchPx": 7,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-mechanical",
+"kind": "hf",
+"exportMs": 10455,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518185,
+"previewPx": 518191,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.875,
+"unionMad": 0.87,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 517962,
+"previewPx": 518087,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.937,
+"unionMad": 0.94,
+"mismatchPx": 24,
+"mismatchFrac": 0,
+"mismatchPx0": 24,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 518015,
+"previewPx": 518060,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.937,
+"unionMad": 0.94,
+"mismatchPx": 24,
+"mismatchFrac": 0,
+"mismatchPx0": 24,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 0.94,
+"maxMismatchPx": 24,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-destruction",
+"kind": "hf",
+"exportMs": 11322,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518170,
+"previewPx": 518192,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.878,
+"unionMad": 0.88,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 517956,
+"previewPx": 518098,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.938,
+"unionMad": 0.94,
+"mismatchPx": 14,
+"mismatchFrac": 0,
+"mismatchPx0": 14,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 517986,
+"previewPx": 518057,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.938,
+"unionMad": 0.94,
+"mismatchPx": 14,
+"mismatchFrac": 0,
+"mismatchPx0": 14,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 0.94,
+"maxMismatchPx": 14,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-distortion",
+"kind": "hf",
+"exportMs": 11107,
+"times": [
+{
+"t": 0.8,
+"exportPx": 518384,
+"previewPx": 518395,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.57,
+"unionMad": 0.57,
+"mismatchPx": 47,
+"mismatchFrac": 0.0001,
+"mismatchPx0": 47,
+"mismatchFrac0": 0.0001,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 517967,
+"previewPx": 517958,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.427,
+"unionMad": 0.43,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 517922,
+"previewPx": 517971,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.427,
+"unionMad": 0.42,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 1,
+"maxUnionMad": 0.57,
+"maxMismatchPx": 47,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+},
+{
+"id": "transitions-cover",
+"kind": "hf",
+"exportMs": 12706,
+"times": [
+{
+"t": 0.8,
+"exportPx": 97245,
+"previewPx": 75636,
+"previewCoveredByExport": 0.9937067005129833,
+"exportCoveredByPreview": 0.999578384492776,
+"mad": 0.901,
+"unionMad": 1.53,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 1.6,
+"exportPx": 348824,
+"previewPx": 311699,
+"previewCoveredByExport": 0.9988418313821988,
+"exportCoveredByPreview": 0.9545931472605096,
+"mad": 0.903,
+"unionMad": 0.98,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+},
+{
+"t": 2.4,
+"exportPx": 517993,
+"previewPx": 517519,
+"previewCoveredByExport": 1,
+"exportCoveredByPreview": 1,
+"mad": 0.903,
+"unionMad": 0.9,
+"mismatchPx": 0,
+"mismatchFrac": 0,
+"mismatchPx0": 0,
+"mismatchFrac0": 0,
+"shift": [
+0,
+0
+]
+}
+],
+"parity": 0.955,
+"maxUnionMad": 1.53,
+"maxMismatchPx": 0,
+"status": "PASS",
+"effectiveStatus": "PASS",
+"strictStatus": "PASS"
+}
+]
+}

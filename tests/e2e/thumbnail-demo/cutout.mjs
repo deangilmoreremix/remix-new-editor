@@ -5,11 +5,14 @@
 // subject in the middle, places it on a coloured background and on a website picture, and lists every network request made.
 // Passes only if the page made NO request outside this site except web fonts (MediaPipe's own usage-log call is blocked by the app).
 import fs from 'node:fs'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+import { routeDevWorker } from './harness/devWorker.mjs';
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './cutout-out'); const URL_ = arg('url', 'http://localhost:3100'); fs.mkdirSync(OUT, { recursive: true });
 const origin = new URL(URL_).origin;
-const b = await chromium.launch({ args: ['--no-sandbox'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {}));
 const page = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
 const remote = []; const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//; // page-wide web fonts, not the cut-out
 const outside = []; page.on('request', (r) => { const u = r.url(); let same = false; try { same = new URL(u).origin === origin; } catch { /* not a URL */ } if (same || /^(data|blob):/.test(u) || FONTS.test(u)) return; outside.push({ url: u, method: r.method(), bodyBytes: Buffer.byteLength(r.postData() || '') }); remote.push(u); });
@@ -20,6 +23,14 @@ const errors = []; page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(`${URL_}/?dev#/thumbnail-demo`, { waitUntil: 'domcontentloaded' }); await page.waitForSelector('[data-testid=thumbnail-demo]', { timeout: 120000 });
 let mark = 0; const base = 'src/features/personalization/components/social-publishing/thumbnail/designer';
 mark = all.length;
+// MediaPipe's browser runtime needs WebGL. Without it (headless Firefox here) nothing can be cut out: check that the failure is plain, quick and leaves the page working, then stop; this is NOT a pass of the cut-out itself.
+if (await page.evaluate(() => { try { return !document.createElement('canvas').getContext('webgl2'); } catch { return true; } })) {
+  const t0 = Date.now();
+  const msg = await page.evaluate(async ({ base }) => { const A = await import(`/${base}/designerAssets.ts`); const T = await import(`/${base}/pictureTools.ts`); const im = await A.loadImage('/academy/10-ai-headshots-and-portraits/images/creative-studio-headshot.jpg'); try { await T.runFreeTool('cutout_person', im); return null; } catch (e) { return e.message; } }, { base });
+  await b.close();
+  const clean = typeof msg === 'string' && /needs WebGL/.test(msg) && !/emscripten|kGpuService/i.test(msg) && outside.length === 0;
+  console.log(`${clean ? 'SKIP' : 'FAIL'}: no WebGL in ${BROWSER} here, so the background removal could not run. The app said (${Date.now() - t0} ms): ${msg}`); process.exit(clean ? 0 : 1);
+}
 const r = await page.evaluate(async ({ base }) => {
   const A = await import(`/${base}/designerAssets.ts`); const T = await import(`/${base}/pictureTools.ts`);
   const src = '/academy/10-ai-headshots-and-portraits/images/creative-studio-headshot.jpg';

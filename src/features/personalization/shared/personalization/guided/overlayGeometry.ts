@@ -106,6 +106,9 @@ export interface LayerBoxMetrics {
   /** Text layers, measured: width of each drawn line and the line pitch, for the text background box. */
   lineWidthsPx?: number[]
   lineHeightPx?: number
+  /** Line indexes that start a paragraph after the first, and the gap added before each (px). */
+  paragraphStarts?: number[]
+  paragraphGapPx?: number
   /** How far the text's background box extends beyond `inkLeftPx/inkWidthPx/topPx/heightPx` (0 when there is none). Collision checks add it. */
   bleedXPx?: number
   bleedYPx?: number
@@ -123,6 +126,9 @@ export interface StageBoxPx {
   fontSize: number
   /** Measured line breaks to draw as-is (see LayerBoxMetrics.lines). */
   lines?: string[]
+  /** Paragraph spacing in stage px: line indexes that start a paragraph and the gap before each. */
+  paragraphStarts?: number[]
+  paragraphGap?: number
 }
 
 export interface ImageAssetOption {
@@ -145,6 +151,12 @@ export function resolveCompositionSize(width: number, height: number): { width: 
 }
 
 /** Composition pixels → stage pixels (0 before the stage has been measured). */
+/** Width of an element's padding box (what absolutely-positioned children fill) from its computed width, keeping the fraction. */
+export function paddingBoxWidth(computedWidth: number, boxSizing: string, borderX: number, paddingX: number): number {
+  if (!Number.isFinite(computedWidth) || computedWidth <= 0) return 0
+  return boxSizing === 'border-box' ? computedWidth - borderX : computedWidth + paddingX
+}
+
 export function stageScaleFactor(stageWidth: number, compW: number): number {
   if (!Number.isFinite(stageWidth) || stageWidth <= 0) return 0
   const { width } = resolveCompositionSize(compW, FALLBACK_COMPOSITION.height)
@@ -241,6 +253,7 @@ export function layerBoxMetrics(
       lines: box.lines,
       lineWidthsPx: box.lineWidthsPx,
       lineHeightPx: box.lineHeightPx,
+      ...(box.paragraphStarts ? { paragraphStarts: box.paragraphStarts, paragraphGapPx: box.paragraphGapPx } : {}),
       ...inkExtent(layer, box, width, drawn),
       ...(pad.x > 0 ? { bleedXPx: pad.x, bleedYPx: pad.y } : {}),
       isImage: false,
@@ -418,15 +431,66 @@ export function nudgeDeltaForKey(
 }
 
 /**
- * The geometry a layer is DRAWN with, shared by the composition (preview and
- * export) and the editor stage so the two can never disagree. Text and image
- * layers are kept inside the safe area, so a saved position near an edge can
- * not push a logo or headline off the frame. Design layers are drawn exactly
- * as saved: they are full-frame overlays whose own artwork handles the edges.
+ * The geometry a layer is DRAWN with, shared by the composition (preview and export) and the editor stage. It is the layer exactly as saved:
+ * `toBox` already keeps the box inside the safe area sideways, and the text layout is fitted to the room below the saved `y`. The stage used to
+ * clamp the layer first (moving it up and giving the text more room), while the composition drew the saved values, so a layer lower than its
+ * block allowed showed 29.6 px in the editor and exported at 26.95 px. Now both read the same values; a layer that breaches the safe margin is
+ * reported by the layout check and moved by `fitLayerIntoSafeArea` (which "Apply all safe corrections" calls), not silently on the stage.
  */
-export function renderedLayerGeometry(layer: PreviewLayer, compW: number, compH: number): PreviewLayer {
-  if (layer.kind === 'design') return layer
-  return clampLayerToBounds(layer, compW, compH)
+export function renderedLayerGeometry(layer: PreviewLayer, _compW?: number, _compH?: number): PreviewLayer {
+  return layer
+}
+
+/**
+ * The move (and, when the block is taller than the frame allows, the shrink) that brings a layer's measured box inside the safe area.
+ * Works on the real `toBox` layout (anchor, wrap, paragraph spacing, fit-to-room), re-measuring after each move because a text block's size
+ * depends on the room below it. Keeps the layer where it is whenever it already fits. Returns null when it already fits or cannot be fixed.
+ */
+export function fitLayerIntoSafeArea(
+  layer: PreviewLayer,
+  compW: number,
+  compH: number,
+  resolvedText?: string,
+  brandFonts?: BrandFonts,
+): { x: number; y: number; scale: number } | null {
+  if (layer.kind === 'design') return null
+  const { width, height } = resolveCompositionSize(compW, compH)
+  const mx = width * SAFE_AREA_MARGIN
+  const my = height * SAFE_AREA_MARGIN
+  const measure = (l: PreviewLayer) => {
+    const m = layerBoxMetrics(l, width, height, resolvedText, brandFonts)
+    const bx = m.bleedXPx ?? 0
+    const by = m.bleedYPx ?? 0
+    return { m, left: m.leftPx - bx, top: m.topPx - by, right: m.leftPx + m.widthPx + bx, bottom: m.topPx + m.heightPx + by }
+  }
+  const inside = (b: ReturnType<typeof measure>) => b.left >= mx - 1 && b.top >= my - 1 && b.right <= width - mx + 1 && b.bottom <= height - my + 1
+  let current: PreviewLayer = { ...layer }
+  if (inside(measure(current))) return null
+  for (let shrink = 0; shrink < 12; shrink += 1) {
+    for (let pass = 0; pass < 6; pass += 1) {
+      const b = measure(current)
+      if (inside(b)) return { x: round4(current.x), y: round4(current.y), scale: round4(current.scale) }
+      if (b.bottom - b.top > height - 2 * my + 1) break // taller than the room: shrink first
+      let dy = 0
+      // the glyphs and the line box reach a few px past the layout box (Chromium: up to 2.6 px at 1920 high), so a move aims that far inside the margin
+      const slack = Math.round(height * 0.0015)
+      if (b.top < my) dy = my + slack - b.top
+      else if (b.bottom > height - my) dy = height - my - slack - b.bottom
+      let dx = 0
+      if (!isImageLayerKind(layer.kind)) dx = 0
+      else if (b.left < mx) dx = mx - b.left
+      else if (b.right > width - mx) dx = width - mx - b.right
+      if (!dx && !dy) break
+      current = { ...current, x: current.x + dx / width, y: current.y + dy / height }
+    }
+    if (inside(measure(current))) return { x: round4(current.x), y: round4(current.y), scale: round4(current.scale) }
+    current = { ...current, scale: Math.max(MIN_LAYER_SCALE, current.scale * 0.92) }
+  }
+  return inside(measure(current)) ? { x: round4(current.x), y: round4(current.y), scale: round4(current.scale) } : null
+}
+
+function round4(n: number): number {
+  return Math.round(n * 10000) / 10000
 }
 
 /**
@@ -457,6 +521,7 @@ export function toStageBox(
         : undefined,
     fontSize: box.fontSizePx * factor,
     ...(box.lines ? { lines: box.lines } : {}),
+    ...(box.paragraphStarts ? { paragraphStarts: box.paragraphStarts, paragraphGap: (box.paragraphGapPx ?? 0) * factor } : {}),
   }
 }
 

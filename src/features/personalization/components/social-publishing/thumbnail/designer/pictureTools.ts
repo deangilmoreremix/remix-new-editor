@@ -133,13 +133,24 @@ export const FREE_TOOLS: { id: FreeToolId; label: string; hint: string }[] = [
   { id: 'sharpen', label: 'Sharpen', hint: 'Makes edges and text in the picture crisper.' },
 ];
 
+export const NO_WEBGL_CUTOUT = 'The cut-out needs WebGL, which this browser has turned off or does not offer. Turn on hardware acceleration in the browser settings, or use Chrome, Edge or Safari.'
+
+/** MediaPipe's browser runtime draws through WebGL even with its CPU delegate, so with WebGL off the model cannot start. Say that in plain words instead of showing its internal error. */
+export const explainCutoutFailure = (error: unknown, hasWebgl: boolean): Error =>
+  hasWebgl ? (error instanceof Error ? error : new Error(String(error))) : new Error(NO_WEBGL_CUTOUT)
+
+const webglAvailable = (): boolean => {
+  try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false }
+}
+
 /** Free, in-browser. Returns a PNG data URL. */
 export async function runFreeTool(id: FreeToolId, img: DrawableImage): Promise<string> {
   if (id === 'sharpen') return pixelsToPng(sharpenPixels(readPixels(toCanvas(img, 4096))));
   if (id === 'enhance') return pixelsToPng(autoEnhancePixels(readPixels(toCanvas(img, 4096))));
   const canvas = toCanvas(img, 4096);
   const { createMediaPipeSegmenter } = await import('@ohb/shared/personalization/preview/cutout/segmenter');
-  const segmenter = await createMediaPipeSegmenter();
+  let segmenter: Awaited<ReturnType<typeof createMediaPipeSegmenter>>
+  try { segmenter = await createMediaPipeSegmenter() } catch (e) { throw explainCutoutFailure(e, webglAvailable()) }
   try {
     const mask = refineMask(segmenter.segment(canvas), { feather: 0.3, shift: 0.1 });
     return pixelsToPng(applyMaskAlpha(readPixels(canvas), mask));

@@ -10,6 +10,7 @@
  */
 import type { PreviewInputProps } from './preview/types'
 import { exportPersonalizedVideo, cancelActiveExport, type WebExportResult } from './webExport'
+import { getExportPrefs, resolveExportOptions } from './exportPrefs'
 
 export type BulkItemStatus = 'queued' | 'rendering' | 'done' | 'failed' | 'cancelled'
 
@@ -61,7 +62,9 @@ export interface BulkQueueSnapshot {
   items: Array<Pick<BulkItemState, 'id' | 'label' | 'status' | 'attempts' | 'error'>>
 }
 
-const defaultRender: BulkRenderFn = ({ inputProps, signal, onProgress }) => exportPersonalizedVideo({ inputProps, signal, onProgress })
+/** The animated picture choice of the export settings (Animated GIF / Animated WebP) also applies to a batch; every other choice keeps the batch as it was (MP4 or WebM). */
+export function bulkAnimatedChoice(format: string): { gif?: true; webp?: true } { return format === 'webp' ? { webp: true } : format === 'gif' ? { gif: true } : {} }
+const defaultRender: BulkRenderFn = ({ inputProps, signal, onProgress }) => exportPersonalizedVideo({ inputProps, signal, onProgress, ...resolveExportOptions(getExportPrefs(), inputProps.settings) })
 const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 export function createBulkRenderQueue(options: BulkRenderQueueOptions = {}) {
@@ -150,7 +153,8 @@ export function createBulkRenderQueue(options: BulkRenderQueueOptions = {}) {
           await renderOne(id)
           done++
         }
-        if (cancelled) for (const id of order) if (states.get(id)!.status === 'queued') patch(id, { status: 'cancelled' })
+        // Only what this run was asked to render: rows that were never approved (`ids` given) stay queued, they were not cancelled.
+        if (cancelled) for (const id of order) if (states.get(id)!.status === 'queued' && (!allowed || allowed.has(id))) patch(id, { status: 'cancelled' })
       } finally {
         running = false
       }

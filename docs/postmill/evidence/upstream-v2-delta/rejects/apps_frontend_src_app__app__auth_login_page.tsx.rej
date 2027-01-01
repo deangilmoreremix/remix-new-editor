@@ -1,0 +1,18 @@
+--- apps/frontend/src/app/(app)/auth/login/page.tsx
++++ apps/frontend/src/app/(app)/auth/login/page.tsx
+@@ -1,10 +1,15 @@
+ export const dynamic = 'force-dynamic';
+ import { Login } from '@postmill-ai/frontend/components/auth/login';
++import { SmartVideoSignIn } from '@postmill-ai/frontend/components/auth/smartvideo-sign-in';
+ import { Metadata } from 'next';
+ export const metadata: Metadata = {
+   title: `Postmill Login`,
+   description: '',
+ };
+ export default async function Auth() {
++  // SmartVideo mode: no login form, the customer's SmartVideo sign-in is passed along (see smartvideo-sign-in.tsx).
++  if (process.env.SMARTVIDEO_SSO === '1') {
++    return <SmartVideoSignIn />;
++  }
+   return <Login />;
+ }

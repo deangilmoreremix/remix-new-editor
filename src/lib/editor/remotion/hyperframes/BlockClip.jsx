@@ -20,6 +20,7 @@ import { applyOverrides, stampHfIds } from './overrides.js';
 import { patchConfig, patchDataBlob } from './config.js';
 import { parseVariableDecls, resolveVariables, bindVariables } from './variables.js';
 import { applyRenderCompat, applyPseudoCompat } from './renderCompat.js';
+import { applyRenderCompatFinal13 } from './renderCompatFinal13.js';
 import { normalizeRel, computeWindows, childTime, instanceOverrides } from './nested.js';
 
 let cdnMapPromise;
@@ -533,6 +534,21 @@ export async function withoutAncestorScale(el, fn) {
   try { return await fn(); } finally { for (const [n, v] of undo) n.style.transform = v; }
 }
 
+/**
+ * Slice final32: a block that builds itself in `document.fonts.ready.then(...)` (code-scroll: it measures `line.getBoundingClientRect()` and tweens the scroll by that
+ * distance) was measured AFTER `withoutAncestorScale` had given the Player's `scale(k)` back whenever a font was still loading when its script returned, so the
+ * scroll distance came out k times too short in the editor preview (export unaffected). Whether a font is still pending depends on what the preview frame
+ * loaded before (sweep-order dependence of code-scroll). The ancestors' transforms now stay suspended until `document.fonts.ready` has resolved (callbacks the
+ * block queued on that promise run before ours; bounded, like settleTimeline).
+ */
+export async function runScriptsAtUnitScale(el, run, { fontsMs = 3000, doc = typeof document !== 'undefined' ? document : null } = {}) {
+  return withoutAncestorScale(el, async () => {
+    const result = await run();
+    try { if (doc?.fonts?.ready) await Promise.race([doc.fonts.ready, new Promise((r) => setTimeout(r, fontsMs))]); } catch { /* ignore */ }
+    return result;
+  });
+}
+
 export function BlockClip({ name, width, height, overrides, expectedSha256, project }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -647,7 +663,7 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
           for (const j of jobs) {
             scope.store.__hyperframes = { getVariables: () => ({ ...j.vars }) };
             const cs = document.createElement('script'); (j.host || el).appendChild(cs); scope.store.__currentScript = cs; // inert stand-in so document.currentScript.closest(...) works
-            await withoutAncestorScale(el, () => runScripts(j.code, j.name, scope, j.cfg, base, name));
+            await runScriptsAtUnitScale(el, () => runScripts(j.code, j.name, scope, j.cfg, base, name));
           }
         } else report('refused', name, 'scripts not run: not in an opaque-origin sandbox');
         // a script may write its own text into an element the customer edited (e.g. a title taken from a theme object): the customer's text wins
@@ -691,7 +707,7 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
         state.current.blurs = rasterBlurShapes(el);
         state.current.rasters = rasterRadials(el, rendering.current);
         state.current.layers = explodeMultiGradients(el);
-        if (rendering.current) { applyPseudoCompat(el); applyRenderCompat(el); } // render-only compat for what the web renderer does not paint like a browser (renderCompat.js): ::before / ::after as real spans, stripes, paint order, radial / SVG masks
+        if (rendering.current) { applyPseudoCompat(el); applyRenderCompat(el); applyRenderCompatFinal13(el); } // render-only compat for what the web renderer does not paint like a browser (renderCompat.js): ::before / ::after as real spans, stripes, paint order, radial / SVG masks
         await Promise.all([...el.querySelectorAll('img[data-hf-layer]')].map((i) => i.decode().catch(() => {})));
         state.current.videos = collectVideos(el);
         if (state.current.videos.length) await paintVideos(state.current.videos, frame / fps);
@@ -716,7 +732,7 @@ export function BlockClip({ name, width, height, overrides, expectedSha256, proj
     // Slice final5: the render-only compat ran ONCE at mount, so whatever a GSAP timeline changes later (new svg nodes, inline gradients, sizes that
     // grow from 0, a mask that moves) was drawn uncorrected in the export (the hand-drawn hw-* blocks, aurora-drift ...). It is re-runnable: run it
     // again after every seek, while rendering the video only.
-    if (rendering.current && host.current) { applyPseudoCompat(host.current); applyRenderCompat(host.current, { begin: () => delayRender('hf-compat-frame'), end: (hd) => continueRender(hd) }); }
+    if (rendering.current && host.current) { applyPseudoCompat(host.current); applyRenderCompat(host.current, { begin: () => delayRender('hf-compat-frame'), end: (hd) => continueRender(hd) }); applyRenderCompatFinal13(host.current); }
     if (state.current.ext) { const h = delayRender('hf-seek-frame'); state.current.ext(t).finally(() => continueRender(h)); }
     if (state.current.videos?.length) { const h = delayRender('hf-video-frame'); paintVideos(state.current.videos, t).finally(() => continueRender(h)); }
     if (host.current) { applyVisibility(host.current, t, state.current.wins); applyInsetBars(host.current, state.current.bars || []); }

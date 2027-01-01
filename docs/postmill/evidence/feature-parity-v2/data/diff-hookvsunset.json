@@ -1,0 +1,150 @@
+{
+ "routes": {
+  "only_upstream": [],
+  "only_patched": [],
+  "common": 728
+ },
+ "providers": {
+  "only_upstream": [],
+  "only_patched": [],
+  "common": 149
+ },
+ "inngest": {
+  "only_upstream": [
+   "agent-digest",
+   "analytics-collection",
+   "comments-collection",
+   "comms-matrix-sync",
+   "digest-email-daily",
+   "digest-email-weekly",
+   "payments-expire-canceled"
+  ],
+  "only_patched": [],
+  "common": 22,
+  "trigger_changes": {
+   "media-jobs-poll": {
+    "upstream": [
+     {
+      "cron": "TZ=UTC * * * * *"
+     }
+    ],
+    "patched": [
+     {
+      "event": "media/sweep"
+     }
+    ]
+   },
+   "org-portability-expiry": {
+    "upstream": [
+     {
+      "cron": "17 * * * *"
+     }
+    ],
+    "patched": [
+     {
+      "cron": "45 3 * * *"
+     }
+    ]
+   }
+  }
+ },
+ "agentLogic": {
+  "toolKeys": {
+   "only_upstream": [],
+   "only_patched": [
+    "svMockRead",
+    "svMockWrite"
+   ],
+   "common": 37
+  },
+  "toolsCompared": 37,
+  "toolDiffs": {},
+  "top": {},
+  "subagentKeys": {
+   "only_upstream": [],
+   "only_patched": [],
+   "common": 4
+  },
+  "specialists": {
+   "content": {},
+   "media": {
+    "toolKeys": {
+     "upstream": [
+      "designerDesign",
+      "filesSearch",
+      "generateImageTool",
+      "generateVideoTool",
+      "listMediaModels",
+      "listMediaProviders",
+      "mediaJobStatus",
+      "mediaStudioGenerate",
+      "stockSearch",
+      "uploadFromUrlTool"
+     ],
+     "patched": [
+      "designerDesign",
+      "filesSearch",
+      "generateImageTool",
+      "generateVideoTool",
+      "listMediaModels",
+      "listMediaProviders",
+      "mediaJobStatus",
+      "mediaStudioGenerate",
+      "stockSearch",
+      "svMockRead",
+      "uploadFromUrlTool"
+     ]
+    }
+   },
+   "analytics": {},
+   "ops": {
+    "toolKeys": {
+     "upstream": [
+      "approveDraft",
+      "campaignCreate",
+      "campaignDashboard",
+      "campaignTag",
+      "campaignUpdate",
+      "commentReply",
+      "commentsInbox",
+      "deletePost",
+      "getPost",
+      "integrationSchedulePostTool",
+      "integrationSchema",
+      "listPosts",
+      "reschedulePost",
+      "triggerTool"
+     ],
+     "patched": [
+      "approveDraft",
+      "campaignCreate",
+      "campaignDashboard",
+      "campaignTag",
+      "campaignUpdate",
+      "commentReply",
+      "commentsInbox",
+      "deletePost",
+      "getPost",
+      "integrationSchedulePostTool",
+      "integrationSchema",
+      "listPosts",
+      "reschedulePost",
+      "svMockWrite",
+      "triggerTool"
+     ]
+    }
+   }
+  },
+  "toolNameConstants_equal": false,
+  "supervisorToolNames_equal": true,
+  "guards": {
+   "gateSourceSame": true,
+   "firewallSourceSame": true,
+   "outwardTools_equal": false,
+   "readOnlyTools_equal": false,
+   "firewallDefaults_equal": true
+  },
+  "mcp_exposed_equal": false,
+  "toolMapIdentical": false
+ }
+}

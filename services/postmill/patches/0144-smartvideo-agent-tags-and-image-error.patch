@@ -1,0 +1,571 @@
+--- a/apps/backend/src/api/filters/provider-exception.ai-spend.spec.ts
++++ b/apps/backend/src/api/filters/provider-exception.ai-spend.spec.ts
+@@ -0,0 +1,56 @@
++import 'reflect-metadata';
++import { describe, it, expect, vi } from 'vitest';
++import { Controller, Get, INestApplication } from '@nestjs/common';
++import { Test } from '@nestjs/testing';
++import { ProviderKernel } from '@postmill-ai/provider-kernel';
++import { AiSpendUnavailable } from '@postmill-ai/nestjs-libraries/ai/governance/errors';
++
++vi.mock('@sentry/nestjs', () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
++import { ProviderExceptionFilter } from './provider-exception.filter';
++
++// SMARTVIDEO (patch 0144, N1): a paid route whose spend ledger cannot record threw a bare Error, which any route without its own
++// mapping answered as HTTP 500 "Internal server error". The global filter now gives every paid route the autopost route's answer.
++@Controller('paid')
++class PaidController {
++  @Get('studio') studio() {
++    // What BudgetService.checkBudget throws; the image studio route has no try/catch of its own.
++    throw new AiSpendUnavailable();
++  }
++  @Get('plain') plain() {
++    throw new Error('boom');
++  }
++}
++
++async function boot(): Promise<{ app: INestApplication; url: string }> {
++  const moduleRef = await Test.createTestingModule({ controllers: [PaidController] }).compile();
++  const app = moduleRef.createNestApplication({ logger: false });
++  app.useGlobalFilters(new ProviderExceptionFilter({ latestActive: vi.fn() } as unknown as ProviderKernel));
++  await app.listen(0, '127.0.0.1');
++  return { app, url: await app.getUrl() };
++}
++
++describe('ProviderExceptionFilter - AI spend ledger refusal', () => {
++  it('answers a paid route with the friendly AI message (same text and status as the autopost route), over real HTTP', async () => {
++    const { app, url } = await boot();
++    try {
++      const res = await fetch(`${url}/paid/studio`);
++      expect(res.status).toBe(500);
++      const body = await res.json();
++      expect(body.message).toBe('AI is temporarily unavailable. Try again later.');
++      expect(body.error).toBe('AiSpendUnavailable');
++    } finally {
++      await app.close();
++    }
++  });
++
++  it('leaves a genuine failure as the opaque 500 (the mapping is only for the ledger refusal)', async () => {
++    const { app, url } = await boot();
++    try {
++      const res = await fetch(`${url}/paid/plain`);
++      expect(res.status).toBe(500);
++      expect((await res.json()).message).toBe('Internal server error');
++    } finally {
++      await app.close();
++    }
++  });
++});
+--- a/apps/backend/src/api/filters/provider-exception.filter.ts
++++ b/apps/backend/src/api/filters/provider-exception.filter.ts
+@@ -22,6 +22,10 @@
+   redactError,
+ } from '@postmill-ai/provider-kernel';
+ import { PROVIDER_KERNEL } from '@postmill-ai/nestjs-libraries/providers/providers.module';
++import {
++  AI_SPEND_UNAVAILABLE_MESSAGE,
++  AiSpendUnavailable,
++} from '@postmill-ai/nestjs-libraries/ai/governance/errors';
+ import { BadBodyError, RefreshTokenError } from '@postmill-ai/nestjs-libraries/inngest/errors';
+ 
+ // Where the org fixes a provider's key / plan, by kernel domain.
+@@ -109,6 +113,7 @@
+   ProviderCredentialError,
+   ProviderManifestError,
+   ContentPackDailyCapError,
++  AiSpendUnavailable,
+ )
+ export class ProviderExceptionFilter implements ExceptionFilter {
+   private readonly _logger = new Logger(ProviderExceptionFilter.name);
+@@ -126,6 +131,20 @@
+       return;
+     }
+ 
++    // The spend ledger cannot record, so the paid call was refused before it
++    // was made. Same status and text the autopost route already answers, so
++    // every paid route (image/video studios, designer, content tools) shows
++    // the same toast instead of an opaque "Internal server error". The cause
++    // was logged by BudgetService.
++    if (exception instanceof AiSpendUnavailable) {
++      response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
++        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
++        error: 'AiSpendUnavailable',
++        message: AI_SPEND_UNAVAILABLE_MESSAGE,
++      });
++      return;
++    }
++
+     if (exception instanceof RefreshTokenError) {
+       this._refreshToken(exception, response);
+       return;
+--- a/apps/frontend/src/components/launches/calendar/card.spec.tsx
++++ b/apps/frontend/src/components/launches/calendar/card.spec.tsx
+@@ -575,6 +575,18 @@
+     });
+   });
+ 
++  describe('autopost draft badge (patch 0144)', () => {
++    it('shows the AI draft badge on an autopost draft (it carries no tag, the creation method is its mark)', () => {
++      render(<CalendarItem {...baseProps()} post={basePost({ creationMethod: 'AUTOPOST' })} />);
++      expect(screen.getByTestId('creation-method-badge')).toBeTruthy(); // the badge component itself labels AUTOPOST as 'AI draft'
++    });
++
++    it('shows no creation badge for a person (WEB) or an unknown method', () => {
++      render(<CalendarItem {...baseProps()} post={basePost({ creationMethod: 'WEB' })} />);
++      expect(screen.queryByTestId('creation-method-badge')).toBeNull();
++    });
++  });
++
+   describe('state-specific safe actions', () => {
+     it.each(['day', 'week', 'month'] as const)(
+       'does not allow dragging a published card in %s view',
+--- a/apps/frontend/src/components/launches/calendar/card.tsx
++++ b/apps/frontend/src/components/launches/calendar/card.tsx
+@@ -113,8 +113,10 @@
+   const canUpdate =
+     !permissions.isResolved || permissions.hasPermission('posts', 'update');
+   const isImported = post.creationMethod === 'IMPORT';
++  // SMARTVIDEO (patch 0144): an autopost draft carries no "AI draft" tag (the creation method is its mark), so the card shows that badge for it.
+   const showCreationMethodBadge =
+     isImported ||
++    post.creationMethod === 'AUTOPOST' ||
+     (user?.impersonate &&
+       post.creationMethod &&
+       post.creationMethod !== 'UNKNOWN');
+@@ -239,7 +241,7 @@
+     if (deletePost) {
+       actionItems.push({
+         label: isPublished
+-          ? t('remove_from_postmill_only', 'Remove from Postmill only')
++          ? t('remove_from_postmill_only', 'Remove from SmartSocial only')
+           : t('delete_post', 'Delete Post'),
+         onClick: deletePost,
+         danger: true,
+--- a/libraries/nestjs-libraries/src/ai/governance/ai-spend-unavailable.spec.ts
++++ b/libraries/nestjs-libraries/src/ai/governance/ai-spend-unavailable.spec.ts
+@@ -0,0 +1,27 @@
++import { describe, it, expect } from 'vitest';
++import { HttpException, HttpStatus } from '@nestjs/common';
++import { AI_SPEND_UNAVAILABLE_MESSAGE, AiSpendUnavailable } from './errors';
++import { rethrowAiRouteError } from './rethrow-ai-route-error';
++
++// SMARTVIDEO (patch 0144, N1): one typed error for "the spend ledger cannot record", one answer on every route.
++describe('AiSpendUnavailable', () => {
++  it('is the typed error and keeps the message BudgetService has always logged', () => {
++    const err = new AiSpendUnavailable();
++    expect(err).toBeInstanceOf(Error);
++    expect(err.name).toBe('AiSpendUnavailable');
++    expect(err.message).toBe('AI spend could not be recorded, so the AI call was not made.');
++    expect(AI_SPEND_UNAVAILABLE_MESSAGE).toBe('AI is temporarily unavailable. Try again later.');
++  });
++
++  it('rethrowAiRouteError answers it with the same text whatever wording the route passed', () => {
++    let caught: unknown;
++    try {
++      rethrowAiRouteError(new AiSpendUnavailable(), 'Hashtag generation is temporarily unavailable');
++    } catch (e) {
++      caught = e;
++    }
++    expect(caught).toBeInstanceOf(HttpException);
++    expect((caught as HttpException).getStatus()).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
++    expect((caught as HttpException).message).toBe('AI is temporarily unavailable. Try again later.');
++  });
++});
+--- a/libraries/nestjs-libraries/src/ai/governance/budget.service.spend-probe.spec.ts
++++ b/libraries/nestjs-libraries/src/ai/governance/budget.service.spend-probe.spec.ts
+@@ -24,6 +24,7 @@
+ }));
+ 
+ import { BudgetService } from './budget.service';
++import { AiSpendUnavailable } from './errors';
+ import { AiSettingsManager } from '@postmill-ai/nestjs-libraries/ai/ai-settings.manager';
+ import { AiSettingsService } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/ai-settings.service';
+ 
+@@ -84,6 +85,11 @@
+     await expect(make().checkBudget('copilot', 'org-1', 'openai')).rejects.toThrow(/could not be recorded/);
+   });
+ 
++  it('refuses with the typed AiSpendUnavailable error, so every route can map it (0144)', async () => {
++    insertError = new Error('permission denied for table AISpendLog');
++    await expect(make().checkBudget('copilot', 'org-1', 'openai')).rejects.toBeInstanceOf(AiSpendUnavailable);
++  });
++
+   it('refuses the paid call when a cap IS set and the ledger rejects an INSERT, without taking a reservation', async () => {
+     insertError = new Error('permission denied for table AISpendLog');
+     mockGetOrgBudget.mockResolvedValue({ monthlyCap: 5, dailyCap: 1 });
+--- a/libraries/nestjs-libraries/src/ai/governance/budget.service.ts
++++ b/libraries/nestjs-libraries/src/ai/governance/budget.service.ts
+@@ -8,6 +8,7 @@
+ import { AiSettingsManager } from '@postmill-ai/nestjs-libraries/ai/ai-settings.manager';
+ import { NotificationService } from '@postmill-ai/nestjs-libraries/database/prisma/notifications/notification.service';
+ import { ioRedis } from '@postmill-ai/nestjs-libraries/redis/redis.service';
++import { AiSpendUnavailable } from './errors';
+ 
+ /**
+  * Deployment-wide (super-admin) caps from AISystemSettings.budgetSettings —
+@@ -547,7 +548,7 @@
+         this._logger.error(
+           `BudgetService: AI spend cannot be recorded for org ${organizationId}; the call was not made: ${(err as Error)?.message}`,
+         );
+-        throw new Error('AI spend could not be recorded, so the AI call was not made.');
++        throw new AiSpendUnavailable();
+       }
+     }
+     if (this._spendWritableUntil.size >= this.MAX_ORG_MAP_SIZE) this._spendWritableUntil.clear();
+--- a/libraries/nestjs-libraries/src/ai/governance/errors.ts
++++ b/libraries/nestjs-libraries/src/ai/governance/errors.ts
+@@ -42,3 +42,18 @@
+     this.name = 'AiConfigurationError';
+   }
+ }
++
++/**
++ * The AI spend ledger cannot be written (or read), so the AI call was not made.
++ * Routes answer it with AI_SPEND_UNAVAILABLE_MESSAGE: the global
++ * ProviderExceptionFilter maps it for every paid route and
++ * rethrowAiRouteError keeps the same answer for the routes that wrap errors.
++ */
++export const AI_SPEND_UNAVAILABLE_MESSAGE = 'AI is temporarily unavailable. Try again later.';
++
++export class AiSpendUnavailable extends Error {
++  constructor(message = 'AI spend could not be recorded, so the AI call was not made.') {
++    super(message);
++    this.name = 'AiSpendUnavailable';
++  }
++}
+--- a/libraries/nestjs-libraries/src/ai/governance/rethrow-ai-route-error.ts
++++ b/libraries/nestjs-libraries/src/ai/governance/rethrow-ai-route-error.ts
+@@ -1,7 +1,9 @@
+ import { HttpException, HttpStatus, Logger } from '@nestjs/common';
+ import { DefaultNotConfiguredError } from '../defaults/defaults.errors';
+ import {
++  AI_SPEND_UNAVAILABLE_MESSAGE,
+   AiConfigurationError,
++  AiSpendUnavailable,
+   BudgetExceeded,
+   CapabilityNotAvailable,
+   GuardrailViolation,
+@@ -32,6 +34,16 @@
+   // provider named; Postmill did not break.
+   rethrowProviderError(err);
+ 
++  // The spend ledger cannot record, so the call was refused before it was made.
++  // Same answer on every route, whatever wording the route would have used.
++  if (err instanceof AiSpendUnavailable) {
++    throw new HttpException(
++      AI_SPEND_UNAVAILABLE_MESSAGE,
++      HttpStatus.INTERNAL_SERVER_ERROR,
++      { cause: err },
++    );
++  }
++
+   if (err instanceof AiConfigurationError) {
+     throw new HttpException(err.message, HttpStatus.UNPROCESSABLE_ENTITY);
+   }
+--- a/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.schedule.post.spec.ts
++++ b/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.schedule.post.spec.ts
+@@ -54,6 +54,7 @@
+   const postRepository = {
+     countPostsFromDay: vi.fn().mockResolvedValue(used),
+     countExistingPostsByIds: vi.fn().mockResolvedValue(0),
++    ensureTagsByName: vi.fn().mockResolvedValue(new Map()),
+     createOrUpdatePosts: vi.fn(async (...args: any[]) =>
+       (args[3] as any[]).map(() => ({
+         posts: [{
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ensure-tags.spec.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ensure-tags.spec.ts
+@@ -0,0 +1,101 @@
++import { describe, expect, it } from 'vitest';
++import { PostsRepository } from './posts.repository';
++
++// SMARTVIDEO (patch 0144, N2): find-or-create tags by exact name, scoped to the organization, through the existing Tags model.
++type Row = { id: string; name: string; color: string; orgId: string; deletedAt: Date | null; createdAt: number };
++
++function fakeTags(seed: Row[] = [], onCreate?: (rows: Row[]) => void) {
++  const rows = [...seed];
++  let n = 0;
++  const model = {
++    findMany: async ({ where, orderBy }: any) => {
++      const out = rows.filter(
++        (r) => r.orgId === where.orgId && (where.deletedAt === null ? r.deletedAt === null : true) && where.name.in.includes(r.name),
++      );
++      expect(orderBy).toEqual([{ createdAt: 'asc' }, { id: 'asc' }]);
++      return out.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)).map(({ id, name }) => ({ id, name }));
++    },
++    create: async ({ data }: any) => {
++      onCreate?.(rows);
++      const row: Row = { id: `new-${++n}`, ...data, deletedAt: null, createdAt: 1000 + n };
++      rows.push(row);
++      return { id: row.id };
++    },
++    update: async ({ where, data }: any) => {
++      const row = rows.find((r) => r.id === where.id && r.orgId === where.orgId);
++      if (!row) throw new Error('not found');
++      Object.assign(row, data);
++      return row;
++    },
++  };
++  const repository = Object.create(PostsRepository.prototype) as PostsRepository;
++  (repository as any)._tags = { model: { tags: model } };
++  return { repository, rows };
++}
++
++const wanted = [
++  { name: 'AI draft', color: '#7C3AED' },
++  { name: 'In-app agent', color: '#2563EB' },
++];
++
++describe('PostsRepository.ensureTagsByName', () => {
++  it('creates both tags for an organization that has none', async () => {
++    const { repository, rows } = fakeTags();
++    const map = await repository.ensureTagsByName('org-1', wanted);
++    expect([...map.keys()].sort()).toEqual(['AI draft', 'In-app agent']);
++    expect(rows.map((r) => [r.orgId, r.name, r.color])).toEqual([
++      ['org-1', 'AI draft', '#7C3AED'],
++      ['org-1', 'In-app agent', '#2563EB'],
++    ]);
++  });
++
++  it('reuses existing tags (keeps their colour) and creates only the missing one', async () => {
++    const { repository, rows } = fakeTags([{ id: 't-old', name: 'AI draft', color: '#000000', orgId: 'org-1', deletedAt: null, createdAt: 1 }]);
++    const map = await repository.ensureTagsByName('org-1', wanted);
++    expect(map.get('AI draft')).toBe('t-old');
++    expect(rows).toHaveLength(2);
++    expect(rows[0].color).toBe('#000000');
++  });
++
++  it('is scoped to the organization: another organization\'s tag is neither reused nor touched', async () => {
++    const { repository, rows } = fakeTags([{ id: 't-other', name: 'AI draft', color: '#000000', orgId: 'org-2', deletedAt: null, createdAt: 1 }]);
++    const map = await repository.ensureTagsByName('org-1', [wanted[0]]);
++    expect(map.get('AI draft')).not.toBe('t-other');
++    expect(rows.filter((r) => r.orgId === 'org-1')).toHaveLength(1);
++    expect(rows.find((r) => r.id === 't-other')!.deletedAt).toBeNull();
++  });
++
++  it('a soft-deleted tag with the name is not reused: a live one is created', async () => {
++    const { repository, rows } = fakeTags([{ id: 't-gone', name: 'AI draft', color: '#000', orgId: 'org-1', deletedAt: new Date(), createdAt: 1 }]);
++    const map = await repository.ensureTagsByName('org-1', [wanted[0]]);
++    expect(map.get('AI draft')).not.toBe('t-gone');
++    expect(rows.filter((r) => !r.deletedAt)).toHaveLength(1);
++  });
++
++  it('a second call creates nothing (idempotent)', async () => {
++    const { repository, rows } = fakeTags();
++    await repository.ensureTagsByName('org-1', wanted);
++    await repository.ensureTagsByName('org-1', wanted);
++    expect(rows).toHaveLength(2);
++  });
++
++  it('a concurrent create of the same name resolves to the existing (oldest) tag and retires the duplicate', async () => {
++    const { repository, rows } = fakeTags([], (all) => {
++      // Another request wins the race between our lookup and our create.
++      if (!all.length) all.push({ id: 'a-racer', name: 'AI draft', color: '#7C3AED', orgId: 'org-1', deletedAt: null, createdAt: 1 });
++    });
++    const map = await repository.ensureTagsByName('org-1', [wanted[0]]);
++    expect(map.get('AI draft')).toBe('a-racer');
++    expect(rows.filter((r) => !r.deletedAt).map((r) => r.id)).toEqual(['a-racer']);
++  });
++
++  it('a refused create (unique-name conflict) resolves to the existing tag', async () => {
++    const { repository, rows } = fakeTags();
++    (repository as any)._tags.model.tags.create = async () => {
++      rows.push({ id: 'a-racer', name: 'AI draft', color: '#7C3AED', orgId: 'org-1', deletedAt: null, createdAt: 1 });
++      throw Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
++    };
++    const map = await repository.ensureTagsByName('org-1', [wanted[0]]);
++    expect(map.get('AI draft')).toBe('a-racer');
++  });
++});
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts
+@@ -2778,6 +2778,53 @@
+     });
+   }
+ 
++  /**
++   * Find-or-create tags by exact name for one organization (SMARTVIDEO patch 0144), through the existing Tags model, no schema change.
++   * The table has no unique (orgId, name) index, so a race is settled after the fact: when more than one live tag carries the name the
++   * oldest (createdAt, then id) wins, and a duplicate this call just created is soft-deleted exactly like deleteTag does. Returns the winner per name.
++   */
++  async ensureTagsByName(
++    orgId: string,
++    wanted: { name: string; color: string }[]
++  ): Promise<Map<string, string>> {
++    const winners = new Map<string, string>();
++    const names = [...new Set(wanted.map((w) => w.name).filter(Boolean))];
++    if (!names.length) return winners;
++    const pick = (rows: { id: string; name: string }[]) => {
++      const out = new Map<string, string>();
++      for (const row of rows) if (!out.has(row.name)) out.set(row.name, row.id);
++      return out;
++    };
++    const find = () =>
++      this._tags.model.tags.findMany({
++        where: { orgId, deletedAt: null, name: { in: names } },
++        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
++        select: { id: true, name: true },
++      });
++    const existing = pick(await find());
++    for (const w of wanted) {
++      if (!w.name || existing.has(w.name) || winners.has(w.name)) continue;
++      let created: { id: string } | undefined;
++      try {
++        created = await this._tags.model.tags.create({
++          data: { orgId, name: w.name, color: w.color },
++          select: { id: true },
++        });
++      } catch {
++        // A refused create (a unique-name conflict where the database has one) resolves to the existing tag below.
++      }
++      const after = pick(await find());
++      const winner = after.get(w.name);
++      if (!winner) throw new Error(`The tag "${w.name}" could not be created`);
++      if (created && created.id !== winner) {
++        await this._tags.model.tags.update({ where: { id: created.id, orgId }, data: { deletedAt: new Date() } });
++      }
++      winners.set(w.name, winner);
++    }
++    for (const [name, id] of existing) winners.set(name, id);
++    return winners;
++  }
++
+   async updatePostTags(
+     orgId: string,
+     postId: string,
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.agent-draft-tags.spec.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.agent-draft-tags.spec.ts
+@@ -0,0 +1,67 @@
++import 'reflect-metadata';
++import { describe, it, expect, vi } from 'vitest';
++import { PostsService } from './posts.service';
++
++// SMARTVIDEO (patch 0144, N2): the tags an automated draft carries must exist for the organization before the draft is created.
++function make() {
++  const calls: string[] = [];
++  const postRepository = {
++    countPostsFromDay: vi.fn().mockResolvedValue(0),
++    countExistingPostsByIds: vi.fn().mockResolvedValue(0),
++    ensureTagsByName: vi.fn(async () => {
++      calls.push('ensure');
++      return new Map();
++    }),
++    createOrUpdatePosts: vi.fn(async (...args: any[]) => {
++      calls.push('create');
++      return (args[3] as any[]).map(() => ({ posts: [{ id: 'p-1', state: 'DRAFT', integration: null }] }));
++    }),
++  };
++  const service = new PostsService(
++    postRepository as any, {} as any,
++    { getSocialIntegration: vi.fn().mockResolvedValue({ stripLinks: vi.fn().mockReturnValue(false) }) } as any,
++    {} as any, {} as any, {} as any, {} as any, {} as any, { enqueueIndexJob: vi.fn() } as any, {} as any, {} as any, {} as any,
++    { getSubscriptionByOrganizationId: vi.fn().mockResolvedValue(null), getOrganizationCreatedAt: vi.fn().mockResolvedValue(new Date()) } as any,
++  );
++  vi.spyOn(service, 'startWorkflow').mockResolvedValue(undefined);
++  return { service, postRepository, calls };
++}
++
++const body = (over: Record<string, any> = {}) => ({
++  type: 'draft', date: '2030-01-01T10:00:00', shortLink: false, tags: [], inter: 0,
++  posts: [{ group: 'g', settings: {}, value: [{ id: 'v', content: '<p>Hi</p>', delay: 0, image: [] }] }],
++  ...over,
++});
++
++describe('PostsService.createPost - agent draft tags exist before the draft is created', () => {
++  it.each(['MCP', 'API', 'CLI'] as const)('%s: AI draft is ensured for the org, before the draft is stored', async (method) => {
++    const { service, postRepository, calls } = make();
++    await service.createPost('org-1', body() as any, method);
++    expect(postRepository.ensureTagsByName).toHaveBeenCalledWith('org-1', [{ name: 'AI draft', color: expect.stringMatching(/^#[0-9A-F]{6}$/i) }]);
++    expect(calls).toEqual(['ensure', 'create']);
++  });
++
++  it('the in-app agent draft ensures both tags', async () => {
++    const { service, postRepository } = make();
++    await service.createPost('org-1', body({ tags: [{ value: 'ai-draft', label: 'AI draft' }, { value: 'agent-draft', label: 'In-app agent' }] }) as any, 'MCP');
++    expect(postRepository.ensureTagsByName.mock.calls[0][1].map((t: any) => t.name)).toEqual(['AI draft', 'In-app agent']);
++  });
++
++  it('an autopost draft carries no tag and creates none (semantics unchanged)', async () => {
++    const { service, postRepository } = make();
++    await service.createPost('org-1', body() as any, 'AUTOPOST');
++    expect(postRepository.ensureTagsByName).not.toHaveBeenCalled();
++  });
++
++  it('a person (WEB) who uses a tag with the same name does not get it created for them', async () => {
++    const { service, postRepository } = make();
++    await service.createPost('org-1', body({ tags: [{ value: 'x', label: 'AI draft' }] }) as any, 'WEB');
++    expect(postRepository.ensureTagsByName).not.toHaveBeenCalled();
++  });
++
++  it('a user tag on an automated draft is not created (only the two known names)', async () => {
++    const { service, postRepository } = make();
++    await service.createPost('org-1', body({ tags: [{ value: 'promo', label: 'Promo' }] }) as any, 'API');
++    expect(postRepository.ensureTagsByName.mock.calls[0][1].map((t: any) => t.name)).toEqual(['AI draft']);
++  });
++});
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.draft-only.spec.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.draft-only.spec.ts
+@@ -7,6 +7,7 @@
+   const postRepository = {
+     countPostsFromDay: vi.fn().mockResolvedValue(0),
+     countExistingPostsByIds: vi.fn().mockResolvedValue(0),
++    ensureTagsByName: vi.fn().mockResolvedValue(new Map()),
+     createOrUpdatePosts: vi.fn(async (...args: any[]) =>
+       (args[3] as any[]).map(() => ({ posts: [{ id: 'p-1', state: 'DRAFT', integration: null }] }))
+     ),
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts
+@@ -20,6 +20,9 @@
+ import { ValidatePostsDto } from '@postmill-ai/nestjs-libraries/dtos/posts/validate.posts.dto';
+ import { BulkCreatePostsDto, BulkCreatePostRowDto } from '@postmill-ai/nestjs-libraries/dtos/posts/bulk.create.posts.dto';
+ import {
++  AGENT_DRAFT_TAG,
++  AGENT_DRAFT_TAG_COLORS,
++  AI_DRAFT_TAG,
+   clampAgentCreateBody,
+   DraftOnlyRefusal,
+   isAgentCreationMethod,
+@@ -1770,6 +1773,20 @@
+     }
+   }
+ 
++  /**
++   * SMARTVIDEO (patch 0144): the "AI draft" / "In-app agent" tags are attached by name to the organization's own tags, and nothing created them,
++   * so a fresh organization showed no tag at all. Make sure the ones an automated draft carries exist (find-or-create by exact name, this org only).
++   * A person's (WEB) request and every other tag name are untouched.
++   */
++  private async _ensureAgentDraftTags(orgId: string, body: { tags?: { value?: string; label?: string }[] }, creationMethod: CreationMethod) {
++    if (!isAgentCreationMethod(creationMethod) || !Array.isArray(body.tags)) return;
++    const known = [AI_DRAFT_TAG, AGENT_DRAFT_TAG];
++    const wanted = known
++      .filter((k) => body.tags!.some((t) => t && t.label === k.label))
++      .map((k) => ({ name: k.label, color: AGENT_DRAFT_TAG_COLORS[k.label] }));
++    if (wanted.length) await this._postRepository.ensureTagsByName(orgId, wanted);
++  }
++
+   async createPost(
+     orgId: string,
+     body: CreatePostDto,
+@@ -1779,6 +1796,7 @@
+   ): Promise<any[]> {
+     // SMARTVIDEO (patch 0091): an automated path (MCP, public API, CLI, autopost) only ever stores a draft.
+     body = this._clampAutomatedCreate(body, creationMethod);
++    await this._ensureAgentDraftTags(orgId, body, creationMethod);
+     if (body.type === 'schedule' || body.type === 'now') {
+       const existingPostIds = billingEnabled()
+         ? body.posts
+--- a/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.ts
++++ b/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.ts
+@@ -25,6 +25,12 @@
+  */
+ export const AGENT_DRAFT_TAG = Object.freeze({ value: 'agent-draft', label: 'In-app agent' });
+ 
++/** Colour of each of those two tags when it is created for an organization that has none yet (patch 0144). */
++export const AGENT_DRAFT_TAG_COLORS: Readonly<Record<string, string>> = Object.freeze({
++  [AI_DRAFT_TAG.label]: '#7C3AED',
++  [AGENT_DRAFT_TAG.label]: '#2563EB',
++});
++
+ export class DraftOnlyRefusal extends Error {
+   constructor(readonly code: 'draft_only' | 'human_approval_required', message: string) {
+     super(message);

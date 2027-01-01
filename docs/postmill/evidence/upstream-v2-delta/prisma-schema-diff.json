@@ -1,0 +1,332 @@
+{
+ "new_model": [
+  "RedeemedLifetimeCode",
+  "FileUsageEvent",
+  "SubscriptionGrantIntent",
+  "OrganizationDeletionIntent",
+  "SubscriptionCancellationFeedback",
+  "PaymentEventEffect",
+  "PaymentRefundDecision",
+  "InboxSavedReply",
+  "NotificationDelivery",
+  "NotificationDigestDelivery",
+  "AIBudgetReservation",
+  "StorageCleanupTask",
+  "BrandHashtagSet",
+  "AIRagSourceVersion",
+  "CalendarShare"
+ ],
+ "dropped_model": [],
+ "altered_model": {
+  "Organization": {
+   "added": [
+    "pausedAt DateTime?",
+    "resumeDispatchPausedAt DateTime?",
+    "resumeDispatchPendingAt DateTime?",
+    "resumeDispatchClaimedAt DateTime?",
+    "pausedById String?",
+    "pausedBy User? @relation(\"organizationPausedBy\", fields: [pausedById], references: [id], onDelete: SetNull)",
+    "fileUsageEvents FileUsageEvent[]",
+    "notificationDigestDeliveries NotificationDigestDelivery[]",
+    "commentDigestLastNotifiedAt DateTime?",
+    "inboxSavedReplies InboxSavedReply[]",
+    "subscriptionGrantIntent SubscriptionGrantIntent?",
+    "organizationDeletionIntent OrganizationDeletionIntent?",
+    "cancellationFeedback SubscriptionCancellationFeedback[]",
+    "brandHashtagSets BrandHashtagSet[]",
+    "aiBudgetReservations AIBudgetReservation[]",
+    "aiRagSourceVersions AIRagSourceVersion[]",
+    "calendarShares CalendarShare[]",
+    "analyticsShares AnalyticsShare[]",
+    "analyticsAlertRules AnalyticsAlertRule[]"
+   ],
+   "removed": []
+  },
+  "User": {
+   "added": [
+    "emailVerified Boolean @default(false)",
+    "assignedComments SocialComment[] @relation(\"SocialCommentAssignee\")",
+    "handledComments SocialComment[] @relation(\"SocialCommentHandledBy\")",
+    "inboxSavedReplies InboxSavedReply[]",
+    "cancellationFeedback SubscriptionCancellationFeedback[]",
+    "notificationDeliveries NotificationDelivery[]",
+    "notificationDigestDeliveries NotificationDigestDelivery[]",
+    "pausedOrganizations Organization[] @relation(\"organizationPausedBy\")"
+   ],
+   "removed": [
+    "assignedComments SocialComment[]"
+   ]
+  },
+  "UsedCodes": {
+   "added": [
+    "orgId String?",
+    "organization Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)",
+    "@@unique([code])"
+   ],
+   "removed": [
+    "orgId String",
+    "organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)",
+    "@@index([code])"
+   ]
+  },
+  "File": {
+   "added": [
+    "storageIdentityKeys String[] @default([])",
+    "purgeClaimedAt DateTime?",
+    "saveAttemptKey String?",
+    "storageProviderId String?",
+    "lastUsedAt DateTime?",
+    "usageCount Int @default(0)",
+    "storageProvider StorageProviderConfig? @relation(fields: [storageProviderId], references: [id])",
+    "usageEvents FileUsageEvent[]",
+    "@@index([path])",
+    "@@index([thumbnail])",
+    "@@index([storageIdentityKeys], type: Gin)",
+    "@@index([organizationId, lastUsedAt])",
+    "@@index([organizationId, usageCount])",
+    "@@index([storageProviderId])",
+    "@@unique([organizationId, saveAttemptKey])"
+   ],
+   "removed": []
+  },
+  "Credits": {
+   "added": [
+    "jobId String?",
+    "@@unique([jobId, type])"
+   ],
+   "removed": []
+  },
+  "Subscription": {
+   "added": [
+    "providerSubscriptionRef String?",
+    "trialEndsAt DateTime?",
+    "currentPeriodEnd DateTime?",
+    "scheduleCheckedAt DateTime?",
+    "pendingPeriod String?",
+    "pendingApprovalTier SubscriptionTier?",
+    "pendingApprovalPeriod String?",
+    "staleStripeCheckedAt DateTime?",
+    "expiryCheckedAt DateTime?",
+    "@@index([trialEndsAt])",
+    "@@index([currentPeriodEnd])",
+    "@@index([scheduleCheckedAt])",
+    "@@index([staleStripeCheckedAt])",
+    "@@index([expiryCheckedAt])"
+   ],
+   "removed": []
+  },
+  "PaymentEvent": {
+   "added": [
+    "leaseUntil DateTime?",
+    "appliedAt DateTime?"
+   ],
+   "removed": []
+  },
+  "Integration": {
+   "added": [
+    "commentsRefreshNeeded Boolean @default(false)",
+    "@@index([commentsRefreshNeeded])"
+   ],
+   "removed": []
+  },
+  "AnalyticsAlertRule": {
+   "added": [
+    "organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)"
+   ],
+   "removed": []
+  },
+  "AnalyticsShare": {
+   "added": [
+    "organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)"
+   ],
+   "removed": []
+  },
+  "Post": {
+   "added": [
+    "publishDate DateTime?",
+    "integrationId String?",
+    "additionalReleases Json?",
+    "repeatGeneration Int @default(0)",
+    "lastRepeatOccurrence DateTime?",
+    "pausedAt DateTime?",
+    "publishClaimedAt DateTime?",
+    "publishRunId String?",
+    "publishAttemptedAt DateTime?",
+    "integration Integration? @relation(fields: [integrationId], references: [id], onDelete: Restrict)",
+    "clientApprovedBy String?",
+    "clientApprovedAt DateTime?",
+    "clientChangesRequestedBy String?",
+    "clientChangesRequestedAt DateTime?",
+    "clientChangeNote String?",
+    "@@index([pausedAt])"
+   ],
+   "removed": [
+    "publishDate DateTime",
+    "integrationId String",
+    "integration Integration @relation(fields: [integrationId], references: [id])"
+   ]
+  },
+  "SocialComment": {
+   "added": [
+    "handledById String?",
+    "handledAt DateTime?",
+    "assignee User? @relation(\"SocialCommentAssignee\", fields: [assigneeId], references: [id], onDelete: SetNull)",
+    "handledBy User? @relation(\"SocialCommentHandledBy\", fields: [handledById], references: [id], onDelete: SetNull)",
+    "@@index([platformCommentId])",
+    "@@index([handledById])"
+   ],
+   "removed": [
+    "assignee User? @relation(fields: [assigneeId], references: [id])"
+   ]
+  },
+  "Notifications": {
+   "added": [
+    "targetUserId String?",
+    "recipientScoped Boolean @default(false)",
+    "deliveries NotificationDelivery[]",
+    "@@index([organizationId, targetUserId, createdAt])"
+   ],
+   "removed": []
+  },
+  "NotificationRead": {
+   "added": [
+    "deletedAt DateTime?"
+   ],
+   "removed": []
+  },
+  "NotificationDigestQueue": {
+   "added": [
+    "deliveryId String?",
+    "deliveryEnqueuedAt DateTime?",
+    "deliveryClaimToken String?",
+    "deliveryLeaseUntil DateTime?",
+    "@@index([deliveryId])"
+   ],
+   "removed": []
+  },
+  "FileFolder": {
+   "added": [
+    "designs Design[]"
+   ],
+   "removed": []
+  },
+  "StorageProviderConfig": {
+   "added": [
+    "files File[]"
+   ],
+   "removed": []
+  },
+  "AuditLog": {
+   "added": [
+    "organizationId String?",
+    "organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)"
+   ],
+   "removed": [
+    "organizationId String",
+    "organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)"
+   ]
+  },
+  "OAuthAuthorization": {
+   "added": [
+    "previousRefreshToken String?",
+    "@@index([previousRefreshToken])"
+   ],
+   "removed": []
+  },
+  "InstanceIdentity": {
+   "added": [
+    "singletonKey String? @unique @default(\"instance\")"
+   ],
+   "removed": []
+  },
+  "TemplateStoreSubmission": {
+   "added": [
+    "storeOrigin String?",
+    "storeAccountId String?",
+    "reservedBytes Int @default(0)",
+    "cleanupErrorCode String?"
+   ],
+   "removed": []
+  },
+  "AIBrandProfile": {
+   "added": [
+    "timezone String?",
+    "campaigns Campaign[]",
+    "calendarShares CalendarShare[]",
+    "hashtagSets BrandHashtagSet[]",
+    "inboxSavedReplies InboxSavedReply[]"
+   ],
+   "removed": []
+  },
+  "AIMediaJob": {
+   "added": [
+    "designId String?",
+    "designTarget String?",
+    "creditDueAt DateTime?",
+    "extraArtifactsJson String?",
+    "extraBatchPending Boolean @default(false)",
+    "postCompletionState String?",
+    "idempotencyKey String?",
+    "@@unique([organizationId, idempotencyKey])",
+    "@@index([organizationId, designId, createdAt])",
+    "@@index([extraBatchPending, updatedAt])",
+    "@@index([postCompletionState, updatedAt])",
+    "@@index([status, creditDueAt])"
+   ],
+   "removed": []
+  },
+  "Campaign": {
+   "added": [
+    "brandId String?",
+    "copyIdempotencyKey String?",
+    "copyCompletedAt DateTime?",
+    "brand AIBrandProfile? @relation(fields: [brandId], references: [id], onDelete: SetNull)",
+    "calendarShares CalendarShare[]",
+    "@@unique([organizationId, copyIdempotencyKey])",
+    "@@index([brandId])"
+   ],
+   "removed": []
+  },
+  "Design": {
+   "added": [
+    "folderId String?",
+    "isUserNamed Boolean @default(false)",
+    "folder FileFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)",
+    "@@index([folderId])"
+   ],
+   "removed": []
+  },
+  "DesignTemplate": {
+   "added": [
+    "previewRevision Int @default(0)"
+   ],
+   "removed": []
+  },
+  "EmailLog": {
+   "added": [
+    "@@unique([provider, providerMessageId, toAddress])"
+   ],
+   "removed": [
+    "@@index([provider, providerMessageId])"
+   ]
+  },
+  "OrgPortabilityJob": {
+   "added": [
+    "claimToken String?"
+   ],
+   "removed": []
+  }
+ },
+ "new_enum": [
+  "CalendarShareScope"
+ ],
+ "dropped_enum": [],
+ "altered_enum": {
+  "CreationMethod": {
+   "added": [
+    "IMPORT"
+   ],
+   "removed": []
+  }
+ }
+}

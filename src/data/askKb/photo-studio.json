@@ -4,7 +4,7 @@
   "route": "#/photo-studio",
   "description": "AI product photography: upload one product photo, pick any of 30 style presets, and get a styled photo for each, using your brand's logo and colors.",
   "shortDescription": "Turn one product photo into styled shots with 30 brand-aware presets.",
-  "fullDescription": "Photo Studio (#/photo-studio, also #/brand-photo-studio, under Brand in the app menu) is 'AI product photography with brand-aware styling.' Brand DNA's 'Photo Studio' button opens it for that brand.\n\nYou add a product image with the reference button. You can optionally pick a brand, and its logo and colors are used. You can also write an optional Direction and choose a Resolution (1k, 2k default, or 4k). Then you select one or more of 30 presets in six categories.\n\nThe General category has Studio white, Lifestyle natural, Dark dramatic, Gradient modern and Paper set. Beauty has Marble clean, Water splash, Ingredient flat lay, Soft pastel and Magazine editorial.\n\nFashion has Editorial studio, Urban street, Minimalist void, Golden hour and Monochrome. Food & Beverage has Top-down marble, Rustic wood, Ingredient scatter, Restaurant plated and Bright studio. Home & Living has Scandi living, Warm kitchen, Plant-filled, Gallery white and Cozy evening. Tech & Hardware has White studio iso, Dark techy, In-use lifestyle, Minimalist desk and Blueprint.\n\nEach preset shows its aspect ratio (1:1, 4:5 or 16:9) and its style description on hover. 'Select all' selects a whole category, and 'Clear' undoes it.\n\n'Generate Product Photos' makes one photo per selected preset, two at a time, with Nano Banana 2 Edit. It uses your product (and brand logo) as references. The prompt keeps the product's shape, color and materials and adds the brand palette and imagery style.\n\nA Generation Mode toggle switches from 'Brand API' to 'Direct MuAPI'. There you choose a 'MuAPI Model (I2I)'. You can also fill Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Style, Strength and Prompt Extend.\n\nEach result card shows the photo, the style, category, aspect and resolution. It has Download, Personalize and 'Animate →' buttons, and 'Animate →' opens Animate Studio with the photo. Results are saved to your generation history. When a brand is selected, they are also saved to that brand's photoshoots.",
+  "fullDescription": "Photo Studio (#/photo-studio, also #/brand-photo-studio, under Brand in the app menu) is 'Product photography'. Brand DNA's 'Photo Studio →' button opens it for that brand, and the page then shows 'Brand context: <brand name>'.\n\nYou add a product image with the reference button. You can optionally pick a brand, and its logo and colors are used. You can also write an optional direction and choose a Resolution (1k, 2k default, or 4k). Then you choose styles from six category tabs: General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware.\n\nEach style is a card with its name, its description (two lines) and its aspect ratio (1:1, 4:5 or 16:9). Cards toggle on and off, you can select as many as you like, and your picks stay selected when you switch tabs. 'Select all' selects a whole tab and 'Clear' undoes it. Nothing is preselected.\n\nThe General tab has Studio white, Lifestyle natural, Dark dramatic, Gradient modern and Paper set. Beauty has Marble clean, Water splash, Ingredient flat lay, Soft pastel and Magazine editorial. Fashion has Editorial studio, Urban street, Minimalist void, Golden hour and Monochrome. Food & Beverage has Top-down marble, Rustic wood, Ingredient scatter, Restaurant plated and Bright studio. Home & Living has Scandi living, Warm kitchen, Plant-filled, Gallery white and Cozy evening. Tech & Hardware has White studio iso, Dark techy, In-use lifestyle, Minimalist desk and Blueprint.\n\nThe big button reads 'Upload a product first' until a product is added, then 'Generate N shots'. It makes one photo per selected style, two at a time, with Nano Banana 2 Edit, using your product (and brand logo) as references. Each shot shows a 'rendering…' card first, and a failed shot shows an error card (the first 100 characters of the reason) without stopping the rest. When the batch ends the selection is cleared.\n\nA Generation Mode toggle switches from 'Brand API' to 'Direct MuAPI', where you choose a 'MuAPI Model (I2I)' and can fill Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Style, Strength and Prompt Extend.\n\nThe Results gallery shows the latest 24 shots of the selected brand (or of no brand when 'No brand logo' is chosen), newest first. Each card links to the full image, names the style and category, and has 'Animate →', Download and Personalize. Results are also saved to your generation history.",
   "bestFor": "Shop owners, marketers and agencies who need many on-brand product photos (white background, lifestyle, editorial and more) from a single product shot.",
   "whenToUse": [
     "You have one product photo and want it staged in many settings.",
@@ -19,13 +19,13 @@
   ],
   "keyFeatures": [
     "Product image from upload, URL or Library.",
-    "Brand selector (logo and colors) or 'No brand logo'",
-    "Optional Direction text",
-    "Resolution 1k, 2k or 4k.",
-    "30 presets in 6 categories with aspect ratio, and 'Select all' per category.",
+    "Brand selector (logo and colors) or 'No brand logo', with 'Brand context: <name>' shown for a brand.",
+    "Optional direction text.",
+    "Resolution 1k, 2k (default) or 4k.",
+    "30 styles in 6 category tabs, shown as cards with aspect ratio; multi-select that persists across tabs; 'Select all' per tab.",
     "Generation Mode: Brand API or Direct MuAPI with a model picker and advanced settings.",
-    "One photo per preset, two at a time.",
-    "Results with Download, Personalize and Animate →",
+    "'Generate N shots', two at a time, with 'rendering…' cards and per-shot error cards.",
+    "Results gallery per brand (or no brand), newest first, with Animate →, Download and Personalize.",
     "Video Pages button to put the newest result on a landing page."
   ],
   "featureExplanations": [
@@ -45,28 +45,28 @@
     },
     {
       "feature": "Direction",
-      "explanation": "'Direction (optional)': describe the look, mood or details ('Describe the look, mood, or specific details...').",
+      "explanation": "A text box with the placeholder \"Optional direction (e.g. 'autumn tones, single product, no humans')\". It is added to every selected style's prompt.",
       "whyToUse": "Adds your own instructions on top of the preset.",
       "inputRequired": "None.",
       "restrictions": "In Direct MuAPI mode the Direction is the whole prompt."
     },
     {
       "feature": "Resolution",
-      "explanation": "Choose 1k, 2k (default) or 4k.",
+      "explanation": "Three buttons: 1k, 2k (default) and 4k.",
       "whyToUse": "Higher for print or large banners, lower for quick drafts.",
       "inputRequired": "None.",
       "restrictions": "Applies to every photo in the batch."
     },
     {
       "feature": "Photo style presets",
-      "explanation": "30 presets in 6 categories (General, Beauty, Fashion, Food & Beverage, Home & Living, Tech & Hardware). Each button shows the name and aspect ratio, e.g. 'Studio white · 1:1'; hover shows its style description. Click to select (it turns highlighted), click again to deselect.",
+      "explanation": "Six category tabs, each with five style cards showing name, a two-line description and the aspect ratio. Cards toggle on and off, nothing is preselected, and picks stay selected when you change tab.",
       "whyToUse": "Each selected preset becomes one finished photo.",
       "inputRequired": "At least one preset, otherwise 'Please select at least one photo style'.",
       "restrictions": "Aspect ratio is fixed by the preset (1:1, 4:5 or 16:9)."
     },
     {
       "feature": "Select all",
-      "explanation": "Each category has 'Select all', which selects its 5 presets; it then reads 'Clear'.",
+      "explanation": "Selects every style in the current tab; it then reads 'Clear'.",
       "whyToUse": "Shoot a whole category at once.",
       "inputRequired": "None.",
       "restrictions": "More presets means more photos and more cost."
@@ -86,15 +86,15 @@
       "restrictions": "Whether a model uses each setting depends on the model."
     },
     {
-      "feature": "Generate Product Photos",
-      "explanation": "Makes one photo per selected preset, two at a time, under a 'Generating product photos...' overlay. The button reads 'Generating…' meanwhile.",
+      "feature": "Generate N shots",
+      "explanation": "Reads 'Upload a product first' without a product, otherwise 'Generate N shots' for N selected styles ('Generating…' while running). Two shots render at a time, each with a 'rendering…' card, and the selection is cleared afterwards.",
       "whyToUse": "Creates the photoshoot.",
       "inputRequired": "A product image and at least one preset, plus an API key.",
       "restrictions": "Ends with 'Generated N photos' and, if some failed, 'N photo(s) failed' with a red 'Error generating photo N' card each."
     },
     {
-      "feature": "Result cards and Download",
-      "explanation": "Each result shows the photo, '<style> · <category>' and '<aspect> · <resolution>', with a Download link.",
+      "feature": "Results gallery",
+      "explanation": "'Results' lists the latest 24 shots of the selected brand, newest first ('No shots yet. Upload a product and pick a style.' when empty). Each card links to the image, names the style and category, and offers Animate →, Download and Personalize.",
       "whyToUse": "Review and save each photo.",
       "inputRequired": "A finished generation.",
       "restrictions": "Results on the page are cleared when you generate again or leave; they stay in your generation history (and the brand's photoshoots if a brand is selected)."
@@ -108,27 +108,27 @@
     },
     {
       "feature": "Animate",
-      "explanation": "On a result card, 'Animate →' opens Animate Studio with the photo loaded.",
+      "explanation": "'Animate →' on a result opens Animate Studio with that photo loaded as the source frame (image, source type and shot id travel in the link).",
       "whyToUse": "Turn the product photo into a short video.",
       "inputRequired": "A result photo.",
       "restrictions": "Leaves Photo Studio; the page's results are not kept on the page."
     },
     {
       "feature": "Video Pages",
-      "explanation": "The 'Video Pages' button under 'Generate Product Photos' (tooltip 'Put this video or picture on a landing page') opens the landing page picker with your most recent photo from this page loaded. If you have not made one on this page, it uses the newest picture or video you made this session.",
+      "explanation": "The 'Video Pages' button under the Generate button (tooltip 'Put this video or picture on a landing page') opens the landing page picker with your most recent photo from this page loaded. If you have not made one on this page, it uses the newest picture or video you made this session.",
       "whyToUse": "Turn a finished product photo into a shareable landing page without leaving the studio.",
       "inputRequired": "None (a finished photo or an earlier creation to load).",
       "restrictions": "The product image you uploaded is never sent as the result; only finished results are carried over."
     }
   ],
-  "howToUse": "1. Open Photo Studio (#/photo-studio, or from Brand DNA). 2. Click the reference button and add your product photo. 3. Pick the brand in the dropdown (or 'No brand logo'). 4. Optionally write a Direction and change Resolution. 5. Click the presets you want, or 'Select all' for a category. 6. Click 'Generate Product Photos'. 7. Download, Personalize or 'Animate →' each result.",
+  "howToUse": "1. Open Photo Studio (#/photo-studio, or from Brand DNA). 2. Click the reference button and add your product photo. 3. Pick the brand in the dropdown (or 'No brand logo'). 4. Optionally write a direction and change Resolution. 5. Click style cards in any category tab, or 'Select all' for a tab. 6. Click 'Generate N shots'. 7. In Results, open, download, personalize or 'Animate →' each shot.",
   "howToSteps": [
     "Open #/photo-studio.",
     "Add the product image.",
     "Choose the brand.",
-    "Select presets.",
-    "Click Generate Product Photos.",
-    "Download or animate the results."
+    "Select styles (any tabs).",
+    "Click 'Generate N shots'.",
+    "Open, download or animate the results."
   ],
   "gettingStarted": [
     "Use a clear, well-lit product photo with the whole product visible.",
@@ -210,10 +210,11 @@
   ],
   "limitations": [
     "Needs an API key and credits.",
-    "Results on the page are not kept when you leave or generate again.",
-    "Aspect ratio is fixed per preset.",
-    "Direct MuAPI ignores the preset prompt and brand logo.",
-    "Two photos are made at a time, so large batches take longer."
+    "Only the latest 24 shots of the selected brand are listed.",
+    "Aspect ratio is fixed per style.",
+    "Direct MuAPI ignores the style prompt and brand logo.",
+    "Two photos are made at a time, so large batches take longer.",
+    "Shots are saved in this browser only."
   ],
   "limitationDetails": [
     {
@@ -228,10 +229,11 @@
     }
   ],
   "troubleshooting": [
-    "'Please upload a product image first': add the product photo.",
-    "'Please select at least one photo style': click at least one preset.",
-    "'N photo(s) failed': read the red error card for each and try those presets again.",
-    "The brand dropdown is missing: you have no saved brand yet; create one in Brand Studio."
+    "The button says 'Upload a product first': add the product photo.",
+    "The button is disabled with a product added: select at least one style card.",
+    "A card shows 'error' with red text: read the reason (first 100 characters) and select that style again.",
+    "The brand dropdown is missing: you have no saved brand yet; create one in Brand Studio.",
+    "My shots disappeared: Results shows the selected brand's shots, so choose the brand (or 'No brand logo') they were made with."
   ],
   "troubleshootingSteps": [
     {
@@ -256,7 +258,7 @@
       "steps": [
         "Add the product photo.",
         "Select 'Studio white · 1:1', 'Lifestyle natural · 4:5' and 'Gradient modern · 1:1'.",
-        "Generate Product Photos.",
+        "Generate N shots.",
         "Download each."
       ]
     },

@@ -1,0 +1,53 @@
+{
+ "label": "upstream",
+ "base": "http://127.0.0.1:3100",
+ "mcp": {
+  "status": 200,
+  "serverInfo": {
+   "name": "Postmill MCP",
+   "version": "1.0.0"
+  }
+ },
+ "mediaMcp": {
+  "status": 200,
+  "serverInfo": {
+   "name": "media-pipeline-mcp",
+   "version": "0.4.0"
+  }
+ },
+ "publicIntegrations": {
+  "status": 200,
+  "identifiers": [
+   "bluesky",
+   "x"
+  ],
+  "count": 2,
+  "keys": [
+   "disabled",
+   "id",
+   "identifier",
+   "name",
+   "picture",
+   "profile"
+  ]
+ },
+ "internalList": {
+  "status": 200,
+  "identifiers": [
+   "bluesky",
+   "x"
+  ]
+ },
+ "listsAgree": true,
+ "docsJson": {
+  "status": 200,
+  "operations": 678,
+  "smartvideo": []
+ },
+ "openapiYml": {
+  "operations": 678,
+  "smartvideo": [],
+  "runtimeOnly": [],
+  "fileOnly": []
+ }
+}

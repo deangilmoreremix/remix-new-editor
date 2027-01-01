@@ -1,0 +1,6 @@
+{"at":"2026-12-17T12:51:18.933Z","method":"POST","host":"bsky.social","path":"/xrpc/com.atproto.server.createSession","hasAuthorization":false,"bytes":65,"note":"login for identifier=sv1.bsky.social (
+{"at":"2026-12-17T12:51:18.949Z","method":"GET","host":"pds.bsky.network","path":"/xrpc/app.bsky.actor.getProfile","hasAuthorization":true,"bytes":0}
+{"at":"2026-12-17T12:51:19.027Z","method":"GET","host":"cdn.bsky.app","path":"/img/avatar/double.jpg","hasAuthorization":false,"bytes":0,"note":"avatar image"}
+{"at":"2026-12-17T12:52:16.835Z","method":"POST","host":"bsky.social","path":"/xrpc/com.atproto.server.createSession","hasAuthorization":false,"bytes":65,"note":"login for identifier=sv1.bsky.social (
+{"at":"2026-12-17T12:52:16.840Z","method":"POST","host":"pds.bsky.network","path":"/xrpc/com.atproto.repo.createRecord","hasAuthorization":true,"bytes":185,"note":"createRecord collection=app.bsky.fee
+{"at":"2026-12-17T12:52:18.527Z","method":"GET","host":"public.api.bsky.app","path":"/xrpc/app.bsky.feed.getPosts","hasAuthorization":false,"bytes":0,"note":"unhandled"}

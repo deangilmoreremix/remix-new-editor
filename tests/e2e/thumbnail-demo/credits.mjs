@@ -5,11 +5,14 @@
 // Passes only if every request went to the local server (page code and the repo's own pictures) and none looks like a
 // function call, API call, storage upload or AI provider.
 import fs from 'node:fs'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+import { routeDevWorker } from './harness/devWorker.mjs';
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './credits-out'); const URL_ = arg('url', 'http://localhost:3100'); fs.mkdirSync(OUT, { recursive: true });
 const origin = new URL(URL_).origin;
-const b = await chromium.launch({ args: ['--no-sandbox'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {}));
 const page = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
 const reqs = []; let marking = false;
 page.on('request', (r) => { reqs.push({ url: r.url(), method: r.method(), type: r.resourceType(), during: marking }); });

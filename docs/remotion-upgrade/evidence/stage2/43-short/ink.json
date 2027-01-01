@@ -1,0 +1,40 @@
+{
+ "frame": [
+  1440,
+  1080
+ ],
+ "step4_box": {
+  "l": 31,
+  "r": 301.4,
+  "t": 935,
+  "b": 1068.9
+ },
+ "region": [
+  27,
+  911,
+  305,
+  1080
+ ],
+ "ink_px": 4718,
+ "ink": {
+  "l": 32,
+  "r": 302,
+  "t": 930,
+  "b": 1051
+ },
+ "ink_inside_step4_box": false,
+ "safe_margin_px": [
+  28.8,
+  21.6
+ ],
+ "ink_inside_safe": true,
+ "box_inside_safe": false,
+ "ink_minus_box": {
+  "l": 1,
+  "r": 0.6000000000000227,
+  "t": -5,
+  "b": -17.90000000000009
+ },
+ "bottom_gap_px": 29,
+ "right_gap_px": 1138
+}

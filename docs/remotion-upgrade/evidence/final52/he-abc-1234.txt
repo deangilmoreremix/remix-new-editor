@@ -1,0 +1,5 @@
+PASS he-abc-plain       whole MAD=0.343 region MAD=3.72 hot px=0
+PASS he-abc-word        whole MAD=0.342 region MAD=3.71 hot px=0
+PASS he-abc-uword       whole MAD=0.343 region MAD=3.72 hot px=0
+PASS he-abc-uchar       whole MAD=0.341 region MAD=3.70 hot px=0
+failures 0

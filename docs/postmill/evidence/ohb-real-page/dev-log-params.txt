@@ -1,0 +1,19 @@
+BEFORE (head 9b9e41638, earlier run, ohbnext/logs/next-dev.log): occurrences of 'should be awaited' = 12
+Error: Route "/api/v1/[...slug]" used `params.slug`. `params` should be awaited before using its properties. Learn more: https://nextjs.org/docs/messages/sync-dynamic-apis
+    at GET (app/api/v1/[...slug]/route.ts:35:30)
+  33 |
+  34 | export async function GET(req: NextRequest, { params }: { params: { slug: string[] } }) {
+
+AFTER (this tree, whole dev log incl. /social loads, 6 /api/v1 calls, upload_file x9): occurrences = 0
+      2  POST /api/v1/upload_file 200 in 346ms
+      2  POST /api/v1/upload_file 200 in 311ms
+      2  GET /api/v1/social/ext/accounts?external_user_id=user_paidA 501 in 513ms
+      1  ✓ Compiled /api/v1/upload_file in 325ms
+      1  ✓ Compiled /api/v1/[...slug] in 464ms
+      1  POST /api/v1/upload_file 200 in 691ms
+      1  POST /api/v1/upload_file 200 in 476ms
+      1  POST /api/v1/upload_file 200 in 377ms
+      1  POST /api/v1/upload_file 200 in 362ms
+      1  POST /api/v1/upload_file 200 in 359ms
+      1  POST /api/v1/upload_file 200 in 353ms
+      1  POST /api/v1/upload_file 200 in 339ms

@@ -118,6 +118,8 @@ const pageLoaders = {
   'content-library': () => import('../components/ContentLibraryPage.js').then(m => m.ContentLibraryPage()),
   // Onboarding funnel for admins: no menu or Apps entry; the server decides who may see it (ADMIN_CLERK_USER_IDS).
   'admin/onboarding': () => import('../components/AdminOnboardingPage.js').then(m => m.AdminOnboardingPage()),
+  // Health of scheduled social publishing for admins: no menu or Apps entry; the server decides who may see it (ADMIN_CLERK_USER_IDS).
+  'admin/scheduler': () => import('../components/AdminSchedulerPage.js').then(m => m.AdminSchedulerPage()),
   'website-builder': () => import('../components/OpenThornStudio.js').then(m => m.OpenThornStudio()),
 
   storyboard: () => import('../components/StoryboardStudio.js').then(m => m.StoryboardStudio()),

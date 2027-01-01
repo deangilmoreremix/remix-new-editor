@@ -1,0 +1,3476 @@
+diff --git a/libraries/nestjs-libraries/src/integrations/social/providers.deep3.spec.ts b/libraries/nestjs-libraries/src/integrations/social/providers.deep3.spec.ts
+--- a/libraries/nestjs-libraries/src/integrations/social/providers.deep3.spec.ts
++++ b/libraries/nestjs-libraries/src/integrations/social/providers.deep3.spec.ts
+@@ -659,7 +659,10 @@ describe('telegram deep', () => {
+     expect(r.id).toBe('testchat');
+     expect(r.name).toBe('Test Chat');
+     expect(r.accessToken).toBe('12345');
+-    expect(r.picture).toBe('https://ex.com/photo.jpg');
++    // SmartSocial (0020): the picture used to be `bot.getFileLink(...)`, a URL
++    // that contains the bot token. No picture is stored.
++    expect(r.picture).toBe('');
++    expect(mockTelegramBot.getFileLink).not.toHaveBeenCalled();
+     expect(r.username).toBe('testchat');
+   });
+ 
+diff --git a/libraries/providers/kernel/src/__tests__/social-delete.adapters.spec.ts b/libraries/providers/kernel/src/__tests__/social-delete.adapters.spec.ts
+--- a/libraries/providers/kernel/src/__tests__/social-delete.adapters.spec.ts
++++ b/libraries/providers/kernel/src/__tests__/social-delete.adapters.spec.ts
+@@ -313,10 +313,12 @@ describe('social deletePost REST adapters', () => {
+       }),
+     }));
+ 
++    // SmartSocial (0020): a Telegram message id is an integer; the release id
++    // of a real Telegram post always is ('release-1' is the other adapters' shape).
+     const result = await provider.deletePost(
+       'account',
+       '-1001',
+-      details(),
++      details({ releaseId: '101' }),
+       integration,
+       { client_id: 'bot-token' } as any
+     );
+diff --git a/libraries/providers/telegram/src/v1/comms.adapter.security.spec.ts b/libraries/providers/telegram/src/v1/comms.adapter.security.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/providers/telegram/src/v1/comms.adapter.security.spec.ts
+@@ -0,0 +1,58 @@
++import { describe, expect, it, vi } from 'vitest';
++import { TelegramCommsAdapter } from './comms.adapter';
++import { everywhere, FAKE_TOKEN } from './security.fixtures';
++
++const URL_WITH_TOKEN = `https://api.telegram.org/bot${FAKE_TOKEN}/getMe`;
++
++const adapterWith = (fetchImpl: (url: string, init?: any) => any) =>
++  new TelegramCommsAdapter({
++    credentials: { botToken: FAKE_TOKEN, webhookSecret: 'hook-secret' },
++    fetch: vi.fn(fetchImpl),
++  } as any);
++
++const transportErrors = (): unknown[] => {
++  const withUrl: any = new Error(`request to ${URL_WITH_TOKEN} failed, reason: socket hang up`);
++  withUrl.config = { url: URL_WITH_TOKEN };
++  withUrl.cause = new Error(`inner ${FAKE_TOKEN}`);
++  return [withUrl, `string ${FAKE_TOKEN}`, { message: URL_WITH_TOKEN }];
++};
++
++describe('TelegramCommsAdapter: the token does not leave in an error or a result', () => {
++  it('calls the fixed host', async () => {
++    const fetch = vi.fn(async () => ({ status: 200, json: async () => ({ ok: true, result: { username: 'b' } }) }));
++    const adapter = new TelegramCommsAdapter({ credentials: { botToken: FAKE_TOKEN }, fetch } as any);
++    await adapter.testConnection();
++    expect((fetch.mock.calls[0] as any[])[0]).toBe(`https://api.telegram.org/bot${FAKE_TOKEN}/getMe`);
++  });
++
++  it('every API method rejects with a scrubbed error when the transport fails', async () => {
++    for (const thrown of transportErrors()) {
++      const adapter = adapterWith(async () => {
++        throw thrown;
++      });
++      const results = await Promise.all([
++        adapter.registerWebhook('https://example.com/hook', 'secret').catch((e) => e),
++        adapter.unregisterWebhook().catch((e) => e),
++        adapter
++          .sendDirectMessage({ externalUserId: '123', text: 'hi' } as any)
++          .catch((e) => e),
++        adapter.testConnection(),
++        adapter.fetchIdentity('123'),
++      ]);
++      expect(everywhere(results)).not.toContain('AAFAKEFAKE');
++      expect(everywhere(results)).not.toContain(FAKE_TOKEN);
++    }
++  });
++
++  it('a Telegram description that echoes the URL is scrubbed in the thrown error and in testConnection', async () => {
++    const adapter = adapterWith(async () => ({
++      status: 404,
++      json: async () => ({ ok: false, description: `Not Found: ${URL_WITH_TOKEN}` }),
++    }));
++    const thrown = await adapter.registerWebhook('https://example.com/hook', 's').catch((e) => e);
++    expect(String(thrown.message)).toMatch(/Telegram setWebhook failed: Not Found/);
++    const test = await adapter.testConnection();
++    expect(test.ok).toBe(false);
++    expect(everywhere([thrown, test])).not.toContain('AAFAKEFAKE');
++  });
++});
+diff --git a/libraries/providers/telegram/src/v1/comms.adapter.ts b/libraries/providers/telegram/src/v1/comms.adapter.ts
+--- a/libraries/providers/telegram/src/v1/comms.adapter.ts
++++ b/libraries/providers/telegram/src/v1/comms.adapter.ts
+@@ -9,6 +9,11 @@ import {
+   timingSafeStringEqual,
+ } from '@postmill-ai/provider-kernel';
+ import { metadata as providerMetadata } from './metadata';
++import {
++  scrubTelegramError,
++  scrubTelegramText,
++  TELEGRAM_API_BASE,
++} from './security';
+ 
+ const CAPABILITIES: CommsAdapterCapabilities = {
+   webhookInbound: true,
+@@ -29,23 +34,30 @@ export class TelegramCommsAdapter implements CommsCapability {
+ 
+   constructor(private readonly _ctx: ProviderRuntimeContext) {}
+ 
++  // The token is part of the URL, so every error that leaves this method is
++  // scrubbed: the transport's errors can carry the request URL, and the
++  // Telegram description is third-party text.
+   private async _api(method: string, body?: Record<string, unknown>): Promise<any> {
+     const token = this._ctx.credentials.botToken || '';
+-    const response = await this._ctx.fetch(
+-      `https://api.telegram.org/bot${token}/${method}`,
+-      {
+-        method: 'POST',
+-        headers: { 'Content-Type': 'application/json' },
+-        body: JSON.stringify(body || {}),
+-      },
+-    );
+-    const json: any = await response.json();
+-    if (!json?.ok) {
+-      throw new Error(
+-        `Telegram ${method} failed: ${json?.description || response.status}`,
++    try {
++      const response = await this._ctx.fetch(
++        `${TELEGRAM_API_BASE}/bot${token}/${method}`,
++        {
++          method: 'POST',
++          headers: { 'Content-Type': 'application/json' },
++          body: JSON.stringify(body || {}),
++        },
+       );
++      const json: any = await response.json();
++      if (!json?.ok) {
++        throw new Error(
++          `Telegram ${method} failed: ${json?.description || response.status}`,
++        );
++      }
++      return json.result;
++    } catch (err) {
++      throw scrubTelegramError(err, [token]);
+     }
+-    return json.result;
+   }
+ 
+   async sendDirectMessage(params: CommsSendParams): Promise<CommsSendResult> {
+@@ -143,7 +155,10 @@ export class TelegramCommsAdapter implements CommsCapability {
+         extra: me?.username ? { botUsername: String(me.username) } : {},
+       };
+     } catch (err) {
+-      return { ok: false, error: (err as Error).message };
++      return {
++        ok: false,
++        error: scrubTelegramText((err as Error).message, [this._ctx.credentials.botToken]),
++      };
+     }
+   }
+ 
+diff --git a/libraries/providers/telegram/src/v1/fake-server.spec.ts b/libraries/providers/telegram/src/v1/fake-server.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/providers/telegram/src/v1/fake-server.spec.ts
+@@ -0,0 +1,495 @@
++import * as fs from 'node:fs';
++import * as http from 'node:http';
++import * as net from 'node:net';
++import * as os from 'node:os';
++import * as path from 'node:path';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import TelegramBot from 'node-telegram-bot-api';
++import {
++  setSocialFetchPorts,
++  SocialRateLimitError,
++  clearAllCredentials,
++  setCredentials,
++} from '@postmill-ai/provider-kernel';
++import { isTelegramWebhookConflict, TelegramProvider } from './social.adapter';
++import { createSecureTelegramBot, scrubTelegramError } from './security';
++import { resetTelegramUpdateReaders } from './update-reader';
++import { everywhere, FAKE_TOKEN } from './security.fixtures';
++
++// A LOCAL fake Telegram Bot API (plain http on 127.0.0.1, inside this file
++// only) driven through the REAL node-telegram-bot-api library. These are
++// integration tests of the provider's transport layer against a fake. They are
++// not live verification: no real Telegram host, bot or token is involved.
++
++interface Hit {
++  method: string;
++  url: string;
++  body: string;
++}
++type Handler = (req: http.IncomingMessage, res: http.ServerResponse, hit: Hit) => void;
++
++interface Fake {
++  base: string;
++  hits: Hit[];
++  close: () => Promise<void>;
++}
++
++async function startFake(handler: Handler): Promise<Fake> {
++  const hits: Hit[] = [];
++  const sockets = new Set<net.Socket>();
++  const server = http.createServer((req, res) => {
++    const chunks: Buffer[] = [];
++    req.on('data', (c) => chunks.push(c));
++    req.on('end', () => {
++      const hit = {
++        method: req.method || '',
++        url: req.url || '',
++        body: Buffer.concat(chunks).toString('latin1'),
++      };
++      hits.push(hit);
++      handler(req, res, hit);
++    });
++  });
++  server.on('connection', (s) => {
++    sockets.add(s);
++    s.on('close', () => sockets.delete(s));
++  });
++  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
++  const port = (server.address() as net.AddressInfo).port;
++  return {
++    base: `http://127.0.0.1:${port}`,
++    hits,
++    close: () =>
++      new Promise<void>((r) => {
++        for (const s of sockets) s.destroy();
++        server.close(() => r());
++      }),
++  };
++}
++
++const json = (res: http.ServerResponse, status: number, body: unknown) => {
++  res.writeHead(status, { 'content-type': 'application/json' });
++  res.end(JSON.stringify(body));
++};
++const ok = (res: http.ServerResponse, result: unknown) => json(res, 200, { ok: true, result });
++const methodOf = (hit: Hit) => (hit.url.split('?')[0] || '').split('/').pop() || '';
++
++class FakeHostProvider extends TelegramProvider {
++  constructor(private readonly base: string) {
++    super();
++  }
++  protected override createBot(token: string, options: { upload?: boolean } = {}): TelegramBot {
++    return createSecureTelegramBot(token, options, { baseApiUrl: this.base });
++  }
++}
++
++let fakes: Fake[] = [];
++const start = async (h: Handler) => {
++  const f = await startFake(h);
++  fakes.push(f);
++  return f;
++};
++
++const logs = {
++  log: vi.spyOn(console, 'log').mockImplementation(() => undefined),
++  info: vi.spyOn(console, 'info').mockImplementation(() => undefined),
++  warn: vi.spyOn(console, 'warn').mockImplementation(() => undefined),
++  error: vi.spyOn(console, 'error').mockImplementation(() => undefined),
++  debug: vi.spyOn(console, 'debug').mockImplementation(() => undefined),
++};
++const consoleText = () =>
++  Object.values(logs)
++    .flatMap((spy) => spy.mock.calls)
++    .map((args) => args.map((a) => everywhere(a)).join(' '))
++    .join('\n');
++
++const savedProxy = {
++  HTTP_PROXY: process.env.HTTP_PROXY,
++  HTTPS_PROXY: process.env.HTTPS_PROXY,
++  http_proxy: process.env.http_proxy,
++  https_proxy: process.env.https_proxy,
++};
++
++beforeEach(() => {
++  resetTelegramUpdateReaders();
++  clearAllCredentials();
++  setSocialFetchPorts({ isSafePublicHttpsUrl: async () => true } as any);
++  Object.values(logs).forEach((spy) => spy.mockClear());
++});
++afterEach(async () => {
++  await Promise.all(fakes.map((f) => f.close()));
++  fakes = [];
++  for (const [k, v] of Object.entries(savedProxy)) {
++    if (v === undefined) delete process.env[k];
++    else process.env[k] = v;
++  }
++});
++
++const assertClean = (...values: unknown[]) => {
++  for (const value of values) {
++    const dump = typeof value === 'string' ? value : everywhere(value);
++    expect(dump).not.toContain(FAKE_TOKEN);
++    expect(dump).not.toContain('AAFAKEFAKE');
++  }
++};
++
++describe('control: what the raw library does (why the wrapper exists)', () => {
++  it('the raw library puts the token in its error objects and reads any server path it is given', async () => {
++    const fake = await start((_req, res) => {
++      res.writeHead(502, { 'content-type': 'text/html' });
++      // Real reverse proxies and CDNs echo the path in their error pages.
++      res.end(`<html>Bad gateway for ${_req.url}</html>`);
++    });
++    const raw = new TelegramBot(FAKE_TOKEN, { baseApiUrl: fake.base } as any);
++    const err: any = await raw.getMe().catch((e) => e);
++    // EPARSE keeps the body in its message and the full response (with the
++    // request URI) on the error object.
++    expect(String(err.message)).toContain(FAKE_TOKEN);
++    expect(JSON.stringify(err.response.request.uri.href)).toContain(FAKE_TOKEN);
++
++    // `filepath: true` (library default) uploads a server file named by a string.
++    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tg-ctl-'));
++    const secret = path.join(dir, 'secret.txt');
++    fs.writeFileSync(secret, 'SERVER-SIDE-SECRET-BYTES');
++    const up = await start((_req, res) => ok(res, { message_id: 1 }));
++    const raw2 = new TelegramBot(FAKE_TOKEN, { baseApiUrl: up.base } as any);
++    await raw2.sendDocument('-100', secret);
++    expect(up.hits[0].body).toContain('SERVER-SIDE-SECRET-BYTES');
++
++    const safe = createSecureTelegramBot(FAKE_TOKEN, {}, { baseApiUrl: up.base });
++    await safe.sendDocument('-100', secret);
++    expect(up.hits[1].body).not.toContain('SERVER-SIDE-SECRET-BYTES');
++    // sent as a plain string (a "file id") in the query, never read
++    expect(decodeURIComponent(up.hits[1].url)).toContain(secret);
++    fs.rmSync(dir, { recursive: true, force: true });
++  });
++});
++
++describe('failure paths through the real library, wrapped', () => {
++  const bot = (fake: Fake) => createSecureTelegramBot(FAKE_TOKEN, {}, { baseApiUrl: fake.base });
++
++  it('happy path: POST to /bot<token>/<method> on the configured host', async () => {
++    const fake = await start((_r, res) => ok(res, { id: 7, username: 'my_bot' }));
++    await expect(bot(fake).getMe()).resolves.toEqual({ id: 7, username: 'my_bot' });
++    expect(fake.hits[0].method).toBe('POST');
++    expect(fake.hits[0].url).toBe(`/bot${FAKE_TOKEN}/getMe`);
++  });
++
++  it('401 unauthorized: ETELEGRAM, status kept, no token anywhere', async () => {
++    const fake = await start((req, res) =>
++      json(res, 401, { ok: false, error_code: 401, description: `Unauthorized ${req.url}` })
++    );
++    const err: any = await bot(fake).getMe().catch((e) => e);
++    expect(err.code).toBe('ETELEGRAM');
++    expect(err.message).toContain('401 Unauthorized');
++    expect(err.statusCode).toBe(401);
++    expect(err.response).toEqual({ statusCode: 401, status: 401 });
++    assertClean(err);
++  });
++
++  it('429 with retry_after: status and retry_after survive, no token', async () => {
++    const fake = await start((_r, res) =>
++      json(res, 429, {
++        ok: false,
++        error_code: 429,
++        description: 'Too Many Requests: retry after 9',
++        parameters: { retry_after: 9 },
++      })
++    );
++    const err: any = await bot(fake).sendMessage('-100', 'x').catch((e) => e);
++    expect(err.statusCode).toBe(429);
++    expect(err.retryAfter).toBe(9);
++    assertClean(err);
++  });
++
++  it('5xx JSON, 5xx HTML that echoes the URL, and an empty 500: scrubbed', async () => {
++    let n = 0;
++    const fake = await start((req, res) => {
++      n++;
++      if (n === 1) return json(res, 500, { ok: false, error_code: 500, description: 'Internal Server Error' });
++      if (n === 2) {
++        res.writeHead(502, { 'content-type': 'text/html' });
++        return res.end(`<h1>502</h1><p>upstream failed for ${req.url}</p>`);
++      }
++      res.writeHead(500);
++      res.end();
++    });
++    const errors = [] as any[];
++    for (let i = 0; i < 3; i++) errors.push(await bot(fake).getMe().catch((e) => e));
++    expect(errors[0].statusCode).toBe(500);
++    expect(errors[1].message).toContain('upstream failed for /bot');
++    assertClean(...errors);
++  });
++
++  it('network reset and refused connection: scrubbed EFATAL', async () => {
++    const reset = await start((req) => req.socket.destroy());
++    const err1: any = await bot(reset).getMe().catch((e) => e);
++    expect(err1.code).toBe('EFATAL');
++    assertClean(err1);
++
++    const dead = await startFake(() => undefined);
++    const base = dead.base;
++    await dead.close();
++    const err2: any = await createSecureTelegramBot(FAKE_TOKEN, {}, { baseApiUrl: base })
++      .getMe()
++      .catch((e) => e);
++    expect(err2.code).toBe('EFATAL');
++    assertClean(err2);
++  });
++
++  it('malformed JSON with a 200: scrubbed EPARSE (the body echoes the token)', async () => {
++    const fake = await start((req, res) => {
++      res.writeHead(200, { 'content-type': 'application/json' });
++      res.end(`{"ok": tru ${req.url}`);
++    });
++    const err: any = await bot(fake).getMe().catch((e) => e);
++    expect(err.code).toBe('EPARSE');
++    assertClean(err);
++  });
++
++  it('409 webhook conflict keeps the text the connect route and the self-heal match on', async () => {
++    const fake = await start((_r, res) =>
++      json(res, 409, {
++        ok: false,
++        error_code: 409,
++        description: "Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first",
++      })
++    );
++    const err: any = await bot(fake).getUpdates({}).catch((e) => e);
++    expect(isTelegramWebhookConflict(err)).toBe(true);
++    expect(err.statusCode).toBe(409);
++    assertClean(err);
++  });
++
++  it('a redirect is not followed: the second host never sees the request or the token', async () => {
++    const elsewhere = await start((_r, res) => ok(res, { id: 1 }));
++    for (const status of [301, 302, 307, 308]) {
++      const fake = await start((_r, res) => {
++        res.writeHead(status, { location: `${elsewhere.base}/bot${FAKE_TOKEN}/getMe` });
++        res.end();
++      });
++      const err: any = await bot(fake).getMe().catch((e) => e);
++      expect(err).toBeInstanceOf(Error);
++      assertClean(err);
++    }
++    expect(elsewhere.hits).toHaveLength(0);
++  });
++
++  it('HTTP(S)_PROXY in the environment does not receive the token', async () => {
++    const proxy = await start((_r, res) => ok(res, { id: 99 }));
++    for (const key of ['HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy']) {
++      process.env[key] = proxy.base;
++    }
++    delete process.env.NO_PROXY;
++    delete process.env.no_proxy;
++    const fake = await start((_r, res) => ok(res, { id: 7 }));
++    await expect(bot(fake).getMe()).resolves.toEqual({ id: 7 });
++    expect(fake.hits).toHaveLength(1);
++    expect(proxy.hits).toHaveLength(0);
++  });
++
++  it('only the allowed Bot API methods exist on the wrapped library instance', async () => {
++    const fake = await start((_r, res) => ok(res, {}));
++    const wrapped: any = bot(fake);
++    expect(wrapped.getFileLink).toBeUndefined();
++    expect(wrapped.getFile).toBeUndefined();
++    expect(wrapped.setWebHook).toBeUndefined();
++    expect(wrapped.setMessageReaction).toBeUndefined();
++    expect(wrapped.copyMessage).toBeUndefined();
++    expect(wrapped.forwardMessage).toBeUndefined();
++    expect(fake.hits).toHaveLength(0);
++  });
++});
++
++describe('the provider against the fake server', () => {
++  const provider = async (h: Handler) => {
++    const fake = await start(h);
++    return { fake, p: new FakeHostProvider(fake.base) };
++  };
++  const info = { client_id: FAKE_TOKEN } as any;
++
++  it('post: sends once, returns ids, and a 401 reaches the caller without the token', async () => {
++    const { fake, p } = await provider((_r, res) => ok(res, { message_id: 41 }));
++    const result = await p.post(
++      'chan',
++      '-1001',
++      [{ id: 'p1', message: '<strong>hi</strong>', media: [] } as any],
++      {} as any,
++      info
++    );
++    expect(result[0].postId).toBe('41');
++    expect(fake.hits.map(methodOf)).toEqual(['sendMessage']);
++
++    const bad = await provider((_r, res) =>
++      json(res, 401, { ok: false, error_code: 401, description: 'Unauthorized' })
++    );
++    const err = await bad.p
++      .post('chan', '-1001', [{ id: 'p1', message: 'x', media: [] } as any], {} as any, info)
++      .catch((e) => e);
++    expect(err.message).toContain('401');
++    assertClean(err, consoleText());
++  });
++
++  it('replyToComment: 429 becomes SocialRateLimitError, 500 stays ambiguous, 400 is a BadBody; none carries the token', async () => {
++    setSocialFetchPorts({
++      isSafePublicHttpsUrl: async () => true,
++      RefreshTokenError: class extends Error {},
++      BadBodyError: class extends Error {
++        constructor(public identifier: string, public json: string, public body: unknown, message = '', public status?: number) {
++          super(message);
++          this.name = 'BadBodyError';
++        }
++      },
++    } as any);
++    const answers: Array<[number, any]> = [
++      [429, { ok: false, error_code: 429, description: 'Too Many Requests: retry after 3', parameters: { retry_after: 3 } }],
++      [500, { ok: false, error_code: 500, description: 'Internal Server Error' }],
++      [400, { ok: false, error_code: 400, description: 'Bad Request: message to reply not found' }],
++    ];
++    const thrown: any[] = [];
++    for (const [status, body] of answers) {
++      const { p } = await provider((_r, res) => json(res, status, body));
++      thrown.push(
++        await p
++          .replyToComment('chat', '-1001', '1', '2', 'thanks', { internalId: 'a', name: 'n' } as any, info)
++          .catch((e) => e)
++      );
++    }
++    expect(thrown[0]).toBeInstanceOf(SocialRateLimitError);
++    expect(thrown[1].name).toMatch(/Ambiguous/i);
++    expect(thrown[2].message).toMatch(/rejected the reply/);
++    assertClean(...thrown, consoleText());
++  });
++
++  it('getBotMe, analytics, deletePost, fetchComments: errors and logs stay clean on a reset connection', async () => {
++    const { p } = await provider((req) => req.socket.destroy());
++    setCredentials('org-1', 'telegram', { clientId: FAKE_TOKEN });
++    const results = await Promise.all([
++      p.getBotMe('org-1').catch((e) => e),
++      p.analytics('c', '-1001', 0, info),
++      p.deletePost('c', '-1001', { id: 'x', releaseId: '5' } as any, {} as any, info).catch((e) => e),
++      p.fetchComments('c', '-1001', '5', undefined, {} as any, info).catch((e) => e),
++      p.authenticate({ code: '-1001', codeVerifier: '' }, info).catch((e) => e),
++      p.botIsAdmin(-1001, 7, 'org-1'),
++    ]);
++    assertClean(...results, consoleText());
++  });
++
++  it('getBotId: a 409 on a bot that carries THIS org comms webhook is healed once (deleteWebhook) and the connect completes, with no write to the chat', async () => {
++    let conflict = true;
++    const { fake, p } = await provider((req, res) => {
++      const method = (req.url || '').split('?')[0].split('/').pop();
++      if (method === 'getUpdates' && conflict) {
++        return json(res, 409, {
++          ok: false,
++          error_code: 409,
++          description: "Conflict: can't use getUpdates method while webhook is active",
++        });
++      }
++      if (method === 'getWebhookInfo') {
++        return ok(res, { url: 'https://api.example.com/webhooks/comms/telegram/org1-hook' });
++      }
++      if (method === 'deleteWebhook') {
++        conflict = false;
++        return ok(res, true);
++      }
++      if (method === 'getUpdates') {
++        return ok(res, [
++          {
++            update_id: 5,
++            channel_post: {
++              message_id: 9,
++              text: '/connect ab12',
++              chat: { id: -100777, type: 'channel', title: 'SECRET CHANNEL TITLE' },
++            },
++          },
++        ]);
++      }
++      return ok(res, true);
++    });
++    const result = await p.getBotId(
++      { word: 'ab12' },
++      { organizationId: 'org-1' } as any,
++      { client_id: FAKE_TOKEN, commsWebhookToken: 'org1-hook' } as any
++    );
++    expect(result).toEqual({ chatId: -100777 });
++    const methods = fake.hits.map(methodOf);
++    expect(methods.filter((m) => m === 'deleteWebhook')).toHaveLength(1);
++    // Connecting reads and (once) detaches its own webhook. It never writes.
++    for (const forbidden of ['sendMessage', 'deleteMessage', 'getMe', 'getChatMember', 'sendPhoto', 'setWebhook']) {
++      expect(methods).not.toContain(forbidden);
++    }
++    assertClean(consoleText());
++    expect(consoleText()).not.toContain('SECRET CHANNEL TITLE');
++    expect(consoleText()).not.toContain('/connect');
++  });
++
++  it("getBotId: another org's comms webhook is never detached; the 409 is surfaced scrubbed", async () => {
++    const { fake, p } = await provider((req, res) => {
++      const method = (req.url || '').split('?')[0].split('/').pop();
++      if (method === 'getWebhookInfo') {
++        return ok(res, { url: 'https://api.example.com/webhooks/comms/telegram/OTHER-ORG' });
++      }
++      return json(res, 409, {
++        ok: false,
++        error_code: 409,
++        description: "Conflict: can't use getUpdates method while webhook is active",
++      });
++    });
++    const err = await p
++      .getBotId(
++        { word: 'ab12' },
++        { organizationId: 'org-1' } as any,
++        { client_id: FAKE_TOKEN, commsWebhookToken: 'org1-hook' } as any
++      )
++      .catch((e) => e);
++    expect(isTelegramWebhookConflict(err)).toBe(true);
++    expect(fake.hits.map(methodOf)).not.toContain('deleteWebhook');
++    assertClean(err, consoleText());
++  });
++
++  it('post uploads a validated local file as a real multipart stream, and the Bot API never sees a server path', async () => {
++    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tg-up-'));
++    fs.mkdirSync(path.join(dir, 'o'), { recursive: true });
++    fs.writeFileSync(path.join(dir, 'o/pic.jpg'), 'JPEG-BYTES-123');
++    const saved = {
++      FRONTEND_URL: process.env.FRONTEND_URL,
++      UPLOAD_DIRECTORY: process.env.UPLOAD_DIRECTORY,
++      STORAGE_PROVIDER: process.env.STORAGE_PROVIDER,
++    };
++    process.env.FRONTEND_URL = 'https://app.example.com';
++    process.env.UPLOAD_DIRECTORY = dir;
++    process.env.STORAGE_PROVIDER = 'local';
++    try {
++      const { fake, p } = await provider((_r, res) => ok(res, { message_id: 3 }));
++      await p.post(
++        'chan',
++        '-1001',
++        [{ id: 'p1', message: 'cap', media: [{ id: 'm', path: 'https://app.example.com/uploads/o/pic.jpg' }] } as any],
++        {} as any,
++        info
++      );
++      expect(methodOf(fake.hits[0])).toBe('sendPhoto');
++      expect(fake.hits[0].body).toContain('JPEG-BYTES-123');
++      expect(fake.hits[0].body).not.toContain(dir);
++    } finally {
++      for (const [k, v] of Object.entries(saved)) {
++        if (v === undefined) delete (process.env as any)[k];
++        else (process.env as any)[k] = v;
++      }
++      fs.rmSync(dir, { recursive: true, force: true });
++    }
++  });
++
++  it('scrubTelegramError on a real library error from the fake server drops the response and request objects', async () => {
++    const fake = await start((req, res) => {
++      res.writeHead(404, { 'content-type': 'text/html' });
++      res.end(`Cannot POST ${req.url}`);
++    });
++    const raw = new TelegramBot(FAKE_TOKEN, { baseApiUrl: fake.base } as any);
++    const err = await raw.getMe().catch((e) => e);
++    const scrubbed: any = scrubTelegramError(err, [FAKE_TOKEN]);
++    assertClean(scrubbed);
++    expect(scrubbed.response).toEqual({ statusCode: 404, status: 404 });
++  });
++});
+diff --git a/libraries/providers/telegram/src/v1/security.bot.spec.ts b/libraries/providers/telegram/src/v1/security.bot.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/providers/telegram/src/v1/security.bot.spec.ts
+@@ -0,0 +1,194 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++
++// The library is replaced by a recorder so the options the provider gives it
++// can be asserted. The real library against a local fake server is exercised
++// in fake-server.spec.ts.
++const h = vi.hoisted(() => ({
++  calls: [] as Array<{ token: string; options: any }>,
++}));
++
++vi.mock('node-telegram-bot-api', () => ({
++  default: class {
++    constructor(token: string, options: any) {
++      h.calls.push({ token, options });
++    }
++    getMe() {
++      return Promise.resolve({ id: 1 });
++    }
++    getFileLink() {
++      return Promise.resolve('https://api.telegram.org/file/bot123456789:AAFAKE/x.jpg');
++    }
++    downloadFile() {
++      return Promise.resolve('/tmp/x');
++    }
++    sendMessage() {
++      return Promise.resolve({ message_id: 1 });
++    }
++  },
++}));
++
++import { TelegramProvider } from './social.adapter';
++import {
++  createSecureTelegramBot,
++  TELEGRAM_API_BASE,
++  TELEGRAM_REQUEST_TIMEOUT_MS,
++  TELEGRAM_UPLOAD_TIMEOUT_MS,
++} from './security';
++import { FAKE_TOKEN } from './security.fixtures';
++import { inspect } from 'node:util';
++
++const ENV_KEYS = [
++  'TELEGRAM_API_URL',
++  'TELEGRAM_BASE_API_URL',
++  'TELEGRAM_API_BASE',
++  'TELEGRAM_BASE_URL',
++  'BASE_API_URL',
++  'baseApiUrl',
++  'HTTPS_PROXY',
++  'HTTP_PROXY',
++  'https_proxy',
++  'http_proxy',
++  'NODE_ENV',
++];
++
++describe('fixed API host and transport options', () => {
++  const saved: Record<string, string | undefined> = {};
++  beforeEach(() => {
++    h.calls.length = 0;
++    for (const key of ENV_KEYS) saved[key] = process.env[key];
++  });
++  afterEach(() => {
++    for (const key of ENV_KEYS) {
++      if (saved[key] === undefined) delete process.env[key];
++      else process.env[key] = saved[key];
++    }
++  });
++
++  it('the host is the constant https://api.telegram.org', () => {
++    expect(TELEGRAM_API_BASE).toBe('https://api.telegram.org');
++  });
++
++  it('the provider builds its bot with the fixed host, no redirects, no proxy, a timeout and no path reading', () => {
++    const provider = new TelegramProvider() as any;
++    provider.createBot(FAKE_TOKEN);
++    expect(h.calls).toHaveLength(1);
++    const { token, options } = h.calls[0];
++    expect(token).toBe(FAKE_TOKEN);
++    expect(options.baseApiUrl).toBe('https://api.telegram.org');
++    expect(options.filepath).toBe(false);
++    expect(options.polling).toBe(false);
++    expect(options.webHook).toBe(false);
++    expect(options.request).toEqual({
++      timeout: TELEGRAM_REQUEST_TIMEOUT_MS,
++      followRedirect: false,
++      followAllRedirects: false,
++      proxy: null,
++    });
++    expect(TELEGRAM_REQUEST_TIMEOUT_MS).toBe(30_000);
++  });
++
++  it('uploads get a longer, still bounded, timeout', () => {
++    createSecureTelegramBot(FAKE_TOKEN, { upload: true });
++    expect(h.calls[0].options.request.timeout).toBe(TELEGRAM_UPLOAD_TIMEOUT_MS);
++    expect(TELEGRAM_UPLOAD_TIMEOUT_MS).toBeLessThanOrEqual(300_000);
++  });
++
++  it('no environment variable, proxy variable or provider input can change the host', () => {
++    for (const key of ENV_KEYS.filter((k) => k !== 'NODE_ENV')) {
++      process.env[key] = 'http://127.0.0.1:9';
++    }
++    const provider = new TelegramProvider() as any;
++    provider.createBot(FAKE_TOKEN);
++    provider.createBot(FAKE_TOKEN, { upload: true });
++    for (const call of h.calls) {
++      expect(call.options.baseApiUrl).toBe('https://api.telegram.org');
++      expect(call.options.request.proxy).toBeNull();
++    }
++  });
++
++  it('the production create path takes no host argument: extra arguments are ignored', () => {
++    const provider = new TelegramProvider() as any;
++    provider.createBot(FAKE_TOKEN, { upload: false, baseApiUrl: 'http://127.0.0.1:1234' });
++    expect(h.calls[0].options.baseApiUrl).toBe('https://api.telegram.org');
++  });
++});
++
++describe('the test seam cannot move the token', () => {
++  const savedEnv = process.env.NODE_ENV;
++  beforeEach(() => {
++    h.calls.length = 0;
++  });
++  afterEach(() => {
++    process.env.NODE_ENV = savedEnv;
++  });
++
++  it('works only for plain-http loopback outside production', () => {
++    process.env.NODE_ENV = 'test';
++    createSecureTelegramBot(FAKE_TOKEN, {}, { baseApiUrl: 'http://127.0.0.1:4555' });
++    createSecureTelegramBot(FAKE_TOKEN, {}, { baseApiUrl: 'http://localhost:4555/' });
++    expect(h.calls[0].options.baseApiUrl).toBe('http://127.0.0.1:4555');
++    expect(h.calls[1].options.baseApiUrl).toBe('http://localhost:4555');
++  });
++
++  it('is ignored when NODE_ENV is production', () => {
++    process.env.NODE_ENV = 'production';
++    createSecureTelegramBot(FAKE_TOKEN, {}, { baseApiUrl: 'http://127.0.0.1:4555' });
++    expect(h.calls[0].options.baseApiUrl).toBe('https://api.telegram.org');
++  });
++
++  it.each([
++    'https://evil.example',
++    'http://evil.example',
++    'http://10.0.0.5:80',
++    'http://169.254.169.254',
++    'http://127.0.0.1.evil.example',
++    'http://user:pw@127.0.0.1:1',
++    'https://127.0.0.1:1',
++    'ftp://127.0.0.1',
++    'not a url',
++    '',
++  ])('refuses the host %j even outside production', (baseApiUrl) => {
++    process.env.NODE_ENV = 'test';
++    createSecureTelegramBot(FAKE_TOKEN, {}, { baseApiUrl });
++    expect(h.calls[0].options.baseApiUrl).toBe('https://api.telegram.org');
++  });
++});
++
++describe('DEBUG logging of the library', () => {
++  const saved = process.env.DEBUG;
++  afterEach(() => {
++    if (saved === undefined) delete process.env.DEBUG;
++    else process.env.DEBUG = saved;
++  });
++
++  it.each(['*', 'node-telegram-bot-api', 'node-telegram-bot-api*', 'app:*,node-telegram-bot-api', 'express:*, *'])(
++    'refuses to build a bot while DEBUG=%s (the library would log the token URL)',
++    (value) => {
++      process.env.DEBUG = value;
++      expect(() => createSecureTelegramBot(FAKE_TOKEN)).toThrow(/DEBUG logging/);
++    }
++  );
++
++  it.each(['', 'express:*', 'app:telegram', '*,-node-telegram-bot-api'])('allows DEBUG=%j', (value) => {
++    process.env.DEBUG = value;
++    expect(() => createSecureTelegramBot(FAKE_TOKEN)).not.toThrow();
++  });
++});
++
++describe('the wrapper exposes only the Bot API methods the provider uses', () => {
++  it('hides the token, the options and every method that carries the token in a URL', async () => {
++    const bot: any = createSecureTelegramBot(FAKE_TOKEN);
++    expect(bot.token).toBeUndefined();
++    expect(bot.options).toBeUndefined();
++    expect(bot._buildURL).toBeUndefined();
++    expect(bot.getFileLink).toBeUndefined();
++    expect(bot.downloadFile).toBeUndefined();
++    expect(bot.getFileStream).toBeUndefined();
++    expect(typeof bot.getMe).toBe('function');
++    expect(typeof bot.sendMessage).toBe('function');
++    expect(Object.keys(bot)).toEqual([]);
++    expect(JSON.stringify(bot)).not.toContain('AAFAKE');
++    expect(inspect(bot)).not.toContain('AAFAKE');
++    await expect(bot.getMe()).resolves.toEqual({ id: 1 });
++  });
++});
+diff --git a/libraries/providers/telegram/src/v1/security.fixtures.ts b/libraries/providers/telegram/src/v1/security.fixtures.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/providers/telegram/src/v1/security.fixtures.ts
+@@ -0,0 +1,35 @@
++import { inspect } from 'node:util';
++
++// Obviously fake. Same shape as a real token: <digits>:<35 url-safe chars>.
++export const FAKE_TOKEN = '123456789:AAFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE00';
++
++export function everywhere(value: unknown, depth = 0): string {
++  if (depth > 6) return '';
++  const parts: string[] = [];
++  try {
++    parts.push(inspect(value, { depth: 8, showHidden: true, breakLength: Infinity }));
++  } catch {
++    // ignore
++  }
++  try {
++    const seen = new WeakSet();
++    parts.push(
++      JSON.stringify(value, (_k, v) => {
++        if (typeof v === 'object' && v) {
++          if (seen.has(v)) return '[c]';
++          seen.add(v);
++        }
++        return v;
++      }) ?? ''
++    );
++  } catch {
++    // ignore
++  }
++  if (value instanceof Error) {
++    parts.push(String(value), value.message, value.stack ?? '');
++    const cause = (value as any).cause;
++    if (cause) parts.push(everywhere(cause, depth + 1));
++  }
++  return parts.join('\n');
++}
++
+diff --git a/libraries/providers/telegram/src/v1/security.spec.ts b/libraries/providers/telegram/src/v1/security.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/providers/telegram/src/v1/security.spec.ts
+@@ -0,0 +1,281 @@
++import * as fs from 'node:fs';
++import * as os from 'node:os';
++import * as path from 'node:path';
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import {
++  assertHttpsMediaUrl,
++  assertNotPlatformBotToken,
++  resolveLocalUpload,
++  safeMediaFilename,
++  scrubTelegramError,
++  scrubTelegramText,
++  telegramVisibleLength,
++  TelegramSecurityError,
++} from './security';
++import { everywhere, FAKE_TOKEN } from './security.fixtures';
++
++describe('scrubTelegramText', () => {
++  it('redacts the raw token, the bot-prefixed URL form, the file URL form and the percent-encoded form', () => {
++    const encoded = encodeURIComponent(FAKE_TOKEN);
++    const text = [
++      `raw ${FAKE_TOKEN}`,
++      `https://api.telegram.org/bot${FAKE_TOKEN}/getMe`,
++      `https://api.telegram.org/file/bot${FAKE_TOKEN}/photos/file_1.jpg`,
++      `encoded ${encoded}`,
++      `/bot${encoded}/sendMessage`,
++    ].join('\n');
++    const out = scrubTelegramText(text, [FAKE_TOKEN]);
++    expect(out).not.toContain(FAKE_TOKEN);
++    expect(out).not.toContain(encoded);
++    expect(out).not.toContain('AAFAKEFAKE');
++    expect(out).toContain('[telegram-token-redacted]');
++  });
++
++  it('redacts a token it was never told about when it has the BotFather shape', () => {
++    const other = '987654321:AAOtherOtherOtherOtherOtherOther99_-';
++    expect(scrubTelegramText(`x /bot${other}/getMe y`, [])).not.toContain('AAOther');
++    expect(scrubTelegramText(`token ${other}`, [])).not.toContain('AAOther');
++  });
++
++  it('redacts a token that does not have the BotFather shape when it is given explicitly', () => {
++    expect(scrubTelegramText('a bot-token b', ['bot-token'])).toBe(
++      'a [telegram-token-redacted] b'
++    );
++  });
++
++  it('leaves ordinary text, ids and short secrets alone', () => {
++    expect(scrubTelegramText('ETELEGRAM: 400 Bad Request: chat not found 12345', ['ab'])).toBe(
++      'ETELEGRAM: 400 Bad Request: chat not found 12345'
++    );
++  });
++});
++
++describe('scrubTelegramError', () => {
++  const libraryError = () => {
++    // The shape node-telegram-bot-api produces: message, a stack that repeats
++    // it, and the whole HTTP response (request URI included).
++    const err: any = new Error(
++      `ETELEGRAM: 401 Unauthorized (https://api.telegram.org/bot${FAKE_TOKEN}/getMe)`
++    );
++    err.code = 'ETELEGRAM';
++    err.stack = `Error: ${err.message}\n    at request (https://api.telegram.org/bot${FAKE_TOKEN}/getMe)`;
++    err.response = {
++      statusCode: 401,
++      body: { ok: false, error_code: 401, parameters: { retry_after: 7 } },
++      request: {
++        uri: { href: `https://api.telegram.org/bot${FAKE_TOKEN}/getMe` },
++        headers: { host: 'api.telegram.org' },
++      },
++      toJSON: () => ({ request: { uri: `https://x/bot${FAKE_TOKEN}` } }),
++    };
++    err.options = { url: `https://api.telegram.org/bot${FAKE_TOKEN}/getMe` };
++    err.config = { url: `https://api.telegram.org/bot${FAKE_TOKEN}/getMe` };
++    err.cause = new Error(`inner ${FAKE_TOKEN}`);
++    (err.cause as any).cause = new Error(`inner-inner /bot${FAKE_TOKEN}/x`);
++    err.extra = { nested: [`x ${FAKE_TOKEN}`] };
++    return err;
++  };
++
++  it('removes the token from message, stack, every property and the whole cause chain', () => {
++    const scrubbed = scrubTelegramError(libraryError(), [FAKE_TOKEN]);
++    const dump = everywhere(scrubbed);
++    expect(dump).not.toContain(FAKE_TOKEN);
++    expect(dump).not.toContain('AAFAKEFAKE');
++  });
++
++  it('keeps what callers need: class, code, message text, status and retry_after', () => {
++    const original = libraryError();
++    const scrubbed = scrubTelegramError(original, [FAKE_TOKEN]) as any;
++    expect(scrubbed).toBe(original); // in place: instanceof checks keep working
++    expect(scrubbed).toBeInstanceOf(Error);
++    expect(scrubbed.code).toBe('ETELEGRAM');
++    expect(scrubbed.message).toContain('ETELEGRAM: 401 Unauthorized');
++    expect(scrubbed.statusCode).toBe(401);
++    expect(scrubbed.retryAfter).toBe(7);
++    expect(scrubbed.response).toEqual({ statusCode: 401, status: 401 });
++    expect(scrubbed.options).toBeUndefined();
++    expect(scrubbed.config).toBeUndefined();
++  });
++
++  it('turns strings, plain objects and axios-like objects into scrubbed Errors', () => {
++    for (const thrown of [
++      `failed ${FAKE_TOKEN}`,
++      { message: `failed /bot${FAKE_TOKEN}/x`, config: { url: `/bot${FAKE_TOKEN}/x` } },
++      Object.assign(Object.create(null), { message: FAKE_TOKEN }),
++      undefined,
++      null,
++    ]) {
++      const scrubbed = scrubTelegramError(thrown, [FAKE_TOKEN]);
++      expect(scrubbed).toBeInstanceOf(Error);
++      expect(everywhere(scrubbed)).not.toContain('AAFAKEFAKE');
++    }
++  });
++
++  it('survives a frozen error and a circular cause', () => {
++    const frozen: any = new Error(`x ${FAKE_TOKEN}`);
++    Object.freeze(frozen);
++    expect(everywhere(scrubTelegramError(frozen, [FAKE_TOKEN]))).not.toContain('AAFAKEFAKE');
++
++    const a: any = new Error(`a ${FAKE_TOKEN}`);
++    const b: any = new Error(`b ${FAKE_TOKEN}`);
++    a.cause = b;
++    b.cause = a;
++    expect(everywhere(scrubTelegramError(a, [FAKE_TOKEN]))).not.toContain('AAFAKEFAKE');
++  });
++});
++
++describe('assertNotPlatformBotToken', () => {
++  const saved = process.env.TELEGRAM_TOKEN;
++  afterEach(() => {
++    if (saved === undefined) delete process.env.TELEGRAM_TOKEN;
++    else process.env.TELEGRAM_TOKEN = saved;
++  });
++
++  it('refuses the platform bot and allows any other token or none', () => {
++    process.env.TELEGRAM_TOKEN = FAKE_TOKEN;
++    expect(() => assertNotPlatformBotToken(FAKE_TOKEN)).toThrow(TelegramSecurityError);
++    expect(() => assertNotPlatformBotToken(FAKE_TOKEN)).toThrow(/not available/);
++    expect(assertNotPlatformBotToken('555555555:AAcustomer')).toBe('555555555:AAcustomer');
++    expect(assertNotPlatformBotToken('')).toBe('');
++    delete process.env.TELEGRAM_TOKEN;
++    expect(assertNotPlatformBotToken(FAKE_TOKEN)).toBe(FAKE_TOKEN);
++  });
++
++  it('never puts the token in the refusal', () => {
++    process.env.TELEGRAM_TOKEN = FAKE_TOKEN;
++    try {
++      assertNotPlatformBotToken(FAKE_TOKEN);
++    } catch (err) {
++      expect(everywhere(err)).not.toContain('AAFAKEFAKE');
++    }
++  });
++});
++
++describe('resolveLocalUpload', () => {
++  let root: string;
++  let outside: string;
++  beforeEach(() => {
++    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'tg-sec-'));
++    root = path.join(base, 'uploads');
++    outside = path.join(base, 'outside');
++    fs.mkdirSync(path.join(root, 'org/2026'), { recursive: true });
++    fs.mkdirSync(outside);
++    fs.writeFileSync(path.join(root, 'org/2026/pic.png'), 'png');
++    fs.writeFileSync(path.join(root, 'org/2026/with space.png'), 'png');
++    fs.writeFileSync(path.join(outside, 'secret.txt'), 'secret');
++    fs.symlinkSync(path.join(outside, 'secret.txt'), path.join(root, 'org/link-out.png'));
++    fs.symlinkSync(outside, path.join(root, 'org/dir-out'));
++    fs.symlinkSync(path.join(root, 'org/2026/pic.png'), path.join(root, 'org/link-in.png'));
++  });
++  afterEach(() => {
++    fs.rmSync(path.dirname(root), { recursive: true, force: true });
++  });
++
++  it('accepts a regular file inside the directory (also with a query, a fragment, an encoded space and a symlink that stays inside)', () => {
++    const real = fs.realpathSync(path.join(root, 'org/2026/pic.png'));
++    expect(resolveLocalUpload('org/2026/pic.png', root).realPath).toBe(real);
++    expect(resolveLocalUpload('org/2026/pic.png?x=1#f', root).realPath).toBe(real);
++    expect(resolveLocalUpload('org/2026/with%20space.png', root).name).toBe('with space.png');
++    expect(resolveLocalUpload('org/link-in.png', root).realPath).toBe(real);
++  });
++
++  it.each([
++    ['plain dot-dot', '../outside/secret.txt'],
++    ['nested dot-dot', 'org/../../outside/secret.txt'],
++    ['encoded dot-dot', '%2e%2e/outside/secret.txt'],
++    ['upper-case encoded', '%2E%2E/outside/secret.txt'],
++    ['encoded slash', '..%2foutside%2fsecret.txt'],
++    ['double encoded', '%252e%252e/outside/secret.txt'],
++    ['triple encoded', '%25252e%25252e/outside/secret.txt'],
++    ['backslash', '..\\outside\\secret.txt'],
++    ['encoded backslash', '..%5coutside%5csecret.txt'],
++    ['NUL byte', 'org/2026/pic.png\u0000.txt'],
++    ['encoded NUL', 'org/2026/pic.png%00.txt'],
++    ['control character', 'org/2026/pic\n.png'],
++    ['absolute path', '/etc/passwd'],
++    ['encoded absolute path', '%2fetc%2fpasswd'],
++    ['empty segment', 'org//2026/pic.png'],
++    ['dot segment', 'org/./2026/pic.png'],
++    ['drive letter', 'C:/Windows/win.ini'],
++    ['empty', ''],
++    ['bad percent encoding', '%E0%A4%A'],
++    ['percent left after decoding', '%2525'],
++  ])('refuses %s', (_name, input) => {
++    expect(() => resolveLocalUpload(input, root)).toThrow(TelegramSecurityError);
++  });
++
++  it('refuses a symlinked file and a symlinked directory that point outside the directory', () => {
++    expect(() => resolveLocalUpload('org/link-out.png', root)).toThrow(/outside the upload directory/);
++    expect(() => resolveLocalUpload('org/dir-out/secret.txt', root)).toThrow(/outside the upload directory/);
++  });
++
++  it('refuses a missing file, a directory and a sibling directory with the same prefix', () => {
++    expect(() => resolveLocalUpload('org/2026/missing.png', root)).toThrow(/not found/);
++    expect(() => resolveLocalUpload('org/2026', root)).toThrow(/not a file/);
++    // `uploads-evil` shares the string prefix of `uploads`
++    fs.mkdirSync(`${root}-evil`);
++    fs.writeFileSync(path.join(`${root}-evil`, 'x.png'), 'x');
++    fs.symlinkSync(`${root}-evil`, path.join(root, 'evil'));
++    expect(() => resolveLocalUpload('evil/x.png', root)).toThrow(/outside the upload directory/);
++    fs.rmSync(`${root}-evil`, { recursive: true, force: true });
++  });
++
++  it('never puts the host path in the refusal', () => {
++    for (const input of ['org/link-out.png', 'org/2026/missing.png', '../x']) {
++      try {
++        resolveLocalUpload(input, root);
++        throw new Error('expected a refusal');
++      } catch (err) {
++        expect(String((err as Error).message)).not.toContain(root);
++      }
++    }
++  });
++});
++
++describe('assertHttpsMediaUrl', () => {
++  it('accepts an https URL', () => {
++    expect(assertHttpsMediaUrl('https://cdn.example.com/a/b.jpg?x=1').hostname).toBe(
++      'cdn.example.com'
++    );
++  });
++
++  it.each([
++    'http://cdn.example.com/a.jpg',
++    'file:///etc/passwd',
++    'ftp://cdn.example.com/a.jpg',
++    'data:image/png;base64,AAAA',
++    'javascript:alert(1)',
++    'gopher://x/',
++    '//cdn.example.com/a.jpg',
++    '/uploads/a.jpg',
++    'uploads/a.jpg',
++    '/etc/passwd',
++    'https://user:pw@cdn.example.com/a.jpg',
++    'https://cdn.example.com\\@evil.example/a.jpg',
++    'https://cdn.example.com/a b.jpg',
++    'https://cdn.example.com/a\u0000.jpg',
++    'https://cdn.example.com/a\n.jpg',
++    `https://cdn.example.com/${'a'.repeat(2100)}`,
++    'https://',
++    '',
++  ])('refuses %j', (input) => {
++    expect(() => assertHttpsMediaUrl(input)).toThrow(TelegramSecurityError);
++  });
++});
++
++describe('text helpers', () => {
++  it('counts what Telegram counts: visible characters after tags and entities', () => {
++    expect(telegramVisibleLength('<b>hi</b> &amp; &lt;you&gt;')).toBe('hi & <you>'.length);
++    expect(telegramVisibleLength('<a href="https://x.example/a?b=1">x</a>')).toBe(1);
++    expect(telegramVisibleLength('😀😀')).toBe(2);
++    expect(telegramVisibleLength('a'.repeat(1024))).toBe(1024);
++  });
++
++  it('cleans file names', () => {
++    expect(safeMediaFilename('a/b/c.png')).toBe('c.png');
++    expect(safeMediaFilename('a\\b\\c"<>|.png')).toBe('c____.png');
++    expect(safeMediaFilename('')).toBe('file');
++    expect(safeMediaFilename(undefined)).toBe('file');
++    expect(safeMediaFilename('x'.repeat(500)).length).toBe(120);
++  });
++});
+diff --git a/libraries/providers/telegram/src/v1/security.ts b/libraries/providers/telegram/src/v1/security.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/providers/telegram/src/v1/security.ts
+@@ -0,0 +1,512 @@
++import * as fs from 'node:fs';
++import * as path from 'node:path';
++import { inspect } from 'node:util';
++import TelegramBot from 'node-telegram-bot-api';
++
++/**
++ * SmartSocial hardening of the Telegram provider (patch 0020).
++ *
++ * Everything that is about the bot token, the API host or local files lives
++ * here so that `social.adapter.ts` and `comms.adapter.ts` stay close to
++ * upstream. See docs/postmill/TELEGRAM_SECURITY_REVIEW.md.
++ *
++ * Why this file exists: `node-telegram-bot-api` puts the bot token in the URL
++ * (`https://api.telegram.org/bot<TOKEN>/<method>`), does not use
++ * `SocialAbstract.fetch` (so it does not get the SSRF dispatcher, the VPN
++ * dispatcher or the error scrubbing of the kernel transport) and attaches the
++ * full HTTP response, request URL included, to the errors it throws.
++ *
++ * Bypassing the SSRF dispatcher is acceptable only because the destination is
++ * fixed: the host is the constant TELEGRAM_API_BASE, no environment variable,
++ * proxy setting, redirect or provider input can change it, and the SSRF
++ * dispatcher exists to stop a user-influenced destination. User-influenced
++ * media URLs are never fetched by this process; they are validated with the
++ * kernel helper and handed to Telegram, which fetches them.
++ */
++
++/** The only host a bot token is ever sent to. */
++export const TELEGRAM_API_BASE = 'https://api.telegram.org';
++
++export const TELEGRAM_REQUEST_TIMEOUT_MS = 30_000;
++export const TELEGRAM_UPLOAD_TIMEOUT_MS = 300_000;
++
++// Limits used by the provider. 4096 (text) and 10 (media per group) are the
++// values upstream already used. 1024 (caption) and the two file sizes are the
++// Bot API documented values; core.telegram.org was not reachable from the
++// build sandbox, so they were not re-fetched when this was written.
++export const TELEGRAM_MAX_TEXT = 4096;
++export const TELEGRAM_MAX_CAPTION = 1024;
++export const TELEGRAM_MAX_MEDIA = 10;
++export const TELEGRAM_MAX_PHOTO_BYTES = 10 * 1024 * 1024;
++export const TELEGRAM_MAX_FILE_BYTES = 50 * 1024 * 1024;
++
++export class TelegramSecurityError extends Error {
++  constructor(message: string, readonly securityCode: string = 'telegram_security') {
++    super(message);
++    this.name = 'TelegramSecurityError';
++  }
++}
++
++// ---------------------------------------------------------------------------
++// Token scrubbing
++// ---------------------------------------------------------------------------
++
++const REDACTED = '[telegram-token-redacted]';
++// `bot<digits>:<35 url-safe chars>` as it appears in API and file URLs, bare
++// `<digits>:<token>` as BotFather prints it, and the percent-encoded colon.
++const TOKEN_SHAPES: RegExp[] = [
++  /(?:bot)?\d{4,}(?::|%3A)[A-Za-z0-9_-]{16,}/gi,
++];
++const MIN_SECRET_LENGTH = 4;
++
++function secretVariants(secrets: ReadonlyArray<string | undefined | null>): string[] {
++  const out = new Set<string>();
++  for (const secret of secrets) {
++    if (typeof secret !== 'string' || secret.length < MIN_SECRET_LENGTH) continue;
++    out.add(secret);
++    try {
++      out.add(encodeURIComponent(secret));
++    } catch {
++      // lone surrogate: the raw form is already in the set
++    }
++  }
++  // Longest first so a variant that contains another is replaced whole.
++  return [...out].sort((a, b) => b.length - a.length);
++}
++
++export function scrubTelegramText(
++  value: string,
++  secrets: ReadonlyArray<string | undefined | null> = []
++): string {
++  let text = value;
++  for (const secret of secretVariants(secrets)) {
++    text = text.split(secret).join(REDACTED);
++  }
++  for (const shape of TOKEN_SHAPES) {
++    text = text.replace(shape, REDACTED);
++  }
++  return text;
++}
++
++// Properties that carry the request/response of the HTTP layer. The request
++// URL (with the token), headers and sockets live there; none of it is needed
++// by any caller, which only reads the status.
++const DROPPED_KEYS = new Set([
++  'response',
++  'request',
++  'req',
++  'res',
++  'options',
++  'config',
++  'socket',
++  'agent',
++  'headers',
++  'requestOptions',
++  'uri',
++  'url',
++]);
++const MAX_DEPTH = 4;
++
++function firstNumber(...values: unknown[]): number | undefined {
++  for (const value of values) {
++    if (typeof value === 'number' && Number.isFinite(value)) return value;
++  }
++  return undefined;
++}
++
++function scrubValue(
++  value: unknown,
++  secrets: ReadonlyArray<string | undefined | null>,
++  depth: number,
++  seen: WeakSet<object>
++): unknown {
++  if (typeof value === 'string') return scrubTelegramText(value, secrets);
++  if (!value || typeof value !== 'object') return value;
++  if (seen.has(value as object)) return '[circular]';
++  if (depth >= MAX_DEPTH) return '[truncated]';
++  seen.add(value as object);
++  if (Buffer.isBuffer(value)) return '[binary]';
++  if (Array.isArray(value)) {
++    return value.slice(0, 20).map((item) => scrubValue(item, secrets, depth + 1, seen));
++  }
++  const copy: Record<string, unknown> = {};
++  for (const key of Object.keys(value as Record<string, unknown>)) {
++    if (DROPPED_KEYS.has(key)) continue;
++    copy[key] = scrubValue((value as any)[key], secrets, depth + 1, seen);
++  }
++  return copy;
++}
++
++function sanitizeError(
++  err: unknown,
++  secrets: ReadonlyArray<string | undefined | null>,
++  depth: number,
++  seen: WeakSet<object>
++): Error {
++  if (!err || typeof err !== 'object') {
++    return new Error(scrubTelegramText(String(err ?? 'Unknown Error'), secrets));
++  }
++  const source = err as any;
++  seen.add(source);
++  // The two things callers need from a library error survive the scrub.
++  const status = firstNumber(
++    source.statusCode,
++    source.status,
++    source.response?.statusCode,
++    source.response?.status
++  );
++  const retryAfter = firstNumber(
++    source.retryAfter,
++    source.response?.body?.parameters?.retry_after,
++    source.parameters?.retry_after
++  );
++  const message = scrubTelegramText(
++    typeof source.message === 'string' ? source.message : String(err),
++    secrets
++  );
++  const stack =
++    typeof source.stack === 'string' ? scrubTelegramText(source.stack, secrets) : undefined;
++  const cause =
++    source.cause !== undefined && depth < MAX_DEPTH && !seen.has(source.cause)
++      ? sanitizeError(source.cause, secrets, depth + 1, seen)
++      : undefined;
++
++  let target: any = source instanceof Error ? source : undefined;
++  if (target) {
++    try {
++      target.message = message;
++      if (stack !== undefined) target.stack = stack;
++    } catch {
++      target = undefined;
++    }
++  }
++  if (!target) {
++    target = new Error(message);
++    if (stack !== undefined) target.stack = stack;
++    if (typeof source.name === 'string') target.name = scrubTelegramText(source.name, secrets);
++  }
++
++  if (target === source) {
++    for (const key of Object.getOwnPropertyNames(source)) {
++      if (key === 'message' || key === 'stack' || key === 'name') continue;
++      try {
++        if (DROPPED_KEYS.has(key)) {
++          delete source[key];
++        } else if (key === 'cause') {
++          // handled below
++        } else {
++          source[key] = scrubValue(source[key], secrets, depth + 1, seen);
++        }
++      } catch {
++        // non-configurable property: nothing more can be done in place
++      }
++    }
++  } else if (typeof source.code === 'string') {
++    target.code = scrubTelegramText(source.code, secrets);
++  }
++  if (cause) {
++    try {
++      Object.defineProperty(target, 'cause', {
++        value: cause,
++        enumerable: false,
++        writable: true,
++        configurable: true,
++      });
++    } catch {
++      // ignore
++    }
++  }
++  if (status !== undefined) {
++    target.statusCode = status;
++    target.status = status;
++  }
++  if (retryAfter !== undefined) target.retryAfter = retryAfter;
++  // A minimal response keeps `telegramErrorStatus` working without the URL.
++  if (status !== undefined) {
++    target.response = { statusCode: status, status };
++  }
++  return target as Error;
++}
++
++/**
++ * Return `err` with the bot token removed from its message, stack, nested
++ * `cause` chain and every property, and with the HTTP request/response
++ * objects dropped. The status code and `retry_after` are kept. Class
++ * identity is preserved whenever the error is mutable, so `instanceof`
++ * checks on kernel errors keep working.
++ */
++export function scrubTelegramError(
++  err: unknown,
++  secrets: ReadonlyArray<string | undefined | null> = []
++): Error {
++  return sanitizeError(err, secrets, 0, new WeakSet());
++}
++
++export async function withTelegramScrub<T>(
++  secrets: ReadonlyArray<string | undefined | null>,
++  fn: () => Promise<T>
++): Promise<T> {
++  try {
++    return await fn();
++  } catch (err) {
++    throw scrubTelegramError(err, secrets);
++  }
++}
++
++// ---------------------------------------------------------------------------
++// Customer-managed bots only
++// ---------------------------------------------------------------------------
++
++/**
++ * SmartSocial runs customer-managed bots only. The platform bot
++ * (`TELEGRAM_TOKEN`) would be one shared bot for every workspace: one update
++ * queue, one set of admin rights, every customer's channel reachable with one
++ * credential. Refuse it wherever a token is resolved.
++ */
++export function assertNotPlatformBotToken(token: string): string {
++  const platform = process.env.TELEGRAM_TOKEN;
++  if (token && platform && token === platform) {
++    throw new TelegramSecurityError(
++      'The platform Telegram bot is not available. Connect your own bot created with @BotFather.',
++      'telegram_platform_bot_refused'
++    );
++  }
++  return token;
++}
++
++// ---------------------------------------------------------------------------
++// The bot: fixed host, no redirects, no proxy, bounded, scrubbed
++// ---------------------------------------------------------------------------
++
++// The only Bot API methods the provider uses. Anything else (notably
++// getFileLink / getFileStream / downloadFile, whose results or requests carry
++// the token in the file URL) is not reachable through the wrapper.
++const ALLOWED_BOT_METHODS = new Set([
++  'getChat',
++  'getWebHookInfo',
++  'getUpdates',
++  'deleteWebHook',
++  'getMe',
++  'sendMessage',
++  'sendVideo',
++  'sendPhoto',
++  'sendDocument',
++  'sendMediaGroup',
++  'deleteMessage',
++  'getChatMemberCount',
++  'getChatMember',
++]);
++
++/**
++ * Test-only seam. It is a function argument, never read from the environment,
++ * and `createBot` in the provider never passes it. It also refuses to work
++ * when NODE_ENV is `production`, and it only accepts plain-http loopback.
++ */
++export interface TelegramBotTestSeam {
++  baseApiUrl: string;
++}
++
++function resolveBaseApiUrl(seam?: TelegramBotTestSeam): string {
++  if (!seam || process.env.NODE_ENV === 'production') return TELEGRAM_API_BASE;
++  try {
++    const url = new URL(seam.baseApiUrl);
++    if (
++      url.protocol === 'http:' &&
++      (url.hostname === '127.0.0.1' || url.hostname === 'localhost') &&
++      !url.username &&
++      !url.password
++    ) {
++      return `${url.protocol}//${url.host}`;
++    }
++  } catch {
++    // fall through
++  }
++  return TELEGRAM_API_BASE;
++}
++
++export interface SecureBotOptions {
++  /** Raise the per-request timeout for uploads. */
++  upload?: boolean;
++}
++
++// `node-telegram-bot-api` logs every request (`HTTP request: %j`, URL with the
++// bot token included) through the `debug` package when the namespace is on.
++// That output is not ours to scrub, so a bot is not built while it is on.
++const DEBUG_NAMESPACE = /(^|[\s,])-?(\*|node-telegram-bot-api[^\s,]*)/;
++
++export function createSecureTelegramBot(
++  token: string,
++  options: SecureBotOptions = {},
++  seam?: TelegramBotTestSeam
++): TelegramBot {
++  const debugEnv = process.env.DEBUG || '';
++  if (DEBUG_NAMESPACE.test(debugEnv) && !/(^|[\s,])-node-telegram-bot-api/.test(debugEnv)) {
++    throw new TelegramSecurityError(
++      'DEBUG logging for node-telegram-bot-api would print the bot token. Unset DEBUG to use Telegram.',
++      'telegram_debug_logging'
++    );
++  }
++  const bot = new TelegramBot(token, {
++    polling: false,
++    webHook: false,
++    baseApiUrl: resolveBaseApiUrl(seam),
++    // `filepath: true` (the library default) makes any string argument that
++    // happens to be an existing path on the server's disk be read and
++    // uploaded. Local files are opened by the provider after validation.
++    filepath: false,
++    request: {
++      timeout: options.upload ? TELEGRAM_UPLOAD_TIMEOUT_MS : TELEGRAM_REQUEST_TIMEOUT_MS,
++      followRedirect: false,
++      followAllRedirects: false,
++      // `request` honours HTTP(S)_PROXY / NO_PROXY from the environment. The
++      // token must go to api.telegram.org directly, never to a proxy.
++      proxy: null,
++    },
++  } as any);
++  const secrets = [token];
++
++  return new Proxy(bot, {
++    get(target, prop) {
++      if (typeof prop === 'symbol') {
++        if (prop === inspect.custom) return () => '[TelegramBot]';
++        return undefined;
++      }
++      if (prop === 'toJSON') return () => ({ bot: 'redacted' });
++      if (prop === 'then') return undefined;
++      if (!ALLOWED_BOT_METHODS.has(prop)) {
++        // `token`, `options`, `_buildURL`, `getFileLink`, ... are invisible.
++        return undefined;
++      }
++      const member = (target as any)[prop];
++      if (typeof member !== 'function') return member;
++      return (...args: unknown[]) => {
++        let result: unknown;
++        try {
++          result = member.apply(target, args);
++        } catch (err) {
++          throw scrubTelegramError(err, secrets);
++        }
++        if (result && typeof (result as Promise<unknown>).then === 'function') {
++          return (result as Promise<unknown>).then(undefined, (err: unknown) => {
++            throw scrubTelegramError(err, secrets);
++          });
++        }
++        return result;
++      };
++    },
++    set() {
++      return false;
++    },
++    has(_target, prop) {
++      return typeof prop === 'string' && ALLOWED_BOT_METHODS.has(prop);
++    },
++    ownKeys() {
++      return [];
++    },
++  });
++}
++
++// ---------------------------------------------------------------------------
++// Media
++// ---------------------------------------------------------------------------
++
++function fail(message: string, code = 'telegram_media_refused'): never {
++  throw new TelegramSecurityError(message, code);
++}
++
++/**
++ * Resolve the part of an upload URL below the uploads prefix to a real file
++ * inside `uploadDir`. Everything else is refused: `..`, `.`, empty segments,
++ * absolute paths, backslashes, NUL and other control characters, percent
++ * encodings that decode into any of those (decoded up to three times), a
++ * symlink that points outside the directory, and anything that is not a
++ * regular file.
++ */
++export function resolveLocalUpload(
++  relativePart: string,
++  uploadDir: string
++): { realPath: string; size: number; name: string } {
++  const withoutQuery = relativePart.split(/[?#]/)[0] ?? '';
++  let decoded = withoutQuery;
++  for (let i = 0; i < 3; i++) {
++    let next: string;
++    try {
++      next = decodeURIComponent(decoded);
++    } catch {
++      fail('Telegram media path is not valid');
++    }
++    if (next === decoded) break;
++    decoded = next;
++  }
++  if (decoded.includes('%')) fail('Telegram media path is not valid');
++  if (/[\u0000-\u001f\u007f\\]/.test(decoded)) fail('Telegram media path is not valid');
++  if (!decoded || decoded.startsWith('/') || /^[A-Za-z]:/.test(decoded)) {
++    fail('Telegram media path is not valid');
++  }
++  for (const segment of decoded.split('/')) {
++    if (segment === '' || segment === '.' || segment === '..') {
++      fail('Telegram media path is not valid');
++    }
++  }
++
++  let singleDecoded = withoutQuery;
++  try {
++    singleDecoded = decodeURIComponent(withoutQuery);
++  } catch {
++    fail('Telegram media path is not valid');
++  }
++
++  let root: string;
++  let realPath: string;
++  try {
++    root = fs.realpathSync(uploadDir);
++    realPath = fs.realpathSync(path.resolve(root, singleDecoded));
++  } catch {
++    fail('Telegram media file was not found in the upload directory', 'telegram_media_missing');
++  }
++  const relative = path.relative(root, realPath);
++  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
++    fail('Telegram media path is outside the upload directory');
++  }
++  const stat = fs.statSync(realPath);
++  if (!stat.isFile()) fail('Telegram media path is not a file');
++  return { realPath, size: stat.size, name: path.basename(singleDecoded) };
++}
++
++/** Remote media must be an https URL without credentials. Hosts are checked by the caller with the kernel's SSRF helper. */
++export function assertHttpsMediaUrl(value: string): URL {
++  if (typeof value !== 'string' || !value || value.length > 2048) {
++    fail('Telegram media URL is not valid');
++  }
++  if (/[\u0000-\u0020\u007f\\]/.test(value)) fail('Telegram media URL is not valid');
++  let url: URL;
++  try {
++    url = new URL(value);
++  } catch {
++    fail('Telegram media URL is not valid');
++  }
++  if (url.protocol !== 'https:') fail('Telegram media must be an https URL');
++  if (url.username || url.password) fail('Telegram media URL must not contain credentials');
++  if (!url.hostname) fail('Telegram media URL is not valid');
++  return url;
++}
++
++export function safeMediaFilename(value: string | undefined): string {
++  const base = (value || '').split(/[\\/]/).pop() || '';
++  const cleaned = base.replace(/[\u0000-\u001f\u007f"<>|:*?]/g, '_').slice(0, 120);
++  return cleaned || 'file';
++}
++
++const ENTITIES: Record<string, string> = {
++  '&lt;': '<',
++  '&gt;': '>',
++  '&amp;': '&',
++  '&quot;': '"',
++};
++
++/** Characters Telegram counts after it has parsed the HTML entities. */
++export function telegramVisibleLength(html: string): number {
++  return Array.from(
++    html.replace(/<[^>]*>/g, '').replace(/&(?:lt|gt|amp|quot);/g, (m) => ENTITIES[m])
++  ).length;
++}
+diff --git a/libraries/providers/telegram/src/v1/social.adapter.security.spec.ts b/libraries/providers/telegram/src/v1/social.adapter.security.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/providers/telegram/src/v1/social.adapter.security.spec.ts
+@@ -0,0 +1,611 @@
++import * as fs from 'node:fs';
++import * as os from 'node:os';
++import * as path from 'node:path';
++import { Logger } from '@nestjs/common';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import {
++  clearAllCredentials,
++  setCredentials,
++  setSocialFetchPorts,
++} from '@postmill-ai/provider-kernel';
++import { isSafePublicHttpsUrl as realIsSafePublicHttpsUrl } from '@postmill-ai/nestjs-libraries/dtos/webhooks/webhook.url.validator';
++import { TelegramProvider } from './social.adapter';
++import { TelegramSecurityError } from './security';
++import { getTelegramUpdateReader, resetTelegramUpdateReaders, telegramReaderKey } from './update-reader';
++import { everywhere, FAKE_TOKEN } from './security.fixtures';
++
++const URL_WITH_TOKEN = `https://api.telegram.org/bot${FAKE_TOKEN}/sendMessage`;
++
++// Every shape of failure the library or its HTTP layer can produce, each
++// carrying the token in a different place.
++const hostileErrors = (): unknown[] => {
++  const etelegram: any = new Error(`ETELEGRAM: 400 Bad Request: chat not found (${URL_WITH_TOKEN})`);
++  etelegram.code = 'ETELEGRAM';
++  etelegram.response = {
++    statusCode: 400,
++    body: { ok: false, description: `see ${URL_WITH_TOKEN}` },
++    request: { uri: { href: URL_WITH_TOKEN }, headers: {} },
++  };
++  const efatal: any = new Error(`EFATAL: Error: connect ECONNRESET ${URL_WITH_TOKEN}`);
++  efatal.code = 'EFATAL';
++  efatal.stack = `Error: EFATAL ${URL_WITH_TOKEN}\n    at a (${URL_WITH_TOKEN})`;
++  const requestLib: any = new Error('socket hang up');
++  requestLib.options = { url: URL_WITH_TOKEN, uri: URL_WITH_TOKEN };
++  requestLib.cause = Object.assign(new Error(`cause ${FAKE_TOKEN}`), { code: 'ECONNRESET' });
++  const axiosLike: any = new Error('Request failed with status code 502');
++  axiosLike.config = { url: URL_WITH_TOKEN, headers: {} };
++  axiosLike.request = { path: `/bot${FAKE_TOKEN}/sendMessage`, host: 'api.telegram.org' };
++  axiosLike.response = { status: 502, data: `bad gateway ${URL_WITH_TOKEN}` };
++  const encoded: any = new Error(`x ${encodeURIComponent(FAKE_TOKEN)}`);
++  return [
++    etelegram,
++    efatal,
++    requestLib,
++    axiosLike,
++    encoded,
++    `plain string ${FAKE_TOKEN}`,
++    { message: `plain object ${URL_WITH_TOKEN}`, url: URL_WITH_TOKEN },
++  ];
++};
++
++const loggerSpies = () => {
++  const spies = (['log', 'warn', 'error', 'debug', 'verbose', 'fatal'] as const).map((m) =>
++    vi.spyOn(Logger.prototype, m).mockImplementation(() => undefined)
++  );
++  const consoles = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) =>
++    vi.spyOn(console, m).mockImplementation(() => undefined)
++  );
++  return () =>
++    [...spies, ...consoles]
++      .flatMap((s) => s.mock.calls)
++      .map((args) => args.map((a) => everywhere(a)).join(' '))
++      .join('\n');
++};
++
++const makeProvider = (bot: Record<string, unknown>) => {
++  const provider = new TelegramProvider();
++  (provider as any).createBot = vi.fn(() => bot);
++  return provider;
++};
++
++const info = { client_id: FAKE_TOKEN } as any;
++const post = { id: 'p1', message: 'hello', media: [] } as any;
++
++beforeEach(() => {
++  resetTelegramUpdateReaders();
++  clearAllCredentials();
++  setSocialFetchPorts({
++    isSafePublicHttpsUrl: async () => true,
++    RefreshTokenError: class extends Error {},
++    BadBodyError: class extends Error {
++      constructor(public identifier: string, public json: string, public body: unknown, message = '', public status?: number) {
++        super(message);
++        this.name = 'BadBodyError';
++      }
++    },
++  } as any);
++});
++afterEach(() => {
++  vi.restoreAllMocks();
++  vi.useRealTimers();
++});
++
++describe('the bot token never leaves the provider in an error, a log line or a return value', () => {
++  // [name, call]. Each call makes the (mocked) bot reject with the hostile
++  // error and returns whatever the provider throws or returns.
++  type Call = (p: TelegramProvider) => Promise<unknown>;
++  const calls: Array<[string, string[], Call]> = [
++    ['post', ['sendMessage'], (p) => p.post('c', '-1001', [post], {} as any, info)],
++    ['comment', ['sendMessage'], (p) => p.comment('c', '5', undefined, '-1001', [post], {} as any, info)],
++    [
++      'replyToComment',
++      ['sendMessage'],
++      (p) => p.replyToComment('c', '-1001', '5', '6', 'hi', { internalId: 'i', name: 'n' } as any, info),
++    ],
++    ['deletePost', ['deleteMessage'], (p) => p.deletePost('c', '-1001', { id: 'x', releaseId: '5' } as any, {} as any, info)],
++    ['fetchComments', ['getUpdates'], (p) => p.fetchComments('c', '-1001', '5', undefined, {} as any, info)],
++    ['fetchCommentUpdates', ['getUpdates'], (p) => p.fetchCommentUpdates('c', '-1001', {} as any, undefined, info)],
++    ['analytics', ['getChatMemberCount'], (p) => p.analytics('c', '-1001', 0, info)],
++    ['authenticate', ['getChat'], (p) => p.authenticate({ code: '-1001', codeVerifier: '' }, info)],
++    ['getBotMe', ['getMe'], async (p) => {
++      setCredentials('org-1', 'telegram', { clientId: FAKE_TOKEN });
++      return p.getBotMe('org-1');
++    }],
++    ['getBotId', ['getUpdates'], (p) => p.getBotId({ word: 'ab12' }, { organizationId: 'o' } as any, info)],
++    ['botIsAdmin', ['getChatMember'], async (p) => {
++      setCredentials('org-1', 'telegram', { clientId: FAKE_TOKEN });
++      return p.botIsAdmin(-1001, 7, 'org-1');
++    }],
++  ];
++
++  for (const [name, methods, call] of calls) {
++    it(`${name}: every hostile error shape is scrubbed (message, stack, cause, properties, logs, return value)`, async () => {
++      const dumpLogs = loggerSpies();
++      for (const hostile of hostileErrors()) {
++        resetTelegramUpdateReaders();
++        const bot: Record<string, unknown> = {};
++        for (const m of methods) bot[m] = vi.fn(async () => { throw hostile; });
++        // fetch paths that probe more than one method
++        bot.getWebHookInfo = vi.fn(async () => { throw hostile; });
++        bot.deleteWebHook = vi.fn(async () => { throw hostile; });
++        const provider = makeProvider(bot);
++        let outcome: unknown;
++        try {
++          outcome = await call(provider);
++        } catch (err) {
++          outcome = err;
++        }
++        expect(everywhere(outcome)).not.toContain(FAKE_TOKEN);
++        expect(everywhere(outcome)).not.toContain('AAFAKEFAKE');
++      }
++      const logged = dumpLogs();
++      expect(logged).not.toContain(FAKE_TOKEN);
++      expect(logged).not.toContain('AAFAKEFAKE');
++    });
++  }
++
++  it('a 429 and a 5xx from the library keep their meaning after the scrub (retry_after, status)', async () => {
++    const provider = makeProvider({
++      sendMessage: vi.fn(async () => {
++        const e: any = new Error(`ETELEGRAM: 429 Too Many Requests: retry after 9 ${URL_WITH_TOKEN}`);
++        e.response = { statusCode: 429, body: { parameters: { retry_after: 9 } }, request: { uri: { href: URL_WITH_TOKEN } } };
++        throw e;
++      }),
++    });
++    const err: any = await provider
++      .replyToComment('c', '-1001', '5', '6', 'hi', { internalId: 'i', name: 'n' } as any, info)
++      .catch((e) => e);
++    expect(err.constructor.name).toBe('SocialRateLimitError');
++    expect(everywhere(err)).not.toContain('AAFAKEFAKE');
++  });
++
++  it('getBotId, getBotMe and the connect token argument: the token is used, never returned', async () => {
++    const provider = makeProvider({
++      getUpdates: vi.fn(async () => [
++        { update_id: 1, channel_post: { message_id: 1, text: '/connect ab12', chat: { id: -100, type: 'channel' } } },
++      ]),
++      getMe: vi.fn(async () => ({ id: 1, username: 'b', first_name: 'B' })),
++    });
++    setCredentials('org-1', 'telegram', { clientId: FAKE_TOKEN });
++    const results = [
++      await provider.getBotId({ word: 'ab12' }, { organizationId: 'org-1' } as any, info),
++      await provider.getBotMe('org-1'),
++    ];
++    expect(everywhere(results)).not.toContain('AAFAKEFAKE');
++    expect(results[0]).toEqual({ chatId: -100 });
++  });
++});
++
++describe('a Telegram channel never stores a token-bearing picture', () => {
++  it('authenticate does not call getFileLink and returns an empty picture', async () => {
++    const getFileLink = vi.fn(async () => `https://api.telegram.org/file/bot${FAKE_TOKEN}/photos/f.jpg`);
++    const provider = makeProvider({
++      getChat: vi.fn(async () => ({ id: -1001, title: 'T', username: 'u', photo: { big_file_id: 'BIG' } })),
++      getFileLink,
++    });
++    const result: any = await provider.authenticate({ code: '-1001', codeVerifier: '' }, info);
++    expect(getFileLink).not.toHaveBeenCalled();
++    expect(result.picture).toBe('');
++    expect(everywhere(result)).not.toContain('AAFAKEFAKE');
++  });
++});
++
++describe('customer-managed bots only', () => {
++  const saved = process.env.TELEGRAM_TOKEN;
++  beforeEach(() => {
++    process.env.TELEGRAM_TOKEN = FAKE_TOKEN;
++  });
++  afterEach(() => {
++    if (saved === undefined) delete process.env.TELEGRAM_TOKEN;
++    else process.env.TELEGRAM_TOKEN = saved;
++  });
++
++  const spyBot = () => {
++    const bot: Record<string, any> = {
++      sendMessage: vi.fn(async () => ({ message_id: 1 })),
++      getUpdates: vi.fn(async () => []),
++      getMe: vi.fn(async () => ({ id: 1 })),
++      getChat: vi.fn(async () => ({ id: 1 })),
++      getChatMember: vi.fn(async () => ({ status: 'member' })),
++      deleteMessage: vi.fn(async () => true),
++      getChatMemberCount: vi.fn(async () => 1),
++    };
++    return bot;
++  };
++
++  it('ignores the env-app credential shape (token, empty client_id): no usable token is resolved', async () => {
++    const bot = spyBot();
++    const provider = new TelegramProvider() as any;
++    // The real bot rejects an empty token before any request.
++    expect(provider.botToken({ client_id: '', token: FAKE_TOKEN })).toBe('');
++    void bot;
++  });
++
++  it('refuses a token equal to TELEGRAM_TOKEN on every method, before any Telegram call', async () => {
++    const bot = spyBot();
++    const provider = makeProvider(bot);
++    setCredentials('org-1', 'telegram', { clientId: FAKE_TOKEN });
++    const platform = { client_id: FAKE_TOKEN } as any;
++    const attempts: Array<() => Promise<unknown>> = [
++      () => provider.post('c', '-1001', [post], {} as any, platform),
++      () => provider.comment('c', '5', undefined, '-1001', [post], {} as any, platform),
++      () => provider.replyToComment('c', '-1001', '5', '6', 'hi', { internalId: 'i' } as any, platform),
++      () => provider.deletePost('c', '-1001', { id: 'x', releaseId: '5' } as any, {} as any, platform),
++      () => provider.fetchComments('c', '-1001', '5', undefined, {} as any, platform),
++      () => provider.fetchCommentUpdates('c', '-1001', {} as any, undefined, platform),
++      () => provider.authenticate({ code: '-1001', codeVerifier: '' }, platform),
++      () => provider.getBotMe('org-1'),
++      () => provider.botIsAdmin(-1001, 7, 'org-1'),
++      () => provider.getBotId({ word: 'ab12' }, { organizationId: 'org-1' } as any, platform),
++      // the connect route warms the org cache with the env token, then polls
++      () => provider.getBotId({ word: 'ab12' }, { organizationId: 'org-1' } as any, undefined),
++    ];
++    for (const attempt of attempts) {
++      const err: any = await attempt().catch((e) => e);
++      expect(err).toBeInstanceOf(TelegramSecurityError);
++      expect(err.securityCode).toBe('telegram_platform_bot_refused');
++      expect(everywhere(err)).not.toContain('AAFAKEFAKE');
++    }
++    for (const fn of Object.values(bot)) expect(fn).not.toHaveBeenCalled();
++  });
++
++  it('analytics refuses it too (and still returns [] without logging the token)', async () => {
++    const bot = spyBot();
++    const provider = makeProvider(bot);
++    const dump = loggerSpies();
++    await expect(provider.analytics('c', '-1001', 0, { client_id: FAKE_TOKEN } as any)).resolves.toEqual([]);
++    expect(bot.getChatMemberCount).not.toHaveBeenCalled();
++    expect(dump()).not.toContain('AAFAKEFAKE');
++  });
++
++  it("a customer's own token still works while TELEGRAM_TOKEN is set", async () => {
++    const bot = spyBot();
++    const provider = makeProvider(bot);
++    const result = await provider.post('c', '-1001', [post], {} as any, { client_id: '555:AAcustomerOwnBot' } as any);
++    expect(result[0].postId).toBe('1');
++  });
++});
++
++describe('media: hostile inputs are refused before any request', () => {
++  let dir: string;
++  let outside: string;
++  const saved = {
++    FRONTEND_URL: process.env.FRONTEND_URL,
++    UPLOAD_DIRECTORY: process.env.UPLOAD_DIRECTORY,
++    STORAGE_PROVIDER: process.env.STORAGE_PROVIDER,
++  };
++
++  beforeEach(() => {
++    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'tg-media-'));
++    dir = path.join(base, 'uploads');
++    outside = path.join(base, 'outside');
++    fs.mkdirSync(path.join(dir, 'o'), { recursive: true });
++    fs.mkdirSync(outside);
++    fs.writeFileSync(path.join(dir, 'o/pic.jpg'), 'x');
++    fs.writeFileSync(path.join(dir, 'o/clip.mp4'), 'x');
++    fs.writeFileSync(path.join(dir, 'o/doc.pdf'), 'x');
++    fs.writeFileSync(path.join(outside, 'secret.txt'), 'secret');
++    fs.symlinkSync(path.join(outside, 'secret.txt'), path.join(dir, 'o/link.jpg'));
++    process.env.FRONTEND_URL = 'https://app.example.com';
++    process.env.UPLOAD_DIRECTORY = dir;
++    process.env.STORAGE_PROVIDER = 'local';
++    setSocialFetchPorts({ isSafePublicHttpsUrl: realIsSafePublicHttpsUrl } as any);
++  });
++  afterEach(() => {
++    for (const [k, v] of Object.entries(saved)) {
++      if (v === undefined) delete (process.env as any)[k];
++      else (process.env as any)[k] = v;
++    }
++    fs.rmSync(path.dirname(dir), { recursive: true, force: true });
++  });
++
++  const send = async (media: Array<{ path: string }>, message = 'hi') => {
++    const bot = {
++      sendMessage: vi.fn(async () => ({ message_id: 1 })),
++      sendPhoto: vi.fn(async () => ({ message_id: 2 })),
++      sendVideo: vi.fn(async () => ({ message_id: 3 })),
++      sendDocument: vi.fn(async () => ({ message_id: 4 })),
++      sendMediaGroup: vi.fn(async () => media.map((_, i) => ({ message_id: 10 + i }))),
++    };
++    const provider = makeProvider(bot);
++    const outcome = await provider
++      .post('c', '-1001', [{ id: 'p', message, media: media.map((m, i) => ({ id: `m${i}`, ...m })) } as any], {} as any, info)
++      .catch((e) => e);
++    return { bot, outcome };
++  };
++  const nothingSent = (bot: Record<string, any>) => {
++    for (const fn of Object.values(bot)) expect(fn).not.toHaveBeenCalled();
++  };
++
++  it.each([
++    ['dot-dot', 'https://app.example.com/uploads/../../etc/passwd'],
++    ['encoded dot-dot', 'https://app.example.com/uploads/%2e%2e/%2e%2e/etc/passwd'],
++    ['double encoded', 'https://app.example.com/uploads/%252e%252e/etc/passwd'],
++    ['encoded slash', 'https://app.example.com/uploads/..%2f..%2fetc%2fpasswd'],
++    ['backslash', 'https://app.example.com/uploads/..\\..\\etc\\passwd'],
++    ['NUL', 'https://app.example.com/uploads/o/pic.jpg%00.txt'],
++    ['absolute', 'https://app.example.com/uploads//etc/passwd'],
++    ['relative prefix dot-dot', '/uploads/../../etc/passwd'],
++    ['relative prefix encoded', '/uploads/%2e%2e/%2e%2e/etc/passwd'],
++    ['symlink out of the directory', 'https://app.example.com/uploads/o/link.jpg'],
++    ['directory', 'https://app.example.com/uploads/o'],
++    ['missing file', 'https://app.example.com/uploads/o/nope.jpg'],
++  ])('local upload: %s', async (_n, p) => {
++    const { bot, outcome } = await send([{ path: p }]);
++    expect(outcome).toBeInstanceOf(TelegramSecurityError);
++    nothingSent(bot);
++  });
++
++  it.each([
++    ['plain http', 'http://cdn.example.com/a.jpg'],
++    ['file scheme', 'file:///etc/passwd'],
++    ['ftp', 'ftp://cdn.example.com/a.jpg'],
++    ['data url', 'data:image/png;base64,AAAA'],
++    ['absolute server path', '/etc/passwd'],
++    ['relative path', 'uploads/o/pic.jpg'],
++    ['credentials in the URL', 'https://user:pw@cdn.example.com/a.jpg'],
++    ['empty', ''],
++  ])('remote media: %s', async (_n, p) => {
++    const { bot, outcome } = await send([{ path: p }]);
++    expect(outcome).toBeInstanceOf(TelegramSecurityError);
++    nothingSent(bot);
++  });
++
++  it.each([
++    ['loopback', 'https://127.0.0.1/a.jpg'],
++    ['localhost', 'https://localhost/a.jpg'],
++    ['metadata', 'https://169.254.169.254/latest/meta-data/'],
++    ['private 10/8', 'https://10.0.0.5/a.jpg'],
++    ['private 192.168', 'https://192.168.1.10/a.jpg'],
++    ['ipv6 loopback', 'https://[::1]/a.jpg'],
++    ['ipv6 unique local', 'https://[fd00::1]/a.jpg'],
++    ['ipv4-mapped ipv6 loopback', 'https://[::ffff:7f00:1]/a.jpg'],
++  ])('remote media on a non-public host (kernel SSRF helper): %s', async (_n, p) => {
++    const { bot, outcome } = await send([{ path: p }]);
++    expect(outcome).toBeInstanceOf(TelegramSecurityError);
++    expect((outcome as any).securityCode).toBe('telegram_media_not_public');
++    nothingSent(bot);
++  });
++
++  it('without UPLOAD_DIRECTORY (remote storage) a /uploads path is not a URL and is refused', async () => {
++    delete process.env.UPLOAD_DIRECTORY;
++    const { bot, outcome } = await send([{ path: '/uploads/o/pic.jpg' }]);
++    expect(outcome).toBeInstanceOf(TelegramSecurityError);
++    nothingSent(bot);
++  });
++
++  it('an https URL on a public host still goes through untouched, typed by extension', async () => {
++    setSocialFetchPorts({ isSafePublicHttpsUrl: async () => true } as any);
++    const { bot } = await send([{ path: 'https://cdn.example.com/a/clip.mp4?x=1' }]);
++    expect(bot.sendVideo).toHaveBeenCalledTimes(1);
++    expect((bot.sendVideo.mock.calls[0] as any[])[1]).toBe('https://cdn.example.com/a/clip.mp4?x=1');
++    const doc = await send([{ path: 'https://cdn.example.com/a/doc.pdf' }]);
++    expect(doc.bot.sendDocument).toHaveBeenCalledTimes(1);
++  });
++
++  it('local photo, video and document keep their types and upload from streams', async () => {
++    for (const [file, method] of [
++      ['pic.jpg', 'sendPhoto'],
++      ['clip.mp4', 'sendVideo'],
++      ['doc.pdf', 'sendDocument'],
++    ] as const) {
++      const { bot } = await send([{ path: `https://app.example.com/uploads/o/${file}` }]);
++      const fn = (bot as any)[method] as ReturnType<typeof vi.fn>;
++      expect(fn).toHaveBeenCalledTimes(1);
++      const stream = (fn.mock.calls[0] as any[])[1];
++      expect(typeof stream).toBe('object');
++      expect(stream.path).toBe(fs.realpathSync(path.join(dir, 'o', file)));
++      await new Promise((r) => stream.once('open', r));
++      stream.destroy();
++    }
++  });
++
++  it('size caps: a local photo over 10 MB and any local file over 50 MB are refused', async () => {
++    fs.writeFileSync(path.join(dir, 'o/big.jpg'), '');
++    fs.truncateSync(path.join(dir, 'o/big.jpg'), 10 * 1024 * 1024 + 1);
++    fs.writeFileSync(path.join(dir, 'o/big.mp4'), '');
++    fs.truncateSync(path.join(dir, 'o/big.mp4'), 50 * 1024 * 1024 + 1);
++    fs.writeFileSync(path.join(dir, 'o/ok.jpg'), '');
++    fs.truncateSync(path.join(dir, 'o/ok.jpg'), 10 * 1024 * 1024);
++    for (const file of ['big.jpg', 'big.mp4']) {
++      const { bot, outcome } = await send([{ path: `https://app.example.com/uploads/o/${file}` }]);
++      expect((outcome as any).securityCode).toBe('telegram_media_too_large');
++      nothingSent(bot);
++    }
++    const ok = await send([{ path: 'https://app.example.com/uploads/o/ok.jpg' }]);
++    expect(ok.bot.sendPhoto).toHaveBeenCalledTimes(1);
++    const stream = (ok.bot.sendPhoto.mock.calls[0] as any[])[1];
++    await new Promise((r) => stream.once('open', r));
++    stream.destroy();
++  });
++
++  it('count: 10 items go out as one album, 11 are refused before anything is sent', async () => {
++    setSocialFetchPorts({ isSafePublicHttpsUrl: async () => true } as any);
++    const items = (n: number) => Array.from({ length: n }, (_, i) => ({ path: `https://cdn.example.com/${i}.jpg` }));
++    const ten = await send(items(10));
++    expect(ten.bot.sendMediaGroup).toHaveBeenCalledTimes(1);
++    expect(((ten.bot.sendMediaGroup.mock.calls[0] as any[])[1] as any[]).length).toBe(10);
++    const eleven = await send(items(11));
++    expect((eleven.outcome as any).securityCode).toBe('telegram_too_many_media');
++    nothingSent(eleven.bot);
++  });
++
++  it('a document cannot be mixed with photos or videos in one album', async () => {
++    setSocialFetchPorts({ isSafePublicHttpsUrl: async () => true } as any);
++    const { bot, outcome } = await send([
++      { path: 'https://cdn.example.com/a.jpg' },
++      { path: 'https://cdn.example.com/b.pdf' },
++    ]);
++    expect((outcome as any).securityCode).toBe('telegram_mixed_album');
++    nothingSent(bot);
++  });
++
++  it('text and caption limits count visible characters and are enforced before sending', async () => {
++    setSocialFetchPorts({ isSafePublicHttpsUrl: async () => true } as any);
++    const t4096 = await send([], 'a'.repeat(4096));
++    expect(t4096.bot.sendMessage).toHaveBeenCalledTimes(1);
++    const t4097 = await send([], 'a'.repeat(4097));
++    expect((t4097.outcome as any).securityCode).toBe('telegram_text_too_long');
++    nothingSent(t4097.bot);
++
++    const media = [{ path: 'https://cdn.example.com/a.jpg' }];
++    const c1024 = await send(media, 'a'.repeat(1024));
++    expect(c1024.bot.sendPhoto).toHaveBeenCalledTimes(1);
++    const c1025 = await send(media, 'a'.repeat(1025));
++    expect((c1025.outcome as any).securityCode).toBe('telegram_text_too_long');
++    nothingSent(c1025.bot);
++    // tags are not counted
++    const tagged = await send(media, `<strong>${'a'.repeat(1024)}</strong>`);
++    expect(tagged.bot.sendPhoto).toHaveBeenCalledTimes(1);
++  });
++
++  it('file names sent to Telegram are cleaned', async () => {
++    setSocialFetchPorts({ isSafePublicHttpsUrl: async () => true } as any);
++    const { bot } = await send([{ path: 'https://cdn.example.com/a/b%0A"c.jpg' }]);
++    const options = (bot.sendPhoto.mock.calls[0] as any[])[3];
++    expect(options.filename).not.toMatch(/["\n\r\u0000]/);
++  });
++});
++
++describe('comment, reply and delete: the target id must be a real message id', () => {
++  it('a reply target that is not an integer would have become a new top-level message: it is refused', async () => {
++    const bot = { sendMessage: vi.fn(async () => ({ message_id: 1 })) };
++    const provider = makeProvider(bot);
++    for (const bad of ['abc', '', '0', '-5', '1.5']) {
++      const err = await provider
++        .comment('c', bad, undefined, '-1001', [post], {} as any, info)
++        .catch((e) => e);
++      expect(err).toBeInstanceOf(TelegramSecurityError);
++      const reply = await provider
++        .replyToComment('c', '-1001', '5', bad, 'hi', { internalId: 'i' } as any, info)
++        .catch((e) => e);
++      expect(reply).toBeInstanceOf(TelegramSecurityError);
++    }
++    expect(bot.sendMessage).not.toHaveBeenCalled();
++  });
++
++  it('delete refuses a release id that is not an integer before calling Telegram', async () => {
++    const bot = { deleteMessage: vi.fn(async () => true) };
++    const provider = makeProvider(bot);
++    for (const bad of ['abc', '12,abc', '-1', '0']) {
++      await expect(
++        provider.deletePost('c', '-1001', { id: 'x', releaseId: bad } as any, {} as any, info)
++      ).rejects.toBeInstanceOf(TelegramSecurityError);
++    }
++    expect(bot.deleteMessage).not.toHaveBeenCalled();
++  });
++});
++
++describe('connect polling handshake', () => {
++  const channelConnect = (word = 'ab12', updateId = 100) => ({
++    update_id: updateId,
++    channel_post: { message_id: 7, text: `/connect ${word}`, chat: { id: -1001234567890, type: 'channel' } },
++  });
++
++  it('never writes to a chat and never schedules work', async () => {
++    vi.useFakeTimers();
++    const bot = {
++      getUpdates: vi.fn(async () => [channelConnect()]),
++      sendMessage: vi.fn(),
++      deleteMessage: vi.fn(),
++      getMe: vi.fn(),
++      getChatMember: vi.fn(),
++    };
++    const provider = makeProvider(bot);
++    await expect(provider.getBotId({ word: 'ab12' }, { organizationId: 'o' } as any, info)).resolves.toEqual({
++      chatId: -1001234567890,
++    });
++    expect(bot.sendMessage).not.toHaveBeenCalled();
++    expect(bot.deleteMessage).not.toHaveBeenCalled();
++    expect(bot.getMe).not.toHaveBeenCalled();
++    expect(bot.getChatMember).not.toHaveBeenCalled();
++    expect(vi.getTimerCount()).toBe(0);
++  });
++
++  it.each(['', 'a b', 'ab12;drop', '../x', 'x'.repeat(65), 'é', '\n'])('refuses the connect word %j from the browser', async (word) => {
++    const bot = { getUpdates: vi.fn(async () => []) };
++    const provider = makeProvider(bot);
++    await expect(provider.getBotId({ word }, { organizationId: 'o' } as any, info)).rejects.toBeInstanceOf(TelegramSecurityError);
++    expect(bot.getUpdates).not.toHaveBeenCalled();
++  });
++
++  it('is bounded: a long backlog is read in at most 5 pages and within a wall-clock budget', async () => {
++    vi.useFakeTimers();
++    const page = (n: number) =>
++      Array.from({ length: 100 }, (_, i) => ({ update_id: n * 100 + i, message: { message_id: i, text: 'chatter', chat: { id: -1, type: 'group' } } }));
++    let n = 0;
++    const getUpdates = vi.fn(async () => {
++      n += 1;
++      return page(n);
++    });
++    const provider = makeProvider({ getUpdates });
++    await provider.getBotId({ word: 'ab12' }, { organizationId: 'o' } as any, info);
++    expect(getUpdates.mock.calls.length).toBeLessThanOrEqual(5);
++
++    resetTelegramUpdateReaders();
++    n = 0;
++    const slow = vi.fn(async () => {
++      vi.setSystemTime(Date.now() + 30_000); // each page "takes" 30 s
++      n += 1;
++      return page(n);
++    });
++    await makeProvider({ getUpdates: slow }).getBotId({ word: 'ab12' }, { organizationId: 'o' } as any, info);
++    expect(slow.mock.calls.length).toBe(2);
++  });
++
++  it('logs no chat content: neither the text nor the title of a message reaches a log', async () => {
++    const dump = loggerSpies();
++    const bot = {
++      getUpdates: vi.fn(async () => [
++        { update_id: 1, message: { message_id: 5, text: 'PRIVATE CUSTOMER TEXT', chat: { id: -1, type: 'group', title: 'PRIVATE TITLE' }, from: { id: 9, first_name: 'Eve' }, reply_to_message: { message_id: 4 } } },
++        channelConnect(),
++      ]),
++    };
++    await makeProvider(bot).getBotId({ word: 'ab12' }, { organizationId: 'o' } as any, info);
++    await makeProvider(bot).fetchCommentUpdates('c', '-1', {} as any, undefined, info);
++    const logged = dump();
++    expect(logged).not.toContain('PRIVATE CUSTOMER TEXT');
++    expect(logged).not.toContain('PRIVATE TITLE');
++    expect(logged).not.toContain('Eve');
++  });
++
++  it('cross-org isolation: another org never reads this bot, its queue, or its credential', async () => {
++    const tokenA = '111111111:AAorgAorgAorgAorgAorgAorgAorgAorg0';
++    const tokenB = '222222222:AAorgBorgBorgBorgBorgBorgBorgBorg0';
++    setCredentials('org-a', 'telegram', { clientId: tokenA });
++    const seen: string[] = [];
++    const provider = new TelegramProvider();
++    (provider as any).createBot = vi.fn((token: string) => {
++      seen.push(token);
++      return {
++        getUpdates: vi.fn(async () => (token === tokenA ? [channelConnect('wordA', 1)] : [])),
++        getMe: vi.fn(async () => ({ id: 1, username: token === tokenA ? 'bot_a' : 'bot_b' })),
++      };
++    });
++    // org B has no credential cached: it must not fall back to org A's.
++    expect((provider as any).resolveBotToken('org-b')).toBe('');
++    expect((provider as any).resolveBotToken('org-a')).toBe(tokenA);
++    expect((provider as any).resolveBotToken('')).toBe('');
++    expect((provider as any).resolveBotToken(undefined)).toBe('');
++    await expect(provider.getBotMe('org-b')).resolves.toEqual({ username: 'bot_b', first_name: undefined });
++    expect(seen).toEqual(['']); // built with an empty token, never with A's
++
++    // Different bots never share a reader or a queue.
++    expect(getTelegramUpdateReader(tokenA)).not.toBe(getTelegramUpdateReader(tokenB));
++    expect(getTelegramUpdateReader(tokenA)).toBe(getTelegramUpdateReader(tokenA));
++    const a = await provider.getBotId({ word: 'wordA' }, { organizationId: 'org-a' } as any, { client_id: tokenA } as any);
++    const b = await provider.getBotId({ word: 'wordA' }, { organizationId: 'org-b' } as any, { client_id: tokenB } as any);
++    expect(a).toEqual({ chatId: -1001234567890 });
++    expect(b).toEqual({});
++  });
++
++  it('readers are keyed by a hash of the token and the table is bounded', () => {
++    const first = getTelegramUpdateReader(FAKE_TOKEN);
++    for (let i = 0; i < 600; i++) getTelegramUpdateReader(`${i}:AAtoken${i}`);
++    // the least recently used reader was evicted; a fresh one replaces it
++    expect(getTelegramUpdateReader(FAKE_TOKEN)).not.toBe(first);
++    expect(getTelegramUpdateReader('')).toBe(getTelegramUpdateReader(''));
++    expect(telegramReaderKey(FAKE_TOKEN)).toMatch(/^[0-9a-f]{64}$/);
++    expect(telegramReaderKey(FAKE_TOKEN)).not.toContain('AAFAKE');
++  });
++});
+diff --git a/libraries/providers/telegram/src/v1/social.adapter.spec.ts b/libraries/providers/telegram/src/v1/social.adapter.spec.ts
+--- a/libraries/providers/telegram/src/v1/social.adapter.spec.ts
++++ b/libraries/providers/telegram/src/v1/social.adapter.spec.ts
+@@ -1,3 +1,6 @@
++import * as fs from 'node:fs';
++import * as os from 'node:os';
++import * as path from 'node:path';
+ import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+ import {
+   setSocialFetchPorts,
+@@ -6,11 +9,14 @@ import {
+ } from '@postmill-ai/provider-kernel';
+ import { clearAllCredentials, setCredentials } from '@postmill-ai/provider-kernel';
+ import { TelegramProvider } from './social.adapter';
++import { TelegramSecurityError } from './security';
+ import { resetTelegramUpdateReaders } from './update-reader';
+ 
+ beforeEach(() => {
+   resetTelegramUpdateReaders();
+   clearAllCredentials();
++  // SmartSocial (0020): remote media is checked with the kernel SSRF helper.
++  setSocialFetchPorts({ isSafePublicHttpsUrl: async () => true } as any);
+ });
+ 
+ afterEach(() => {
+@@ -87,10 +93,9 @@ describe('TelegramProvider.getBotId', () => {
+     // No chatId — the connect must not complete against a private DM, and the
+     // response carries no cursor any more.
+     expect(result).toEqual({});
+-    expect(sendMessage).toHaveBeenCalledWith(
+-      8861130977,
+-      expect.stringContaining('in your channel or group')
+-    );
++    // SmartSocial (0020): connecting never writes to a chat, not even to
++    // explain a misfire.
++    expect(sendMessage).not.toHaveBeenCalled();
+   });
+ 
+   it('channel_post match returns the chat id', async () => {
+@@ -191,46 +196,45 @@ describe('TelegramProvider.getBotId', () => {
+     expect(deleteWebHook).not.toHaveBeenCalled();
+     expect(getUpdates).toHaveBeenCalledTimes(1);
+   });
+-  it('does not fail the connect when the non-admin notice cannot be sent', async () => {
+-    const provider = makeProvider({
+-      getUpdates: vi.fn(async () => [
+-        {
+-          update_id: 100,
+-          channel_post: {
+-            message_id: 7,
+-            text: '/connect ab12',
+-            chat: { id: -1001234567890, type: 'channel' },
++  it('never sends, deletes or looks up the bot in the chat while connecting (admin or not)', async () => {
++    for (const status of ['administrator', 'member']) {
++      resetTelegramUpdateReaders();
++      const sendMessage = vi.fn(async () => ({ message_id: 8 }));
++      const deleteMessage = vi.fn(async () => true);
++      const getMe = vi.fn(async () => ({ id: 42 }));
++      const getChatMember = vi.fn(async () => ({
++        status,
++        can_delete_messages: true,
++      }));
++      const provider = makeProvider({
++        getUpdates: vi.fn(async () => [
++          {
++            update_id: 100,
++            channel_post: {
++              message_id: 7,
++              text: '/connect ab12',
++              chat: { id: -1001234567890, type: 'channel' },
++            },
+           },
+-        },
+-      ]),
+-      getMe: vi.fn(async () => ({ id: 42 })),
+-      getChatMember: vi.fn(async () => ({ status: 'member' })),
+-      sendMessage: vi.fn(async () => {
+-        throw new Error('ETELEGRAM: 400 Bad Request: chat not found');
+-      }),
+-    });
+-    const warn = vi
+-      .spyOn((provider as any).logger, 'warn')
+-      .mockImplementation(() => undefined);
++        ]),
++        getMe,
++        getChatMember,
++        deleteMessage,
++        sendMessage,
++      });
+ 
+-    await expect(provider.getBotId({ word: 'ab12' })).resolves.toEqual({
+-      chatId: -1001234567890,
+-    });
+-    // The send must be awaited and caught, not left floating.
+-    expect(warn).toHaveBeenCalledWith(
+-      expect.stringContaining('connect notice could not be sent')
+-    );
++      await expect(provider.getBotId({ word: 'ab12' })).resolves.toEqual({
++        chatId: -1001234567890,
++      });
++      expect(sendMessage).not.toHaveBeenCalled();
++      expect(deleteMessage).not.toHaveBeenCalled();
++      expect(getMe).not.toHaveBeenCalled();
++      expect(getChatMember).not.toHaveBeenCalled();
++    }
+   });
+ 
+-  it('catches a rejected delayed delete instead of leaking an unhandled rejection', async () => {
++  it('schedules no delayed work after a connect (no timer is left behind)', async () => {
+     vi.useFakeTimers();
+-    const chatId = -1001234567890;
+-    const deleteMessage = vi
+-      .fn()
+-      .mockResolvedValueOnce(true)
+-      .mockRejectedValueOnce(
+-        new Error('ETELEGRAM: 400 Bad Request: message to delete not found')
+-      );
+     const provider = makeProvider({
+       getUpdates: vi.fn(async () => [
+         {
+@@ -238,42 +242,15 @@ describe('TelegramProvider.getBotId', () => {
+           channel_post: {
+             message_id: 7,
+             text: '/connect ab12',
+-            chat: { id: chatId, type: 'channel' },
++            chat: { id: -1001234567890, type: 'channel' },
+           },
+         },
+       ]),
+-      getMe: vi.fn(async () => ({ id: 42 })),
+-      getChatMember: vi.fn(async () => ({
+-        status: 'administrator',
+-        can_delete_messages: true,
+-      })),
+-      deleteMessage,
+-      sendMessage: vi.fn(async () => ({ message_id: 8 })),
+     });
+-    const warn = vi
+-      .spyOn((provider as any).logger, 'warn')
+-      .mockImplementation(() => undefined);
+-
+-    // The real failure mode is the process-wide unhandledRejection event; a
+-    // rejection escaping the timer callback would be reported here.
+-    const unhandled: unknown[] = [];
+-    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+-    process.on('unhandledRejection', onUnhandled);
+-    try {
+-      await expect(provider.getBotId({ word: 'ab12' })).resolves.toEqual({
+-        chatId,
+-      });
+-
+-      await vi.advanceTimersByTimeAsync(10000);
+-
+-      expect(deleteMessage).toHaveBeenLastCalledWith(chatId, 8);
+-      expect(warn).toHaveBeenCalledWith(
+-        expect.stringContaining('connect message could not be deleted')
+-      );
+-      expect(unhandled).toEqual([]);
+-    } finally {
+-      process.off('unhandledRejection', onUnhandled);
+-    }
++    await expect(provider.getBotId({ word: 'ab12' })).resolves.toEqual({
++      chatId: -1001234567890,
++    });
++    expect(vi.getTimerCount()).toBe(0);
+   });
+ });
+ 
+@@ -575,26 +552,34 @@ describe('TelegramProvider shared per-bot update reader', () => {
+ 
+   it('releases a connect command when the handler throws so the next poll retries', async () => {
+     const bot = makeBot([connectUpdate]);
+-    (bot.getMe as any).mockRejectedValueOnce(new Error('telegram down'));
+     const provider = makeProvider(bot);
++    // SmartSocial (0020): the connect handler no longer calls Telegram, so the
++    // failure that must release the command is the cursor persist step.
++    const persistReplies = vi
++      .fn()
++      .mockRejectedValueOnce(new Error('telegram down'))
++      .mockResolvedValue(undefined);
+ 
+     await expect(
+-      provider.getBotId({ word: 'ab12' }, integration)
++      provider.getBotId({ word: 'ab12' }, integration, undefined, { persistReplies })
+     ).rejects.toThrow('telegram down');
+ 
+     await expect(
+-      provider.getBotId({ word: 'ab12' }, integration)
++      provider.getBotId({ word: 'ab12' }, integration, undefined, { persistReplies })
+     ).resolves.toEqual({ chatId: -1001234567890 });
+   });
+ 
+   it('retries a released /connect even after the unclaimed-command cap elapses', async () => {
+     vi.useFakeTimers();
+     const bot = makeBot([connectUpdate]);
+-    (bot.getMe as any).mockRejectedValueOnce(new Error('telegram down'));
+     const provider = makeProvider(bot);
++    const persistReplies = vi
++      .fn()
++      .mockRejectedValueOnce(new Error('telegram down'))
++      .mockResolvedValue(undefined);
+ 
+     await expect(
+-      provider.getBotId({ word: 'ab12' }, integration)
++      provider.getBotId({ word: 'ab12' }, integration, undefined, { persistReplies })
+     ).rejects.toThrow('telegram down');
+ 
+     // The dialog's retry poll can arrive at or beyond the 5-second unclaimed
+@@ -602,7 +587,7 @@ describe('TelegramProvider shared per-bot update reader', () => {
+     await vi.advanceTimersByTimeAsync(5000);
+ 
+     await expect(
+-      provider.getBotId({ word: 'ab12' }, integration)
++      provider.getBotId({ word: 'ab12' }, integration, undefined, { persistReplies })
+     ).resolves.toEqual({ chatId: -1001234567890 });
+   });
+ 
+@@ -768,12 +753,15 @@ describe('TelegramProvider shared per-bot update reader', () => {
+ });
+ 
+ describe('TelegramProvider.post media resolution', () => {
+-  it('maps local frontend-URL uploads to the file on disk (Bot API needs a real upload)', async () => {
++  it('maps local frontend-URL uploads to a validated file inside UPLOAD_DIRECTORY (uploaded as a stream, not a path)', async () => {
+     const savedFrontend = process.env.FRONTEND_URL;
+     const savedUpload = process.env.UPLOAD_DIRECTORY;
+     const savedProvider = process.env.STORAGE_PROVIDER;
++    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tg-up-'));
++    fs.mkdirSync(path.join(dir, 'org/2026/09/04'), { recursive: true });
++    fs.writeFileSync(path.join(dir, 'org/2026/09/04/pic.jpg'), 'jpg-bytes');
+     process.env.FRONTEND_URL = 'https://app.postmill.ai';
+-    process.env.UPLOAD_DIRECTORY = '/srv/uploads';
++    process.env.UPLOAD_DIRECTORY = dir;
+     process.env.STORAGE_PROVIDER = 'local';
+     try {
+       const sendPhoto = vi.fn(async () => ({ message_id: 11 }));
+@@ -799,14 +787,18 @@ describe('TelegramProvider.post media resolution', () => {
+         { client_id: 'bot-token' } as any
+       );
+ 
+-      // Disk path, not the stripped "/uploads/..." that 400s with
+-      // "URL host is empty".
+-      expect(sendPhoto.mock.calls[0][1]).toBe('/srv/uploads/org/2026/09/04/pic.jpg');
++      // A read stream over the real file, not the stripped "/uploads/..."
++      // that 400s with "URL host is empty" and not a path the library reads.
++      const sent = sendPhoto.mock.calls[0][1] as unknown as fs.ReadStream;
++      expect(sent.path).toBe(fs.realpathSync(path.join(dir, 'org/2026/09/04/pic.jpg')));
++      await new Promise((resolve) => sent.once('open', resolve));
++      sent.destroy();
+       expect(result[0].releaseURL).toBe('https://t.me/chan/11');
+     } finally {
+       process.env.FRONTEND_URL = savedFrontend;
+       process.env.UPLOAD_DIRECTORY = savedUpload;
+       process.env.STORAGE_PROVIDER = savedProvider;
++      fs.rmSync(dir, { recursive: true, force: true });
+     }
+   });
+ 
+@@ -937,29 +929,25 @@ describe('TelegramProvider.post media groups', () => {
+       path: `https://cdn.example.com/${index}.jpg`,
+     }));
+ 
+-  it('records every message id created by one album, including multiple groups', async () => {
++  it('records every message id created by one album (10 items, the Telegram maximum)', async () => {
+     const firstGroup = Array.from({ length: 10 }, (_, index) => ({
+       message_id: 101 + index,
+     }));
+-    const secondGroup = [{ message_id: 111 }, { message_id: 112 }];
+-    const sendMediaGroup = vi
+-      .fn()
+-      .mockResolvedValueOnce(firstGroup)
+-      .mockResolvedValueOnce(secondGroup);
++    const sendMediaGroup = vi.fn().mockResolvedValueOnce(firstGroup);
+     const provider = new TelegramProvider();
+     (provider as any).createBot = vi.fn(() => ({ sendMediaGroup }));
+ 
+     const result = await provider.post(
+       'chan',
+       '-1001',
+-      [{ id: 'p1', message: 'album', media: media(12) } as any],
++      [{ id: 'p1', message: 'album', media: media(10) } as any],
+       {} as any,
+       { client_id: 'bot-token' } as any
+     );
+ 
+-    expect(sendMediaGroup).toHaveBeenCalledTimes(2);
++    expect(sendMediaGroup).toHaveBeenCalledTimes(1);
+     expect(result[0].postId).toBe(
+-      [...firstGroup, ...secondGroup].map((message) => message.message_id).join(',')
++      firstGroup.map((message) => message.message_id).join(',')
+     );
+     expect(result[0].releaseURL).toBe('https://t.me/chan/101');
+   });
+@@ -1812,12 +1800,9 @@ describe('TelegramProvider.post — media groups', () => {
+     } as any);
+   };
+ 
+-  it('does not republish the first media group when the second fails', async () => {
++  it('refuses 11 media before sending anything (no partial album, no single-item album)', async () => {
+     installPorts();
+-    const sendMediaGroup = vi
+-      .fn()
+-      .mockResolvedValueOnce([{ message_id: 11 }])
+-      .mockRejectedValueOnce(new Error('Telegram timed out'));
++    const sendMediaGroup = vi.fn().mockResolvedValue([{ message_id: 11 }]);
+ 
+     const provider = new TelegramProvider();
+     (provider as any).createBot = vi.fn(() => ({ sendMediaGroup }));
+@@ -1841,9 +1826,10 @@ describe('TelegramProvider.post — media groups', () => {
+       )
+       .catch((err) => err);
+ 
+-    // Two groups: the first is sent once, the second is never retried.
+-    expect(sendMediaGroup).toHaveBeenCalledTimes(2);
+-    expect(error).toBeInstanceOf(NonRetriableBadBodyError);
++    // SmartSocial (0020): upstream split 11 items into 10 + 1 and the second
++    // album (one item) is always rejected by Telegram after the first was live.
++    expect(error).toBeInstanceOf(TelegramSecurityError);
++    expect(sendMediaGroup).not.toHaveBeenCalled();
+   });
+ });
+ 
+diff --git a/libraries/providers/telegram/src/v1/social.adapter.ts b/libraries/providers/telegram/src/v1/social.adapter.ts
+--- a/libraries/providers/telegram/src/v1/social.adapter.ts
++++ b/libraries/providers/telegram/src/v1/social.adapter.ts
+@@ -27,8 +27,27 @@ import { getOrgCredential } from '@postmill-ai/provider-kernel';
+ import { stripUrlQuery } from '@postmill-ai/helpers/utils/has.extension';
+ import { ClientInformation, runSocialDelete, splitReleaseIds, SocialNotFoundError } from '@postmill-ai/provider-kernel';
+ import { Logger } from '@nestjs/common';
++import * as fs from 'node:fs';
++import { isSafePublicHttpsUrl } from '@postmill-ai/provider-kernel';
+ 
+ import { metadata as providerMetadata } from './metadata';
++import {
++  assertHttpsMediaUrl,
++  assertNotPlatformBotToken,
++  createSecureTelegramBot,
++  resolveLocalUpload,
++  safeMediaFilename,
++  scrubTelegramError,
++  scrubTelegramText,
++  TELEGRAM_MAX_CAPTION,
++  TELEGRAM_MAX_FILE_BYTES,
++  TELEGRAM_MAX_MEDIA,
++  TELEGRAM_MAX_PHOTO_BYTES,
++  TELEGRAM_MAX_TEXT,
++  telegramVisibleLength,
++  TelegramSecurityError,
++  withTelegramScrub,
++} from './security';
+ import {
+   getTelegramUpdateReader,
+   StagedRepliesBatch,
+@@ -77,16 +96,21 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+     ],
+   };
+ 
+-  private createBot(token: string): TelegramBot {
+-    return new TelegramBot(token);
++  // SmartSocial: the bot is built by `createSecureTelegramBot` (fixed API
++  // host, no redirects or proxy, bounded timeout, token scrubbed from every
++  // error, only the Bot API methods this provider uses). Specs replace this
++  // method with a mock; production never passes a test seam.
++  protected createBot(token: string, options: { upload?: boolean } = {}): TelegramBot {
++    return createSecureTelegramBot(token, options);
+   }
+ 
+-  // Token-only credential: an org config stores the bot token in clientId;
+-  // the platform env app (TELEGRAM_TOKEN) surfaces it as `token` — reading
+-  // only client_id broke env-app connects with EFATAL "Bot Token not
+-  // provided" (observed live). Same pattern as LINE's resolveToken.
++  // SmartSocial: customer-managed bots only. The org's own bot token is the
++  // `client_id` of its channel config. The platform env app (TELEGRAM_TOKEN)
++  // would surface as `token` with an empty client_id: it is ignored here, and
++  // a token equal to TELEGRAM_TOKEN is refused wherever one is resolved, so
++  // one shared bot can never serve every workspace.
+   private botToken(clientInformation?: ClientInformation): string {
+-    return clientInformation?.client_id || clientInformation?.token || '';
++    return assertNotPlatformBotToken(clientInformation?.client_id || '');
+   }
+   maxLength() {
+     return 4096;
+@@ -121,27 +145,30 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+     },
+     clientInformation?: ClientInformation
+   ) {
+-    const bot = this.createBot(this.botToken(clientInformation));
+-    const chat = await bot.getChat(params.code);
+-
+-    if (!chat?.id) {
+-      return 'No chat found';
+-    }
++    const token = this.botToken(clientInformation);
++    return withTelegramScrub([token], async () => {
++      const bot = this.createBot(token);
++      const chat = await bot.getChat(params.code);
+ 
+-    const photo = !chat?.photo?.big_file_id
+-      ? ''
+-      : await bot.getFileLink(chat.photo.big_file_id);
++      if (!chat?.id) {
++        return 'No chat found';
++      }
+ 
+-    // Modified id to work with chat.username (public groups/channels) or chat.id (private groups/channels) when chat.username is not available
+-    return {
+-      id: String(chat.username ? chat.username : chat.id),
+-      name: chat.title!,
+-      accessToken: String(chat.id),
+-      refreshToken: '',
+-      expiresIn: dayjs().add(200, 'year').unix() - dayjs().unix(),
+-      picture: photo || '',
+-      username: chat.username!,
+-    };
++      // SmartSocial: upstream stored `bot.getFileLink(...)` as the channel
++      // picture. That URL is `https://api.telegram.org/file/bot<TOKEN>/...`:
++      // the bot token itself, saved in the integration row and returned by
++      // the integrations API. No picture is stored for a Telegram channel.
++      // Modified id to work with chat.username (public groups/channels) or chat.id (private groups/channels) when chat.username is not available
++      return {
++        id: String(chat.username ? chat.username : chat.id),
++        name: chat.title!,
++        accessToken: String(chat.id),
++        refreshToken: '',
++        expiresIn: dayjs().add(200, 'year').unix() - dayjs().unix(),
++        picture: '',
++        username: chat.username!,
++      };
++    });
+   }
+ 
+   // Bot-token resolution shared by getBotId / getBotMe / botIsAdmin: the warmed
+@@ -149,7 +176,9 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+   // channel). Callers warm the cache via IntegrationManager.getClientInformation,
+   // which resolves org BYO credentials first, then the platform env app.
+   private resolveBotToken(orgId?: string): string {
+-    return (orgId && getOrgCredential(orgId, this.identifier, 'clientId')) || '';
++    return assertNotPlatformBotToken(
++      (orgId && getOrgCredential(orgId, this.identifier, 'clientId')) || ''
++    );
+   }
+ 
+   // Telegram permits either a webhook or getUpdates for a bot, never both.
+@@ -215,8 +244,11 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+   async getBotMe(
+     orgId?: string
+   ): Promise<{ username?: string; first_name?: string }> {
+-    const me = await this.createBot(this.resolveBotToken(orgId)).getMe();
+-    return { username: me.username, first_name: me.first_name };
++    const token = this.resolveBotToken(orgId);
++    return withTelegramScrub([token], async () => {
++      const me = await this.createBot(token).getMe();
++      return { username: me.username, first_name: me.first_name };
++    });
+   }
+ 
+   async getBotId(
+@@ -231,121 +263,76 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+     const orgId = integration?.organizationId || '';
+     const token =
+       this.botToken(clientInformation) || this.resolveBotToken(orgId);
+-    const bot = this.createBot(token);
+-    // `getUpdates` is a single queue per bot: reading it here with the
+-    // client-supplied offset used to acknowledge pending comment replies
+-    // without saving them. Both this connect poll and the comment drain go
+-    // through the shared per-bot reader, which only advances the offset past
+-    // updates it cannot lose. `query.id` is intentionally ignored — a
+-    // browser-supplied id can never be an acknowledgement cursor.
+-    //
+-    // The connect poll pages past a backlog (so a `/connect` behind a full
+-    // page of channel chatter is still reached) and hands replies to the
+-    // comment-sync sink before acknowledging them.
+-    const reader = getTelegramUpdateReader(token);
+-    await reader.poll(bot, options.cursor, {
+-      drainPages: true,
+-      persistReplies: options.persistReplies,
+-      getUpdates: (params) =>
+-        this._getUpdates(
+-          bot,
+-          token,
+-          params,
+-          clientInformation?.commsWebhookToken
+-        ),
+-    });
+-    const match = reader.takeConnect(query.word);
+-    // get correct chatId based on the channel type
+-    const chatId = match?.message?.chat?.id || match?.channel_post?.chat?.id;
+-
+-    // A /connect word DMed to the bot is a misfire (observed live, twice): the
+-    // command must be a post in the user's channel/group. Connecting the DM
+-    // would "succeed" but publish to the user's private chat with the bot —
+-    // guide them and keep polling instead.
+-    const chatType =
+-      match?.message?.chat?.type || match?.channel_post?.chat?.type;
+-    if (match && chatId && chatType === 'private') {
+-      try {
+-        await bot.sendMessage(
+-          chatId,
+-          `Almost! Post "/connect ${query.word}" in your channel or group (where this bot is an admin) — not here in our private chat.`
++    return withTelegramScrub([token], async () => {
++      // SmartSocial: the word comes from the browser. It is only ever compared
++      // to the text of a `/connect` command, so refuse anything that is not a
++      // short plain word instead of matching arbitrary input.
++      if (typeof query?.word !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(query.word)) {
++        throw new TelegramSecurityError(
++          'The connect word is not valid.',
++          'telegram_connect_word_invalid'
+         );
+-      } catch (err) {
+-        reader.releaseConnect(match.update_id);
+-        throw err;
+       }
+-      // The private-chat command is handled (as a misfire); persist the
+-      // settled cursor so other replicas do not replay it.
+-      await this._settleConnectCursor(reader, options.persistReplies);
+-      // Keep polling: the command in a DM is not a channel to connect.
+-      return {};
+-    }
++      const bot = this.createBot(token);
++      // `getUpdates` is a single queue per bot: reading it here with the
++      // client-supplied offset used to acknowledge pending comment replies
++      // without saving them. Both this connect poll and the comment drain go
++      // through the shared per-bot reader, which only advances the offset past
++      // updates it cannot lose. `query.id` is intentionally ignored — a
++      // browser-supplied id can never be an acknowledgement cursor.
++      //
++      // The connect poll pages past a backlog (so a `/connect` behind a full
++      // page of channel chatter is still reached) and hands replies to the
++      // comment-sync sink before acknowledging them.
++      const reader = getTelegramUpdateReader(token);
++      await reader.poll(bot, options.cursor, {
++        drainPages: true,
++        persistReplies: options.persistReplies,
++        getUpdates: (params) =>
++          this._getUpdates(
++            bot,
++            token,
++            params,
++            clientInformation?.commsWebhookToken
++          ),
++      });
++      const match = reader.takeConnect(query.word);
++      // get correct chatId based on the channel type
++      const chatId = match?.message?.chat?.id || match?.channel_post?.chat?.id;
++
++      // SmartSocial: connecting NEVER writes to the chat. Upstream answered
++      // the `/connect` command with `sendMessage`, deleted the command with
++      // `deleteMessage` and scheduled a second delete 10 s later, all from a
++      // GET poll route. Those are external writes to the customer's channel
++      // that no one approved. The command stays where the customer typed it
++      // and the dialog tells them to delete it.
++      //
++      // A /connect word DMed to the bot is a misfire (observed live, twice):
++      // the command must be a post in the user's channel/group. It is
++      // consumed without connecting the private chat, and polling continues.
++      const chatType =
++        match?.message?.chat?.type || match?.channel_post?.chat?.type;
++      if (match && chatId && chatType === 'private') {
++        await this._settleConnectCursor(reader, options.persistReplies);
++        return {};
++      }
+ 
+-    // prevents the code from running while chatId is still undefined to avoid the error 'ETELEGRAM: 400 Bad Request: chat_id is empty'. the code would still work eventually but console spam is not pretty
+-    if (match && chatId) {
+-      try {
+-        //get the numberic ID of the bot
+-        const botId = (await bot.getMe()).id;
+-        // check if the bot is an admin in the chat
+-        const isAdmin = await this.botIsAdmin(chatId, botId, orgId);
+-        // get the messageId of the message that triggered the connection
+-        const connectMessageId =
+-          match?.message?.message_id || match?.channel_post?.message_id;
+-
+-        if (!isAdmin) {
+-          // alternatively you can replace this with a console.log if you do not want to inform the user of the bot's admin status.
+-          // The connection itself already succeeded, so a failed notice is
+-          // only a warning: awaiting it here keeps a rejection from escaping
+-          // as an unhandled rejection (which exits the process on Node >= 15).
+-          try {
+-            await bot.sendMessage(
+-              chatId,
+-              "Connection Successful. I don't have admin privileges to delete these messages, please go ahead and remove them yourself."
+-            );
+-          } catch (err) {
+-            this.logger.warn(
+-              `Telegram connect notice could not be sent: ${
+-                (err as Error)?.message || 'unknown error'
+-              }`
+-            );
+-          }
+-        } else {
+-          // Delete the message that triggered the connection
+-          await bot.deleteMessage(chatId, connectMessageId);
+-          // Send success message to the chat
+-          const successMessage = await bot.sendMessage(
+-            chatId,
+-            'Connection Successful. Message will be deleted in 10 seconds.'
+-          );
+-          // Delete the success message after 10 seconds. The user may already
+-          // have deleted it, so a rejection is expected and must not escape
+-          // the timer callback as an unhandled rejection.
+-          setTimeout(async () => {
+-            try {
+-              await bot.deleteMessage(chatId, successMessage.message_id);
+-              console.log('Success message deleted.');
+-            } catch (err) {
+-              this.logger.warn(
+-                `Telegram connect message could not be deleted: ${
+-                  (err as Error)?.message || 'unknown error'
+-                }`
+-              );
+-            }
+-          }, 10000);
++      if (match && chatId) {
++        // The connect is handled: persist the settled cursor (including any
++        // replies staged on the same page) before releasing the bot lease so
++        // no other replica replays this command.
++        try {
++          await this._settleConnectCursor(reader, options.persistReplies);
++        } catch (err) {
++          reader.releaseConnect(match.update_id);
++          throw err;
+         }
+-      } catch (err) {
+-        reader.releaseConnect(match.update_id);
+-        throw err;
+       }
+-      // The connect is handled: persist the settled cursor (including any
+-      // replies staged on the same page) before releasing the bot lease so no
+-      // other replica replays this command.
+-      await this._settleConnectCursor(reader, options.persistReplies);
+-    }
+ 
+-    // No chat yet: the dialog keeps polling. There is deliberately no cursor
+-    // in the response — advancement is owned by the reader (see update-reader).
+-    return chatId ? { chatId } : {};
++      // No chat yet: the dialog keeps polling. There is deliberately no cursor
++      // in the response — advancement is owned by the reader (see update-reader).
++      return chatId ? { chatId } : {};
++    });
+   }
+ 
+   private async _settleConnectCursor(
+@@ -360,12 +347,30 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+     }
+   }
+ 
++  // SmartSocial: every item is validated before anything is sent.
++  //  - a local upload (URL under the uploads prefix, local storage only) must
++  //    resolve to a regular file inside UPLOAD_DIRECTORY (see
++  //    `resolveLocalUpload`); it is opened with a stream by `sendable()`
++  //    because the library no longer reads server paths (`filepath: false`);
++  //  - anything else must be an https URL without credentials (hosts are
++  //    checked with the kernel SSRF helper in `prepareMedia`);
++  //  - at most 10 items, so a post is never split across albums and an album
++  //    never ends with the single item Telegram rejects.
+   private processMedia(mediaFiles: PostDetails['media']) {
+     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5000';
+     const uploadDir = process.env.UPLOAD_DIRECTORY;
+     const staticDir = process.env.NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY || 'uploads';
+-    return (mediaFiles || []).map((media) => {
+-      let mediaUrl = media.path;
++    const files = mediaFiles || [];
++    if (files.length > TELEGRAM_MAX_MEDIA) {
++      throw new TelegramSecurityError(
++        `Telegram accepts at most ${TELEGRAM_MAX_MEDIA} media items in one post.`,
++        'telegram_too_many_media'
++      );
++    }
++    return files.map((media) => {
++      const original = String(media?.path ?? '');
++      let mediaUrl = original;
++      let local: { realPath: string; size: number; name: string } | undefined;
+       // Local uploads resolve to the file on disk so the Bot API gets a real
+       // multipart upload: a stripped hostless path 400s ("invalid file HTTP
+       // URL specified: URL host is empty", observed live), and a FRONTEND_URL
+@@ -377,18 +382,23 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+       ) {
+         const localPrefix = `${frontendUrl}/${staticDir}/`;
+         const relPrefix = `/${staticDir}/`;
+-        if (mediaUrl.startsWith(localPrefix)) {
+-          mediaUrl = mediaUrl.replace(localPrefix, `${uploadDir}/`);
+-        } else if (mediaUrl.startsWith(relPrefix)) {
+-          mediaUrl = mediaUrl.replace(relPrefix, `${uploadDir}/`);
++        if (original.startsWith(localPrefix)) {
++          local = resolveLocalUpload(original.slice(localPrefix.length), uploadDir);
++        } else if (original.startsWith(relPrefix)) {
++          local = resolveLocalUpload(original.slice(relPrefix.length), uploadDir);
+         }
+       }
++      if (local) {
++        mediaUrl = local.realPath;
++      } else {
++        assertHttpsMediaUrl(original);
++      }
+       //get mime type to pass contentType to telegram api.
+       //some photos and videos might not pass telegram api restrictions, so they are sent as documents instead of returning errors
+       // Read the extension from the URL path: mime.getType inspects the whole
+       // string, so a query string would hide it and send the photo as a
+       // document.
+-      const mimeType = mime.getType(stripUrlQuery(mediaUrl)); // Detect MIME type
++      const mimeType = mime.getType(stripUrlQuery(local ? local.name : original)); // Detect MIME type
+       let mediaType: 'photo' | 'video' | 'document';
+ 
+       if (mimeType?.startsWith('image/')) {
+@@ -399,24 +409,57 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+         mediaType = 'document';
+       }
+ 
++      if (local) {
++        const limit =
++          mediaType === 'photo' ? TELEGRAM_MAX_PHOTO_BYTES : TELEGRAM_MAX_FILE_BYTES;
++        if (local.size > limit) {
++          throw new TelegramSecurityError(
++            `A Telegram ${mediaType} upload is limited to ${limit / 1024 / 1024} MB.`,
++            'telegram_media_too_large'
++          );
++        }
++      }
++
+       return {
+         type: mediaType,
+         media: mediaUrl,
++        local: !!local,
+         fileOptions: {
+-          filename: stripUrlQuery(media.path).split('/').pop(),
++          filename: safeMediaFilename(stripUrlQuery(local ? local.name : original)),
+           contentType: mimeType || 'application/octet-stream',
+         },
+       };
+     });
+   }
+ 
++  // Remote URLs are fetched by Telegram's servers, not ours, but a URL that
++  // points at a private or metadata address is never a legitimate post.
++  private async assertRemoteMediaPublic(
++    items: Array<{ media: string; local: boolean }>
++  ): Promise<void> {
++    for (const item of items) {
++      if (item.local) continue;
++      if (!(await isSafePublicHttpsUrl(item.media))) {
++        throw new TelegramSecurityError(
++          'Telegram media must be a public https URL.',
++          'telegram_media_not_public'
++        );
++      }
++    }
++  }
++
++  // A validated local file is uploaded from a stream opened here, right before
++  // the send; a remote URL goes through as the string Telegram will fetch.
++  private sendable(item: { media: string; local: boolean }): string | fs.ReadStream {
++    return item.local ? fs.createReadStream(item.media) : item.media;
++  }
++
+   private async sendMessage(
+     accessToken: string,
+     message: PostDetails,
+     replyToMessageId?: number,
+     botToken?: string
+   ): Promise<number[]> {
+-    const bot = this.createBot(botToken || '');
+     const messageIds: number[] = [];
+     const mediaFiles = message.media || [];
+     const text = striptags(message.message || '', [
+@@ -436,6 +479,34 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+       .replace(/<p>(.*?)<\/p>/g, '$1\n');
+ 
+     const processedMedia = this.processMedia(mediaFiles);
++    // Lengths are checked before the first request so a refusal never leaves
++    // a half-sent post behind. Telegram counts the text after parsing the
++    // HTML, so tags and entities are not counted.
++    const visible = telegramVisibleLength(text);
++    const textLimit = processedMedia.length === 0 ? TELEGRAM_MAX_TEXT : TELEGRAM_MAX_CAPTION;
++    if (visible > textLimit) {
++      throw new TelegramSecurityError(
++        processedMedia.length === 0
++          ? `A Telegram message is limited to ${TELEGRAM_MAX_TEXT} characters.`
++          : `A Telegram caption is limited to ${TELEGRAM_MAX_CAPTION} characters.`,
++        'telegram_text_too_long'
++      );
++    }
++    if (
++      processedMedia.length > 1 &&
++      processedMedia.some((m) => m.type === 'document') &&
++      processedMedia.some((m) => m.type !== 'document')
++    ) {
++      throw new TelegramSecurityError(
++        'Telegram cannot mix documents with photos or videos in one album.',
++        'telegram_mixed_album'
++      );
++    }
++    await this.assertRemoteMediaPublic(processedMedia);
++
++    const bot = this.createBot(botToken || '', {
++      upload: processedMedia.some((m) => m.local),
++    });
+ 
+     // if there's no media, bot sends a text message only
+     if (processedMedia.length === 0) {
+@@ -453,55 +524,46 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+         parse_mode: 'HTML' as const,
+         ...(replyToMessageId ? { reply_to_message_id: replyToMessageId } : {}),
+       };
++      const payload = this.sendable(media) as any;
+       const response =
+         media.type === 'video'
+           ? await bot.sendVideo(
+               accessToken,
+-              media.media,
++              payload,
+               options,
+               media.fileOptions
+             )
+           : media.type === 'photo'
+           ? await bot.sendPhoto(
+               accessToken,
+-              media.media,
++              payload,
+               options,
+               media.fileOptions
+             )
+           : await bot.sendDocument(
+               accessToken,
+-              media.media,
++              payload,
+               options,
+               media.fileOptions
+             );
+       messageIds.push(response.message_id);
+     }
+-    // if there are multiple media, bot sends them as a media group - max 10 media per group - with the text as a caption (if there are more than 1 group, the caption will only be sent with the first group)
++    // if there are multiple media, bot sends them as one media group (2 to 10 items) with the text as the caption of the first item
+     else {
+-      const mediaGroups = this.chunkMedia(processedMedia, 10);
+-      for (let i = 0; i < mediaGroups.length; i++) {
+-        const mediaGroup = mediaGroups[i].map((m, index) => ({
+-          type: m.type === 'document' ? 'document' : m.type, // Documents are not allowed in media groups
+-          media: m.media,
+-          caption: i === 0 && index === 0 ? text : undefined,
+-          parse_mode: 'HTML',
+-        }));
+-
+-        const sendGroup = () =>
+-          bot.sendMediaGroup(accessToken, mediaGroup as any[], {
+-            ...(replyToMessageId && i === 0
+-              ? { reply_to_message_id: replyToMessageId }
+-              : {}),
+-          });
+-        // Only the first group may surface a retriable failure: once a group is
+-        // live, retrying the step would send every earlier group again.
+-        const response =
+-          i === 0 ? await sendGroup() : await this.fetchAfterWrite(sendGroup);
+-        // Telegram returns one Message per album item. Record every id — the
+-        // publish row stores them as a comma-separated releaseId so "Delete
+-        // everywhere" can remove the whole album, not just its first message.
+-        messageIds.push(...response.map((sent) => sent.message_id));
+-      }
++      const mediaGroup = processedMedia.map((m, index) => ({
++        type: m.type,
++        media: this.sendable(m),
++        fileOptions: m.fileOptions,
++        caption: index === 0 ? text : undefined,
++        parse_mode: 'HTML',
++      }));
++      const response = await bot.sendMediaGroup(accessToken, mediaGroup as any[], {
++        ...(replyToMessageId ? { reply_to_message_id: replyToMessageId } : {}),
++      });
++      // Telegram returns one Message per album item. Record every id — the
++      // publish row stores them as a comma-separated releaseId so "Delete
++      // everywhere" can remove the whole album, not just its first message.
++      messageIds.push(...response.map((sent) => sent.message_id));
+     }
+ 
+     return messageIds;
+@@ -514,28 +576,41 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+     _integration: Integration,
+     clientInformation?: ClientInformation
+   ) {
+-    const bot = this.createBot(this.botToken(clientInformation));
+-    let alreadyDeleted = true;
++    const token = this.botToken(clientInformation);
++    return withTelegramScrub([token], async () => {
++      const messageIds = splitReleaseIds(postDetails.releaseId).map((releaseId) => {
++        const id = Number(releaseId);
++        if (!Number.isInteger(id) || id <= 0) {
++          throw new TelegramSecurityError(
++            'The Telegram message id to delete is not valid.',
++            'telegram_message_id_invalid'
++          );
++        }
++        return id;
++      });
++      const bot = this.createBot(token);
++      let alreadyDeleted = true;
+ 
+-    for (const releaseId of splitReleaseIds(postDetails.releaseId)) {
+-      const result = await runSocialDelete(async () => {
+-        try {
+-          await bot.deleteMessage(accessToken, Number(releaseId));
+-        } catch (error: any) {
+-          if (String(error?.message).includes('message to delete not found')) {
+-            throw new SocialNotFoundError('Telegram message not found');
++      for (const messageId of messageIds) {
++        const result = await runSocialDelete(async () => {
++          try {
++            await bot.deleteMessage(accessToken, messageId);
++          } catch (error: any) {
++            if (String(error?.message).includes('message to delete not found')) {
++              throw new SocialNotFoundError('Telegram message not found');
++            }
++            throw error;
+           }
+-          throw error;
++        });
++        if (result.status === 'deleted') {
++          alreadyDeleted = false;
+         }
+-      });
+-      if (result.status === 'deleted') {
+-        alreadyDeleted = false;
+       }
+-    }
+ 
+-    return {
+-      status: alreadyDeleted ? ('already_deleted' as const) : ('deleted' as const),
+-    };
++      return {
++        status: alreadyDeleted ? ('already_deleted' as const) : ('deleted' as const),
++      };
++    });
+   }
+ 
+   async post(
+@@ -546,8 +621,11 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+     clientInformation?: ClientInformation
+   ): Promise<PostResponse[]> {
+     const [firstPost] = postDetails;
++    const token = this.botToken(clientInformation);
+ 
+-    const messageIds = await this.sendMessage(accessToken, firstPost, undefined, this.botToken(clientInformation));
++    const messageIds = await withTelegramScrub([token], () =>
++      this.sendMessage(accessToken, firstPost, undefined, token)
++    );
+     const [primaryMessageId] = messageIds;
+ 
+     // for private groups/channels message.id is undefined so the link generated by Postmill will be unusable "https://t.me/c/undefined/16"
+@@ -584,8 +662,20 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+     // A post or earlier comment with several media items is stored as a
+     // comma-separated release id; Telegram replies target a single message.
+     const replyToId = Number(splitReleaseIds(lastCommentId || postId)[0]);
++    // A reply target that is not a message id used to fall through to
++    // `sendMessage` as a falsy `reply_to_message_id`, i.e. a new top-level
++    // message in the channel instead of a reply.
++    if (!Number.isInteger(replyToId) || replyToId <= 0) {
++      throw new TelegramSecurityError(
++        'The Telegram message to reply to is not valid.',
++        'telegram_message_id_invalid'
++      );
++    }
++    const token = this.botToken(clientInformation);
+ 
+-    const messageIds = await this.sendMessage(accessToken, commentPost, replyToId, this.botToken(clientInformation));
++    const messageIds = await withTelegramScrub([token], () =>
++      this.sendMessage(accessToken, commentPost, replyToId, token)
++    );
+     const [primaryMessageId] = messageIds;
+ 
+     if (primaryMessageId) {
+@@ -603,15 +693,6 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+ 
+     return [];
+   }
+-  // chunkMedia is used to split media into groups of "size". 10 is used here because telegram api allows a maximum of 10 media per group
+-  private chunkMedia(media: { type: string; media: string }[], size: number) {
+-    const result = [];
+-    for (let i = 0; i < media.length; i += size) {
+-      result.push(media.slice(i, i + size));
+-    }
+-    return result;
+-  }
+-
+   override get commentsCapabilities() {
+     // `getUpdates` is a bot-wide queue, not a per-post list: an empty page means
+     // "no new updates", never "every stored comment was deleted". Reconcile is
+@@ -718,21 +799,23 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+     clientInformation?: ClientInformation
+   ): Promise<SocialCommentUpdatesResult> {
+     const botToken = this.botToken(clientInformation);
+-    const bot = this.createBot(botToken);
+-    // Shared with `getBotId` so a connect poll and a comment drain never
+-    // acknowledge each other's updates. The cursor is only a hint: the reader
+-    // returns a new one after the caller persists this batch.
+-    const reader = getTelegramUpdateReader(botToken);
+-    await reader.poll(bot, cursor, {
+-      getUpdates: (params) =>
+-        this._getUpdates(
+-          bot,
+-          botToken,
+-          params,
+-          clientInformation?.commsWebhookToken
+-        ),
++    return withTelegramScrub([botToken], async () => {
++      const bot = this.createBot(botToken);
++      // Shared with `getBotId` so a connect poll and a comment drain never
++      // acknowledge each other's updates. The cursor is only a hint: the reader
++      // returns a new one after the caller persists this batch.
++      const reader = getTelegramUpdateReader(botToken);
++      await reader.poll(bot, cursor, {
++        getUpdates: (params) =>
++          this._getUpdates(
++            bot,
++            botToken,
++            params,
++            clientInformation?.commsWebhookToken
++          ),
++      });
++      return reader.takeReplies();
+     });
+-    return reader.takeReplies();
+   }
+ 
+   /**
+@@ -799,18 +882,36 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+     postSettings?: Record<string, any>,
+     replyContext?: SocialCommentReplyContext
+   ): Promise<SocialCommentDTO> {
+-    const bot = this.createBot(this.botToken(clientInformation));
++    const token = this.botToken(clientInformation);
++    const bot = this.createBot(token);
+     const ambiguousMessage =
+       'Telegram did not confirm whether the reply was posted. Check the comment on Telegram before trying again.';
+ 
++    const replyToId = /^\d{1,15}$/.test(String(parentCommentId))
++      ? parseInt(parentCommentId, 10)
++      : NaN;
++    if (!Number.isInteger(replyToId) || replyToId <= 0) {
++      throw new TelegramSecurityError(
++        'The Telegram comment to reply to is not valid.',
++        'telegram_message_id_invalid'
++      );
++    }
++    if (telegramVisibleLength(String(message ?? '')) > TELEGRAM_MAX_TEXT) {
++      throw new TelegramSecurityError(
++        `A Telegram message is limited to ${TELEGRAM_MAX_TEXT} characters.`,
++        'telegram_text_too_long'
++      );
++    }
++
+     let response: any;
+     try {
+       const chatId = this.resolveReplyChatId(accessToken, replyContext);
+       response = await bot.sendMessage(chatId, message, {
+-        reply_to_message_id: parseInt(parentCommentId, 10),
++        reply_to_message_id: replyToId,
+         parse_mode: 'HTML',
+       });
+-    } catch (err) {
++    } catch (rawErr) {
++      const err = scrubTelegramError(rawErr, [token]);
+       if (
+         isRefreshTokenError(err) ||
+         err instanceof SocialRateLimitError ||
+@@ -915,7 +1016,8 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+   }
+ 
+   async botIsAdmin(chatId: number, botId: number, orgId?: string): Promise<boolean> {
+-    const bot = this.createBot(this.resolveBotToken(orgId));
++    const token = this.resolveBotToken(orgId);
++    const bot = this.createBot(token);
+     try {
+       const chatMember = await bot.getChatMember(chatId, botId);
+ 
+@@ -931,7 +1033,7 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
+     } catch (error) {
+       console.error(
+         'Error checking bot privileges:',
+-        (error as Error)?.message || 'unknown'
++        scrubTelegramText((error as Error)?.message || 'unknown', [token])
+       );
+       return false;
+     }
+diff --git a/libraries/providers/telegram/src/v1/update-reader.ts b/libraries/providers/telegram/src/v1/update-reader.ts
+--- a/libraries/providers/telegram/src/v1/update-reader.ts
++++ b/libraries/providers/telegram/src/v1/update-reader.ts
+@@ -1,3 +1,4 @@
++import { createHash } from 'node:crypto';
+ import TelegramBot from 'node-telegram-bot-api';
+ import { SocialCommentUpdate } from '@postmill-ai/provider-kernel';
+ 
+@@ -20,6 +21,11 @@ const UPDATES_LIMIT = 100;
+ // hold the request open forever; the next poll continues from the last page.
+ // Telegram keeps updates for 24 hours, so a backlog is always finite.
+ const MAX_PAGES_PER_POLL = 5;
++// SmartSocial: one poll call also has a wall-clock budget, so a slow Bot API
++// cannot hold a request open for MAX_PAGES_PER_POLL x the request timeout.
++const MAX_POLL_MS = 45 * 1000;
++// Readers are per bot and live for the process; bound the table.
++const MAX_READERS = 500;
+ 
+ interface ConnectCommand {
+   word: string;
+@@ -193,7 +199,11 @@ export class TelegramBotUpdateReader {
+       options.getUpdates ??
+       ((params: Parameters<TelegramBot['getUpdates']>[0]) =>
+         bot.getUpdates(params));
++    const deadline = Date.now() + MAX_POLL_MS;
+     for (let page = 0; page < MAX_PAGES_PER_POLL; page++) {
++      if (page > 0 && Date.now() >= deadline) {
++        break;
++      }
+       const updates = await fetchUpdates({
+         offset: this.safeOffset,
+         allowed_updates: ['message', 'channel_post'],
+@@ -447,17 +457,33 @@ export class TelegramBotUpdateReader {
+ const readers = new Map<string, TelegramBotUpdateReader>();
+ 
+ /**
+- * Shared per-bot reader. Keyed by the bot token because the Bot API queue (and
+- * its offset) belongs to the bot, not to an organization or channel.
++ * Shared per-bot reader. Keyed by a hash of the bot token because the Bot API
++ * queue (and its offset) belongs to the bot, not to an organization or
++ * channel. The raw token is never a map key (heap dumps, debug output), and
++ * the table is bounded: the least recently used reader is dropped, which only
++ * costs a replay of unacknowledged updates (comment upserts are idempotent).
+  */
++export function telegramReaderKey(botToken: string): string {
++  return botToken
++    ? createHash('sha256').update(botToken).digest('hex')
++    : '__missing-token__';
++}
++
+ export function getTelegramUpdateReader(
+   botToken: string
+ ): TelegramBotUpdateReader {
+-  const key = botToken || '__missing-token__';
++  const key = telegramReaderKey(botToken);
+   let reader = readers.get(key);
+-  if (!reader) {
+-    reader = new TelegramBotUpdateReader();
++  if (reader) {
++    readers.delete(key);
+     readers.set(key, reader);
++    return reader;
++  }
++  reader = new TelegramBotUpdateReader();
++  readers.set(key, reader);
++  if (readers.size > MAX_READERS) {
++    const oldest = readers.keys().next().value;
++    if (oldest !== undefined) readers.delete(oldest);
+   }
+   return reader;
+ }

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { DEST_DIR, PATCH_FILE, SHARED_FILES, BRIDGE_SRC, checkPatch } from '../scripts/patchSync.mjs';
+import { DEST_DIR, PATCH_FILE, SHARED_FILES, carriedBody, checkPatch } from '../scripts/patchSync.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const upstreamDir = 'apps/frontend/src/components/media-tools/designer';
@@ -20,7 +20,8 @@ describe('patch 0002 (Bulk Create video output)', () => {
     expect(inSync, 'run: node services/postmill/bridge/scripts/patchSync.mjs').toBe(true);
     const patch = readFileSync(PATCH_FILE, 'utf8');
     for (const name of SHARED_FILES) {
-      const body = readFileSync(join(BRIDGE_SRC, name), 'utf8').replace(/\n$/, '').split('\n').map((l) => `+${l}`).join('\n');
+      // Patch 0072 edits protocol.ts after this patch created it (thread approvals): 0002 carries bridge/src with those hunks reversed.
+      const body = carriedBody(name).replace(/\n$/, '').split('\n').map((l) => `+${l}`).join('\n');
       expect(patch).toContain(`+++ b/${DEST_DIR}/${name}\n@@ -0,0 +1,${body.split('\n').length} @@\n${body}\n`);
     }
   });
@@ -36,7 +37,7 @@ describe('patch 0002 (Bulk Create video output)', () => {
     mkdirSync(join(root, upstreamDir), { recursive: true });
     cpSync(dialog, join(root, upstreamDir, 'bulk-create-dialog.tsx'));
     execFileSync('patch', ['-p1', '--silent', '-i', PATCH_FILE], { cwd: root });
-    for (const name of SHARED_FILES) expect(readFileSync(join(root, DEST_DIR, name), 'utf8')).toBe(readFileSync(join(BRIDGE_SRC, name), 'utf8'));
+    for (const name of SHARED_FILES) expect(readFileSync(join(root, DEST_DIR, name), 'utf8')).toBe(carriedBody(name));
     const before = readFileSync(dialog, 'utf8');
     const after = readFileSync(join(root, upstreamDir, 'bulk-create-dialog.tsx'), 'utf8');
     // The original network calls and request bodies are byte-identical.

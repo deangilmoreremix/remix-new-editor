@@ -1,0 +1,2507 @@
+# 0120: PORT-FIX-07 part A. In-app notifications of publishing/action RESULTS and account events, in the existing feed (bell + /notifications).
+# Written INLINE at the one success / failure point of each service that did the work, through the existing NotificationService.notify on the
+# in-app channel only (email, push and chat apps off: nothing is mailed to the synthetic SSO addresses). No background job, cron, queue,
+# Inngest event, webhook, route, migration or schema change. A notice that cannot be written never changes the action's result.
+#   - native Publish Now (published with link / failed / uncertain, thread partly live listing the parts), Telegram reply, approved reply and
+#     like, approved remote delete, the MuAPI Publish Now result the host reported (recorded here, worded as a report), the import click,
+#     "Generate drafts now" (drafts only);
+#   - account events under SMARTVIDEO_SSO=1 (needs reconnect, refresh failed, disconnected, provider API error): one notice per account and day;
+#   - deduped per action id (hash of the single-use approval), organization scoped, bounded to 200 rows per organization (soft delete, oldest first);
+#   - frontend: in-app links open in the same tab with a label that says where they go; 3 strings in all 16 catalogs (English text in the non-English).
+diff -ruN a/apps/frontend/src/components/notifications/notification.component.tsx b/apps/frontend/src/components/notifications/notification.component.tsx
+--- a/apps/frontend/src/components/notifications/notification.component.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/notifications/notification.component.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -15,6 +15,10 @@
+ import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
+ import { Button } from '@postmill-ai/react/form/button';
+ import { renderNotificationContent } from '@postmill-ai/frontend/components/notifications/notification-content';
++import {
++  svNoticeLink,
++  svNoticeLinkLabel,
++} from '@postmill-ai/frontend/components/notifications/sv-notice-link';
+ 
+ dayjs.extend(relativeTime);
+ dayjs.extend(localizedFormat);
+@@ -44,6 +48,9 @@
+   // has been visited, so `format('lll')` would otherwise use English month names.
+   const fullDate = dayjsForLanguage(notification.createdAt, language).format('lll');
+   const isUnread = !notification.readAt;
++  // PORT-FIX-07 (patch 0120): in-app links open in this tab with a label that says where they go; network URLs stay external.
++  const svLink = svNoticeLink(notification);
++  const svLabel = svNoticeLinkLabel(svLink?.kind ?? 'external');
+ 
+   return (
+     <div
+@@ -67,16 +74,24 @@
+           <div className="text-[13px] text-textColor/90 wrap-break-word">
+             {renderNotificationContent(notification.content)}
+           </div>
+-          {notification.link && (
+-            <a
+-              href={notification.link}
+-              target="_blank"
+-              rel="noreferrer"
+-              className="text-[12px] text-btnPrimaryAccent hover:underline mt-[4px] inline-block"
+-            >
+-              {t('view', 'View')}
+-            </a>
+-          )}
++          {svLink &&
++            (svLink.kind === 'external' ? (
++              <a
++                href={svLink.href}
++                target="_blank"
++                rel="noreferrer"
++                className="text-[12px] text-btnPrimaryAccent hover:underline mt-[4px] inline-block"
++              >
++                {t(svLabel.key, svLabel.text)}
++              </a>
++            ) : (
++              <Link
++                href={svLink.href}
++                className="text-[12px] text-btnPrimaryAccent hover:underline mt-[4px] inline-block"
++              >
++                {t(svLabel.key, svLabel.text)}
++              </Link>
++            ))}
+         </div>
+         <div className="flex items-center gap-[4px] shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
+           {isUnread && (
+diff -ruN a/apps/frontend/src/components/notifications/sv-notice-link.ts b/apps/frontend/src/components/notifications/sv-notice-link.ts
+--- a/apps/frontend/src/components/notifications/sv-notice-link.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/notifications/sv-notice-link.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,33 @@
++/**
++ * SMARTVIDEO IN-APP NOTICES (carried patch 0120, PORT-FIX-07 part A): where a notification's link goes and what the link button says.
++ * Pure. The server writes in-app paths for the notices of finished actions and account events (`/posts?post=<id>`, `/posts`); a network
++ * URL (upstream publish notices) stays an external link. Anything else (another scheme, a protocol-relative or backslash path) gets no
++ * link at all.
++ */
++export type SvNoticeLink = { href: string; kind: 'post' | 'calendar' | 'reconnect' | 'external' };
++
++export const svNoticeLink = (n: { link?: string | null; metadata?: Record<string, any> | null }): SvNoticeLink | null => {
++  const link = typeof n.link === 'string' ? n.link.trim() : '';
++  if (!link) return null;
++  if (/^\/(?![/\\])[^\s\\]*$/.test(link)) {
++    const code = typeof n.metadata?.svCode === 'string' ? n.metadata.svCode : '';
++    if (code.startsWith('channel_')) return { href: link, kind: 'reconnect' };
++    return { href: link, kind: /^\/posts\?post=/.test(link) ? 'post' : 'calendar' };
++  }
++  if (/^https?:\/\/[^\s/?#]+/i.test(link)) return { href: link, kind: 'external' };
++  return null;
++};
++
++/** The catalog key and English fallback of the link button. */
++export const svNoticeLinkLabel = (kind: SvNoticeLink['kind']): { key: string; text: string } => {
++  switch (kind) {
++    case 'post':
++      return { key: 'notice_open_post', text: 'Open post' };
++    case 'calendar':
++      return { key: 'notice_open_calendar', text: 'Open calendar' };
++    case 'reconnect':
++      return { key: 'notice_reconnect_account', text: 'Reconnect account' };
++    default:
++      return { key: 'view', text: 'View' };
++  }
++};
+diff -ruN a/apps/frontend/src/components/notifications/sv-notice.spec.tsx b/apps/frontend/src/components/notifications/sv-notice.spec.tsx
+--- a/apps/frontend/src/components/notifications/sv-notice.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/notifications/sv-notice.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,81 @@
++// Patch 0120 (PORT-FIX-07 part A): the feed shows the server's honest wording and its link goes where it says.
++import { render, screen } from '@testing-library/react';
++import { describe, it, expect, vi } from 'vitest';
++import React from 'react';
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback?: string) => fallback ?? _key,
++}));
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => vi.fn() }));
++vi.mock('swr', () => ({ default: () => ({ data: undefined, isLoading: false, mutate: vi.fn() }), useSWRConfig: () => ({ mutate: vi.fn() }) }));
++vi.mock('@uidotdev/usehooks', () => ({ useClickAway: () => ({ current: null }) }));
++vi.mock('@postmill-ai/frontend/components/layout/loading', () => ({ default: () => <div /> }));
++vi.mock('next/link', () => ({
++  default: ({ href, children, ...rest }: any) => <a href={href} data-next-link="true" {...rest}>{children}</a>,
++}));
++
++import { NotificationRow } from './notification.component';
++import { svNoticeLink, svNoticeLinkLabel } from './sv-notice-link';
++
++const row = (over: Record<string, unknown> = {}) => ({
++  id: 'n1', type: 'post_published', title: 'Published on Bluesky', content: 'Your post was published on Bluesky. It is live at https://bsky.app/profile/x/post/1',
++  link: '/posts?post=post-1', metadata: { sv: 1, svCode: 'publish_ok' }, createdAt: new Date().toISOString(), readAt: null, ...over,
++});
++const renderRow = (n: any) => render(<NotificationRow notification={n} onMarkRead={vi.fn()} onDelete={vi.fn()} />);
++
++describe('svNoticeLink', () => {
++  it('in-app paths: a post, the calendar, a channel to reconnect', () => {
++    expect(svNoticeLink(row())).toEqual({ href: '/posts?post=post-1', kind: 'post' });
++    expect(svNoticeLink(row({ link: '/posts', metadata: { svCode: 'import_ok' } }))).toEqual({ href: '/posts', kind: 'calendar' });
++    expect(svNoticeLink(row({ link: '/posts', metadata: { svCode: 'channel_reconnect' } }))).toEqual({ href: '/posts', kind: 'reconnect' });
++    expect(svNoticeLink(row({ link: '/posts?held=1', metadata: null }))).toEqual({ href: '/posts?held=1', kind: 'calendar' });
++  });
++  it('network URLs stay external; everything unsafe gets no link', () => {
++    expect(svNoticeLink(row({ link: 'https://bsky.app/p/1' }))).toEqual({ href: 'https://bsky.app/p/1', kind: 'external' });
++    for (const link of ['javascript:alert(1)', '//evil.test/x', '/\\evil.test', 'data:text/html,x', 'ftp://x.test/', '', null, undefined, '/a b']) {
++      expect(svNoticeLink(row({ link }) as any), String(link)).toBeNull();
++    }
++  });
++  it('labels say where the link goes', () => {
++    expect(svNoticeLinkLabel('post').key).toBe('notice_open_post');
++    expect(svNoticeLinkLabel('calendar').text).toBe('Open calendar');
++    expect(svNoticeLinkLabel('reconnect').text).toBe('Reconnect account');
++    expect(svNoticeLinkLabel('external')).toEqual({ key: 'view', text: 'View' });
++  });
++});
++
++describe('NotificationRow with a SmartSocial notice', () => {
++  it('shows the title and text, and an "Open post" link that stays in the app (same tab, no new window)', () => {
++    renderRow(row());
++    expect(screen.getByText('Published on Bluesky')).toBeDefined();
++    const link = screen.getByRole('link', { name: 'Open post' }) as HTMLAnchorElement;
++    expect(link.getAttribute('href')).toBe('/posts?post=post-1');
++    expect(link.getAttribute('target')).toBeNull();
++    expect(link.getAttribute('data-next-link')).toBe('true');
++  });
++  it('a reconnect notice offers "Reconnect account"', () => {
++    renderRow(row({ type: 'channels', title: 'Reconnect Mastodon', content: 'Mastodon needs to be reconnected before SmartSocial can use it.', link: '/posts', metadata: { sv: 1, svCode: 'channel_reconnect' } }));
++    expect((screen.getByRole('link', { name: 'Reconnect account' }) as HTMLAnchorElement).getAttribute('href')).toBe('/posts');
++  });
++  it('an upstream network-URL notice keeps its external "View" link in a new tab', () => {
++    renderRow(row({ link: 'https://bsky.app/p/1', metadata: null }));
++    const link = screen.getByRole('link', { name: 'View' }) as HTMLAnchorElement;
++    expect(link.getAttribute('target')).toBe('_blank');
++    expect(link.getAttribute('rel')).toBe('noreferrer');
++  });
++  it('an unsafe link is not rendered at all, and the text is never rendered as markup', () => {
++    renderRow(row({ link: 'javascript:alert(1)', content: 'Failed: <img src=x onerror=alert(1)>' }));
++    expect(screen.queryByRole('link')).toBeNull();
++    expect(document.querySelector('img')).toBeNull();
++  });
++  it('read and unread behaviour is the upstream one', () => {
++    const { rerender } = renderRow(row());
++    expect(screen.getByRole('button', { name: 'Read' })).toBeDefined();
++    rerender(<NotificationRow notification={row({ readAt: new Date().toISOString() }) as any} onMarkRead={vi.fn()} onDelete={vi.fn()} />);
++    expect(screen.queryByRole('button', { name: 'Read' })).toBeNull();
++  });
++  it('has no promise in its wording', () => {
++    const { container } = renderRow(row());
++    expect(container.textContent).not.toMatch(/scheduled|will publish|queued/i);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.notices.spec.ts b/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.notices.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.notices.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.notices.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,124 @@
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++import { RunnableLambda } from '@langchain/core/runnables';
++
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/autopost/autopost.repository', () => ({
++  AutopostRepository: class {
++    getAutoposts = vi.fn().mockResolvedValue([]);
++    createAutopost = vi.fn().mockResolvedValue({ id: 'ap-1', active: false });
++    changeActive = vi.fn().mockResolvedValue({ id: 'ap-1' });
++    deleteAutopost = vi.fn().mockResolvedValue({ id: 'ap-1' });
++    getAutopost = vi.fn();
++    updateUrl = vi.fn().mockResolvedValue({});
++  },
++}));
++
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.service', () => ({
++  IntegrationService: class {
++    getIntegrationsList = vi.fn().mockResolvedValue([]);
++  },
++}));
++
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service', () => ({
++  PostsService: class {
++    findFreeDateTime = vi.fn().mockResolvedValue('2030-01-01T12:00:00');
++    createPost = vi.fn().mockResolvedValue([{ postId: 'p-1', integration: 'i-1' }]);
++  },
++}));
++
++vi.mock('@postmill-ai/nestjs-libraries/ai/ai-model.provider', () => ({
++  AIModelProvider: class {
++    langchainModel = vi.fn();
++  },
++}));
++
++vi.mock('@postmill-ai/nestjs-libraries/ai/governance/media.service', () => ({
++  AiMediaService: class {
++    generateImage = vi.fn();
++  },
++}));
++
++// Any attempt to reach Inngest from autopost must show up here.
++vi.mock('@postmill-ai/nestjs-libraries/inngest/inngest.client', () => ({
++  inngest: { send: vi.fn() },
++  isInngestEnabled: vi.fn().mockReturnValue(true),
++}));
++
++const { parseStringMock, safeFetchMock } = vi.hoisted(() => ({
++  parseStringMock: vi.fn(),
++  safeFetchMock: vi.fn(),
++}));
++vi.mock('rss-parser', () => ({
++  default: class {
++    parseString = parseStringMock;
++  },
++}));
++vi.mock('@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch', () => ({
++  safeFetch: (...args: any[]) => safeFetchMock(...args),
++}));
++
++import { AutopostService } from './autopost.service';
++import { AutopostRepository } from '@postmill-ai/nestjs-libraries/database/prisma/autopost/autopost.repository';
++import { IntegrationService } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.service';
++import { PostsService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service';
++import { AIModelProvider } from '@postmill-ai/nestjs-libraries/ai/ai-model.provider';
++import { AiMediaService } from '@postmill-ai/nestjs-libraries/ai/governance/media.service';
++
++// Patch 0120 (PORT-FIX-07 part A): the in-app notice of a "Generate drafts now" run: drafts only, honest, once per run.
++const feedResponse = () => ({ ok: true, status: 200, text: vi.fn().mockResolvedValue('<rss/>') });
++const item = (n: number) => ({ title: `Title ${n}`, link: `https://example.com/post-${n}`, pubDate: new Date(Date.UTC(2026, 0, n)).toUTCString(), description: `<p>Body ${n}</p>` });
++const rule = () => ({ id: 'ap-1', organizationId: 'org-1', url: 'https://example.com/feed.xml', title: 'Blog', integrations: '[]', active: false, generateContent: true, addPicture: true, syncLast: false, onSlot: true, content: '', lastUrl: '' });
++const aiModel = (text = 'Short AI text') => ({ withStructuredOutput: () => RunnableLambda.from(async () => ({ socialMediaPostContent: text })) });
++
++function rig(o: { throwNotice?: boolean; withNotices?: boolean; createFails?: boolean } = {}) {
++  const repo: any = new AutopostRepository();
++  const integrations: any = new IntegrationService();
++  const posts: any = new PostsService();
++  const ai: any = new AIModelProvider();
++  const seen: Array<{ org: string; input: any }> = [];
++  const notices = o.withNotices === false ? undefined : { record: vi.fn(async (org: string, input: any) => { if (o.throwNotice) throw new Error('feed down'); seen.push({ org, input }); return 'created' as const; }) };
++  const service = new AutopostService(repo, integrations, posts, ai, new AiMediaService() as any, notices as any);
++  repo.getAutopost.mockResolvedValue(rule());
++  integrations.getIntegrationsList.mockResolvedValue([{ id: 'i-1', providerIdentifier: 'bluesky', organizationId: 'org-1', disabled: false }]);
++  ai.langchainModel.mockResolvedValue(aiModel());
++  if (o.createFails) posts.createPost.mockRejectedValue(new Error('db down'));
++  safeFetchMock.mockResolvedValue(feedResponse());
++  parseStringMock.mockResolvedValue({ items: [3, 2, 1].map(item) });
++  return { service, seen, posts, notices };
++}
++
++beforeEach(() => { vi.clearAllMocks(); });
++
++describe('drafts notice', () => {
++  it('one notice per run with the real count, linked to the first draft, saying drafts only', async () => {
++    const c = rig();
++    await c.service.generateDraftsNow('org-1', 'u-1', 'ap-1');
++    expect(c.seen).toHaveLength(1);
++    expect(c.seen[0].org).toBe('org-1');
++    expect(c.seen[0].input).toMatchObject({ code: 'drafts_created', count: 3, postId: 'p-1', actionId: expect.stringMatching(/^drafts:ap-1-/) });
++  });
++  it('a second run (nothing new) writes no notice', async () => {
++    const c = rig();
++    await c.service.generateDraftsNow('org-1', 'u-1', 'ap-1');
++    const repo: any = (c.service as any)._autopostsRepository;
++    repo.getAutopost.mockResolvedValue({ ...rule(), lastUrl: 'https://example.com/post-3' });
++    await c.service.generateDraftsNow('org-1', 'u-1', 'ap-1');
++    expect(c.seen).toHaveLength(1);
++  });
++  it('a run that could not save any draft says so', async () => {
++    const c = rig({ createFails: true });
++    await c.service.generateDraftsNow('org-1', 'u-1', 'ap-1');
++    expect(c.seen.map((s) => s.input.code)).toEqual(['drafts_failed']);
++  });
++  it('failure isolation: a notice that throws, or no writer at all, never changes the run', async () => {
++    const t = rig({ throwNotice: true });
++    expect((await t.service.generateDraftsNow('org-1', 'u-1', 'ap-1')).created).toHaveLength(3);
++    const n = rig({ withNotices: false });
++    expect((await n.service.generateDraftsNow('org-1', 'u-1', 'ap-1')).created).toHaveLength(3);
++  });
++  it('never sends an Inngest event for the notice', async () => {
++    const { inngest } = await import('@postmill-ai/nestjs-libraries/inngest/inngest.client');
++    const c = rig();
++    await c.service.generateDraftsNow('org-1', 'u-1', 'ap-1');
++    expect(inngest.send).not.toHaveBeenCalled();
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.ts b/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -5,6 +5,7 @@
+   Injectable,
+   Logger,
+   NotFoundException,
++  Optional,
+   UnprocessableEntityException,
+ } from '@nestjs/common';
+ import { AutopostRepository } from '@postmill-ai/nestjs-libraries/database/prisma/autopost/autopost.repository';
+@@ -19,6 +20,8 @@
+ import { rethrowAiRouteError } from '@postmill-ai/nestjs-libraries/ai/governance/rethrow-ai-route-error';
+ import { IntegrationService } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.service';
+ import { makeId } from '@postmill-ai/nestjs-libraries/services/make.is';
++import { SmartVideoNoticeService } from '@postmill-ai/nestjs-libraries/smartvideo/notices/notice.service';
++import { draftsFinished } from '@postmill-ai/nestjs-libraries/smartvideo/notices/notice-outcomes';
+ import {
+   AUTOPOST_MAX_CHANNELS,
+   AUTOPOST_MAX_ITEMS_PER_CLICK,
+@@ -78,9 +81,20 @@
+     @Inject(forwardRef(() => AIModelProvider))
+     private _aiModelProvider: AIModelProvider,
+     // SmartSocial: kept for the constructor shape only. Pictures are never generated from an autopost source (patch 0090).
+-    private _aiMediaService: AiMediaService
++    private _aiMediaService: AiMediaService,
++    // PORT-FIX-07 (patch 0120): the in-app notice of a finished draft run (optional: specs and callers that do not need it).
++    @Optional() private _notices?: SmartVideoNoticeService
+   ) {}
+ 
++  private async tellDrafts(orgId: string, ruleId: string, run: AutopostDraftRun) {
++    try {
++      const input = draftsFinished(`${ruleId}-${makeId(10)}`, run);
++      if (input) await this._notices?.record(orgId, input);
++    } catch {
++      /* the run's own result stands */
++    }
++  }
++
+   /** Clears the stored `active` flag. Nothing consumes it and no event is sent: SmartSocial never runs a source on a timer. */
+   async stopAll(org: string) {
+     const getAll = (await this.getAutoposts(org)).filter((f) => f.active);
+@@ -352,6 +366,7 @@
+         }
+       }
+ 
++      await this.tellDrafts(orgId, rule.id, result);
+       if (result.created.length === 0 && firstError) {
+         return rethrowAiRouteError(firstError, 'AI is temporarily unavailable. Try again later.');
+       }
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/database.module.ts b/libraries/nestjs-libraries/src/database/prisma/database.module.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/database.module.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/database.module.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -116,6 +116,7 @@
+ import { SmartVideoChannelsRepository } from '@postmill-ai/nestjs-libraries/smartvideo/channels/smartvideo-channels.repository';
+ import { SmartVideoChannelsService } from '@postmill-ai/nestjs-libraries/smartvideo/channels/smartvideo-channels.service';
+ import { SmartVideoAgentPortService } from '@postmill-ai/nestjs-libraries/smartvideo/agent-port/smartvideo-agent-port.service';
++import { SmartVideoNoticeService } from '@postmill-ai/nestjs-libraries/smartvideo/notices/notice.service';
+ import { ApiKeysRepository } from '@postmill-ai/nestjs-libraries/database/prisma/api-keys/api-keys.repository';
+ import { ApiKeysService } from '@postmill-ai/nestjs-libraries/database/prisma/api-keys/api-keys.service';
+ import { EmailLogRepository } from '@postmill-ai/nestjs-libraries/database/prisma/emails/email-log.repository';
+@@ -263,6 +264,7 @@
+     SmartVideoChannelsRepository,
+     SmartVideoChannelsService,
+     SmartVideoAgentPortService,
++    SmartVideoNoticeService,
+     ApiKeysRepository,
+     ApiKeysService,
+     EmailLogRepository,
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.notices.spec.ts b/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.notices.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.notices.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.notices.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,81 @@
++// Patch 0120 (PORT-FIX-07 part A): account events (needs reconnect, refresh failed, disconnected) under SMARTVIDEO_SSO=1 are ONE honest in-app
++// notice per account and day, never an e-mail; outside SSO the upstream notice is unchanged.
++import { afterEach, describe, expect, it, vi } from 'vitest';
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({ ioRedis: { get: vi.fn(), set: vi.fn(), del: vi.fn() }, RedisService: class {} }));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/storage/storage.service', () => ({ StorageService: class {} }));
++import { IntegrationService } from './integration.service';
++import { SmartVideoNoticeService } from '@postmill-ai/nestjs-libraries/smartvideo/notices/notice.service';
++
++const INT: any = { id: 'int-1', providerIdentifier: 'mastodon', organizationId: 'org-1' };
++
++function rig() {
++  const rows: any[] = [];
++  const notify = vi.fn(async (n: any) => { rows.push(n); return { inApp: true }; });
++  const upstream = { hasRecentForIntegration: vi.fn(async () => false), notify: vi.fn(async () => ({ inApp: true })) };
++  const repo = { disconnectChannel: vi.fn(async () => undefined) };
++  const notices = SmartVideoNoticeService.withDeps({
++    notify: { notify } as any,
++    rows: { exists: async (org, key) => rows.some((r) => r.orgId === org && r.metadata.svKey === key), prune: async () => 0 },
++  });
++  const svc: any = Object.create(IntegrationService.prototype);
++  svc._notificationService = upstream;
++  svc._integrationRepository = repo;
++  svc._svNotices = notices;
++  return { svc: svc as IntegrationService, rows, upstream, notify, repo };
++}
++
++afterEach(() => { delete process.env.SMARTVIDEO_SSO; });
++
++describe('account events under SMARTVIDEO_SSO=1', () => {
++  it('refresh failed, reconnect needed and disconnected: one in-app notice per account and day, in-app only, linked to the calendar', async () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    const c = rig();
++    await c.svc.informAboutRefreshError('org-1', INT, 'invalid_grant');
++    await c.svc.informAboutRefreshError('org-1', INT);
++    await c.svc.disconnectChannel('org-1', INT);
++    expect(c.rows).toHaveLength(1);
++    expect(c.rows[0]).toMatchObject({ orgId: 'org-1', category: 'channels', title: 'Could not renew the login for Mastodon', link: '/posts', channels: { email: false, push: false, inApp: true, comms: false } });
++    expect(c.rows[0].message).toContain('invalid_grant');
++    expect(c.upstream.notify).not.toHaveBeenCalled();
++    expect(c.repo.disconnectChannel).toHaveBeenCalledWith('org-1', 'int-1');
++  });
++  it('each code has its own wording', async () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    const a = rig();
++    await a.svc.informAboutRefreshError('org-1', INT);
++    expect(a.rows[0].title).toBe('Reconnect Mastodon');
++    const b = rig();
++    await b.svc.disconnectChannel('org-1', INT);
++    expect(b.rows[0].title).toBe('Mastodon was disconnected');
++  });
++  it('another account or another organization gets its own notice', async () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    const c = rig();
++    await c.svc.informAboutRefreshError('org-1', INT);
++    await c.svc.informAboutRefreshError('org-1', { ...INT, id: 'int-2' });
++    await c.svc.informAboutRefreshError('org-2', INT);
++    expect(c.rows.map((r) => r.orgId)).toEqual(['org-1', 'org-1', 'org-2']);
++  });
++  it('a credential in the cause never reaches the notice', async () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    const c = rig();
++    await c.svc.informAboutRefreshError('org-1', INT, 'Bearer abc.def password=hunter2');
++    expect(JSON.stringify(c.rows)).not.toMatch(/abc\.def|hunter2/);
++  });
++  it('a failing feed never throws into the refresh flow', async () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    const c = rig();
++    (c.svc as any)._svNotices = SmartVideoNoticeService.withDeps({ notify: { notify: async () => { throw new Error('down'); } } as any, rows: { exists: async () => false, prune: async () => 0 } });
++    await expect(c.svc.informAboutRefreshError('org-1', INT, 'x')).resolves.toBeUndefined();
++  });
++});
++
++describe('outside SSO', () => {
++  it('the upstream notice (and its 24 hour dedupe) is unchanged', async () => {
++    const c = rig();
++    await c.svc.informAboutRefreshError('org-1', INT, 'boom');
++    expect(c.upstream.hasRecentForIntegration).toHaveBeenCalled();
++    expect(c.upstream.notify).toHaveBeenCalledWith(expect.objectContaining({ orgId: 'org-1', category: 'channels' }));
++    expect(c.rows).toHaveLength(0);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.ts b/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,4 +1,7 @@
+ import { IMPORT_ON_CONNECT_ENABLED } from '@postmill-ai/nestjs-libraries/smartvideo/providerImport';
++import { ssoEnabled } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
++import { SmartVideoNoticeService } from '@postmill-ai/nestjs-libraries/smartvideo/notices/notice.service';
++import { channelEvent } from '@postmill-ai/nestjs-libraries/smartvideo/notices/notice-outcomes';
+ import {
+   forwardRef,
+   HttpException,
+@@ -6,6 +9,7 @@
+   Inject,
+   Injectable,
+   Logger,
++  Optional,
+ } from '@nestjs/common';
+ import { IntegrationRepository } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.repository';
+ import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
+@@ -59,7 +63,9 @@
+     private _refreshIntegrationService: RefreshIntegrationService,
+     private _storageService: StorageService,
+     private _auditService: AuditService,
+-    private _channelEgressService?: ChannelEgressService
++    private _channelEgressService?: ChannelEgressService,
++    // PORT-FIX-07 (patch 0120): in-app account-event notices under SMARTVIDEO_SSO=1 (optional: specs and callers that do not need it).
++    @Optional() private _svNotices?: SmartVideoNoticeService
+   ) {}
+ 
+   // Best-effort audit (B4): a logging failure must never break the channel action.
+@@ -426,14 +432,22 @@
+ 
+   async disconnectChannel(orgId: string, integration: Integration) {
+     await this._integrationRepository.disconnectChannel(orgId, integration.id);
+-    await this.informAboutRefreshError(orgId, integration);
++    await this.informAboutRefreshError(orgId, integration, '', 'disconnected');
+   }
+ 
+   async informAboutRefreshError(
+     orgId: string,
+     integration: Integration,
+-    err = ''
++    err = '',
++    event: 'refresh' | 'disconnected' = 'refresh'
+   ) {
++    // PORT-FIX-07 (patch 0120): under SMARTVIDEO_SSO=1 the account event is ONE honest in-app notice per account and day (no e-mail: the
++    // addresses are synthetic; no push; no chat). It never throws, so the refresh / disconnect flow around it is unchanged.
++    if (ssoEnabled() && this._svNotices) {
++      const code = event === 'disconnected' ? 'channel_disconnected' : err ? 'channel_refresh_failed' : 'channel_reconnect';
++      await this._svNotices.record(orgId, channelEvent(code, integration, new Date(), err ? String(err) : undefined));
++      return;
++    }
+     // Dedup: a dead channel fires from several paths (refresh sweep, disconnect,
+     // between-steps — historically 3x per minute from the comments cron alone).
+     // Cap at one notification per integration per 24h; a probe failure must
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.notices.spec.ts b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.notices.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.notices.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.notices.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,76 @@
++// Patch 0120 (PORT-FIX-07 part A): the in-app notice of a finished import and the account events an import discovers.
++import { describe, expect, it, vi } from 'vitest';
++import { SmartVideoImportService } from './smartvideo-import.service';
++
++const NOW = new Date('2026-12-28T12:00:00.000Z');
++const iso = (d: number) => new Date(NOW.getTime() - d * 24 * 3600 * 1000).toISOString();
++const row = { id: 'int-1', organizationId: 'org-1', providerIdentifier: 'mastodon', providerVersion: 'v1', internalId: 'acct-1', providerConfigId: 'cfg', type: 'social', token: 'SECRET-TOKEN', tokenExpiration: null, name: 'Me', profile: 'me', disabled: false, refreshNeeded: false, inBetweenSteps: false, deletedAt: null };
++const pub = (id: string, d: number) => ({ id, url: `https://m.example/@me/${id}`, text: `post ${id}`, publishedAt: iso(d), media: [] });
++
++function rig(o: { listed?: any[] | (Error & { status?: number }); existing?: string[]; throwNotice?: boolean } = {}) {
++  const stored = new Set(o.existing ?? []);
++  const seen: Array<{ org: string; input: any }> = [];
++  const service = SmartVideoImportService.withDeps({
++    integrations: { getIntegrationById: async (org: string, id: string) => (org === row.organizationId && id === row.id ? row : null) } as any,
++    manager: {
++      getSocialIntegration: async () => ({ listPublishedPosts: async () => { if (o.listed instanceof Error) throw o.listed; return o.listed ?? []; } }),
++      requireClientInformation: async () => ({}), mergeExternalInstanceDetails: (_i: unknown, c: unknown) => c,
++    } as any,
++    refresh: { refresh: async () => ({ accessToken: 'fresh' }) } as any,
++    posts: {
++      findExistingReleaseIds: async () => [],
++      importPublishedPosts: async (_o: string, _i: string, _p: string, list: any[]) => {
++        let inserted = 0; for (const p of list) if (!stored.has(p.id)) { stored.add(p.id); inserted++; }
++        return { inserted, skipped: list.length - inserted };
++      },
++    } as any,
++    audit: { record: async () => undefined } as any, now: () => NOW,
++    notices: { record: async (org: string, input: any) => { if (o.throwNotice) throw new Error('feed down'); seen.push({ org, input }); return 'created' as const; } },
++  });
++  return { service, seen };
++}
++const user = { id: 'u1', providerId: 'smartvid:abc' };
++const body = (ids: string[]) => ({ integrationId: 'int-1', postIds: ids });
++
++describe('import notices', () => {
++  it('imported: one notice with the real count, for this organization, linked to the calendar', async () => {
++    const c = rig({ listed: [pub('1', 1), pub('2', 2)] });
++    await c.service.importSelected('org-1', user, body(['1', '2']));
++    expect(c.seen).toEqual([{ org: 'org-1', input: expect.objectContaining({ code: 'import_ok', count: 2, skipped: 0, provider: 'mastodon', integrationId: 'int-1' }) }]);
++  });
++  it('already there: "nothing new", and the same repeat adds no second notice id', async () => {
++    const c = rig({ listed: [pub('1', 1)], existing: ['1'] });
++    await c.service.importSelected('org-1', user, body(['1']));
++    await c.service.importSelected('org-1', user, body(['1']));
++    expect(c.seen.map((s) => s.input.code)).toEqual(['import_none', 'import_none']);
++    expect(c.seen[0].input.actionId).toBe(c.seen[1].input.actionId);
++  });
++  it('nothing found at the network writes no notice (the dialog says so)', async () => {
++    const c = rig({ listed: [] });
++    await c.service.importSelected('org-1', user, body(['ghost']));
++    expect(c.seen).toHaveLength(0);
++  });
++  it('an expired login is an account event: "reconnect"; a network failure is a provider error notice; neither leaks the token', async () => {
++    const e401 = Object.assign(new Error('401 SECRET-TOKEN'), { status: 401 });
++    const a = rig({ listed: e401 });
++    await expect(a.service.importSelected('org-1', user, body(['1']))).rejects.toMatchObject({ response: { code: 'reconnect_required' } });
++    expect(a.seen.map((s) => s.input.code)).toEqual(['channel_reconnect']);
++    const e429 = Object.assign(new Error('slow down'), { status: 429 });
++    const b = rig({ listed: e429 });
++    await expect(b.service.importSelected('org-1', user, body(['1']))).rejects.toMatchObject({ response: { code: 'rate_limited' } });
++    expect(b.seen[0].input).toMatchObject({ code: 'channel_api_error', reason: 'The network rate limit was reached. Try again later.' });
++    expect(JSON.stringify([a.seen, b.seen])).not.toContain('SECRET-TOKEN');
++  });
++  it('validation refusals (bad selection, unknown account, wrong organization) write nothing', async () => {
++    const c = rig({ listed: [pub('1', 1)] });
++    await expect(c.service.importSelected('org-1', user, { integrationId: 'int-1', postIds: [] })).rejects.toBeTruthy();
++    await expect(c.service.importSelected('org-2', user, body(['1']))).rejects.toBeTruthy();
++    expect(c.seen).toHaveLength(0);
++  });
++  it('failure isolation: a notice that throws never changes the import result', async () => {
++    const c = rig({ listed: [pub('1', 1)], throwNotice: true });
++    await expect(c.service.importSelected('org-1', user, body(['1']))).resolves.toMatchObject({ inserted: 1, requested: 1 });
++    const f = rig({ listed: Object.assign(new Error('x'), { status: 401 }), throwNotice: true });
++    await expect(f.service.importSelected('org-1', user, body(['1']))).rejects.toMatchObject({ response: { code: 'reconnect_required' } });
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/import/smartvideo-import.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -11,6 +11,8 @@
+ import { isMuapiChannelIdentifier } from '../publish/muapiPublish';
+ import { NATIVE_PUBLISH_AUDIT_ENTITY, NativePublishError, redactSecrets } from '../publish/smartvideo-native-publish.service';
+ import { listPublishedViaProvider, type ListPublishedDeps } from './listPublishedForImport';
++import { SmartVideoNoticeService } from '../notices/notice.service';
++import { importFailed, importSucceeded } from '../notices/notice-outcomes';
+ 
+ /**
+  * SMARTVIDEO IMPORT OF PREVIOUSLY PUBLISHED POSTS (carried patch 0080, PORT-FIX-03).
+@@ -38,6 +40,8 @@
+   posts: Pick<PostsRepository, 'importPublishedPosts' | 'findExistingReleaseIds'>;
+   audit: Pick<AuditService, 'record'>;
+   now?: () => Date;
++  /** PORT-FIX-07 (patch 0120): writes the in-app notice for a finished import. Never throws. */
++  notices?: Pick<SmartVideoNoticeService, 'record'>;
+ };
+ 
+ type Actor = { id?: string; providerId?: string | null };
+@@ -107,9 +111,10 @@
+     refresh: RefreshIntegrationService,
+     egress: ChannelEgressService,
+     posts: PostsRepository,
+-    audit: AuditService
++    audit: AuditService,
++    notices: SmartVideoNoticeService
+   ) {
+-    this.deps = { integrations, manager, refresh, egress, posts, audit };
++    this.deps = { integrations, manager, refresh, egress, posts, audit, notices };
+   }
+ 
+   /** Test seam (specs build the service with fakes). */
+@@ -124,6 +129,12 @@
+     return this.deps.now ? this.deps.now() : new Date();
+   }
+ 
++  /** PORT-FIX-07 (patch 0120): the in-app notice of a finished import. A notice that cannot be written never changes the import's result. */
++  private async tell(orgId: string, input: Parameters<SmartVideoNoticeService['record']>[1] | null) {
++    if (!input || !this.deps.notices) return;
++    try { await this.deps.notices.record(orgId, input); } catch { /* the import's own result stands */ }
++  }
++
+   private async audit(orgId: string, user: Actor | undefined, action: string, integrationId: string, provider: string, metadata: Record<string, unknown>) {
+     try {
+       await this.deps.audit.record({ orgId, userId: user?.id, action, resource: NATIVE_PUBLISH_AUDIT_ENTITY, resourceId: integrationId.slice(0, 120), resourceName: provider, metadata });
+@@ -216,7 +227,13 @@
+     const wanted = new Set<string>(ids as string[]);
+     const { integration, provider } = await this.load(orgId, body?.integrationId);
+     const w = this.windowOf(body);
+-    const { posts } = await this.fetchWindow(integration, provider, w);
++    let posts: PublishedPost[];
++    try {
++      ({ posts } = await this.fetchWindow(integration, provider, w));
++    } catch (e) {
++      await this.tell(orgId, importFailed(integration, wanted, e, this.now()));
++      throw e;
++    }
+     const picked = posts.filter((p) => wanted.has(p.id)).map((p) => normalizePublished(p, new Set())).filter((p): p is ImportPreviewPost => !!p);
+     const found = new Set(picked.map((p) => p.id));
+     const notFound = [...wanted].filter((id) => !found.has(id));
+@@ -236,6 +253,7 @@
+       );
+     }
+     await this.audit(orgId, user, 'import_selected', integration.id, integration.providerIdentifier, { requested: wanted.size, inserted: result.inserted, skipped: result.skipped, notFound: notFound.length });
++    if (picked.length) await this.tell(orgId, importSucceeded(integration, wanted, result));
+     return { integrationId: integration.id, requested: wanted.size, inserted: result.inserted, alreadyImported: result.skipped, notFound };
+   }
+ }
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/notices/notice-closed-paths.spec.ts b/libraries/nestjs-libraries/src/smartvideo/notices/notice-closed-paths.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/notices/notice-closed-paths.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/notices/notice-closed-paths.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,52 @@
++// Patch 0120 (PORT-FIX-07 part A): the notices are written inline, in the feed, with nothing else attached.
++import { describe, expect, it } from 'vitest';
++import { readFileSync, readdirSync } from 'node:fs';
++import { dirname, join } from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const here = dirname(fileURLToPath(import.meta.url));
++const sources = readdirSync(here).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts'));
++const code = (f: string) => readFileSync(join(here, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
++
++describe('the notice module has no background path', () => {
++  it('has the three source files', () => {
++    expect(sources.sort()).toEqual(['notice-model.ts', 'notice-outcomes.ts', 'notice.service.ts']);
++  });
++  it.each(sources)('%s: no Inngest, cron, timer, queue, webhook, e-mail, push or fetch', (f) => {
++    const src = code(f);
++    for (const forbidden of [/inngest/i, /\bcron\b/i, /setInterval|setTimeout|schedule\(/, /bullmq|\bqueue\b/i, /webhook/i, /sendEmail|EmailService|nodemailer/, /pushService|sendPush/, /\bfetch\(|safeFetch|axios/, /process\.env/]) {
++      expect(src, `${f} ${forbidden}`).not.toMatch(forbidden);
++    }
++  });
++  it('the writer asks for the in-app channel only', () => {
++    const src = code('notice.service.ts');
++    expect(src).toContain('channels: { email: false, push: false, inApp: true, comms: false }');
++    expect(src).not.toMatch(/email: true|push: true|comms: true/);
++  });
++  it('writes through the existing NotificationService.notify, not its own table', () => {
++    const src = code('notice.service.ts');
++    expect(src).toMatch(/this\.deps\.notify\.notify\(/);
++    expect(src).not.toMatch(/notifications\.create\(|createMany|\$executeRaw|\$queryRaw/);
++  });
++});
++
++describe('every call site is inline in the service that did the work', () => {
++  const root = join(here, '..', '..', '..', '..', '..');
++  const read = (rel: string) => readFileSync(join(root, 'libraries/nestjs-libraries/src', rel), 'utf8');
++  it.each([
++    ['smartvideo/publish/smartvideo-native-publish.service.ts', ['publishSucceeded', 'publishFailed', "actionSucceeded('reply'", "actionFailed('reply'"]],
++    ['smartvideo/publish/smartvideo-native-action.service.ts', ['actionSucceeded(kind', 'actionFailed(kind']],
++    ['smartvideo/publish/smartvideo-native-delete.service.ts', ['deleteSucceeded', 'deleteFailed']],
++    ['smartvideo/import/smartvideo-import.service.ts', ['importSucceeded', 'importFailed']],
++    ['database/prisma/autopost/autopost.service.ts', ['draftsFinished']],
++    ['database/prisma/integrations/integration.service.ts', ['channelEvent']],
++  ])('%s', (rel, calls) => {
++    const src = read(rel);
++    for (const c of calls) expect(src, c).toContain(c);
++    expect(src).not.toMatch(/inngest\.send\([^)]*notice/i);
++  });
++  it('no Prisma schema or migration is part of this change', () => {
++    expect(read('database/prisma/schema.prisma')).toContain('model Notifications {');
++    expect(read('database/prisma/schema.prisma')).not.toMatch(/svKey|SmartVideoNotice/);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/notices/notice-model.spec.ts b/libraries/nestjs-libraries/src/smartvideo/notices/notice-model.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/notices/notice-model.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/notices/notice-model.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,150 @@
++// Patch 0120 (PORT-FIX-07 part A): what the in-app feed says about a finished action. Pure: wording, links, dedupe keys, secrets.
++import { describe, expect, it } from 'vitest';
++import { NOTICE_MAX_TEXT, approvalRef, buildNotice, providerLabel, scrubText, type NoticeCode, type NoticeInput } from './notice-model';
++
++const ALL: NoticeCode[] = [
++  'publish_ok', 'publish_recovered', 'publish_failed', 'publish_uncertain', 'publish_partial', 'publish_record_failed', 'muapi_published', 'muapi_record_failed', 'muapi_failed',
++  'reply_ok', 'reply_failed', 'reply_uncertain', 'like_ok', 'unlike_ok', 'like_failed', 'like_uncertain', 'delete_ok', 'delete_already', 'delete_failed',
++  'import_ok', 'import_none', 'import_failed', 'drafts_created', 'drafts_failed', 'channel_reconnect', 'channel_refresh_failed', 'channel_disconnected', 'channel_api_error',
++];
++const input = (code: NoticeCode, over: Partial<NoticeInput> = {}): NoticeInput => ({
++  code, actionId: 'abc123', provider: 'bluesky', postId: 'post-1', integrationId: 'int-1', count: 2, skipped: 1,
++  thread: { published: 2, total: 4, failedPart: 3 }, releaseURL: 'https://bsky.app/profile/x/post/1', reason: 'upstream said no', ...over,
++});
++
++describe('wording is honest for every code', () => {
++  // "scheduled / will publish / queued / automatically" would promise something SmartSocial does not do.
++  const PROMISES = /\b(schedul\w*|will (be )?(publish|post|send)\w*|queue\w*|automatic\w*|going to)\b/i;
++  it.each(ALL)('%s: past tense, no promise, category and link are set', (code) => {
++    const n = buildNotice(input(code));
++    expect(n, code).not.toBeNull();
++    expect(n!.title.length).toBeGreaterThan(3);
++    expect(`${n!.title} ${n!.message}`).not.toMatch(PROMISES);
++    expect(n!.message.length).toBeLessThanOrEqual(900);
++    expect(n!.link).toMatch(/^\/posts(\?post=[A-Za-z0-9_.%:-]+)?$/);
++    expect(n!.metadata).toMatchObject({ sv: 1, svCode: code, svKey: n!.dedupeKey });
++  });
++
++  it('a draft is never described as scheduled or published', () => {
++    const n = buildNotice(input('drafts_created'))!;
++    expect(n.message).toMatch(/drafts only/i);
++    expect(n.message).not.toMatch(PROMISES);
++  });
++
++  it('published says what is live and where; a failure says nothing was posted', () => {
++    expect(buildNotice(input('publish_ok'))!.message).toBe('Your post was published on Bluesky. It is live at https://bsky.app/profile/x/post/1');
++    expect(buildNotice(input('publish_failed'))!.message).toMatch(/did not publish your post\. Nothing was posted\./);
++    expect(buildNotice(input('publish_uncertain'))!.message).toMatch(/not confirmed.*so nothing is posted twice/);
++  });
++
++  it('a thread that stopped lists exactly the parts that are live', () => {
++    const n = buildNotice(input('publish_partial'))!;
++    expect(n.message).toContain('2 parts of 4 are live on Bluesky.');
++    expect(n.message).toContain('Part 3 did not go through');
++    expect(n.message).toMatch(/Nothing is retried by SmartSocial/);
++    expect(buildNotice(input('publish_partial', { thread: { published: 1, total: 3, failedPart: 2 } }))!.message).toContain('1 part of 3 is live');
++    expect(buildNotice(input('publish_partial', { thread: { published: 0, total: 3, failedPart: 1 } }))!.message).toContain('Nothing is live yet.');
++    expect(n.metadata.svThread).toEqual({ published: 2, total: 4, failedPart: 3 });
++  });
++
++  it('a MuAPI row is "reported by SmartVideo", never "published by SmartSocial"', () => {
++    const n = buildNotice(input('muapi_published', { provider: 'muapi-instagram', releaseURL: null }))!;
++    expect(n.title).toBe('Reported as published on Instagram');
++    expect(n.message).toMatch(/SmartVideo reported/);
++    expect(n.message).toMatch(/did not contact Instagram itself/);
++    expect(buildNotice(input('muapi_failed', { provider: 'muapi-tiktok', reason: '' }))!.message).toMatch(/SmartVideo reported that the post was not published on TikTok/);
++  });
++
++  it('delete says the SmartSocial post is untouched; import says nothing can be published again', () => {
++    expect(buildNotice(input('delete_ok'))!.message).toMatch(/still in your SmartSocial calendar/);
++    expect(buildNotice(input('import_ok'))!.message).toMatch(/2 earlier posts were imported from Bluesky.*1 was already there.*none of them can be published again/);
++    expect(buildNotice(input('import_ok', { count: 1, skipped: 0 }))!.message).toMatch(/^1 earlier post was imported/);
++  });
++
++  it('drafts: none created means no notice', () => {
++    expect(buildNotice(input('drafts_created', { count: 0 }))).toBeNull();
++    expect(buildNotice(input('drafts_created', { count: 1 }))!.title).toBe('1 draft created');
++  });
++});
++
++describe('links', () => {
++  it('a post notice opens that post in the calendar; others open the calendar', () => {
++    expect(buildNotice(input('publish_ok'))!.link).toBe('/posts?post=post-1');
++    expect(buildNotice(input('publish_ok', { postId: undefined }))!.link).toBe('/posts');
++    expect(buildNotice(input('channel_reconnect'))!.link).toBe('/posts');
++    expect(buildNotice(input('import_ok'))!.link).toBe('/posts');
++  });
++  it('a post id that is not a plain id never reaches the link', () => {
++    for (const postId of ['../../x', 'a b', 'javascript:alert(1)//' + 'a'.repeat(200), '<script>']) {
++      expect(buildNotice(input('publish_ok', { postId }))!.link, postId).toBe('/posts');
++    }
++  });
++  it('the release URL is shown only when it is a plain http(s) URL, and is never the link', () => {
++    for (const releaseURL of ['javascript:alert(1)', 'data:text/html,x', 'https://u:p@evil.test/', 'https://x.test/a b', 'ftp://x.test/', '', null, undefined]) {
++      expect(buildNotice(input('publish_ok', { releaseURL }))!.message, String(releaseURL)).toBe('Your post was published on Bluesky.');
++    }
++    const n = buildNotice(input('publish_ok'))!;
++    expect(n.link).not.toContain('bsky.app');
++  });
++});
++
++describe('dedupe key: one notice per action id', () => {
++  it('is stable for the same action and differs between actions and families', () => {
++    const a = buildNotice(input('publish_ok'))!.dedupeKey;
++    expect(buildNotice(input('publish_ok'))!.dedupeKey).toBe(a);
++    // whatever the outcome, the same approval is the same action
++    expect(buildNotice(input('publish_failed'))!.dedupeKey).toBe(a);
++    expect(buildNotice(input('publish_ok', { actionId: 'other' }))!.dedupeKey).not.toBe(a);
++    expect(buildNotice(input('reply_ok'))!.dedupeKey).not.toBe(a);
++  });
++  it('approvalRef is a one-way, stable reference to the approval document', () => {
++    const doc = { signature: 'SIG-SECRET', postId: 'p' };
++    const ref = approvalRef(doc);
++    expect(ref).toMatch(/^[0-9a-f]{32}$/);
++    expect(approvalRef({ ...doc })).toBe(ref);
++    expect(approvalRef({ ...doc, postId: 'q' })).not.toBe(ref);
++    expect(ref).not.toContain('SIG');
++    expect(approvalRef(undefined)).toMatch(/^[0-9a-f]{32}$/);
++  });
++  it('an action id that is not a plain id writes nothing', () => {
++    for (const actionId of ['', ' ', 'a/b', 'x'.repeat(121), undefined as any]) expect(buildNotice(input('publish_ok', { actionId }))).toBeNull();
++    expect(buildNotice(undefined as any)).toBeNull();
++    expect(buildNotice(input('nope' as NoticeCode))).toBeNull();
++  });
++});
++
++describe('no secrets in the text', () => {
++  const SECRETS = [
++    'Bearer abc.def-ghi_jkl', 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dBjftJeZ4CVP', 'abcd-efgh-ijkl-mnop', 'sk-live-1234567890abcdef', 'ghp_1234567890abcdefghij',
++    'password=hunter2', 'token: SECRET123', 'accessJwt="xyz"', 'approval=eyJzaWciOiJ4In0', 'api_key=KEY-1',
++  ];
++  it.each(SECRETS)('scrubs %s', (secret) => {
++    const out = scrubText(`failed: ${secret} done`);
++    expect(out).not.toContain(secret.split(/[=:]\s*/).pop()!.replace(/"/g, ''));
++    for (const code of ['publish_failed', 'reply_failed', 'delete_failed', 'channel_api_error', 'drafts_failed', 'import_failed', 'channel_refresh_failed', 'muapi_failed'] as NoticeCode[]) {
++      const n = buildNotice(input(code, { reason: `boom ${secret}` }))!;
++      const all = `${n.title} ${n.message} ${JSON.stringify(n.metadata)}`;
++      expect(all, `${code}/${secret}`).not.toContain(secret.split(/[=:]\s*/).pop()!.replace(/"/g, ''));
++    }
++  });
++  it('bounds and flattens free text', () => {
++    expect(scrubText('a'.repeat(5000)).length).toBe(NOTICE_MAX_TEXT);
++    expect(scrubText('line1\n\nline2\t x')).toBe('line1 line2 x');
++    expect(scrubText(new Error('Boom'))).toBe('Error: Boom');
++    expect(scrubText(42 as any)).toBe('');
++  });
++  it('metadata carries ids and counts only, never the reason, the approval or the URL of a token', () => {
++    const n = buildNotice(input('publish_failed', { reason: 'secret=XYZ' }))!;
++    expect(JSON.stringify(n.metadata)).not.toMatch(/XYZ|reason/);
++  });
++});
++
++describe('labels', () => {
++  it('knows native and MuAPI channels and falls back to a neutral name', () => {
++    expect(providerLabel('bluesky')).toBe('Bluesky');
++    expect(providerLabel('telegram')).toBe('Telegram');
++    expect(providerLabel('muapi-youtube')).toBe('YouTube');
++    expect(providerLabel('nope')).toBe('your channel');
++    expect(providerLabel(undefined)).toBe('your channel');
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/notices/notice-model.ts b/libraries/nestjs-libraries/src/smartvideo/notices/notice-model.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/notices/notice-model.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/notices/notice-model.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,214 @@
++import { createHash } from 'node:crypto';
++import { APPROVABLE_PUBLISH_PROVIDERS, isApprovablePublishProvider } from '../publish/nativeContent';
++import { classificationOf } from '../providerClassification';
++import type { NotificationCategory } from '@postmill-ai/nestjs-libraries/dtos/notifications/notification-preference.dto';
++
++/**
++ * SMARTVIDEO IN-APP NOTICES (carried patch 0120, PORT-FIX-07 part A). Pure, dependency-light: what the in-app notification feed says
++ * about an action that has JUST FINISHED (a Publish Now, reply, like, remote delete, import, a batch of drafts) or an account event
++ * (needs reconnect, refresh failed, disconnected, provider API error).
++ *
++ * Rules, enforced by `notice-model.spec.ts`:
++ *   - the wording states what ACTUALLY happened, in the past tense. Never "scheduled", "will publish", "queued" or "automatically";
++ *   - no secrets: free text goes through `scrubText` (credential shapes removed, bounded) and nothing from a request body, token or
++ *     approval is copied into the row except a one-way reference (`approvalRef`);
++ *   - the link is always an in-app path (`/posts?post=<id>` or `/posts`), never a URL taken from a provider;
++ *   - one notice per action: `dedupeKey` is derived from the action id (the hash of the single-use approval), so a replayed or retried
++ *     request can never add a second row for the same action.
++ */
++
++export type NoticeCode =
++  | 'publish_ok' | 'publish_recovered' | 'publish_failed' | 'publish_uncertain' | 'publish_partial' | 'publish_record_failed'
++  | 'muapi_published' | 'muapi_record_failed' | 'muapi_failed'
++  | 'reply_ok' | 'reply_failed' | 'reply_uncertain'
++  | 'like_ok' | 'unlike_ok' | 'like_failed' | 'like_uncertain'
++  | 'delete_ok' | 'delete_already' | 'delete_failed'
++  | 'import_ok' | 'import_none' | 'import_failed'
++  | 'drafts_created' | 'drafts_failed'
++  | 'channel_reconnect' | 'channel_refresh_failed' | 'channel_disconnected' | 'channel_api_error';
++
++export interface NoticeInput {
++  code: NoticeCode;
++  /** The action id: `approvalRef(approval)` for approved actions, otherwise a stable id of the action (import run, draft run, integration + day). */
++  actionId: string;
++  /** Provider identifier (`bluesky`, `muapi-instagram`, ...). Only its customer label is used. */
++  provider?: string;
++  postId?: string;
++  integrationId?: string;
++  /** Count of created / imported items (imports, drafts). */
++  count?: number;
++  skipped?: number;
++  /** Thread progress: parts live, parts in the thread, the part that stopped it. */
++  thread?: { published?: number; total?: number; failedPart?: number };
++  /** The network's public link of a published post; shown in the text only when it is a plain http(s) URL. */
++  releaseURL?: string | null;
++  /** Free text from an error. Always scrubbed; only used for failures. */
++  reason?: string;
++}
++
++export interface BuiltNotice {
++  category: NotificationCategory;
++  title: string;
++  message: string;
++  link?: string;
++  dedupeKey: string;
++  /** Stored on the row. `sv: 1` marks a row written by this module (retention and the wording in the app key off it). */
++  metadata: Record<string, unknown>;
++}
++
++/** Most rows of this kind kept per organization; older ones are removed when a new one is written (no cron, no job). */
++export const NOTICE_RETENTION_CAP = 200;
++export const NOTICE_MAX_TEXT = 300;
++
++const ID = /^[A-Za-z0-9_.:-]{1,120}$/;
++
++/** A one-way, stable reference to a single-use approval document: the same approval always gives the same id, nothing of it can be read back. */
++export const approvalRef = (approval: unknown): string => {
++  let text: string;
++  try {
++    text = typeof approval === 'string' ? approval : JSON.stringify(approval) ?? '';
++  } catch {
++    text = '';
++  }
++  return createHash('sha256').update(text).digest('hex').slice(0, 32);
++};
++
++/** Error text that is safe to store: credential shapes removed, collapsed, bounded. */
++export const scrubText = (value: unknown, max = NOTICE_MAX_TEXT): string => {
++  const raw = typeof value === 'string' ? value : value instanceof Error ? `${value.name}: ${value.message}` : '';
++  return raw
++    .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer [redacted]')
++    .replace(/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}/g, '[redacted-token]')
++    .replace(/\b[a-z0-9]{4}(?:-[a-z0-9]{4}){3}\b/g, '[redacted-password]')
++    .replace(/\b(?:sk|pk|rk|xox[abp]|ghp|gho|AKIA)[-_A-Za-z0-9]{12,}\b/g, '[redacted-key]')
++    .replace(/(authorization|password|passwd|accessJwt|refreshJwt|token|secret|api[-_]?key|approval)["']?\s*[:=]\s*["']?[^\s"',}]+/gi, '$1=[redacted]')
++    .replace(/[\r\n\t]+/g, ' ')
++    .replace(/\s{2,}/g, ' ')
++    .trim()
++    .slice(0, max);
++};
++
++const plainHttpUrl = (v: unknown): string | null => {
++  if (typeof v !== 'string' || v.length === 0 || v.length > 2048 || /[\s<>"'`]/.test(v)) return null;
++  try {
++    const u = new URL(v);
++    return (u.protocol === 'https:' || u.protocol === 'http:') && !u.username && !u.password ? u.toString() : null;
++  } catch {
++    return null;
++  }
++};
++
++/** The customer-facing name of a channel type. */
++export const providerLabel = (provider: unknown): string => {
++  if (typeof provider !== 'string') return 'your channel';
++  if (isApprovablePublishProvider(provider)) return APPROVABLE_PUBLISH_PROVIDERS[provider];
++  return classificationOf(provider)?.label ?? 'your channel';
++};
++
++const postLink = (postId: unknown): string => (typeof postId === 'string' && ID.test(postId) ? `/posts?post=${encodeURIComponent(postId)}` : '/posts');
++
++const partsText = (n: number): string => `${n} ${n === 1 ? 'part' : 'parts'}`;
++
++const withReason = (base: string, reason: unknown): string => {
++  const r = scrubText(reason, 200);
++  return r ? `${base} ${r}` : base;
++};
++
++const detailOf = (reason: unknown, _label: string): string => scrubText(reason, 200);
++
++/** `null` for a code or an input this module does not describe (the caller then writes nothing). */
++export const buildNotice = (input: NoticeInput): BuiltNotice | null => {
++  if (!input || typeof input.actionId !== 'string' || !ID.test(input.actionId)) return null;
++  const label = providerLabel(input.provider);
++  const link = postLink(input.postId);
++  const url = plainHttpUrl(input.releaseURL);
++  const t = input.thread ?? {};
++  const meta = (extra: Record<string, unknown> = {}): Record<string, unknown> => ({
++    sv: 1,
++    svCode: input.code,
++    svKey: '',
++    ...(typeof input.provider === 'string' && ID.test(input.provider) ? { svProvider: input.provider } : {}),
++    ...(typeof input.postId === 'string' && ID.test(input.postId) ? { postId: input.postId } : {}),
++    ...(typeof input.integrationId === 'string' && ID.test(input.integrationId) ? { integrationId: input.integrationId } : {}),
++    ...extra,
++  });
++  const done = (category: NotificationCategory, family: string, title: string, message: string, to: string | undefined, extra?: Record<string, unknown>): BuiltNotice => {
++    const dedupeKey = `${family}:${input.actionId}`;
++    const metadata = meta(extra);
++    metadata.svKey = dedupeKey;
++    return { category, title, message, ...(to ? { link: to } : {}), dedupeKey, metadata };
++  };
++
++  switch (input.code) {
++    case 'publish_ok':
++      return done('post_published', 'publish', `Published on ${label}`, `Your post was published on ${label}.${url ? ` It is live at ${url}` : ''}`, link, { svLabel: label, ...(url ? { releaseURL: url } : {}) });
++    case 'publish_recovered':
++      return done('post_published', 'publish', `Published on ${label}`, `Your post is published on ${label} and is now recorded in the calendar.${url ? ` It is live at ${url}` : ''}`, link, { svLabel: label, ...(url ? { releaseURL: url } : {}) });
++    case 'publish_failed':
++      return done('post_failed', 'publish', `Not published on ${label}`, withReason(`${label} did not publish your post. Nothing was posted.`, detailOf(input.reason, label)), link, { svLabel: label });
++    case 'publish_uncertain':
++      return done('post_failed', 'publish', `Check ${label}: result not confirmed`, `The request to ${label} was sent but its result was not confirmed. Check the account on ${label} before publishing again, so nothing is posted twice.`, link, { svLabel: label });
++    case 'publish_partial': {
++      const live = Math.max(0, Number(t.published) || 0);
++      const total = Math.max(live, Number(t.total) || 0);
++      const stopped = Number(t.failedPart) || 0;
++      const first = live === 0 ? 'Nothing is live yet.' : `${partsText(live)} of ${total} ${live === 1 ? 'is' : 'are'} live on ${label}.`;
++      const rest = stopped ? ` Part ${stopped} did not go through, and the rest were not sent.` : ' The rest were not sent.';
++      return done('post_failed', 'publish', `Thread only partly published on ${label}`, `${first}${rest} Nothing is retried by SmartSocial. Check the account on ${label}; to post the missing parts, create them as a new post.`, link, { svLabel: label, svThread: { published: live, total, failedPart: stopped } });
++    }
++    case 'publish_record_failed':
++      return done('post_failed', 'publish', `Published on ${label}, not recorded`, `Your post is live on ${label}, but it could not be recorded in the calendar. Publish Now again to record it; it will not be posted twice.`, link, { svLabel: label });
++    case 'muapi_published':
++      return done('post_published', 'publish', `Reported as published on ${label}`, `SmartVideo reported your post as published on ${label}. SmartSocial recorded that report in the calendar; it did not contact ${label} itself.`, link, { svLabel: label });
++    case 'muapi_record_failed':
++      return done('post_failed', 'publish', `Published on ${label}, not recorded`, `SmartVideo reported your post as published on ${label}, but SmartSocial could not record it in the calendar. Publish Now again to record it; it will not be posted twice.`, link, { svLabel: label });
++    case 'muapi_failed':
++      return done('post_failed', 'publish', `Not published on ${label}`, withReason(`SmartVideo reported that the post was not published on ${label}.`, scrubText(input.reason, 200)), link, { svLabel: label });
++    case 'reply_ok':
++      return done('comments', 'action', `Reply sent on ${label}`, `Your reply was sent on ${label}.`, link, { svLabel: label });
++    case 'reply_failed':
++      return done('comments', 'action', `Reply not sent on ${label}`, withReason(`${label} did not accept your reply. Nothing was sent.`, detailOf(input.reason, label)), link, { svLabel: label });
++    case 'reply_uncertain':
++      return done('comments', 'action', `Check ${label}: reply not confirmed`, `The reply was sent to ${label} but its result was not confirmed. Check the comment on ${label} before replying again.`, link, { svLabel: label });
++    case 'like_ok':
++      return done('comments', 'action', `Liked on ${label}`, `The comment was liked on ${label}.`, link, { svLabel: label });
++    case 'unlike_ok':
++      return done('comments', 'action', `Like removed on ${label}`, `The like on the comment was removed on ${label}.`, link, { svLabel: label });
++    case 'like_failed':
++      return done('comments', 'action', `Like not changed on ${label}`, withReason(`${label} did not accept the like. Nothing was changed.`, detailOf(input.reason, label)), link, { svLabel: label });
++    case 'like_uncertain':
++      return done('comments', 'action', `Check ${label}: like not confirmed`, `The like request was sent to ${label} but its result was not confirmed. Check the comment on ${label}.`, link, { svLabel: label });
++    case 'delete_ok':
++      return done('post_published', 'action', `Deleted from ${label}`, `The post was deleted from ${label}. It is still in your SmartSocial calendar; removing it there is a separate action.`, link, { svLabel: label });
++    case 'delete_already':
++      return done('post_published', 'action', `Already gone from ${label}`, `${label} reports that the post was already deleted. It is still in your SmartSocial calendar.`, link, { svLabel: label });
++    case 'delete_failed':
++      return done('post_failed', 'action', `Not deleted from ${label}`, withReason(`${label} did not confirm the deletion, so the post may still be there. Nothing was changed in SmartSocial.`, detailOf(input.reason, label)), link, { svLabel: label });
++    case 'import_ok': {
++      const n = Math.max(0, Number(input.count) || 0);
++      const skipped = Math.max(0, Number(input.skipped) || 0);
++      return done('post_published', 'import', `Imported from ${label}`, `${n} earlier ${n === 1 ? 'post was' : 'posts were'} imported from ${label} into your calendar${skipped ? `; ${skipped} ${skipped === 1 ? 'was' : 'were'} already there` : ''}. Imported posts are records of what is already published: none of them can be published again.`, '/posts', { svLabel: label, svCount: n, svSkipped: skipped });
++    }
++    case 'import_none':
++      return done('post_published', 'import', `Nothing new from ${label}`, `Every selected post from ${label} was already in your calendar, so nothing was added.`, '/posts', { svLabel: label });
++    case 'import_failed':
++      return done('post_failed', 'import', `Import from ${label} failed`, withReason(`Posts from ${label} could not be imported. Nothing was added.`, detailOf(input.reason, label)), '/posts', { svLabel: label });
++    case 'drafts_created': {
++      const n = Math.max(0, Number(input.count) || 0);
++      if (n === 0) return null;
++      return done('agent', 'drafts', `${n} ${n === 1 ? 'draft' : 'drafts'} created`, `${n} ${n === 1 ? 'draft was' : 'drafts were'} created from your source. They are drafts only: nothing is published unless you publish it yourself.`, postLink(input.postId), { svCount: n });
++    }
++    case 'drafts_failed':
++      return done('agent', 'drafts', 'Drafts could not be created', withReason('The draft run stopped before any draft was created.', scrubText(input.reason, 200)), '/posts');
++    case 'channel_reconnect':
++      return done('channels', 'channel', `Reconnect ${label}`, `${label} needs to be reconnected before SmartSocial can use it. Open the calendar and reconnect the account.`, '/posts', { svLabel: label });
++    case 'channel_refresh_failed':
++      return done('channels', 'channel', `Could not renew the login for ${label}`, withReason(`The saved login for ${label} could not be renewed, so it needs to be reconnected.`, scrubText(input.reason, 160)), '/posts', { svLabel: label });
++    case 'channel_disconnected':
++      return done('channels', 'channel', `${label} was disconnected`, `${label} was disconnected because its login is no longer valid. Reconnect it in the calendar to use it again.`, '/posts', { svLabel: label });
++    case 'channel_api_error':
++      return done('channels', 'channel', `${label} returned an error`, withReason(`${label} answered with an error.`, detailOf(input.reason, label)), '/posts', { svLabel: label });
++    default:
++      return null;
++  }
++};
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/notices/notice-outcomes.spec.ts b/libraries/nestjs-libraries/src/smartvideo/notices/notice-outcomes.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/notices/notice-outcomes.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/notices/notice-outcomes.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,105 @@
++// Patch 0120: what each action's result or error becomes. Pure.
++import { describe, expect, it } from 'vitest';
++import { HttpException } from '@nestjs/common';
++import { approvalRef } from './notice-model';
++import {
++  actionFailed, actionSucceeded, channelEvent, deleteFailed, deleteSucceeded, draftsFinished, importFailed, importSucceeded, publishFailed, publishSucceeded,
++} from './notice-outcomes';
++
++const err = (code: string, message: string, extra: Record<string, unknown> = {}) =>
++  Object.assign(new HttpException({ statusCode: 502, code, message, ...extra }, 502), { code });
++const APPROVAL = { signature: 'S', postId: 'p1' };
++const REF = approvalRef(APPROVAL);
++const T = { provider: 'bluesky', postId: 'post-1', attempted: true };
++
++describe('publish', () => {
++  it('a native success carries the link of the post and the network URL', () => {
++    expect(publishSucceeded(APPROVAL, T, { result: { published: true, postId: 'post-1', releaseURL: 'https://x.test/1' } })).toEqual({
++      code: 'publish_ok', actionId: REF, provider: 'bluesky', postId: 'post-1', releaseURL: 'https://x.test/1',
++    });
++  });
++  it('MuAPI route, recovered record and thread success', () => {
++    expect(publishSucceeded(APPROVAL, { provider: 'muapi-instagram' }, { result: { published: true, route: 'muapi', postId: 'post-9', releaseURL: null } })).toMatchObject({ code: 'muapi_published', postId: 'post-9' });
++    expect(publishSucceeded(APPROVAL, T, { result: { recovered: true, releaseURL: '' } }).code).toBe('publish_recovered');
++  });
++  it('a failure before the provider call writes nothing (the dialog already shows the refusal)', () => {
++    for (const code of ['approval_missing', 'approval_replayed', 'approval_expired', 'publish_in_progress', 'already_published', 'media_not_allowed', 'redis_unavailable']) {
++      expect(publishFailed(APPROVAL, { ...T, attempted: false }, err(code, 'x')), code).toBeNull();
++      expect(publishFailed(APPROVAL, T, err(code, 'x')), code).toBeNull();
++    }
++  });
++  it('an earlier attempt\'s "outcome uncertain" (thrown before our call) is not a new result', () => {
++    expect(publishFailed(APPROVAL, { ...T, attempted: false }, err('publish_outcome_uncertain', 'An earlier publish attempt ...'))).toBeNull();
++  });
++  it('failed, uncertain and record-failed after the call', () => {
++    expect(publishFailed(APPROVAL, T, err('publish_failed', 'Bluesky did not publish the post: rate limited'))).toMatchObject({ code: 'publish_failed', reason: 'rate limited', actionId: REF });
++    expect(publishFailed(APPROVAL, T, err('publish_outcome_uncertain', 'x'))).toMatchObject({ code: 'publish_uncertain' });
++    expect(publishFailed(APPROVAL, T, err('publish_succeeded_record_failed', 'x'))).toMatchObject({ code: 'publish_record_failed' });
++    expect(publishFailed(APPROVAL, { ...T, provider: 'muapi-youtube' }, err('publish_succeeded_record_failed', 'x'))).toMatchObject({ code: 'muapi_record_failed' });
++  });
++  it('a thread that stopped lists the live parts; a stale thread record is not a new result', () => {
++    const fresh = err('thread_partial', 'Part 2 of 3 ...', { thread: { total: 3, published: 1, failedPart: 2, parts: [] } });
++    expect(publishFailed(APPROVAL, { ...T, attempted: false }, fresh)).toMatchObject({ code: 'publish_partial', thread: { published: 1, total: 3, failedPart: 2 } });
++    const stale = err('thread_partial', 'An earlier attempt ...', { thread: { total: 3, parts: [] } });
++    expect(publishFailed(APPROVAL, T, stale)).toBeNull();
++  });
++  it('never copies a secret out of an error', () => {
++    const n = publishFailed(APPROVAL, T, err('publish_failed', 'Bluesky did not publish the post: Bearer abc.def password=hunter2'))!;
++    expect(JSON.stringify(n)).not.toMatch(/hunter2|abc\.def/);
++  });
++});
++
++describe('reply, like, delete', () => {
++  it('success', () => {
++    expect(actionSucceeded('reply', APPROVAL, T, { done: true })).toMatchObject({ code: 'reply_ok', actionId: REF });
++    expect(actionSucceeded('like', APPROVAL, T, { liked: true }).code).toBe('like_ok');
++    expect(actionSucceeded('like', APPROVAL, T, { liked: false }).code).toBe('unlike_ok');
++    expect(deleteSucceeded(APPROVAL, T, { status: 'deleted' }).code).toBe('delete_ok');
++    expect(deleteSucceeded(APPROVAL, T, { status: 'already_deleted' }).code).toBe('delete_already');
++  });
++  it('failure after the call', () => {
++    expect(actionFailed('reply', APPROVAL, T, err('action_failed', 'Bluesky did not accept the reply: nope'))).toMatchObject({ code: 'reply_failed', reason: 'nope' });
++    expect(actionFailed('like', APPROVAL, T, err('publish_outcome_uncertain', 'x')).code).toBe('like_uncertain');
++    expect(actionFailed('reply', APPROVAL, T, err('publish_outcome_uncertain', 'x'))!.code).toBe('reply_uncertain');
++    expect(deleteFailed(APPROVAL, T, err('delete_failed', 'Bluesky did not confirm the deletion (x).'))).toMatchObject({ code: 'delete_failed' });
++  });
++  it('refusals write nothing', () => {
++    for (const code of ['approval_missing', 'approval_replayed', 'approval_wrong_user', 'already_published', 'publish_in_progress', 'comment_not_found']) {
++      expect(actionFailed('reply', APPROVAL, T, err(code, 'x')), code).toBeNull();
++      expect(actionFailed('reply', APPROVAL, { ...T, attempted: false }, err('publish_outcome_uncertain', 'prior')), code).toBeNull();
++      expect(deleteFailed(APPROVAL, T, err(code, 'x')), code).toBeNull();
++    }
++    expect(deleteFailed(APPROVAL, T, err('REMOTE_DELETE_UNSUPPORTED', 'x'))).toBeNull();
++  });
++});
++
++describe('import, drafts, account events', () => {
++  const INT = { id: 'int-1', providerIdentifier: 'mastodon' };
++  const DAY = new Date('2026-12-28T10:00:00Z');
++  it('import: inserted, or nothing new; stable id per selection and outcome', () => {
++    const a = importSucceeded(INT, ['2', '1'], { inserted: 2, skipped: 0 });
++    expect(a).toMatchObject({ code: 'import_ok', count: 2, provider: 'mastodon', integrationId: 'int-1' });
++    expect(importSucceeded(INT, ['1', '2'], { inserted: 2, skipped: 0 }).actionId).toBe(a.actionId);
++    const none = importSucceeded(INT, ['1', '2'], { inserted: 0, skipped: 2 });
++    expect(none.code).toBe('import_none');
++    expect(none.actionId).not.toBe(a.actionId);
++  });
++  it('import failures are account events', () => {
++    expect(importFailed(INT, [], err('reconnect_required', 'x'), DAY)).toMatchObject({ code: 'channel_reconnect' });
++    expect(importFailed(INT, [], err('rate_limited', 'The network rate limit was reached. Try again later.'), DAY)).toMatchObject({ code: 'channel_api_error', reason: 'The network rate limit was reached. Try again later.' });
++    expect(importFailed(INT, [], err('provider_unavailable', 'x'), DAY)!.code).toBe('channel_api_error');
++    expect(importFailed(INT, [], err('selection_invalid', 'x'), DAY)).toBeNull();
++    expect(importFailed(INT, [], err('rate_limited', 'x'), DAY)!.actionId).toBe(importFailed(INT, [], err('rate_limited', 'y'), DAY)!.actionId);
++  });
++  it('drafts: created, failed before any, or nothing', () => {
++    expect(draftsFinished('r1', { created: [{ postIds: ['p1', 'p2'] }, { postIds: ['p3'] }], failed: [] })).toEqual({ code: 'drafts_created', actionId: 'drafts:r1', count: 3, postId: 'p1' });
++    expect(draftsFinished('r1', { created: [], failed: [{ message: 'The AI provider could not write this draft.' }] })).toMatchObject({ code: 'drafts_failed', reason: 'The AI provider could not write this draft.' });
++    expect(draftsFinished('r1', { created: [], failed: [] })).toBeNull();
++  });
++  it('account event: one id per account and day whichever path reports first', () => {
++    const a = channelEvent('channel_reconnect', INT, DAY);
++    expect(channelEvent('channel_disconnected', INT, DAY).actionId).toBe(a.actionId);
++    expect(channelEvent('channel_reconnect', { ...INT, id: 'int-2' }, DAY).actionId).not.toBe(a.actionId);
++    expect(channelEvent('channel_reconnect', INT, new Date('2026-12-29T10:00:00Z')).actionId).not.toBe(a.actionId);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/notices/notice-outcomes.ts b/libraries/nestjs-libraries/src/smartvideo/notices/notice-outcomes.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/notices/notice-outcomes.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/notices/notice-outcomes.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,141 @@
++import { createHash } from 'node:crypto';
++import { approvalRef, scrubText, type NoticeInput } from './notice-model';
++
++/**
++ * SMARTVIDEO IN-APP NOTICES (patch 0120): maps what an action service returned or threw to the notice for the feed. Pure.
++ *
++ * "Trace" is what the service learned while it ran: the provider, the local post, and whether the ONE provider call was reached
++ * (`attempted`). A refusal before that point (missing or replayed approval, a stale record from an earlier attempt, validation) did not
++ * change anything on the network and is shown to the person inline by the dialog, so it writes no notice.
++ */
++export interface ActionTrace {
++  provider?: string;
++  postId?: string;
++  attempted?: boolean;
++}
++
++type Thrown = { code?: unknown; message?: unknown; getResponse?: () => unknown };
++
++const responseOf = (e: unknown): Record<string, any> => {
++  try {
++    const r = (e as Thrown)?.getResponse?.();
++    return r && typeof r === 'object' ? (r as Record<string, any>) : {};
++  } catch {
++    return {};
++  }
++};
++const codeOf = (e: unknown): string => {
++  const c = (e as Thrown)?.code ?? responseOf(e).code;
++  return typeof c === 'string' ? c : '';
++};
++const messageOf = (e: unknown): string => {
++  const m = (e as Thrown)?.message ?? responseOf(e).message;
++  return typeof m === 'string' ? m : '';
++};
++/** Service messages read "<Network> did not publish the post: <detail>"; only the detail is repeated in the notice. */
++const detailOf = (e: unknown): string => {
++  const m = messageOf(e);
++  const i = m.indexOf(': ');
++  return scrubText(i >= 0 ? m.slice(i + 2) : '', 200);
++};
++
++const base = (approval: unknown, trace: ActionTrace) => ({
++  actionId: approvalRef(approval),
++  ...(trace.provider ? { provider: trace.provider } : {}),
++  ...(trace.postId ? { postId: trace.postId } : {}),
++});
++
++/** Publish Now (native, thread or MuAPI route) finished and the post is live. */
++export const publishSucceeded = (approval: unknown, trace: ActionTrace, out: { result?: any } | undefined): NoticeInput => {
++  const r = out?.result ?? {};
++  const code = r.route === 'muapi' ? 'muapi_published' : r.recovered === true ? 'publish_recovered' : 'publish_ok';
++  return { code, ...base(approval, { ...trace, postId: trace.postId ?? (typeof r.postId === 'string' ? r.postId : undefined) }), ...(typeof r.releaseURL === 'string' ? { releaseURL: r.releaseURL } : {}) };
++};
++
++/** Publish Now stopped. `null` when nothing was sent and nothing changed (a refusal). */
++export const publishFailed = (approval: unknown, trace: ActionTrace, e: unknown): NoticeInput | null => {
++  const code = codeOf(e);
++  const b = base(approval, trace);
++  const thread = responseOf(e).thread;
++  if (code === 'thread_partial' && thread && typeof thread === 'object' && Number.isFinite(Number(thread.failedPart))) {
++    return { code: 'publish_partial', ...b, thread: { published: Number(thread.published) || 0, total: Number(thread.total) || 0, failedPart: Number(thread.failedPart) || 0 } };
++  }
++  if (!trace.attempted) return null;
++  if (code === 'publish_outcome_uncertain') return { code: 'publish_uncertain', ...b };
++  if (code === 'publish_succeeded_record_failed') return { code: trace.provider?.startsWith('muapi-') ? 'muapi_record_failed' : 'publish_record_failed', ...b };
++  if (code === 'publish_failed') return { code: 'publish_failed', ...b, reason: detailOf(e) };
++  return null;
++};
++
++/** Reply sent (native comment reply) or like / unlike done. */
++export const actionSucceeded = (kind: 'reply' | 'like', approval: unknown, trace: ActionTrace, result: any): NoticeInput => ({
++  code: kind === 'reply' ? 'reply_ok' : result?.liked === false ? 'unlike_ok' : 'like_ok',
++  ...base(approval, trace),
++});
++
++export const actionFailed = (kind: 'reply' | 'like', approval: unknown, trace: ActionTrace, e: unknown): NoticeInput | null => {
++  if (!trace.attempted) return null;
++  const code = codeOf(e);
++  const b = base(approval, trace);
++  if (code === 'publish_outcome_uncertain') return { code: kind === 'reply' ? 'reply_uncertain' : 'like_uncertain', ...b };
++  if (code === 'action_failed' || code === 'publish_failed') return { code: kind === 'reply' ? 'reply_failed' : 'like_failed', ...b, reason: detailOf(e) };
++  return null;
++};
++
++export const deleteSucceeded = (approval: unknown, trace: ActionTrace, result: { status?: string } | undefined): NoticeInput => ({
++  code: result?.status === 'already_deleted' ? 'delete_already' : 'delete_ok',
++  ...base(approval, trace),
++});
++
++export const deleteFailed = (approval: unknown, trace: ActionTrace, e: unknown): NoticeInput | null =>
++  codeOf(e) === 'delete_failed' ? { code: 'delete_failed', ...base(approval, trace), reason: detailOf(e) } : null;
++
++const dayOf = (now: Date): string => now.toISOString().slice(0, 10);
++const hashOf = (...parts: Array<string | number>): string => createHash('sha256').update(parts.join('|')).digest('hex').slice(0, 32);
++
++/** The ticked posts of an import (one stable id per account, selection and outcome, so a double submit does not add a second row). */
++export const importSucceeded = (integration: { id: string; providerIdentifier: string }, ids: Iterable<string>, result: { inserted: number; skipped: number }): NoticeInput => ({
++  code: result.inserted > 0 ? 'import_ok' : 'import_none',
++  actionId: hashOf('import', integration.id, [...ids].sort().join(','), result.inserted, result.skipped),
++  provider: integration.providerIdentifier,
++  integrationId: integration.id,
++  count: result.inserted,
++  skipped: result.skipped,
++});
++
++/** A refused or failed read of the account's posts: an account event (reconnect, provider API error) rather than a result. */
++export const importFailed = (integration: { id: string; providerIdentifier: string }, ids: Iterable<string>, e: unknown, now: Date): NoticeInput | null => {
++  const code = codeOf(e);
++  const common = { actionId: hashOf('import-fail', integration.id, code, dayOf(now)), provider: integration.providerIdentifier, integrationId: integration.id };
++  if (code === 'reconnect_required') return { code: 'channel_reconnect', ...common };
++  if (code === 'rate_limited' || code === 'provider_unavailable' || code === 'provider_failed') {
++    return { code: 'channel_api_error', ...common, reason: scrubText(messageOf(e), 200) };
++  }
++  return null;
++};
++
++/** A run of "Generate drafts now": a notice only when at least one draft exists, or when the run failed before creating any. */
++export const draftsFinished = (runId: string, run: { created: Array<{ postIds?: string[] }>; failed: Array<{ message?: string }> }): NoticeInput | null => {
++  if (run.created.length > 0) {
++    const first = run.created.flatMap((c) => c.postIds ?? [])[0];
++    const count = run.created.reduce((n, c) => n + Math.max(1, (c.postIds ?? []).length), 0);
++    return { code: 'drafts_created', actionId: `drafts:${runId}`, count, ...(first ? { postId: first } : {}) };
++  }
++  if (run.failed.length > 0) return { code: 'drafts_failed', actionId: `drafts:${runId}`, reason: scrubText(run.failed[0]?.message, 160) };
++  return null;
++};
++
++/** The sign-in with the network failed for an account: the account-event notice, once per account, code and day. */
++export const channelEvent = (
++  code: 'channel_reconnect' | 'channel_refresh_failed' | 'channel_disconnected' | 'channel_api_error',
++  integration: { id: string; providerIdentifier: string },
++  now: Date,
++  reason?: string
++): NoticeInput => ({
++  code,
++  // One account-event notice per account and day, whichever of the paths (sweep, refresh, disconnect) reports first.
++  actionId: hashOf('channel', integration.id, dayOf(now)),
++  provider: integration.providerIdentifier,
++  integrationId: integration.id,
++  ...(reason ? { reason } : {}),
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/notices/notice.service.spec.ts b/libraries/nestjs-libraries/src/smartvideo/notices/notice.service.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/notices/notice.service.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/notices/notice.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,143 @@
++// Patch 0120: the writer. Dedupe per action id, organization isolation, failure isolation, in-app only (no e-mail), bounded retention.
++import { describe, expect, it, vi } from 'vitest';
++vi.mock('bcrypt', () => ({ hashSync: vi.fn(), compareSync: vi.fn() }));
++import { SmartVideoNoticeService, prismaNoticeRows, type NoticeRows } from './notice.service';
++import { NOTICE_RETENTION_CAP, type NoticeInput } from './notice-model';
++
++const input = (over: Partial<NoticeInput> = {}): NoticeInput => ({ code: 'publish_ok', actionId: 'act-1', provider: 'bluesky', postId: 'post-1', releaseURL: 'https://x.test/1', ...over });
++
++/** A tiny in-memory feed with the same shape the real repository gives: rows per organization. */
++function rig(o: { notifyThrows?: boolean; existsThrows?: boolean; inApp?: boolean; cap?: number } = {}) {
++  const rows: Array<{ org: string; key: string; at: number; deleted: boolean; sv: boolean }> = [];
++  let clock = 0;
++  const notify = vi.fn(async (n: any) => {
++    if (o.notifyThrows) throw new Error('db down');
++    if (o.inApp === false) return { inApp: false };
++    rows.push({ org: n.orgId, key: n.metadata.svKey, at: clock++, deleted: false, sv: n.metadata.sv === 1 });
++    return { inApp: true };
++  });
++  const store: NoticeRows = {
++    exists: async (org, key) => { if (o.existsThrows) throw new Error('probe failed'); return rows.some((r) => r.org === org && r.key === key); },
++    prune: vi.fn(async (org, cap) => {
++      const live = rows.filter((r) => r.org === org && !r.deleted && r.sv).sort((a, b) => b.at - a.at);
++      const stale = live.slice(cap);
++      stale.forEach((r) => (r.deleted = true));
++      return stale.length;
++    }),
++  };
++  const svc = SmartVideoNoticeService.withDeps({ notify: { notify } as any, rows: store, cap: o.cap });
++  return { svc, notify, rows, store };
++}
++
++describe('record', () => {
++  it('writes one in-app row: category, honest text, in-app channel ONLY (no e-mail, no push, no chat app, no digest)', async () => {
++    const { svc, notify } = rig();
++    expect(await svc.record('org-a', input())).toBe('created');
++    const call = notify.mock.calls[0][0] as any;
++    expect(call).toMatchObject({
++      orgId: 'org-a', category: 'post_published', title: 'Published on Bluesky', link: '/posts?post=post-1',
++      channels: { email: false, push: false, inApp: true, comms: false }, digest: false,
++    });
++    expect(call.metadata).toMatchObject({ sv: 1, svCode: 'publish_ok', svKey: expect.stringMatching(/^publish:act-1$/), postId: 'post-1' });
++    expect(call.message).not.toMatch(/scheduled|will publish/i);
++  });
++
++  it('dedupe: the same action id writes once, whatever the outcome; another action writes again', async () => {
++    const { svc, notify, rows } = rig();
++    expect(await svc.record('org-a', input())).toBe('created');
++    expect(await svc.record('org-a', input())).toBe('duplicate');
++    expect(await svc.record('org-a', input({ code: 'publish_failed' }))).toBe('duplicate');
++    expect(await svc.record('org-a', input({ actionId: 'act-2' }))).toBe('created');
++    expect(notify).toHaveBeenCalledTimes(2);
++    expect(rows).toHaveLength(2);
++  });
++
++  it('dedupe also holds for two calls at the same time', async () => {
++    const { svc, notify } = rig();
++    const [a, b] = await Promise.all([svc.record('org-a', input()), svc.record('org-a', input())]);
++    expect([a, b].sort()).toEqual(['created', 'duplicate']);
++    expect(notify).toHaveBeenCalledTimes(1);
++  });
++
++  it('organization isolation: the same action id in another organization is its own row; a row is written for the caller\'s organization only', async () => {
++    const { svc, notify, rows } = rig();
++    expect(await svc.record('org-a', input())).toBe('created');
++    expect(await svc.record('org-b', input())).toBe('created');
++    expect(notify.mock.calls.map((c: any) => c[0].orgId)).toEqual(['org-a', 'org-b']);
++    expect(rows.map((r) => r.org)).toEqual(['org-a', 'org-b']);
++    for (const bad of ['', undefined, null, '../x', 'a b', 'x'.repeat(130)]) expect(await svc.record(bad as any, input({ actionId: 'z' + String(bad) }))).toBe('skipped');
++    expect(notify).toHaveBeenCalledTimes(2);
++  });
++
++  it('failure isolation: a failing feed or probe never throws and is reported as "error"', async () => {
++    expect(await rig({ notifyThrows: true }).svc.record('org-a', input())).toBe('error');
++    expect(await rig({ existsThrows: true }).svc.record('org-a', input())).toBe('error');
++    // a failure releases the slot: a later call can still write
++    const r = rig({ notifyThrows: true });
++    await r.svc.record('org-a', input());
++    expect(await r.svc.record('org-a', input())).toBe('error');
++  });
++
++  it('nothing is written for a code or input it does not describe', async () => {
++    const { svc, notify } = rig();
++    expect(await svc.record('org-a', input({ code: 'nope' as any }))).toBe('skipped');
++    expect(await svc.record('org-a', input({ code: 'drafts_created', count: 0 }))).toBe('skipped');
++    expect(await svc.record('org-a', input({ actionId: '' }))).toBe('skipped');
++    expect(notify).not.toHaveBeenCalled();
++  });
++
++  it('a member who switched the in-app channel off gets no row ("disabled"), and nothing else is sent in its place', async () => {
++    const { svc, notify, store } = rig({ inApp: false });
++    expect(await svc.record('org-a', input())).toBe('disabled');
++    expect(notify).toHaveBeenCalledTimes(1);
++    expect((notify.mock.calls[0][0] as any).channels.email).toBe(false);
++    expect(store.prune).not.toHaveBeenCalled();
++  });
++
++  it('retention is bounded per organization in the same call (oldest first), without touching other organizations', async () => {
++    const { svc, rows } = rig({ cap: 3 });
++    for (let i = 0; i < 5; i++) await svc.record('org-a', input({ actionId: `a${i}` }));
++    for (let i = 0; i < 2; i++) await svc.record('org-b', input({ actionId: `b${i}` }));
++    const live = (org: string) => rows.filter((r) => r.org === org && !r.deleted).map((r) => r.key);
++    expect(live('org-a')).toEqual(['publish:a2', 'publish:a3', 'publish:a4']);
++    expect(live('org-b')).toHaveLength(2);
++  });
++
++  it('the default cap is 200', () => {
++    expect(NOTICE_RETENTION_CAP).toBe(200);
++  });
++});
++
++describe('prismaNoticeRows (the real queries, against a recording fake)', () => {
++  const repo = (found: any, stale: Array<{ id: string }> = []) => {
++    const calls: any = {};
++    return {
++      calls,
++      repo: {
++        model: {
++          notifications: {
++            findFirst: async (a: any) => { calls.findFirst = a; return found; },
++            findMany: async (a: any) => { calls.findMany = a; return stale; },
++            updateMany: async (a: any) => { calls.updateMany = a; return { count: stale.length }; },
++          },
++        },
++      } as any,
++    };
++  };
++  it('the probe is scoped to the organization and the key', async () => {
++    const { repo: r, calls } = repo({ id: 'n1' });
++    expect(await prismaNoticeRows(r).exists('org-a', 'publish:act-1')).toBe(true);
++    expect(calls.findFirst.where).toEqual({ organizationId: 'org-a', metadata: { path: ['svKey'], equals: 'publish:act-1' } });
++    expect(await prismaNoticeRows(repo(null).repo).exists('org-a', 'k')).toBe(false);
++  });
++  it('prune soft-deletes only this kind of row of this organization beyond the cap', async () => {
++    const { repo: r, calls } = repo(null, [{ id: 'x1' }, { id: 'x2' }]);
++    expect(await prismaNoticeRows(r).prune('org-a', 200)).toBe(2);
++    expect(calls.findMany).toMatchObject({ where: { organizationId: 'org-a', deletedAt: null, metadata: { path: ['sv'], equals: 1 } }, orderBy: { createdAt: 'desc' }, skip: 200 });
++    expect(calls.updateMany.where).toEqual({ organizationId: 'org-a', id: { in: ['x1', 'x2'] } });
++    expect(calls.updateMany.data.deletedAt).toBeInstanceOf(Date);
++    const none = repo(null, []);
++    expect(await prismaNoticeRows(none.repo).prune('org-a', 200)).toBe(0);
++    expect(none.calls.updateMany).toBeUndefined();
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/notices/notice.service.ts b/libraries/nestjs-libraries/src/smartvideo/notices/notice.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/notices/notice.service.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/notices/notice.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,112 @@
++import { Injectable, Logger } from '@nestjs/common';
++import { NotificationService } from '@postmill-ai/nestjs-libraries/database/prisma/notifications/notification.service';
++import { PrismaRepository } from '@postmill-ai/nestjs-libraries/database/prisma/prisma.service';
++import { NOTICE_RETENTION_CAP, buildNotice, type NoticeInput } from './notice-model';
++
++/**
++ * SMARTVIDEO IN-APP NOTICES (carried patch 0120, PORT-FIX-07 part A): writes ONE row into the existing in-app feed (the bell and
++ * /notifications, read through the existing `/notifications` routes with the upstream read / unread behaviour) when an action finishes.
++ *
++ * It is called inline, at the single success / failure point of the service that did the work. There is no queue, no timer, no Inngest
++ * event, no webhook and no e-mail: the row is written with `NotificationService.notify` on the in-app channel only (`email`, `push` and
++ * `comms` are off, so nothing is mailed to the synthetic SSO addresses or anywhere else). It never throws: a notice that cannot be
++ * written is logged by name only and the action keeps its own result.
++ *
++ * Per action id (`notice-model.ts` derives it from the single-use approval, an import / draft run, or an integration and day) at most one
++ * row exists per organization: a probe on `metadata.svKey` inside the organization runs before the write, and a per-process set closes the
++ * window between two concurrent calls. Retention is bounded in the same call: rows of this kind beyond NOTICE_RETENTION_CAP per
++ * organization are soft-deleted oldest first (upstream's own `retention-purge` still removes old rows by age).
++ */
++export type NoticeResult = 'created' | 'duplicate' | 'disabled' | 'skipped' | 'error';
++
++export interface NoticeRows {
++  exists(orgId: string, key: string): Promise<boolean>;
++  /** Soft-delete this kind of row beyond `cap` for the organization, oldest first. Returns how many were removed. */
++  prune(orgId: string, cap: number): Promise<number>;
++}
++
++export type NoticeDeps = {
++  notify: Pick<NotificationService, 'notify'>;
++  rows: NoticeRows;
++  cap?: number;
++};
++
++const ORG = /^[A-Za-z0-9_.:-]{1,120}$/;
++
++export const prismaNoticeRows = (repo: PrismaRepository<'notifications'>): NoticeRows => ({
++  async exists(orgId, key) {
++    const row = await repo.model.notifications.findFirst({
++      where: { organizationId: orgId, metadata: { path: ['svKey'], equals: key } },
++      select: { id: true },
++    });
++    return !!row;
++  },
++  async prune(orgId, cap) {
++    const stale = await repo.model.notifications.findMany({
++      where: { organizationId: orgId, deletedAt: null, metadata: { path: ['sv'], equals: 1 } },
++      orderBy: { createdAt: 'desc' },
++      skip: cap,
++      take: 100,
++      select: { id: true },
++    });
++    if (stale.length === 0) return 0;
++    const done = await repo.model.notifications.updateMany({
++      where: { organizationId: orgId, id: { in: stale.map((r) => r.id) } },
++      data: { deletedAt: new Date() },
++    });
++    return done.count;
++  },
++});
++
++@Injectable()
++export class SmartVideoNoticeService {
++  private readonly logger = new Logger(SmartVideoNoticeService.name);
++  private readonly inflight = new Set<string>();
++  private readonly deps: NoticeDeps;
++
++  constructor(notifications: NotificationService, rows: PrismaRepository<'notifications'>) {
++    this.deps = { notify: notifications, rows: prismaNoticeRows(rows) };
++  }
++
++  /** Test seam (specs build the service with fakes). */
++  static withDeps(deps: NoticeDeps): SmartVideoNoticeService {
++    const s = Object.create(SmartVideoNoticeService.prototype) as SmartVideoNoticeService;
++    (s as any).logger = new Logger(SmartVideoNoticeService.name);
++    (s as any).inflight = new Set<string>();
++    (s as any).deps = deps;
++    return s;
++  }
++
++  /** Write the notice for one finished action in the organization's feed. Never throws. */
++  async record(orgId: string, input: NoticeInput): Promise<NoticeResult> {
++    let slot = '';
++    try {
++      if (typeof orgId !== 'string' || !ORG.test(orgId)) return 'skipped';
++      const built = buildNotice(input);
++      if (!built) return 'skipped';
++      slot = `${orgId}|${built.dedupeKey}`;
++      if (this.inflight.has(slot)) return 'duplicate';
++      this.inflight.add(slot);
++      if (await this.deps.rows.exists(orgId, built.dedupeKey)) return 'duplicate';
++      const sent = await this.deps.notify.notify({
++        orgId,
++        category: built.category,
++        title: built.title,
++        message: built.message,
++        ...(built.link ? { link: built.link } : {}),
++        metadata: built.metadata,
++        // In-app only, always: no e-mail (the SSO addresses are synthetic), no push, no chat-app delivery.
++        channels: { email: false, push: false, inApp: true, comms: false },
++        digest: false,
++      });
++      if (!sent?.inApp) return 'disabled';
++      await this.deps.rows.prune(orgId, this.deps.cap ?? NOTICE_RETENTION_CAP).catch(() => 0);
++      return 'created';
++    } catch (e) {
++      this.logger.warn(`in-app notice not written (${input?.code ?? 'unknown'}): ${(e as Error)?.name ?? 'error'}`);
++      return 'error';
++    } finally {
++      if (slot) this.inflight.delete(slot);
++    }
++  }
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeThread.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -52,7 +52,7 @@
+ }
+ 
+ type Rig = ReturnType<typeof build>;
+-function build(id: string, o: { rows?: Row[]; env?: Record<string, string>; store?: ReturnType<typeof memStore>; failAt?: number | null; failWith?: 'throw' | 'noid'; maxLength?: number; dto?: any } = {}) {
++function build(id: string, o: { rows?: Row[]; env?: Record<string, string>; store?: ReturnType<typeof memStore>; failAt?: number | null; failWith?: 'throw' | 'noid'; maxLength?: number; dto?: any; notices?: any } = {}) {
+   const rows = o.rows ?? mkThread(id, 3);
+   const state = { rows, calls: [] as Array<{ kind: string; args: any[]; ctx: any }>, updates: [] as any[], states: [] as Array<[string, string]>, settings: [] as any[], audits: [] as any[] };
+   const store = o.store ?? memStore();
+@@ -100,7 +100,7 @@
+     } as any,
+     manager: { getSocialIntegration: async () => provider } as any,
+     audit: { record: async (e: any) => void state.audits.push(e) } as any,
+-    store, now: () => NOW, env: o.env ?? ENV,
++    store, now: () => NOW, env: o.env ?? ENV, notices: o.notices,
+   });
+   return { svc, state, store };
+ }
+@@ -470,3 +470,27 @@
+     expect(c.state.calls).toHaveLength(0);
+   });
+ });
++
++// Patch 0120 (PORT-FIX-07 part A): the in-app notice of a thread says exactly which parts are live.
++describe('in-app notice of a thread', () => {
++  const sink = () => { const seen: any[] = []; return { seen, record: async (org: string, input: any) => { seen.push({ org, input }); return 'created' as const; } }; };
++  it('a thread that went out in full: one "published" notice linked to the first post', async () => {
++    const notices = sink();
++    const c2 = build('bluesky', { notices });
++    const a = await approveFor(c2);
++    await c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a });
++    expect(notices.seen).toHaveLength(1);
++    expect(notices.seen[0]).toMatchObject({ org: ORG, input: { code: 'publish_ok', provider: 'bluesky', postId: 'post-1' } });
++  });
++  it('a thread that stopped at part 2: "partial" with the live parts, once, and the retry (a stale record) adds nothing', async () => {
++    const notices = sink();
++    const c2 = build('bluesky', { failAt: 1, notices });
++    const a = await approveFor(c2);
++    await c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }).catch(() => undefined);
++    expect(notices.seen).toHaveLength(1);
++    expect(notices.seen[0].input).toMatchObject({ code: 'publish_partial', provider: 'bluesky', postId: 'post-1', thread: { published: 1, total: 3, failedPart: 2 } });
++    expect(JSON.stringify(notices.seen)).not.toContain(c2.state.rows[0].integration.token);
++    await c2.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }).catch(() => undefined);
++    expect(notices.seen).toHaveLength(1);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-action.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -15,6 +15,8 @@
+ import { verifyAndConsumeNativeActionApproval, type NativeActionRefusalCode } from './nativeActionApproval';
+ import { NATIVE_ACTION_APPROVAL_ACTIONS, buildNativeActionContent, type NativeActionContent, type NativeActionSummary } from './nativeActionContent';
+ import { canonicalSettings } from './nativeContent';
++import { SmartVideoNoticeService } from '../notices/notice.service';
++import { actionFailed, actionSucceeded, type ActionTrace } from '../notices/notice-outcomes';
+ import {
+   NATIVE_PUBLISH_AUDIT_ENTITY, NativePublishError, NativeStoreUnavailableError, hostUserIdOf, redactSecrets, redisNativePublishStore,
+   type NativePublishStore,
+@@ -50,6 +52,8 @@
+   store: NativePublishStore;
+   now?: () => number;
+   env?: Record<string, string | undefined>;
++  /** PORT-FIX-07 (patch 0120): writes the in-app notice for a finished action. Never throws. */
++  notices?: Pick<SmartVideoNoticeService, 'record'>;
+ };
+ 
+ type Actor = { id?: string; providerId?: string | null };
+@@ -84,9 +88,10 @@
+     manager: IntegrationManager,
+     audit: AuditService,
+     comments: SocialCommentsService,
+-    commentsRepo: SocialCommentsRepository
++    commentsRepo: SocialCommentsRepository,
++    notices: SmartVideoNoticeService
+   ) {
+-    this.deps = { posts, manager, audit, comments, commentsRepo, store: redisNativePublishStore() };
++    this.deps = { posts, manager, audit, comments, commentsRepo, store: redisNativePublishStore(), notices };
+   }
+ 
+   /** Test seam (specs build the service with fakes). */
+@@ -99,6 +104,12 @@
+ 
+   private now() { return this.deps.now ? this.deps.now() : Date.now(); }
+ 
++  /** PORT-FIX-07 (patch 0120): the in-app notice of a finished action. A notice that cannot be written never changes the action's result. */
++  private async tell(orgId: string, input: Parameters<SmartVideoNoticeService['record']>[1] | null) {
++    if (!input || !this.deps.notices) return;
++    try { await this.deps.notices.record(orgId, input); } catch { /* the action's own result stands */ }
++  }
++
+   private static assertKind(kind: unknown): asserts kind is NativeCommentActionKind {
+     if (!NATIVE_COMMENT_ACTION_KINDS.includes(kind as NativeCommentActionKind)) {
+       throw new NativePublishError(HttpStatus.BAD_REQUEST, 'action_invalid', 'Unknown action.');
+@@ -227,9 +238,11 @@
+   /** Step 3: ONE reply or ONE like, only with a verified, single-use approval for exactly this comment and content. */
+   async perform(kind: NativeCommentActionKind, orgId: string, user: Actor | undefined, body: Body, actors: { org: Organization; user: User }) {
+     let provider = 'native';
++    const trace: ActionTrace = {};
+     try {
+-      const out = await this.run(kind, orgId, user, body, actors, (p) => { provider = p; });
++      const out = await this.run(kind, orgId, user, body, actors, (p) => { provider = p; }, trace);
+       await this.audit(orgId, user, `${kind}_now`, body?.commentId, { ok: true, approvalId: out.approvalId }, provider);
++      await this.tell(orgId, actionSucceeded(kind, body?.approval, trace, out.result));
+       return out.result;
+     } catch (raw) {
+       // Redis down or silent: the approval could not be consumed, so nothing was sent. Fail closed with a definite answer.
+@@ -238,17 +251,20 @@
+         : raw;
+       const code = (e as NativePublishError).code ?? 'action_failed';
+       await this.audit(orgId, user, `${kind}_now`, body?.commentId, { ok: false, code, uncertain: code === 'publish_outcome_uncertain' }, provider);
++      await this.tell(orgId, actionFailed(kind, body?.approval, trace, e));
+       throw e;
+     }
+   }
+ 
+-  private async run(kind: NativeCommentActionKind, orgId: string, user: Actor | undefined, body: Body, actors: { org: Organization; user: User }, seen: (provider: string) => void) {
++  private async run(kind: NativeCommentActionKind, orgId: string, user: Actor | undefined, body: Body, actors: { org: Organization; user: User }, seen: (provider: string) => void, trace: ActionTrace = {}) {
+     const { store } = this.deps;
+     if (body?.approval === undefined || body?.approval === null) {
+       throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_missing', `This ${verbOf(kind)} needs an explicit approval. None was given.`);
+     }
+     const l = await this.load(kind, orgId, user, body);
+     seen(l.integration.providerIdentifier);
++    trace.provider = l.integration.providerIdentifier;
++    trace.postId = l.post.id;
+     const label = classificationOf(l.integration.providerIdentifier)?.label ?? 'the channel';
+     let keys;
+     try {
+@@ -288,6 +304,7 @@
+       else throw new NativePublishError(HttpStatus.CONFLICT, 'publish_in_progress', 'This reply is being sent right now.');
+     }
+     const progress: ApprovedNativePublishContext['progress'] = { stage: 'prepare' };
++    trace.attempted = true;
+     const ctx: ApprovedNativePublishContext = {
+       operation: kind, provider: l.integration.providerIdentifier, postId: l.post.id, integrationId: l.integration.id, approvalId: verdict.approvalId,
+       targetId: l.targetId, ...(l.textHash ? { textHash: l.textHash } : {}), progress,
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -18,6 +18,9 @@
+   NATIVE_PUBLISH_AUDIT_ENTITY, NativePublishError, NativeStoreUnavailableError, hostUserIdOf, redactSecrets, redisNativePublishStore, type NativePublishStore,
+ } from './smartvideo-native-publish.service';
+ 
++import { SmartVideoNoticeService } from '../notices/notice.service';
++import { deleteFailed, deleteSucceeded, type ActionTrace } from '../notices/notice-outcomes';
++
+ /**
+  * SMARTVIDEO APPROVED REMOTE DELETE (carried patch 0073, PORT-FIX-02 phase 2c). Removes ONE published post from its network, through the
+  * provider's existing `deletePost`, only after a host-signed, single-use approval for exactly this person, organization, provider, account,
+@@ -46,6 +49,8 @@
+   store: NativePublishStore;
+   now?: () => number;
+   env?: Record<string, string | undefined>;
++  /** PORT-FIX-07 (patch 0120): writes the in-app notice for a finished action. Never throws. */
++  notices?: Pick<SmartVideoNoticeService, 'record'>;
+ };
+ 
+ type Actor = { id?: string; providerId?: string | null };
+@@ -109,8 +114,8 @@
+   private readonly logger = new Logger(SmartVideoNativeDeleteService.name);
+   private readonly deps: NativeDeleteDeps;
+ 
+-  constructor(posts: PostsService, manager: IntegrationManager, audit: AuditService, egress: ChannelEgressService) {
+-    this.deps = { posts, manager, audit, egress, store: redisNativePublishStore() };
++  constructor(posts: PostsService, manager: IntegrationManager, audit: AuditService, egress: ChannelEgressService, notices: SmartVideoNoticeService) {
++    this.deps = { posts, manager, audit, egress, store: redisNativePublishStore(), notices };
+   }
+ 
+   /** Test seam (specs build the service with fakes). */
+@@ -125,6 +130,12 @@
+     return this.deps.now ? this.deps.now() : Date.now();
+   }
+ 
++  /** PORT-FIX-07 (patch 0120): the in-app notice of a finished action. A notice that cannot be written never changes the action's result. */
++  private async tell(orgId: string, input: Parameters<SmartVideoNoticeService['record']>[1] | null) {
++    if (!input || !this.deps.notices) return;
++    try { await this.deps.notices.record(orgId, input); } catch { /* the action's own result stands */ }
++  }
++
+   /** Everything the approval covers, computed from THIS server's database. Never from the request. */
+   private async load(orgId: string, user: Actor | undefined, postId: unknown): Promise<Loaded> {
+     if (typeof postId !== 'string' || !/^[A-Za-z0-9_.:-]{1,120}$/.test(postId)) {
+@@ -213,20 +224,23 @@
+   /** Step 2: delete ONE published post on the network, only with a verified, single-use approval. */
+   async deleteNow(orgId: string, user: Actor | undefined, body: { postId?: unknown; approval?: unknown }) {
+     const postId = body?.postId;
++    const trace: ActionTrace = { postId: typeof postId === 'string' ? postId : undefined };
+     try {
+-      const out = await this.run(orgId, user, postId, body?.approval);
++      const out = await this.run(orgId, user, postId, body?.approval, trace);
+       await this.audit(orgId, user, 'delete_now', postId, { ok: true, status: out.result.status, approvalId: out.approvalId }, out.provider);
++      await this.tell(orgId, deleteSucceeded(body?.approval, { ...trace, provider: out.provider }, out.result));
+       return out.result;
+     } catch (raw) {
+       const e = raw instanceof NativeStoreUnavailableError
+         ? new NativePublishError(HttpStatus.SERVICE_UNAVAILABLE, 'redis_unavailable', 'Deleting is paused: the single-use approval store is unavailable. Nothing was deleted. Try again shortly.')
+         : raw;
+       await this.audit(orgId, user, 'delete_now', postId, { ok: false, code: (e as NativePublishError).code ?? 'delete_failed' });
++      await this.tell(orgId, deleteFailed(body?.approval, trace, e));
+       throw e;
+     }
+   }
+ 
+-  private async run(orgId: string, user: Actor | undefined, postId: unknown, approval: unknown) {
++  private async run(orgId: string, user: Actor | undefined, postId: unknown, approval: unknown, trace: ActionTrace = {}) {
+     const { store } = this.deps;
+     if (approval === undefined || approval === null) {
+       throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_missing', 'Deleting from the network needs an explicit approval. None was given.');
+@@ -234,6 +248,8 @@
+     // 1. what the server itself would delete (also refuses unsupported providers, other organizations, posts without a stored remote id)
+     const l = await this.load(orgId, user, postId);
+     const lbl = l.summary.providerLabel;
++    trace.provider = l.integration.providerIdentifier;
++    trace.postId = l.post.id;
+     let keys;
+     try {
+       keys = loadNativeApprovalKeyLists(this.deps.env ?? process.env);
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -22,6 +22,8 @@
+ } from './nativeContent';
+ import { checkMuapiPost, isMuapiChannelIdentifier, muapiPlatformOf } from './muapiPublish';
+ import { isThreadedPost, loadThread, runThread, type ThreadActivity, type ThreadHost, type ThreadLoadedResult } from './nativeThread';
++import { SmartVideoNoticeService } from '../notices/notice.service';
++import { actionFailed, actionSucceeded, publishFailed, publishSucceeded, type ActionTrace } from '../notices/notice-outcomes';
+ 
+ export const NATIVE_PUBLISH_AUDIT_ENTITY = 'smartvideo_native_publish';
+ const APPROVAL_KEY = (id: string) => `smartvideo:native-approval:${id}`;
+@@ -91,6 +93,8 @@
+   store: NativePublishStore;
+   now?: () => number;
+   env?: Record<string, string | undefined>;
++  /** PORT-FIX-07 (patch 0120): writes the in-app notice for a finished action. Absent in specs that do not need it. Never throws. */
++  notices?: Pick<SmartVideoNoticeService, 'record'>;
+ };
+ 
+ type Actor = { id?: string; providerId?: string | null };
+@@ -129,9 +133,10 @@
+     manager: IntegrationManager,
+     audit: AuditService,
+     comments: SocialCommentsService,
+-    commentsRepo: SocialCommentsRepository
++    commentsRepo: SocialCommentsRepository,
++    notices: SmartVideoNoticeService
+   ) {
+-    this.deps = { posts, activity, manager, audit, comments, commentsRepo, store: redisNativePublishStore() };
++    this.deps = { posts, activity, manager, audit, comments, commentsRepo, store: redisNativePublishStore(), notices };
+   }
+ 
+   /** Test seam (specs build the service with fakes). */
+@@ -144,6 +149,12 @@
+ 
+   private now() { return this.deps.now ? this.deps.now() : Date.now(); }
+ 
++  /** PORT-FIX-07 (patch 0120): the in-app notice of a finished action. A notice that cannot be written never changes the action's result. */
++  private async tell(orgId: string, input: Parameters<SmartVideoNoticeService['record']>[1] | null) {
++    if (!input || !this.deps.notices) return;
++    try { await this.deps.notices.record(orgId, input); } catch { /* the action's own result stands */ }
++  }
++
+   /** Everything the approval covers, computed from THIS server's database. Never from the request. */
+   private async load(orgId: string, user: Actor | undefined, postId: unknown): Promise<Loaded> {
+     if (typeof postId !== 'string' || !/^[A-Za-z0-9_.:-]{1,120}$/.test(postId)) {
+@@ -321,9 +332,11 @@
+    */
+   async publishNow(orgId: string, user: Actor | undefined, body: { postId?: unknown; approval?: unknown }) {
+     const postId = body?.postId;
++    const trace: ActionTrace = { postId: typeof postId === 'string' ? postId : undefined };
+     try {
+-      const out = await this.run(orgId, user, postId, body?.approval);
++      const out = await this.run(orgId, user, postId, body?.approval, trace);
+       await this.audit(orgId, user, 'publish_now', postId, { ok: true, uncertain: false, approvalId: out.approvalId }, out.provider);
++      await this.tell(orgId, publishSucceeded(body?.approval, { ...trace, provider: out.provider }, out));
+       return out.result;
+     } catch (raw) {
+       // Redis down or silent: the approval could not be consumed, so nothing was sent. Fail closed with a definite answer.
+@@ -332,17 +345,20 @@
+         : raw;
+       const code = (e as NativePublishError).code ?? 'publish_failed';
+       await this.audit(orgId, user, 'publish_now', postId, { ok: false, code, uncertain: code === 'publish_outcome_uncertain' });
++      await this.tell(orgId, publishFailed(body?.approval, trace, e));
+       throw e;
+     }
+   }
+ 
+-  private async run(orgId: string, user: Actor | undefined, postId: unknown, approval: unknown) {
++  private async run(orgId: string, user: Actor | undefined, postId: unknown, approval: unknown, trace: ActionTrace = {}) {
+     const { store } = this.deps;
+     // 1. what the server itself would publish (also refuses non-native providers, other orgs, edited/invalid posts)
+     if (approval === undefined || approval === null) {
+       throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_missing', 'Publishing needs an explicit Publish Now approval. None was given.');
+     }
+     const l = await this.load(orgId, user, postId);
++    trace.provider = l.integration.providerIdentifier;
++    trace.postId = l.post.id;
+     if (l.thread) return this.runThreaded(orgId, user, l, approval);
+     const lbl = labelOf(l.integration.providerIdentifier);
+ 
+@@ -396,6 +412,7 @@
+     // and the host reported the post as published: no provider call, no network. The outcome is host-reported (audit says so).
+     if (isMuapiChannelIdentifier(l.integration.providerIdentifier)) {
+       const releaseId = `muapi:${verdict.approvalId.slice(0, 32)}`;
++      trace.attempted = true;
+       await store.set(POST_KEY(l.post.id), JSON.stringify({ state: 'published', approvalId: verdict.approvalId, releaseId, releaseURL: '', at: this.now() }), THIRTY_DAYS);
+       try {
+         await this.deps.activity.updatePost(l.post.id, releaseId, '', orgId);
+@@ -418,6 +435,7 @@
+ 
+     // 7. the one and only provider call, inside the approved context the provider itself requires
+     const progress: ApprovedNativePublishContext['progress'] = { stage: 'prepare' };
++    trace.attempted = true;
+     const ctx: ApprovedNativePublishContext = {
+       operation: 'post', provider: l.integration.providerIdentifier, postId: l.post.id, integrationId: l.integration.id, approvalId: verdict.approvalId, progress,
+     };
+@@ -540,9 +558,11 @@
+ 
+   /** Send ONE reply now, only with a verified, single-use approval for exactly this comment and this text. */
+   async replyNow(orgId: string, user: Actor | undefined, body: { commentId?: unknown; message?: unknown; approval?: unknown }, actors: { org: Organization; user: User }) {
++    const trace: ActionTrace = { provider: 'telegram' };
+     try {
+-      const out = await this.runReply(orgId, user, body, actors);
++      const out = await this.runReply(orgId, user, body, actors, trace);
+       await this.audit(orgId, user, 'reply_now', body?.commentId, { ok: true, approvalId: out.approvalId }, 'telegram');
++      await this.tell(orgId, actionSucceeded('reply', body?.approval, trace, out.result));
+       return out.result;
+     } catch (raw) {
+       const e = raw instanceof NativeStoreUnavailableError
+@@ -550,16 +570,18 @@
+         : raw;
+       const code = (e as NativePublishError).code ?? 'publish_failed';
+       await this.audit(orgId, user, 'reply_now', body?.commentId, { ok: false, code, uncertain: code === 'publish_outcome_uncertain' }, 'telegram');
++      await this.tell(orgId, actionFailed('reply', body?.approval, trace, e));
+       throw e;
+     }
+   }
+ 
+-  private async runReply(orgId: string, user: Actor | undefined, body: { commentId?: unknown; message?: unknown; approval?: unknown }, actors: { org: Organization; user: User }) {
++  private async runReply(orgId: string, user: Actor | undefined, body: { commentId?: unknown; message?: unknown; approval?: unknown }, actors: { org: Organization; user: User }, trace: ActionTrace = {}) {
+     const { store } = this.deps;
+     if (body?.approval === undefined || body?.approval === null) {
+       throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_missing', 'Sending a reply needs an explicit approval. None was given.');
+     }
+     const l = await this.loadReply(orgId, user, body.commentId, body.message);
++    trace.postId = l.post.id;
+     let keys;
+     try {
+       keys = loadNativeApprovalKeyLists(this.deps.env ?? process.env);
+@@ -598,6 +620,7 @@
+       else throw new NativePublishError(HttpStatus.CONFLICT, 'publish_in_progress', 'This reply is being sent right now.');
+     }
+     const progress: ApprovedNativePublishContext['progress'] = { stage: 'prepare' };
++    trace.attempted = true;
+     const ctx: ApprovedNativePublishContext = {
+       operation: 'reply', provider: l.integration.providerIdentifier, postId: replyPostId, integrationId: l.integration.id, approvalId: verdict.approvalId,
+       targetId: l.target, textHash: l.textHash, progress,
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-notices.wiring.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-notices.wiring.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-notices.wiring.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-notices.wiring.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,313 @@
++// Patch 0120 (PORT-FIX-07 part A): the in-app notice is written at the ONE success / failure point of each approved action, never changes the
++// action's result, and is written only for what really happened. Same harnesses as the 0009 / 0060 / 0071 / 0073 specs (real approval verifier,
++// real provider-side gate, in-memory Redis and database stand-ins); the notice sink is a recording double and, once, the real writer.
++import { describe, it, expect, vi } from 'vitest';
++vi.mock('bcrypt', () => ({ hashSync: vi.fn(), compareSync: vi.fn() }));
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({ ioRedis: {} }));
++import { generateKeyPairSync, sign } from 'node:crypto';
++import { currentApprovedNativePublish, requireApprovedNativeAction, requireApprovedNativePublish } from '@postmill-ai/provider-kernel';
++import { stableStringify } from '../hash';
++import { SmartVideoNativePublishService, type NativePublishStore } from './smartvideo-native-publish.service';
++import { SmartVideoNativeActionService } from './smartvideo-native-action.service';
++import { SmartVideoNativeDeleteService } from './smartvideo-native-delete.service';
++import { buildNativePublishContent } from './nativeContent';
++import { NATIVE_ACTION_APPROVAL_ACTIONS, buildNativeActionContent } from './nativeActionContent';
++import { nativeActionSigningMessage } from './nativeActionApproval';
++import { SmartVideoNoticeService } from '../notices/notice.service';
++import { approvalRef } from '../notices/notice-model';
++
++const ORG = 'org-a';
++const USER = { id: 'u-1', providerId: 'smartvid:user_alice' };
++const TENANT = 'user_alice';
++const NOW = Date.parse('2026-12-28T10:00:00.000Z');
++const keys = generateKeyPairSync('ed25519');
++const ENV = { SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: keys.publicKey.export({ type: 'spki', format: 'pem' }) }) };
++const SECRET = 'ACCESS-TOKEN-SECRET';
++
++function memStore(): NativePublishStore & { map: Map<string, string> } {
++  const map = new Map<string, string>();
++  return { map, durable: () => true, setIfAbsent: async (k, v) => (map.has(k) ? false : (map.set(k, v), true)), get: async (k) => map.get(k) ?? null, set: async (k, v) => void map.set(k, v), del: async (k) => void map.delete(k) };
++}
++/** Records the inputs the service hands to the notice writer. */
++const sink = (throwing = false) => {
++  const seen: Array<{ org: string; input: any }> = [];
++  return { seen, record: vi.fn(async (org: string, input: any) => { if (throwing) throw new Error('feed down'); seen.push({ org, input }); return 'created' as const; }) };
++};
++const code = async (p: Promise<unknown>) => p.then(() => 'ok', (e) => (e?.code as string) ?? e?.message);
++
++// ---------------------------------------------------------------------------------------------------------------- Publish Now (Bluesky)
++const mkIntegration = (over: any = {}) => ({
++  id: 'int-1', organizationId: ORG, providerIdentifier: 'bluesky', providerVersion: 'v1', name: 'Alice', profile: 'alice.bsky.social', disabled: false, refreshNeeded: false,
++  inBetweenSteps: false, deletedAt: null, token: SECRET, refreshToken: 'REFRESH', customInstanceDetails: 'enc', internalId: 'did:plc:x', ...over,
++});
++const mkPost = (over: any = {}) => ({
++  id: 'post-1', organizationId: ORG, content: '<p>Hello Bluesky</p>', image: '[]', settings: '{"__type":"bluesky"}', state: 'QUEUE', deletedAt: null, parentPostId: null,
++  publishDate: new Date('2030-01-01T00:00:00Z'), integration: mkIntegration(), ...over,
++});
++function publishRig(o: { post?: any; postSocial?: () => Promise<any>; notices?: any; failUpdate?: boolean } = {}) {
++  const state = { post: o.post ?? mkPost(), calls: 0, failUpdate: !!o.failUpdate };
++  const notices = o.notices ?? sink();
++  const svc = SmartVideoNativePublishService.withDeps({
++    posts: { getPostById: async (id: string, org: string) => (state.post.id === id && state.post.organizationId === org ? state.post : null), getPostsRecursively: async () => [state.post], updateMedia: async (_i: string, l: any[]) => l } as any,
++    activity: {
++      postSocial: async (integration: any, posts: any[]) => {
++        state.calls++; requireApprovedNativePublish(integration.providerIdentifier, 'post');
++        return o.postSocial ? o.postSocial() : [{ id: posts[0].id, postId: 'at://did:plc:x/app.bsky.feed.post/abc', status: 'completed', releaseURL: 'https://bsky.app/profile/did:plc:x/post/abc' }];
++      },
++      claimForPublish: async () => { if (state.post.state === 'QUEUE') { state.post.state = 'PUBLISHING'; return 1; } return 0; },
++      updatePost: async () => { if (state.failUpdate) throw new Error('db down'); state.post.state = 'PUBLISHED'; },
++      changeState: async (_i: string, st: string) => { state.post.state = st; },
++    } as any,
++    manager: { getSocialIntegration: async () => ({ editor: 'normal', mentionFormat: (a: string) => `@${a}`, maxLength: () => 300, checkValidity: async () => true as const }) } as any,
++    audit: { record: async () => undefined } as any,
++    store: memStore(), now: () => NOW, env: ENV, notices,
++  });
++  return { svc, state, notices };
++}
++function approvePublish(post = mkPost(), over: Record<string, unknown> = {}) {
++  const built = buildNativePublishContent({ provider: post.integration.providerIdentifier, organizationId: ORG, integrationId: 'int-1', postId: post.id, content: post.content, media: JSON.parse(post.image), settings: post.settings }, TENANT);
++  if (built.ok === false) throw new Error('build ' + built.message);
++  const doc: Record<string, unknown> = {
++    postId: post.id, provider: post.integration.providerIdentifier, integrationId: 'int-1', organizationId: ORG, platforms: [post.integration.providerIdentifier], contentHash: built.contentHash, approvedBy: TENANT,
++    approvedAt: new Date(NOW - 5_000).toISOString(), expiresAt: new Date(NOW + 5 * 60_000).toISOString(), action: 'publish_now_native', ...over,
++  };
++  const { signature: _s, ...rest } = doc;
++  doc.signature = sign(null, Buffer.from(`postmill-approval/v1\npublish\n${stableStringify(rest)}`, 'utf8'), keys.privateKey).toString('base64url');
++  return doc;
++}
++
++describe('Publish Now: the notice says what happened', () => {
++  it('published: one notice, for this organization, linked to the post, with the network URL, deduped by the approval', async () => {
++    const c = publishRig();
++    const a = approvePublish();
++    await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a });
++    expect(c.notices.seen).toEqual([{ org: ORG, input: { code: 'publish_ok', actionId: approvalRef(a), provider: 'bluesky', postId: 'post-1', releaseURL: 'https://bsky.app/profile/did:plc:x/post/abc' } }]);
++  });
++
++  it('provider refused before the write: "failed", nothing posted, no secret in the notice', async () => {
++    const c = publishRig({ postSocial: async () => { throw new Error(`rate limited Bearer abc.def password=hunter2 ${SECRET}`); } });
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approvePublish() }))).toBe('publish_failed');
++    expect(c.notices.seen).toHaveLength(1);
++    expect(c.notices.seen[0].input).toMatchObject({ code: 'publish_failed', provider: 'bluesky', postId: 'post-1' });
++    expect(JSON.stringify(c.notices.seen)).not.toMatch(/hunter2|abc\.def|ACCESS-TOKEN/);
++  });
++
++  it('failure after the write began: "uncertain"; the retry with a new approval is refused and adds no second notice', async () => {
++    const c = publishRig({ postSocial: async () => { currentApprovedNativePublish()!.progress!.stage = 'write'; throw new Error('socket hang up'); } });
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approvePublish() }))).toBe('publish_outcome_uncertain');
++    expect(c.notices.seen.map((s) => s.input.code)).toEqual(['publish_uncertain']);
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approvePublish(mkPost(), { approvedAt: new Date(NOW - 1000).toISOString() }) }))).toBe('publish_outcome_uncertain');
++    expect(c.notices.seen).toHaveLength(1);
++  });
++
++  it('published but not recorded: its own notice', async () => {
++    const c = publishRig({ failUpdate: true });
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approvePublish() }))).toBe('publish_succeeded_record_failed');
++    expect(c.notices.seen.map((s) => s.input.code)).toEqual(['publish_record_failed']);
++  });
++
++  it('refusals (no approval, wrong person, replay, invalid post) write nothing: the dialog already shows them and nothing changed', async () => {
++    const c = publishRig();
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1' }))).toBe('approval_missing');
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approvePublish(mkPost(), { approvedBy: 'user_bob' }) }))).not.toBe('ok');
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'nope', approval: {} }))).not.toBe('ok');
++    const a = approvePublish();
++    await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a });
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }))).not.toBe('ok');
++    expect(c.notices.seen.map((s) => s.input.code)).toEqual(['publish_ok']);
++  });
++
++  it('failure isolation: a notice that throws changes neither the result nor the error', async () => {
++    const ok = publishRig({ notices: sink(true) });
++    await expect(ok.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approvePublish() })).resolves.toMatchObject({ published: true, postId: 'post-1' });
++    const bad = publishRig({ notices: sink(true), postSocial: async () => { throw new Error('nope'); } });
++    expect(await code(bad.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approvePublish() }))).toBe('publish_failed');
++  });
++
++  it('works without a notice writer at all (older callers and specs)', async () => {
++    const c = publishRig({ notices: null });
++    (c.svc as any).deps.notices = undefined;
++    await expect(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approvePublish() })).resolves.toMatchObject({ published: true });
++  });
++
++  it('end to end with the real writer: one in-app row, in-app channel only, honest text; a second identical request adds none', async () => {
++    const rows: any[] = [];
++    const notify = vi.fn(async (n: any) => { rows.push(n); return { inApp: true }; });
++    const real = SmartVideoNoticeService.withDeps({
++      notify: { notify } as any,
++      rows: { exists: async (org, key) => rows.some((r) => r.orgId === org && r.metadata.svKey === key), prune: async () => 0 },
++    });
++    const c = publishRig({ notices: real });
++    const a = approvePublish();
++    await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a });
++    await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a }).catch(() => undefined);
++    expect(rows).toHaveLength(1);
++    expect(rows[0]).toMatchObject({
++      orgId: ORG, category: 'post_published', title: 'Published on Bluesky', link: '/posts?post=post-1', channels: { email: false, push: false, inApp: true, comms: false },
++    });
++    expect(rows[0].message).toBe('Your post was published on Bluesky. It is live at https://bsky.app/profile/did:plc:x/post/abc');
++  });
++});
++
++// ------------------------------------------------------------------------------------------------------------------------ MuAPI route
++describe('MuAPI Publish Now: reported by the host, recorded here', () => {
++  const MEDIA = [{ path: 'https://cdn.example.com/a.mp4', alt: '' }];
++  const muPost = (over: any = {}) => mkPost({
++    content: '<p>Hello YouTube</p>', image: JSON.stringify(MEDIA), settings: '{"__type":"muapi-youtube","title":"T"}',
++    integration: mkIntegration({ id: 'ssint1', providerIdentifier: 'muapi-youtube', token: '', internalId: 'acct-1' }), ...over,
++  });
++  const rig = (failUpdate = false) => {
++    const post = muPost();
++    const notices = sink();
++    const state = { post, failUpdate };
++    const svc = SmartVideoNativePublishService.withDeps({
++      posts: { getPostById: async (id: string, org: string) => (post.id === id && post.organizationId === org ? post : null), getPostsRecursively: async () => [post], updateMedia: async (_i: string, l: any[]) => l } as any,
++      activity: { postSocial: async () => { throw new Error('no provider call'); }, claimForPublish: async () => 1, updatePost: async () => { if (state.failUpdate) throw new Error('db'); }, changeState: async () => undefined } as any,
++      manager: { getSocialIntegration: async () => { throw new Error('manager unused'); } } as any,
++      audit: { record: async () => undefined } as any, store: memStore(), now: () => NOW, env: ENV, notices,
++    });
++    return { svc, post, notices };
++  };
++  const approveMu = (post: any) => {
++    const built = buildNativePublishContent({ provider: 'muapi-youtube', organizationId: ORG, integrationId: 'ssint1', postId: post.id, content: post.content, media: MEDIA, settings: post.settings }, TENANT);
++    if (built.ok === false) throw new Error('build ' + built.message);
++    const doc: Record<string, unknown> = {
++      postId: post.id, provider: 'muapi-youtube', integrationId: 'ssint1', organizationId: ORG, platforms: ['muapi-youtube'], contentHash: built.contentHash, approvedBy: TENANT,
++      approvedAt: new Date(NOW - 5_000).toISOString(), expiresAt: new Date(NOW + 5 * 60_000).toISOString(), action: 'publish_now_native',
++    };
++    const { signature: _s, ...rest } = doc;
++    doc.signature = sign(null, Buffer.from(`postmill-approval/v1\npublish\n${stableStringify(rest)}`, 'utf8'), keys.privateKey).toString('base64url');
++    return doc;
++  };
++  it('the host\'s report is recorded and worded as a report, with no network URL invented', async () => {
++    const c = rig();
++    const a = approveMu(c.post);
++    await c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: a });
++    expect(c.notices.seen).toEqual([{ org: ORG, input: { code: 'muapi_published', actionId: approvalRef(a), provider: 'muapi-youtube', postId: 'post-1' } }]);
++  });
++  it('recording failure after the host reported published has its own notice', async () => {
++    const c = rig(true);
++    expect(await code(c.svc.publishNow(ORG, USER, { postId: 'post-1', approval: approveMu(c.post) }))).toBe('publish_succeeded_record_failed');
++    expect(c.notices.seen.map((s) => s.input.code)).toEqual(['muapi_record_failed']);
++  });
++});
++
++// ------------------------------------------------------------------------------------------------------------------- reply and like
++describe('approved reply and like', () => {
++  const COMMENT = '11111111-1111-4111-8111-111111111111';
++  const TARGET = 'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3kcommentaaaa';
++  const rig = (o: { providerError?: (op: string) => Error | undefined; notices?: any } = {}) => {
++    const post = { id: 'post-1', organizationId: ORG, content: '<p>Hi</p>', state: 'PUBLISHED', deletedAt: null, releaseId: 'rel-1', integration: mkIntegration({ token: 'tok-secret-123456', refreshToken: '', commentsRefreshNeeded: false }) };
++    const comment = { id: COMMENT, organizationId: ORG, postId: 'post-1', integrationId: 'int-1', platformCommentId: TARGET, isOwn: false };
++    const notices = o.notices ?? sink();
++    const svc = SmartVideoNativeActionService.withDeps({
++      posts: { getPostById: async (id: string, org: string) => (post.id === id && post.organizationId === org ? post : null) } as any,
++      audit: { record: async () => undefined } as any,
++      commentsRepo: { getCommentById: async (id: string, org: string) => (comment.id === id && comment.organizationId === org ? comment : null) } as any,
++      comments: {
++        replyToCommentGuarded: async (_o: string, _u: string, _p: string, _c: string, message: string) => {
++          requireApprovedNativeAction('bluesky', 'reply', { targetId: TARGET, text: message });
++          const err = o.providerError?.('reply'); if (err) throw err;
++          return { platformCommentId: 'new-1', content: message };
++        },
++        likeComment: async (_o: string, _u: string, _p: string, _c: string, like: boolean) => {
++          requireApprovedNativeAction('bluesky', 'like', { targetId: TARGET });
++          const err = o.providerError?.('like'); if (err) throw err;
++          return { liked: like, likeCount: 3 };
++        },
++      } as any,
++      store: memStore(), env: ENV, now: () => NOW, notices,
++    });
++    return { svc, notices };
++  };
++  const actors = { org: { id: ORG } as any, user: { id: 'u-1' } as any };
++  const sign2 = (kind: 'reply' | 'like', content: Record<string, unknown>) => {
++    const built = buildNativeActionContent(kind, content, TENANT);
++    if (!built.ok) throw new Error(built.message);
++    const c = built.content;
++    const doc: Record<string, unknown> = {
++      action: NATIVE_ACTION_APPROVAL_ACTIONS[kind], provider: c.provider, integrationId: c.integrationId, organizationId: c.organizationId, postId: c.postId, targetId: c.targetId,
++      contentHash: built.contentHash, approvedBy: TENANT, approvedAt: new Date(NOW - 5_000).toISOString(), expiresAt: new Date(NOW + 5 * 60_000).toISOString(),
++    };
++    doc.signature = sign(null, nativeActionSigningMessage(kind, doc), keys.privateKey).toString('base64url');
++    return doc;
++  };
++  const bodyOf = (kind: 'reply' | 'like', like = true) => (kind === 'reply' ? { commentId: COMMENT, message: 'Thanks for the comment!' } : { commentId: COMMENT, like });
++  const approve = async (c: ReturnType<typeof rig>, kind: 'reply' | 'like', like = true) => sign2(kind, (await c.svc.preview(kind, ORG, USER, bodyOf(kind, like) as any)).content as any);
++
++  it('reply sent, like added, like removed: one notice each, linked to the post', async () => {
++    const c = rig();
++    for (const [kind, like, expected] of [['reply', true, 'reply_ok'], ['like', true, 'like_ok'], ['like', false, 'unlike_ok']] as const) {
++      const a = await approve(c, kind, like);
++      await c.svc.perform(kind, ORG, USER, { ...bodyOf(kind, like), approval: a } as any, actors);
++      expect(c.notices.seen.at(-1)).toEqual({ org: ORG, input: { code: expected, actionId: approvalRef(a), provider: 'bluesky', postId: 'post-1' } });
++    }
++    expect(c.notices.seen).toHaveLength(3);
++  });
++  it('the network refused: "failed" with no secret; ambiguous: "uncertain"', async () => {
++    const f = rig({ providerError: () => new Error('nope Bearer abc.def tok-secret-123456') });
++    expect(await code(f.svc.perform('reply', ORG, USER, { ...bodyOf('reply'), approval: await approve(f, 'reply') } as any, actors))).toBe('action_failed');
++    expect(f.notices.seen[0].input).toMatchObject({ code: 'reply_failed', provider: 'bluesky', postId: 'post-1' });
++    expect(JSON.stringify(f.notices.seen)).not.toMatch(/abc\.def|tok-secret/);
++    const u = rig({ providerError: () => new Error('did not confirm') });
++    expect(await code(u.svc.perform('like', ORG, USER, { ...bodyOf('like'), approval: await approve(u, 'like') } as any, actors))).toBe('publish_outcome_uncertain');
++    expect(u.notices.seen.map((s) => s.input.code)).toEqual(['like_uncertain']);
++  });
++  it('a refusal writes nothing; a failing notice changes nothing', async () => {
++    const c = rig();
++    expect(await code(c.svc.perform('reply', ORG, USER, { ...bodyOf('reply') } as any, actors))).toBe('approval_missing');
++    expect(c.notices.seen).toHaveLength(0);
++    const bad = rig({ notices: sink(true) });
++    await expect(bad.svc.perform('like', ORG, USER, { ...bodyOf('like'), approval: await approve(bad, 'like') } as any, actors)).resolves.toMatchObject({ done: true, liked: true });
++  });
++});
++
++// ---------------------------------------------------------------------------------------------------------------------- remote delete
++describe('approved remote delete', () => {
++  const DID = 'did:plc:z72i7hdynmk6r22z27h6tvur';
++  const REMOTE = `at://${DID}/app.bsky.feed.post/3kpublishedaa`;
++  const rig = (o: { status?: string; fail?: boolean; notices?: any } = {}) => {
++    const post = { id: 'post-1', organizationId: ORG, integrationId: 'int-1', content: '<p>Hello</p>', image: '[]', settings: '{}', state: 'PUBLISHED', deletedAt: null, parentPostId: null, releaseId: REMOTE, releaseURL: 'https://example.org/p/1', additionalReleases: null, intervalInDays: null, creationMethod: 'WEB', integration: mkIntegration({ internalId: 'int-internal', providerConfigId: null }) };
++    const notices = o.notices ?? sink();
++    const svc = SmartVideoNativeDeleteService.withDeps({
++      posts: { getPostById: async (id: string, org: string) => (post.id === id && post.organizationId === org ? post : null), getPostsRecursively: async () => [post] } as any,
++      manager: {
++        getSocialIntegration: async () => ({ deletePost: async () => { requireApprovedNativePublish('bluesky', 'delete'); if (o.fail) throw new Error(`network down ${SECRET}`); return { status: o.status ?? 'deleted' }; } }),
++        requireClientInformation: async () => ({}), mergeExternalInstanceDetails: (_i: any, c: any) => c,
++      } as any,
++      audit: { record: async () => undefined } as any, store: memStore(), now: () => NOW, env: ENV, notices,
++    });
++    return { svc, post, notices };
++  };
++  const approve = (post: any) => {
++    const built = buildNativeActionContent('delete', { provider: 'bluesky', organizationId: ORG, integrationId: 'int-1', postId: post.id, targetId: REMOTE, settings: { releaseURL: post.releaseURL } }, TENANT);
++    if (built.ok === false) throw new Error(built.message);
++    const doc: Record<string, unknown> = {
++      action: NATIVE_ACTION_APPROVAL_ACTIONS.delete, provider: 'bluesky', integrationId: 'int-1', organizationId: ORG, postId: post.id, targetId: REMOTE, contentHash: built.contentHash,
++      approvedBy: TENANT, approvedAt: new Date(NOW - 5_000).toISOString(), expiresAt: new Date(NOW + 5 * 60_000).toISOString(),
++    };
++    doc.signature = sign(null, nativeActionSigningMessage('delete', doc), keys.privateKey).toString('base64url');
++    return doc;
++  };
++  it('deleted, and already gone', async () => {
++    for (const [status, expected] of [['deleted', 'delete_ok'], ['already_deleted', 'delete_already']] as const) {
++      const c = rig({ status });
++      const a = approve(c.post);
++      await c.svc.deleteNow(ORG, USER, { postId: 'post-1', approval: a });
++      expect(c.notices.seen).toEqual([{ org: ORG, input: { code: expected, actionId: approvalRef(a), provider: 'bluesky', postId: 'post-1' } }]);
++    }
++  });
++  it('the network did not confirm: "failed", the post may still be there, no secret', async () => {
++    const c = rig({ fail: true });
++    expect(await code(c.svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(c.post) }))).toBe('delete_failed');
++    expect(c.notices.seen.map((s) => s.input.code)).toEqual(['delete_failed']);
++    expect(JSON.stringify(c.notices.seen)).not.toContain(SECRET);
++  });
++  it('a refusal writes nothing; a failing notice changes nothing', async () => {
++    const c = rig();
++    expect(await code(c.svc.deleteNow(ORG, USER, { postId: 'post-1' }))).toBe('approval_missing');
++    expect(c.notices.seen).toHaveLength(0);
++    const bad = rig({ notices: sink(true) });
++    await expect(bad.svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(bad.post) })).resolves.toMatchObject({ deleted: true });
++  });
++});
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9695,5 +9695,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9351,5 +9351,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9351,5 +9351,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9359,5 +9359,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9359,5 +9359,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9351,5 +9351,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9359,5 +9359,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9351,5 +9351,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9351,5 +9351,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9351,5 +9351,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9531,5 +9531,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9359,5 +9359,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9523,5 +9523,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9351,5 +9351,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9351,5 +9351,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9351,5 +9351,8 @@
+   "workspace_edit_admins_only": "Only a workspace admin can change workspace settings and share links.",
+   "workspace_name_from_host": "The workspace name comes from your SmartVideo account.",
+   "calendar_share_planning_only": "Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at any time.",
+-  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically."
++  "calendar_share_planning_only_label": "Planning only. Nothing on this page publishes automatically.",
++  "notice_open_post": "Open post",
++  "notice_open_calendar": "Open calendar",
++  "notice_reconnect_account": "Reconnect account"
+ }

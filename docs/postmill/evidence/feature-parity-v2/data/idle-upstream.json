@@ -1,0 +1,943 @@
+{
+ "label": "upstream",
+ "window_s": 602,
+ "procs": {
+  "backend": {
+   "port": 3100,
+   "pid": 21186
+  },
+  "frontend": {
+   "port": 4100,
+   "pid": 21260
+  }
+ },
+ "clk_tck": 100,
+ "samples": [
+  {
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1303,
+     "rss_mb": 1092.4,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 155,
+     "rss_mb": 203.5,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 81,
+    "xact_rollback": 0,
+    "tup_returned": 8778,
+    "tup_fetched": 3429,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 6688,
+    "numbackends": 3
+   },
+   "redis_total": 476,
+   "act": "idle:3",
+   "t": 0
+  },
+  {
+   "t": 30,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1304,
+     "rss_mb": 1092.4,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 155,
+     "rss_mb": 203.5,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 81,
+    "xact_rollback": 0,
+    "tup_returned": 8778,
+    "tup_fetched": 3429,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 6688,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 60,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1416,
+     "rss_mb": 836.9,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 167,
+     "rss_mb": 174.8,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 83,
+    "xact_rollback": 0,
+    "tup_returned": 11419,
+    "tup_fetched": 3443,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 6810,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 90,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1417,
+     "rss_mb": 836.9,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 167,
+     "rss_mb": 174.8,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 83,
+    "xact_rollback": 0,
+    "tup_returned": 11419,
+    "tup_fetched": 3443,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 6810,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 120,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1418,
+     "rss_mb": 836.9,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 167,
+     "rss_mb": 174.8,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 85,
+    "xact_rollback": 0,
+    "tup_returned": 14060,
+    "tup_fetched": 3457,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 6932,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 150,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1510,
+     "rss_mb": 745.6,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 85,
+    "xact_rollback": 0,
+    "tup_returned": 14060,
+    "tup_fetched": 3457,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 6932,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 181,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1511,
+     "rss_mb": 745.6,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 87,
+    "xact_rollback": 0,
+    "tup_returned": 16701,
+    "tup_fetched": 3471,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7054,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 211,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1512,
+     "rss_mb": 745.7,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 87,
+    "xact_rollback": 0,
+    "tup_returned": 16701,
+    "tup_fetched": 3471,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7054,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 241,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1513,
+     "rss_mb": 745.8,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 89,
+    "xact_rollback": 0,
+    "tup_returned": 19342,
+    "tup_fetched": 3485,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7176,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 271,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1515,
+     "rss_mb": 745.9,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 89,
+    "xact_rollback": 0,
+    "tup_returned": 19342,
+    "tup_fetched": 3485,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7176,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 301,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1515,
+     "rss_mb": 746.0,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 91,
+    "xact_rollback": 0,
+    "tup_returned": 21983,
+    "tup_fetched": 3499,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7298,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 331,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1516,
+     "rss_mb": 746.0,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 91,
+    "xact_rollback": 0,
+    "tup_returned": 21983,
+    "tup_fetched": 3499,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7298,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 361,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1517,
+     "rss_mb": 746.1,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 93,
+    "xact_rollback": 0,
+    "tup_returned": 24624,
+    "tup_fetched": 3513,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7420,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 391,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1518,
+     "rss_mb": 746.2,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 93,
+    "xact_rollback": 0,
+    "tup_returned": 24624,
+    "tup_fetched": 3513,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7420,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 421,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1520,
+     "rss_mb": 746.3,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 95,
+    "xact_rollback": 0,
+    "tup_returned": 27265,
+    "tup_fetched": 3527,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7542,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 451,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1521,
+     "rss_mb": 746.4,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 95,
+    "xact_rollback": 0,
+    "tup_returned": 27265,
+    "tup_fetched": 3527,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7542,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 482,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1522,
+     "rss_mb": 746.4,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 97,
+    "xact_rollback": 0,
+    "tup_returned": 29906,
+    "tup_fetched": 3541,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7664,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 512,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1524,
+     "rss_mb": 746.7,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 97,
+    "xact_rollback": 0,
+    "tup_returned": 29906,
+    "tup_fetched": 3541,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7664,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 542,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1525,
+     "rss_mb": 746.7,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 99,
+    "xact_rollback": 0,
+    "tup_returned": 32547,
+    "tup_fetched": 3555,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7786,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 572,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1525,
+     "rss_mb": 746.8,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 99,
+    "xact_rollback": 0,
+    "tup_returned": 32547,
+    "tup_fetched": 3555,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7786,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "t": 602,
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1527,
+     "rss_mb": 746.9,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 101,
+    "xact_rollback": 0,
+    "tup_returned": 35188,
+    "tup_fetched": 3569,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7908,
+    "numbackends": 3
+   },
+   "act": "idle:3"
+  },
+  {
+   "cpu": {
+    "backend": {
+     "pids": 1,
+     "ticks": 1527,
+     "rss_mb": 746.9,
+     "threads": 20
+    },
+    "frontend": {
+     "pids": 1,
+     "ticks": 178,
+     "rss_mb": 173.6,
+     "threads": 15
+    }
+   },
+   "pg": {
+    "xact_commit": 101,
+    "xact_rollback": 0,
+    "tup_returned": 35188,
+    "tup_fetched": 3569,
+    "tup_inserted": 0,
+    "tup_updated": 18,
+    "tup_deleted": 0,
+    "blks_read": 0,
+    "blks_hit": 7908,
+    "numbackends": 3
+   },
+   "redis_total": 825,
+   "act": "idle:3",
+   "t": 602
+  }
+ ],
+ "cpu_delta_s": {
+  "backend": 2.24,
+  "frontend": 0.23
+ },
+ "cpu_percent_of_one_core": {
+  "backend": 0.37,
+  "frontend": 0.04
+ },
+ "pg_delta": {
+  "xact_commit": 20,
+  "xact_rollback": 0,
+  "tup_returned": 26410,
+  "tup_fetched": 140,
+  "tup_inserted": 0,
+  "tup_updated": 0,
+  "tup_deleted": 0,
+  "blks_read": 0,
+  "blks_hit": 1220
+ },
+ "pg_numbackends": 3,
+ "redis_total_delta_incl_own_2_info": 349,
+ "redis_monitor": {
+  "total": 354,
+  "by_command": {
+   "ZRANGEBYSCORE": 121,
+   "BRPOPLPUSH": 121,
+   "SET": 70,
+   "SCAN": 10,
+   "EVAL": 10,
+   "GET": 10,
+   "DEL": 10,
+   "INFO": 2
+  },
+  "top_command_key": {
+   "ZRANGEBYSCORE rag:index:delayed": 121,
+   "BRPOPLPUSH rag:index:queue": 121,
+   "SET rag:index:worker:<n>": 60,
+   "SET rag:index:processing:recovery": 10,
+   "SCAN 0": 10,
+   "EVAL if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) else return 0 end": 10,
+   "GET rag:index:processing:recovery": 10,
+   "DEL rag:index:processing:recovery": 10,
+   "INFO stats": 2
+  }
+ },
+ "connect_syscalls": {
+  "backend": {
+   "total": 0,
+   "by_dest_port_addr": {}
+  },
+  "frontend": {
+   "total": 0,
+   "by_dest_port_addr": {}
+  }
+ },
+ "established_start": [
+  [
+   "127.0.0.1:41540",
+   "users:((\"postgres\",pid=21250,fd=9))"
+  ],
+  [
+   "127.0.0.1:6390",
+   "users:((\"redis-cli\",pid=20276,fd=3))"
+  ],
+  [
+   "127.0.0.1:41550",
+   "users:((\"postgres\",pid=21251,fd=9))"
+  ],
+  [
+   "127.0.0.1:5432",
+   "users:((\"MainThread\",pid=21186,fd=29))"
+  ],
+  [
+   "127.0.0.1:5432",
+   "users:((\"MainThread\",pid=21186,fd=30))"
+  ],
+  [
+   "127.0.0.1:5432",
+   "users:((\"MainThread\",pid=21186,fd=34))"
+  ],
+  [
+   "127.0.0.1:6390",
+   "users:((\"MainThread\",pid=21186,fd=21))"
+  ],
+  [
+   "127.0.0.1:6390",
+   "users:((\"MainThread\",pid=21186,fd=23))"
+  ],
+  [
+   "127.0.0.1:6390",
+   "users:((\"MainThread\",pid=21186,fd=31))"
+  ],
+  [
+   "127.0.0.1:6390",
+   "users:((\"MainThread\",pid=21186,fd=32))"
+  ],
+  [
+   "127.0.0.1:6390",
+   "users:((\"redis-cli\",pid=21320,fd=3))"
+  ],
+  [
+   "127.0.0.1:56624",
+   "users:((\"redis-server\",pid=20074,fd=10))"
+  ],
+  [
+   "127.0.0.1:56608",
+   "users:((\"redis-server\",pid=20074,fd=8))"
+  ],
+  [
+   "127.0.0.1:41552",
+   "users:((\"postgres\",pid=21254,fd=9))"
+  ],
+  [
+   "127.0.0.1:37278",
+   "users:((\"redis-server\",pid=20074,fd=11))"
+  ],
+  [
+   "127.0.0.1:56600",
+   "users:((\"redis-server\",pid=20074,fd=7))"
+  ],
+  [
+   "127.0.0.1:56622",
+   "users:((\"redis-server\",pid=20074,fd=9))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"claude\",pid=378,fd=12))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"environment-man\",pid=370,fd=9))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"claude\",pid=378,fd=18))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"environment-man\",pid=370,fd=26))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"claude\",pid=378,fd=21))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"claude\",pid=378,fd=17))"
+  ],
+  [
+   "127.0.0.1:57644",
+   "users:((\"redis-server\",pid=20074,fd=12))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"claude\",pid=378,fd=20))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"claude\",pid=378,fd=14))"
+  ]
+ ],
+ "established_end": [
+  [
+   "127.0.0.1:41540",
+   "users:((\"postgres\",pid=21250,fd=9))"
+  ],
+  [
+   "127.0.0.1:6390",
+   "users:((\"redis-cli\",pid=20276,fd=3))"
+  ],
+  [
+   "127.0.0.1:41550",
+   "users:((\"postgres\",pid=21251,fd=9))"
+  ],
+  [
+   "127.0.0.1:5432",
+   "users:((\"MainThread\",pid=21186,fd=29))"
+  ],
+  [
+   "127.0.0.1:5432",
+   "users:((\"MainThread\",pid=21186,fd=30))"
+  ],
+  [
+   "127.0.0.1:5432",
+   "users:((\"MainThread\",pid=21186,fd=34))"
+  ],
+  [
+   "127.0.0.1:6390",
+   "users:((\"MainThread\",pid=21186,fd=21))"
+  ],
+  [
+   "127.0.0.1:6390",
+   "users:((\"MainThread\",pid=21186,fd=23))"
+  ],
+  [
+   "127.0.0.1:6390",
+   "users:((\"MainThread\",pid=21186,fd=31))"
+  ],
+  [
+   "127.0.0.1:6390",
+   "users:((\"MainThread\",pid=21186,fd=32))"
+  ],
+  [
+   "127.0.0.1:6390",
+   "users:((\"redis-cli\",pid=21320,fd=3))"
+  ],
+  [
+   "127.0.0.1:56624",
+   "users:((\"redis-server\",pid=20074,fd=10))"
+  ],
+  [
+   "127.0.0.1:56608",
+   "users:((\"redis-server\",pid=20074,fd=8))"
+  ],
+  [
+   "127.0.0.1:41552",
+   "users:((\"postgres\",pid=21254,fd=9))"
+  ],
+  [
+   "127.0.0.1:37278",
+   "users:((\"redis-server\",pid=20074,fd=11))"
+  ],
+  [
+   "127.0.0.1:56600",
+   "users:((\"redis-server\",pid=20074,fd=7))"
+  ],
+  [
+   "127.0.0.1:56622",
+   "users:((\"redis-server\",pid=20074,fd=9))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"environment-man\",pid=370,fd=9))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"claude\",pid=378,fd=18))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"environment-man\",pid=370,fd=26))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"claude\",pid=378,fd=21))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"claude\",pid=378,fd=17))"
+  ],
+  [
+   "127.0.0.1:57644",
+   "users:((\"redis-server\",pid=20074,fd=12))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"claude\",pid=378,fd=20))"
+  ],
+  [
+   "160.79.104.10:443",
+   "users:((\"claude\",pid=378,fd=14))"
+  ]
+ ],
+ "inbound_requests_by_me": 0
+}

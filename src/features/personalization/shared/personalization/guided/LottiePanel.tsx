@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Sparkles, Trash2 } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { C, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
-import { lottieCompat, MAX_LOTTIE_BYTES, MAX_LOTTIE_CLIPS, MAX_LOTTIE_TOTAL_BYTES, defaultLottieClip, nextLottieId, validateLottieJson, type LottieClip } from '../preview/lottie'
+import { lottieColors, lottieCompat, MAX_LOTTIE_BYTES, MAX_LOTTIE_CLIPS, MAX_LOTTIE_TOTAL_BYTES, defaultLottieClip, nextLottieId, validateLottieJson, type LottieClip } from '../preview/lottie'
+import { LOTTIE_SAMPLES } from '../preview/lottieSamples'
 import type { PreviewAnimationId } from '../preview/types'
 
 const ANIMATIONS: { id: PreviewAnimationId; label: string }[] = [
@@ -73,6 +74,27 @@ export function LottiePanel({ selectedId: controlledId, onSelectedChange }: { se
     if (fileRef.current) fileRef.current.value = ''
   }
 
+  const addSample = (sampleId: string) => {
+    const sample = LOTTIE_SAMPLES.find((x) => x.id === sampleId)
+    if (!sample) return
+    setMessage(null)
+    if (clips.length >= MAX_LOTTIE_CLIPS) return setMessage({ tone: 'error', text: `You can add up to ${MAX_LOTTIE_CLIPS} Lottie animations. Remove one first.` })
+    const v = validateLottieJson(sample.build())
+    if (!v.ok) return setMessage({ tone: 'error', text: v.error })
+    const id = nextLottieId(clips)
+    write([...clips, defaultLottieClip(id, sample.name, v.data, { width: 0.3 })])
+    setSelectedId(id)
+    setMessage({ tone: 'ok', text: `Added "${sample.name}". It uses only features checked in a downloaded video.` })
+  }
+  const colorSet = (from: string, to: string | null) => {
+    if (!selected) return
+    const next = { ...(selected.colors ?? {}) }
+    if (to === null || to.toLowerCase() === from.toLowerCase()) delete next[from]
+    else next[from] = to.toLowerCase()
+    patch(selected.id, { colors: Object.keys(next).length ? next : undefined })
+  }
+  const originalColors = useMemo(() => (selected ? lottieColors(selected.data) : []), [selected])
+
   const slider = (id: string, label: string, value: number, min: number, max: number, step: number, onChange: (v: number) => void) => (
     <div>
       <label style={labelStyle} htmlFor={id}>{label}</label>
@@ -94,6 +116,11 @@ export function LottiePanel({ selectedId: controlledId, onSelectedChange }: { se
             Import a Lottie file (.json) to play it over your video. Files with web addresses, scripts (expressions) or external fonts are refused. Simple vector animations work best: effects inside an animation such as blur, glow or blend modes may not show in the downloaded video.
           </p>
           <input ref={fileRef} data-testid="lottie-file" type="file" accept=".json,application/json" aria-label="Import a Lottie JSON file" onChange={(e) => void importFile(e.target.files?.[0])} style={{ fontSize: 11, color: C.muted }} />
+          <div data-testid="lottie-samples" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {LOTTIE_SAMPLES.map((x) => (
+              <button key={x.id} type="button" data-testid={`lottie-sample-${x.id}`} title={x.description} onClick={() => addSample(x.id)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 10, padding: '0 8px' }}>+ {x.name}</button>
+            ))}
+          </div>
           {message && <p role={message.tone === 'error' ? 'alert' : 'status'} data-testid="lottie-message" style={{ ...hintStyle, margin: 0, color: message.tone === 'error' ? C.danger : message.tone === 'warn' ? '#f59e0b' : C.green }}>{message.text}</p>}
 
           {clips.length > 0 && (
@@ -123,6 +150,18 @@ export function LottiePanel({ selectedId: controlledId, onSelectedChange }: { se
               {slider('lottie-width', 'Size', Math.round(selected.width * 100), 2, 100, 1, (v) => patch(selected.id, { width: v / 100 }))}
               {slider('lottie-rotation', 'Rotation', selected.rotation, -180, 180, 1, (v) => patch(selected.id, { rotation: v }))}
               {slider('lottie-opacity', 'Opacity', Math.round(selected.opacity * 100), 0, 100, 1, (v) => patch(selected.id, { opacity: v / 100 }))}
+              {originalColors.length > 0 && (
+                <div data-testid="lottie-colors" style={{ display: 'grid', gap: 4 }}>
+                  <span style={labelStyle}>Brand colours</span>
+                  {originalColors.map((from) => (
+                    <div key={from} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: C.muted }}>
+                      <span aria-hidden style={{ width: 16, height: 16, borderRadius: 3, background: from, border: `1px solid ${C.border}` }} />
+                      <input type="color" aria-label={`Replace ${from}`} data-testid={`lottie-color-${from.slice(1)}`} value={selected.colors?.[from] ?? from} onChange={(e) => colorSet(from, e.target.value)} />
+                      {selected.colors?.[from] && <button type="button" data-testid={`lottie-color-reset-${from.slice(1)}`} onClick={() => colorSet(from, null)} style={{ ...secondaryButtonStyle, minHeight: 24, fontSize: 10, padding: '0 6px' }}>Reset</button>}
+                    </div>
+                  ))}
+                </div>
+              )}
               {slider('lottie-speed', 'Speed', selected.speed, 0.25, 4, 0.05, (v) => patch(selected.id, { speed: v }))}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
                 <label style={{ display: 'grid', gap: 2, fontSize: 11, color: C.muted }}>Starts at (s)<input data-testid="lottie-start" type="number" min={0} step={0.1} style={{ ...inputStyle, minHeight: 30 }} value={seconds(selected.startFrame)} onChange={(e) => patch(selected.id, { startFrame: toFrames(e.target.value) })} /></label>

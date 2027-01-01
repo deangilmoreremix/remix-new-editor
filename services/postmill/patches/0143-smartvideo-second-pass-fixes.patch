@@ -1,0 +1,442 @@
+--- a/libraries/nestjs-libraries/src/ai-designer/guards/ai-designer-defaults.gate.spec.ts
++++ b/libraries/nestjs-libraries/src/ai-designer/guards/ai-designer-defaults.gate.spec.ts
+@@ -92,6 +92,24 @@
+     expect(md).toContain('Settings → Content → Media Defaults');
+   });
+ 
++  // 0143 D6: with no AI key none of the three AI defaults resolves; the message must say a key is needed and where to add it.
++  it('says an AI key is needed first, and where to add it, when all three AI defaults are missing', async () => {
++    resolution.resolve.mockResolvedValue(null);
++    resolution.storedDefault.mockResolvedValue(null);
++    const result = await gate.missingDefaults(ORG_ID);
++    const md = gate.missingDefaultsMarkdown(result.missing);
++    expect(md).toContain('An AI key is needed first. Add your AI key under **Settings → AI**');
++    expect(md).not.toMatch(/openhiggsbolt|postmill/i);
++  });
++
++  it('does not claim a key is missing when only some AI defaults are missing', async () => {
++    resolution.resolve.mockImplementation((domain: string, category: string) =>
++      Promise.resolve(domain === 'ai' && category === 'vision' ? null : { providerId: 'openai', version: 'v1', source: 'stored' })
++    );
++    const result = await gate.missingDefaults(ORG_ID);
++    expect(gate.missingDefaultsMarkdown(result.missing)).not.toContain('AI key is needed');
++  });
++
+   it('warns (and does not block) when a text-to-image default is configured but no longer resolves', async () => {
+     resolution.resolve.mockImplementation(
+       (domain: string, _category: string) =>
+--- a/libraries/nestjs-libraries/src/ai-designer/guards/ai-designer-defaults.gate.ts
++++ b/libraries/nestjs-libraries/src/ai-designer/guards/ai-designer-defaults.gate.ts
+@@ -76,8 +76,13 @@
+     if (missing.includes(IMAGE_DEFAULT_LABEL)) {
+       routes.push(`**Settings → Content → Media Defaults** (${IMAGE_DEFAULT_LABEL})`);
+     }
++    // 0143: when none of the three AI defaults resolves, no AI key has been added yet. Say that a key is needed and where it goes.
++    const noAiKey = aiMissing.length >= 3;
+     return (
+       `**AI Designer isn't configured for this workspace.**\n\n` +
++      (noAiKey
++        ? `An AI key is needed first. Add your AI key under **Settings → AI**, then set the model defaults.\n\n`
++        : '') +
+       `The following model default(s) are missing: **${missing.join(
+         ', '
+       )}**.\n\n` +
+--- a/libraries/nestjs-libraries/src/ai/governance/budget.service.spec.ts
++++ b/libraries/nestjs-libraries/src/ai/governance/budget.service.spec.ts
+@@ -371,7 +371,8 @@
+       const result = await service.checkBudget('utility', 'org-1', 'openai');
+ 
+       expect(result).toEqual({ allowed: true, reservationId: 'reservation-1' });
+-      expect(mockTransaction.model.$transaction).toHaveBeenCalledTimes(1);
++      // 0143: one rolled-back probe INSERT (the ledger must accept a row before a paid call) plus the admission transaction.
++      expect(mockTransaction.model.$transaction).toHaveBeenCalledTimes(2);
+       expect(mockReservationCreate).toHaveBeenCalledWith({
+         data: expect.objectContaining({
+           organizationId: 'org-1',
+--- a/libraries/nestjs-libraries/src/ai/governance/budget.service.spend-probe.spec.ts
++++ b/libraries/nestjs-libraries/src/ai/governance/budget.service.spend-probe.spec.ts
+@@ -0,0 +1,125 @@
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++
++// D1 (patch 0143): a paid AI call must fail CLOSED when the spend ledger cannot take its row.
++
++const mockGroupBy = vi.fn().mockResolvedValue([]);
++const mockCreateSpendLog = vi.fn().mockResolvedValue(undefined);
++const mockGetSettings = vi.fn().mockResolvedValue(null);
++const mockGetOrgBudget = vi.fn().mockResolvedValue(null);
++
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({
++  ioRedis: { set: vi.fn().mockResolvedValue('OK') },
++}));
++vi.mock('@postmill-ai/nestjs-libraries/ai/ai-settings.manager', () => ({
++  AiSettingsManager: class { getSettings = mockGetSettings; },
++}));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/ai-settings/ai-settings.service', () => ({
++  AiSettingsService: class { createSpendLog = vi.fn(); getOrgBudget = mockGetOrgBudget; },
++}));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/notifications/notification.service', () => ({
++  NotificationService: class { notifyBudgetThreshold = vi.fn(); },
++}));
++vi.mock('@reaatech/agent-budget-pricing', () => ({
++  PricingEngine: class { computeCost = vi.fn().mockReturnValue(0.1); },
++}));
++
++import { BudgetService } from './budget.service';
++import { AiSettingsManager } from '@postmill-ai/nestjs-libraries/ai/ai-settings.manager';
++import { AiSettingsService } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/ai-settings.service';
++
++const reservationCreate = vi.fn().mockResolvedValue({ id: 'reservation-1' });
++// What the database does: the probe INSERT is refused, or accepted and then rolled back by the thrown sentinel.
++let insertError: Error | null = null;
++const spendInsert = vi.fn(async () => {
++  if (insertError) throw insertError;
++  return undefined;
++});
++const tx = {
++  $executeRaw: vi.fn().mockResolvedValue(undefined),
++  aISpendLog: { groupBy: mockGroupBy, create: spendInsert },
++  aIBudgetReservation: {
++    groupBy: vi.fn().mockResolvedValue([]),
++    create: reservationCreate,
++    deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
++  },
++};
++const rolledBack: unknown[] = [];
++const transaction = {
++  model: {
++    $transaction: vi.fn(async (cb: any) => {
++      try {
++        return await cb(tx);
++      } catch (e) {
++        rolledBack.push(e);
++        throw e;
++      }
++    }),
++  },
++};
++
++const make = () =>
++  new BudgetService(
++    new (AiSettingsManager as any)(),
++    new (AiSettingsService as any)(),
++    { model: { aIOrgProviderConfig: { findFirst: vi.fn().mockResolvedValue(null) } } } as any,
++    { model: { aISpendLog: { groupBy: mockGroupBy } } } as any,
++    { notifyBudgetThreshold: vi.fn() } as any,
++    { model: { aIBudgetReservation: { deleteMany: vi.fn() } } } as any,
++    transaction as any,
++  );
++
++describe('BudgetService spend-recordable gate (0143 D1)', () => {
++  beforeEach(() => {
++    insertError = null;
++    rolledBack.length = 0;
++    spendInsert.mockClear();
++    reservationCreate.mockClear();
++    mockGroupBy.mockReset().mockResolvedValue([]);
++    mockGetSettings.mockReset().mockResolvedValue(null);
++    mockGetOrgBudget.mockReset().mockResolvedValue(null);
++  });
++
++  it('refuses the paid call when the ledger rejects an INSERT and no cap is set (fail closed)', async () => {
++    insertError = Object.assign(new Error('permission denied for table AISpendLog'), { code: '42501' });
++    await expect(make().checkBudget('copilot', 'org-1', 'openai')).rejects.toThrow(/could not be recorded/);
++  });
++
++  it('refuses the paid call when a cap IS set and the ledger rejects an INSERT, without taking a reservation', async () => {
++    insertError = new Error('permission denied for table AISpendLog');
++    mockGetOrgBudget.mockResolvedValue({ monthlyCap: 5, dailyCap: 1 });
++    await expect(make().checkBudget('copilot', 'org-1', 'openai')).rejects.toThrow(/could not be recorded/);
++    expect(reservationCreate).not.toHaveBeenCalled();
++  });
++
++  it('allows the call when the ledger accepts the row, and the probe row is rolled back (nothing stored, nothing counted)', async () => {
++    const r = await make().checkBudget('copilot', 'org-1', 'openai');
++    expect(r.allowed).toBe(true);
++    expect(spendInsert).toHaveBeenCalledTimes(1);
++    expect((spendInsert.mock.calls[0] as any)[0].data).toMatchObject({ costUsd: 0, inputTokens: 0, outputTokens: 0, organizationId: 'org-1' });
++    expect(rolledBack).toHaveLength(1);
++  });
++
++  it('probes once per short window, and a failure is never cached', async () => {
++    const svc = make();
++    await svc.checkBudget('copilot', 'org-1', 'openai');
++    await svc.checkBudget('copilot', 'org-1', 'openai');
++    expect(spendInsert).toHaveBeenCalledTimes(1);
++    const other = make();
++    insertError = new Error('denied');
++    await expect(other.checkBudget('copilot', 'org-2', 'openai')).rejects.toThrow();
++    await expect(other.checkBudget('copilot', 'org-2', 'openai')).rejects.toThrow();
++    expect(spendInsert).toHaveBeenCalledTimes(3);
++  });
++
++  it('does not probe a pre-flight (checkOnly) check, which makes no paid call', async () => {
++    insertError = new Error('denied');
++    const r = await make().checkBudget('copilot', 'org-1', 'openai', { checkOnly: true });
++    expect(r.allowed).toBe(true);
++    expect(spendInsert).not.toHaveBeenCalled();
++  });
++
++  it('still allows a call with no organization (nothing to record against)', async () => {
++    insertError = new Error('denied');
++    expect((await make().checkBudget('copilot', undefined, 'openai')).allowed).toBe(true);
++  });
++});
+--- a/libraries/nestjs-libraries/src/ai/governance/budget.service.ts
++++ b/libraries/nestjs-libraries/src/ai/governance/budget.service.ts
+@@ -1,4 +1,5 @@
+ import { Injectable, Logger } from '@nestjs/common';
++import { randomUUID } from 'crypto';
+ import {
+   PrismaRepository,
+   PrismaTransaction,
+@@ -102,6 +103,11 @@
+ 
+   private _sequenceNumber = 0;
+ 
++  // Orgs whose ledger accepted a rolled-back probe INSERT recently (see
++  // `_assertSpendRecordable`). Only successes are cached.
++  private _spendWritableUntil = new Map<string, number>();
++  private static readonly SPEND_PROBE_TTL_MS = 15_000;
++
+   private _thresholdFired = new Set<string>();
+ 
+   // 60s TTL cache for active provider budget caps to keep checkBudget cheap.
+@@ -507,6 +513,47 @@
+     return { monthly, daily };
+   }
+ 
++  /**
++   * Proves the runtime role can INSERT into AISpendLog BEFORE a paid call: a
++   * zero-cost probe row is written inside a transaction that is then rolled
++   * back, so nothing is stored or counted. Throws (the same way an unreadable
++   * ledger does, so callers answer "AI is temporarily unavailable") when the
++   * insert is refused. No schema change.
++   */
++  private async _assertSpendRecordable(organizationId: string): Promise<void> {
++    const now = Date.now();
++    const until = this._spendWritableUntil.get(organizationId);
++    if (until && until > now) return;
++    const rollback = Object.assign(new Error('spend probe rollback'), { spendProbeRollback: true });
++    try {
++      await this._transaction.model.$transaction(async (tx: any) => {
++        await tx.aISpendLog.create({
++          data: {
++            id: `ai-probe-${randomUUID()}`,
++            organizationId,
++            provider: 'probe',
++            model: 'probe',
++            scope: 'probe',
++            inputTokens: 0,
++            outputTokens: 0,
++            costUsd: 0,
++          },
++        });
++        throw rollback;
++      });
++    } catch (err) {
++      if (!(err as { spendProbeRollback?: boolean })?.spendProbeRollback) {
++        this._spendWritableUntil.delete(organizationId);
++        this._logger.error(
++          `BudgetService: AI spend cannot be recorded for org ${organizationId}; the call was not made: ${(err as Error)?.message}`,
++        );
++        throw new Error('AI spend could not be recorded, so the AI call was not made.');
++      }
++    }
++    if (this._spendWritableUntil.size >= this.MAX_ORG_MAP_SIZE) this._spendWritableUntil.clear();
++    this._spendWritableUntil.set(organizationId, now + BudgetService.SPEND_PROBE_TTL_MS);
++  }
++
+   private _reservationAmount(requested?: number): number {
+     if (requested === undefined) return AI_DEFAULT_RESERVATION_USD;
+     const value = Number(requested);
+@@ -698,6 +745,13 @@
+       return { allowed: true };
+     }
+ 
++    // Fail CLOSED when the spend cannot be recorded afterwards. A call that is
++    // about to be paid for must have a ledger that accepts its row, with or
++    // without a cap; otherwise the provider is billed with nothing recorded.
++    if (!options?.checkOnly) {
++      await this._assertSpendRecordable(organizationId);
++    }
++
+     const { startOfMonth, startOfDay } = this._getUtcWindows();
+     const buffer = this.RESERVATION_BUFFER;
+ 
+--- a/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.schedule.post.agent-tag.spec.ts
++++ b/libraries/nestjs-libraries/src/chat/tools/__tests__/integration.schedule.post.agent-tag.spec.ts
+@@ -0,0 +1,56 @@
++import 'reflect-metadata';
++import { describe, it, expect, vi } from 'vitest';
++import { IntegrationSchedulePostTool } from '../integration.schedule.post';
++import { executeTool, makeUser, makeOrganization } from './tool-test.harness';
++
++// 0143 D2: drafts made by the in-app agent are stored with the MCP creation method (no AGENT value exists and adding one is a migration),
++// so a second tag tells them apart from a real MCP client's drafts.
++const input = {
++  socialPost: [
++    {
++      integrationId: 'int-1',
++      isPremium: false,
++      date: '2026-07-05T12:00:00Z',
++      shortLink: false,
++      type: 'draft',
++      postsAndComments: [{ content: '<p>Hello</p>', attachments: [] }],
++      settings: [],
++    },
++  ],
++};
++
++function build() {
++  const postsService = {
++    validatePosts: vi.fn().mockResolvedValue([{ name: 'Int One', emptyContent: false, valid: true, errors: true, tooLong: false }]),
++    createPost: vi.fn().mockResolvedValue([{ postId: 'p-1', integration: 'int-1' }]),
++    enforcePostsBudget: vi.fn().mockResolvedValue(undefined),
++  };
++  const integrationService = {
++    getIntegrationById: vi.fn().mockResolvedValue({ id: 'int-1', name: 'Int One', providerIdentifier: 'x', disabled: false, refreshNeeded: false }),
++  };
++  const guardrailService = { checkOutput: vi.fn().mockImplementation(async (c: string) => c) };
++  const tool = new IntegrationSchedulePostTool(postsService as any, integrationService as any, guardrailService as any);
++  return { tool, postsService };
++}
++
++describe('0143 D2 — in-app agent drafts are distinguishable from MCP client drafts', () => {
++  it('the in-app agent (access mode user) saves its draft with the AI draft tag AND the In-app agent tag, creation method unchanged', async () => {
++    const { tool, postsService } = build();
++    await executeTool(tool, { inputData: input, organization: makeOrganization(), user: makeUser(), access: { mode: 'user' } });
++    const [, body, method] = postsService.createPost.mock.calls[0];
++    expect(body.tags).toEqual([
++      { value: 'ai-draft', label: 'AI draft' },
++      { value: 'agent-draft', label: 'In-app agent' },
++    ]);
++    expect(body.type).toBe('draft');
++    expect(method).toBe('MCP');
++  });
++
++  it('a real MCP client keeps only the AI draft tag', async () => {
++    const { tool, postsService } = build();
++    await executeTool(tool, { inputData: input, organization: makeOrganization(), user: makeUser(), access: { mode: 'mcp', scopes: ['mcp:posts:write'] } });
++    const [, body, method] = postsService.createPost.mock.calls[0];
++    expect(body.tags).toEqual([{ value: 'ai-draft', label: 'AI draft' }]);
++    expect(method).toBe('MCP');
++  });
++});
+--- a/libraries/nestjs-libraries/src/chat/tools/integration.schedule.post.ts
++++ b/libraries/nestjs-libraries/src/chat/tools/integration.schedule.post.ts
+@@ -10,6 +10,7 @@
+ import { checkAuth } from '@postmill-ai/nestjs-libraries/chat/auth.context';
+ import {
+   guardOutbound,
++  getAccess,
+   parseOrg,
+   parseUser,
+   requireToolPermission,
+@@ -17,6 +18,7 @@
+ import {
+   AGENT_DRAFT_ONLY_NOTE,
+   AI_DRAFT_TAG,
++  AGENT_DRAFT_TAG,
+   DraftOnlyRefusal,
+   agentDraftReplyNote,
+   normalizeAgentSchedulePostArgs,
+@@ -209,6 +211,10 @@
+         const organizationId = org.id;
+         const userId = parseUser(toolContext).id;
+         const finalOutput = [];
++        // SMARTVIDEO (patch 0143): the in-app agent's drafts are stored with the MCP creation method (a new value needs a migration), so a
++        // second tag marks them; a real MCP client (access mode `mcp`) keeps only the AI draft tag.
++        const draftTags =
++          getAccess(toolContext)?.mode === 'user' ? [{ ...AI_DRAFT_TAG }, { ...AGENT_DRAFT_TAG }] : [{ ...AI_DRAFT_TAG }];
+ 
+         // Apply configured output guardrails to all outbound post/comment
+         // content. A parked action was already guarded before the approval
+@@ -325,7 +331,7 @@
+             date: post.date,
+             type: 'draft',
+             shortLink: post.shortLink,
+-            tags: [{ ...AI_DRAFT_TAG }],
++            tags: draftTags,
+             posts: [
+               {
+                 integration,
+--- a/libraries/nestjs-libraries/src/media/studio/media-studio.service.spec.ts
++++ b/libraries/nestjs-libraries/src/media/studio/media-studio.service.spec.ts
+@@ -290,6 +290,34 @@
+       );
+     });
+ 
++    // 0143 D3: a provider answer with no image used to leave a plain Error, which the global filter answers as an opaque HTTP 500
++    // "Internal server error". It must be a clear 502 the studio can show as a toast, with no provider name in the text.
++    it('answers a provider reply with no images with a clear 502 message, fails the job with it and records no spend', async () => {
++      const { service, adapter, lifecycle, budget } = makeService();
++      adapter.generateImage.mockRejectedValue(new Error('OpenAI returned no images'));
++
++      const err: any = await service
++        .generate('org-1', 'user-1', 'test-provider', { operation: 'image', input: { prompt: 'a cat' } })
++        .catch((e) => e);
++
++      expect(err).toBeInstanceOf(HttpException);
++      expect(err.getStatus()).toBe(502);
++      expect(err.message).toBe('The image service returned no images. Nothing was saved or charged. Try again, or change the prompt.');
++      expect(err.message).not.toMatch(/openai|replicate|provider/i);
++      expect(lifecycle.failJob).toHaveBeenCalledWith({ id: 'job-1' }, err.message, { notify: false, reverseSpend: true });
++      expect(budget.recordSpend).not.toHaveBeenCalled();
++    });
++
++    it('answers the generic "Provider returned no image" the same way', async () => {
++      const { service, adapter } = makeService();
++      adapter.generateImage.mockResolvedValue({ multi: false });
++      const err: any = await service
++        .generate('org-1', 'user-1', 'test-provider', { operation: 'image', input: { prompt: 'a cat' } })
++        .catch((e) => e);
++      expect(err).toBeInstanceOf(HttpException);
++      expect(err.getStatus()).toBe(502);
++    });
++
+     it('normalizes an unstructured exhausted-balance failure and rethrows the typed error', async () => {
+       const { service, adapter, lifecycle } = makeService();
+       adapter.generateVideo.mockRejectedValue(new Error('Account balance is insufficient'));
+--- a/libraries/nestjs-libraries/src/media/studio/media-studio.service.ts
++++ b/libraries/nestjs-libraries/src/media/studio/media-studio.service.ts
+@@ -1,4 +1,5 @@
+ import {
++  BadGatewayException,
+   BadRequestException,
+   ForbiddenException,
+   HttpException,
+@@ -379,8 +380,19 @@
+         const storageQuotaFailure =
+           original instanceof HttpException &&
+           original.getStatus() === HttpStatus.PAYMENT_REQUIRED;
++        // 0143: a provider answer with no image is a plain Error, which the global filter turns into an opaque 500 "Internal server
++        // error" (so the person saw no reason). Say what happened, in plain words with no provider name; the queue shows the same text.
++        const emptyResult =
++          !storageQuotaFailure &&
++          !(original instanceof HttpException) &&
++          !(original instanceof ProviderUpstreamError) &&
++          /returned no images?\b/i.test(original.message || '');
+         const failure = storageQuotaFailure
+           ? original
++          : emptyResult
++            ? new BadGatewayException(
++                'The image service returned no images. Nothing was saved or charged. Try again, or change the prompt.',
++              )
+           : original instanceof ProviderUpstreamError
+             ? original
+             : classifyUpstream(undefined, original.message) === 'quota'
+--- a/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.ts
++++ b/libraries/nestjs-libraries/src/smartvideo/agent-draft-only.ts
+@@ -19,6 +19,12 @@
+ /** Tag put on every draft made by the agent, MCP or public API paths (autopost drafts keep their own creation method as the mark). */
+ export const AI_DRAFT_TAG = Object.freeze({ value: 'ai-draft', label: 'AI draft' });
+ 
++/**
++ * Second tag on drafts made by the in-app agent. The agent's drafts are stored with the MCP creation method (there is no separate value and
++ * adding one needs a migration), so this tag is what tells them apart from a real MCP client's drafts, whose only mark is AI_DRAFT_TAG (0143).
++ */
++export const AGENT_DRAFT_TAG = Object.freeze({ value: 'agent-draft', label: 'In-app agent' });
++
+ export class DraftOnlyRefusal extends Error {
+   constructor(readonly code: 'draft_only' | 'human_approval_required', message: string) {
+     super(message);

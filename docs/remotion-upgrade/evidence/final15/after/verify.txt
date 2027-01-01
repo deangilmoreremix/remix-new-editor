@@ -1,0 +1,13 @@
+PASS cap-ar             whole MAD=0.142 region MAD=0.52 hot px=0
+PASS cap-ar-latin       whole MAD=0.150 region MAD=0.50 hot px=0
+PASS cap-he             whole MAD=0.140 region MAD=0.52 hot px=0
+PASS cap-en-ar          whole MAD=0.148 region MAD=0.54 hot px=0
+PASS cap-ar-karaoke     whole MAD=0.158 region MAD=0.51 hot px=0
+PASS cap-ar-karaoke2    whole MAD=0.170 region MAD=0.50 hot px=0
+PASS cap-he-karaoke     whole MAD=0.141 region MAD=0.44 hot px=0
+PASS cap-ar-box         whole MAD=0.108 region MAD=0.40 hot px=0
+PASS cap-ar-outline     whole MAD=0.246 region MAD=0.90 hot px=0
+PASS cta-ar             whole MAD=0.110 region MAD=0.80 hot px=0
+PASS cta-he             whole MAD=0.122 region MAD=0.85 hot px=0
+PASS cta-ar-outline     whole MAD=0.155 region MAD=1.15 hot px=0
+failures 0

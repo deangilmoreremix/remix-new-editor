@@ -20,10 +20,15 @@ import { layerBlockers } from '../../../src/features/personalization/shared/pers
 import { plainCaptionBand, clearCaptions } from '../../../src/features/personalization/shared/personalization/captions/captionReflow'
 import { addLibraryAnimationsToVideo } from '../../../src/features/personalization/shared/personalization/preview/libraryAnimations'
 import { exportPersonalizedVideo, exportScaleForResolution } from '../../../src/features/personalization/shared/personalization/webExport'
+import { studioFromPlainCaptions } from '../../../src/features/personalization/shared/personalization/captions/officialCaptions'
 import { cleanStudioCaptions } from '../../../src/features/personalization/shared/personalization/captions/studioCaptions'
+import * as AM from '../../../src/features/personalization/shared/personalization/preview/audioMix'
+import { itemEntrance } from '../../../src/features/personalization/shared/personalization/preview/motion'
+import * as EC from '../../../src/features/personalization/shared/personalization/preview/endCard'
+import { cancelActiveExport, isExportActive } from '../../../src/features/personalization/shared/personalization/webExport'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
-type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned'; patch?: Record<string, unknown>; videoUrl?: string | null; capCues?: Array<{ id: string; start: number; end: number; text: string; words?: unknown }>; capStyle?: Record<string, unknown>; language?: string; capPreset?: string; capOffset?: number; capPositionY?: number; capStudio?: { text: string; style?: Record<string, unknown>; pages?: number; pinned?: boolean } }
+type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned'; patch?: Record<string, unknown>; videoUrl?: string | null; audioUrl?: string | null; capPlainToStudio?: Array<{ id: string; start: number; end: number; text: string }>; capCues?: Array<{ id: string; start: number; end: number; text: string; words?: unknown }>; capStyle?: Record<string, unknown>; language?: string; capPreset?: string; capOffset?: number; capPositionY?: number; capStudio?: { text: string; style?: Record<string, unknown>; pages?: number; pinned?: boolean } }
 
 function build(c: Case): PreviewInputProps {
   const brand = { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null, tagline: '', ...c.brand } as PreviewInputProps['brand']
@@ -50,6 +55,11 @@ function build(c: Case): PreviewInputProps {
     settings = { ...settings, captions: { enabled: true, style: { ...DEFAULT_CAPTION_STYLE }, cues: [], studio } as never }
     if (c.capStudio.pinned) settings = { ...settings, captions: { ...settings.captions!, style: { ...settings.captions!.style, keepClear: false } } as never }
   }
+  if (c.capPlainToStudio) {
+    // final27 (CAPT-009): plain caption lines drawn in the Studio look, pages made by the official @remotion/captions page maker
+    const plain = { enabled: true, style: { ...DEFAULT_CAPTION_STYLE }, cues: c.capPlainToStudio } as never
+    settings = { ...settings, captions: { ...(plain as object), studio: studioFromPlainCaptions(plain) } as never }
+  }
   if (c.patch) settings = { ...settings, ...c.patch } as typeof settings
   if (c.reflow) {
     // What the editor does on load: run the placement engine (which ends with the text-reflow pass) and apply its moves.
@@ -57,7 +67,7 @@ function build(c: Case): PreviewInputProps {
     const by = new Map(r.proposals.filter((p) => p.moved).map((p) => [p.layerId, p]))
     settings = { ...settings, layers: settings.layers.map((l) => { const p = by.get(l.id); return p ? { ...l, x: p.x, y: p.y, scale: p.scale, placementSource: 'recommended' as const } : l }) }
   }
-  return { videoUrl: c.videoUrl ?? null, posterUrl: null, isImageSource: false, audioUrl: null, settings, brand }
+  return { videoUrl: c.videoUrl ?? null, posterUrl: null, isImageSource: false, audioUrl: c.audioUrl ?? null, settings, brand }
 }
 
 const w = window as unknown as Record<string, unknown>
@@ -70,7 +80,7 @@ w.__mount = (c: Case) => new Promise<void>((resolve) => {
   const el = document.createElement('div'); document.getElementById('root')!.appendChild(el)
   const frame = frameOf(c, s)
   createRoot(el).render(
-    <Player component={PersonalizationComposition as never} inputProps={props as never} compositionWidth={s.width} compositionHeight={s.height} fps={s.fps} durationInFrames={totalDurationInFrames(s)} initialFrame={frame} style={{ width: 960, aspectRatio: `${s.width}/${s.height}` }} controls={false} acknowledgeRemotionLicense />,
+    <Player component={PersonalizationComposition as never} inputProps={props as never} compositionWidth={s.width} compositionHeight={s.height} fps={s.fps} durationInFrames={totalDurationInFrames(s)} initialFrame={frame} style={{ width: (c as { playerWidth?: number }).playerWidth ?? 960, aspectRatio: `${s.width}/${s.height}` }} controls={false} acknowledgeRemotionLicense />,
   )
   setTimeout(resolve, 1500)
 })
@@ -125,6 +135,7 @@ w.__exportVideo = async (c: Case) => {
 // Same export at a chosen resolution (shorter side 720 / 1080 px, never enlarged): what the Output panel's resolution choice does.
 w.__exportVideoAt = async (c: Case, resolution: '720p' | '1080p') => {
   const props = build(c)
+  w.__lastProps = props
   const scale = exportScaleForResolution(props.settings, resolution)
   const t0 = performance.now()
   const r = await exportPersonalizedVideo({ inputProps: props, scale })
@@ -145,8 +156,108 @@ w.__secondPass = async (b64: string, c: Case) => {
   let out = ''; for (let i = 0; i < buf.length; i += 0x8000) out += String.fromCharCode(...buf.subarray(i, i + 0x8000))
   return { ok: true, b64: btoa(out) }
 }
+
+// Round 9: export with arbitrary production options (gif, codecs, resolution), optional cancel after `cancelAfterMs` or at progress `cancelAtProgress`.
+w.__am = AM
+w.__ec = EC
+w.__entr = (fps: number, delay: number, n: number) => Array.from({ length: n }, (_, f) => EC.endCardFade(f) * itemEntrance(0, f - delay, fps, 0).opacity)
+w.__exportOpts = async (c: Case, opts: { resolution?: '720p' | '1080p'; gif?: boolean; videoCodec?: string; audioCodec?: string; cancelAfterMs?: number; cancelAtProgress?: number; viaCancelFn?: boolean; noReturnBlob?: boolean }) => {
+  const props = build(c)
+  w.__lastProps = props
+  const scale = opts.resolution ? exportScaleForResolution(props.settings, opts.resolution) : undefined
+  const ac = new AbortController()
+  let lastP = 0; const progress: number[] = []
+  const cancel = () => (opts.viaCancelFn ? cancelActiveExport() : ac.abort())
+  if (opts.cancelAfterMs) setTimeout(cancel, opts.cancelAfterMs)
+  const t0 = performance.now()
+  let cancelledAt = 0
+  const r = await exportPersonalizedVideo({ inputProps: props, ...(scale ? { scale } : {}), ...(opts.gif ? { gif: true } : {}), ...(opts.videoCodec ? { videoCodec: opts.videoCodec as never } : {}), ...(opts.audioCodec ? { audioCodec: opts.audioCodec as never } : {}), signal: ac.signal, onProgress: (p) => { lastP = p; if (progress.length < 400) progress.push(p); if (opts.cancelAtProgress && !cancelledAt && p >= opts.cancelAtProgress) { cancelledAt = performance.now() - t0; cancel() } } })
+  const ms = Math.round(performance.now() - t0)
+  const settledMs = cancelledAt ? Math.round(performance.now() - t0 - cancelledAt) : null
+  if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms, lastP, cancelledAtMs: Math.round(cancelledAt), settledAfterCancelMs: settledMs, active: isExportActive() }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, ext: r.extension, mime: r.mimeType, warning: r.warning, ms, bytes: buf.length, scale, w: props.settings.width, h: props.settings.height, fps: props.settings.fps, frames: totalDurationInFrames(props.settings), b64: opts.noReturnBlob ? '' : btoa(bin) }
+}
+w.__heap = () => { (window as unknown as { gc?: () => void }).gc?.(); const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory; return m ? m.usedJSHeapSize : -1 }
+w.__isActive = () => isExportActive()
 w.__capPresetIds = ALL_CAPTION_PRESETS.map((p) => p.id)
 w.__tl = TL
 w.__pr = PR
 
 w.__ready = true
+
+// Codec slice: capability matrix + export with any production option (container, codec, numeric bitrate, transparent).
+w.__capMatrix = async () => {
+  const r = await import('@remotion/web-renderer')
+  const out: Record<string, unknown> = {}
+  for (const c of ['mp4', 'webm', 'mkv', 'mov'] as const) {
+    out[c] = { video: await r.getEncodableVideoCodecs(c), audio: await r.getEncodableAudioCodecs(c), supportedVideo: r.getSupportedVideoCodecsForContainer(c) }
+  }
+  const raw: Record<string, unknown> = {}
+  const VE = (window as unknown as { VideoEncoder?: { isConfigSupported: (c: unknown) => Promise<{ supported: boolean; config?: unknown }> } }).VideoEncoder
+  for (const [n, codec] of Object.entries({ h264: 'avc1.640028', h265: 'hvc1.1.6.L93.B0', hevc2: 'hev1.1.6.L93.B0', vp8: 'vp8', vp9: 'vp09.00.10.08', av1: 'av01.0.04M.08' })) {
+    raw[n] = {} as Record<string, unknown>
+    for (const alpha of ['discard', 'keep']) for (const hw of ['no-preference', 'prefer-software', 'prefer-hardware']) {
+      try { (raw[n] as Record<string, boolean>)[`${alpha}/${hw}`] = !!(await VE?.isConfigSupported({ codec, width: 1280, height: 720, bitrate: 2_000_000, framerate: 30, alpha, hardwareAcceleration: hw }))?.supported } catch (e) { (raw[n] as Record<string, unknown>)[`${alpha}/${hw}`] = String(e) }
+    }
+  }
+  return { renderer: out, rawVideoEncoder: raw, ua: navigator.userAgent }
+}
+w.__exportFull = async (c: Case, opts: Record<string, unknown>) => {
+  const props = build(c)
+  const t0 = performance.now()
+  const r = await exportPersonalizedVideo({ inputProps: props, ...opts } as never)
+  const ms = Math.round(performance.now() - t0)
+  if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, ext: r.extension, mime: r.mimeType, warning: r.warning, ms, bytes: buf.length, w: props.settings.width, h: props.settings.height, fps: props.settings.fps, frames: totalDurationInFrames(props.settings), b64: bin ? btoa(bin) : '' }
+}
+
+// Codec slice: transparent probe that calls the renderer directly (no engine guard), to learn which codec/container pairs really keep alpha.
+w.__rawAlpha = async (c: Case, container: string, videoCodec: string) => {
+  const r = await import('@remotion/web-renderer')
+  const props = { ...build(c), transparent: true } as PreviewInputProps
+  const cap = await r.canRenderMediaOnWeb({ container, videoCodec, width: 960, height: 540, muted: true, transparent: true } as never)
+  try {
+    const res = await r.renderMediaOnWeb({
+      composition: { id: 'PersonalizationComposition', component: PersonalizationComposition, width: 960, height: 540, fps: 30, durationInFrames: 30, defaultProps: props },
+      inputProps: props, container, videoCodec, audioCodec: null, muted: true, transparent: true, licenseKey: 'free-license',
+    } as never)
+    const blob = await res.getBlob()
+    const buf = new Uint8Array(await blob.arrayBuffer())
+    let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+    return { ok: true, canRender: cap.canRender, issues: cap.issues.map((i) => i.type), bytes: buf.length, b64: btoa(bin) }
+  } catch (e) { return { ok: false, canRender: cap.canRender, issues: cap.issues.map((i) => i.type), error: String((e as Error).message ?? e) } }
+}
+
+// Codec slice: the whole path a customer's saved export settings take (normalize -> resolveExportOptions -> exportPersonalizedVideo), plus the support probe the panel shows.
+w.__probeSupport = async () => (await import('../../../src/features/personalization/shared/personalization/webExport')).probeWebExportSupport()
+w.__exportPrefs = async (c: Case, prefs: Record<string, unknown>) => {
+  const { normalizeExportPrefs, resolveExportOptions } = await import('../../../src/features/personalization/shared/personalization/exportPrefs')
+  const props = build(c)
+  const p = normalizeExportPrefs(prefs)
+  const options = resolveExportOptions(p, props.settings)
+  const t0 = performance.now()
+  const r = await exportPersonalizedVideo({ inputProps: props, ...options } as never)
+  const ms = Math.round(performance.now() - t0)
+  if (!r.ok) return { ok: false, prefs: p, options, error: r.error, reason: r.reason, ms }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, prefs: p, options, ext: r.extension, mime: r.mimeType, warning: r.warning, ms, bytes: buf.length, probe: r.probe ?? null, b64: btoa(bin) }
+}
+
+// Codec slice 2: one export (any production option) with an optional cancel (abort signal or cancelActiveExport) at a progress fraction; returns a summary only.
+w.__exportRaw = async (c: Case, opts: Record<string, unknown>, cancel?: { atProgress: number; viaCancelFn?: boolean }) => {
+  const props = build(c)
+  const ac = new AbortController()
+  let fired = false
+  const t0 = performance.now()
+  const r = await exportPersonalizedVideo({ inputProps: props, ...opts, signal: ac.signal, onProgress: (p) => { if (cancel && !fired && p >= cancel.atProgress) { fired = true; if (cancel.viaCancelFn) cancelActiveExport(); else ac.abort() } } } as never)
+  const ms = Math.round(performance.now() - t0)
+  if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms, active: isExportActive(), cancelFired: fired }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, ext: r.extension, ms, bytes: buf.length, active: isExportActive(), b64: btoa(bin) }
+}

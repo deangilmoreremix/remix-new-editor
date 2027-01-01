@@ -1,0 +1,6 @@
+muapi:  Test Files  20 passed (20)
+muapi:       Tests  242 passed (242)
+host-core:  Test Files  4 passed (4)
+host-core:       Tests  59 passed (59)
+bridge:  Test Files  12 passed (12)
+bridge:       Tests  251 passed (251)

@@ -1,0 +1,3 @@
+{"file": "webm-transparent.webm", "codec_name": "vp9", "pix_fmt": "yuv420p", "alpha_mode": "1", "at_seconds": "2.5", "alpha_max": 255, "transparent_share": 0.8, "opaque_share": 0.2}
+{"file": "mkv-transparent.mkv", "codec_name": "vp9", "pix_fmt": "yuv420p", "alpha_mode": "1", "at_seconds": "2.5", "alpha_max": 255, "transparent_share": 0.8, "opaque_share": 0.2}
+{"file": "transparent-webm-vp8.webm", "codec_name": "vp8", "pix_fmt": "yuv420p", "alpha_mode": "1", "at_seconds": "2.5", "alpha_max": 255, "transparent_share": 0.8, "opaque_share": 0.2}

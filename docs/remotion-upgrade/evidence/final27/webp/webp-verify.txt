@@ -1,0 +1,8 @@
+webp: 437500 bytes, libwebp decode (480, 270) frames=63 (ANMF chunks 63), animation flag=True, canvas=(480, 270), loop count=0 (0 = forever)
+frame durations: [80] ms, total 5040 ms
+reference mp4 duration 5.000 s; webp total 5.040 s; difference 40 ms (one frame of the 12.5 fps grid = 80 ms)
+frame 10 t=0.80s whole MAD=3.28 hot px(>90)=290/129600 text-region ink bbox webp=(10, 32, 120, 43) mp4=(11, 31, 120, 44) max deviation=1px
+frame 30 t=2.40s whole MAD=3.25 hot px(>90)=208/129600 text-region ink bbox webp=(10, 31, 121, 44) mp4=(11, 31, 120, 44) max deviation=1px
+frame 50 t=4.00s whole MAD=2.38 hot px(>90)=7/129600 text-region ink bbox webp=None mp4=None max deviation=0px
+frame 62 t=4.96s whole MAD=1.88 hot px(>90)=102/129600 text-region ink bbox webp=None mp4=None max deviation=0px
+RESULT PASS

@@ -15,6 +15,7 @@ import { Sequence, interpolate, useCurrentFrame } from 'remotion'
 import type { RemotionDesignTemplate } from '../../types'
 import { hasGlyph } from '../../_upstream/pixel-kit'
 import { ExportGroupMarker } from '../webExportCompat/ExportGroupMarker'
+import { takeGraphemes } from '../../../preview/textUnits'
 
 /* -------------------------------------------------------------------------- */
 /* Provenance                                                                  */
@@ -113,7 +114,7 @@ export function ensureDark(value: string, maxLuminance = 0.08): string {
 /** Cuts one word to `max` characters (with an ellipsis when cut). */
 function cutWord(word: string, max: number): string {
   if (word.length <= max) return word
-  return `${word.slice(0, Math.max(1, max - 1))}…`
+  return `${takeGraphemes(word, Math.max(1, max - 1))}…`
 }
 
 /**

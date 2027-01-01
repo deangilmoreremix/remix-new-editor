@@ -36,6 +36,11 @@ export function createProxyPublishDeps({ proxyJson, sleep = (ms) => new Promise(
   }
   const publish = Object.fromEntries(PUBLISH_PLATFORMS.map((p) => [p, submit(`${p}-publish`)])) as Record<(typeof PUBLISH_PLATFORMS)[number], ReturnType<typeof submit>>
 
+  const rejection = (data: any) => {
+    const detail = typeof data.error === 'string' ? data.error : data.error?.message
+    return Object.assign(new Error(detail || 'The platform rejected the post.'), { isRejected: true })
+  }
+
   async function poll(_apiKey: string, requestId: string) {
     let lastError: unknown = null
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -46,16 +51,17 @@ export function createProxyPublishDeps({ proxyJson, sleep = (ms) => new Promise(
         lastError = null
       } catch (err) {
         const e = withHttpStatus(err) as Error & { status?: number }
+        // `proxyJson` throws on any answer that carries an `error` field and attaches the parsed answer as `.data`. A prediction that ended
+        // with status `failed` or `error` is final (MUAPI_INTEGRATION_GUIDE: "failed" with an `error` text): stop now and report that text.
+        const failed = (e as { data?: any }).data
+        if (failed && typeof failed === 'object' && ['failed', 'error'].includes(String(failed.status || '').toLowerCase())) throw rejection(failed)
         if (e.status && e.status !== 429 && e.status < 500) throw e
         lastError = e
         continue
       }
       const status = String(data.status || '').toLowerCase()
       if (status === 'completed' || status === 'succeeded' || status === 'success') return data
-      if (status === 'failed' || status === 'error') {
-        const detail = typeof data.error === 'string' ? data.error : data.error?.message
-        throw Object.assign(new Error(detail || 'The platform rejected the post.'), { isRejected: true })
-      }
+      if (status === 'failed' || status === 'error') throw rejection(data)
     }
     if (lastError) throw lastError
     throw new Error('Publishing is taking longer than expected. Check the platform before trying again.')

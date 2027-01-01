@@ -31,6 +31,7 @@ function extractToken(request: Request): string | null {
 export async function auth(): Promise<{ userId: string | null; sessionId: string | null }> {
   const ctx = currentRequestContext()
   if (!ctx) return { userId: null, sessionId: null }
+  if (ctx.actorUserId) return { userId: ctx.actorUserId, sessionId: null }
   if (!ctx.authPromise) {
     ctx.authPromise = (async () => {
       const token = extractToken(ctx.request)

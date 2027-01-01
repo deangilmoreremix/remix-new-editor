@@ -1,0 +1,31 @@
+{
+ "file": "/tmp/claude-0/s/642985684886/scratchpad/fx/jpeg-as-video.mp4",
+ "seen": {
+  "at": 2,
+  "alert": [
+   "Your video couldn't be rendered\nYour browser can't read this video. The file may be damaged or in a format it doesn't support. Choose a different video (an MP4 works best) and try again.\nTRY AGAIN"
+  ],
+  "prog": null,
+  "finished": false,
+  "err": "Your video couldn't be rendered\nYour browser can't read this video. The file may be damaged or in a format it doesn't support. Choose a different video (an MP4 works best) and try again.\nTRY AGAIN",
+  "msg": ""
+ },
+ "waitedS": 2,
+ "timeline": [
+  [
+   2,
+   null,
+   1,
+   false,
+   ""
+  ]
+ ],
+ "pageErrors": [
+  "Input has an unsupported or unrecognizable format."
+ ],
+ "ai": [],
+ "external": [
+  "POST https://www.remotion.pro/api/track/register-usage-point"
+ ],
+ "downloads": []
+}

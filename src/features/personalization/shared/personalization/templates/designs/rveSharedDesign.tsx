@@ -35,6 +35,7 @@ import React from 'react'
 import { AbsoluteFill } from 'remotion'
 import type { RemotionDesignComponentProps } from '../types'
 import { DESIGN_FONT_STACK, useDesignFonts } from './fonts'
+import { useExportStageSnap } from './webExportCompat/useExportLocalSnap'
 
 /* -------------------------------------------------------------------------- */
 /* Attribution                                                                 */
@@ -231,8 +232,11 @@ export function RveDesignStage({
   const scaleY = props.box.heightPx / Math.max(1, props.height)
   const isIdentity = Math.abs(scaleX - 1) < 0.0001 && Math.abs(scaleY - 1) < 0.0001
 
+  const stageRootRef = React.useRef<HTMLDivElement>(null)
+  useExportStageSnap(stageRootRef)
   return (
     <AbsoluteFill
+      ref={stageRootRef}
       data-remotion-design={designId}
       style={{
         position: 'absolute',

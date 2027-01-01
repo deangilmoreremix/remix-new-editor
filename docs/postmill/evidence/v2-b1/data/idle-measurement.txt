@@ -1,0 +1,18 @@
+Idle wake-up measurement, patched v2.0.0 backend (patches 0001 0002 0004 0005 0008 0010), SMARTVIDEO_SCALE_TO_ZERO=1, no listener traffic.
+Rig: built apps/backend (node 24.22.3), throwaway Postgres 16 (local socket port 55432, schema from prisma db push) and Redis 7 (port 6391); nothing else.
+Window: 120 s starting ~20 s after the backend reported health 200 (boot work finished). Backend pid sampled from /proc/<pid>/stat.
+
+CPU (utime+stime) in the 120 s window: 125 clock ticks (1.25 s), about 1 percent of one core.
+Postgres: 0 transactions from the backend in a 60 s window (pg_stat_database xact delta equals the 2 sampling queries).
+Established sockets of the backend: 4 to Redis, 3 to Postgres, none to the internet. Inbound requests: 0.
+Redis commands in the 120 s window (redis-cli MONITOR, about 70 lines):
+       25 zrangebyscore rag:index:delayed
+       25 brpoplpush rag:index:queue
+       13 set rag:index:worker:<id>
+        2 set rag:index:processing:recovery
+        2 scan 0
+        2 eval if
+        2 GET rag:index:processing:recovery
+        2 DEL rag:index:processing:recovery
+Reading: the only recurring activity is the in-process RAG index worker (BRPOPLPUSH poll every 5 s, delayed-queue ZRANGEBYSCORE, a 10 s liveness SET, a 60 s orphan-recovery sweep: lock SET, SCAN, EVAL, GET, DEL). About 35 Redis commands a minute, 50,000 a day while the process stays awake. These are OUTBOUND from the process: they cannot wake a sleeping host (a sleeping host has no process to run them), and they make no network call a platform's request-idle detector would see as inbound traffic. They do cost Redis commands while the process is awake.
+Not tested: a real scale-to-zero platform (Beam). Whether it counts outbound Redis traffic as activity is unknown; this rig measured the process, not the platform.

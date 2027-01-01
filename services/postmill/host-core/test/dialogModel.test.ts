@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { buildPlanFromRequest } from '../src/plan'
 import { buildPublishContent } from '../src/content'
-import { costHeadline, costLines, defaultSpendCap, publishButtonLabel, publishFacts, spendButtonLabel, spendInputProblem } from '../src/dialogModel'
+import { costHeadline, costLines, defaultSpendCap, nativeThreadButtonLabel, nativeThreadFacts, publishButtonLabel, publishFacts, spendButtonLabel, spendInputProblem } from '../src/dialogModel'
 import { IMG, MODELS } from '../../muapi/test/helpers'
 import { POST_BODY } from './helpers'
+import { buildNativeActionContent } from '../../muapi/src/publish/nativeActionContent'
 
 const plan = (shared: any) => {
   const r = buildPlanFromRequest({ mode: 'hybrid', rows: ['a', 'b'], shared }, 'user_alice')
@@ -38,5 +39,29 @@ describe('dialog wording and rules', () => {
     expect(spendInputProblem(p, { cap: 5, acceptUnpriced: false }, 100)).toMatch(/unknown price/)
     expect(spendInputProblem(p, { cap: 5, acceptUnpriced: true }, 100)).toBeNull()
     expect(spendInputProblem(p, { cap: 500, acceptUnpriced: true }, 100)).toMatch(/at most/)
+  })
+})
+
+describe('native thread dialog model (PORT-FIX-02 phase 2b)', () => {
+  const part = (id: string, text: string, media: Array<{ path: string; alt: string }> = []) => ({ id, content: `<p>${text}</p>`, media, settings: '{}' })
+  const built = () => {
+    const b = buildNativeActionContent('thread', {
+      provider: 'mastodon', organizationId: 'org_1', integrationId: 'int_1', postId: 'p1', targetId: 'p1', settings: '{}',
+      items: [part('p1', 'First'), part('p2', 'Second', [{ path: 'https://cdn.example.com/x.png', alt: 'x' }]), part('p1:firstComment', 'Comment')],
+    }, 'user_alice', { accountName: 'Alice', accountHandle: '@alice' })
+    if (!b.ok) throw new Error(JSON.stringify(b))
+    return b.summary
+  }
+  it('labels the button with the part count and the platform', () => {
+    expect(nativeThreadButtonLabel(built())).toBe('Publish 3-part thread to Mastodon')
+  })
+  it('lists every part in order with its media, labels the first comment, and says what happens on failure', () => {
+    const facts = nativeThreadFacts(built())
+    expect(facts.map((f) => f.label)).toEqual(['Where', 'Action', 'Part 1', 'Part 2', 'First comment', 'Post', 'Fingerprint'])
+    expect(facts[0].value).toMatch(/Mastodon - Alice \(@alice\)/)
+    expect(facts[1].value).toMatch(/3 parts in this order, as one approval/)
+    expect(facts[1].value).toMatch(/nothing is retried or reposted/)
+    expect(facts[3].value).toMatch(/Second.*https:\/\/cdn\.example\.com\/x\.png/)
+    expect(facts[4].value).toMatch(/Comment/)
   })
 })

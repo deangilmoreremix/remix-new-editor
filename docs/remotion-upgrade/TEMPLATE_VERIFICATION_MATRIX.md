@@ -67,6 +67,21 @@ Audit gaps closed (script `harness/thumb-pixels.mjs`, data `evidence/designs2/th
 
 Full re-run of the 1752-case audit after nine designs were made responsive and declared for all four shapes (`harness/audit-templates.mjs --workers 3`, 669 s, 3 workers, raw `evidence/designs4/template-audit-raw.json.gz`): **1752 pass, 0 fail, 0 blocked**; design x aspect 584 pass, 0 fail, 0 blocked; 346 warnings (text crossing the frame edge only while it animates, graphic-only frames), all kept in the raw JSON. The rows of the nine designs in the table below now read pass for every shape. The nine: `four-tone-mono-titler`, `pixel-typewriter-quote`, `pixel-mosaic-transition`, `pourover-drip-fill-gauge`, `pixel-candlestick-ohlc`, `slide-wipe`, `ink-spread-transition`, `brito-line-chart`, `brito-promo`. What changed per design and the stills are in `slice-designs4.md`. As before the audit asserts DOM and export-still properties, not preview-vs-export parity (parity of the nine at 9:16, 1:1 and 4:5 is measured separately in the same document). 4:3 and 21:9 were run for the nine designs as well: 54 pass, 0 fail.
 
+## Slice final19: preview-vs-export pixel parity, whole catalog at 9:16 and 1:1, shatter designs in a real MP4
+
+Measured in real Chromium (`harness/tplfix-compare.mjs`, preview screenshot vs `captureCompositionFrame`, mismatch = summed RGB difference > 40; `harness/mp4design.mjs` for a real MP4). Detail and causes: `slice-final19.md`; raw data `evidence/final19/`. This is parity with the preview, not the 1752-case layout audit above (that audit is unchanged).
+
+| Item | Measured |
+|---|---|
+| Whole catalog, 146 designs, 4 frames over the clip, 9:16 | 2 designs above 1.0%: scene-gradient-text-sweep 1.56, social-reel 1.48 (glyph edges); next highest 0.85 |
+| Whole catalog, 146 designs, 4 frames over the clip, 1:1 | rve-credits-roll 1.44 -> 0.84 after the fade-order fix; rve-masonry-gallery 1.17 (card-edge anti-aliasing); rve-matrix-rain 1.00; next highest 0.93 |
+| shatter-reveal worst frame, 16:9 / 9:16 / 1:1 / 4:5 | 0.47 / 0.36 / 0.57 / 0.51 (was 0.84 at 16:9; 3.9-7.7% at 9:16 and 1:1 before the line-run fix) |
+| scene-shatter-reveal worst frame, 16:9 / 9:16 / 1:1 / 4:5 | 0.58 / 0.38 / 0.68 / 0.59 (was 0.97 at 16:9) |
+| Real MP4 (`exportPersonalizedVideo`, very-high preset, 5x5-blurred compare with the preview) | scene-shatter-reveal 16:9 worst 0.47 (still 0.46), 9:16 0.11, shatter-reveal 1:1 0.24; at the default preset the MP4 is compression-limited (2-3% blurred while fragments move) |
+| Export scale 0.5 (blurred, vs the same MP4 at scale 1) | scene-shatter-reveal worst 0.60, shatter-reveal 0.26 |
+
+Not swept: 4:5, 4:3, 21:9 over the catalog; Firefox / WebKit / Safari. Earlier 9:16 numbers taken with `tplfix-compare.mjs` before this slice compared only the top 62% of the frame (viewport 1200 px tall); fixed.
+
 ## Slice designs3: re-run after the opacity-group, headline-cap and animated-WebP changes, thumbnails of every card, and the 63 blocked cases
 
 Re-run of the full 1752-case audit (`harness/audit-templates.mjs`, 3 workers, 372 s, raw `evidence/designs3/template-audit-raw.json.gz`): **1689 pass, 0 fail, 63 blocked**, design x aspect 563 / 0 / 21, identical to the earlier runs. As before the audit asserts DOM and export-still properties, not preview-vs-export pixel parity (that is the separate run in `BROWSER_RENDERER_COMPAT.md`, section slice designs3).

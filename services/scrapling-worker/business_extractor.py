@@ -1100,6 +1100,9 @@ _CONTACT_NODE_KINDS = {"organization", "corporation", "ngo", "localbusiness", "s
 _GENERIC_LINK_TEXT = re.compile(r"^(?:watch|play|video|click here|here|more|learn more|view|see more|read more)\W*$", re.I)
 _EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$")
 _FILE_TLDS = {"png", "jpg", "jpeg", "gif", "webp", "svg", "css", "js", "ico", "avif", "woff", "woff2", "pdf"}
+# A top-level domain that is a core one (com, org, net ...) with letters stuck on the end ("orgpostal") is two words run together, not a real TLD.
+_CORE_TLD_PREFIX_RE = re.compile(r"^(?:com|org|net|edu|gov|mil|int|info|biz)[a-z]+$")
+_REAL_LONG_TLDS = {"comcast", "commbank", "community", "company", "compare", "computer", "comsec", "organic", "netbank", "netflix", "network", "education", "international", "intuit"}
 _CONTACT_PATH_RE = re.compile(r"^/(?:contact(?:-us|us)?|get-in-touch|reach-us|contact-us/?[a-z-]*)/?$", re.I)
 
 
@@ -1201,7 +1204,9 @@ def _page_video_items(page: Selector, nodes: list[dict], url: str, into: list[Vi
 
 
 def _email_ok(addr: str) -> bool:
-    return bool(_EMAIL_RE.match(addr)) and ".." not in addr and addr.rsplit(".", 1)[-1].lower() not in _FILE_TLDS
+    tld = addr.rsplit(".", 1)[-1].lower()
+    stitched = len(tld) > 24 or (bool(_CORE_TLD_PREFIX_RE.match(tld)) and tld not in _REAL_LONG_TLDS)
+    return bool(_EMAIL_RE.match(addr)) and ".." not in addr and tld not in _FILE_TLDS and not stitched
 
 
 def _digits(v: str) -> str:

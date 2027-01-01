@@ -71,6 +71,13 @@ const cases = [
   ...head('base-blur-char', [5, 9], { animation: 'blur-in', motion: { stagger: 'char', staggerFrames: 2 } }, 'Reliable comfort for every home and every season'),
   ...head('base-blur-char-outline', [5, 9], { animation: 'blur-in', motion: { stagger: 'char', staggerFrames: 2 }, typography: { outline: RED } }, 'Reliable comfort for every home and every season'),
   ...head('base-blur-line', [8], { animation: 'blur-in', motion: { stagger: 'line', staggerFrames: 8 } }, 'Reliable comfort for every home and every season'),
+  // final10: whole-block blur-in (no stagger), the block's own blur: plain, outlined, wrapped over several lines, mixed direction.
+  ...head('block-blur', [4, 8], { animation: 'blur-in' }, 'Reliable comfort for every home and every season'),
+  ...head('block-blur-outline', [4, 8], { animation: 'blur-in', typography: { outline: RED } }, 'Reliable comfort for every home and every season'),
+  ...head('block-blur-multi-outline', [4, 8], { animation: 'blur-in', typography: { outline: RED } }, MULTI),
+  ...head('block-blur-mixed-outline', [4, 8], { animation: 'blur-in', typography: { outline: RED } }, MIX_AR),
+  ...head('base-blur-word-outline', [5, 9], { animation: 'blur-in', motion: { stagger: 'word', staggerFrames: 4 }, typography: { outline: RED } }, 'Reliable comfort for every home and every season'),
+  ...head('base-blur-line-outline', [8], { animation: 'blur-in', motion: { stagger: 'line', staggerFrames: 8 }, typography: { outline: RED } }, MULTI),
   ...head('mixed-travel-blur', [8, 14, S], { animation: 'blur-in', motion: { stagger: 'word', staggerFrames: 4, direction: 'right' }, typography: { outline: RED } }, MIX_AR),
   ...head('mixed-punct-static', [S], { scale: 0.05, typography: { outline: RED } }, PUNCT),
   ...head('mixed-punct-just', [S], { textAlign: 'justify', x: 0.5, scale: 0.05, typography: { outline: RED } }, PUNCT),
@@ -84,6 +91,8 @@ const cases = [
   ...cta('cta-shadow', [S], { typography: { outline: { color: '#ff0000', width: 0.05 }, shadow: { color: '#00ff00', distance: 0.08, softness: 0.04 } } }),
   ...cta('cta-ar', [S], { typography: { outline: { color: '#ff0000', width: 0.05 } } }, 'احجز عرض سعر مجاني'),
 ]
+// EXTRA='[{"id":..,"frames":[90],"patch":{..},"text":".."}]' adds one-off cases (probing).
+if (process.env.EXTRA) for (const x of JSON.parse(process.env.EXTRA)) cases.push(...head(x.id, x.frames ?? [S], x.patch ?? {}, x.text))
 const todo = filter ? cases.filter((c) => c.id.includes(filter)) : cases
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
 const page = await browser.newPage({ viewport: { width: 1000, height: 1200 }, deviceScaleFactor: 1 })

@@ -16,6 +16,7 @@ import { planSnapshot, sourceVideoRef, type ApprovalsApi } from './bulkApprovals
 import { useBulkApprovals } from './useBulkApprovals'
 import { ApprovalSyncStatus } from './ApprovalSyncStatus'
 import { campaignExceptions, plansToCsv, summarizeBusinessPlan, type BusinessPlanSummary } from './bulkPlans'
+import { discoveryRowsToCsv, discoveryToRows } from './bulkDiscoveryRows'
 import { deriveVideoRoles, type VideoRole } from './roleSuggestions'
 import type { BeamBusinessProfile } from './beamProfileContent'
 import type { BusinessDiscoveryRecord, ClientProfile, DiscoveryDepth } from './types'
@@ -413,6 +414,7 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
             {shownRows.length === 0 && <li data-testid="bulk-nothing-shown" style={{ fontSize: 10, color: colors.muted, padding: '4px 0' }}>No business matches this filter.</li>}
           </ul>
           <a data-testid="bulk-plans-csv" download="personalization-plans.csv" href={`data:text/csv;charset=utf-8,${encodeURIComponent(plansToCsv(plans))}`} style={{ fontSize: 11, color: colors.cyan }}>Download plans (CSV)</a>
+          <a data-testid="bulk-rows-csv" download="bulk-create-rows.csv" title="One column per video field (businessName, headline, offer, cta, phone, website, logoUrl, productUrl, serviceUrl, primaryColor, accentColor). Load it in Bulk Create: every column maps to itself." href={`data:text/csv;charset=utf-8,${encodeURIComponent(discoveryRowsToCsv(discoveryToRows(plans)))}`} style={{ fontSize: 11, color: colors.cyan, marginLeft: 12 }}>Download rows for Bulk Create (CSV)</a>
         </details>
       )}
     </details>

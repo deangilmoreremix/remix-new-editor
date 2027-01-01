@@ -113,6 +113,7 @@ export function publishPanel({ getPage, onChange, getTitle = () => '', pageUrl, 
     const i = el(area ? 'textarea' : 'input', INPUT); if (area) i.rows = 2; else i.type = 'text';
     i.maxLength = max; i.setAttribute('aria-label', label); i.dataset.publishField = key;
     i.addEventListener('input', () => { onChange(withPublishField(getPage().config, key, i.value)); drawPreview(); });
+    i.addEventListener('change', () => { i.value = sanitizePublish(getPage().config?.publish)[key]; });   // leaving the box: show the cleaned value that was stored
     return i;
   };
   const seo = text('seoTitle', 'Search title', 70);
@@ -232,7 +233,13 @@ export function publishPanel({ getPage, onChange, getTitle = () => '', pageUrl, 
 
   box.refresh = () => {
     const pub = sanitizePublish(getPage().config?.publish);
-    seo.value = pub.seoTitle; desc.value = pub.metaDescription; ogt.value = pub.ogTitle; ogd.value = pub.ogDescription; ogi.value = pub.ogImage;
+    // A box the owner is typing in keeps its raw text (trailing and doubled spaces) while it still matches what is stored; the cleaned value replaces it on blur.
+    const setText = (inp, key, v) => {
+      const typing = globalThis.document?.activeElement === inp;
+      if (typing && sanitizePublish({ [key]: inp.value })[key] === v) return;
+      inp.value = v;
+    };
+    setText(seo, 'seoTitle', pub.seoTitle); setText(desc, 'metaDescription', pub.metaDescription); setText(ogt, 'ogTitle', pub.ogTitle); setText(ogd, 'ogDescription', pub.ogDescription); ogi.value = pub.ogImage;
     slugIn.value = pub.slug;
     drawVisOptions();
     drawPreview();

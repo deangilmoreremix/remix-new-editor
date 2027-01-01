@@ -1,0 +1,97 @@
+same    rewrite diff px     0 inverted-rewrite diff px   390 "Save ‮(20%) today now‬ ok (c)"  words
+same    rewrite diff px     0 inverted-rewrite diff px   390 "Save ‮(20%) today now‬ ok (c)"  rowwords
+same    rewrite diff px     0 inverted-rewrite diff px   399 "Save ‮(20%) today now‬ ok (c)"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "Save ‮(20%) today now‬ ok (c)"  studio
+same    rewrite diff px     0 inverted-rewrite diff px   371 "Save ‭(20%) today‬ now"  words
+same    rewrite diff px     0 inverted-rewrite diff px   371 "Save ‭(20%) today‬ now"  rowwords
+same    rewrite diff px     0 inverted-rewrite diff px   387 "Save ‭(20%) today‬ now"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "Save ‭(20%) today‬ now"  studio
+same    rewrite diff px     0 inverted-rewrite diff px  2535 "خدمات ‭(b) [x] خدمات‬ (d) خدمات"  words
+same    rewrite diff px     0 inverted-rewrite diff px  2535 "خدمات ‭(b) [x] خدمات‬ (d) خدمات"  rowwords
+same    rewrite diff px     0 inverted-rewrite diff px  2535 "خدمات ‭(b) [x] خدمات‬ (d) خدمات"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "خدمات ‭(b) [x] خدمات‬ (d) خدمات"  studio
+same    rewrite diff px     0 inverted-rewrite diff px     0 "خدمات ‮(خدمات) [x] 12-34‬ (d) خدمات"  words
+same    rewrite diff px     0 inverted-rewrite diff px     0 "خدمات ‮(خدمات) [x] 12-34‬ (d) خدمات"  rowwords
+same    rewrite diff px     0 inverted-rewrite diff px     0 "خدمات ‮(خدمات) [x] 12-34‬ (d) خدمات"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "خدمات ‮(خدمات) [x] 12-34‬ (d) خدمات"  studio
+same    rewrite diff px     0 inverted-rewrite diff px  4363 "שלום עולם ‭(abc) שלום עולם [x]‬ (d) שלום עולם"  words
+same    rewrite diff px     0 inverted-rewrite diff px  4363 "שלום עולם ‭(abc) שלום עולם [x]‬ (d) שלום עולם"  rowwords
+same    rewrite diff px     0 inverted-rewrite diff px  4274 "שלום עולם ‭(abc) שלום עולם [x]‬ (d) שלום עולם"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‭(abc) שלום עולם [x]‬ (d) שלום עולם"  studio
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‮(שלום עולם) 123-45 [x] a<b‬ (d) שלום עולם"  words
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‮(שלום עולם) 123-45 [x] a<b‬ (d) שלום עולם"  rowwords
+WRONG   rewrite diff px   568 inverted-rewrite diff px   568 "שלום עולם ‮(שלום עולם) 123-45 [x] a<b‬ (d) שלום עולם"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‮(שלום עולם) 123-45 [x] a<b‬ (d) שלום עולם"  studio
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‮No. 1,234.5 (2) 20% ‬today שלום עולם"  words
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‮No. 1,234.5 (2) 20% ‬today שלום עולם"  rowwords
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‮No. 1,234.5 (2) 20% ‬today שלום עולם"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‮No. 1,234.5 (2) 20% ‬today שלום עולם"  studio
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‭1,234.5 שלום עולם 20%‬ שלום עולם"  words
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‭1,234.5 שלום עולם 20%‬ שלום עולם"  rowwords
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‭1,234.5 שלום עולם 20%‬ שלום עולם"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‭1,234.5 שלום עולם 20%‬ שלום עולם"  studio
+same    rewrite diff px     0 inverted-rewrite diff px   371 "a ‮b ‪(c d)‬ e f‬ g"  words
+same    rewrite diff px     0 inverted-rewrite diff px   371 "a ‮b ‪(c d)‬ e f‬ g"  rowwords
+same    rewrite diff px     0 inverted-rewrite diff px   371 "a ‮b ‪(c d)‬ e f‬ g"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "a ‮b ‪(c d)‬ e f‬ g"  studio
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‮(a) [b] שלום עולם unterminated"  words
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‮(a) [b] שלום עולם unterminated"  rowwords
+WRONG   rewrite diff px   415 inverted-rewrite diff px   415 "שלום עולם ‮(a) [b] שלום עולם unterminated"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‮(a) [b] שלום עולם unterminated"  studio
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‭שלום עולם (x) שלום עולם‬ tail שלום עולם"  words
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‭שלום עולם (x) שלום עולם‬ tail שלום עולם"  rowwords
+WRONG   rewrite diff px   188 inverted-rewrite diff px   188 "‭שלום עולם (x) שלום עולם‬ tail שלום עולם"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‭שלום עולם (x) שלום עולם‬ tail שלום עולם"  studio
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‮one two three‬ four five"  words
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‮one two three‬ four five"  rowwords
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‮one two three‬ four five"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‮one two three‬ four five"  studio
+residue rewrite diff px     1 inverted-rewrite diff px     1 "خدمات ‮1 + 2 = 3 (x) خدمات‬ خدمات"  words
+residue rewrite diff px     1 inverted-rewrite diff px     1 "خدمات ‮1 + 2 = 3 (x) خدمات‬ خدمات"  rowwords
+residue rewrite diff px     1 inverted-rewrite diff px     1 "خدمات ‮1 + 2 = 3 (x) خدمات‬ خدمات"  rowunits
+residue rewrite diff px     1 inverted-rewrite diff px     1 "خدمات ‮1 + 2 = 3 (x) خدمات‬ خدمات"  studio
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px   366 "Save big ‮(20%) today only (really) for every one of our loyal customers ‬now (c)"  words
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px   366 "Save big ‮(20%) today only (really) for every one of our loyal customers ‬now (c)"  rowwords
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px   366 "Save big ‮(20%) today only (really) for every one of our loyal customers ‬now (c)"  rowunits
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px  1997 "خدمات ‭(خدمات) [x] خدمات (b) خدمات خدمات خدمات (c) خدمات‬ (d) خدمات"  words
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px  1997 "خدمات ‭(خدمات) [x] خدمات (b) خدمات خدمات خدمات (c) خدمات‬ (d) خدمات"  rowwords
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px  1997 "خدمات ‭(خدمات) [x] خدمات (b) خدمات خدمات خدمات (c) خدمات‬ (d) خدمات"  rowunits
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "خدمات ‮(خدمات) [x] خدمات (b) خدمات خدمات خدمات (c) خدمات‬ (d)"  words
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "خدمات ‮(خدمات) [x] خدمات (b) خدمات خدمات خدمات (c) خدمات‬ (d)"  rowwords
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "خدمات ‮(خدمات) [x] خدمات (b) خدمات خدمات خدمات (c) خدمات‬ (d)"  rowunits
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‭x (שלום) 1,234.5 ‫(עולם)‬ [y] abc def ghi‬ שלום עולם שלום עולם שלום עולם (d)"  words
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‭x (שלום) 1,234.5 ‫(עולם)‬ [y] abc def ghi‬ שלום עולם שלום עולם שלום עולם (d)"  rowwords
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‭x (שלום) 1,234.5 ‫(עולם)‬ [y] abc def ghi‬ שלום עולם שלום עולם שלום עולם (d)"  rowunits
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‮(שלום) 123-45 [x] a<b שלום עולם (d) שלום עולם שלום עולם 20%‬ שלום עולם (e)"  words
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‮(שלום) 123-45 [x] a<b שלום עולם (d) שלום עולם שלום עולם 20%‬ שלום עולם (e)"  rowwords
+  lines: undefined
+residue rewrite diff px   118 inverted-rewrite diff px   118 "שלום עולם ‮(שלום) 123-45 [x] a<b שלום עולם (d) שלום עולם שלום עולם 20%‬ שלום עולם (e)"  rowunits
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‭שלום עולם (a) שלום עולם 12.5 שלום עולם (b) שלום עולם שלום עולם שלום עולם"  words
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‭שלום עולם (a) שלום עולם 12.5 שלום עולם (b) שלום עולם שלום עולם שלום עולם"  rowwords
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם ‭שלום עולם (a) שלום עולם 12.5 שלום עולם (b) שלום עולם שלום עולם שלום עולם"  rowunits
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‭שלום עולם (a) שלום עולם 12 שלום עולם (b) שלום עולם שלום עולם (c) שלום עולם unterminated words here"  words
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‭שלום עולם (a) שלום עולם 12 שלום עולם (b) שלום עולם שלום עולם (c) שלום עולם unterminated words here"  rowwords
+  lines: undefined
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‭שלום עולם (a) שלום עולם 12 שלום עולם (b) שלום עולם שלום עולם (c) שלום עולם unterminated words here"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם (x) שלום עולם tail שלום עולם"  rowunits
+same    rewrite diff px     0 inverted-rewrite diff px     0 "שלום עולם (x) שלום עולם tail שלום עולם"  rowwords
+wrong: 3 of 75

@@ -1,0 +1,822 @@
+{
+"missed_while_paused_description": {
+"cat": "planning",
+"up": "These posts were not published. Choose a new date to schedule them again.",
+"pa": "These posts were not published. Choose a new date to plan them again."
+},
+"designer_bulk_video_mode_paid": {
+"cat": "bulk",
+"up": null,
+"pa": "Hybrid and Full generate media with AI inside the spend limit you approved in SmartVideo."
+},
+"studio_reelfarm_reel_farm_slideshow_aspect_ratio_help": {
+"cat": "planning",
+"up": "Applies only when Postmill converts the returned slides locally; not sent to Reel.Farm.",
+"pa": "Applies only when SmartSocial converts the returned slides locally; not sent to Reel.Farm."
+},
+"api_auth_note_line2": {
+"cat": "planning",
+"up": "If you are building a product that schedules posts on behalf of other Postmill users,",
+"pa": "If you are building a product that plans posts on behalf of other SmartSocial users,"
+},
+"choose_schedule_date": {
+"cat": "planning",
+"up": "Choose a date before scheduling this draft",
+"pa": "Choose a date before adding this draft to the calendar"
+},
+"schedule_post": {
+"cat": "planning",
+"up": "Schedule post",
+"pa": "Add to calendar"
+},
+"storage_page_description": {
+"cat": "planning",
+"up": "Choose where Postmill saves your uploaded files \u2014 use the built-in storage or connect your own cloud bucket \u2014 and see how much space you are using.",
+"pa": "Choose where SmartSocial saves your uploaded files \u2014 use the built-in storage or connect your own cloud bucket \u2014 and see how much space you are using."
+},
+"designer_bulk_video_downloading": {
+"cat": "bulk",
+"up": null,
+"pa": "Downloading\u2026"
+},
+"approve_before_schedule": {
+"cat": "planning",
+"up": "Approve this draft before scheduling.",
+"pa": "Approve this draft before adding it to the calendar."
+},
+"schedule_a_post": {
+"cat": "planning",
+"up": "Schedule a post",
+"pa": "Plan a post"
+},
+"designer_bulk_video_row": {
+"cat": "bulk",
+"up": null,
+"pa": "Row {{row}} \u00b7 {{aspect}}"
+},
+"connect_social_media_to_start": {
+"cat": "planning",
+"up": "Connect your social media accounts to start scheduling posts",
+"pa": "Connect your social media accounts to start planning posts"
+},
+"remote_delete_success": {
+"cat": "planning",
+"up": "Post deleted from the platforms and Postmill",
+"pa": "Post deleted from the platforms and SmartSocial"
+},
+"designer_bulk_video_row_interrupted": {
+"cat": "bulk",
+"up": null,
+"pa": "Interrupted"
+},
+"designer_bulk_video_row_waiting": {
+"cat": "bulk",
+"up": null,
+"pa": "Waiting"
+},
+"post_removed_from_postmill": {
+"cat": "planning",
+"up": "Post removed from Postmill",
+"pa": "Post removed from SmartSocial"
+},
+"default_agent_description": {
+"cat": "planning",
+"up": "Postmill social media scheduler",
+"pa": "SmartSocial social media scheduler"
+},
+"auth_feature_calendar": {
+"cat": "planning",
+"up": "Visual calendar, timezone-aware scheduling",
+"pa": "Visual calendar, timezone-aware planning"
+},
+"designer_bulk_video_start": {
+"cat": "bulk",
+"up": null,
+"pa": "Create {{count}} videos"
+},
+"studio_reelfarm_reel_farm_landing_hl1": {
+"cat": "planning",
+"up": "Postmill locally converts slides to a silent MP4",
+"pa": "SmartSocial locally converts slides to a silent MP4"
+},
+"designer_bulk_video_map_columns": {
+"cat": "bulk",
+"up": null,
+"pa": "Map spreadsheet columns to video fields"
+},
+"composer_no_channels_desc": {
+"cat": "planning",
+"up": "Connect a channel to start composing and scheduling posts.",
+"pa": "Connect a channel to start composing and planning posts."
+},
+"designer_bulk_video_cancel": {
+"cat": "bulk",
+"up": null,
+"pa": "Cancel"
+},
+"designer_bulk_video_in_host": {
+"cat": "bulk",
+"up": null,
+"pa": "Rendered in SmartVideo"
+},
+"wordmark_aria_label": {
+"cat": "planning",
+"up": "Postmill",
+"pa": "SmartSocial"
+},
+"remove_published_post_only": {
+"cat": "planning",
+"up": "Remove this post from Postmill only? It stays live on {{platform}}.",
+"pa": "Remove this post from SmartSocial only? It stays live on {{platform}}."
+},
+"webhooks_are_a_way_to_get_notified_when_something_happens_in_postmill_via_an_http_request": {
+"cat": "planning",
+"up": "Webhooks are a way to get notified when something happens in Postmill via\n an HTTP request.",
+"pa": "Webhooks are a way to get notified when something happens in SmartSocial via\n an HTTP request."
+},
+"smartvideo_sso_retry": {
+"cat": "sso",
+"up": null,
+"pa": "Try again"
+},
+"setup_channels_subtitle": {
+"cat": "planning",
+"up": "Connect the social channels where you want Postmill to publish your posts.",
+"pa": "Connect the social channels you want to plan posts for."
+},
+"designer_bulk_video_retry": {
+"cat": "bulk",
+"up": null,
+"pa": "Retry"
+},
+"api_keys_description": {
+"cat": "planning",
+"up": "Manage API keys for programmatic access to Postmill.",
+"pa": "Manage API keys for programmatic access to SmartSocial."
+},
+"content_packs_description": {
+"cat": "planning",
+"up": "A content pack is the stock media library that powers searches for photos, videos, vectors, stickers, icons and audio across the app. Postmill ships with a free default pack; connect a premium provider for higher-quality, licensed content. You can configure several, but only one pack is enabled at a time \u2014 anything it doesn\u2019t cover falls back to the free default.",
+"pa": "A content pack is the stock media library that powers searches for photos, videos, vectors, stickers, icons and audio across the app. SmartSocial ships with a free default pack; connect a premium provider for higher-quality, licensed content. You can configure several, but only one pack is enabled at a time \u2014 anything it doesn\u2019t cover falls back to the free default."
+},
+"apps_you_have_authorized": {
+"cat": "planning",
+"up": "See which outside apps can access your Postmill account. Remove access anytime.",
+"pa": "See which outside apps can access your SmartSocial account. Remove access anytime."
+},
+"schedule_a_new_post": {
+"cat": "planning",
+"up": "Schedule a new post",
+"pa": "Plan a new post"
+},
+"repeat_post_every_label": {
+"cat": "planning",
+"up": "Repeat Post Every",
+"pa": "Repeat calendar entry every (planning only)"
+},
+"clear_channels_from_post_description_other": {
+"cat": "planning",
+"up": "This post won't go to the {{count}} selected channels. Your accounts stay connected to Postmill.",
+"pa": "This post won't go to the {{count}} selected channels. Your accounts stay connected to SmartSocial."
+},
+"schedule_failed": {
+"cat": "planning",
+"up": "Failed to schedule draft",
+"pa": "Failed to add draft to calendar"
+},
+"draft_scheduled": {
+"cat": "planning",
+"up": "Draft scheduled",
+"pa": "Draft added to calendar"
+},
+"remote_delete_partial_explanation": {
+"cat": "planning",
+"up": "Successful platform deletions cannot be undone. The post remains in Postmill so you can retry the failed channels.",
+"pa": "Successful platform deletions cannot be undone. The post remains in SmartSocial so you can retry the failed channels."
+},
+"developers_description": {
+"cat": "planning",
+"up": "Build custom connections with Postmill. Create API keys, set up MCP clients, and manage OAuth apps.",
+"pa": "Build custom connections with SmartSocial. Create API keys, set up MCP clients, and manage OAuth apps."
+},
+"remove_platform_from_post_description": {
+"cat": "planning",
+"up": "This post won't go to {{platform}} ({{account}}). Your {{platform}} account stays connected to Postmill.",
+"pa": "This post won't go to {{platform}} ({{account}}). Your {{platform}} account stays connected to SmartSocial."
+},
+"scheduled": {
+"cat": "planning",
+"up": "Scheduled",
+"pa": "Planned"
+},
+"designer_bulk_video_lost_restarted": {
+"cat": "bulk",
+"up": null,
+"pa": "The SmartVideo window restarted; this batch is no longer running there."
+},
+"autopost_empty_hint": {
+"cat": "planning",
+"up": "Autopost creates posts for you from an RSS feed. Add a feed to get started.",
+"pa": "Autopost rules are for planning only: nothing is created or published from a feed automatically. Add a feed to save a rule."
+},
+"bluesky_not_published": {
+"cat": "new-key",
+"up": null,
+"pa": "Not published. The post stays in your calendar. {{reason}}"
+},
+"bluesky_publish_declined": {
+"cat": "new-key",
+"up": null,
+"pa": "Not published: you did not approve it. The post stays in your calendar as a planning item."
+},
+"postmill_storage": {
+"cat": "planning",
+"up": "Postmill Storage",
+"pa": "SmartSocial Storage"
+},
+"campaign_channels_hint": {
+"cat": "planning",
+"up": "Channels this campaign publishes to",
+"pa": "Channels this campaign plans posts for"
+},
+"designer_bulk_video_new_batch": {
+"cat": "bulk",
+"up": null,
+"pa": "Start a new batch"
+},
+"vs_postmill_default": {
+"cat": "planning",
+"up": "Postmill (Default)",
+"pa": "SmartSocial (Default)"
+},
+"composer_no_channels_desc_drafts_no_permission": {
+"cat": "planning",
+"up": "Ask an admin to connect a channel to schedule or publish. You can still save this as a draft.",
+"pa": "Ask an admin to connect a channel to add posts to the calendar. You can still save this as a draft."
+},
+"connect_your_social_media_and_publishing_websites_channels_to_schedule_posts_later": {
+"cat": "planning",
+"up": "Connect your social media and publishing websites channels to\n            schedule posts later",
+"pa": "Connect your social media and publishing websites channels to\n            plan posts later"
+},
+"agent_welcome_message": {
+"cat": "planning",
+"up": "Hello, I am your Postmill agent \ud83d\ude4c\ud83c\udffb.\n\nI can schedule posts to your channels, generate images and videos, analyze your performance, manage campaigns, and reply to comments.\n\nPick the channels to work with from the channel selector in the top toolbar. Your previous conversations live in the menu on the left (open it with the toolbar button).\n\nYou can also use me as an MCP Server \u2014 see Settings >> Public API.",
+"pa": "Hello, I am your SmartSocial agent \ud83d\ude4c\ud83c\udffb.\n\nI can plan posts on your content calendar, generate images and videos, analyze your performance, manage campaigns, and reply to comments. Nothing is published until you approve it.\n\nPick the channels to work with from the channel selector in the top toolbar. Your previous conversations live in the menu on the left (open it with the toolbar button).\n\nYou can also use me as an MCP Server \u2014 see Settings >> Public API."
+},
+"designer_bulk_video_lost_hint": {
+"cat": "bulk",
+"up": null,
+"pa": "Videos that finished keep their links below. Start a new batch to render the rest; if SmartVideo picks this batch up again, this list updates by itself."
+},
+"setup_guide_channels_description": {
+"cat": "planning",
+"up": "Choose where Postmill should publish your posts; you can add or remove channels later.",
+"pa": "Choose the channels you plan posts for; you can add or remove channels later."
+},
+"designer_bulk_video_complete": {
+"cat": "bulk",
+"up": null,
+"pa": "Videos rendered"
+},
+"designer_bulk_output_png": {
+"cat": "bulk",
+"up": null,
+"pa": "Static PNG (original)"
+},
+"remote_delete_unavailable_explanation": {
+"cat": "planning",
+"up": "Delete from platforms is unavailable for this group. You can still remove it from Postmill only.",
+"pa": "Delete from platforms is unavailable for this group. You can still remove it from SmartSocial only."
+},
+"designer_bulk_video_connecting": {
+"cat": "bulk",
+"up": null,
+"pa": "Connecting to SmartVideo\u2026"
+},
+"designer_bulk_video_running": {
+"cat": "bulk",
+"up": null,
+"pa": "Rendering videos one at a time\u2026"
+},
+"held_posts_description": {
+"cat": "planning",
+"up": "These posts are on hold and will not publish. Choose a new date to schedule them again.",
+"pa": "These posts are on hold and will not publish. Choose a new date to plan them again."
+},
+"remove_published_group_scope": {
+"cat": "planning",
+"up": "Remove this post from Postmill only? It stays live on every platform, and this removes all of its channels from Postmill.",
+"pa": "Remove this post from SmartSocial only? It stays live on every platform, and this removes all of its channels from SmartSocial."
+},
+"channels_settings_description": {
+"cat": "planning",
+"up": "Connect your social media accounts so you can publish posts from Postmill. Choose a platform, follow the steps, and you are ready to post.",
+"pa": "Connect your social media accounts so you can plan posts in SmartSocial and publish them through your connected account. Choose a platform, follow the steps, and you are ready to plan."
+},
+"connect_your_mcp_client_to_postmill_to_schedule_your_posts_faster": {
+"cat": "planning",
+"up": "Connect Postmill MCP server to your client (Http streaming) to schedule your posts faster!",
+"pa": "Connect SmartSocial MCP server to your client (Http streaming) to plan your posts faster!"
+},
+"post_now": {
+"cat": "planning",
+"up": "Post now",
+"pa": "Plan for now"
+},
+"studio_reelfarm_reel_farm_landing_desc": {
+"cat": "planning",
+"up": "Reel.Farm turns a single prompt into an ordered TikTok-style slideshow \u2014 slide text, layout, and pacing are all generated for you. Postmill converts the returned slides into a silent MP4 locally. Aspect ratio, image fit, and seconds per slide apply only to that local conversion; they are not sent to Reel.Farm. Note: Reel.Farm\u2019s public API creates slideshow videos only; UGC/avatar and greenscreen videos are generated in the Reel.Farm app (the API can list them, but not create them).",
+"pa": "Reel.Farm turns a single prompt into an ordered TikTok-style slideshow \u2014 slide text, layout, and pacing are all generated for you. SmartSocial converts the returned slides into a silent MP4 locally. Aspect ratio, image fit, and seconds per slide apply only to that local conversion; they are not sent to Reel.Farm. Note: Reel.Farm\u2019s public API creates slideshow videos only; UGC/avatar and greenscreen videos are generated in the Reel.Farm app (the API can list them, but not create them)."
+},
+"no_upcoming_campaign_posts": {
+"cat": "planning",
+"up": "No scheduled posts are coming up.",
+"pa": "No planned posts are coming up."
+},
+"designer_bulk_video_lost_no_response": {
+"cat": "bulk",
+"up": null,
+"pa": "SmartVideo is not responding. Its window may have been closed; open it again and start a new batch."
+},
+"confirm_your_email_address": {
+"cat": "planning",
+"up": "Confirm this address for your Postmill account.",
+"pa": "Confirm this address for your SmartSocial account."
+},
+"oauth_requesting_access": {
+"cat": "planning",
+"up": "This application is requesting access to your Postmill account. It will be able to:",
+"pa": "This application is requesting access to your SmartSocial account. It will be able to:"
+},
+"smartvideo_sso_stopped": {
+"cat": "sso",
+"up": null,
+"pa": "We could not sign you in automatically. Open Social again from your SmartVideo app, or try again."
+},
+"comms_settings_description": {
+"cat": "planning",
+"up": "Chat with your Postmill agent and receive notifications in your team\u2019s chat apps.",
+"pa": "Chat with your SmartSocial agent and receive notifications in your team\u2019s chat apps."
+},
+"designer_bulk_video_mode_hybrid": {
+"cat": "bulk",
+"up": null,
+"pa": "Hybrid"
+},
+"still_editable_in_postmill": {
+"cat": "planning",
+"up": "Still editable in Postmill",
+"pa": "Still editable in SmartSocial"
+},
+"designer_bulk_video_mode": {
+"cat": "bulk",
+"up": null,
+"pa": "Generation mode"
+},
+"designer_bulk_output": {
+"cat": "bulk",
+"up": null,
+"pa": "Output"
+},
+"sell_error_packaging": {
+"cat": "planning",
+"up": "Postmill could not build the editable design package. Start a new submission; if this repeats, check the design\u2019s linked assets and fonts.",
+"pa": "SmartSocial could not build the editable design package. Start a new submission; if this repeats, check the design\u2019s linked assets and fonts."
+},
+"cli_description": {
+"cat": "planning",
+"up": "Use the Postmill CLI to automate posting from your terminal, or install the skill to let your AI agent schedule posts for you.",
+"pa": "Use the Postmill CLI to plan posts from your terminal, or install the skill to let your AI agent plan posts for you."
+},
+"published_to_bluesky": {
+"cat": "new-key",
+"up": null,
+"pa": "Published to Bluesky"
+},
+"setup_guide_cost_body": {
+"cat": "planning",
+"up": "Postmill does not charge for connecting your own key. AI usage is billed by the provider you choose; free-tier limits and any later charges depend on that provider.",
+"pa": "SmartSocial does not charge for connecting your own key. AI usage is billed by the provider you choose; free-tier limits and any later charges depend on that provider."
+},
+"designer_bulk_video_mapping_for": {
+"cat": "bulk",
+"up": null,
+"pa": "Column for {{name}}"
+},
+"composer_no_channels_desc_drafts": {
+"cat": "planning",
+"up": "Connect a channel to schedule or publish. You can still save this as a draft.",
+"pa": "Connect a channel to add posts to the calendar. You can still save this as a draft."
+},
+"setup_guide_llm_step_3": {
+"cat": "planning",
+"up": "Paste the key into Postmill and save; the first provider is activated for you.",
+"pa": "Paste the key into SmartSocial and save; the first provider is activated for you."
+},
+"oauth_scope_mcp_posts_write": {
+"cat": "planning",
+"up": "Create, schedule, and publish posts on your behalf",
+"pa": "Create and plan posts on your behalf (publishing needs a separate approval)"
+},
+"designer_bulk_video_download": {
+"cat": "bulk",
+"up": null,
+"pa": "Download"
+},
+"designer_bulk_video_master": {
+"cat": "bulk",
+"up": null,
+"pa": "Master video"
+},
+"studio_reelfarm_reel_farm_slideshow_desc": {
+"cat": "planning",
+"up": "Generate an AI slideshow, then let Postmill convert the returned slides into a silent MP4 locally.",
+"pa": "Generate an AI slideshow, then let SmartSocial convert the returned slides into a silent MP4 locally."
+},
+"designer_bulk_video_options": {
+"cat": "bulk",
+"up": null,
+"pa": "Personalized video options"
+},
+"guided_tour_create_post_preview_description": {
+"cat": "planning",
+"up": "Review how the post will look on each channel before you schedule it.",
+"pa": "Review how the post will look on each channel before you add it to the calendar."
+},
+"designer_bulk_video_reconnecting": {
+"cat": "bulk",
+"up": null,
+"pa": "Reconnecting to SmartVideo\u2026"
+},
+"webhooks_description": {
+"cat": "planning",
+"up": "Get automatic notifications sent to your other apps when something happens in Postmill.",
+"pa": "Get automatic notifications sent to your other apps when something happens in SmartSocial."
+},
+"setup_ai_google_step_4": {
+"cat": "planning",
+"up": "Paste the key into Postmill and save it.",
+"pa": "Paste the key into SmartSocial and save it."
+},
+"welcome_to_postmill": {
+"cat": "planning",
+"up": "Welcome to Postmill",
+"pa": "Welcome to SmartSocial"
+},
+"designer_bulk_video_mode_free_only": {
+"cat": "bulk",
+"up": null,
+"pa": "Free renders with your own assets and makes no paid calls. Hybrid and Full unlock when SmartVideo provides a spend authorization."
+},
+"remote_delete_confirmation_one": {
+"cat": "planning",
+"up": "Permanently delete {{count}} published release from Postmill and every supported platform. This cannot be undone.",
+"pa": "Permanently delete {{count}} published release from SmartSocial and every supported platform. This cannot be undone."
+},
+"apps_description": {
+"cat": "planning",
+"up": "Register developer apps and MCP clients that can connect to Postmill on your behalf.",
+"pa": "Register developer apps and MCP clients that can connect to SmartSocial on your behalf."
+},
+"agent_media_different_company": {
+"cat": "planning",
+"up": "UGC videos are powered by AgentMedia (agent-media.ai), a separate product with its own account and pricing \u2014 not part of your Postmill subscription.",
+"pa": "UGC videos are powered by AgentMedia (agent-media.ai), a separate product with its own account and pricing \u2014 not part of your SmartSocial subscription."
+},
+"vector_store_description_v2": {
+"cat": "planning",
+"up": "Where your knowledge is stored. The default (Postmill) works for everyone \u2014 only change this if your team runs its own database.",
+"pa": "Where your knowledge is stored. The default (SmartSocial) works for everyone \u2014 only change this if your team runs its own database."
+},
+"publish_mode": {
+"cat": "planning",
+"up": "Publish mode",
+"pa": "Calendar planning mode"
+},
+"connect_your_accounts": {
+"cat": "planning",
+"up": "Connect your social accounts to start scheduling, publishing, and analyzing \u2014 all in one place.",
+"pa": "Connect your social accounts to start planning posts and analyzing results \u2014 all in one place."
+},
+"setup_guide_channels_step_3": {
+"cat": "planning",
+"up": "Return to Postmill, then continue or skip this optional step.",
+"pa": "Return to SmartSocial, then continue or skip this optional step."
+},
+"new_publish_date": {
+"cat": "planning",
+"up": "New publishing date",
+"pa": "New planned date"
+},
+"comms_use_postmill_app": {
+"cat": "planning",
+"up": "Use the Postmill app",
+"pa": "Use the SmartSocial app"
+},
+"designer_bulk_video_aspects": {
+"cat": "bulk",
+"up": null,
+"pa": "Aspect ratios"
+},
+"comments_not_posted_to_platforms": {
+"cat": "planning",
+"up": "Not posted to {{platforms}}: these platforms do not accept comments from Postmill",
+"pa": "Not posted to {{platforms}}: these platforms do not accept comments from SmartSocial"
+},
+"setup_llm_subtitle": {
+"cat": "planning",
+"up": "Postmill uses AI to help you write posts, replies and media descriptions. To turn it on you need an API key \u2014 think of it as a password that lets Postmill use the AI provider on your behalf; you get it from the provider's website and we store it encrypted. This step is required, but you can change or remove the provider anytime in Settings.",
+"pa": "SmartSocial uses AI to help you write posts, replies and media descriptions. To turn it on you need an API key \u2014 think of it as a password that lets SmartSocial use the AI provider on your behalf; you get it from the provider's website and we store it encrypted. This step is required, but you can change or remove the provider anytime in Settings."
+},
+"no_postmill_posts_period": {
+"cat": "planning",
+"up": "No posts published from Postmill in this period",
+"pa": "No posts published from SmartSocial in this period"
+},
+"access_description": {
+"cat": "planning",
+"up": "Create and manage API keys to connect Postmill to your own tools and scripts.",
+"pa": "Create and manage API keys to connect SmartSocial to your own tools and scripts."
+},
+"setup_guide_channels_step_2": {
+"cat": "planning",
+"up": "Select Connect and authorize Postmill on the channel\u2019s website.",
+"pa": "Select Connect and authorize SmartSocial on the channel\u2019s website."
+},
+"clear_channels_from_post_description_one": {
+"cat": "planning",
+"up": "This post won't go to the {{count}} selected channel. Your accounts stay connected to Postmill.",
+"pa": "This post won't go to the {{count}} selected channel. Your accounts stay connected to SmartSocial."
+},
+"postmill_design": {
+"cat": "planning",
+"up": "Postmill design",
+"pa": "SmartSocial design"
+},
+"autopost_description": {
+"cat": "planning",
+"up": "Automatically create posts from an RSS feed. Add a feed, pick channels, and Postmill will publish new items for you.",
+"pa": "Save RSS feed rules for planning. Rules are not run automatically and nothing is published from them."
+},
+"remote_delete_confirmation_other": {
+"cat": "planning",
+"up": "Permanently delete {{count}} published releases from Postmill and every supported platform. This cannot be undone.",
+"pa": "Permanently delete {{count}} published releases from SmartSocial and every supported platform. This cannot be undone."
+},
+"no_channels_connected_description": {
+"cat": "planning",
+"up": "Connect a social channel to start scheduling and publishing posts.",
+"pa": "Connect a social channel to start planning posts."
+},
+"designer_bulk_video_open": {
+"cat": "bulk",
+"up": null,
+"pa": "Open video"
+},
+"setup_guide_brand_description": {
+"cat": "planning",
+"up": "Add the basic brand details Postmill can use when helping you create content.",
+"pa": "Add the basic brand details SmartSocial can use when helping you create content."
+},
+"guided_tour_create_post_schedule_title": {
+"cat": "planning",
+"up": "Choose when it goes out",
+"pa": "Choose a calendar date"
+},
+"delete_post_group_scope": {
+"cat": "planning",
+"up": "This post is scheduled to multiple channels \u2014 deleting it removes it from all of them. Are you sure?",
+"pa": "This post is planned for multiple channels \u2014 deleting it removes it from all of them. Are you sure?"
+},
+"use_postmill_api_to_integrate_with_your_tools": {
+"cat": "planning",
+"up": "Use Postmill API to integrate with your tools.",
+"pa": "Use SmartSocial API to integrate with your tools."
+},
+"analytics_overview_channel_activity_note": {
+"cat": "planning",
+"up": "Totals cover all activity on connected channels, including posts made outside Postmill.",
+"pa": "Totals cover all activity on connected channels, including posts made outside SmartSocial."
+},
+"scheduled_not_published_yet": {
+"cat": "planning",
+"up": "Scheduled / not yet published \u2014 no engagement yet",
+"pa": "Planned / not yet published \u2014 no engagement yet"
+},
+"guided_tour_create_post_schedule_description": {
+"cat": "planning",
+"up": "Pick a date, save a draft, or add the post to your calendar when it is ready.",
+"pa": "Pick a date, save a draft, or add the post to your calendar when it is ready. Dates are for planning; publishing is a separate step."
+},
+"create_an_oauth_application": {
+"cat": "planning",
+"up": "Create an OAuth application to allow third-party integrations with Postmill on behalf of your users.",
+"pa": "Create an OAuth application to allow third-party integrations with SmartSocial on behalf of your users."
+},
+"repeat_post_every": {
+"cat": "planning",
+"up": "Repeat: Never",
+"pa": "Repeat (planning only): Never"
+},
+"post_state_queue": {
+"cat": "planning",
+"up": "Scheduled",
+"pa": "Planned"
+},
+"postmill_default": {
+"cat": "planning",
+"up": "Postmill (Default)",
+"pa": "SmartSocial (Default)"
+},
+"guided_tour_posts_calendar_description": {
+"cat": "planning",
+"up": "Open a post for its details, or drag it to another day to reschedule it.",
+"pa": "Open a post for its details, or drag it to another day to change its planned date."
+},
+"repeat_post_every_label_value": {
+"cat": "planning",
+"up": "Repeat: {{interval}}",
+"pa": "Repeat (planning only): {{interval}}"
+},
+"setup_guide_llm_description": {
+"cat": "planning",
+"up": "Connect an AI provider with your own developer API key so Postmill can help write posts, replies, and media descriptions.",
+"pa": "Connect an AI provider with your own developer API key so SmartSocial can help write posts, replies, and media descriptions."
+},
+"kpi_scheduled": {
+"cat": "planning",
+"up": "Scheduled",
+"pa": "Planned"
+},
+"sell_unknown_description": {
+"cat": "planning",
+"up": "This Postmill version does not recognize \u201c{{status}}\u201d. Open the selling dashboard for the current state.",
+"pa": "This SmartSocial version does not recognize \u201c{{status}}\u201d. Open the selling dashboard for the current state."
+},
+"designer_bulk_video_no_host": {
+"cat": "bulk",
+"up": null,
+"pa": "SmartVideo is not connected. Open Bulk Create from SmartVideo to render personalized videos."
+},
+"posts_empty_description": {
+"cat": "planning",
+"up": "Plan, draft and schedule social posts from one calendar.",
+"pa": "Plan and draft social posts on one calendar. Dates are for planning; publishing is a separate step."
+},
+"smartvideo_sso_failed_title": {
+"cat": "sso",
+"up": null,
+"pa": "Sign-in did not finish"
+},
+"designer_bulk_video_cancelled": {
+"cat": "bulk",
+"up": null,
+"pa": "Rendering cancelled"
+},
+"logout_from_postmill": {
+"cat": "planning",
+"up": "Logout from Postmill",
+"pa": "Logout from SmartSocial"
+},
+"provider_error_headline": {
+"cat": "planning",
+"up": "{{provider}} returned an error \u2014 this comes from your {{provider}} account, not Postmill.",
+"pa": "{{provider}} returned an error \u2014 this comes from your {{provider}} account, not SmartSocial."
+},
+"designer_bulk_video_reconnecting_hint": {
+"cat": "bulk",
+"up": null,
+"pa": "The SmartVideo window restarted. Checking whether it resumed this batch\u2026"
+},
+"designer_bulk_video_mode_full": {
+"cat": "bulk",
+"up": null,
+"pa": "Full"
+},
+"studio_reelfarm_reel_farm_slideshow_duration_help": {
+"cat": "planning",
+"up": "Applies only to Postmill\u2019s local MP4 conversion; not sent to Reel.Farm.",
+"pa": "Applies only to SmartSocial\u2019s local MP4 conversion; not sent to Reel.Farm."
+},
+"designer_bulk_output_video": {
+"cat": "bulk",
+"up": null,
+"pa": "Personalized video (SmartVideo)"
+},
+"repeat_interval": {
+"cat": "planning",
+"up": "Repeat interval",
+"pa": "Repeat interval (planning only)"
+},
+"designer_bulk_video_progress": {
+"cat": "bulk",
+"up": null,
+"pa": "{{done}} rendered \u00b7 {{failed}} failed \u00b7 {{queued}} waiting"
+},
+"smartvideo_sso_start_failed": {
+"cat": "sso",
+"up": null,
+"pa": "Could not start the sign-in. Please try again."
+},
+"schedule": {
+"cat": "planning",
+"up": "Schedule",
+"pa": "Plan"
+},
+"agent_name_placeholder": {
+"cat": "planning",
+"up": "MyPostmillAgent",
+"pa": "MySmartSocialAgent"
+},
+"smartvideo_sso_signing_in": {
+"cat": "sso",
+"up": null,
+"pa": "Signing you in\u2026"
+},
+"designer_bulk_video_mode_free": {
+"cat": "bulk",
+"up": null,
+"pa": "Free"
+},
+"no_upcoming_posts": {
+"cat": "planning",
+"up": "No upcoming posts scheduled",
+"pa": "No upcoming posts planned"
+},
+"uses_postmill_app_no_setup": {
+"cat": "planning",
+"up": "Uses the Postmill app \u2014 no setup needed",
+"pa": "Uses the SmartSocial app \u2014 no setup needed"
+},
+"designer_bulk_video_another": {
+"cat": "bulk",
+"up": null,
+"pa": "Start another batch"
+},
+"repeat": {
+"cat": "planning",
+"up": "Repeat",
+"pa": "Repeat (planning only)"
+},
+"designer_bulk_video_retry_all": {
+"cat": "bulk",
+"up": null,
+"pa": "Retry all failed or cancelled ({{count}})"
+},
+"remove_from_postmill_only": {
+"cat": "planning",
+"up": "Remove from Postmill only",
+"pa": "Remove from SmartSocial only"
+},
+"setup_step_post_hint": {
+"cat": "planning",
+"up": "Craft, review, publish",
+"pa": "Craft, review, plan"
+},
+"designer_bulk_video_row_cancelled": {
+"cat": "bulk",
+"up": null,
+"pa": "Cancelled"
+},
+"autopost_can_automatically_posts_your_rss_new_items_to_social_media": {
+"cat": "planning",
+"up": "Autopost can automatically posts your RSS new items to social media",
+"pa": "Autopost rules are saved for planning only. Nothing is created or published from your RSS feed automatically."
+},
+"removed_from_postmill": {
+"cat": "planning",
+"up": "Removed from Postmill",
+"pa": "Removed from SmartSocial"
+},
+"oauth_app_note_line1": {
+"cat": "planning",
+"up": "Create an OAuth App to let other Postmill users authorize your product to post on their behalf.",
+"pa": "Create an OAuth App to let other SmartSocial users authorize your product to post on their behalf."
+},
+"designer_bulk_video_lost": {
+"cat": "bulk",
+"up": null,
+"pa": "This batch stopped"
+},
+"autopost": {
+"cat": "planning",
+"up": "Autopost",
+"pa": "Autopost (planning only)"
+},
+"platform_app_not_available": {
+"cat": "planning",
+"up": "Postmill does not provide an app for this network \u2014 connect with your own app (see setup instructions)",
+"pa": "SmartSocial does not provide an app for this network \u2014 connect with your own app (see setup instructions)"
+},
+"posts_no_channels_description": {
+"cat": "planning",
+"up": "Connect a social channel to plan, publish and schedule your first post.",
+"pa": "Connect a social channel to plan your first post."
+},
+"guided_tour_posts_calendar_title": {
+"cat": "planning",
+"up": "Your schedule at a glance",
+"pa": "Your calendar at a glance"
+}
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { applyMaskAlpha, autoEnhancePixels, sharpenPixels, AI_TOOL_IDS, FREE_TOOLS, aiToolLabel, type Pixels } from '../pictureTools'
+import { applyMaskAlpha, autoEnhancePixels, explainCutoutFailure, NO_WEBGL_CUTOUT, sharpenPixels, AI_TOOL_IDS, FREE_TOOLS, aiToolLabel, type Pixels } from '../pictureTools'
 
 const solid = (w: number, h: number, rgba: [number, number, number, number]): Pixels => {
   const data = new Uint8ClampedArray(w * h * 4)
@@ -39,6 +39,18 @@ describe('free picture tools (no API)', () => {
     const out = applyMaskAlpha(p, mask)
     expect(out.data[3]).toBe(255) // left edge
     expect(out.data[(3) * 4 + 3]).toBe(0) // right edge
+  })
+})
+
+describe('cut-out when the model cannot start', () => {
+  it('says WebGL is missing, in plain words, instead of showing the runtime\'s internal error', () => {
+    const e = explainCutoutFailure(new Error('emscripten_webgl_create_context() returned error 0'), false)
+    expect(e.message).toBe(NO_WEBGL_CUTOUT)
+    expect(e.message).not.toMatch(/emscripten/)
+  })
+  it('keeps the real error when WebGL is there (something else went wrong)', () => {
+    expect(explainCutoutFailure(new Error('The model was not downloaded.'), true).message).toBe('The model was not downloaded.')
+    expect(explainCutoutFailure('odd', true).message).toBe('odd')
   })
 })
 

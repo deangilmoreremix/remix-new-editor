@@ -1,0 +1,21 @@
+{
+  "source": "services/postmill/muapi/src/providerClassification.ts",
+  "enabled": [
+    "bluesky",
+    "telegram",
+    "mastodon",
+    "gotosocial",
+    "akkoma",
+    "friendica",
+    "misskey",
+    "sharkey",
+    "pixelfed",
+    "wordpress",
+    "matrix",
+    "discourse",
+    "devto",
+    "hashnode",
+    "medium",
+    "line"
+  ]
+}

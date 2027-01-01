@@ -1,0 +1,10 @@
+--- apps/backend/src/services/auth/auth.service.spec.ts
++++ apps/backend/src/services/auth/auth.service.spec.ts
+@@ -89,6 +89,7 @@ const ENV_KEYS = [
+   'DATAFAST_API_KEY',
+   'FRONTEND_URL',
+   'ADMIN_NOTIFICATIONS_EMAIL',
++  'SMARTVIDEO_SSO',
+ ] as const;
+ const originalEnv = ENV_KEYS.map((k) => [k, process.env[k]] as const);
+ 

@@ -36,6 +36,24 @@ function* strings(value, key = '', depth = 0) {
 }
 
 /**
+ * Like `strings`, but a prop that holds JSON text (the interactive-video "cues" list is stored as one) is read as its inner strings.
+ * Otherwise the "}}" that closes a nested object, e.g. {"action":{"type":"link"}}, looks like a broken {{token}} and blocks saving
+ * a plain page that merely has cues. Text that is not valid JSON, and every other prop, is checked exactly as before.
+ */
+function* textsToCheck(props) {
+  for (const [key, text] of strings(props)) {
+    const t = text.trim();
+    // Only the interactive-video cue list is stored as JSON text; ordinary visible text is always checked as written.
+    if (key === 'cues' && t.length > 1 && (t[0] === '[' || t[0] === '{') && /[}\]]$/.test(t)) {
+      let parsed;
+      try { parsed = JSON.parse(t); } catch { parsed = undefined; }
+      if (parsed && typeof parsed === 'object') { yield* strings(parsed, key); continue; }
+    }
+    yield [key, text];
+  }
+}
+
+/**
  * Of the pictures taken from the owner's website (profile assets, which carry a `url`), only those that are actually ON the page
  * can hold up publishing or raise a rights warning: a rejected picture the owner simply left out is not a problem. Entries
  * without a `url` (already tied to a component by `path`) pass through unchanged. Each kept asset gets `path: "<componentId>#<prop>"`.
@@ -95,9 +113,9 @@ export function checkPage({ puck, page = {}, templateId = '', imports = [], prof
 
   // ---- text: tokens, placeholders
   comps.forEach((c) => {
-    for (const [key, text] of strings(c.props)) {
+    for (const [key, text] of textsToCheck(c.props)) {
       const stripped = text.replace(/\{\{\s*[a-zA-Z0-9_]{1,40}\s*(?:\|[^}]{0,80})?\}\}/g, '');
-      if (/\{\{|\}\}/.test(stripped)) issues.push(issue(SEVERITY.critical, 'broken-token', `“${titleOf(c)}” has a broken {{token}}; visitors would see the raw braces.`, { componentId: c.props.id, prop: key }));
+      if (/\{\{|\}\}/.test(stripped)) issues.push(issue(SEVERITY.critical, 'broken-token', `“${titleOf(c)}” has a broken {{token}} in its “${key}” text; visitors would see the raw braces.`, { componentId: c.props.id, prop: key }));
       for (const m of text.matchAll(/\{\{\s*([a-zA-Z0-9_]{1,40})\s*(\|[^}]{0,80})?\}\}/g)) {
         const [, name, fb] = m;
         if (!KNOWN_TOKENS.has(name)) issues.push(issue(SEVERITY.warning, 'unknown-token', `“${titleOf(c)}” uses {{${name}}}, which is never filled in.`, { componentId: c.props.id, prop: key }));

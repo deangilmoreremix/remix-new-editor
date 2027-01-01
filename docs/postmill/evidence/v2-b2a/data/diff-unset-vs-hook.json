@@ -1,0 +1,83 @@
+{
+ "a": "out/introspect-patched-unset.json",
+ "b": "out/introspect-patched-hook.json",
+ "identical": false,
+ "diffs": [
+  {
+   "path": ".label",
+   "a": "patched-unset",
+   "b": "patched-hook"
+  },
+  {
+   "path": ".env.SMARTVIDEO_AGENT_TOOLS_MODULE",
+   "a": null,
+   "b": "/home/user/remix-new-editor/docs/postmill/evidence/v2-b2a/scripts/hook-module.cj"
+  },
+  {
+   "path": ".agentLogic.toolKeys",
+   "onlyInA": [],
+   "onlyInB": [
+    "svMockRead",
+    "svMockWrite"
+   ]
+  },
+  {
+   "path": ".agentLogic.tools",
+   "onlyInA": [],
+   "onlyInB": [
+    "svMockRead",
+    "svMockWrite"
+   ]
+  },
+  {
+   "path": ".agentLogic.specialists.media.toolKeys",
+   "onlyInA": [],
+   "onlyInB": [
+    "svMockRead"
+   ]
+  },
+  {
+   "path": ".agentLogic.specialists.ops.toolKeys",
+   "onlyInA": [],
+   "onlyInB": [
+    "svMockWrite"
+   ]
+  },
+  {
+   "path": ".agentLogic.toolNameConstants.MEDIA_TOOL_NAMES",
+   "onlyInA": [],
+   "onlyInB": [
+    "svMockRead"
+   ]
+  },
+  {
+   "path": ".agentLogic.toolNameConstants.OPS_TOOL_NAMES",
+   "onlyInA": [],
+   "onlyInB": [
+    "svMockWrite"
+   ]
+  },
+  {
+   "path": ".agentLogic.guards.outwardTools",
+   "onlyInA": [],
+   "onlyInB": [
+    "svMockWrite"
+   ]
+  },
+  {
+   "path": ".agentLogic.guards.readOnlyTools",
+   "onlyInA": [],
+   "onlyInB": [
+    "svMockRead"
+   ]
+  },
+  {
+   "path": ".mcp.exposedTools",
+   "onlyInA": [],
+   "onlyInB": [
+    "svMockRead",
+    "svMockWrite"
+   ]
+  }
+ ]
+}

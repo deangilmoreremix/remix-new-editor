@@ -261,6 +261,20 @@ describe('share outputs', () => {
     expect(allEmailsText(d, rows)).toContain('To: bob@bobs-bakery.example');
     expect(previewLinkFor(rows[0]).href).toBe(`${rows[0].pageUrl}&preview=1`); expect(rows[0].pageUrl).not.toContain('preview'); expect(previewLinkFor(rows[0]).note).toMatch(/not counted as a visit/);
   });
+  it('every share output (rows, CSV, copy-all, email) carries the contact\u2019s player parameters and never email or an unknown Url parameter', async () => {
+    const d = await approved();
+    d.campaign.links[0] = { ...d.campaign.links[0], link: 'https://w.example/watch/a?c=ann12345&firstName=Ann&company=Acme&websiteShotUrl=https%3A%2F%2Fcdn.example%2Fa.jpg&websiteShotUrl__f=50%2C20&email=ann%40acme-plumbing.example&returnUrl=https%3A%2F%2Fevil.example&nextUrl=x' };
+    const rows = shareRows(d);
+    const want = `https://x.example/p/${PAGE}?c=ann12345&firstName=Ann&company=Acme&websiteShotUrl=https%3A%2F%2Fcdn.example%2Fa.jpg&websiteShotUrl__f=50%2C20`;
+    expect(rows[0].pageUrl).toBe(want);
+    expect(shareCsv(rows)).toContain(want);
+    expect(copyAllText(rows)).toContain(`Ann Lee: ${want}`);
+    expect(emailDraftFor(d, rows[0]).text).toContain(want);
+    expect(rows[1].pageUrl).toBe(`https://x.example/p/${PAGE}?c=bob12345`);
+    const all = shareCsv(rows) + copyAllText(rows) + emailDraftFor(d, rows[0]).text;
+    expect(all).not.toMatch(/returnUrl|nextUrl|evil\.example/);
+    expect(shareCsv(rows) + copyAllText(rows)).not.toContain('ann%40');   // email only ever where it was asked for
+  });
   it('never mixes prospects: every output line for Ann holds only Ann\u2019s link and thumbnail', async () => {
     const d = await approved(); const rows = shareRows(d);
     const a = emailDraftFor(d, rows[0]); expect(a.text + a.html).not.toMatch(/bob12345|bob@|Bobs/i);

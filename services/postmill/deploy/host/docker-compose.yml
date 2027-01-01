@@ -5,7 +5,11 @@
 #
 # Three containers: Caddy (TLS), Postmill (nginx + Next.js + NestJS + identity broker, one image), Redis (co-located).
 # The database is the existing Supabase project (schema "postmill"); nothing here runs a database.
-# Only Caddy publishes ports. ONE postmill replica: the identity broker keeps its replay guard in memory.
+# Only Caddy publishes ports. ONE postmill replica. The identity broker's single-use store and the invitation ledger live in the Redis
+# container below (REDIS_URL=redis://:<password>@redis:6379 from gen-keys.mjs --redis-local); this host never sleeps, so no scale-to-zero applies,
+# but SMARTVIDEO_SCALE_TO_ZERO=1 stays in service.env so the Inngest schedule is the same as on Beam.
+# Check the files first:  node preflight.mjs all --mode always-on --service ... --remix ... --ohb ... --build-args build-args.txt
+# SMARTVIDEO_EMBEDDED_REDIS must NOT be set here (preflight refuses it); the Redis here is a real redis-server with EVAL and a persistent volume.
 name: smartvideo-postmill
 
 services:

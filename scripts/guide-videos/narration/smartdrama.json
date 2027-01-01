@@ -1,0 +1,13 @@
+{
+  "slug": "smartdrama",
+  "name": "SmartDrama",
+  "intro": "SmartDrama turns a story idea, or your own scene script, into a short drama on your own MuAPI key.",
+  "features": {
+    "make-my-drama-the-whole-drama-in-one-click": "Type your story idea here. Make my drama then writes and produces the whole short in one click, using your MuAPI credit.",
+    "idea-to-video-or-script-to-video-five-visual-styles": "Choose Idea to Video to start from a premise, or Script to Video to bring your own scenes. Then pick one of five visual styles.",
+    "step-by-step-settings-script-assets-storyboard-video-voice-export": "Prefer more control? Work step by step, from Settings through Script, Assets, Storyboard, Video and Voice to Export.",
+    "reusable-characters-locations-and-props-with-reference-images": "The Assets step holds your characters, locations and props, with reference images that help keep them consistent from shot to shot.",
+    "export-one-mp4-with-an-srt-subtitle-file": "The final Export step gives you one MP4 with a subtitle file, ready to check and publish."
+  },
+  "outro": "That's SmartDrama. Start with one click, or edit every stage yourself before you spend on the next one."
+}

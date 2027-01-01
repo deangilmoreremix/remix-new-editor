@@ -7,7 +7,10 @@
 //   Seeded (not clicked): the template itself is written with the app's own saveDesign() (the "Save as template" form is covered by other suites).
 //   node tests/e2e/thumbnail-demo/bulkcustom.mjs --out DIR [--n 12] [--url http://localhost:3141]     (dev server; PLAYWRIGHT_MODULE)
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+import { routeDevWorker } from './harness/devWorker.mjs';
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './bulkcustom-out'); const URL_ = arg('url', 'http://localhost:3141'); const N = Number(arg('n', '12'));
 fs.mkdirSync(OUT, { recursive: true });
@@ -15,7 +18,7 @@ const results = []; const ok = (name, pass, detail = '') => { results.push({ nam
 const D = 'src/features/personalization/components/social-publishing/thumbnail/designer';
 const csv = ['name,business,website,logo']; for (let i = 0; i < N; i++) csv.push(`Person${i} Tester,Biz${i} Co,https://biz${i}.example,https://pics.test/icon-512.png`);
 const CSV = csv.join('\n');
-const b = await chromium.launch({ args: ['--no-sandbox'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {}));
 const ctx = await b.newContext({ viewport: { width: 1300, height: 1000 }, acceptDownloads: true });
 await ctx.addInitScript(() => { try { localStorage.setItem('smartvideo-tours-v1:guest', JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* storage blocked */ } });
 await ctx.route('https://pics.test/**', (r) => { const f = `public${decodeURIComponent(new URL(r.request().url()).pathname)}`; if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); return r.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(f), headers: { 'access-control-allow-origin': '*' } }); });

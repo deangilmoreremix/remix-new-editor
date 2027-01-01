@@ -36,6 +36,14 @@ export function buildBridgeVerifierConfig(
   return { apps: { [appId]: { origins: list, key: { alg: 'EdDSA', publicKey: pem } } } }
 }
 
+/**
+ * Whether this build offers Hybrid / Full AI in Bulk Create (VITE_POSTMILL_BRIDGE_PAID_GENERATION=1). Off by default. The server must
+ * ALSO allow it (POSTMILL_BRIDGE_PAID_GENERATION, ceilings) before it signs any spend authorization, so this flag alone spends nothing.
+ */
+export function paidGenerationFromEnv(): boolean {
+  return import.meta.env.VITE_POSTMILL_BRIDGE_PAID_GENERATION === '1'
+}
+
 /** The configuration baked into this build, or null when the bridge is not configured. */
 export function bridgeConfigFromEnv(appId: BridgeAppId = POSTMILL_BRIDGE_APP_ID): HostVerifierConfig | null {
   const env = import.meta.env

@@ -161,6 +161,14 @@ describe('normalizeBidiHyphen (U+2011 / multi-group numbers in RTL text)', () =>
     expect(normalizeBidiHyphen('مقهى 2025')).toBe('مقهى 2025')
     expect(normalizeBidiHyphen('Call 555\u20110100')).toBe('Call 555\u20110100')
   })
+  it('keeps a comma between digits inside the number (1,234.5 was cut into "1," + an isolate "234.5" and drawn 234.5,1)', () => {
+    expect(normalizeBidiHyphen('שלום עולם 1,234.5 (d)')).toBe(`שלום עולם ${L}1,234.5${P} (d)`)
+    expect(normalizeBidiHyphen('שלום 1,234,567.25 עולם')).toBe(`שלום ${L}1,234,567.25${P} עולם`)
+    // Digits and commas only: the browser already keeps them in order, nothing is added.
+    expect(normalizeBidiHyphen('שלום 12,345 עולם')).toBe('שלום 12,345 עולם')
+    // A comma followed by a space is a list separator, not part of a number.
+    expect(normalizeBidiHyphen('שלום 9, 10 עולם')).toBe('שלום 9, 10 עולם')
+  })
   it('is idempotent', () => {
     const once = normalizeBidiHyphen('اتصل 555\u20110100 الآن')
     expect(normalizeBidiHyphen(once)).toBe(once)

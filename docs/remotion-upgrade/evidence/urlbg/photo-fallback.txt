@@ -1,0 +1,6 @@
+[photo] q33-masonry-urlbg 1:1 ov=0 photo WORST f21 0.21% fallbacks=[] | 21:0.21 30:0.14 60:0.12 | TEXT(px>40/meanSAD) 21:0px/1.1
+[photo] q33-masonry-urlbg 4:3 ov=0 photo WORST f21 0.07% fallbacks=[] | 21:0.07 30:0.04 60:0 | TEXT(px>40/meanSAD) 21:0px/1.19 3
+[photo nopic] q33-masonry-urlbg 1:1 ov=0 photo nopic WORST f21 0.63% fallbacks=[] | 21:0.63 30:0.52 60:0.41 | TEXT(px>40/meanSAD) 21:0
+[photo nopic] q33-masonry-urlbg 4:3 ov=0 photo nopic WORST f21 0.4% fallbacks=[] | 21:0.4 30:0.32 60:0.2 | TEXT(px>40/meanSAD) 21:0px/
+[nopic] q33-masonry-urlbg 1:1 ov=0 nopic WORST f21 0.92% fallbacks=[] | 21:0.92 30:0.89 60:0.65 | TEXT(px>40/meanSAD) 21:0px/0.2
+[nopic] q33-masonry-urlbg 4:3 ov=0 nopic WORST f21 0.87% fallbacks=[] | 21:0.87 30:0.82 60:0.56 | TEXT(px>40/meanSAD) 21:0px/0.2

@@ -1,0 +1,32 @@
+{
+ "scenario": "autoplay",
+ "mode": "envelope",
+ "policy": "document-user-activation-required (gesture needed)",
+ "beforeClick": {
+  "ctxState": [
+   "running",
+   0.043
+  ],
+  "maxRms": 0.0449,
+  "frame": 117
+ },
+ "afterClick": {
+  "meanRms": 0.0442,
+  "ratioToSteady": 1,
+  "maxRms": 0.0449,
+  "stateLog": [
+   [
+    "suspended",
+    0.043
+   ],
+   [
+    "suspended",
+    0.043
+   ],
+   [
+    "running",
+    0.043
+   ]
+  ]
+ }
+}

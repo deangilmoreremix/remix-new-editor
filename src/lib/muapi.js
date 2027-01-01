@@ -1,3 +1,4 @@
+import { normalizeSeedanceLiteDuration } from './animate.js';
 import { getModelById, getVideoModelById, getI2IModelById, getI2VModelById, getV2VModelById, getLipSyncModelById, getAudioModelById, getVideoToolById, getAvatarModelById, getTextModelById, getTrainingModelById, i2vModels } from './models.js';
 import { applyParameterRules } from './videoSettings.js';
 import { getRecastModelById, getMotionControlModelById } from './motionModels.js';
@@ -1818,7 +1819,7 @@ export class MuapiClient {
             prompt,
             image_url: imageUrl,
             resolution: opts.resolution ?? '480p',
-            duration: opts.duration ?? 5,
+            duration: normalizeSeedanceLiteDuration(opts.duration),
         }, signal);
         return MuapiClient.extractMediaUrl(r);
     }
@@ -1919,7 +1920,9 @@ export class MuapiClient {
 
             const data = await response.json();
             if (data && data.error) {
-                throw new Error(`Social API error: ${data.error}${data.details ? ` — ${data.details}` : ''}`);
+                // The parsed answer rides on the error so a caller that polls can tell a finished-and-failed prediction (status `failed` or
+                // `error` with an `error` text) from a transient fault, instead of re-polling a failure for minutes.
+                throw Object.assign(new Error(`Social API error: ${data.error}${data.details ? ` — ${data.details}` : ''}`), { data });
             }
 
             // NEW: Validate output integrity for passthrough responses

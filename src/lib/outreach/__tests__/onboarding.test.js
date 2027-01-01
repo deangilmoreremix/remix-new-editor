@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   blankOnboarding, cleanOnboarding, normalizeWebsite, workReady, loadLocalOnboarding, saveLocalOnboarding,
-  toRow, fromRow, fetchOnboarding, saveOnboarding, newerOnboarding, applyToDraft, isDone,
+  toRow, fromRow, DB_MAX_STEP, fetchOnboarding, saveOnboarding, newerOnboarding, applyToDraft, isDone,
 } from '../onboarding.js';
 
 const mem = () => { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }; };
@@ -30,6 +30,13 @@ describe('SmartVideo welcome answers', () => {
     const row = toRow(a);
     expect(row).toMatchObject({ goal: 'dynamic', team_size: '2-5', videos_per_month: 'few', website: 'acme.com', job_title: 'AE', heard_from: 'linkedin', heard_other: null, step: 5 });
     expect(fromRow(row)).toEqual({ ...a, website: 'acme.com' });
+  });
+  it('never sends a step the table rejects (CHECK step between 1 and 5), and keeps the finished state in completed_at', () => {
+    const done = toRow({ step: 6, goal: 'dynamic', completedAt: '2026-11-16T10:00:00.000Z' });
+    expect(done.step).toBe(DB_MAX_STEP);
+    expect(done.step).toBeLessThanOrEqual(5);
+    expect(done.completed_at).toBe('2026-11-16T10:00:00.000Z');
+    expect(toRow({}).step).toBe(1);
   });
   it('saves with an upsert for the user and reads it back; a missing table is not an error', async () => {
     const upsert = vi.fn(async () => ({ error: null }));

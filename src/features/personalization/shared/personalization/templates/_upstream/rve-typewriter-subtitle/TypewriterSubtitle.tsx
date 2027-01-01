@@ -56,6 +56,11 @@
 // ADDED (not present upstream): `import React from "react";`, the props type,
 // the `defaultTypewriterSubtitleProps` object and a trailing default export.
 //
+// EDITED (slice final52): the string is cut by GRAPHEME cluster (`splitGraphemes`,
+// Intl.Segmenter) instead of UTF-16 code unit, so an emoji / ZWJ family / flag /
+// combining mark is never broken, and the count that drives the typing is the
+// grapheme count. ASCII text types exactly as before. Re-pinned on purpose.
+//
 // NOT TOUCHED: the visible-character interpolation, the non-breaking-space
 // substitution, the blinking cursor (`frame % 15 < 7`), the layout.
 // ---------------------------------------------------------------------------
@@ -64,6 +69,7 @@
 
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
+import { splitGraphemes } from "../../../preview/textUnits";
 
 export type TypewriterSubtitleProps = {
   /** Upstream literal: "I like typing...". */
@@ -103,8 +109,9 @@ export const TypewriterSubtitle: React.FC<TypewriterSubtitleProps> = ({
 }) => {
   const frame = useCurrentFrame();
 
+  const graphemes = splitGraphemes(text);
   const visibleCharacters = Math.floor(
-    interpolate(frame, [0, typingFrames], [0, text.length], {
+    interpolate(frame, [0, typingFrames], [0, graphemes.length], {
       extrapolateRight: "clamp",
     })
   );
@@ -121,12 +128,11 @@ export const TypewriterSubtitle: React.FC<TypewriterSubtitleProps> = ({
         padding,
       }}
     >
-      {text
+      {graphemes
         .slice(0, visibleCharacters)
-        .split("")
         .map((char, index) => {
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          const hue = 210 + (index * 40) / text.length;
+          const hue = 210 + (index * 40) / graphemes.length;
 
           return (
             <span

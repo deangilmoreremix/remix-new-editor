@@ -1,0 +1,79 @@
+{
+  "webm-vp9": {
+    "ok": true,
+    "canRender": true,
+    "issues": [],
+    "bytes": 3601
+  },
+  "webm-vp8": {
+    "ok": true,
+    "canRender": true,
+    "issues": [],
+    "bytes": 7182
+  },
+  "mkv-vp9": {
+    "ok": true,
+    "canRender": true,
+    "issues": [],
+    "bytes": 3605
+  },
+  "mkv-vp8": {
+    "ok": true,
+    "canRender": true,
+    "issues": [],
+    "bytes": 7186
+  },
+  "mp4-vp9": {
+    "ok": false,
+    "canRender": true,
+    "issues": [],
+    "error": "Transparent videos are only supported with the \"webm\" and \"mkv\" containers, but you specified \"mp4\". Change the `container` option to \"webm\" or \"mkv\"."
+  },
+  "mov-vp9": {
+    "ok": false,
+    "canRender": true,
+    "issues": [],
+    "error": "Transparent videos are only supported with the \"webm\" and \"mkv\" containers, but you specified \"mov\". Change the `container` option to \"webm\" or \"mkv\"."
+  },
+  "mp4-h264": {
+    "ok": false,
+    "canRender": false,
+    "issues": [
+      "transparent-video-unsupported"
+    ],
+    "error": "Transparent videos are only supported with the \"webm\" and \"mkv\" containers, but you specified \"mp4\". Change the `container` option to \"webm\" or \"mkv\"."
+  },
+  "mp4-h265": {
+    "ok": false,
+    "canRender": false,
+    "issues": [
+      "video-codec-unsupported",
+      "transparent-video-unsupported"
+    ],
+    "error": "Transparent videos are only supported with the \"webm\" and \"mkv\" containers, but you specified \"mp4\". Change the `container` option to \"webm\" or \"mkv\"."
+  },
+  "mp4-av1": {
+    "ok": false,
+    "canRender": false,
+    "issues": [
+      "transparent-video-unsupported"
+    ],
+    "error": "Transparent videos are only supported with the \"webm\" and \"mkv\" containers, but you specified \"mp4\". Change the `container` option to \"webm\" or \"mkv\"."
+  },
+  "webm-av1": {
+    "ok": false,
+    "canRender": false,
+    "issues": [
+      "transparent-video-unsupported"
+    ],
+    "error": "Transparent videos are only supported with the \"vp8\" and \"vp9\" codecs, but you specified \"av1\". Change the `videoCodec` option to \"vp8\" or \"vp9\", or remove it to use the default."
+  },
+  "mkv-av1": {
+    "ok": false,
+    "canRender": false,
+    "issues": [
+      "transparent-video-unsupported"
+    ],
+    "error": "Transparent videos are only supported with the \"vp8\" and \"vp9\" codecs, but you specified \"av1\". Change the `videoCodec` option to \"vp8\" or \"vp9\", or remove it to use the default."
+  }
+}

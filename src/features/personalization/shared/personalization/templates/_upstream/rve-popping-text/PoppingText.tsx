@@ -72,6 +72,8 @@
 
 import React from "react";
 import { spring, useCurrentFrame, useVideoConfig } from "remotion";
+// slice final52: one unit per grapheme cluster (emoji / ZWJ / combining marks are not split)
+import { splitGraphemes } from "../../../preview/textUnits";
 
 export type PoppingTextProps = {
   /** The text that is split into characters. Upstream literal: "BINGO!". */
@@ -112,7 +114,7 @@ export const PoppingText: React.FC<PoppingTextProps> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const text = textValue.split("");
+  const text = splitGraphemes(textValue);
 
   const colors = colorsValue;
 

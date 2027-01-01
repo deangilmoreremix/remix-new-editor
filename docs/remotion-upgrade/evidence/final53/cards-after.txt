@@ -1,0 +1,6 @@
+cardbs 1:1: WORST f60 0.7%
+cardbs 4:5: WORST f60 0.68%
+cardbs 4:3: WORST f21 0.52%
+dash 1:1: WORST f60 0.52%
+dash 4:5: WORST f60 0.37%
+dash 4:3: WORST f60 0.35%

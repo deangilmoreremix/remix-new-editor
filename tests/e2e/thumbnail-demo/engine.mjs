@@ -7,13 +7,15 @@
 //   D. The shared video code ends (no hang) when a seek can never finish.
 //   node tests/e2e/thumbnail-demo/engine.mjs --out /some/dir      (PLAYWRIGHT_MODULE points at playwright; dev server on :3100)
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './engine-out'); const URL_ = arg('url', 'http://localhost:3100'); fs.mkdirSync(OUT, { recursive: true });
 const CLIP = 'public/__engine-clip.webm';
 execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=12:duration=6', '-c:v', 'libvpx', '-b:v', '600k', CLIP]);
 const base = 'src/features/personalization/components/social-publishing/thumbnail/designer';
-const b = await chromium.launch({ args: ['--no-sandbox'] }); const page = await (await b.newContext({ viewport: { width: 1200, height: 800 } })).newPage();
+const b = await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {}); const page = await (await b.newContext({ viewport: { width: 1200, height: 800 } })).newPage();
 const errors = []; page.on('pageerror', (e) => errors.push(e.message));
 // The dev server hands a ?worker_file TypeScript worker out unstripped (the repo's own media.worker.ts has the same limit; the production build
 // strips it through vite.config worker.plugins). Serve the worker module the way the build does, so the REAL worker code is what runs.

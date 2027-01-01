@@ -1,0 +1,312 @@
+{
+ "nl": {
+  "old_total": 13740,
+  "old_pass": 13701,
+  "old_fail": 0,
+  "new_total": 14075,
+  "new_pass": 14032,
+  "new_fail": 4,
+  "passed_before_not_now": [
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky and Telegram only) lists Bluesky and Telegram next to the org-enabled providers, and nothing else without an app"
+   ],
+   [
+    "libraries/nestjs-libraries/src/integrations/integration.manager.spec.ts",
+    "IntegrationManager SmartVideo native providers (Bluesky and Telegram only) does NOT exempt mastodon from the app check"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts",
+    "DesignShareService rejects invalid expiry Thu Dec 24 2026 09:18:31 GMT+0000 (Coordinated Universal Time)"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts",
+    "DesignShareService rejects invalid expiry Sat Dec 25 2027 09:18:32 GMT+0000 (Coordinated Universal Time)"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/file/file.access.spec.ts",
+    "FileService.assertFileAvailable rejects a missing or soft-deleted file: {\"id\":\"file-1\",\"deletedAt\":\"2026-12-24T09:22:18.183Z\"}"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts",
+    "CalendarShareService rejects invalid expiry 2026-12-24T09:17:11.598Z"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts",
+    "CalendarShareService rejects invalid expiry 2027-12-25T09:17:12.598Z"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/social-comments/social.comments.native-reply.spec.ts",
+    "native providers: replies need the approved context the agent-facing reply capability says no for Telegram (the agent can never reply); other providers keep theirs"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/social-comments/social.comments.native-reply.spec.ts",
+    "native providers: replies need the approved context a non-native provider is not affected by the guard"
+   ]
+  ],
+  "failed_in_both": [],
+  "fixed_now_pass": [],
+  "added": 340,
+  "added_not_passing": [],
+  "removed": [
+   [
+    "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts",
+    "DesignShareService rejects invalid expiry Thu Dec 24 2026 09:18:31 GMT+0000 (Coordinated Universal Time)"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts",
+    "DesignShareService rejects invalid expiry Sat Dec 25 2027 09:18:32 GMT+0000 (Coordinated Universal Time)"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/file/file.access.spec.ts",
+    "FileService.assertFileAvailable rejects a missing or soft-deleted file: {\"id\":\"file-1\",\"deletedAt\":\"2026-12-24T09:22:18.183Z\"}"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts",
+    "CalendarShareService rejects invalid expiry 2026-12-24T09:17:11.598Z"
+   ],
+   [
+    "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts",
+    "CalendarShareService rejects invalid expiry 2027-12-25T09:17:12.598Z"
+   ]
+  ]
+ },
+ "be": {
+  "old_total": 2754,
+  "old_pass": 2753,
+  "old_fail": 1,
+  "new_total": 2822,
+  "new_pass": 2821,
+  "new_fail": 1,
+  "passed_before_not_now": [
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers the native list is exactly [\"bluesky\",\"telegram\"] and lives in code"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers with the env allow-list unset, bluesky and telegram are the ONLY social providers registered"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers every other social provider id in providers.generated.ts is NOT registered (X, Mastodon, PeerTube, ...)"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers muapi-* ids are not providers at all (they are synced rows that stay unresolvable)"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers the env allow-list keeps working exactly as before (it can add, never remove the native provider)"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers non-social domains are unaffected by the gate"
+   ],
+   [
+    "apps/backend/src/services/auth/auth.service.spec.ts",
+    "AuthService (backend) getOrgFromCookie returns false for an invalid invite claim: {\"timeLimit\":\"2026-12-24T08:23:06.163Z\"}"
+   ]
+  ],
+  "failed_in_both": [
+   [
+    "apps/backend/src/api/routes/template-store.controller.spec.ts",
+    "TemplateStoreController is registered for session auth and CSRF"
+   ]
+  ],
+  "fixed_now_pass": [],
+  "added": 75,
+  "added_not_passing": [],
+  "removed": [
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers the native list is exactly [\"bluesky\",\"telegram\"] and lives in code"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers with the env allow-list unset, bluesky and telegram are the ONLY social providers registered"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers every other social provider id in providers.generated.ts is NOT registered (X, Mastodon, PeerTube, ...)"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers muapi-* ids are not providers at all (they are synced rows that stay unresolvable)"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers the env allow-list keeps working exactly as before (it can add, never remove the native provider)"
+   ],
+   [
+    "apps/backend/src/smartvideo-native-gate.spec.ts",
+    "PUB-02 / patch 0021 registration: only Bluesky and Telegram are native social providers non-social domains are unaffected by the gate"
+   ],
+   [
+    "apps/backend/src/services/auth/auth.service.spec.ts",
+    "AuthService (backend) getOrgFromCookie returns false for an invalid invite claim: {\"timeLimit\":\"2026-12-24T08:23:06.163Z\"}"
+   ]
+  ]
+ },
+ "fe": {
+  "old_total": 9074,
+  "old_pass": 9074,
+  "old_fail": 0,
+  "new_total": 9077,
+  "new_pass": 9076,
+  "new_fail": 1,
+  "passed_before_not_now": [
+   [
+    "apps/frontend/src/components/smartvideo/native-publish/native-publish-now.spec.ts",
+    "messages and identifiers only bluesky and telegram are native publish identifiers (muapi-* and every other provider are not)"
+   ]
+  ],
+  "failed_in_both": [],
+  "fixed_now_pass": [],
+  "added": 3,
+  "added_not_passing": [],
+  "removed": []
+ },
+ "kernel": {
+  "old_total": 2380,
+  "old_pass": 2380,
+  "old_fail": 0,
+  "new_total": 2844,
+  "new_pass": 2842,
+  "new_fail": 2,
+  "passed_before_not_now": [
+   [
+    "libraries/providers/kernel/src/__tests__/social-delete.adapters.spec.ts",
+    "social deletePost REST adapters mastodon deletes through its provider endpoint"
+   ],
+   [
+    "libraries/providers/kernel/src/__tests__/social-delete.adapters.spec.ts",
+    "social deletePost REST adapters mastodon treats not found as already deleted"
+   ],
+   [
+    "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts",
+    "LINKEDIN_API_VERSION is the only LinkedIn-Version value in /tmp/claude-0/s/590833020237/scratchpad/t3/base21/libraries/providers/kernel/src/domains/social-families/linkedin-base.ts"
+   ],
+   [
+    "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts",
+    "LINKEDIN_API_VERSION is the only LinkedIn-Version value in /tmp/claude-0/s/590833020237/scratchpad/t3/base21/libraries/providers/linkedin-page/src/v1/social.adapter.ts"
+   ]
+  ],
+  "failed_in_both": [],
+  "fixed_now_pass": [],
+  "added": 466,
+  "added_not_passing": [],
+  "removed": [
+   [
+    "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts",
+    "LINKEDIN_API_VERSION is the only LinkedIn-Version value in /tmp/claude-0/s/590833020237/scratchpad/t3/base21/libraries/providers/kernel/src/domains/social-families/linkedin-base.ts"
+   ],
+   [
+    "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts",
+    "LINKEDIN_API_VERSION is the only LinkedIn-Version value in /tmp/claude-0/s/590833020237/scratchpad/t3/base21/libraries/providers/linkedin-page/src/v1/social.adapter.ts"
+   ]
+  ]
+ },
+ "tg": {
+  "old_total": 264,
+  "old_pass": 264,
+  "old_fail": 0,
+  "new_total": 264,
+  "new_pass": 264,
+  "new_fail": 0,
+  "passed_before_not_now": [],
+  "failed_in_both": [],
+  "fixed_now_pass": [],
+  "added": 0,
+  "added_not_passing": [],
+  "removed": []
+ },
+ "pk-bluesky": {
+  "old_total": 159,
+  "old_pass": 159,
+  "old_fail": 0,
+  "new_total": 159,
+  "new_pass": 159,
+  "new_fail": 0,
+  "passed_before_not_now": [],
+  "failed_in_both": [],
+  "fixed_now_pass": [],
+  "added": 0,
+  "added_not_passing": [],
+  "removed": []
+ },
+ "pk-mastodon": {
+  "old_total": 10,
+  "old_pass": 10,
+  "old_fail": 0,
+  "new_total": 20,
+  "new_pass": 20,
+  "new_fail": 0,
+  "passed_before_not_now": [
+   [
+    "libraries/providers/mastodon/src/v1/external-url.spec.ts",
+    "MastodonProvider per-integration instance resolution falls back to mastodon.social when the integration carries no instance details"
+   ],
+   [
+    "libraries/providers/mastodon/src/v1/external-url.spec.ts",
+    "MastodonProvider per-integration instance resolution ignores undecryptable / foreign customInstanceDetails blobs"
+   ]
+  ],
+  "failed_in_both": [],
+  "fixed_now_pass": [],
+  "added": 12,
+  "added_not_passing": [],
+  "removed": [
+   [
+    "libraries/providers/mastodon/src/v1/external-url.spec.ts",
+    "MastodonProvider per-integration instance resolution falls back to mastodon.social when the integration carries no instance details"
+   ],
+   [
+    "libraries/providers/mastodon/src/v1/external-url.spec.ts",
+    "MastodonProvider per-integration instance resolution ignores undecryptable / foreign customInstanceDetails blobs"
+   ]
+  ]
+ },
+ "pk-gotosocial": {
+  "old_total": 10,
+  "old_pass": 3,
+  "old_fail": 0,
+  "new_total": 10,
+  "new_pass": 3,
+  "new_fail": 0,
+  "passed_before_not_now": [],
+  "failed_in_both": [],
+  "fixed_now_pass": [],
+  "added": 0,
+  "added_not_passing": [],
+  "removed": []
+ },
+ "pk-akkoma": {
+  "old_total": 3,
+  "old_pass": 3,
+  "old_fail": 0,
+  "new_total": 3,
+  "new_pass": 3,
+  "new_fail": 0,
+  "passed_before_not_now": [],
+  "failed_in_both": [],
+  "fixed_now_pass": [],
+  "added": 0,
+  "added_not_passing": [],
+  "removed": []
+ },
+ "pk-friendica": {
+  "old_total": 3,
+  "old_pass": 3,
+  "old_fail": 0,
+  "new_total": 3,
+  "new_pass": 3,
+  "new_fail": 0,
+  "passed_before_not_now": [],
+  "failed_in_both": [],
+  "fixed_now_pass": [],
+  "added": 0,
+  "added_not_passing": [],
+  "removed": []
+ }
+}

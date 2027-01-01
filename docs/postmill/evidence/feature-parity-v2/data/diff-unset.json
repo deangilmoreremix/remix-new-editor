@@ -1,0 +1,159 @@
+{
+ "routes": {
+  "only_upstream": [],
+  "only_patched": [
+   "GET /smartvideo/publish/preview",
+   "POST /smartvideo/channels/sync",
+   "POST /smartvideo/publish/now"
+  ],
+  "common": 725
+ },
+ "providers": {
+  "only_upstream": [
+   "social/akkoma@v1",
+   "social/devto@v1",
+   "social/discord@v1",
+   "social/discourse@v1",
+   "social/dribbble@v1",
+   "social/facebook@v1",
+   "social/friendica@v1",
+   "social/gmb@v1",
+   "social/gotosocial@v1",
+   "social/hashnode@v1",
+   "social/instagram-standalone@v1",
+   "social/instagram@v1",
+   "social/kick@v1",
+   "social/lemmy@v1",
+   "social/line@v1",
+   "social/linkedin-page@v1",
+   "social/linkedin@v1",
+   "social/listmonk@v1",
+   "social/mastodon@v1",
+   "social/matrix@v1",
+   "social/medium@v1",
+   "social/mewe@v1",
+   "social/misskey@v1",
+   "social/moltbook@v1",
+   "social/nostr@v1",
+   "social/odysee@v1",
+   "social/peertube@v1",
+   "social/pinterest@v1",
+   "social/pixelfed@v1",
+   "social/reddit@v1",
+   "social/sharkey@v1",
+   "social/skool@v1",
+   "social/slack@v1",
+   "social/telegram@v1",
+   "social/threads@v1",
+   "social/tiktok@v1",
+   "social/tumblr@v1",
+   "social/twitch@v1",
+   "social/vk@v1",
+   "social/whop@v1",
+   "social/wordpress@v1",
+   "social/wrapcast@v1",
+   "social/x@v1",
+   "social/youtube@v1"
+  ],
+  "only_patched": [],
+  "common": 149
+ },
+ "inngest": {
+  "only_upstream": [
+   "autopost-process",
+   "missing-post-finder",
+   "payments-renewal-reminders",
+   "post-import-published",
+   "post-publish-akkoma",
+   "post-publish-bluesky",
+   "post-publish-devto",
+   "post-publish-discord",
+   "post-publish-discourse",
+   "post-publish-dribbble",
+   "post-publish-facebook",
+   "post-publish-friendica",
+   "post-publish-gmb",
+   "post-publish-gotosocial",
+   "post-publish-hashnode",
+   "post-publish-instagram",
+   "post-publish-kick",
+   "post-publish-lemmy",
+   "post-publish-line",
+   "post-publish-linkedin",
+   "post-publish-listmonk",
+   "post-publish-mastodon",
+   "post-publish-matrix",
+   "post-publish-medium",
+   "post-publish-mewe",
+   "post-publish-misskey",
+   "post-publish-moltbook",
+   "post-publish-nostr",
+   "post-publish-odysee",
+   "post-publish-peertube",
+   "post-publish-pinterest",
+   "post-publish-pixelfed",
+   "post-publish-reddit",
+   "post-publish-sharkey",
+   "post-publish-skool",
+   "post-publish-slack",
+   "post-publish-telegram",
+   "post-publish-threads",
+   "post-publish-tiktok",
+   "post-publish-tumblr",
+   "post-publish-twitch",
+   "post-publish-vk",
+   "post-publish-whop",
+   "post-publish-wordpress",
+   "post-publish-wrapcast",
+   "post-publish-x",
+   "post-publish-youtube"
+  ],
+  "only_patched": [],
+  "common": 29,
+  "trigger_changes": {}
+ },
+ "agentLogic": {
+  "toolKeys": {
+   "only_upstream": [],
+   "only_patched": [],
+   "common": 37
+  },
+  "toolsCompared": 37,
+  "toolDiffs": {
+   "integrationSchema": {
+    "inputSchema": [
+     "--- upstream",
+     "+++ patched",
+     "@@ -8,3 +8,3 @@",
+     "   \"platform\": {",
+     "-   \"description\": \"platform identifier (akkoma, bluesky, devto, discord, discourse, dribbble, facebook, friendica, gmb, gotosocial, hashnode, instagram, instagram-standalone, kick, lemmy, line, linkedin, linkedin-page, listmonk, mastodon, matrix, medium, mewe, misskey, moltbook, nostr, odysee, peertube, pinterest, pixelfed, reddit, sharkey, skool, slack, telegram, threads, tiktok, tumblr, twitch, vk, whop, wordpress, wrapcast, x, youtube)\",",
+     "+   \"description\": \"platform identifier (bluesky)\",",
+     "    \"type\": \"string\""
+    ]
+   }
+  },
+  "top": {},
+  "subagentKeys": {
+   "only_upstream": [],
+   "only_patched": [],
+   "common": 4
+  },
+  "specialists": {
+   "content": {},
+   "media": {},
+   "analytics": {},
+   "ops": {}
+  },
+  "toolNameConstants_equal": true,
+  "supervisorToolNames_equal": true,
+  "guards": {
+   "gateSourceSame": true,
+   "firewallSourceSame": true,
+   "outwardTools_equal": true,
+   "readOnlyTools_equal": true,
+   "firewallDefaults_equal": true
+  },
+  "mcp_exposed_equal": true,
+  "toolMapIdentical": false
+ }
+}

@@ -1,0 +1,176 @@
+{
+ "steps": [
+  {
+   "step": "registered",
+   "totalTools": 53,
+   "smartvideoTools": [
+    "smartvideoBulkCampaignStatus",
+    "smartvideoBulkGenerationPlan",
+    "smartvideoBulkProjectsCreate",
+    "smartvideoBusinessProfileGet",
+    "smartvideoBusinessProfileList",
+    "smartvideoCalendarPlanEntry",
+    "smartvideoCampaignCreate",
+    "smartvideoMuapiAccountList",
+    "smartvideoMuapiGenerate",
+    "smartvideoMuapiJobStatus",
+    "smartvideoOpenverseSearch",
+    "smartvideoPexelsSearch",
+    "smartvideoPixabaySearch",
+    "smartvideoPostmillDraftCreate",
+    "smartvideoPostmillDraftGet",
+    "smartvideoRenderBatchPrepare"
+   ],
+   "anyPublishTool": false
+  },
+  {
+   "step": "read tool runs for a viewer",
+   "result": {
+    "status": "ok",
+    "returned": 1,
+    "name": "Stub Bakery of 9f1c0a54"
+   },
+   "adapterCalls": 1
+  },
+  {
+   "step": "read tool is scoped to the acting org",
+   "orgB_sees": "Stub Bakery of 11111111"
+  },
+  {
+   "step": "write tool refused for a viewer (RBAC, nothing parked)",
+   "error": "Access denied: posts:create permission required",
+   "adapterCalls": 0
+  },
+  {
+   "step": "write tool parked for human approval",
+   "needsConfirmation": true,
+   "confirmationId": "f6636be485ce",
+   "summary": "Run smartvideoCampaignCreate with {\"name\":\"Proof campaign\"}",
+   "adapterCalls": 0
+  },
+  {
+   "step": "another org cannot claim the parked action",
+   "state": "missing"
+  },
+  {
+   "step": "after approval the write runs once",
+   "claim": "new",
+   "result": {
+    "status": "ok",
+    "id": "stub_campaign_1",
+    "name": "Proof campaign",
+    "planningOnly": true,
+    "scheduled": false,
+    "published": false
+   },
+   "adapterCalls": 1
+  },
+  {
+   "step": "a second approval does not run it again",
+   "state": "completed",
+   "adapterCalls": 1
+  },
+  {
+   "step": "paid tool parked first (upstream approval)",
+   "needsConfirmation": true,
+   "adapterCalls": {
+    "plan": 0,
+    "generate": 0
+   }
+  },
+  {
+   "step": "approved in the UI but no spend authorization: blocked, quoted, nothing started",
+   "result": {
+    "status": "spend_authorization_required",
+    "sideEffect": "paid",
+    "executed": false,
+    "message": "Nothing was started. This is paid: ask the person to approve this exact request and cost, then call again. You cannot approve it yourself.",
+    "request": {
+     "kind": "spend",
+     "planHash": "stubplanhash0123",
+     "summary": "Generate image with stub-model (paid)",
+     "quotedCostUsd": 0.5
+    }
+   },
+   "adapterCalls": {
+    "generate": 0
+   }
+  },
+  {
+   "step": "with a host-minted SpendAuthorization (SIMULATED host wiring) it runs once, within the cap",
+   "result": {
+    "status": "ok",
+    "executed": true,
+    "jobId": "stub_job_1",
+    "jobState": "submitted",
+    "finished": false,
+    "planHash": "stubplanhash0123",
+    "spendCapUsd": 1,
+    "notice": "The job was accepted and is not finished. No result exists yet; do not describe one."
+   },
+   "adapterCalls": {
+    "generate": 1
+   }
+  },
+  {
+   "step": "an authorization above the per-call maximum is refused",
+   "result": {
+    "status": "refused",
+    "code": "budget_cap_exceeded",
+    "sideEffect": "paid",
+    "message": "The authorization allows 500.00 USD, above the maximum of 5.00 USD per paid call."
+   },
+   "adapterCalls": {
+    "generate": 1
+   }
+  },
+  {
+   "step": "free mode plan makes no MuAPI call",
+   "result": {
+    "mode": "free",
+    "paidJobs": 0,
+    "estimatedCostUsd": 0
+   },
+   "before": {
+    "plan": 3,
+    "generate": 1,
+    "planBatch": 0
+   },
+   "after": {
+    "plan": 3,
+    "generate": 1,
+    "planBatch": 0
+   }
+  }
+ ],
+ "adapterCallLog": [
+  {
+   "port": "http:/api/personalization/business-profiles",
+   "orgId": "9f1c0a54-0000-4000-8000-0000000000a1"
+  },
+  {
+   "port": "http:/api/personalization/business-profiles",
+   "orgId": "11111111-0000-4000-8000-0000000000b2"
+  },
+  {
+   "port": "postmill.createCampaign",
+   "orgId": "9f1c0a54-0000-4000-8000-0000000000a1"
+  },
+  {
+   "port": "muapi.plan",
+   "orgId": "9f1c0a54-0000-4000-8000-0000000000a1"
+  },
+  {
+   "port": "muapi.plan",
+   "orgId": "9f1c0a54-0000-4000-8000-0000000000a1"
+  },
+  {
+   "port": "muapi.generate",
+   "orgId": "9f1c0a54-0000-4000-8000-0000000000a1"
+  },
+  {
+   "port": "muapi.plan",
+   "orgId": "9f1c0a54-0000-4000-8000-0000000000a1"
+  }
+ ]
+}

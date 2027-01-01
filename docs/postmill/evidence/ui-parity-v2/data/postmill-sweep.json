@@ -1,0 +1,147 @@
+[
+ {
+  "text": "[a] Terms of Service",
+  "left_key": null,
+  "n_routes": 2,
+  "routes": [
+   "/auth",
+   "/auth?returnUrl=%2Fp%2Fparity-g2"
+  ],
+  "src": [
+   "control"
+  ]
+ },
+ {
+  "text": "[a] Privacy Policy",
+  "left_key": null,
+  "n_routes": 2,
+  "routes": [
+   "/auth",
+   "/auth?returnUrl=%2Fp%2Fparity-g2"
+  ],
+  "src": [
+   "control"
+  ]
+ },
+ {
+  "text": "[a] click here",
+  "left_key": null,
+  "n_routes": 1,
+  "routes": [
+   "/billing"
+  ],
+  "src": [
+   "control"
+  ]
+ },
+ {
+  "text": "Postmill Templates",
+  "left_key": null,
+  "n_routes": 1,
+  "routes": [
+   "/settings/templates"
+  ],
+  "src": [
+   "text"
+  ]
+ },
+ {
+  "text": "templates.postmill.ai",
+  "left_key": null,
+  "n_routes": 1,
+  "routes": [
+   "/settings/templates"
+  ],
+  "src": [
+   "text"
+  ]
+ },
+ {
+  "text": "The store must reach http://localhost:4200/.well-known/postmill-identity. A private install cannot pair with a public store; use a public HTTPS install URL or a",
+  "left_key": null,
+  "n_routes": 1,
+  "routes": [
+   "/settings/templates"
+  ],
+  "src": [
+   "text"
+  ]
+ },
+ {
+  "text": "[a] Documentation",
+  "left_key": null,
+  "n_routes": 1,
+  "routes": [
+   "/dashboard"
+  ],
+  "src": [
+   "control"
+  ]
+ },
+ {
+  "text": "Can I trust Postmill?",
+  "left_key": "faq_can_i_trust_postmill",
+  "n_routes": 1,
+  "routes": [
+   "/billing"
+  ],
+  "src": [
+   "text"
+  ]
+ },
+ {
+  "text": "Postmill is proudly open-source! We believe in an ethical and transparent culture, meaning that Postmill will live forever. You can check out the entire code or",
+  "left_key": "faq_postmill_is_proudly_open_source",
+  "n_routes": 1,
+  "routes": [
+   "/billing"
+  ],
+  "src": [
+   "text"
+  ]
+ },
+ {
+  "text": "Postmill allows you to schedule your posts between different channels. A channel is a publishing platform where you can schedule your posts. For example, you ca",
+  "left_key": "faq_postmill_allows_you_to_schedule_posts",
+  "n_routes": 1,
+  "routes": [
+   "/billing"
+  ],
+  "src": [
+   "text"
+  ]
+ },
+ {
+  "text": "[button] Can I trust Postmill?",
+  "left_key": "faq_can_i_trust_postmill",
+  "n_routes": 1,
+  "routes": [
+   "/billing"
+  ],
+  "src": [
+   "control"
+  ]
+ },
+ {
+  "text": "Connect Postmill Templates",
+  "left_key": "template_store_connect",
+  "n_routes": 1,
+  "routes": [
+   "/settings/templates"
+  ],
+  "src": [
+   "text"
+  ]
+ },
+ {
+  "text": "[button] Connect Postmill Templates",
+  "left_key": "template_store_connect",
+  "n_routes": 1,
+  "routes": [
+   "/settings/templates"
+  ],
+  "src": [
+   "control"
+  ]
+ }
+]

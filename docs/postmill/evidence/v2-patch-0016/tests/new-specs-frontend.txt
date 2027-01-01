@@ -1,0 +1,12 @@
+ ✓ src/app/(app)/auth/sso-shell-copy.spec.tsx > auth page title > is "Sign in | SmartSocial" in SSO mode 2ms
+ ✓ src/app/(app)/auth/sso-shell-copy.spec.tsx > auth page title > keeps the upstream register title outside SSO mode 1ms
+ ✓ src/app/(app)/auth/sso-shell-copy.spec.tsx > auth page title > treats any value but 1 as non-SSO 0ms
+ ✓ src/app/(app)/auth/sso-shell-copy.spec.tsx > auth shell marketing copy > SSO mode: no channel count and no "Post." tagline 7ms
+ ✓ src/app/(app)/auth/sso-shell-copy.spec.tsx > auth shell marketing copy > non-SSO mode: upstream text unchanged 1ms
+ ✓ src/components/launches/calendar/calendar-sharing.spec.ts > readCalendarShare > treats a 200 with an empty body as "no link yet" (null), not as an error 3ms
+ ✓ src/components/launches/calendar/calendar-sharing.spec.ts > readCalendarShare > parses a share row as before 1ms
+ ✓ src/components/launches/calendar/calendar-sharing.spec.ts > readCalendarShare > keeps an explicit JSON null as null 0ms
+ ✓ src/components/launches/calendar/calendar-sharing.spec.ts > readCalendarShare > still throws on a failed request (plan or role unavailable, switch off) 1ms
+ ✓ src/components/launches/calendar/calendar-sharing.spec.ts > readCalendarShare > still throws on a malformed body 0ms
+ Test Files  2 passed (2)
+      Tests  10 passed (10)

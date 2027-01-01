@@ -1192,7 +1192,7 @@ export function toBox(
   compH: number,
   resolvedText?: string,
   brandFonts?: BrandFonts,
-): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number; lineCount?: number; lines?: string[]; /** Measured width of each drawn line. */ lineWidthsPx?: number[]; lineHeightPx?: number; /** Width of the widest drawn line (the text's own extent, inside the layout box). Measured text only. */ inkWidthPx?: number } {
+): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number; lineCount?: number; lines?: string[]; /** Measured width of each drawn line. */ lineWidthsPx?: number[]; lineHeightPx?: number; /** Paragraph starts (line indexes) and the gap before each, px. */ paragraphStarts?: number[]; paragraphGapPx?: number; /** Width of the widest drawn line (the text's own extent, inside the layout box). Measured text only. */ inkWidthPx?: number } {
   const width = Math.max(1, finiteNumber(compW, 1920))
   const height = Math.max(1, finiteNumber(compH, 1080))
   const scale = Math.min(1, Math.max(0.02, finiteNumber(layer.scale, 0.02)))
@@ -1230,34 +1230,39 @@ export function toBox(
   // A wide brand font (Cinzel, Orbitron, ...) draws wider than the bundled face this ratio was measured on; its box grows by the same factor,
   // so it keeps one line where the bundled face would. Absent a brand font the factor is 1 and the box is what it always was.
   const chars = Math.max(4, (drawn.length || 8) * TEXT_CHAR_WIDTH_RATIO * layerWidthFactor(layer, brandFonts))
-  const legacyWidthPx = Math.round(Math.min(width * 0.9, fontSizePx * chars))
+  // A text column beside a picture (textColumn.ts) narrows the widest the box may be; without one this is the historical 90% of the frame.
+  const col = columnOf(layer, width)
+  const maxBoxPx = Math.min(Math.round(width * 0.9), col ? col.widthPx : Infinity)
+  const legacyWidthPx = Math.round(Math.min(maxBoxPx, fontSizePx * chars))
   // The box keeps its historical width so saved projects place and align exactly as before (a short name in a left-margin column is still
   // clamped to the margin and left-aligned). Measurement only ever WIDENS it, for text the estimate under-sized, and decides the lines.
   const isCta = layer.kind === 'cta'
   // The pill is bigger than its text (side and top/bottom padding); the box is the pill, so selection, collision checks and drawing agree.
-  const pillW = measured && isCta ? Math.min(Math.round(width * 0.9), Math.ceil(layout.widthPx + layout.fontSizePx * (2 * CTA_PAD_X_EM + 0.08))) : 0
+  const pillW = measured && isCta ? Math.min(maxBoxPx, Math.ceil(layout.widthPx + layout.fontSizePx * (2 * CTA_PAD_X_EM + 0.08))) : 0
   // A nine-point anchor pins the box's left, centre or right edge to x. Left/right boxes hug their text (a wide box would be pushed in
   // from the margin and the anchor would not mean what it says). The call-to-action pill is always centred.
   const hAnchor = isCta ? 'center' : anchorH(layer.typography?.anchor)
   const widthPx = measured && isCta
     ? pillW
     : measured && hAnchor !== 'center'
-    ? Math.min(Math.round(width * 0.9), Math.ceil(layout.widthPx + layout.fontSizePx * 0.08))
+    ? Math.min(maxBoxPx, Math.ceil(layout.widthPx + layout.fontSizePx * 0.08))
     : measured
     ? layout.lineCount > 1
-      ? Math.round(width * 0.9)
-      : Math.min(Math.round(width * 0.9), Math.max(legacyWidthPx, Math.ceil(layout.widthPx + layout.fontSizePx * 0.08)))
+      ? maxBoxPx
+      : Math.min(maxBoxPx, Math.max(legacyWidthPx, Math.ceil(layout.widthPx + layout.fontSizePx * 0.08)))
     : legacyWidthPx
   const rawLeft = Math.round(hAnchor === 'left' ? x * width : hAnchor === 'right' ? x * width - widthPx : x * width - widthPx / 2)
-  const leftPx = contractFor(roleForLayer(layer)).clampToSafeArea
+  const frameLeft = contractFor(roleForLayer(layer)).clampToSafeArea
     ? clampLeftToSafeArea(rawLeft, widthPx, width)
     : rawLeft
+  // Inside its column the box may slide, never leave (a box wider than the column cannot occur: it was capped above).
+  const leftPx = col ? Math.min(Math.max(frameLeft, col.leftPx), Math.max(col.leftPx, col.leftPx + col.widthPx - widthPx)) : frameLeft
   const drawnSize = measured ? layout.fontSizePx : fontSizePx
   const topPx = measured
     ? blockTop(y * height, layout.heightPx, drawnSize / 2, anchorV(layer.typography?.anchor) ?? layer.verticalAlign)
     : Math.max(0, Math.round(y * height - fontSizePx / 2))
   return measured
-    ? { leftPx, topPx, widthPx, heightPx: Math.round(layout.heightPx + (isCta ? 2 * CTA_PAD_Y_EM * drawnSize : 0)), fontSizePx: drawnSize, lineCount: layout.lineCount, lines: layout.lines, lineWidthsPx: layout.lineWidthsPx, lineHeightPx: layout.lineHeightPx, inkWidthPx: isCta ? pillW : Math.min(widthPx, Math.ceil(layout.widthPx)) }
+    ? { leftPx, topPx, widthPx, heightPx: Math.round(layout.heightPx + (isCta ? 2 * CTA_PAD_Y_EM * drawnSize : 0)), fontSizePx: drawnSize, lineCount: layout.lineCount, lines: layout.lines, lineWidthsPx: layout.lineWidthsPx, lineHeightPx: layout.lineHeightPx, ...(layout.paragraphStarts.length ? { paragraphStarts: layout.paragraphStarts, paragraphGapPx: layout.paragraphGapPx } : {}), inkWidthPx: isCta ? pillW : Math.min(widthPx, Math.ceil(layout.widthPx)) }
     : { leftPx, topPx, widthPx, fontSizePx }
 }
 
@@ -1282,17 +1287,34 @@ export function layerTextLayout(layer: PreviewLayer, compW: number, compH: numbe
   const isCta = layer.kind === 'cta'
   return layoutText({
     text: drawn,
-    maxWidthPx: isCta ? Math.max(fontPx, width * 0.9 - 2 * CTA_PAD_X_EM * fontPx) : width * 0.9,
+    maxWidthPx: isCta ? Math.max(fontPx, layerMaxBoxPx(layer, width) - 2 * CTA_PAD_X_EM * fontPx) : layerMaxBoxPx(layer, width),
     fontSizePx: fontPx,
     font: { family: fontStackById(typo.fontFamily), weight: typo.fontWeight ?? metrics.fontWeight, style: typo.fontStyle === 'italic' ? 'italic' : 'normal', letterSpacingEm: effectiveLetterSpacingEm(metrics.letterSpacingEm, tg) },
     lineHeight: effectiveLineHeight(metrics.lineHeight, tg),
+    paragraphGapEm: tg?.paragraphSpacing,
     autoFit: tg?.fitText === false ? false : undefined,
     minFontSizePx: options?.minFontSizePx,
     maxLines: layer.maxLines ?? (isCta ? 2 : undefined),
     // Room below the layer's own top: the frame minus the top inset (the safe-area margin is applied again when the box is clamped).
-    maxHeightPx: Math.max(height * 0.12, height * 0.96 - Math.max(0, finiteNumber(layer.y, 0)) * height + fontPx / 2),
+    maxHeightPx: Math.max(height * 0.12, Math.min(layer.column?.bottom !== undefined ? finiteNumber(layer.column.bottom, 1) * height : Infinity, height * 0.96) - Math.max(0, finiteNumber(layer.y, 0)) * height + fontPx / 2),
     widthFactor: layerWidthFactor(layer, brandFonts),
   })
+}
+
+/** The text column of a layer in pixels (left edge and width), or null when it has none or it is unusable. */
+function columnOf(layer: PreviewLayer, frameWidth: number): { leftPx: number; widthPx: number } | null {
+  const c = layer.column
+  if (!c || !Number.isFinite(c.left) || !Number.isFinite(c.right)) return null
+  const left = Math.min(1, Math.max(0, c.left))
+  const right = Math.min(1, Math.max(0, c.right))
+  if (right - left < 0.1) return null
+  return { leftPx: Math.round(left * frameWidth), widthPx: Math.round((right - left) * frameWidth) }
+}
+
+/** The widest a text box may be: 90% of the frame, or the layer's column when it has one. */
+function layerMaxBoxPx(layer: PreviewLayer, frameWidth: number): number {
+  const col = columnOf(layer, frameWidth)
+  return Math.min(frameWidth * 0.9, col ? col.widthPx : Infinity)
 }
 
 function normalizeLayer(raw: unknown): PreviewLayer | null {
@@ -1323,6 +1345,9 @@ function normalizeLayer(raw: unknown): PreviewLayer | null {
   if (typeof raw.text === 'string') normalized.text = raw.text
   const textAlign = normalizeHorizontalAlign(raw.textAlign)
   if (textAlign) normalized.textAlign = textAlign
+  if (isRecord(raw.column) && typeof raw.column.left === 'number' && typeof raw.column.right === 'number' && raw.column.right - raw.column.left >= 0.1) {
+    normalized.column = { left: Math.max(0, raw.column.left), right: Math.min(1, raw.column.right), ...(typeof raw.column.bottom === 'number' && raw.column.bottom > 0 && raw.column.bottom <= 1 ? { bottom: raw.column.bottom } : {}) }
+  }
   const verticalAlign = normalizeVerticalAlign(raw.verticalAlign)
   if (verticalAlign) normalized.verticalAlign = verticalAlign
   if (typeof raw.maxLines === 'number' && Number.isFinite(raw.maxLines) && raw.maxLines >= 1) normalized.maxLines = Math.min(12, Math.round(raw.maxLines))

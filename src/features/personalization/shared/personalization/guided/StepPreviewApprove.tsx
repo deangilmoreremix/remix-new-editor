@@ -7,7 +7,7 @@ import { suggestGoal } from '../templates/recommendations'
 import { publishedSignals } from '../profileSuggestions'
 import { AddDesignsPanel } from './AddDesignsPanel'
 import { ShapeExportPanel } from './ShapeExportPanel'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useAuthConfig } from '@ohb/lib/authConfig'
 import type { FinalOutputPath } from '../finalOutput'
 import { DesignGallery } from './DesignGallery'
@@ -203,6 +203,11 @@ function StepPreviewApproveInner(): React.JSX.Element {
     void runPath('ai-generation')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runAiAfterKey, aiKey])
+
+  // The render panel sits far below the buttons: bring a failure into view when it appears so it is never missed.
+  const errorRef = useCallback((node: HTMLDivElement | null) => {
+    node?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+  }, [])
 
   // A page needs a link that works for other people: the finished video if it is already an https link, else the uploaded copy.
   const pageVideo = landingPageVideo(result?.url, uploadedUrl)
@@ -578,7 +583,38 @@ function StepPreviewApproveInner(): React.JSX.Element {
           <p style={{ ...hintStyle, marginTop: 8, color: C.cyan }}>{generation.progressMessage}</p>
         )}
         {generation?.status === 'error' && generation?.errorMessage && (
-          <p style={{ ...hintStyle, marginTop: 8, color: C.danger }}>{generation.errorMessage}</p>
+          <div
+            ref={errorRef}
+            role="alert"
+            data-testid="render-error"
+            style={{ marginTop: 12, padding: '12px 14px', borderRadius: 10, border: `1px solid ${C.danger}`, background: 'rgba(239,68,68,.10)', display: 'flex', flexDirection: 'column', gap: 8 }}
+          >
+            <strong style={{ color: C.danger, fontSize: 13 }}>{generation.source === 'branded-render' ? "Your video couldn't be rendered" : "Something went wrong"}</strong>
+            <span style={{ color: C.text, fontSize: 13, lineHeight: 1.45, overflowWrap: 'anywhere' }}>{generation.errorMessage}</span>
+            {generation.source === 'branded-render' && (
+              <button
+                type="button"
+                data-testid="render-retry"
+                onClick={handleRender}
+                disabled={generating || extraRunning || shapeExport.status === 'running' || !previewApproved || exportBlocked || rightsGate}
+                style={{ ...secondaryButtonStyle, alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 8 }}
+              >
+                <PlayCircle size={14} />
+                Try again
+              </button>
+            )}
+          </div>
+        )}
+        {generation?.status === 'complete' && result?.type === 'image' && result.metadata?.source === 'branded-render' && result.url && (
+          <div data-testid="finished-animated-image" style={{ marginTop: 12 }}>
+            <h4 style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Your finished animated picture</h4>
+            {/* An animated GIF / WebP is a picture: a <video> cannot play it. It was already saved to your downloads. */}
+            <img src={result.url} alt="Finished animated picture" style={{ maxWidth: '100%', maxHeight: '50vh', borderRadius: 8, border: `1px solid ${C.border}` }} />
+            <p style={{ ...hintStyle, margin: '6px 0 0' }}>Saved to your downloads as {String(result.metadata?.fileName ?? 'personalized.gif')}. No sound.</p>
+            <button type="button" data-testid="finished-animated-image-download" onClick={handleDownload} style={{ ...secondaryButtonStyle, marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <Download size={14} /> Download again
+            </button>
+          </div>
         )}
         {/* REN-036: after a failed or stopped render the same render can be started again (a new renderer call; nothing is replayed) */}
         {isBrandedPath && !generating && generation?.status === 'error' && (

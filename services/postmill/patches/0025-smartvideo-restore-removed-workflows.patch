@@ -1,0 +1,1012 @@
+diff --git a/apps/backend/src/api/routes/comms-settings.controller.ts b/apps/backend/src/api/routes/comms-settings.controller.ts
+--- a/apps/backend/src/api/routes/comms-settings.controller.ts
++++ b/apps/backend/src/api/routes/comms-settings.controller.ts
+@@ -152,6 +152,17 @@
+     return this._configService.test(org.id, identifier);
+   }
+ 
++  // SMARTVIDEO SCALE-TO-ZERO (patch 0025): "Sync now" for Matrix, which has no webhook. Replaces the minutely Matrix poll.
++  @Throttle({ default: { limit: 6, ttl: 60000 } })
++  @Post('/config/:identifier/sync')
++  @RequirePermission('settings', 'update')
++  async syncConfig(
++    @GetOrgFromRequest() org: Organization,
++    @Param('identifier') identifier: string,
++  ) {
++    return this._configService.requestInboundSync(org.id, identifier);
++  }
++
+   @Delete('/config/:identifier')
+   @RequirePermission('settings', 'update')
+   async deleteConfig(
+diff --git a/apps/backend/src/api/routes/smartvideo-refresh-routes.spec.ts b/apps/backend/src/api/routes/smartvideo-refresh-routes.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/backend/src/api/routes/smartvideo-refresh-routes.spec.ts
+@@ -0,0 +1,51 @@
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++import 'reflect-metadata';
++
++// SMARTVIDEO SCALE-TO-ZERO (patch 0025): the two user actions that replace the minutely comments and Matrix crons.
++const requestCommentsRefreshOnOpen = vi.fn();
++vi.mock('@postmill-ai/nestjs-libraries/smartvideo/comments-refresh', () => ({
++  requestCommentsRefreshOnOpen: (...a: unknown[]) => requestCommentsRefreshOnOpen(...a),
++}));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/social-comments/social.comments.service', () => ({
++  SocialCommentsService: class {},
++}));
++
++import { SocialCommentsController } from './social-comments.controller';
++import { CommsSettingsController } from './comms-settings.controller';
++import { REQUIRE_PERMISSION_KEY } from '@postmill-ai/backend/services/auth/rbac/require-permission.decorator';
++
++const org = { id: 'org-1' } as any;
++const user = { id: 'user-1', isSuperAdmin: false } as any;
++
++describe('comments inbox refresh-on-open', () => {
++  const service: any = { parseInboxFilters: vi.fn().mockReturnValue({}), getInbox: vi.fn().mockResolvedValue({ comments: [] }) };
++  beforeEach(() => { requestCommentsRefreshOnOpen.mockReset().mockResolvedValue('sent'); });
++
++  it('asks for a refresh of the caller\'s organization when the first page is opened, and still returns the inbox', async () => {
++    const controller = new SocialCommentsController(service);
++    expect(await controller.getInbox(org, user, {} as any)).toEqual({ comments: [] });
++    expect(requestCommentsRefreshOnOpen).toHaveBeenCalledWith('org-1');
++  });
++
++  it('does not refresh when paging (a cursor is present)', async () => {
++    const controller = new SocialCommentsController(service);
++    await controller.getInbox(org, user, { cursor: 'abc' } as any);
++    expect(requestCommentsRefreshOnOpen).not.toHaveBeenCalled();
++  });
++
++  it('a failing refresh can never fail the inbox request', async () => {
++    requestCommentsRefreshOnOpen.mockRejectedValue(new Error('boom'));
++    const controller = new SocialCommentsController(service);
++    await expect(controller.getInbox(org, user, {} as any)).resolves.toEqual({ comments: [] });
++  });
++});
++
++describe('POST /settings/comms/config/:identifier/sync', () => {
++  it('requires settings:update and delegates with the caller\'s organization only', async () => {
++    expect(Reflect.getMetadata(REQUIRE_PERMISSION_KEY, CommsSettingsController.prototype.syncConfig)).toEqual({ resource: 'settings', action: 'update' });
++    const configService: any = { requestInboundSync: vi.fn().mockResolvedValue({ requested: true }) };
++    const controller = new CommsSettingsController(configService, {} as any, {} as any, {} as any);
++    expect(await controller.syncConfig(org, 'matrix')).toEqual({ requested: true });
++    expect(configService.requestInboundSync).toHaveBeenCalledWith('org-1', 'matrix');
++  });
++});
+diff --git a/apps/backend/src/api/routes/social-comments.controller.ts b/apps/backend/src/api/routes/social-comments.controller.ts
+--- a/apps/backend/src/api/routes/social-comments.controller.ts
++++ b/apps/backend/src/api/routes/social-comments.controller.ts
+@@ -20,6 +20,7 @@
+ import { RequirePermission } from '@postmill-ai/backend/services/auth/rbac/require-permission.decorator';
+ import { ApiOperation } from '@nestjs/swagger';
+ import { NotEnoughScopesFilter } from '@postmill-ai/nestjs-libraries/integrations/integration.missing.scopes';
++import { requestCommentsRefreshOnOpen } from '@postmill-ai/nestjs-libraries/smartvideo/comments-refresh';
+ 
+ @Controller('/posts')
+ @UseFilters(new NotEnoughScopesFilter())
+@@ -34,6 +35,8 @@
+     @Query() query: GetInboxDto,
+   ) {
+     const filters = this._socialCommentsService.parseInboxFilters(query);
++    // SMARTVIDEO SCALE-TO-ZERO (patch 0025): refresh-on-open replaces the minutely comments cron (first page only, throttled, never fails the request).
++    if (!query.cursor) void requestCommentsRefreshOnOpen(org.id);
+     return this._socialCommentsService.getInbox(org.id, user.id, filters, !!user.isSuperAdmin);
+   }
+ 
+diff --git a/apps/backend/src/inngest/functions/comments-collection.ts b/apps/backend/src/inngest/functions/comments-collection.ts
+--- a/apps/backend/src/inngest/functions/comments-collection.ts
++++ b/apps/backend/src/inngest/functions/comments-collection.ts
+@@ -1,5 +1,5 @@
+ import { inngest } from '@postmill-ai/nestjs-libraries/inngest/inngest.client';
+-import { commentsSyncOrgEvent } from '@postmill-ai/nestjs-libraries/inngest/inngest.types';
++import { commentsSweepEvent, commentsSyncOrgEvent } from '@postmill-ai/nestjs-libraries/inngest/inngest.types';
+ import { CommentsActivity } from '@postmill-ai/nestjs-libraries/inngest/activities/comments.activity';
+ import { InngestRunService } from '@postmill-ai/nestjs-libraries/inngest/inngest-run.service';
+ import { trackRun } from './track-run';
+@@ -9,10 +9,32 @@
+ // blocks the rest of the sweep (separate invocations), parallelism is bounded by that
+ // cap, and — crucially — each per-org operation keeps its own memoized step.run, so a
+ // retry/resume never re-fires the non-idempotent webhook/notification a second time.
++// SMARTVIDEO SCALE-TO-ZERO (patch 0025): with SMARTVIDEO_SCALE_TO_ZERO=1 this is not a minutely cron (that would wake a sleeping host
++// 1,440 times a day). A `comments/sweep` event for ONE organization (sent when a member opens the comments inbox, at most once every
++// ten minutes per organization and process, see smartvideo/comments-refresh.ts) fans out the same `comments/sync-org` event upstream's
++// cron sends, for that organization only. The per-organization sync (`comments-sync-org`) is untouched. Unset, it is upstream's cron.
++const createSleepyCommentsCollection = (commentsActivity: CommentsActivity, runRepo: InngestRunService) =>
++  inngest.createFunction(
++    {
++      id: 'comments-collection',
++      concurrency: 1,
++      triggers: [commentsSweepEvent],
++    },
++    async ({ step, event }) => {
++      const daysBack = await commentsActivity.getDaysBack();
++      const organizationId = event.data.organizationId;
++      await trackRun(step, runRepo, 'comments-collection', async () => {
++        if (!organizationId) return;
++        await step.sendEvent('fan-out-org-sync', [{ name: 'comments/sync-org' as const, data: { organizationId, daysBack } }]);
++      });
++    }
++  );
++
+ export const createCommentsCollection = (
+   commentsActivity: CommentsActivity,
+   runRepo: InngestRunService
+ ) => {
++  if (process.env.SMARTVIDEO_SCALE_TO_ZERO === '1') return createSleepyCommentsCollection(commentsActivity, runRepo);
+   const intervalMinutes = commentsActivity.getSweepIntervalMinutes();
+   return inngest.createFunction(
+     {
+diff --git a/apps/backend/src/inngest/functions/comms-matrix-sync.ts b/apps/backend/src/inngest/functions/comms-matrix-sync.ts
+--- a/apps/backend/src/inngest/functions/comms-matrix-sync.ts
++++ b/apps/backend/src/inngest/functions/comms-matrix-sync.ts
+@@ -1,17 +1,46 @@
+ import { createHash } from 'node:crypto';
+ import { inngest } from '@postmill-ai/nestjs-libraries/inngest/inngest.client';
+-import { commsMatrixSyncOneEvent } from '@postmill-ai/nestjs-libraries/inngest/inngest.types';
++import { commsMatrixSweepEvent, commsMatrixSyncOneEvent } from '@postmill-ai/nestjs-libraries/inngest/inngest.types';
+ import { CommsInboundService } from '@postmill-ai/nestjs-libraries/comms/comms-inbound.service';
+ 
+ // Matrix has no webhooks — a minutely cron fans out one sync per enabled
+ // matrix comms config (comments-collection pattern: no event ids on the
+ // fan-out, the cron's concurrency:1 is the throttle; a slow homeserver never
+ // blocks the sweep).
+-export const createCommsMatrixSync = (commsInboundService: CommsInboundService) =>
++// SMARTVIDEO SCALE-TO-ZERO (patch 0025): with SMARTVIDEO_SCALE_TO_ZERO=1 this is not a minutely cron. A `comms/matrix.sweep` event for ONE
++// organization (sent by the "Sync now" action in Settings, Chat, Matrix; rate limited, see CommsConfigService.requestInboundSync) fans out
++// the same `comms/matrix.sync-one` events for that organization's enabled Matrix configs only. Unset, it is upstream's cron.
++const createSleepyCommsMatrixSync = (commsInboundService: CommsInboundService) =>
+   inngest.createFunction(
+     {
+       id: 'comms-matrix-sync',
+       concurrency: 1,
++      triggers: [commsMatrixSweepEvent],
++    },
++    async ({ step, event }) => {
++      const organizationId = event.data.organizationId;
++      const configs = await step.run('list-matrix-configs', async () => {
++        const rows = await commsInboundService.listPollConfigs('matrix');
++        return rows
++          .filter((row) => row.organizationId === organizationId)
++          .map((row) => ({ configId: row.id, organizationId: row.organizationId }));
++      });
++      if (configs.length > 0) {
++        await step.sendEvent(
++          'fan-out-matrix-sync',
++          configs.map((config) => ({ name: 'comms/matrix.sync-one' as const, data: config }))
++        );
++      }
++    }
++  );
++
++export const createCommsMatrixSync = (commsInboundService: CommsInboundService) =>
++  process.env.SMARTVIDEO_SCALE_TO_ZERO === '1'
++    ? createSleepyCommsMatrixSync(commsInboundService)
++    : inngest.createFunction(
++    {
++      id: 'comms-matrix-sync',
++      concurrency: 1,
+       triggers: [{ cron: 'TZ=UTC * * * * *' }],
+     },
+     async ({ step }) => {
+diff --git a/apps/backend/src/inngest/functions/scale-to-zero.spec.ts b/apps/backend/src/inngest/functions/scale-to-zero.spec.ts
+--- a/apps/backend/src/inngest/functions/scale-to-zero.spec.ts
++++ b/apps/backend/src/inngest/functions/scale-to-zero.spec.ts
+@@ -13,6 +13,8 @@
+ import { inngest } from '@postmill-ai/nestjs-libraries/inngest/inngest.client';
+ import { createFunctions } from './index';
+ import { createMediaJobsPoll } from './media-jobs-poll';
++import { createCommentsCollection } from './comments-collection';
++import { createCommsMatrixSync } from './comms-matrix-sync';
+ import { createMockStep } from '../test/step.mock';
+ 
+ // Any property is a callable stub, so every creator in index.ts can be constructed without a database.
+@@ -23,7 +25,8 @@
+ const activities: any = new Proxy({}, { get: () => anything });
+ const ids = () => createFunctions(activities).map((fn: any) => fn.opts.id);
+ 
+-const SLEEPY_ONLY_REMOVED = [
++// Patch 0005 removed these seven under SMARTVIDEO_SCALE_TO_ZERO=1; patch 0025 restores all of them (plus payments-renewal-reminders, see the gate).
++const RESTORED_BY_0025 = [
+   'comments-collection', 'comms-matrix-sync', 'analytics-collection', 'digest-email-daily', 'digest-email-weekly', 'agent-digest', 'payments-expire-canceled',
+ ];
+ 
+@@ -32,20 +35,22 @@
+ 
+   it('registers upstream\'s full schedule (minus the publish gate) when the variable is unset', () => {
+     const got = ids();
+-    for (const id of [...SLEEPY_ONLY_REMOVED, 'media-jobs-poll', 'retention-purge', 'campaign-tag-purge']) expect(got).toContain(id);
++    for (const id of [...RESTORED_BY_0025, 'media-jobs-poll', 'retention-purge', 'campaign-tag-purge']) expect(got).toContain(id);
+     expect(got.some((id: string) => id.startsWith('post-publish-'))).toBe(false); // patch 0001 still applies
+-    expect(got).not.toContain('payments-renewal-reminders'); // v2.0.0's new daily billing cron is blocked by 0001, with or without the variable
++    expect(got).toContain('payments-renewal-reminders'); // v2.0.0's daily billing cron: allow-listed by patch 0025 (billing, not publishing)
+     expect(got).not.toContain('post-import-published');
+   });
+ 
+-  it('drops the jobs that would only wake a sleeping host, and keeps the work-driven and daily-purge jobs', () => {
++  it('registers every restored job under scale-to-zero, plus the work-driven and daily-purge jobs (patch 0025)', () => {
+     process.env.SMARTVIDEO_SCALE_TO_ZERO = '1';
+     const got = ids();
+-    for (const id of SLEEPY_ONLY_REMOVED) expect(got).not.toContain(id);
++    for (const id of RESTORED_BY_0025) expect(got).toContain(id);
++    expect(got).toContain('payments-renewal-reminders');
+     for (const id of ['media-jobs-poll', 'media-jobs-poll-job', 'media-render', 'retention-purge', 'campaign-tag-purge', 'org-portability-expiry', 'send-email']) expect(got).toContain(id);
+     expect(got.some((id: string) => id.startsWith('post-publish-'))).toBe(false);
+-    expect(got).not.toContain('payments-renewal-reminders');
+     expect(got).not.toContain('post-import-published');
++    expect(got).not.toContain('autopost-process');
++    expect(got).not.toContain('missing-post-finder');
+   });
+ 
+   it('leaves no cron that fires more than once a day', () => {
+@@ -64,17 +69,87 @@
+ describe('what still runs on a timer in scale-to-zero mode', () => {
+   afterEach(() => { delete process.env.SMARTVIDEO_SCALE_TO_ZERO; });
+ 
+-  it('is exactly the three daily purge crons (no event-less minutely or hourly timer remains)', () => {
++  it('is exactly upstream\'s own daily and weekly crons (at most one wake a day); no minutely or hourly timer remains', () => {
+     process.env.SMARTVIDEO_SCALE_TO_ZERO = '1';
+     const crons = (createFunctions(activities) as any[])
+       .flatMap((fn) => (fn.opts.triggers ?? []).filter((t: any) => t.cron).map((t: any) => `${fn.opts.id}: ${t.cron}`))
+       .sort();
+     expect(crons).toEqual([
++      'agent-digest: TZ=America/New_York 0 7 * * 1',
++      'analytics-collection: TZ=UTC 0 2 * * *',
+       'campaign-tag-purge: TZ=UTC 0 3 * * *',
++      'digest-email-daily: TZ=America/New_York 0 9 * * *',
++      'digest-email-weekly: TZ=America/New_York 0 9 * * 1',
+       'org-portability-expiry: 45 3 * * *',
++      'payments-expire-canceled: TZ=UTC 15 3 * * *',
++      'payments-renewal-reminders: TZ=UTC 45 3 * * *',
+       'retention-purge: TZ=UTC 30 3 * * *',
+     ]);
+   });
++
++  it('turns the two minutely crons into event-triggered functions (user actions), with no cron', () => {
++    process.env.SMARTVIDEO_SCALE_TO_ZERO = '1';
++    const all = createFunctions(activities) as any[];
++    const byId = (id: string) => all.find((fn) => fn.opts.id === id);
++    expect(byId('comments-collection').opts.triggers.map((t: any) => t.event ?? t.cron ?? t.name)).toEqual(['comments/sweep']);
++    expect(byId('comms-matrix-sync').opts.triggers.map((t: any) => t.event ?? t.cron ?? t.name)).toEqual(['comms/matrix.sweep']);
++    expect(byId('comments-collection').opts.triggers[0].cron).toBeUndefined();
++    expect(byId('comms-matrix-sync').opts.triggers[0].cron).toBeUndefined();
++  });
++
++  it('is upstream\'s minutely cron for both when the variable is unset', () => {
++    delete process.env.SMARTVIDEO_SCALE_TO_ZERO;
++    const all = createFunctions(activities) as any[];
++    expect(all.find((fn) => fn.opts.id === 'comments-collection').opts.triggers).toEqual([{ cron: 'TZ=UTC * * * * *' }]);
++    expect(all.find((fn) => fn.opts.id === 'comms-matrix-sync').opts.triggers).toEqual([{ cron: 'TZ=UTC * * * * *' }]);
++  });
++});
++
++describe('the two sweep functions only fan out for the organization that asked', () => {
++  beforeEach(() => { process.env.SMARTVIDEO_SCALE_TO_ZERO = '1'; });
++  afterEach(() => { delete process.env.SMARTVIDEO_SCALE_TO_ZERO; });
++  const runRepo: any = { recordStart: vi.fn().mockResolvedValue('t'), recordComplete: vi.fn(), recordFailed: vi.fn() };
++
++  it('comments/sweep sends one comments/sync-org event for that organization and never lists other organizations', async () => {
++    const activity: any = { getDaysBack: vi.fn().mockResolvedValue(7), getAllOrganizationIds: vi.fn(), getSweepIntervalMinutes: vi.fn().mockReturnValue(5) };
++    const fn: any = createCommentsCollection(activity, runRepo);
++    const step: any = createMockStep();
++    step.sendEvent = vi.fn();
++    await fn.handler({ step, event: { data: { organizationId: 'org-a' } } });
++    expect(step.sendEvent).toHaveBeenCalledTimes(1);
++    expect(step.sendEvent.mock.calls[0][1]).toEqual([{ name: 'comments/sync-org', data: { organizationId: 'org-a', daysBack: 7 } }]);
++    expect(activity.getAllOrganizationIds).not.toHaveBeenCalled();
++  });
++
++  it('comments/sweep without an organization sends nothing', async () => {
++    const activity: any = { getDaysBack: vi.fn().mockResolvedValue(7), getAllOrganizationIds: vi.fn() };
++    const fn: any = createCommentsCollection(activity, runRepo);
++    const step: any = createMockStep();
++    step.sendEvent = vi.fn();
++    await fn.handler({ step, event: { data: {} } });
++    expect(step.sendEvent).not.toHaveBeenCalled();
++  });
++
++  it('comms/matrix.sweep fans out only to the asking organization\'s Matrix configs', async () => {
++    const svc: any = { listPollConfigs: vi.fn().mockResolvedValue([{ id: 'c1', organizationId: 'org-a' }, { id: 'c2', organizationId: 'org-b' }, { id: 'c3', organizationId: 'org-a' }]) };
++    const fn: any = createCommsMatrixSync(svc);
++    const step: any = createMockStep();
++    step.sendEvent = vi.fn();
++    await fn.handler({ step, event: { data: { organizationId: 'org-a' } } });
++    expect(step.sendEvent.mock.calls[0][1]).toEqual([
++      { name: 'comms/matrix.sync-one', data: { configId: 'c1', organizationId: 'org-a' } },
++      { name: 'comms/matrix.sync-one', data: { configId: 'c3', organizationId: 'org-a' } },
++    ]);
++  });
++
++  it('comms/matrix.sweep for an organization with no Matrix config sends nothing', async () => {
++    const svc: any = { listPollConfigs: vi.fn().mockResolvedValue([{ id: 'c2', organizationId: 'org-b' }]) };
++    const fn: any = createCommsMatrixSync(svc);
++    const step: any = createMockStep();
++    step.sendEvent = vi.fn();
++    await fn.handler({ step, event: { data: { organizationId: 'org-a' } } });
++    expect(step.sendEvent).not.toHaveBeenCalled();
++  });
+ });
+ 
+ describe('media-jobs-poll in scale-to-zero mode', () => {
+diff --git a/apps/backend/src/inngest/functions/smartvideo-function-gate.spec.ts b/apps/backend/src/inngest/functions/smartvideo-function-gate.spec.ts
+--- a/apps/backend/src/inngest/functions/smartvideo-function-gate.spec.ts
++++ b/apps/backend/src/inngest/functions/smartvideo-function-gate.spec.ts
+@@ -39,10 +39,10 @@
+     }
+   });
+ 
+-  it('never registers a publisher, scheduler, autopost, import or payment-reminder workflow', () => {
++  it('never registers a publisher, scheduler, autopost or import workflow (payments-renewal-reminders is billing, allowed since patch 0025)', () => {
+     const got = registeredIds();
+     expect(got.filter((id) => /^post-publish-/.test(id))).toEqual([]);
+-    for (const id of ['autopost-process', 'missing-post-finder', 'post-import-published', 'payments-renewal-reminders']) expect(got).not.toContain(id);
++    for (const id of ['autopost-process', 'missing-post-finder', 'post-import-published']) expect(got).not.toContain(id);
+     // Belt and braces: nothing whose id says publish, schedule, autopost, repeat or import.
+     expect(got.filter((id) => /publish|schedul|autopost|repeat|import-pub/i.test(id))).toEqual([]);
+   });
+@@ -50,12 +50,22 @@
+   it('upstream still builds the blocked workflows (the gate is what removes them, not their absence)', () => {
+     const all = everyId();
+     expect(all.some((id) => id.startsWith('post-publish-'))).toBe(true);
+-    for (const id of ['autopost-process', 'missing-post-finder', 'post-import-published', 'payments-renewal-reminders']) expect(all).toContain(id);
++    for (const id of ['autopost-process', 'missing-post-finder', 'post-import-published']) expect(all).toContain(id);
++  });
++
++  it('allow-lists the v2.0.0 billing cron payments-renewal-reminders (patch 0025) and still fails an id nobody reviewed', () => {
++    expect(SMARTVIDEO_ALLOWED_FUNCTION_IDS.has('payments-renewal-reminders')).toBe(true);
++    expect(isSmartvideoBlocked('payments-renewal-reminders')).toBe(false);
++    expect(registeredIds()).toContain('payments-renewal-reminders');
++    expect(SMARTVIDEO_ALLOWED_FUNCTION_IDS.has('post-publish-new-thing')).toBe(false);
++    expect(isSmartvideoBlocked('post-publish-new-thing')).toBe(true);
++    expect(SMARTVIDEO_ALLOWED_FUNCTION_IDS.has('some-unreviewed-id')).toBe(false);
++    expect(isSmartvideoBlocked('some-unreviewed-id')).toBe(false); // on neither list: the "knows every function id" test above is what fails for such an id
+   });
+ 
+   it('keeps the allow-list and the blocked patterns disjoint', () => {
+     for (const id of SMARTVIDEO_ALLOWED_FUNCTION_IDS) expect(isSmartvideoBlocked(id), id).toBe(false);
+-    expect(SMARTVIDEO_BLOCKED_FUNCTION_IDS.length).toBeGreaterThanOrEqual(5);
++    expect(SMARTVIDEO_BLOCKED_FUNCTION_IDS.map((re) => re.source)).toEqual(['^post-publish-', '^autopost-process$', '^missing-post-finder$', '^post-import-published$']);
+   });
+ 
+   it('every allow-listed id is actually built (a stale entry means the list drifted from upstream)', () => {
+diff --git a/apps/backend/src/inngest/functions/smartvideo-function-gate.ts b/apps/backend/src/inngest/functions/smartvideo-function-gate.ts
+--- a/apps/backend/src/inngest/functions/smartvideo-function-gate.ts
++++ b/apps/backend/src/inngest/functions/smartvideo-function-gate.ts
+@@ -14,7 +14,8 @@
+   /^autopost-process$/, // RSS / autopost
+   /^missing-post-finder$/, // hourly finder that re-dispatches due posts
+   /^post-import-published$/, // v2.0.0: imports a connected account's last 30 days of posts on connect
+-  /^payments-renewal-reminders$/, // v2.0.0: daily billing reminder cron (billing is off; the cron would still wake the host)
++  // payments-renewal-reminders was blocked here until patch 0025: it is v2.0.0's daily billing cron, not social publishing, so under the
++  // owner's rule (everything upstream has comes back except social publishing and import) it is allow-listed below.
+ ];
+ 
+ /** Reviewed against upstream v2.0.0. None of these publishes to a social network. */
+@@ -43,6 +44,7 @@
+   'org-portability-export',
+   'org-portability-import',
+   'payments-expire-canceled',
++  'payments-renewal-reminders',
+   'refresh-token',
+   'retention-purge',
+   'send-email',
+@@ -57,21 +59,13 @@
+ 
+ export const isSmartvideoBlocked = (id: string): boolean => SMARTVIDEO_BLOCKED_FUNCTION_IDS.some((re) => re.test(id));
+ 
+-// SMARTVIDEO SCALE-TO-ZERO (carried patch 0005). The service runs on a host that bills by the second and sleeps when nobody is
+-// using it, and every scheduled Inngest tick is an HTTP call that wakes it. With SMARTVIDEO_SCALE_TO_ZERO=1 the jobs below are not
+-// registered: each one serves a feature this deployment does not run (no direct social providers, no Matrix, no billing, no mail
+-// provider), so they would only wake the service to do nothing. What stays: the daily purges and the demand-driven jobs
+-// (media-jobs-poll becomes event-driven, see media-jobs-poll.ts). Unset the variable to get upstream's full schedule back.
+-// (payments-renewal-reminders, v2.0.0's new daily billing cron, is blocked unconditionally by the publish gate above.)
+-export const SMARTVIDEO_SLEEPY_BLOCKED_FUNCTION_IDS: ReadonlySet<string> = new Set<string>([
+-  'comments-collection', // polls social networks for comments, minutely
+-  'comms-matrix-sync', // polls Matrix homeservers, minutely
+-  'analytics-collection', // pulls channel analytics from connected social providers, daily
+-  'digest-email-daily', // needs a configured mail provider
+-  'digest-email-weekly',
+-  'agent-digest', // weekly AI digest, already off unless AGENT_DIGEST_ENABLED
+-  'payments-expire-canceled', // subscription teardown; no payment provider is configured
+-]);
++// SMARTVIDEO SCALE-TO-ZERO (carried patches 0005 and 0025). The service runs on a host that bills by the second and sleeps when nobody is
++// using it, and every scheduled Inngest tick is an HTTP call that wakes it. Patch 0005 removed seven jobs; patch 0025 restores all of them:
++// the daily and weekly ones with upstream's own schedule (at most one wake a day, asserted by scale-to-zero.spec.ts), and the two minutely
++// ones (comments-collection, comms-matrix-sync) as event-triggered functions that a user action sends (see comments-collection.ts and
++// comms-matrix-sync.ts). So nothing is blocked by the scale-to-zero switch any more; the set is kept (empty) so that a future job that
++// must be withheld has one place to go, and the spec asserts it stays empty only because the owner decided so.
++export const SMARTVIDEO_SLEEPY_BLOCKED_FUNCTION_IDS: ReadonlySet<string> = new Set<string>([]);
+ 
+ export const smartvideoScaleToZero = (): boolean => process.env.SMARTVIDEO_SCALE_TO_ZERO === '1';
+ 
+diff --git a/apps/frontend/src/components/settings/comms/comms.tab.matrix-sync.spec.tsx b/apps/frontend/src/components/settings/comms/comms.tab.matrix-sync.spec.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/settings/comms/comms.tab.matrix-sync.spec.tsx
+@@ -0,0 +1,77 @@
++import { render, screen, fireEvent, waitFor } from '@testing-library/react';
++import { beforeEach } from 'vitest';
++import { SWRConfig } from 'swr';
++import { commsConfigFixture } from './comms.test-fixture';
++
++// SMARTVIDEO SCALE-TO-ZERO (patch 0025): the Matrix "Sync now" action that replaces the minutely Matrix poll.
++const mockFetchFn = vi.fn();
++const mockToasterShow = vi.fn();
++const mockT = vi.fn((_k: string, fallback?: string, vars?: Record<string, string>) => (fallback ?? _k).replace(/\{\{(\w+)\}\}/g, (m, k) => vars?.[k] ?? m));
++const mockOpenModal = vi.fn();
++const mockHasPermission = vi.fn(() => true);
++
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => mockFetchFn }));
++vi.mock('@postmill-ai/react/toaster/toaster', () => ({ useToaster: () => ({ show: mockToasterShow }) }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({ useT: () => mockT }));
++vi.mock('@postmill-ai/frontend/components/layout/new-modal', () => ({
++  useModals: () => ({ openModal: mockOpenModal }),
++  useDecisionModal: () => ({ open: vi.fn().mockResolvedValue(true) }),
++}));
++vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({ usePermissions: () => ({ hasPermission: mockHasPermission }) }));
++
++const withMatrix = (enabled: boolean) => ({
++  ...commsConfigFixture,
++  providers: [
++    ...commsConfigFixture.providers,
++    { identifier: 'matrix', name: 'Matrix', enabled, isConfigured: true, credentialFields: [], credentialsSet: {}, capabilities: { pollInbound: true }, platformConfigured: false },
++  ],
++});
++
++const wrapper = ({ children }: { children: React.ReactNode }) => (
++  <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>{children}</SWRConfig>
++);
++
++const setup = (enabled: boolean, syncResponse: unknown = { requested: true }, ok = true) => {
++  mockFetchFn.mockImplementation((url: unknown, init?: { method?: string }) => {
++    if (url === '/settings/comms/config' && !init) return Promise.resolve({ ok: true, json: async () => withMatrix(enabled) });
++    return Promise.resolve({ ok, json: async () => syncResponse });
++  });
++};
++
++beforeEach(() => { vi.clearAllMocks(); mockHasPermission.mockReturnValue(true); });
++
++describe('Matrix Sync now', () => {
++  it('posts to the Matrix sync route without opening the row modal, and says it started', async () => {
++    setup(true);
++    const { CommsTab } = await import('./comms.tab');
++    render(<CommsTab />, { wrapper });
++    await screen.findByText('Matrix');
++    fireEvent.click(screen.getByRole('button', { name: 'Sync now' }));
++    await waitFor(() => expect(mockToasterShow).toHaveBeenCalledWith('Matrix sync started', 'success'));
++    expect(mockFetchFn).toHaveBeenCalledWith('/settings/comms/config/matrix/sync', { method: 'POST', body: '{}' });
++    expect(mockOpenModal).not.toHaveBeenCalled();
++  });
++
++  it('reports the cooldown and refusals as warnings', async () => {
++    setup(true, { requested: false, reason: 'cooldown', retryAfterSeconds: 30 });
++    const { CommsTab } = await import('./comms.tab');
++    render(<CommsTab />, { wrapper });
++    await screen.findByText('Matrix');
++    fireEvent.click(screen.getByRole('button', { name: 'Sync now' }));
++    await waitFor(() => expect(mockToasterShow).toHaveBeenCalledWith('Matrix was synced a moment ago. Try again in 30 seconds.', 'warning'));
++  });
++
++  it('is hidden for a disabled Matrix config and for members who cannot update settings', async () => {
++    setup(false);
++    const { CommsTab } = await import('./comms.tab');
++    const first = render(<CommsTab />, { wrapper });
++    await screen.findByText('Matrix');
++    expect(screen.queryByRole('button', { name: 'Sync now' })).toBeNull();
++    first.unmount();
++    setup(true);
++    mockHasPermission.mockReturnValue(false);
++    render(<CommsTab />, { wrapper });
++    await screen.findByText('Matrix');
++    expect(screen.queryByRole('button', { name: 'Sync now' })).toBeNull();
++  });
++});
+diff --git a/apps/frontend/src/components/settings/comms/comms.tab.tsx b/apps/frontend/src/components/settings/comms/comms.tab.tsx
+--- a/apps/frontend/src/components/settings/comms/comms.tab.tsx
++++ b/apps/frontend/src/components/settings/comms/comms.tab.tsx
+@@ -2,6 +2,7 @@
+ 
+ import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import { useToaster } from '@postmill-ai/react/toaster/toaster';
++import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
+ import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
+ import { useModals } from '@postmill-ai/frontend/components/layout/new-modal';
+ import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
+@@ -127,7 +128,28 @@
+   const { data, isLoading, error, mutate } = useCommsConfig();
+   const modals = useModals();
+   const toaster = useToaster();
++  const fetch = useFetch();
+   const permissions = usePermissions();
++  // SMARTVIDEO SCALE-TO-ZERO (patch 0025): Matrix has no webhook and its minutely poll is not scheduled, so the member asks for a poll.
++  const [syncingMatrix, setSyncingMatrix] = useState(false);
++  const syncMatrixNow = useCallback(async () => {
++    setSyncingMatrix(true);
++    try {
++      const res = await fetch('/settings/comms/config/matrix/sync', { method: 'POST', body: JSON.stringify({}) });
++      const json = await res.json().catch(() => ({}));
++      if (!res.ok) {
++        toaster.show(json.message || t('comms_sync_failed', 'Could not start the Matrix sync'), 'warning');
++      } else if (json.requested) {
++        toaster.show(t('comms_sync_started', 'Matrix sync started'), 'success');
++      } else if (json.reason === 'cooldown') {
++        toaster.show(t('comms_sync_cooldown', 'Matrix was synced a moment ago. Try again in {{seconds}} seconds.', { seconds: json.retryAfterSeconds ?? 30 }), 'warning');
++      } else {
++        toaster.show(t('comms_sync_unavailable', 'Background jobs are not available, so Matrix cannot be synced now'), 'warning');
++      }
++    } finally {
++      setSyncingMatrix(false);
++    }
++  }, [fetch, t, toaster]);
+   // Mutating comms config/links is gated by @RequirePermission('settings','update')
+   // on the backend; hide the trigger for members who lack it (UI gating only).
+   const canManage = permissions.hasPermission('settings', 'update');
+@@ -351,6 +373,19 @@
+                 {t('comms_webhook_pending', 'Webhook not registered')}
+               </span>
+             )}
++            {item.identifier === 'matrix' && provider?.enabled && canManage && (
++              <button
++                type="button"
++                disabled={syncingMatrix}
++                onClick={(e) => {
++                  e.stopPropagation();
++                  void syncMatrixNow();
++                }}
++                className="text-[11px] rounded-[4px] px-[6px] py-px bg-btnPrimary text-white hover:opacity-90 disabled:opacity-50"
++              >
++                {syncingMatrix ? t('comment_inbox.syncing', 'Syncing...') : t('comment_inbox.sync_now', 'Sync now')}
++              </button>
++            )}
+             {linked.length > 0 && (
+               <span className="text-[11px] text-newTableText">
+                 · {t('comms_linked_members', 'Linked: {{names}}', { names: linked.join(', ') })}
+diff --git a/libraries/nestjs-libraries/src/comms/comms-config.service.ts b/libraries/nestjs-libraries/src/comms/comms-config.service.ts
+--- a/libraries/nestjs-libraries/src/comms/comms-config.service.ts
++++ b/libraries/nestjs-libraries/src/comms/comms-config.service.ts
+@@ -5,6 +5,7 @@
+ import { ProviderResolutionService } from '@postmill-ai/nestjs-libraries/providers/provider-resolution.service';
+ import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
+ import { OrgProviderConfigService } from '@postmill-ai/nestjs-libraries/database/prisma/provider-configs/org-provider-config.service';
++import { inngest, isInngestEnabled } from '@postmill-ai/nestjs-libraries/inngest/inngest.client';
+ import { ioRedis } from '@postmill-ai/nestjs-libraries/redis/redis.service';
+ import { safeFetch } from '@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch';
+ import { CommsConfigRepository } from './comms-config.repository';
+@@ -706,6 +707,32 @@
+     return `${base}/settings/comms/oauth/slack/callback`;
+   }
+ 
++  // SMARTVIDEO SCALE-TO-ZERO (patch 0025): user-initiated Matrix poll. Matrix has no webhook; upstream polls it with a minutely cron, which is
++  // not registered when SMARTVIDEO_SCALE_TO_ZERO=1. This sends ONE event for the caller's organization (a 30 second cooldown per
++  // organization). It only reads messages from the homeserver the organization configured; the replies follow the same comms gate as ever.
++  async requestInboundSync(orgId: string, identifier: string) {
++    if (identifier !== 'matrix') {
++      throw new BadRequestException('Only Matrix is polled; other chat apps deliver messages to their webhook.');
++    }
++    const config = await this._repository.getByIdentifier(orgId, identifier);
++    if (!config || !config.enabled) {
++      throw new BadRequestException('Matrix is not configured or not enabled');
++    }
++    if (!isInngestEnabled()) {
++      return { requested: false, reason: 'background_jobs_disabled' as const };
++    }
++    const fresh = await ioRedis.set(`comms:inbound-sync:${orgId}:${identifier}`, '1', 'EX', 30, 'NX');
++    if (!fresh) {
++      return { requested: false, reason: 'cooldown' as const, retryAfterSeconds: 30 };
++    }
++    await inngest.send(
++      process.env.SMARTVIDEO_SCALE_TO_ZERO === '1'
++        ? { name: 'comms/matrix.sweep' as const, data: { organizationId: orgId } }
++        : { name: 'comms/matrix.sync-one' as const, data: { configId: config.id, organizationId: orgId } }
++    );
++    return { requested: true as const };
++  }
++
+   async test(orgId: string, identifier: string) {
+     const config = await this._repository.getByIdentifier(orgId, identifier);
+     if (!config) {
+diff --git a/libraries/nestjs-libraries/src/comms/comms-matrix-sync-request.spec.ts b/libraries/nestjs-libraries/src/comms/comms-matrix-sync-request.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/comms/comms-matrix-sync-request.spec.ts
+@@ -0,0 +1,59 @@
++import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
++import { BadRequestException } from '@nestjs/common';
++
++const send = vi.fn();
++let enabled = true;
++const redisSet = vi.fn();
++vi.mock('@postmill-ai/nestjs-libraries/inngest/inngest.client', () => ({
++  inngest: { send: (...a: unknown[]) => send(...a) },
++  isInngestEnabled: () => enabled,
++}));
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({ ioRedis: { set: (...a: unknown[]) => redisSet(...a) } }));
++
++import { CommsConfigService } from './comms-config.service';
++
++const build = (config: unknown) => {
++  const svc: any = Object.create(CommsConfigService.prototype);
++  svc._repository = { getByIdentifier: vi.fn().mockResolvedValue(config) };
++  return svc as CommsConfigService;
++};
++
++describe('CommsConfigService.requestInboundSync (patch 0025)', () => {
++  beforeEach(() => { send.mockReset(); redisSet.mockReset(); redisSet.mockResolvedValue('OK'); enabled = true; process.env.SMARTVIDEO_SCALE_TO_ZERO = '1'; });
++  afterEach(() => { delete process.env.SMARTVIDEO_SCALE_TO_ZERO; });
++
++  it('sends one comms/matrix.sweep event for the caller\'s organization only', async () => {
++    const out = await build({ id: 'c1', enabled: true }).requestInboundSync('org-a', 'matrix');
++    expect(out).toEqual({ requested: true });
++    expect(send).toHaveBeenCalledTimes(1);
++    expect(send).toHaveBeenCalledWith({ name: 'comms/matrix.sweep', data: { organizationId: 'org-a' } });
++    expect(redisSet).toHaveBeenCalledWith('comms:inbound-sync:org-a:matrix', '1', 'EX', 30, 'NX');
++  });
++
++  it('without scale-to-zero sends the per-config event directly (upstream\'s cron has no sweep trigger)', async () => {
++    delete process.env.SMARTVIDEO_SCALE_TO_ZERO;
++    await build({ id: 'c1', enabled: true }).requestInboundSync('org-a', 'matrix');
++    expect(send).toHaveBeenCalledWith({ name: 'comms/matrix.sync-one', data: { configId: 'c1', organizationId: 'org-a' } });
++  });
++
++  it('refuses other providers, a missing config and a disabled config without sending anything', async () => {
++    await expect(build({ id: 'c1', enabled: true }).requestInboundSync('org-a', 'slack')).rejects.toBeInstanceOf(BadRequestException);
++    await expect(build(null).requestInboundSync('org-a', 'matrix')).rejects.toBeInstanceOf(BadRequestException);
++    await expect(build({ id: 'c1', enabled: false }).requestInboundSync('org-a', 'matrix')).rejects.toBeInstanceOf(BadRequestException);
++    expect(send).not.toHaveBeenCalled();
++  });
++
++  it('applies a 30 second cooldown per organization', async () => {
++    redisSet.mockResolvedValue(null);
++    const out = await build({ id: 'c1', enabled: true }).requestInboundSync('org-a', 'matrix');
++    expect(out).toEqual({ requested: false, reason: 'cooldown', retryAfterSeconds: 30 });
++    expect(send).not.toHaveBeenCalled();
++  });
++
++  it('reports disabled background jobs instead of sending', async () => {
++    enabled = false;
++    const out = await build({ id: 'c1', enabled: true }).requestInboundSync('org-a', 'matrix');
++    expect(out).toEqual({ requested: false, reason: 'background_jobs_disabled' });
++    expect(send).not.toHaveBeenCalled();
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/inngest/inngest.types.ts b/libraries/nestjs-libraries/src/inngest/inngest.types.ts
+--- a/libraries/nestjs-libraries/src/inngest/inngest.types.ts
++++ b/libraries/nestjs-libraries/src/inngest/inngest.types.ts
+@@ -139,6 +139,13 @@
+   'media/sweep': {
+     data: Record<string, never>;
+   };
++  // SMARTVIDEO SCALE-TO-ZERO (patch 0025): user-triggered replacements for the two minutely crons.
++  'comments/sweep': {
++    data: { organizationId: string };
++  };
++  'comms/matrix.sweep': {
++    data: { organizationId: string };
++  };
+   'agent/digest-org': {
+     data: {
+       organizationId: string;
+@@ -240,6 +247,14 @@
+ export const mediaSweepEvent = eventType('media/sweep', {
+   schema: staticSchema<InngestEvents['media/sweep']['data']>(),
+ });
++// SMARTVIDEO SCALE-TO-ZERO (patch 0025): sent for one organization when a member opens the comments inbox; replaces the minutely comments cron.
++export const commentsSweepEvent = eventType('comments/sweep', {
++  schema: staticSchema<InngestEvents['comments/sweep']['data']>(),
++});
++// SMARTVIDEO SCALE-TO-ZERO (patch 0025): sent for one organization by the "Sync now" action of the Matrix chat settings; replaces the minutely Matrix cron.
++export const commsMatrixSweepEvent = eventType('comms/matrix.sweep', {
++  schema: staticSchema<InngestEvents['comms/matrix.sweep']['data']>(),
++});
+ export const orgPortabilityImportEvent = eventType('org/portability.import', {
+   schema: staticSchema<InngestEvents['org/portability.import']['data']>(),
+ });
+diff --git a/libraries/nestjs-libraries/src/smartvideo/comments-refresh.spec.ts b/libraries/nestjs-libraries/src/smartvideo/comments-refresh.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/comments-refresh.spec.ts
+@@ -0,0 +1,45 @@
++import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
++
++const send = vi.fn();
++let enabled = true;
++vi.mock('@postmill-ai/nestjs-libraries/inngest/inngest.client', () => ({
++  inngest: { send: (...a: unknown[]) => send(...a) },
++  isInngestEnabled: () => enabled,
++}));
++
++import { COMMENTS_REFRESH_MIN_INTERVAL_MS, requestCommentsRefreshOnOpen, resetCommentsRefreshThrottle } from './comments-refresh';
++
++describe('comments refresh-on-open (patch 0025)', () => {
++  beforeEach(() => { send.mockReset(); send.mockResolvedValue(undefined); enabled = true; resetCommentsRefreshThrottle(); process.env.SMARTVIDEO_SCALE_TO_ZERO = '1'; });
++  afterEach(() => { delete process.env.SMARTVIDEO_SCALE_TO_ZERO; });
++
++  it('sends one comments/sweep event for the organization', async () => {
++    expect(await requestCommentsRefreshOnOpen('org-a', 1000)).toBe('sent');
++    expect(send).toHaveBeenCalledTimes(1);
++    expect(send).toHaveBeenCalledWith({ name: 'comments/sweep', data: { organizationId: 'org-a' } });
++  });
++
++  it('throttles per organization inside the interval and allows it again after', async () => {
++    await requestCommentsRefreshOnOpen('org-a', 1000);
++    expect(await requestCommentsRefreshOnOpen('org-a', 1000 + COMMENTS_REFRESH_MIN_INTERVAL_MS - 1)).toBe('throttled');
++    expect(await requestCommentsRefreshOnOpen('org-b', 1001)).toBe('sent');
++    expect(await requestCommentsRefreshOnOpen('org-a', 1000 + COMMENTS_REFRESH_MIN_INTERVAL_MS)).toBe('sent');
++    expect(send).toHaveBeenCalledTimes(3);
++  });
++
++  it('does nothing unless scale-to-zero is on (upstream\'s minutely cron covers the unset case) or background jobs are disabled', async () => {
++    delete process.env.SMARTVIDEO_SCALE_TO_ZERO;
++    expect(await requestCommentsRefreshOnOpen('org-a')).toBe('disabled');
++    process.env.SMARTVIDEO_SCALE_TO_ZERO = '1';
++    enabled = false;
++    expect(await requestCommentsRefreshOnOpen('org-a')).toBe('disabled');
++    expect(await requestCommentsRefreshOnOpen('')).toBe('disabled');
++    expect(send).not.toHaveBeenCalled();
++  });
++
++  it('never throws: a failed send is reported and the next open may retry at once', async () => {
++    send.mockRejectedValueOnce(new Error('inngest down'));
++    expect(await requestCommentsRefreshOnOpen('org-a', 1000)).toBe('failed');
++    expect(await requestCommentsRefreshOnOpen('org-a', 1001)).toBe('sent');
++  });
++});
+diff --git a/libraries/nestjs-libraries/src/smartvideo/comments-refresh.ts b/libraries/nestjs-libraries/src/smartvideo/comments-refresh.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/comments-refresh.ts
+@@ -0,0 +1,29 @@
++import { inngest, isInngestEnabled } from '@postmill-ai/nestjs-libraries/inngest/inngest.client';
++
++// SMARTVIDEO SCALE-TO-ZERO (patch 0025): refresh-on-open for the comments inbox. Upstream syncs comments from every organization with a
++// minutely cron; that cron is not registered under SMARTVIDEO_SCALE_TO_ZERO=1 (it would wake a sleeping host 1,440 times a day). Instead,
++// opening the inbox asks for ONE `comments/sweep` event for the caller's organization, at most once per COMMENTS_REFRESH_MIN_INTERVAL_MS
++// per organization and process (the map is process memory on purpose: a cold start is exactly when a refresh is wanted). It only reads
++// comments; it never publishes. Never throws, so it can never fail the inbox request.
++export const COMMENTS_REFRESH_MIN_INTERVAL_MS = 10 * 60 * 1000;
++
++const lastRequestedAt = new Map<string, number>();
++
++export type CommentsRefreshResult = 'sent' | 'throttled' | 'disabled' | 'failed';
++
++export const resetCommentsRefreshThrottle = () => lastRequestedAt.clear();
++
++export async function requestCommentsRefreshOnOpen(organizationId: string, now: number = Date.now()): Promise<CommentsRefreshResult> {
++  if (process.env.SMARTVIDEO_SCALE_TO_ZERO !== '1' || !isInngestEnabled() || !organizationId) return 'disabled';
++  const last = lastRequestedAt.get(organizationId);
++  if (last !== undefined && now - last < COMMENTS_REFRESH_MIN_INTERVAL_MS) return 'throttled';
++  lastRequestedAt.set(organizationId, now);
++  if (lastRequestedAt.size > 5000) lastRequestedAt.delete(lastRequestedAt.keys().next().value as string);
++  try {
++    await inngest.send({ name: 'comments/sweep', data: { organizationId } });
++    return 'sent';
++  } catch {
++    lastRequestedAt.delete(organizationId);
++    return 'failed';
++  }
++}
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+@@ -9548,5 +9548,9 @@
+   "telegram_reply_declined": "لم يتم الإرسال: لم توافق على الرد.",
+   "telegram_reply_not_sent": "لم يتم الإرسال. {{reason}}",
+   "telegram_connect_code_expired": "انتهت صلاحية رمز الاتصال هذا. انقر على «ربط Telegram» مرة أخرى للحصول على رمز جديد.",
+-  "telegram_bot_in_use_by_another_workspace": "هذا البوت متصل بالفعل بمساحة عمل أخرى. تحتاج كل مساحة عمل إلى بوت خاص بها. أنشئ بوتًا منفصلًا عبر @BotFather لهذه القناة."
++  "telegram_bot_in_use_by_another_workspace": "هذا البوت متصل بالفعل بمساحة عمل أخرى. تحتاج كل مساحة عمل إلى بوت خاص بها. أنشئ بوتًا منفصلًا عبر @BotFather لهذه القناة.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+@@ -9204,5 +9204,9 @@
+   "telegram_reply_declined": "Nicht gesendet: Du hast die Antwort nicht freigegeben.",
+   "telegram_reply_not_sent": "Nicht gesendet. {{reason}}",
+   "telegram_connect_code_expired": "Dieser Verbindungscode ist abgelaufen. Klicke erneut auf „Telegram verbinden“, um einen neuen zu erhalten.",
+-  "telegram_bot_in_use_by_another_workspace": "Dieser Bot ist bereits mit einem anderen Arbeitsbereich verbunden. Jeder Arbeitsbereich braucht einen eigenen Bot. Erstelle mit @BotFather einen separaten Bot für diesen Kanal."
++  "telegram_bot_in_use_by_another_workspace": "Dieser Bot ist bereits mit einem anderen Arbeitsbereich verbunden. Jeder Arbeitsbereich braucht einen eigenen Bot. Erstelle mit @BotFather einen separaten Bot für diesen Kanal.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+@@ -9204,5 +9204,9 @@
+   "telegram_reply_declined": "Not sent: you did not approve the reply.",
+   "telegram_reply_not_sent": "Not sent. {{reason}}",
+   "telegram_connect_code_expired": "This connect code expired. Click Connect Telegram again to get a new one.",
+-  "telegram_bot_in_use_by_another_workspace": "This bot is already connected to another workspace. Each workspace needs its own bot. Create a separate bot with @BotFather for this channel."
++  "telegram_bot_in_use_by_another_workspace": "This bot is already connected to another workspace. Each workspace needs its own bot. Create a separate bot with @BotFather for this channel.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+@@ -9212,5 +9212,9 @@
+   "telegram_reply_declined": "No enviado: no aprobaste la respuesta.",
+   "telegram_reply_not_sent": "No enviado. {{reason}}",
+   "telegram_connect_code_expired": "Este código de conexión caducó. Haz clic de nuevo en «Conectar Telegram» para obtener uno nuevo.",
+-  "telegram_bot_in_use_by_another_workspace": "Este bot ya está conectado a otro espacio de trabajo. Cada espacio de trabajo necesita su propio bot. Crea un bot aparte con @BotFather para este canal."
++  "telegram_bot_in_use_by_another_workspace": "Este bot ya está conectado a otro espacio de trabajo. Cada espacio de trabajo necesita su propio bot. Crea un bot aparte con @BotFather para este canal.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+@@ -9212,5 +9212,9 @@
+   "telegram_reply_declined": "Non envoyé : vous n'avez pas approuvé la réponse.",
+   "telegram_reply_not_sent": "Non envoyé. {{reason}}",
+   "telegram_connect_code_expired": "Ce code de connexion a expiré. Cliquez de nouveau sur « Connecter Telegram » pour en obtenir un nouveau.",
+-  "telegram_bot_in_use_by_another_workspace": "Ce bot est déjà connecté à un autre espace de travail. Chaque espace de travail a besoin de son propre bot. Créez un bot distinct avec @BotFather pour ce canal."
++  "telegram_bot_in_use_by_another_workspace": "Ce bot est déjà connecté à un autre espace de travail. Chaque espace de travail a besoin de son propre bot. Créez un bot distinct avec @BotFather pour ce canal.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+@@ -9204,5 +9204,9 @@
+   "telegram_reply_declined": "Tidak terkirim: Anda tidak menyetujui balasan.",
+   "telegram_reply_not_sent": "Tidak terkirim. {{reason}}",
+   "telegram_connect_code_expired": "Kode koneksi ini sudah kedaluwarsa. Klik Hubungkan Telegram lagi untuk mendapatkan kode baru.",
+-  "telegram_bot_in_use_by_another_workspace": "Bot ini sudah terhubung ke ruang kerja lain. Setiap ruang kerja memerlukan bot sendiri. Buat bot terpisah dengan @BotFather untuk kanal ini."
++  "telegram_bot_in_use_by_another_workspace": "Bot ini sudah terhubung ke ruang kerja lain. Setiap ruang kerja memerlukan bot sendiri. Buat bot terpisah dengan @BotFather untuk kanal ini.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+@@ -9212,5 +9212,9 @@
+   "telegram_reply_declined": "Non inviato: non hai approvato la risposta.",
+   "telegram_reply_not_sent": "Non inviato. {{reason}}",
+   "telegram_connect_code_expired": "Questo codice di collegamento è scaduto. Fai di nuovo clic su «Collega Telegram» per ottenerne uno nuovo.",
+-  "telegram_bot_in_use_by_another_workspace": "Questo bot è già collegato a un altro spazio di lavoro. Ogni spazio di lavoro ha bisogno del proprio bot. Crea un bot separato con @BotFather per questo canale."
++  "telegram_bot_in_use_by_another_workspace": "Questo bot è già collegato a un altro spazio di lavoro. Ogni spazio di lavoro ha bisogno del proprio bot. Crea un bot separato con @BotFather per questo canale.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+@@ -9204,5 +9204,9 @@
+   "telegram_reply_declined": "送信されていません: 返信が承認されませんでした。",
+   "telegram_reply_not_sent": "送信されていません。{{reason}}",
+   "telegram_connect_code_expired": "この接続コードは期限切れです。「Telegram を接続」をもう一度クリックして新しいコードを取得してください。",
+-  "telegram_bot_in_use_by_another_workspace": "このボットはすでに別のワークスペースに接続されています。ワークスペースごとに専用のボットが必要です。このチャンネル用に @BotFather で別のボットを作成してください。"
++  "telegram_bot_in_use_by_another_workspace": "このボットはすでに別のワークスペースに接続されています。ワークスペースごとに専用のボットが必要です。このチャンネル用に @BotFather で別のボットを作成してください。",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+@@ -9204,5 +9204,9 @@
+   "telegram_reply_declined": "전송되지 않음: 답글을 승인하지 않았습니다.",
+   "telegram_reply_not_sent": "전송되지 않음. {{reason}}",
+   "telegram_connect_code_expired": "이 연결 코드가 만료되었습니다. 'Telegram 연결'을 다시 클릭해 새 코드를 받으세요.",
+-  "telegram_bot_in_use_by_another_workspace": "이 봇은 이미 다른 워크스페이스에 연결되어 있습니다. 워크스페이스마다 자체 봇이 필요합니다. 이 채널용으로 @BotFather에서 별도의 봇을 만드세요."
++  "telegram_bot_in_use_by_another_workspace": "이 봇은 이미 다른 워크스페이스에 연결되어 있습니다. 워크스페이스마다 자체 봇이 필요합니다. 이 채널용으로 @BotFather에서 별도의 봇을 만드세요.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+@@ -9204,5 +9204,9 @@
+   "telegram_reply_declined": "Niet verzonden: je hebt het antwoord niet goedgekeurd.",
+   "telegram_reply_not_sent": "Niet verzonden. {{reason}}",
+   "telegram_connect_code_expired": "Deze verbindingscode is verlopen. Klik opnieuw op Telegram verbinden om een nieuwe te krijgen.",
+-  "telegram_bot_in_use_by_another_workspace": "Deze bot is al verbonden met een andere werkruimte. Elke werkruimte heeft een eigen bot nodig. Maak met @BotFather een aparte bot voor dit kanaal."
++  "telegram_bot_in_use_by_another_workspace": "Deze bot is al verbonden met een andere werkruimte. Elke werkruimte heeft een eigen bot nodig. Maak met @BotFather een aparte bot voor dit kanaal.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+@@ -9384,5 +9384,9 @@
+   "telegram_reply_declined": "Nie wysłano: nie zatwierdziłeś odpowiedzi.",
+   "telegram_reply_not_sent": "Nie wysłano. {{reason}}",
+   "telegram_connect_code_expired": "Ten kod połączenia wygasł. Kliknij ponownie „Połącz Telegram”, aby otrzymać nowy.",
+-  "telegram_bot_in_use_by_another_workspace": "Ten bot jest już połączony z inną przestrzenią roboczą. Każda przestrzeń robocza potrzebuje własnego bota. Utwórz osobnego bota przez @BotFather dla tego kanału."
++  "telegram_bot_in_use_by_another_workspace": "Ten bot jest już połączony z inną przestrzenią roboczą. Każda przestrzeń robocza potrzebuje własnego bota. Utwórz osobnego bota przez @BotFather dla tego kanału.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+@@ -9212,5 +9212,9 @@
+   "telegram_reply_declined": "Não enviado: você não aprovou a resposta.",
+   "telegram_reply_not_sent": "Não enviado. {{reason}}",
+   "telegram_connect_code_expired": "Este código de conexão expirou. Clique em Conectar Telegram novamente para obter um novo.",
+-  "telegram_bot_in_use_by_another_workspace": "Este bot já está conectado a outro espaço de trabalho. Cada espaço de trabalho precisa do seu próprio bot. Crie um bot separado com o @BotFather para este canal."
++  "telegram_bot_in_use_by_another_workspace": "Este bot já está conectado a outro espaço de trabalho. Cada espaço de trabalho precisa do seu próprio bot. Crie um bot separado com o @BotFather para este canal.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+@@ -9376,5 +9376,9 @@
+   "telegram_reply_declined": "Не отправлено: вы не подтвердили ответ.",
+   "telegram_reply_not_sent": "Не отправлено. {{reason}}",
+   "telegram_connect_code_expired": "Срок действия этого кода подключения истёк. Нажмите «Подключить Telegram» ещё раз, чтобы получить новый.",
+-  "telegram_bot_in_use_by_another_workspace": "Этот бот уже подключён к другому рабочему пространству. Каждому рабочему пространству нужен свой бот. Создайте отдельного бота через @BotFather для этого канала."
++  "telegram_bot_in_use_by_another_workspace": "Этот бот уже подключён к другому рабочему пространству. Каждому рабочему пространству нужен свой бот. Создайте отдельного бота через @BotFather для этого канала.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+@@ -9204,5 +9204,9 @@
+   "telegram_reply_declined": "Gönderilmedi: yanıtı onaylamadınız.",
+   "telegram_reply_not_sent": "Gönderilmedi. {{reason}}",
+   "telegram_connect_code_expired": "Bu bağlantı kodunun süresi doldu. Yeni bir kod almak için Telegram'ı Bağla'ya tekrar tıklayın.",
+-  "telegram_bot_in_use_by_another_workspace": "Bu bot zaten başka bir çalışma alanına bağlı. Her çalışma alanının kendi botuna ihtiyacı var. Bu kanal için @BotFather ile ayrı bir bot oluşturun."
++  "telegram_bot_in_use_by_another_workspace": "Bu bot zaten başka bir çalışma alanına bağlı. Her çalışma alanının kendi botuna ihtiyacı var. Bu kanal için @BotFather ile ayrı bir bot oluşturun.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+@@ -9204,5 +9204,9 @@
+   "telegram_reply_declined": "Chưa gửi: bạn chưa phê duyệt phản hồi.",
+   "telegram_reply_not_sent": "Chưa gửi. {{reason}}",
+   "telegram_connect_code_expired": "Mã kết nối này đã hết hạn. Nhấp lại vào Kết nối Telegram để nhận mã mới.",
+-  "telegram_bot_in_use_by_another_workspace": "Bot này đã được kết nối với một không gian làm việc khác. Mỗi không gian làm việc cần bot riêng. Hãy tạo một bot riêng bằng @BotFather cho kênh này."
++  "telegram_bot_in_use_by_another_workspace": "Bot này đã được kết nối với một không gian làm việc khác. Mỗi không gian làm việc cần bot riêng. Hãy tạo một bot riêng bằng @BotFather cho kênh này.",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }
+diff --git a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+@@ -9204,5 +9204,9 @@
+   "telegram_reply_declined": "未发送：你没有批准该回复。",
+   "telegram_reply_not_sent": "未发送。{{reason}}",
+   "telegram_connect_code_expired": "此连接码已过期。请再次点击“连接 Telegram”以获取新的连接码。",
+-  "telegram_bot_in_use_by_another_workspace": "此机器人已连接到另一个工作区。每个工作区都需要自己的机器人。请为此频道通过 @BotFather 创建一个单独的机器人。"
++  "telegram_bot_in_use_by_another_workspace": "此机器人已连接到另一个工作区。每个工作区都需要自己的机器人。请为此频道通过 @BotFather 创建一个单独的机器人。",
++  "comms_sync_started": "Matrix sync started",
++  "comms_sync_failed": "Could not start the Matrix sync",
++  "comms_sync_cooldown": "Matrix was synced a moment ago. Try again in {{seconds}} seconds.",
++  "comms_sync_unavailable": "Background jobs are not available, so Matrix cannot be synced now"
+ }

@@ -1,0 +1,30 @@
+# diff: prisma migrate diff --from-schema-datamodel <pin schema.prisma> --to-schema-datamodel <v2.0.0 schema.prisma> --script (prisma 6.5.0, offline)  vs  Part 1 of 0003
+# expected: only the 6 schema-qualified statements (ALTER TYPE, 2 DROP INDEX, 3 ALTER TABLE) plus IF NOT EXISTS on the ALTER TYPE, and the trailing blank line
+# prisma output sha256 647e21bc3a032c68, 641 lines; byte-identical to docs/postmill/evidence/upstream-v2-delta/prisma-diff-pin-to-v2.sql: yes
+# schemas: git show 21505377e1fdb4560b26856d86c9ab19465953c4:libraries/nestjs-libraries/src/database/prisma/schema.prisma  and  git show v2.0.0:<same path>
+5c5
+< ALTER TYPE "CreationMethod" ADD VALUE 'IMPORT';
+---
+> ALTER TYPE postmill."CreationMethod" ADD VALUE IF NOT EXISTS 'IMPORT';
+8c8
+< DROP INDEX "UsedCodes_code_idx";
+---
+> DROP INDEX postmill."UsedCodes_code_idx";
+11c11
+< DROP INDEX "EmailLog_provider_providerMessageId_idx";
+---
+> DROP INDEX postmill."EmailLog_provider_providerMessageId_idx";
+25c25
+< ALTER TABLE "UsedCodes" ALTER COLUMN "orgId" DROP NOT NULL;
+---
+> ALTER TABLE postmill."UsedCodes" ALTER COLUMN "orgId" DROP NOT NULL;
+57c57
+< ALTER TABLE "Post" ADD COLUMN     "additionalReleases" JSONB,
+---
+> ALTER TABLE postmill."Post" ADD COLUMN     "additionalReleases" JSONB,
+90c90
+< ALTER TABLE "AuditLog" ALTER COLUMN "organizationId" DROP NOT NULL;
+---
+> ALTER TABLE postmill."AuditLog" ALTER COLUMN "organizationId" DROP NOT NULL;
+640a641
+> 

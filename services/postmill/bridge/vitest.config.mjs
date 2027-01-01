@@ -15,6 +15,8 @@ export default defineConfig({
     alias: {
       '@postmill-ai/helpers/utils/custom.fetch': stub('fetch.ts'),
       '@postmill-ai/react/translation/get.transation.service.client': stub('translation.ts'),
+      '@postmill-ai/react/translation/i18next': stub('i18next.ts'),
+      '@postmill-ai/frontend/components/media-tools/budget-error': resolve(repo, 'vendor/postmill/apps/frontend/src/components/media-tools/budget-error.ts'),
       '@postmill-ai/react/form/button': stub('button.tsx'),
       '@postmill-ai/react/helpers/safe.image': stub('safeImage.tsx'),
       '@postmill-ai/nestjs-libraries/media/designer-doc/bulk-variables': stub('bulkVariables.ts'),

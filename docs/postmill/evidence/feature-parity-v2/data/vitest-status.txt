@@ -1,0 +1,12 @@
+libraries/helpers exit=0 seconds=5
+libraries/providers exit=0 seconds=169
+libraries/nestjs-libraries exit=1 seconds=369
+apps/backend exit=0 seconds=143
+apps/commands exit=0 seconds=19
+apps/sdk exit=0 seconds=0
+libraries/helpers exit=0 seconds=5
+libraries/providers exit=0 seconds=169
+libraries/nestjs-libraries exit=1 seconds=358
+apps/backend exit=0 seconds=138
+apps/commands exit=0 seconds=21
+apps/sdk exit=0 seconds=1

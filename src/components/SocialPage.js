@@ -12,7 +12,7 @@
 // costs nothing to serve (no Postmill account is created for them and the sleeping service stays asleep). After they sign in or buy, the
 // page asks the server again and opens the real workspace without a reload.
 //
-// Not in a menu yet (see NOT_IN_MENUS in scripts/generate-studio-docs.mjs); #/social opens it.
+// In the side menu (Utilities group, "SmartSocial"); #/social opens it. Unpaid visitors get the locked preview described above.
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createEditorBanner } from '../lib/thumbnails.js';
 
@@ -20,15 +20,15 @@ export const SESSION_ENDPOINT = '/.netlify/functions/postmill-session';
 const ERROR_LINES = {
   signed_out: 'Sign in to open Social.',
   not_signed_in: 'Sign in to open Social.',
-  not_entitled: 'Social is part of SmartVideo full access.',
-  email_not_verified: 'Confirm your email address in your SmartVideo account to open Social.',
+  not_entitled: 'Social is part of SmartVideo AI full access.',
+  email_not_verified: 'Confirm your email address in your SmartVideo AI account to open Social.',
   not_configured: 'Social is not set up on this site yet.',
 };
 const GENERIC_ERROR = 'Could not open Social.';
 // Server answers that mean "this person has not bought it (or is not signed in)": show the locked preview.
 export const LOCKED_ERRORS = new Set(['signed_out', 'not_signed_in', 'not_entitled']);
-export const PREVIEW_LINE = 'Preview: upgrade to SmartVideo full access to use Social';
-export const UPGRADE = { feature: 'Social', title: 'Unlock Social with SmartVideo full access' };
+export const PREVIEW_LINE = 'Preview: upgrade to SmartVideo AI full access to use Social';
+export const UPGRADE = { feature: 'Social', title: 'Unlock Social with SmartVideo AI full access' };
 // Real screenshots of the Postmill workspace (public/social-preview). Nothing in the preview does anything but open the upgrade prompt.
 export const PREVIEW_SLIDES = [
   { id: 'calendar', title: 'Calendar', caption: 'Plan every post on one calendar: drafts, approvals and publishing history.' },
@@ -122,6 +122,11 @@ export function SocialPage() {
   bridgeStrip.style.cssText = 'flex:none;padding:6px 14px;background:#09090b;border-bottom:1px solid #27272a;min-height:0;';
   bridgeStrip.hidden = true;
   container.appendChild(bridgeStrip);
+  // Where the customer approves or rejects what an AI agent wants to spend (AgentSpendApprovalPanel). It renders nothing until an agent asks.
+  const agentStrip = document.createElement('div');
+  agentStrip.setAttribute('data-social-agent-spend', '');
+  agentStrip.style.cssText = 'flex:none;padding:0 14px;background:#09090b;min-height:0;';
+  container.appendChild(agentStrip);
 
   const stage = document.createElement('div');
   stage.style.cssText = 'flex:1;min-height:0;position:relative;background:#09090b;color:#a1a1aa;font-size:14px;';
@@ -134,6 +139,7 @@ export function SocialPage() {
 
   let closed = false;
   let root = null;
+  let agentRoot = null;
   let ticket = 0;
   const clerkNow = () => (typeof window !== 'undefined' ? window.Clerk : undefined);
 
@@ -148,9 +154,30 @@ export function SocialPage() {
       if (closed || root) return;
       bridgeStrip.hidden = false;
       root = createRoot(bridgeStrip);
-      root.render(createElement(PostmillBulkBridgeHost, { getSessionToken: async () => (await clerkNow()?.session?.getToken()) ?? null }));
+      const getSessionToken = async () => (await clerkNow()?.session?.getToken()) ?? null;
+      // durable: every batch and finished video is kept in this browser, so a reload resumes a running batch and the batch panel keeps the history.
+      root.render(createElement(PostmillBulkBridgeHost, { getSessionToken, durable: true }));
+      const { AgentSpendHost } = await import('../features/personalization/shared/personalization/AgentSpendHost.tsx');
+      if (closed) return;
+      agentRoot = createRoot(agentStrip);
+      agentRoot.render(createElement(AgentSpendHost, { getSessionToken }));
     } catch (e) {
       console.warn('[social] the Bulk Create video bridge could not start', e);
+    }
+  };
+
+  // `/social?openBulkProject=<id>` (the dialog's "Open project" link): open that saved Bulk Create project in the personalization editor.
+  const openProjectFromLink = async () => {
+    try {
+      const { parseLocation } = await import('../lib/routeUrl.js');
+      const { readOpenBulkProject } = await import('../features/personalization/shared/personalization/bulkProjects.ts');
+      const id = readOpenBulkProject(new URLSearchParams(parseLocation().params).toString());
+      if (!id || closed) return;
+      const { openBulkProject } = await import('../features/personalization/shared/personalization/bulkProjects.ts');
+      const result = await openBulkProject(id);
+      if (!result.ok && !closed) (await import('../lib/loading.js')).showToast(result.error, 'error');
+    } catch (e) {
+      console.warn('[social] could not open the Bulk Create project', e);
     }
   };
 
@@ -197,6 +224,7 @@ export function SocialPage() {
     frame.src = result.url;
     stage.replaceChildren(frame);
     mountBridge();
+    openProjectFromLink();
   };
   open();
 
@@ -204,6 +232,8 @@ export function SocialPage() {
     closed = true;
     try { root?.unmount(); } catch { /* already gone */ }
     root = null;
+    try { agentRoot?.unmount(); } catch { /* already gone */ }
+    agentRoot = null;
   };
 
   return container;

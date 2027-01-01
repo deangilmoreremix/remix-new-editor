@@ -67,6 +67,13 @@
 [functions."postmill-bridge-token"]
   node_bundler = "esbuild"
 
+# Postmill agent entitlement + the agent read routes: verify the Ed25519 actor token with TypeScript from services/postmill/host-core.
+[functions."postmill-agent-entitlement"]
+  node_bundler = "esbuild"
+
+[functions."agent-read-api"]
+  node_bundler = "esbuild"
+
 # Postmill approvals (Ed25519-signed Publish Now / spend authorizations): imports the shared TypeScript in services/postmill/host-core.
 [functions."postmill-approvals"]
   node_bundler = "esbuild"
@@ -168,6 +175,11 @@
 # Local demo / template clips and posters (public/media/**). The Remotion export runner is a sandboxed frame with an opaque origin,
 # so reading these (decoding frames into a canvas) is a cross-origin request and needs CORS (same reason as /assets/* and /hyperframes/*).
 # The Template videos library itself is hosted in the Supabase bucket demo-template-videos (public, CORS *), not here.
+# Netlify Image CDN: remote sources the Video Pages "Optimise this picture" option may resize (VP-128).
+# Keep in step with NETLIFY_IMAGE_HOSTS in src/lib/landingPages/enhance/performance.js. Exact hosts only, never a wildcard.
+[images]
+  remote_images = ["^https://upload\\.wikimedia\\.org/.*", "^https://live\\.staticflickr\\.com/.*", "^https://cdn\\.pixabay\\.com/.*"]
+
 [[headers]]
   for = "/media/*"
   [headers.values]
@@ -280,6 +292,12 @@
 [[redirects]]
   from = "/api/admin/onboarding-funnel"
   to = "/.netlify/functions/admin-onboarding-funnel"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/scheduler"
+  to = "/.netlify/functions/admin-scheduler"
   status = 200
   force = true
 
@@ -463,6 +481,33 @@ force = false
   to = "/index.html"
   status = 200
   force = false
+
+# Postmill agent entitlement (GET only; Clerk actor token verified in the function).
+[[redirects]]
+  from = "/api/postmill/agent-entitlement"
+  to = "/.netlify/functions/postmill-agent-entitlement"
+  status = 200
+  force = true
+
+# Read-only listings for the Postmill agent tools (same paths and JSON as OpenHiggsBolt): the asset library, Video Pages and
+# Video Outreach campaigns. GET only, Clerk-verified, scoped to the signed-in user (agent-read-api.js).
+[[redirects]]
+  from = "/api/assets/library"
+  to = "/.netlify/functions/agent-read-api/library"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/landing-pages"
+  to = "/.netlify/functions/agent-read-api/landing-pages"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/outreach/campaigns"
+  to = "/.netlify/functions/agent-read-api/campaigns"
+  status = 200
+  force = true
 
 # SPA fallback: any path that doesn't match a real file or one of the
 # explicit redirects above is served by the SPA shell (`/index.html`), which

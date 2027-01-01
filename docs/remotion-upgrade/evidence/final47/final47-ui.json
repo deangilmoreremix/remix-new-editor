@@ -1,0 +1,291 @@
+{
+ "results": [
+  {
+   "name": "arrange panel shows 2 selected",
+   "pass": true,
+   "detail": "ARRANGE (2 SELECTED)"
+  },
+  {
+   "name": "align left: both text left edges equal and near the safe margin (<= 10%, the text-safe clamp)",
+   "pass": true,
+   "detail": {
+    "headline": 0.0831038393001782,
+    "name": 0.08877369188401102,
+    "ink": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "align center: both centres at 0.5 (+-1.5%)",
+   "pass": true,
+   "detail": {
+    "headline": 0.5004049894702738,
+    "name": 0.499352016847562
+   }
+  },
+  {
+   "name": "match widths changed the other layer",
+   "pass": true,
+   "detail": {
+    "before": {
+     "headline": 0.19212700469787786,
+     "name": 0.2337599222420217
+    },
+    "after": {
+     "headline": 0.20298072250121496,
+     "name": 0.2337599222420217
+    }
+   }
+  },
+  {
+   "name": "match widths: the drawn text widths are within 4% of each other",
+   "pass": false,
+   "detail": {
+    "w0": {
+     "headline": 0.19212700469787786,
+     "name": 0.2337599222420217
+    },
+    "w1": {
+     "headline": 0.20298072250121496,
+     "name": 0.2337599222420217
+    }
+   }
+  },
+  {
+   "name": "undo changes the layout (the match-widths step is taken back)",
+   "pass": true,
+   "detail": {
+    "before": {
+     "hw": 0.203,
+     "hcx": 0.5058,
+     "nw": 0.2338,
+     "ncx": 0.4994
+    },
+    "afterUndo": {
+     "hw": 0.1921,
+     "hcx": 0.5004,
+     "nw": 0.2338,
+     "ncx": 0.4994
+    }
+   }
+  },
+  {
+   "name": "redo puts it back",
+   "pass": false,
+   "detail": {
+    "afterRedo": {
+     "hw": 0.203,
+     "hcx": 0.5058,
+     "nw": 0.2564,
+     "ncx": 0.5107
+    }
+   }
+  },
+  {
+   "name": "top edges equal (+-1%)",
+   "pass": true,
+   "detail": {
+    "headline": 0.6503456221198157,
+    "name": 0.6503456221198157
+   }
+  },
+  {
+   "name": "distribute vertically: gaps equal (+-1.5%)",
+   "pass": true,
+   "detail": {
+    "g1": 0.08957373271889407,
+    "g2": 0.09014976958525356
+   }
+  },
+  {
+   "name": "distribute horizontally: gaps equal (+-1.5%)",
+   "pass": true,
+   "detail": {
+    "hg1": -0.035153086019763524,
+    "hg2": -0.03725903126518715
+   }
+  },
+  {
+   "name": "buttons present and clickable (match sizes, fit text, reset alignment)",
+   "pass": true
+  },
+  {
+   "name": "the stage text row is 300 / italic",
+   "pass": true,
+   "detail": [
+    {
+     "t": "Fast, friendly repairs",
+     "weight": "300",
+     "style": "italic",
+     "top": 390,
+     "mt": "0px"
+    },
+    {
+     "t": "Call us today",
+     "weight": "300",
+     "style": "italic",
+     "top": 465,
+     "mt": "31.8698px"
+    },
+    {
+     "t": "Book this week",
+     "weight": "300",
+     "style": "italic",
+     "top": 540,
+     "mt": "31.8698px"
+    }
+   ]
+  },
+  {
+   "name": "paragraph spacing: gaps between rows exceed the line pitch",
+   "pass": true,
+   "detail": [
+    "0px",
+    "31.8698px",
+    "31.8698px"
+   ]
+  },
+  {
+   "name": "weight back to Automatic and italic off",
+   "pass": true,
+   "detail": {
+    "w": "",
+    "it": false
+   }
+  }
+ ],
+ "steps": [
+  {
+   "step": "open production modal + Advanced Editing",
+   "ok": true,
+   "ms": 7138
+  },
+  {
+   "step": "client + assets + source video + Overlays editor",
+   "ok": true,
+   "ms": 17794,
+   "detail": {
+    "frame": {
+     "w": 617.3,
+     "h": 347.2
+    },
+    "handles": [
+     "Move Logo",
+     "Move Business name",
+     "Move Headline"
+    ]
+   }
+  },
+  {
+   "step": "ARR1 select Headline + Business name (shift-click on the video): arrange panel counts 2",
+   "ok": true,
+   "ms": 1237
+  },
+  {
+   "step": "ARR2 align both to the video LEFT edge, then CENTER horizontally",
+   "ok": true,
+   "ms": 1891
+  },
+  {
+   "step": "ARR1b match widths (Business name is the reference; Headline must grow to it) on the untouched layout",
+   "ok": true,
+   "ms": 2015
+  },
+  {
+   "step": "ARR3 undo restores, redo reapplies (editor Undo / Redo via keyboard)",
+   "ok": true,
+   "ms": 2463
+  },
+  {
+   "step": "ARR4 align to each other: top edges of Headline + Business name",
+   "ok": true,
+   "ms": 1910
+  },
+  {
+   "step": "ARR5 distribute vertically + horizontally (3 layers)",
+   "ok": true,
+   "ms": 3034
+  },
+  {
+   "step": "ARR6 match text sizes, fit text, reset alignment (buttons act without error; undo restores)",
+   "ok": true,
+   "ms": 3687
+  },
+  {
+   "step": "TYPO select the Headline, set weight 300 + italic + paragraph spacing (inspector) and read the drawn text",
+   "ok": true,
+   "ms": 4361,
+   "detail": {
+    "rowsBefore": 4,
+    "info": [
+     {
+      "t": "Fast, friendly repairs",
+      "weight": "300",
+      "style": "italic",
+      "top": 390,
+      "mt": "0px"
+     },
+     {
+      "t": "Call us today",
+      "weight": "300",
+      "style": "italic",
+      "top": 465,
+      "mt": "31.8698px"
+     },
+     {
+      "t": "Book this week",
+      "weight": "300",
+      "style": "italic",
+      "top": 540,
+      "mt": "31.8698px"
+     }
+    ]
+   }
+  },
+  {
+   "step": "TYPO reset typography removes the new fields",
+   "ok": true,
+   "ms": 1364
+  }
+ ],
+ "log": {
+  "requests": [],
+  "external": [],
+  "api": [
+   "GET /api/personalization/business-profiles",
+   "GET /api/personalization/project?list=true&sourceId=remix-personalizer",
+   "GET /api/personalization/saved-searches",
+   "GET /api/personalization/lead-feedback",
+   "POST /api/personalization/enrich-business",
+   "POST /api/personalization/research-business",
+   "POST /api/personalization/discover-assets",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project",
+   "POST /api/personalization/project"
+  ],
+  "ai": [],
+  "pageErrors": [],
+  "consoleErrors": [
+   "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "%s a style property during rerender (%s) when a conflicting property is set (%s) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, ",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "workarounds": []
+ }
+}

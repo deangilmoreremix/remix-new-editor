@@ -1,0 +1,210 @@
+diff --git a/apps/frontend/src/app/(app)/layout.tsx b/apps/frontend/src/app/(app)/layout.tsx
+--- a/apps/frontend/src/app/(app)/layout.tsx
++++ b/apps/frontend/src/app/(app)/layout.tsx
+@@ -42,6 +42,7 @@ import Script from 'next/script';
+ import { ChangeDirClient } from '@postmill-ai/frontend/components/new-layout/change.dir.client';
+ import { ChunkErrorRecovery } from '@postmill-ai/frontend/components/layout/chunk-error-recovery';
+ import { isNotSecuredDev } from '@postmill-ai/helpers/utils/not.secured';
++import { calendarShareServerEnabled } from '@postmill-ai/frontend/components/launches/calendar/calendar-share-switch';
+ import {
+   BRAND_COOKIE,
+   brandIconUrl,
+@@ -123,6 +124,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
+           telegramBotName={process.env.TELEGRAM_BOT_NAME!}
+           neynarClientId={process.env.NEYNAR_CLIENT_ID!}
+           isSecured={!notSecuredDev}
++          calendarShare={calendarShareServerEnabled()}
+           disableImageCompression={!!process.env.DISABLE_IMAGE_COMPRESSION}
+           disableXAnalytics={!!process.env.DISABLE_X_ANALYTICS}
+           sentryDsn={process.env.NEXT_PUBLIC_SENTRY_DSN!}
+diff --git a/apps/frontend/src/app/share/layout.tsx b/apps/frontend/src/app/share/layout.tsx
+--- a/apps/frontend/src/app/share/layout.tsx
++++ b/apps/frontend/src/app/share/layout.tsx
+@@ -10,6 +10,7 @@ import { VariableContextComponent } from '@postmill-ai/react/helpers/variable.co
+ import { paymentsVariables } from '@postmill-ai/frontend/app/payments.vars';
+ import { FetchWrapperComponent } from '@postmill-ai/helpers/utils/custom.fetch';
+ import { isNotSecuredDev } from '@postmill-ai/helpers/utils/not.secured';
++import { calendarShareServerEnabled } from '@postmill-ai/frontend/components/launches/calendar/calendar-share-switch';
+ 
+ export default async function ShareLayout({
+   children,
+@@ -56,6 +57,7 @@ export default async function ShareLayout({
+           telegramBotName={process.env.TELEGRAM_BOT_NAME!}
+           neynarClientId={process.env.NEYNAR_CLIENT_ID!}
+           isSecured={!notSecuredDev}
++          calendarShare={calendarShareServerEnabled()}
+           disableImageCompression={!!process.env.DISABLE_IMAGE_COMPRESSION}
+           disableXAnalytics={!!process.env.DISABLE_X_ANALYTICS}
+           sentryDsn={process.env.NEXT_PUBLIC_SENTRY_DSN!}
+diff --git a/apps/frontend/src/components/launches/calendar/calendar-share-button.tsx b/apps/frontend/src/components/launches/calendar/calendar-share-button.tsx
+--- a/apps/frontend/src/components/launches/calendar/calendar-share-button.tsx
++++ b/apps/frontend/src/components/launches/calendar/calendar-share-button.tsx
+@@ -7,12 +7,15 @@ import { useModals } from '@postmill-ai/frontend/components/layout/new-modal';
+ import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
+ import { CalendarShareDialog } from './calendar-share-dialog';
+ import { useCalendar } from './context';
++import { useCalendarShareEnabled } from './calendar-share-switch';
+ 
+ export const CalendarShareButton = () => {
+   const t = useT();
+   const modal = useModals();
+   const permissions = usePermissions();
+   const { campaigns } = useCalendar();
++  const shareEnabled = useCalendarShareEnabled();
++  if (!shareEnabled) return null;
+   if (permissions.isResolved && !permissions.hasPermission('posts', 'update')) return null;
+ 
+   return (
+diff --git a/apps/frontend/src/components/launches/calendar/calendar-share-switch.spec.tsx b/apps/frontend/src/components/launches/calendar/calendar-share-switch.spec.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/launches/calendar/calendar-share-switch.spec.tsx
+@@ -0,0 +1,74 @@
++import React from 'react';
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import { render, screen } from '@testing-library/react';
++import { VariableContextComponent } from '@postmill-ai/react/helpers/variable.context';
++
++const openModalMock = vi.fn();
++const usePublicCalendarMock = vi.fn();
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (key: string, fallback?: string) => fallback || key,
++}));
++vi.mock('@postmill-ai/frontend/components/layout/new-modal', () => ({
++  useModals: () => ({ openModal: openModalMock }),
++}));
++vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({
++  usePermissions: () => ({ isResolved: true, hasPermission: () => true }),
++}));
++vi.mock('./calendar-share-dialog', () => ({ CalendarShareDialog: () => <div>Share dialog</div> }));
++vi.mock('./context', () => ({ useCalendar: () => ({ campaigns: [] }) }));
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => vi.fn() }));
++vi.mock('./calendar-sharing', async (importOriginal) => ({
++  ...(await importOriginal<typeof import('./calendar-sharing')>()),
++  usePublicCalendar: (...args: unknown[]) => usePublicCalendarMock(...args),
++}));
++
++import { CalendarShareButton } from './calendar-share-button';
++import { PublicCalendar } from './public-calendar';
++import { calendarShareServerEnabled, CALENDAR_SHARE_ENV } from './calendar-share-switch';
++
++// SmartVideo patch 0014: the frontend follows the backend switch of patch 0010 (SMARTVIDEO_CALENDAR_SHARE=1).
++const withVars = (calendarShare: boolean | undefined, children: React.ReactNode) => (
++  <VariableContextComponent {...({ calendarShare } as any)}>{children}</VariableContextComponent>
++);
++
++describe('calendar share frontend switch', () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++    usePublicCalendarMock.mockReturnValue({ data: undefined, error: new Error('404'), isLoading: false, mutate: vi.fn() });
++  });
++
++  it('server rule equals the backend rule: only the exact value 1 is on', () => {
++    expect(CALENDAR_SHARE_ENV).toBe('SMARTVIDEO_CALENDAR_SHARE');
++    expect(calendarShareServerEnabled({})).toBe(false);
++    for (const v of ['', '0', 'true', 'yes', ' 1', 'on']) expect(calendarShareServerEnabled({ SMARTVIDEO_CALENDAR_SHARE: v }), v).toBe(false);
++    expect(calendarShareServerEnabled({ SMARTVIDEO_CALENDAR_SHARE: '1' })).toBe(true);
++  });
++
++  it('hides the Share with client button when the switch is off', () => {
++    const { container } = render(withVars(false, <CalendarShareButton />));
++    expect(container.firstChild).toBeNull();
++    expect(screen.queryByRole('button', { name: 'Share with client' })).toBeNull();
++  });
++
++  it('shows the button when the switch is on, and when no layout set it (upstream behaviour)', () => {
++    const on = render(withVars(true, <CalendarShareButton />));
++    expect(screen.getByRole('button', { name: 'Share with client' })).toBeTruthy();
++    on.unmount();
++    render(<CalendarShareButton />);
++    expect(screen.getByRole('button', { name: 'Share with client' })).toBeTruthy();
++  });
++
++  it('public page, switch off: clean unavailable state, no Retry button, no backend request key', () => {
++    render(withVars(false, <PublicCalendar token="bogus-token" />));
++    expect(screen.getByText('This calendar is unavailable or has expired.')).toBeTruthy();
++    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
++    expect(usePublicCalendarMock.mock.calls[0][0]).toBeUndefined();
++  });
++
++  it('public page, switch on: requests the calendar with the token and offers Retry on error (upstream behaviour)', () => {
++    render(withVars(true, <PublicCalendar token="tok-1" />));
++    expect(usePublicCalendarMock.mock.calls[0][0]).toBe('tok-1');
++    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
++  });
++});
+diff --git a/apps/frontend/src/components/launches/calendar/calendar-share-switch.ts b/apps/frontend/src/components/launches/calendar/calendar-share-switch.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/launches/calendar/calendar-share-switch.ts
+@@ -0,0 +1,17 @@
++// SmartVideo patch 0014. Patch 0010 makes the backend answer 404 on every calendar-share route unless SMARTVIDEO_CALENDAR_SHARE=1.
++// The frontend follows the same switch so the product never offers something that cannot work:
++//   * the server layouts ((app) and share) read the variable per request (both are force-dynamic) and hand the boolean to the client
++//     through the existing VariableContext (`calendarShare`), the same way the billing switch reaches client components;
++//   * "Share with client" (the only entry point to the link dialog) renders nothing when it is off;
++//   * /share/calendar/<token> shows the existing "unavailable" state, without a Retry button and without calling the backend.
++// Set the SAME value on the frontend and the backend. With it set to 1 nothing differs from upstream v2.0.0.
++import { useVariables } from '@postmill-ai/react/helpers/variable.context';
++
++export const CALENDAR_SHARE_ENV = 'SMARTVIDEO_CALENDAR_SHARE';
++
++/** Server side only (layouts). Exactly the backend's rule: only the value "1" turns it on. */
++export const calendarShareServerEnabled = (env: Record<string, string | undefined> = process.env): boolean =>
++  env[CALENDAR_SHARE_ENV] === '1';
++
++/** Client side: false only when a layout said so explicitly (a context without the field behaves like upstream). */
++export const useCalendarShareEnabled = (): boolean => useVariables().calendarShare !== false;
+diff --git a/apps/frontend/src/components/launches/calendar/public-calendar.tsx b/apps/frontend/src/components/launches/calendar/public-calendar.tsx
+--- a/apps/frontend/src/components/launches/calendar/public-calendar.tsx
++++ b/apps/frontend/src/components/launches/calendar/public-calendar.tsx
+@@ -19,6 +19,7 @@ import {
+   usePublicCalendar,
+   type PublicCalendarPost,
+ } from './calendar-sharing';
++import { useCalendarShareEnabled } from './calendar-share-switch';
+ 
+ dayjs.extend(isoWeek);
+ 
+@@ -100,8 +101,10 @@ export const PublicCalendar: React.FC<{ token: string }> = ({ token }) => {
+   const [referenceDate, setReferenceDate] = useState(() => dayjs());
+   const startDate = useMemo(() => referenceDate.startOf('isoWeek'), [referenceDate]);
+   const endDate = useMemo(() => referenceDate.endOf('isoWeek'), [referenceDate]);
++  const shareEnabled = useCalendarShareEnabled();
++  // Switch off (SMARTVIDEO_CALENDAR_SHARE is not 1): no request is made, the unavailable state below is shown.
+   const { data, error, isLoading, mutate } = usePublicCalendar(
+-    token,
++    shareEnabled ? token : undefined,
+     startDate.toISOString(),
+     endDate.toISOString(),
+   );
+@@ -162,7 +165,7 @@ export const PublicCalendar: React.FC<{ token: string }> = ({ token }) => {
+         <EmptyState
+           title={t('calendar_unavailable', 'This calendar is unavailable or has expired.')}
+           description={t('calendar_unavailable_hint', 'Ask the team for an active link.')}
+-          action={<Button secondary onClick={() => mutate()}>{t('retry', 'Retry')}</Button>}
++          action={shareEnabled ? <Button secondary onClick={() => mutate()}>{t('retry', 'Retry')}</Button> : undefined}
+         />
+       </div>
+     );
+diff --git a/libraries/react-shared-libraries/src/helpers/variable.context.tsx b/libraries/react-shared-libraries/src/helpers/variable.context.tsx
+--- a/libraries/react-shared-libraries/src/helpers/variable.context.tsx
++++ b/libraries/react-shared-libraries/src/helpers/variable.context.tsx
+@@ -47,6 +47,8 @@ interface VariableContextInterface {
+   extensionId: string;
+   googleAdsId?: string;
+   googleAdsTrialTracking?: string;
++  /** SmartVideo patch 0014: false hides every client calendar-share entry point (SMARTVIDEO_CALENDAR_SHARE is not 1). Absent means upstream behaviour (on). */
++  calendarShare?: boolean;
+ }
+ const VariableContext = createContext({
+   payments: NO_PAYMENTS,
+@@ -76,6 +78,7 @@ const VariableContext = createContext({
+   transloadit: [],
+   sentryDsn: '',
+   extensionId: '',
++  calendarShare: true,
+ } as VariableContextInterface);
+ export const VariableContextComponent: FC<
+   VariableContextInterface & {

@@ -82,7 +82,7 @@ import { usesWordEntrance, staggerModeFor } from '../preview/motion'
 import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, patchTypography, textGroupOpacity } from '../preview/textTypography'
 import { TextOpacityGroup } from '../preview/TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, isSingleLineBox, isTextStyleKind, layerTextStyle, TEXT_SHADOW, textAlignFor } from '../preview/textStyle'
-import { hasMixedDirection, isRtlText } from '../preview/textLayout'
+import { hasMixedDirection, isRtlText, paragraphGapBefore } from '../preview/textLayout'
 import { hasTextScrim, scrimForBox, scrimStyle } from '../preview/scrim'
 import { getRemotionDesignTemplate } from '../templates'
 import type {
@@ -107,6 +107,7 @@ import {
   resolveCompositionSize,
   scaleLayerTo,
   stageScaleFactor,
+  paddingBoxWidth,
   toStageBox,
 } from './overlayGeometry'
 import { AddDesignsPanel } from './AddDesignsPanel'
@@ -244,12 +245,26 @@ function layerImageUrl(layer: PreviewLayer, brand: PreviewInputProps['brand']): 
 }
 
 /** Measures the stage element so layer boxes can mirror composition geometry. */
+/**
+ * The stage's drawn width in CSS px, fractional. `clientWidth` is rounded to a whole pixel, and the stage has a 1px border, so
+ * a 913.33 px wide stage reported 911 for its 911.33 px inside: every layer was drawn 0.04 to 0.4% smaller than the live player and
+ * the composition behind it (26.85 px instead of 26.95 px text). The computed width keeps the fraction.
+ */
+function stagePaddingBoxWidth(element: HTMLElement): number {
+  if (typeof getComputedStyle !== 'function') return element.clientWidth || 0
+  const cs = getComputedStyle(element)
+  const px = (v: string) => parseFloat(v) || 0
+  const exact = paddingBoxWidth(px(cs.width), cs.boxSizing, px(cs.borderLeftWidth) + px(cs.borderRightWidth), px(cs.paddingLeft) + px(cs.paddingRight))
+  // computed width is the used width in browsers; if it is missing (jsdom) or differs by more than a pixel from the layout, trust the layout
+  return exact > 0 && Math.abs(exact - element.clientWidth) <= 1 ? exact : element.clientWidth || 0
+}
+
 function useStageWidth(ref: React.RefObject<HTMLDivElement | null>): number {
   const [width, setWidth] = useState(0)
   useEffect(() => {
     const element = ref.current
     if (!element) return
-    const measure = () => setWidth(element.clientWidth || 0)
+    const measure = () => setWidth(stagePaddingBoxWidth(element))
     measure()
     if (typeof ResizeObserver === 'undefined') {
       window.addEventListener('resize', measure)
@@ -632,7 +647,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
     const allowed = contractOf(layer)
     if (mode === 'move' ? !allowed.userMovable : mode === 'rotate' ? !allowed.userRotatable : !allowed.userResizable) return
     if (layer.locked) return // locked: selectable, but not draggable until unlocked
-    const origin = clampLayerToBounds(layer, compW, compH)
+    const origin = layer // the layer as drawn (the stage no longer clamps it first), so grabbing it does not make it jump
     const m = layerBoxMetrics(origin, compW, compH, isImageLayerKind(layer.kind) || layer.kind === 'design' ? undefined : layerText(layer, brand), settings.brandFonts)
     dragRef.current = {
       layerId: layer.id,
@@ -981,9 +996,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       >
                         <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
                           {layer.typography?.outline && box.lines && box.lines.length > 0 ? (
-                            <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSize} pillStyle={ctaPillStyle({ background: '#000', color: '#000', fontSizePx: box.fontSize, fontFamily: layer.fontFamily, typography: layer.typography })} lines={box.lines} defaultShadow="none" rows={() => box.lines!.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)} />
+                            <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSize} pillStyle={ctaPillStyle({ background: '#000', color: '#000', fontSizePx: box.fontSize, fontFamily: layer.fontFamily, typography: layer.typography })} lines={box.lines} paragraphStarts={box.paragraphStarts} paragraphGapPx={box.paragraphGap} defaultShadow="none" rows={() => box.lines!.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGap, li) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGap, li) } : {}) }}>{line}</div>)} />
                           ) : box.lines && box.lines.length > 0
-                            ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                            ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGap, li) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGap, li) } : {}) }}>{line}</div>)
                             : text}
                         </TextOpacityGroup>
                       </span>
@@ -1007,6 +1022,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           fontSizePx: box.fontSize,
                           color,
                           fontFamily: layer.fontFamily,
+                          fontWeight: layer.typography?.fontWeight,
+                          fontStyle: layer.typography?.italic ? 'italic' : undefined,
                           align: stageAlign,
                           singleLine: isSingleLineBox(box.width, compW * factor),
                           rtl: isRtlText(text),
@@ -1016,7 +1033,18 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       }
                       const rows = (decorative: boolean, stroke?: (t: string) => React.ReactNode) =>
                         box.lines && !repeatsName && stageAlign !== 'justify'
-                          ? box.lines.map((line, i) => <div key={i} style={{ whiteSpace: 'nowrap' }}>{line || '\u00A0'}</div>)
+                          ? box.lines.map((line, i) => <div key={i} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGap, i) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGap, i) } : {}) }}>{line || '\u00A0'}</div>)
+                          : stageAlign === 'justify' && !repeatsName && /[\r\n]/.test(text)
+                            // Justified text: each paragraph is a block of its own (natural wrapping and justification inside it), with the gap above all but the first, as the composition draws it.
+                            ? text.replace(/\r\n?/g, '\n').split('\n').map((para, pi) => (
+                                <div key={pi} style={pi > 0 && box.paragraphGap ? { marginTop: box.paragraphGap } : undefined}>
+                                  {!para.trim() ? '\u00A0' : strokeUnits
+                                    ? para.trim().split(/\s+/).filter(Boolean).map((word, i) => (
+                                        <React.Fragment key={i}>{i > 0 ? ' ' : null}<span style={hasMixedDirection(text) ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span></React.Fragment>
+                                      ))
+                                    : para}
+                                </div>
+                              ))
                           : strokeUnits
                             ? text.trim().split(/\s+/).filter(Boolean).map((word, i) => (
                                 <React.Fragment key={i}>{i > 0 ? ' ' : null}<span style={hasMixedDirection(text) ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span></React.Fragment>
@@ -1025,7 +1053,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       return (
                         <TextOpacityGroup opacity={repeatsName ? undefined : textGroupOpacity(layer.typography)}>
                           {strokeRows && layer.typography && box.lines ? (
-                            <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} lines={box.lines} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{rows(true)}</OutlineStrokeUnderlay>
+                            <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} lines={box.lines} paragraphStarts={box.paragraphStarts} paragraphGapPx={box.paragraphGap} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{rows(true)}</OutlineStrokeUnderlay>
                           ) : strokeUnits && layer.typography ? (
                             <OutlineStrokeUnderlay units mixed={hasMixedDirection(text)} typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => rows(true, stroke)}</OutlineStrokeUnderlay>
                           ) : !repeatsName && layer.typography && needsOutlineUnderlay(layer.typography) ? (
@@ -1664,6 +1692,22 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                             <option value="">Any (fit automatically)</option>
                             {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
                           </select>
+                        </div>
+                        <div>
+                          <label style={labelStyle} htmlFor={controlId('rotation')}>Rotation (degrees)</label>
+                          <input
+                            id={controlId('rotation')}
+                            data-testid="text-rotation"
+                            aria-label="Rotation"
+                            type="number"
+                            min={-180}
+                            max={180}
+                            step={1}
+                            value={Math.round(selected.rotation ?? 0)}
+                            disabled={Boolean(selected.locked)}
+                            onChange={(event) => { const v = Number(event.target.value); if (Number.isFinite(v)) commitRotation(selected, v) }}
+                            style={{ ...inputStyle, minHeight: 34 }}
+                          />
                         </div>
                       </>
                     )}

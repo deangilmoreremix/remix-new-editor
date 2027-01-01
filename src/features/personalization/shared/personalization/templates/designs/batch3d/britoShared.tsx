@@ -31,6 +31,7 @@ import { AbsoluteFill } from 'remotion'
 import type { RemotionDesignComponentProps, RemotionDesignTemplate } from '../../types'
 import { DESIGN_FONT_STACK, useDesignFonts } from '../fonts'
 import { mix, withAlpha } from '../../_upstream/brito-lib/colors'
+import { useExportStageSnap } from '../webExportCompat/useExportLocalSnap'
 
 /* -------------------------------------------------------------------------- */
 /* Attribution                                                                 */
@@ -340,8 +341,11 @@ export function BritoDesignStage({
   const scaleY = props.box.heightPx / Math.max(1, props.height)
   const isIdentity = Math.abs(scaleX - 1) < 0.0001 && Math.abs(scaleY - 1) < 0.0001
 
+  const stageRootRef = React.useRef<HTMLDivElement>(null)
+  useExportStageSnap(stageRootRef)
   return (
     <AbsoluteFill
+      ref={stageRootRef}
       data-remotion-design={designId}
       data-brito-overlay={overlay ? 'true' : 'false'}
       style={{

@@ -12,7 +12,7 @@ export async function launch(outDir, opts = {}) {
   const page = await ctx.newPage()
   const log = { requests: [], external: [], api: [], ai: [], pageErrors: [], consoleErrors: [], workarounds: [] }
   page.on('pageerror', (e) => log.pageErrors.push(e.message.slice(0, 300)))
-  page.on('console', (m) => { if (m.type() === 'error') log.consoleErrors.push(m.text().slice(0, 200)) })
+  page.on('console', (m) => { if (process.env.DBG && /DBG/.test(m.text())) console.log(m.text().slice(0, 400)); if (m.type() === 'error') log.consoleErrors.push(m.text().slice(0, 200)) })
   const AI_RE = /muapi|openai|anthropic|api\.together|replicate|elevenlabs|fal\.run|fal\.ai|beam\.cloud|supabase\.co\/functions\/v1\/muapi|\/api\/(ai|muapi|generate|openai)|\/functions\/v1\/muapi-proxy|generate-image|text-to-speech/i
   const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
   await ctx.route('**/*', async (route) => {

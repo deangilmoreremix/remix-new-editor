@@ -1,0 +1,715 @@
+diff --git a/apps/frontend/src/components/dashboard/widgets/channels.widget.tsx b/apps/frontend/src/components/dashboard/widgets/channels.widget.tsx
+--- a/apps/frontend/src/components/dashboard/widgets/channels.widget.tsx
++++ b/apps/frontend/src/components/dashboard/widgets/channels.widget.tsx
+@@ -13,6 +13,7 @@ import { usePermissions } from '@postmill-ai/frontend/components/layout/use-perm
+ import { useAddProvider } from '@postmill-ai/frontend/components/launches/add.provider.component';
+ import { useIntegrationList } from '@postmill-ai/frontend/components/launches/helpers/use.integration.list';
+ import { useProviderCatalog } from '@postmill-ai/frontend/components/settings/shared/use-provider-catalog';
++import { ChannelMenu } from '@postmill-ai/frontend/components/smartvideo/channel-menu/channel-menu';
+ import { resolveReconnectAction } from '@postmill-ai/frontend/components/launches/helpers/reconnect-url';
+ 
+ interface DashboardIntegration {
+@@ -197,6 +198,8 @@ export const ChannelsWidget: FC = () => {
+                   </span>
+                 )}
+               </div>
++              {/* Patch 0132: the channel menu (Create Post, Import published posts, reconnect, settings, enable / disable, delete). */}
++              <ChannelMenu integration={integration as any} integrations={integrations as any} />
+             </div>
+           );
+         })}
+diff --git a/apps/frontend/src/components/launches/launches.component.tsx b/apps/frontend/src/components/launches/launches.component.tsx
+--- a/apps/frontend/src/components/launches/launches.component.tsx
++++ b/apps/frontend/src/components/launches/launches.component.tsx
+@@ -22,6 +22,9 @@ import { useGuidedTourRegistration } from '@postmill-ai/frontend/components/guid
+ import { POSTS_TOUR } from '@postmill-ai/frontend/components/guided-tour/definitions';
+ import { useBrands } from '@postmill-ai/frontend/components/settings/brand/use-brands';
+ import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
++import { resolveLinkedPost } from '@postmill-ai/frontend/components/smartvideo/linked-post';
++import { useLinkedPostActions } from '@postmill-ai/frontend/components/smartvideo/linked-post-actions';
++import { ChannelMenuStrip } from '@postmill-ai/frontend/components/smartvideo/channel-menu/channel-menu-strip';
+ 
+ // Kept as a shared export — imported by agents/agent.tsx.
+ export const SVGLine = () => {
+@@ -105,6 +108,9 @@ const PostDeepLink: FC = () => {
+   const pathname = usePathname();
+   const { openModal } = useModals();
+   const fetch = useFetch();
++  const linkedActions = useLinkedPostActions();
++  const linkedActionsRef = useRef(linkedActions);
++  linkedActionsRef.current = linkedActions;
+   const { data: brands, isLoading: brandsLoading } = useBrands();
+   const postId = search.get('post');
+   const openedFor = useRef<string | null>(null);
+@@ -117,11 +123,12 @@ const PostDeepLink: FC = () => {
+         '@postmill-ai/frontend/components/launches/post-detail/post.detail.modal'
+       );
+       let timezone: string | undefined;
++      // Patch 0132: a link may carry the post id or its group id; both resolve inside the caller's organization.
++      let linked: Awaited<ReturnType<typeof resolveLinkedPost>> = null;
+       try {
+-        const response = await fetch(`/posts/${postId}`);
+-        const linkedPost = response.ok ? await response.json() : null;
++        linked = await resolveLinkedPost(fetch as any, postId);
+         timezone = brands?.find(
+-          (brand) => brand.id === linkedPost?.posts?.[0]?.brandId
++          (brand) => brand.id === linked?.posts?.[0]?.brandId
+         )?.timezone || undefined;
+       } catch {
+         timezone = undefined;
+@@ -135,7 +142,13 @@ const PostDeepLink: FC = () => {
+         withCloseButton: false,
+         flush: true,
+         classNames: { modal: 'w-[100%] max-w-[min(1100px,calc(100vw-24px))] text-textColor' },
+-        children: <PostDetailModal postId={postId} timezone={timezone} />,
++        children: (
++          <PostDetailModal
++            postId={linked?.id ?? postId}
++            timezone={timezone}
++            {...(linked ? linkedActionsRef.current(linked) : {})}
++          />
++        ),
+         size: '80%',
+       });
+       router.replace(pathname, { scroll: false });
+@@ -278,6 +291,7 @@ export const LaunchesComponent = () => {
+             <>
+               <PauseBanner />
+               <Filters />
++              <ChannelMenuStrip />
+               <div className="flex-1 flex" data-tour="posts-calendar">
+                 <Calendar />
+               </div>
+diff --git a/b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-model.spec.ts b/b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-model.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-model.spec.ts
+@@ -0,0 +1,61 @@
++// Patch 0132: pure rules of the channel menu entry points. No React, no network.
++import { describe, it, expect } from 'vitest';
++import { MUAPI_PLATFORM_IDS } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
++import { channelHasMenu, channelReach, menuFlagsOf, menuRowOf } from './channel-menu-model';
++
++const row = (identifier: string, extra: Record<string, unknown> = {}) => ({ id: `id-${identifier}`, name: identifier, identifier, ...extra });
++
++describe('channelReach (what the menu and the post card can lead to)', () => {
++  it('import only for the providers that can list their posts', () => {
++    for (const id of ['bluesky', 'mastodon', 'gotosocial', 'akkoma', 'friendica']) expect(channelReach(row(id)).import, id).toBe(true);
++    for (const id of ['telegram', 'wordpress', 'misskey', 'pixelfed', 'x', 'linkedin']) expect(channelReach(row(id)).import, id).toBe(false);
++  });
++
++  it('reply, like and delete follow the provider action table', () => {
++    expect(channelReach(row('bluesky'))).toMatchObject({ reply: true, like: true, remoteDelete: true });
++    expect(channelReach(row('telegram'))).toMatchObject({ reply: true, like: false, remoteDelete: true });
++    expect(channelReach(row('pixelfed'))).toMatchObject({ reply: false, remoteDelete: true });
++    expect(channelReach(row('wordpress'))).toMatchObject({ thread: false });
++  });
++
++  it('a muapi planning channel gets none of import, reply, like, delete, thread, first comment', () => {
++    for (const p of MUAPI_PLATFORM_IDS) {
++      expect(channelReach(row(`muapi-${p}`))).toEqual({ import: false, reply: false, like: false, remoteDelete: false, thread: false, firstComment: false });
++    }
++  });
++});
++
++describe('menuRowOf', () => {
++  it('passes a normal channel through and gives additionalSettings a safe value', () => {
++    const out = menuRowOf(row('bluesky', { refreshNeeded: true, changeNickName: true }));
++    expect(out.refreshNeeded).toBe(true);
++    expect(out.changeNickName).toBe(true);
++    expect(out.additionalSettings).toBe('[]');
++    expect(menuRowOf(row('bluesky', { additionalSettings: '[{"a":1}]' })).additionalSettings).toBe('[{"a":1}]');
++  });
++
++  it('a muapi channel never offers reconnect, credentials, bot picture or additional settings', () => {
++    const out = menuRowOf(row('muapi-x', { refreshNeeded: true, customFields: [{ k: 1 }], isCustomFields: true, changeProfilePicture: true, changeNickName: true, additionalSettings: '[{"a":1}]' }));
++    expect(out).toMatchObject({ refreshNeeded: false, isCustomFields: false, changeProfilePicture: false, changeNickName: false, additionalSettings: '[]' });
++    expect(out.customFields).toBeUndefined();
++  });
++});
++
++describe('menuFlagsOf and channelHasMenu', () => {
++  it('enable for a disabled channel, disable for an enabled one, nothing without the update permission', () => {
++    expect(menuFlagsOf(row('bluesky'), true)).toMatchObject({ canDisable: true, canEnable: false });
++    expect(menuFlagsOf(row('bluesky', { disabled: true }), true)).toMatchObject({ canDisable: false, canEnable: true });
++    expect(menuFlagsOf(row('bluesky', { changeProfilePicture: true }), false)).toEqual({ canDisable: false, canEnable: false, canChangeProfilePicture: false, canChangeNickName: false });
++  });
++
++  it('no picture or nickname change for muapi', () => {
++    expect(menuFlagsOf(row('muapi-x', { changeProfilePicture: true, changeNickName: true }), true)).toMatchObject({ canChangeProfilePicture: false, canChangeNickName: false });
++  });
++
++  it('a half-connected channel has no menu', () => {
++    expect(channelHasMenu(row('bluesky'))).toBe(true);
++    expect(channelHasMenu(row('bluesky', { disabled: true }))).toBe(true);
++    expect(channelHasMenu(row('bluesky', { inBetweenSteps: true }))).toBe(false);
++    expect(channelHasMenu(null)).toBe(false);
++  });
++});
+diff --git a/b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-model.ts b/b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-model.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-model.ts
+@@ -0,0 +1,86 @@
++/**
++ * Patch 0132: pure rules for the channel menu (`launches/menu/menu.tsx`), which upstream v2.0.0 itself never mounts. Which channel gets a
++ * menu, what the menu is told about it, and which post actions a channel's menu entry points can lead to. No React, no network.
++ *
++ * Nothing here opens an outward action: the menu items that reach the network (import, reply, like, delete) still go through the
++ * customer's own click and, for every outward action, the existing single-use host approval.
++ */
++import { importAvailable } from '@postmill-ai/frontend/components/smartvideo/import-published/import-published';
++import { isMuapiChannelIdentifier } from '@postmill-ai/frontend/components/smartvideo/muapi-channels';
++import { nativeActionFlags } from '@postmill-ai/frontend/components/launches/helpers/native-action-support';
++
++export type ChannelRow = {
++  id: string;
++  name?: string;
++  identifier: string;
++  providerIdentifier?: string;
++  picture?: string | null;
++  disabled?: boolean;
++  refreshNeeded?: boolean;
++  inBetweenSteps?: boolean;
++  changeProfilePicture?: boolean;
++  changeNickName?: boolean;
++  additionalSettings?: string;
++  customFields?: unknown;
++  isCustomFields?: boolean;
++  smartvideo?: { actions?: Record<string, boolean> } | null;
++  [key: string]: unknown;
++};
++
++/** A half-connected channel (OAuth not finished) has nothing to open a menu for. Every other row, disabled or not, does. */
++export const channelHasMenu = (row: Pick<ChannelRow, 'id' | 'inBetweenSteps'> | null | undefined): boolean => !!row?.id && !row.inBetweenSteps;
++
++/**
++ * The row the menu reads. A MuAPI planning channel is connected in SmartVideo, never here, so its menu never offers a reconnect, a
++ * credentials form, a bot picture or nickname change, and `additionalSettings` is an empty list. Every other row passes through, with a
++ * safe `additionalSettings` (the menu compares it with the string '[]').
++ */
++export const menuRowOf = <T extends ChannelRow>(row: T): T => {
++  const base = { ...row, additionalSettings: typeof row.additionalSettings === 'string' ? row.additionalSettings : '[]' };
++  if (!isMuapiChannelIdentifier(row.identifier)) return base;
++  return {
++    ...base,
++    refreshNeeded: false,
++    customFields: undefined,
++    isCustomFields: false,
++    changeProfilePicture: false,
++    changeNickName: false,
++    additionalSettings: '[]',
++  };
++};
++
++export type MenuFlags = {
++  canEnable: boolean;
++  canDisable: boolean;
++  canChangeProfilePicture: boolean;
++  canChangeNickName: boolean;
++};
++
++/**
++ * `canUpdate` is the customer's `channels:update` permission (unresolved counts as allowed, like the rest of the app; the server enforces it).
++ * Upstream meaning: `canDisable` is "the channel is on", `canEnable` is "the channel is off".
++ */
++export const menuFlagsOf = (row: ChannelRow, canUpdate: boolean): MenuFlags => {
++  const muapi = isMuapiChannelIdentifier(row.identifier);
++  return {
++    canEnable: canUpdate && !!row.disabled,
++    canDisable: canUpdate && !row.disabled,
++    canChangeProfilePicture: canUpdate && !muapi && !!row.changeProfilePicture,
++    canChangeNickName: canUpdate && !muapi && !!row.changeNickName,
++  };
++};
++
++/** What a channel's entry points lead to. Used by the strip tooltip and the specs; the real gates are the ones in the components. */
++export const channelReach = (row: Pick<ChannelRow, 'identifier' | 'providerIdentifier' | 'smartvideo'>) => {
++  const id = row.providerIdentifier ?? row.identifier;
++  if (isMuapiChannelIdentifier(id)) return { import: false, reply: false, like: false, remoteDelete: false, thread: false, firstComment: false };
++  const flags = nativeActionFlags(row as any);
++  return {
++    import: importAvailable(id),
++    reply: !!flags.reply,
++    like: !!flags.like,
++    remoteDelete: !!flags.delete,
++    thread: !!flags.thread,
++    firstComment: !!flags.firstComment,
++  };
++};
+diff --git a/b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-strip.tsx b/b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-strip.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-strip.tsx
+@@ -0,0 +1,38 @@
++'use client';
++
++import React, { FC, useMemo } from 'react';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { useCalendar } from '@postmill-ai/frontend/components/launches/calendar.context';
++import { PlatformAvatar } from '@postmill-ai/frontend/components/shared/platform-avatar';
++import { ChannelMenu } from '@postmill-ai/frontend/components/smartvideo/channel-menu/channel-menu';
++import { channelHasMenu, type ChannelRow } from '@postmill-ai/frontend/components/smartvideo/channel-menu/channel-menu-model';
++
++/**
++ * Posts page: a collapsed "Channels" list under the filters, one row per connected channel with its menu (patch 0132). It renders nothing
++ * for an account with no channel, so an empty workspace keeps its onboarding state.
++ */
++export const ChannelMenuStrip: FC = () => {
++  const t = useT();
++  const { integrations } = useCalendar();
++  const rows = useMemo(() => (integrations as unknown as ChannelRow[]).filter((row) => channelHasMenu(row)), [integrations]);
++  if (!rows.length) return null;
++  return (
++    <details className="rounded-[10px] border border-newTableBorder bg-newTableHeader px-[12px] py-[8px]" data-testid="channel-menu-strip">
++      <summary className="cursor-pointer select-none text-[13px] font-medium text-textColor">
++        {t('channels_and_menus', 'Channels')} ({rows.length})
++      </summary>
++      <ul className="mt-[8px] flex flex-col gap-[6px]">
++        {rows.map((row) => (
++          <li key={row.id} className="flex items-center gap-[10px]" data-testid="channel-menu-row">
++            <PlatformAvatar picture={row.picture} identifier={row.identifier} size={28} />
++            <span className={`min-w-0 flex-1 truncate text-[13px] ${row.disabled ? 'text-newTableText' : 'text-textColor'}`}>
++              {row.name}
++              {row.disabled ? ` (${t('disabled', 'Disabled')})` : ''}
++            </span>
++            <ChannelMenu integration={row} integrations={rows} />
++          </li>
++        ))}
++      </ul>
++    </details>
++  );
++};
+diff --git a/b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu.spec.tsx b/b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu.spec.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu.spec.tsx
+@@ -0,0 +1,134 @@
++// Patch 0132: the channel menu is reachable from a channel row. The real Menu component is rendered (loaded lazily like in the app).
++import 'reflect-metadata';
++import React, { Suspense } from 'react';
++import { describe, it, expect, vi, afterEach } from 'vitest';
++import { render, screen, fireEvent, cleanup } from '@testing-library/react';
++
++const h = vi.hoisted(() => ({ resolved: true, can: true, mutate: vi.fn(async () => undefined) }));
++
++vi.mock('next/dynamic', () => ({
++  default: (loader: () => Promise<any>) => {
++    const Lazy = React.lazy(async () => ({ default: await loader() }));
++    return (props: any) => (
++      <Suspense fallback={null}>
++        <Lazy {...props} />
++      </Suspense>
++    );
++  },
++}));
++vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/', useSearchParams: () => new URLSearchParams() }));
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => vi.fn(async () => ({ ok: true, json: async () => ({}) })) }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({ useT: () => (_k: string, fallback: string) => fallback }));
++vi.mock('@postmill-ai/react/toaster/toaster', () => ({ useToaster: () => ({ show: vi.fn() }) }));
++vi.mock('@postmill-ai/react/helpers/variable.context', () => ({ useVariables: () => ({ extensionId: undefined }) }));
++vi.mock('@postmill-ai/frontend/components/layout/new-modal', () => ({ useModals: () => ({ openModal: vi.fn(), closeAll: vi.fn() }) }));
++vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({
++  usePermissions: () => ({ isResolved: h.resolved, hasPermission: () => h.can }),
++}));
++vi.mock('@postmill-ai/frontend/components/launches/helpers/use.integration.list', () => ({ useIntegrationList: () => ({ mutate: h.mutate }) }));
++// Heavy children of the menu that this spec does not exercise.
++vi.mock('@postmill-ai/frontend/components/composer/composer', () => ({ Composer: () => null }));
++vi.mock('@postmill-ai/frontend/components/smartvideo/import-published/import-published.dialog', () => ({ ImportPublishedDialog: () => null }));
++vi.mock('@postmill-ai/frontend/components/launches/time.table', () => ({ TimeTable: () => null }));
++vi.mock('@postmill-ai/frontend/components/launches/bot.picture', () => ({ BotPicture: () => null }));
++vi.mock('@postmill-ai/frontend/components/launches/settings.modal', () => ({ SettingsModal: () => null }));
++vi.mock('@postmill-ai/frontend/components/launches/add.provider.component', () => ({ CustomVariables: () => null }));
++vi.mock('@postmill-ai/frontend/components/shared/platform-avatar', () => ({ PlatformAvatar: () => <span /> }));
++vi.mock('@mantine/hooks', () => ({ useClickOutside: () => React.createRef() }));
++vi.mock('copy-to-clipboard', () => ({ default: vi.fn() }));
++vi.mock('@postmill-ai/react/helpers/delete.dialog', () => ({ deleteDialog: vi.fn(async () => false) }));
++
++import { CalendarContext } from '@postmill-ai/frontend/components/launches/calendar.context';
++import { ChannelMenu } from './channel-menu';
++import { ChannelMenuStrip } from './channel-menu-strip';
++
++const ch = (identifier: string, extra: Record<string, unknown> = {}) => ({ id: `id-${identifier}`, name: `Name ${identifier}`, identifier, picture: null, ...extra });
++
++const open = async (identifier: string, extra: Record<string, unknown> = {}) => {
++  const all = [ch(identifier, extra)];
++  render(<ChannelMenu integration={all[0] as any} integrations={all as any} />);
++  fireEvent.click(await screen.findByRole('button', { name: 'Channel menu' }));
++};
++
++afterEach(() => { cleanup(); h.can = true; h.resolved = true; });
++
++describe('ChannelMenu entry point', () => {
++  it('a Bluesky channel offers Create Post and Import published posts, and no dead entries', async () => {
++    await open('bluesky');
++    expect(await screen.findByText('Create Post')).toBeTruthy();
++    expect(screen.getByTestId('import-published-menu-item')).toBeTruthy();
++    expect(screen.getByText('Copy Channel ID')).toBeTruthy();
++    expect(screen.getByText('Disable Channel')).toBeTruthy();
++    // closed upstream features: no plugs, autopost, preferences entries
++    expect(screen.queryByText(/plug/i)).toBeNull();
++    expect(screen.queryByText(/autopost/i)).toBeNull();
++    expect(screen.queryByText(/preferences/i)).toBeNull();
++  });
++
++  it.each(['mastodon', 'gotosocial', 'akkoma', 'friendica'])('%s offers the import', async (id) => {
++    await open(id);
++    expect(await screen.findByTestId('import-published-menu-item')).toBeTruthy();
++  });
++
++  it.each(['telegram', 'wordpress', 'pixelfed', 'misskey'])('%s has no import entry (its adapter cannot list posts)', async (id) => {
++    await open(id);
++    expect(await screen.findByText('Create Post')).toBeTruthy();
++    expect(screen.queryByTestId('import-published-menu-item')).toBeNull();
++  });
++
++  it('a muapi planning channel has no import and no reconnect, bot or credentials entries', async () => {
++    await open('muapi-x', { refreshNeeded: true, isCustomFields: true, customFields: [{ a: 1 }], changeProfilePicture: true, changeNickName: true });
++    expect(await screen.findByText('Create Post')).toBeTruthy();
++    expect(screen.queryByTestId('import-published-menu-item')).toBeNull();
++    expect(screen.queryByText('Reconnect channel')).toBeNull();
++    expect(screen.queryByText('Update Credentials')).toBeNull();
++    expect(screen.queryByText(/Change Bot/)).toBeNull();
++    expect(screen.queryByText('Additional Settings')).toBeNull();
++  });
++
++  it('a disabled channel offers Enable Channel, not Create Post or import', async () => {
++    await open('bluesky', { disabled: true });
++    expect(await screen.findByText('Enable Channel')).toBeTruthy();
++    expect(screen.queryByText('Create Post')).toBeNull();
++    expect(screen.queryByTestId('import-published-menu-item')).toBeNull();
++  });
++
++  it('without the channels:update permission there is no enable, disable or create entry', async () => {
++    h.can = false;
++    await open('bluesky');
++    expect(await screen.findByText('Copy Channel ID')).toBeTruthy();
++    expect(screen.queryByText('Disable Channel')).toBeNull();
++    expect(screen.queryByText('Create Post')).toBeNull();
++  });
++
++  it('a half-connected channel renders no menu', () => {
++    const all = [ch('bluesky', { inBetweenSteps: true })];
++    render(<ChannelMenu integration={all[0] as any} integrations={all as any} />);
++    expect(screen.queryByRole('button', { name: 'Channel menu' })).toBeNull();
++  });
++});
++
++describe('ChannelMenuStrip (Posts page)', () => {
++  const Provide: React.FC<{ integrations: any[]; children: React.ReactNode }> = ({ integrations, children }) => {
++    const base = React.useContext(CalendarContext);
++    return <CalendarContext.Provider value={{ ...base, integrations } as any}>{children}</CalendarContext.Provider>;
++  };
++  const withContext = (integrations: any[]) =>
++    render(
++      <Provide integrations={integrations}>
++        <ChannelMenuStrip />
++      </Provide>
++    );
++
++  it('lists each connected channel with its menu, skipping half-connected ones', async () => {
++    withContext([ch('bluesky'), ch('muapi-x'), ch('mastodon', { inBetweenSteps: true })]);
++    expect(screen.getByTestId('channel-menu-strip').textContent).toContain('(2)');
++    expect(screen.getAllByTestId('channel-menu-row')).toHaveLength(2);
++    expect(await screen.findAllByRole('button', { name: 'Channel menu' })).toHaveLength(2);
++  });
++
++  it('renders nothing for a workspace without channels', () => {
++    withContext([]);
++    expect(screen.queryByTestId('channel-menu-strip')).toBeNull();
++  });
++});
+diff --git a/b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu.tsx b/b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu.tsx
+@@ -0,0 +1,79 @@
++'use client';
++
++import React, { FC, useCallback, useContext, useMemo } from 'react';
++import dynamic from 'next/dynamic';
++import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
++import { CalendarContext } from '@postmill-ai/frontend/components/launches/calendar.context';
++import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
++import { useIntegrationList } from '@postmill-ai/frontend/components/launches/helpers/use.integration.list';
++import { resolveReconnectAction } from '@postmill-ai/frontend/components/launches/helpers/reconnect-url';
++import {
++  channelHasMenu,
++  menuFlagsOf,
++  menuRowOf,
++  type ChannelRow,
++} from '@postmill-ai/frontend/components/smartvideo/channel-menu/channel-menu-model';
++
++// Patch 0132: upstream v2.0.0 ships `launches/menu/menu.tsx` but nothing mounts it. It is loaded on demand so the composer it can open
++// (Use as draft) does not weigh on the dashboard bundle.
++const Menu = dynamic(() => import('@postmill-ai/frontend/components/launches/menu/menu').then((m) => m.Menu), { ssr: false });
++
++/**
++ * The channel menu of ONE connected channel (three dots): Create Post, Import published posts (providers that can list them; never a
++ * MuAPI channel), copy id, reconnect, credentials, additional settings, bot picture, time slots, enable, disable, delete.
++ *
++ * `Menu` reads the channel list and reload function from the calendar context. On the Posts page that context exists; elsewhere (the
++ * dashboard) it is rebuilt here from the same integration list, so the menu works the same on both.
++ */
++export const ChannelMenu: FC<{ integration: ChannelRow; integrations: ChannelRow[] }> = ({ integration, integrations }) => {
++  const fetch = useFetch();
++  const permissions = usePermissions();
++  const base = useContext(CalendarContext);
++  const { mutate } = useIntegrationList();
++  const canUpdate = !permissions.isResolved || permissions.hasPermission('channels', 'update');
++
++  const reload = useCallback(async () => {
++    await mutate();
++    await base.reloadCalendarView?.();
++  }, [mutate, base]);
++
++  const rows = useMemo(() => integrations.map((row) => menuRowOf(row)), [integrations]);
++  const value = useMemo(() => ({ ...base, integrations: rows as any, reloadCalendarView: reload as any }), [base, rows, reload]);
++  const flags = menuFlagsOf(integration, canUpdate);
++
++  const refreshChannel = useCallback(
++    (row: any) => () => {
++      const action = resolveReconnectAction({
++        providerIdentifier: row.identifier,
++        integrationId: row.id,
++        providerConfigId: row.providerConfigId,
++        customFields: row.customFields,
++        isCustomFields: row.isCustomFields,
++      });
++      if (action.kind === 'settings') {
++        window.location.assign(action.path);
++        return;
++      }
++      void fetch(action.url)
++        .then((res) => res.json())
++        .then((data) => {
++          if (typeof data?.url === 'string' && data.url) window.location.assign(data.url);
++        })
++        .catch(() => undefined);
++    },
++    [fetch]
++  );
++
++  if (!channelHasMenu(integration)) return null;
++  return (
++    <CalendarContext.Provider value={value}>
++      <Menu
++        {...flags}
++        id={integration.id}
++        refreshChannel={refreshChannel as any}
++        mutate={() => void reload()}
++        onChange={() => void reload()}
++      />
++    </CalendarContext.Provider>
++  );
++};
+diff --git a/b/apps/frontend/src/components/smartvideo/linked-post-actions.spec.tsx b/b/apps/frontend/src/components/smartvideo/linked-post-actions.spec.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/smartvideo/linked-post-actions.spec.tsx
+@@ -0,0 +1,49 @@
++// Patch 0132: a post opened from a link gets the same delete entries as a calendar card.
++import React from 'react';
++import { describe, it, expect, vi, afterEach } from 'vitest';
++import { renderHook, cleanup } from '@testing-library/react';
++
++const h = vi.hoisted(() => ({
++  openModal: vi.fn(),
++  can: true,
++  deletePost: vi.fn((_post: any) => (async () => undefined) as (() => Promise<void>) | undefined),
++}));
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({ useT: () => (_k: string, f: string) => f }));
++vi.mock('@postmill-ai/frontend/components/layout/new-modal', () => ({ useModals: () => ({ openModal: h.openModal }) }));
++vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({ usePermissions: () => ({ isResolved: true, hasPermission: () => h.can }) }));
++vi.mock('@postmill-ai/frontend/components/launches/calendar/helpers', () => ({ usePostActions: () => ({ deletePost: h.deletePost }) }));
++vi.mock('@postmill-ai/frontend/components/launches/delete-post.modal', () => ({ DeletePostModal: () => null }));
++
++import { useLinkedPostActions } from './linked-post-actions';
++
++const actionsFor = (linked: any) => renderHook(() => useLinkedPostActions()).result.current(linked);
++
++afterEach(() => { cleanup(); h.can = true; h.openModal.mockClear(); });
++
++describe('useLinkedPostActions', () => {
++  it('a published post with a release id gets remote delete and local removal', () => {
++    const out: any = actionsFor({ group: 'g', posts: [{ id: 'p', releaseId: 'r1' }] });
++    expect(typeof out.onDeleteFromPlatforms).toBe('function');
++    expect(typeof out.onDelete).toBe('function');
++    out.onDeleteFromPlatforms();
++    expect(h.openModal).toHaveBeenCalledTimes(1);
++    expect(h.deletePost.mock.calls.at(-1)![0]).toMatchObject({ id: 'p', group: 'g' });
++  });
++
++  it('a planned post (no release id) offers no remote delete', () => {
++    const out: any = actionsFor({ group: 'g', posts: [{ id: 'p', releaseId: null }] });
++    expect(out.onDeleteFromPlatforms).toBeUndefined();
++    expect(typeof out.onDelete).toBe('function');
++  });
++
++  it('an imported snapshot gets neither, like on the calendar', () => {
++    expect(actionsFor({ group: 'g', posts: [{ id: 'p', releaseId: 'r', creationMethod: 'IMPORT' }] })).toEqual({});
++  });
++
++  it('without posts:delete there is no remote delete (the server still refuses)', () => {
++    h.can = false;
++    const out: any = actionsFor({ group: 'g', posts: [{ id: 'p', releaseId: 'r' }] });
++    expect(out.onDeleteFromPlatforms).toBeUndefined();
++  });
++});
+diff --git a/b/apps/frontend/src/components/smartvideo/linked-post-actions.tsx b/b/apps/frontend/src/components/smartvideo/linked-post-actions.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/smartvideo/linked-post-actions.tsx
+@@ -0,0 +1,55 @@
++'use client';
++
++import React, { useCallback } from 'react';
++import { useModals } from '@postmill-ai/frontend/components/layout/new-modal';
++import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { usePostActions } from '@postmill-ai/frontend/components/launches/calendar/helpers';
++import { DeletePostModal } from '@postmill-ai/frontend/components/launches/delete-post.modal';
++import { hasRelease } from '@postmill-ai/frontend/components/smartvideo/linked-post';
++
++/**
++ * Patch 0132: the delete entries of a post opened from a link (`/posts?post=<id>`: dashboard chips, notices, agent chat). The calendar
++ * card passes them to the detail modal; a link used to pass none, so a published post opened from a link had no way to be deleted from
++ * its network. Same two entries, same modals: "Delete from platforms too" (the DeletePostModal, which lists only the channels whose action
++ * table has delete and asks for the single-use approval) and "Remove from SmartSocial only". An imported snapshot gets neither, like on
++ * the calendar. Must be used inside the calendar context.
++ */
++export const useLinkedPostActions = () => {
++  const t = useT();
++  const modal = useModals();
++  const permissions = usePermissions();
++  const { deletePost } = usePostActions();
++  const canDelete = !permissions.isResolved || permissions.hasPermission('posts', 'delete');
++
++  return useCallback(
++    (linked: { group?: string; posts: any[] }) => {
++      const root = linked.posts[0];
++      if (!root || root.creationMethod === 'IMPORT') return {};
++      const post = { ...root, group: root.group ?? linked.group };
++      const remove = deletePost(post);
++      const remote =
++        canDelete && hasRelease(linked.posts)
++          ? () =>
++              modal.openModal({
++                title: t('delete_from_platforms_too', 'Delete from platforms too?'),
++                size: 600,
++                closeOnClickOutside: false,
++                children: (close: () => void) => (
++                  <DeletePostModal
++                    group={post.group}
++                    close={close}
++                    onDeleted={() => close()}
++                    onRemoveLocal={() => {
++                      close();
++                      void remove?.();
++                    }}
++                  />
++                ),
++              } as any)
++          : undefined;
++      return { onDelete: remove, onDeleteFromPlatforms: remote };
++    },
++    [deletePost, canDelete, modal, t]
++  );
++};
+diff --git a/b/apps/frontend/src/components/smartvideo/linked-post.spec.ts b/b/apps/frontend/src/components/smartvideo/linked-post.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/smartvideo/linked-post.spec.ts
+@@ -0,0 +1,51 @@
++// Patch 0132: opening a post from a link never answers "Post not found" for a post that exists.
++import { describe, it, expect, vi } from 'vitest';
++import { resolveLinkedPost, hasRelease } from './linked-post';
++
++const ok = (json: unknown) => ({ ok: true, json: async () => json });
++const refused = (status = 400) => ({ ok: false, status, json: async () => ({}) });
++
++describe('resolveLinkedPost', () => {
++  it('a post id resolves through /posts/:id and nothing else is called', async () => {
++    const fetch = vi.fn(async (_p: string) => ok({ group: 'g1', posts: [{ id: 'p1', group: 'g1' }] }));
++    const out = await resolveLinkedPost(fetch, 'p1');
++    expect(out?.id).toBe('p1');
++    expect(fetch.mock.calls.map((c) => c[0])).toEqual(['/posts/p1']);
++  });
++
++  it('a group id (refused by /posts/:id) resolves through the organization scoped /posts/group/:id to the root post', async () => {
++    const fetch = vi.fn(async (path: string) =>
++      path.startsWith('/posts/group/')
++        ? ok({ group: 'g1', posts: [{ id: 'child', parentPostId: 'root' }, { id: 'root', parentPostId: null }] })
++        : refused(400)
++    );
++    const out = await resolveLinkedPost(fetch, 'g1');
++    expect(out?.id).toBe('root');
++    expect(fetch.mock.calls.map((c) => c[0])).toEqual(['/posts/g1', '/posts/group/g1']);
++  });
++
++  it('an id that is not the caller\'s (both routes refuse) stays "not found": null, no widening', async () => {
++    const fetch = vi.fn(async () => refused(404));
++    expect(await resolveLinkedPost(fetch, 'someone-elses')).toBeNull();
++    expect(fetch).toHaveBeenCalledTimes(2);
++  });
++
++  it('a network failure or an empty group is null, not an exception', async () => {
++    expect(await resolveLinkedPost(vi.fn(async () => { throw new Error('offline'); }), 'x')).toBeNull();
++    expect(await resolveLinkedPost(vi.fn(async () => ok({ posts: [] })), 'x')).toBeNull();
++  });
++
++  it('encodes the id', async () => {
++    const fetch = vi.fn(async () => refused());
++    await resolveLinkedPost(fetch, 'a/b?c');
++    expect(fetch.mock.calls[0][0]).toBe('/posts/a%2Fb%3Fc');
++  });
++});
++
++describe('hasRelease', () => {
++  it('true only for a real release id', () => {
++    expect(hasRelease([{ releaseId: 'abc' }])).toBe(true);
++    expect(hasRelease([{ releaseId: 'missing' }, { releaseId: '' }, { releaseId: null }, {}])).toBe(false);
++    expect(hasRelease(undefined)).toBe(false);
++  });
++});
+diff --git a/b/apps/frontend/src/components/smartvideo/linked-post.ts b/b/apps/frontend/src/components/smartvideo/linked-post.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/smartvideo/linked-post.ts
+@@ -0,0 +1,35 @@
++/**
++ * Patch 0132: open a post from a link (`/posts?post=<id>`) without a false "Post not found".
++ *
++ * The detail modal reads `GET /posts/:id`, which takes a POST id. Links and notices sometimes carry the GROUP id of the post (the id the
++ * edit page and the deletion routes use), and `GET /posts/:id` then answers 400 or 404 although the post exists. This tries the post id
++ * first and, only when that is refused, the group id through `GET /posts/group/:id`, the organization-scoped route the app already uses.
++ * Nothing about authorization changes: both routes are scoped to the caller's organization on the server, and an id that belongs to
++ * another organization or to a deleted post still resolves to null, so "not found" stays the answer for those.
++ */
++export type LinkedPost = { id: string; group?: string; posts: any[]; [key: string]: unknown };
++type FetchLike = (path: string, init?: any) => Promise<{ ok: boolean; json: () => Promise<any> }>;
++
++const body = async (res: { ok: boolean; json: () => Promise<any> } | undefined) => {
++  if (!res?.ok) return null;
++  try {
++    const json = await res.json();
++    return Array.isArray(json?.posts) && json.posts.length ? json : null;
++  } catch {
++    return null;
++  }
++};
++
++export const resolveLinkedPost = async (fetch: FetchLike, id: string): Promise<LinkedPost | null> => {
++  const key = encodeURIComponent(id);
++  const byPost = await body(await fetch(`/posts/${key}`).catch(() => undefined));
++  if (byPost) return { ...byPost, id: byPost.posts[0].id };
++  const byGroup = await body(await fetch(`/posts/group/${key}`).catch(() => undefined));
++  if (!byGroup) return null;
++  const root = byGroup.posts.find((p: any) => !p.parentPostId) ?? byGroup.posts[0];
++  return { ...byGroup, id: root.id };
++};
++
++/** True when one of the posts of the group has a real release id (it is live on its network), so a remote delete can be offered. */
++export const hasRelease = (posts: readonly any[] | null | undefined): boolean =>
++  (posts ?? []).some((p) => typeof p?.releaseId === 'string' && p.releaseId !== '' && p.releaseId !== 'missing');

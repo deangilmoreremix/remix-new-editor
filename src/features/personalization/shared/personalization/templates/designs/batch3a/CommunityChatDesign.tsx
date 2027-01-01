@@ -23,6 +23,7 @@ import { useDesignFonts } from '../fonts'
 import { useWebExportCompat } from '../webExportCompat/compat'
 import { DesignStage, slotText, slotValue, truncateText, type DesignAdapterProps } from '../shared'
 import { ScopedUpstream, brandPalette, deepShade, scopeSelector, useScopeId } from './batch3aShared'
+import { firstGrapheme } from '../../../preview/textUnits'
 
 const MAX_NAME_LENGTH = 24
 const MAX_MESSAGE_LENGTH = 90
@@ -45,7 +46,7 @@ export const CommunityChatDesign: React.FC<DesignAdapterProps> = (props) => {
   const closing = truncateText([cta, contact].filter(Boolean).join(' — '), MAX_MESSAGE_LENGTH)
 
   const author = businessName || 'Announcements'
-  const avatarLabel = author.charAt(0).toUpperCase()
+  const avatarLabel = firstGrapheme(author).toUpperCase()
   const messages: CommunityChatMessage[] = [headline, offer, closing]
     .filter((text) => text.length > 0)
     .map((text) => ({

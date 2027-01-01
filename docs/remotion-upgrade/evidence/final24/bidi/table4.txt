@@ -1,0 +1,21 @@
+  lines: ["Save ‭خدمة (b)","كلمة طويلة جدا‬","now (c)"]
+same    rewrite diff px     0 inverted-rewrite diff px   366 "Save ‭خدمة (b) كلمة طويلة جدا‬ now (c)" 
+  lines: ["‭خدمة (خدمة) خدمة x","(y) [z] خدمات كثيرة‬","end"]
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‭خدمة (خدمة) خدمة x (y) [z] خدمات كثيرة‬ end" 
+  lines: ["Hello ‮abc (def)","ghi jkl mno pqr‬","stu"]
+same    rewrite diff px     0 inverted-rewrite diff px   366 "Hello ‮abc (def) ghi jkl mno pqr‬ stu" 
+  lines: ["خدمات ‮a < b ≤ c","خدمة ‬ tail (x) خدمات","more"]
+same    rewrite diff px     0 inverted-rewrite diff px  1655 "خدمات ‮a < b ≤ c خدمة ‬ tail (x) خدمات more" 
+  lines: ["‭(a) [b] 123-45","خدمات‬ x ‭y‬ z","longer text here","for lines"]
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‭(a) [b] 123-45 خدمات‬ x ‭y‬ z longer text here for lines" 
+  lines: ["‭שלום (a) עולם","שלום עולם‬ end"]
+same    rewrite diff px     0 inverted-rewrite diff px     0 "‭שלום (a) עולם שלום עולם‬ end" 
+  lines: ["‭a ‮(b) c d e f‬ g","h i j k l‬ m"]
+same    rewrite diff px     0 inverted-rewrite diff px   387 "‭a ‮(b) c d e f‬ g h i j k l‬ m" 
+  lines: ["‮one (two)","three four","five six","seven eight","nine ten"]
+same    rewrite diff px     0 inverted-rewrite diff px   366 "‮one (two) three four five six seven eight nine ten" 
+  lines: ["x ‭خدمات","خدمة‬"]
+same    rewrite diff px     0 inverted-rewrite diff px     0 "x ‭خدمات خدمة‬" 
+  lines: ["‮خدمات (a)","خدمة b c d e f","g h‬ z"]
+same    rewrite diff px     0 inverted-rewrite diff px   392 "‮خدمات (a) خدمة b c d e f g h‬ z" 
+wrong: 0 of 10

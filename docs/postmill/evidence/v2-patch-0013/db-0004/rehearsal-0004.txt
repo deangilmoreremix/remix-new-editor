@@ -1,0 +1,99 @@
+# 0004 rehearsal on LOCAL scratch Postgres (16.15), database v2m_rehearsal, NOT Supabase
+# date: 2026-12-23T08:11:07Z
+# 0001_postmill_baseline.sql sha256 f22f92f4865b8bde449e8b0f469edc61be8d99f169782788f1f7e0a316d9c9e8
+# 0002_postmill_pgvector.sql sha256 c6f23455d083ba348eca855766c4a391f8c33477fcb00504ccc9b81cb3d92efc
+# 0003_postmill_v2_delta.sql sha256 97ba2b529de5a7c02d91627ced0185ebd44767912ffd57740d4efb73fd68cebe
+# 0004_postmill_mastra_tables.sql sha256 1b1a15b9b8b232380b9e4df1a2f19b27bef5949e8c49e64f44beae863d8c9770
+
+== guard (db/cli.mjs) over every migration and the admin file
+✓ /home/user/remix-new-editor/services/postmill/db/migrations/0001_postmill_baseline.sql
+✓ /home/user/remix-new-editor/services/postmill/db/migrations/0002_postmill_pgvector.sql
+✓ /home/user/remix-new-editor/services/postmill/db/migrations/0003_postmill_v2_delta.sql
+✓ /home/user/remix-new-editor/services/postmill/db/migrations/0004_postmill_mastra_tables.sql
+  ok   guard passes all migrations
+  ok   guard passes the admin file
+
+== build scratch database shaped like production, with 0001 + 0002 + 0003 applied (the state production is in after 0003)
+  before: tables=115 mastra_tables=6 indexes=492 constraints=277 enums=9 functions=0 triggers=0 sequences=0
+
+== pre-flight (read only) before 0004
+  preflight|0004_not_already_applied|0|expected 0 (any other value means 0004 already ran or a partial Mastra init exists:
+  preflight|old_mastra_tables_present|6|expected 6 (created by 0001: mastra_messages, mastra_resources, mastra_scorers, ma
+  preflight|prior_migrations_present|1|expected 1 (0003 applied; 0004 is written against the v2 schema)
+  preflight|mastra_scorers_new_columns_present|0|expected 0 (0004 adds six)
+  preflight|old_mastra_rows|0|informational: the six old tables are empty today; 0004 only ADDs columns and indexes to the
+  preflight|default_privileges_migrator_to_runtime_rows|2|expected 2 (tables arwd, sequences rU); without them the new tab
+  preflight|runtime_can_create_in_postmill_or_public|false|expected false (the runtime role must never need DDL; that is w
+  preflight|migrator_can_create_in_postmill|true|expected true
+  preflight|postmill_tables_total|115|informational: 115 after 0003, 153 after 0004
+
+== apply 0004 as postmill_migrator, timed
+  exit=0 elapsed=0.205s
+  ok   0004 applied
+  after:  tables=153 mastra_tables=44 indexes=588 constraints=315 enums=9 functions=0 triggers=0 sequences=0
+  catalog lines before=2187 after=2948; lines removed by 0004 (expected: none):
+    removed: 0
+  post-apply pre-flight:
+    preflight|0004_not_already_applied|38|expected 0 (any other value means 0004 already ran or a partial Mastra i
+    preflight|old_mastra_tables_present|6|expected 6 (created by 0001: mastra_messages, mastra_resources, mastra_s
+    preflight|prior_migrations_present|1|expected 1 (0003 applied; 0004 is written against the v2 schema)
+    preflight|mastra_scorers_new_columns_present|6|expected 0 (0004 adds six)
+    preflight|old_mastra_rows|0|informational: the six old tables are empty today; 0004 only ADDs columns and inde
+    preflight|default_privileges_migrator_to_runtime_rows|2|expected 2 (tables arwd, sequences rU); without them t
+    preflight|runtime_can_create_in_postmill_or_public|false|expected false (the runtime role must never need DDL;
+    preflight|migrator_can_create_in_postmill|true|expected true
+    preflight|postmill_tables_total|153|informational: 115 after 0003, 153 after 0004
+
+== authoritative comparison: run @mastra/pg PostgresStore.init() (schemaName 'postmill') as postmill_migrator on a copy of the pre-0004 database
+  init() done
+  catalog lines init()=2950 0004=2948; differences (expected: only the observability function and trigger that 0004 leaves out):
+    < function|trigger_set_timestamps||1bfc537a7113df8dd7a1a9b00febe0df
+    < trigger|mastra_ai_spans|mastra_ai_spans_timestamps|CREATE TRIGGER mastra_ai_spans_timestamps BEFORE INSERT OR UPDATE ON postmill.mastra_ai
+  ok   0004 catalog equals init() catalog except the unused observability function + trigger
+
+== re-run 0004 (failure mode)
+  psql:/home/user/remix-new-editor/services/postmill/db/migrations/0004_postmill_mastra_tables.sql:53: ERROR:  relation "mastra_agent_versions" already exists
+  ok   second apply fails
+  ok   catalog unchanged by the failed re-run (single transaction rolled back)
+
+== runtime role: DML on every table, no DDL, no extra privileges
+  ok   postmill_runtime has SELECT/INSERT/UPDATE/DELETE on all 153 tables (without full DML: 0)
+  ok   all 44 mastra_* tables writable by the runtime role
+  ok   runtime role holds no privilege beyond DML (TRUNCATE/REFERENCES/TRIGGER: 0)
+  ok   every postmill table/index/sequence is owned by postmill_migrator
+  BEGIN
+  INSERT 0 1
+  INSERT 0 1
+  UPDATE 1
+  runtime DML on mastra_threads/mastra_messages: 1 thread, 1 message
+  DELETE 1
+  DELETE 1
+  rows after delete: 0
+  ROLLBACK
+  ok   runtime DDL refused: create table postmill.rt_probe(a int)
+  ok   runtime DDL refused: create table public.rt_probe(a int)
+  ok   runtime DDL refused: create table if not exists postmill.mastra_threads(a int)
+  ok   runtime DDL refused: create index rt_probe on postmill.mastra_threads(id)
+  ok   runtime DDL refused: alter table postmill.mastra_threads add column rt_probe int
+  ok   runtime DDL refused: drop table postmill.mastra_threads
+  ok   runtime DDL refused: truncate postmill.mastra_threads
+  ok   runtime DDL refused: create schema rt_probe
+
+== rollback (admin-only, while empty) and re-apply
+                       case                      
+  -----------------------------------------------
+   mastra tables are empty: rollback may proceed
+  (1 row)
+  
+  rollback exit=0 elapsed=0.106s
+  catalog lines differing from the pre-0004 state: 0 (expected 0)
+  ok   rollback restores the exact pre-0004 catalog
+  ok   0004 re-applies after the rollback and gives the identical catalog
+
+== rollback refuses when a Mastra table holds data
+  psql:/home/user/remix-new-editor/docs/postmill/evidence/v2-patch-0013/db-0004/0004_rollback_while_empty.sql:16: ERROR:  division by zero
+  ok   rollback refused while a row exists (nothing dropped)
+  ok   all 44 mastra tables still present after the refused rollback
+
+== result
+ALL CHECKS PASSED

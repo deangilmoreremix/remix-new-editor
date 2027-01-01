@@ -26,7 +26,8 @@ import React from 'react'
 import { AbsoluteFill } from 'remotion'
 import { SocialReel } from '../../_upstream/social-reel/SocialReel'
 import { useDesignFonts } from '../fonts'
-import { useWebExportCompat } from '../webExportCompat/compat'
+import { sizedRadial, useWebExportCompat } from '../webExportCompat/compat'
+import { useExportLocalSnap } from '../webExportCompat/useExportLocalSnap'
 import { DesignStage, slotText, slotValue, truncateText, type DesignAdapterProps } from '../shared'
 import { brandPalette, deepShade, mixHex, ScopedUpstream, scopeSelector, useScopeId } from './batch3aShared'
 
@@ -61,9 +62,14 @@ export const SocialReelDesign: React.FC<DesignAdapterProps> = (props) => {
 
   const infoLines = [businessName, phone, website].filter((line) => line.length > 0)
 
+  const exportRadials = useWebExportCompat()
+  const exportQuant = exportRadials
   const s = Math.min(props.width / PLAYER_W, props.height / STAGE_H)
-  const left = (props.width - STAGE_W * s) / 2
-  const top = (props.height - STAGE_H * s) / 2
+  // Export only: a browser lays the stage box out on a 1/64 px grid (LayoutUnit, truncated), the renderer would use the exact value (0.789 vs 0.781 px at 9:16),
+  // which flips the rounding of every text baseline that lies close to a half pixel.
+  const layoutUnit = (v: number) => (exportQuant ? Math.round(v) : v)
+  const left = layoutUnit((props.width - STAGE_W * s) / 2)
+  const top = layoutUnit((props.height - STAGE_H * s) / 2)
   const backdrop = deepShade(palette.primary, 0.88)
 
   // The upstream hard-codes a "318" comment count on the action rail. A made-up
@@ -73,16 +79,29 @@ export const SocialReelDesign: React.FC<DesignAdapterProps> = (props) => {
   const hideFakeCount = `${scopeSelector(scopeId)} [style*="right: 28px"][style*="bottom: 130px"] > div:nth-child(2) > span { visibility: hidden !important; opacity: 0 !important; color: transparent !important; }`
 
   // Export only: the web renderer draws nothing for the upstream's off-centre radial gradients (stage backdrop, vignette).
-  const exportRadials = useWebExportCompat()
+  // Export only: text blocks sit on the whole local pixel a browser paints them at (the renderer draws them at the exact fractional position).
+  const stageRef = React.useRef<HTMLDivElement>(null)
+  useExportLocalSnap(stageRef, exportRadials)
   return (
     <DesignStage designId="social-reel" props={props}>
-      <AbsoluteFill
-        data-batch3a-backdrop
-        style={{
-          background: `radial-gradient(120% 120% at 50% 0%, ${mixHex(backdrop, '#ffffff', 0.08)} 0%, ${backdrop} 60%, #08090d 100%)`,
-        }}
-      />
+      {exportRadials ? (
+        // Export only: the same backdrop as a centred, sized gradient in a moved box. It shows beside the stage on frames wider than 16:9 (21:9 was 24% off before).
+        <AbsoluteFill data-batch3a-backdrop style={{ background: '#08090d', overflow: 'hidden' }}>
+          {(() => {
+            const g = sizedRadial({ radiusX: props.width * 1.2, radiusY: props.height * 1.2, cx: props.width / 2, cy: 0, stops: [{ color: mixHex(backdrop, '#ffffff', 0.08), at: 0 }, { color: backdrop, at: 0.6 }, { color: '#08090d', at: 1 }] })
+            return <div style={{ position: 'absolute', left: g.left, top: g.top, width: g.width, height: g.height, background: g.background }} />
+          })()}
+        </AbsoluteFill>
+      ) : (
+        <AbsoluteFill
+          data-batch3a-backdrop
+          style={{
+            background: `radial-gradient(120% 120% at 50% 0%, ${mixHex(backdrop, '#ffffff', 0.08)} 0%, ${backdrop} 60%, #08090d 100%)`,
+          }}
+        />
+      )}
       <div
+        ref={stageRef}
         style={{
           position: 'absolute',
           left,

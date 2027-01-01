@@ -7,8 +7,11 @@
 //   The Quick search needs a signed-in session too: here it is only checked to say so plainly.
 //   dev server on :3100, then:  node tests/e2e/thumbnail-demo/assets.mjs --out /some/dir     (PLAYWRIGHT_MODULE points at playwright)
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+import { routeDevWorker } from './harness/devWorker.mjs';
 const req = createRequire(import.meta.url);
-const { chromium } = req(process.env.PLAYWRIGHT_MODULE || 'playwright');
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = req(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const { createCanvas, loadImage } = req('@napi-rs/canvas');
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './assets-out'); const URL_ = arg('url', 'http://localhost:3100'); const PUB = arg('public', path.resolve('public')); fs.mkdirSync(OUT, { recursive: true });
@@ -45,7 +48,7 @@ const discoveryReply = (host) => {
 };
 
 
-const b = await chromium.launch({ args: ['--no-sandbox'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {}));
 const init = () => { try { localStorage.setItem('smartvideo-tours-v1:guest', JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* storage blocked */ } };
 const ctx = await b.newContext({ viewport: { width: 1440, height: 1100 }, acceptDownloads: true }); await ctx.addInitScript(init);
 await ctx.route('**/e2e/*', (route) => { const m = /\/e2e\/([A-Za-z0-9]+)\.(png|jpg)$/.exec(route.request().url()); const f = m && FILES[m[1]]; if (!f) return route.fulfill({ status: 404, body: '' }); return route.fulfill({ status: 200, contentType: m[2] === 'png' ? 'image/png' : 'image/jpeg', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(f) }); });
@@ -154,13 +157,24 @@ ok('the cropped picture is placed as the product photo', /Added the cropped pict
 await page.locator('input[aria-label="Upload presenter photo"]').setInputFiles(FILES.portrait); await page.waitForSelector('[data-testid=cutout-presenterUrl]');
 await pickLayout(page, 'cinematic-spotlight');
 const beforeCut = await canvasPng(page); fs.writeFileSync(`${OUT}/5-presenter-before.png`, beforeCut);
+// MediaPipe's browser runtime needs WebGL. A browser without it (headless Firefox here) cannot cut anything out; there the page must say so plainly and stay usable, and the rest of the run goes on.
+const noWebgl = await page.evaluate(() => { try { return !document.createElement('canvas').getContext('webgl2'); } catch { return true; } });
 const t0 = Date.now(); await page.locator('[data-testid=cutout-presenterUrl]').click();
-await page.locator('[data-testid=personalize-panel] [role=status]').filter({ hasText: 'Background removed' }).waitFor({ timeout: 120000 });
+const cutDone = page.locator('[data-testid=personalize-panel] [role=status]').filter({ hasText: 'Background removed' });
+const cutFailed = page.locator('[data-testid=personalize-panel] [role=alert]').filter({ hasText: 'could not be removed' });
+await cutDone.or(cutFailed).first().waitFor({ timeout: 120000 });
 await page.screenshot({ path: `${OUT}/cutout-state.png` });
-ok('the background of the presenter picture is removed on this device, and the page says it spent no credits', /spends no credits/.test(await page.locator('[data-testid=personalize-panel] [role=status]').filter({ hasText: 'Background removed' }).innerText()), `${Date.now() - t0} ms`);
-await pickLayout(page, 'cinematic-spotlight');
-const afterCut = await canvasPng(page); fs.writeFileSync(`${OUT}/6-presenter-after.png`, afterCut);
-ok('the exported thumbnail changed (the presenter now sits on the design)', Buffer.compare(beforeCut, afterCut) !== 0);
+if (noWebgl) {
+  const msg = await cutFailed.innerText();
+  ok('without WebGL the page says so in plain words and does not hang', /needs WebGL/.test(msg) && !/emscripten|kGpuService/i.test(msg), `${Date.now() - t0} ms: ${msg.replace(/\s+/g, ' ').slice(0, 140)}`);
+  ok('the cut-out button works again after that failure', await page.locator('[data-testid=cutout-presenterUrl]').isEnabled());
+  console.log(`NOTE: the background removal itself was not run in ${BROWSER}: this browser has no WebGL here, so only the plain-words failure was checked`);
+} else {
+  ok('the background of the presenter picture is removed on this device, and the page says it spent no credits', /spends no credits/.test(await cutDone.innerText()), `${Date.now() - t0} ms`);
+  await pickLayout(page, 'cinematic-spotlight');
+  const afterCut = await canvasPng(page); fs.writeFileSync(`${OUT}/6-presenter-after.png`, afterCut);
+  ok('the exported thumbnail changed (the presenter now sits on the design)', Buffer.compare(beforeCut, afterCut) !== 0);
+}
 
 // ---- F. facts go into the design's text
 await box(page).getByRole('button', { name: 'Use as headline' }).click(); await box(page).getByRole('button', { name: 'Use as offer' }).click(); await box(page).getByRole('button', { name: 'Use as location' }).click();

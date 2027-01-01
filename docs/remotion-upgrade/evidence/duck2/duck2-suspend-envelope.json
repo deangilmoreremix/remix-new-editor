@@ -1,0 +1,15 @@
+{
+ "scenario": "suspend",
+ "mode": "envelope",
+ "policy": "no-user-gesture-required",
+ "whileSuspended": {
+  "samples": 0,
+  "note": "the audio thread is stopped"
+ },
+ "afterResume": {
+  "ratio": 1,
+  "max": 0.0449,
+  "expectedRatio": 1,
+  "frame": 115
+ }
+}

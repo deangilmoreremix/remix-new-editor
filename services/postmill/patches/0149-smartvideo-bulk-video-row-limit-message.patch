@@ -1,0 +1,271 @@
+# 0149: the personalized-video output of Bulk Create names its 200-row limit in plain words (found while checking the limits against upstream).
+# Upstream caps a Bulk Create spreadsheet at 200 data rows (MAX_BULK_ROWS in design-bulk.service.ts, and the dialog check below); our video output is
+# capped the same way (MAX_BRIDGE_ROWS = 200 in the bridge protocol) but showed the one-line static sentence with no count and no hint. With the
+# personalized video output selected the dialog now says "Your file has N rows. Personalized video batches are limited to 200 rows. Split the file
+# into smaller files and run them one after another." (new key designer_bulk_video_too_many_rows, all 16 catalogs, translated). The check runs when
+# the file is read, before any project is created or any spend is approved; nothing is truncated. The static output keeps upstream's sentence and
+# check. Spec: bulk-create-dialog.row-limit.spec.tsx (201 rows refused with the message, 200 accepted, static unchanged). No schema, limit or spend change.
+diff --git a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.row-limit.spec.tsx b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.row-limit.spec.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.row-limit.spec.tsx
+@@ -0,0 +1,68 @@
++import React from 'react';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
++import { BulkCreateDialog } from './bulk-create-dialog';
++import { createDesignerStore } from './designer.store';
++import type { CapabilitiesPayload } from './bulk-video/protocol';
++
++// Patch 0149. Bulk Create caps a spreadsheet at 200 data rows (upstream's MAX_BULK_ROWS, also the bridge's MAX_BRIDGE_ROWS). The personalized
++// video output used to show upstream's one-line sentence with no count and no hint. It now says how many rows the file has, what the limit is
++// and that the file can be split. The check runs when the file is read, before any project is created or any spend is approved.
++// The static (PNG) output keeps upstream's sentence.
++
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => vi.fn() }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string, params?: Record<string, unknown>) =>
++    Object.entries(params || {}).reduce((text, [key, value]) => text.replaceAll(`{{${key}}}`, String(value)), fallback),
++}));
++
++const capabilities: CapabilitiesPayload = {
++  token: 't', tokenExpiresAt: Date.now() + 60_000, aspectRatios: ['16:9'], modes: { free: true, hybrid: false, full: false },
++  fields: [], masters: [{ id: 'm1', label: 'Master' }], maxRows: 200, features: [],
++};
++vi.mock('./bulk-video/client', async () => {
++  const actual = await vi.importActual<typeof import('./bulk-video/client')>('./bulk-video/client');
++  return {
++    ...actual,
++    createBridgeClient: () => {
++      const state = () => ({ ...actual.initialBridgeState('b1'), phase: 'ready' as const, appId: 'smartvid' as const, capabilities });
++      return { subscribe: (fn: (s: ReturnType<typeof state>) => void) => { fn(state()); return () => {}; }, connect: () => {}, getState: state, dispose: () => {}, cancel: () => {} };
++    },
++  };
++});
++
++const csv = (rows: number) => `headline\n${Array.from({ length: rows }, (_, i) => `Row ${i + 1}`).join('\n')}`;
++const upload = (contents: string) => {
++  const input = document.querySelector('input[type="file"]') as HTMLInputElement;
++  fireEvent.change(input, { target: { files: [new File([contents], 'rows.csv', { type: 'text/csv' })] } });
++};
++const open = (video: boolean) => {
++  render(<BulkCreateDialog store={createDesignerStore(1080, 1080)} onClose={vi.fn()} />);
++  if (video) fireEvent.click(screen.getByLabelText('Personalized video (SmartVideo)'));
++};
++
++afterEach(() => cleanup());
++
++describe('BulkCreateDialog: the 200 row limit (0149)', () => {
++  it('video output: a 201-row file is refused with the count, the limit and the split hint, and nothing is loaded', async () => {
++    open(true);
++    upload(csv(201));
++    const alert = await screen.findByRole('alert');
++    expect(alert.textContent).toBe('Your file has 201 rows. Personalized video batches are limited to 200 rows. Split the file into smaller files and run them one after another.');
++    expect(screen.queryByText(/data rows loaded/)).toBeNull();
++  });
++
++  it('video output: exactly 200 rows are accepted', async () => {
++    open(true);
++    upload(csv(200));
++    await waitFor(() => expect(screen.getByText('200 data rows loaded')).toBeTruthy());
++    expect(screen.queryByRole('alert')).toBeNull();
++  });
++
++  it('static output keeps upstream\'s sentence for 201 rows', async () => {
++    open(false);
++    upload(csv(201));
++    const alert = await screen.findByRole('alert');
++    expect(alert.textContent).toBe('Bulk Create is limited to 200 data rows.');
++  });
++});
+diff --git a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
+--- a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
++++ b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
+@@ -220,7 +220,10 @@
+           return;
+         }
+         if (parsed.length - 1 > 200) {
+-          setError(t('designer_bulk_too_many_rows', 'Bulk Create is limited to 200 data rows.'));
++          // Patch 0149: the video output names the count, the limit and what to do; the static output keeps upstream's sentence.
++          setError(output === 'video'
++            ? t('designer_bulk_video_too_many_rows', 'Your file has {{count}} rows. Personalized video batches are limited to {{max}} rows. Split the file into smaller files and run them one after another.', { count: parsed.length - 1, max: 200 })
++            : t('designer_bulk_too_many_rows', 'Bulk Create is limited to 200 data rows.'));
+           return;
+         }
+         const nextRows = parsed.slice(1).map((cells) => Object.fromEntries(
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+@@ -5770,6 +5770,7 @@
+   "designer_bulk_blank_header": "يحتاج كل عمود إلى عنوان.",
+   "designer_bulk_duplicate_header": "يجب أن تكون عناوين الأعمدة فريدة.",
+   "designer_bulk_too_many_rows": "الإنشاء الجماعي محدود بـ 200 صف من البيانات.",
++  "designer_bulk_video_too_many_rows": "يحتوي ملفك على {{count}} صفًا. دفعات الفيديو المخصصة محدودة بـ {{max}} صفًا. قسّم الملف إلى ملفات أصغر وشغّلها واحدًا تلو الآخر.",
+   "designer_bulk_parse_failed": "تعذر تحليل جدول البيانات.",
+   "designer_bulk_preview_failed": "تعذر إنشاء المعاينة.",
+   "designer_bulk_start_failed": "تعذر بدء الإنشاء الجماعي.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+@@ -5646,6 +5646,7 @@
+   "designer_bulk_blank_header": "Jede Spalte benötigt eine Überschrift.",
+   "designer_bulk_duplicate_header": "Spaltenüberschriften müssen eindeutig sein.",
+   "designer_bulk_too_many_rows": "Die Massenerstellung ist auf 200 Datenzeilen begrenzt.",
++  "designer_bulk_video_too_many_rows": "Ihre Datei hat {{count}} Zeilen. Personalisierte Video-Stapel sind auf {{max}} Zeilen begrenzt. Teilen Sie die Datei in kleinere Dateien auf und führen Sie sie nacheinander aus.",
+   "designer_bulk_parse_failed": "Die Tabelle konnte nicht verarbeitet werden.",
+   "designer_bulk_preview_failed": "Die Vorschau konnte nicht erstellt werden.",
+   "designer_bulk_start_failed": "Die Massenerstellung konnte nicht gestartet werden.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+@@ -5658,6 +5658,7 @@
+   "designer_bulk_blank_header": "Every column needs a header.",
+   "designer_bulk_duplicate_header": "Column headers must be unique.",
+   "designer_bulk_too_many_rows": "Bulk Create is limited to 200 data rows.",
++  "designer_bulk_video_too_many_rows": "Your file has {{count}} rows. Personalized video batches are limited to {{max}} rows. Split the file into smaller files and run them one after another.",
+   "designer_bulk_parse_failed": "Could not parse the spreadsheet.",
+   "designer_bulk_preview_failed": "Could not render the preview.",
+   "designer_bulk_start_failed": "Could not start Bulk Create.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+@@ -5653,6 +5653,7 @@
+   "designer_bulk_blank_header": "Cada columna necesita un encabezado.",
+   "designer_bulk_duplicate_header": "Los encabezados de columna deben ser únicos.",
+   "designer_bulk_too_many_rows": "La creación masiva admite un máximo de 200 filas de datos.",
++  "designer_bulk_video_too_many_rows": "Tu archivo tiene {{count}} filas. Los lotes de video personalizado están limitados a {{max}} filas. Divide el archivo en archivos más pequeños y ejecútalos uno tras otro.",
+   "designer_bulk_parse_failed": "No se pudo analizar la hoja de cálculo.",
+   "designer_bulk_preview_failed": "No se pudo generar la previsualización.",
+   "designer_bulk_start_failed": "No se pudo iniciar la creación masiva.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+@@ -5653,6 +5653,7 @@
+   "designer_bulk_blank_header": "Chaque colonne doit avoir un en-tête.",
+   "designer_bulk_duplicate_header": "Les en-têtes de colonne doivent être uniques.",
+   "designer_bulk_too_many_rows": "La création en masse est limitée à 200 lignes de données.",
++  "designer_bulk_video_too_many_rows": "Votre fichier contient {{count}} lignes. Les lots de vidéos personnalisées sont limités à {{max}} lignes. Divisez le fichier en fichiers plus petits et lancez-les l'un après l'autre.",
+   "designer_bulk_parse_failed": "Impossible d’analyser la feuille de calcul.",
+   "designer_bulk_preview_failed": "Impossible de générer l’aperçu.",
+   "designer_bulk_start_failed": "Impossible de démarrer la création en masse.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+@@ -5646,6 +5646,7 @@
+   "designer_bulk_blank_header": "Setiap kolom memerlukan header.",
+   "designer_bulk_duplicate_header": "Header kolom harus unik.",
+   "designer_bulk_too_many_rows": "Buat Massal dibatasi hingga 200 baris data.",
++  "designer_bulk_video_too_many_rows": "File Anda memiliki {{count}} baris. Batch video yang dipersonalisasi dibatasi hingga {{max}} baris. Pisahkan file menjadi file yang lebih kecil dan jalankan satu per satu.",
+   "designer_bulk_parse_failed": "Tidak dapat menguraikan spreadsheet.",
+   "designer_bulk_preview_failed": "Tidak dapat membuat pratinjau.",
+   "designer_bulk_start_failed": "Tidak dapat memulai Buat Massal.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+@@ -5653,6 +5653,7 @@
+   "designer_bulk_blank_header": "Ogni colonna richiede un’intestazione.",
+   "designer_bulk_duplicate_header": "Le intestazioni delle colonne devono essere univoche.",
+   "designer_bulk_too_many_rows": "La creazione multipla supporta al massimo 200 righe di dati.",
++  "designer_bulk_video_too_many_rows": "Il tuo file ha {{count}} righe. I lotti di video personalizzati sono limitati a {{max}} righe. Dividi il file in file più piccoli ed eseguili uno dopo l'altro.",
+   "designer_bulk_parse_failed": "Impossibile analizzare il foglio di calcolo.",
+   "designer_bulk_preview_failed": "Impossibile generare l’anteprima.",
+   "designer_bulk_start_failed": "Impossibile avviare la creazione multipla.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+@@ -5646,6 +5646,7 @@
+   "designer_bulk_blank_header": "すべての列にヘッダーが必要です。",
+   "designer_bulk_duplicate_header": "列ヘッダーは一意である必要があります。",
+   "designer_bulk_too_many_rows": "一括作成は 200 データ行までです。",
++  "designer_bulk_video_too_many_rows": "ファイルには {{count}} 行あります。パーソナライズ動画のバッチは {{max}} 行までです。ファイルを小さく分割して、順番に実行してください。",
+   "designer_bulk_parse_failed": "スプレッドシートを解析できませんでした。",
+   "designer_bulk_preview_failed": "プレビューを生成できませんでした。",
+   "designer_bulk_start_failed": "一括作成を開始できませんでした。",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+@@ -5646,6 +5646,7 @@
+   "designer_bulk_blank_header": "모든 열에 헤더가 필요합니다.",
+   "designer_bulk_duplicate_header": "열 헤더는 고유해야 합니다.",
+   "designer_bulk_too_many_rows": "일괄 만들기는 데이터 행 200개로 제한됩니다.",
++  "designer_bulk_video_too_many_rows": "파일에 {{count}}개의 행이 있습니다. 개인화 동영상 일괄 작업은 {{max}}행으로 제한됩니다. 파일을 더 작은 파일로 나누어 차례로 실행하세요.",
+   "designer_bulk_parse_failed": "스프레드시트를 분석할 수 없습니다.",
+   "designer_bulk_preview_failed": "미리보기를 생성할 수 없습니다.",
+   "designer_bulk_start_failed": "일괄 만들기를 시작할 수 없습니다.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+@@ -5646,6 +5646,7 @@
+   "designer_bulk_blank_header": "Elke kolom heeft een koptekst nodig.",
+   "designer_bulk_duplicate_header": "Kolomkoppen moeten uniek zijn.",
+   "designer_bulk_too_many_rows": "Bulkgewijs maken is beperkt tot 200 gegevensrijen.",
++  "designer_bulk_video_too_many_rows": "Je bestand heeft {{count}} rijen. Gepersonaliseerde videobatches zijn beperkt tot {{max}} rijen. Splits het bestand in kleinere bestanden en voer ze na elkaar uit.",
+   "designer_bulk_parse_failed": "Kan de spreadsheet niet verwerken.",
+   "designer_bulk_preview_failed": "Kan het voorbeeld niet maken.",
+   "designer_bulk_start_failed": "Kan bulkgewijs maken niet starten.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+@@ -5720,6 +5720,7 @@
+   "designer_bulk_blank_header": "Każda kolumna wymaga nagłówka.",
+   "designer_bulk_duplicate_header": "Nagłówki kolumn muszą być unikalne.",
+   "designer_bulk_too_many_rows": "Tworzenie zbiorcze obsługuje maksymalnie 200 wierszy danych.",
++  "designer_bulk_video_too_many_rows": "Twój plik ma {{count}} wierszy. Partie spersonalizowanych wideo są ograniczone do {{max}} wierszy. Podziel plik na mniejsze pliki i uruchamiaj je jeden po drugim.",
+   "designer_bulk_parse_failed": "Nie można przeanalizować arkusza.",
+   "designer_bulk_preview_failed": "Nie można wygenerować podglądu.",
+   "designer_bulk_start_failed": "Nie można rozpocząć tworzenia zbiorczego.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+@@ -5653,6 +5653,7 @@
+   "designer_bulk_blank_header": "Cada coluna precisa de um cabeçalho.",
+   "designer_bulk_duplicate_header": "Os cabeçalhos das colunas devem ser únicos.",
+   "designer_bulk_too_many_rows": "A criação em massa é limitada a 200 linhas de dados.",
++  "designer_bulk_video_too_many_rows": "Seu arquivo tem {{count}} linhas. Os lotes de vídeo personalizado são limitados a {{max}} linhas. Divida o arquivo em arquivos menores e execute-os um após o outro.",
+   "designer_bulk_parse_failed": "Não foi possível analisar a planilha.",
+   "designer_bulk_preview_failed": "Não foi possível gerar a visualização.",
+   "designer_bulk_start_failed": "Não foi possível iniciar a criação em massa.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+@@ -5708,6 +5708,7 @@
+   "designer_bulk_blank_header": "У каждого столбца должен быть заголовок.",
+   "designer_bulk_duplicate_header": "Заголовки столбцов должны быть уникальными.",
+   "designer_bulk_too_many_rows": "Массовое создание поддерживает не более 200 строк данных.",
++  "designer_bulk_video_too_many_rows": "В вашем файле {{count}} строк. Партии персонализированных видео ограничены {{max}} строками. Разделите файл на несколько меньших и запускайте их по очереди.",
+   "designer_bulk_parse_failed": "Не удалось разобрать таблицу.",
+   "designer_bulk_preview_failed": "Не удалось создать предпросмотр.",
+   "designer_bulk_start_failed": "Не удалось запустить массовое создание.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+@@ -5646,6 +5646,7 @@
+   "designer_bulk_blank_header": "Her sütunun bir başlığı olmalıdır.",
+   "designer_bulk_duplicate_header": "Sütun başlıkları benzersiz olmalıdır.",
+   "designer_bulk_too_many_rows": "Toplu Oluşturma en fazla 200 veri satırını destekler.",
++  "designer_bulk_video_too_many_rows": "Dosyanızda {{count}} satır var. Kişiselleştirilmiş video toplu işleri {{max}} satırla sınırlıdır. Dosyayı daha küçük dosyalara bölün ve birbiri ardına çalıştırın.",
+   "designer_bulk_parse_failed": "Elektronik tablo ayrıştırılamadı.",
+   "designer_bulk_preview_failed": "Önizleme oluşturulamadı.",
+   "designer_bulk_start_failed": "Toplu Oluşturma başlatılamadı.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+@@ -5646,6 +5646,7 @@
+   "designer_bulk_blank_header": "Mỗi cột cần có tiêu đề.",
+   "designer_bulk_duplicate_header": "Tiêu đề cột phải là duy nhất.",
+   "designer_bulk_too_many_rows": "Tạo hàng loạt được giới hạn ở 200 hàng dữ liệu.",
++  "designer_bulk_video_too_many_rows": "Tệp của bạn có {{count}} hàng. Mỗi lô video cá nhân hóa giới hạn {{max}} hàng. Hãy chia tệp thành các tệp nhỏ hơn và chạy lần lượt từng tệp.",
+   "designer_bulk_parse_failed": "Không thể phân tích bảng tính.",
+   "designer_bulk_preview_failed": "Không thể tạo bản xem trước.",
+   "designer_bulk_start_failed": "Không thể bắt đầu tạo hàng loạt.",
+diff --git a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+@@ -5646,6 +5646,7 @@
+   "designer_bulk_blank_header": "每一列都需要标题。",
+   "designer_bulk_duplicate_header": "列标题必须唯一。",
+   "designer_bulk_too_many_rows": "批量创建最多支持 200 行数据。",
++  "designer_bulk_video_too_many_rows": "您的文件有 {{count}} 行。个性化视频批次最多 {{max}} 行。请将文件拆分为较小的文件,然后依次运行。",
+   "designer_bulk_parse_failed": "无法解析电子表格。",
+   "designer_bulk_preview_failed": "无法生成预览。",
+   "designer_bulk_start_failed": "无法开始批量创建。",

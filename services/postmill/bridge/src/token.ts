@@ -18,7 +18,8 @@ import { BRIDGE_AUDIENCE, type BridgeAppId, type BridgeErrorCode, type SpendAuth
 export const MAX_BRIDGE_TOKEN_TTL_SEC = 900;
 const CLOCK_SKEW_SEC = 30;
 
-export type BridgeScope = 'render' | 'generate';
+/** `agent` is for the actor token the Postmill BACKEND mints for the agent tools (host-core/src/actorToken.ts); a browser bridge never asks for it. */
+export type BridgeScope = 'render' | 'generate' | 'agent';
 export interface BridgeTokenClaims {
   iss: BridgeAppId;
   aud: typeof BRIDGE_AUDIENCE;
@@ -110,7 +111,7 @@ export interface VerifyExpectation {
 }
 export type TokenVerdict = { ok: true; claims: BridgeTokenClaims } | { ok: false; code: BridgeErrorCode; detail: string };
 
-const SCOPES = ['render', 'generate'];
+const SCOPES = ['render', 'generate', 'agent'];
 
 export async function verifyBridgeToken(token: unknown, key: VerifyKeyConfig, want: VerifyExpectation): Promise<TokenVerdict> {
   const bad = (code: BridgeErrorCode, detail: string): TokenVerdict => ({ ok: false, code, detail });

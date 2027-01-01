@@ -1,58 +1,10 @@
-diff -ruN a/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx b/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx
---- a/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx	2026-12-16 01:35:33.937443448 +0000
-+++ b/apps/frontend/src/app/(app)/(preview)/p/[id]/page.tsx	2026-12-17 09:06:58.196378057 +0000
-@@ -1,3 +1,4 @@
-+import { Wordmark } from '@postmill-ai/frontend/components/new-layout/wordmark';
- import { internalFetch } from '@postmill-ai/helpers/utils/internal.fetch';
- import { sanitizePostContent } from '@postmill-ai/helpers/utils/sanitize.post.content';
- export const dynamic = 'force-dynamic';
-@@ -58,37 +59,14 @@
-                 >
-                   <div className="max-w-[55px]">
-                     <SafeImage
--                      src={'/postmill.svg'}
-+                      src={'/smartsocial/smartvid/icon-192.png'}
-                       width={55}
-                       height={55}
-                       alt="Logo"
-                     />
-                   </div>
-                   <div>
--                    <svg
--                      width="80"
--                      height="75"
--                      viewBox="0 0 366 167"
--                      fill="none"
--                      xmlns="http://www.w3.org/2000/svg"
--                    >
--                      <path
--                        d="M24.9659 30.4263V43.3825C26.9237 41.3095 29.3998 39.582 32.3941 38.2C35.3885 36.7028 39.0162 35.9543 43.2774 35.9543C47.1931 35.9543 50.8784 36.7028 54.3334 38.2C57.9036 39.6972 61.0131 42.1157 63.6619 45.4555C66.4259 48.6802 68.6141 52.9989 70.2264 58.4118C71.8387 63.8246 72.6449 70.3891 72.6449 78.1053C72.6449 83.6333 72.1266 89.1613 71.0902 94.6893C70.1688 100.217 68.4989 105.169 66.0804 109.546C63.6619 113.922 60.3796 117.492 56.2336 120.256C52.2028 122.905 47.1355 124.23 41.0316 124.23C36.6553 124.23 33.2003 123.654 30.6666 122.502C28.1329 121.235 26.2327 119.796 24.9659 118.183V160.162L0.0898438 166.381V30.4263H24.9659ZM32.7396 109.2C35.734 109.2 38.2676 108.221 40.3406 106.264C42.4136 104.191 44.026 101.542 45.1776 98.3171C46.4445 95.0924 47.3082 91.5222 47.7689 87.6066C48.3447 83.5757 48.6326 79.6025 48.6326 75.6868C48.6326 69.3526 48.0568 64.3429 46.9051 60.6575C45.8686 56.9722 44.6018 54.2658 43.1046 52.5383C41.6075 50.6956 40.1103 49.5439 38.6131 49.0833C37.2311 48.6226 36.137 48.3923 35.3309 48.3923C33.2579 48.3923 31.2425 49.1409 29.2846 50.638C27.3268 52.02 25.8872 54.1506 24.9659 57.0298V105.227C25.5417 106.148 26.463 107.07 27.7299 107.991C28.9967 108.797 30.6666 109.2 32.7396 109.2Z"
--                        fill="currentColor"
--                      />
--                      <path
--                        d="M188.176 31.4627C191.055 42.5188 193.588 51.5593 195.777 58.5845C197.965 65.4945 199.807 71.3105 201.305 76.0323C202.917 80.7541 204.126 84.9001 204.932 88.4703C205.854 92.0405 206.314 96.0137 206.314 100.39C208.272 99.1232 210.172 97.7988 212.015 96.4168C213.858 94.9196 215.413 93.5376 216.679 92.2708H223.935C220.825 96.9926 217.543 100.908 214.088 104.018C210.633 107.012 207.293 109.661 204.069 111.964C201.996 116.456 198.829 119.623 194.567 121.466C190.306 123.308 185.872 124.23 181.266 124.23C176.083 124.23 171.649 123.539 167.964 122.157C164.279 120.659 161.227 118.702 158.808 116.283C156.505 113.749 154.777 110.87 153.626 107.646C152.474 104.421 151.898 101.023 151.898 97.4533C151.898 93.5376 152.819 90.4857 154.662 88.2975C156.62 85.9942 158.866 84.8426 161.399 84.8426C168.424 84.8426 171.937 87.6641 171.937 93.3073C171.937 95.15 171.304 96.7047 170.037 97.9716C168.77 99.2384 167.158 99.8718 165.2 99.8718C164.278 99.8718 163.3 99.7566 162.263 99.5263C161.342 99.1808 160.593 98.5474 160.017 97.6261C160.939 101.657 162.436 104.824 164.509 107.127C166.697 109.431 169.461 110.582 172.801 110.582C175.68 110.582 177.811 109.891 179.193 108.509C180.575 107.012 181.266 104.478 181.266 100.908C181.266 97.1078 180.92 93.7104 180.229 90.7161C179.653 87.6066 178.732 84.2091 177.465 80.5238C176.198 76.8385 174.644 72.4621 172.801 67.3948C170.958 62.2123 168.885 55.5326 166.582 47.3558C160.823 59.6786 153.222 67.5675 143.779 71.0225C143.779 71.9439 143.779 72.8652 143.779 73.7865C143.894 74.5927 143.952 75.4565 143.952 76.3778C143.952 83.0575 143.376 89.334 142.224 95.2076C141.072 100.966 139.115 106.033 136.351 110.41C133.702 114.671 130.247 118.068 125.986 120.602C121.724 123.02 116.484 124.23 110.265 124.23C106.004 124.23 101.916 123.596 98 122.329C94.1995 120.947 90.8021 118.759 87.8078 115.765C84.8134 112.655 82.3949 108.624 80.5523 103.672C78.8248 98.605 77.961 92.4436 77.961 85.188C77.961 80.2359 78.4793 74.9382 79.5158 69.295C80.5523 63.5367 82.4525 58.1814 85.2165 53.2293C87.9805 48.2771 91.7234 44.1887 96.4453 40.964C101.282 37.6242 107.444 35.9543 114.93 35.9543C122.646 35.9543 128.807 38.0273 133.414 42.1733C138.136 46.3193 141.303 52.9989 142.915 62.2123C146.946 61.2909 150.574 58.5269 153.798 53.9203C157.138 49.1984 160.305 42.8643 163.3 34.9177L188.176 31.4627ZM115.102 107.991C117.521 107.991 119.594 107.185 121.321 105.573C123.164 103.845 124.661 101.542 125.813 98.6626C126.964 95.6682 127.771 92.1556 128.231 88.1248C128.807 84.094 129.095 79.7176 129.095 74.9958V72.75C124.488 71.7135 122.185 68.3161 122.185 62.5578C122.185 58.8724 123.682 56.4539 126.677 55.3023C125.41 51.6169 123.855 49.1984 122.012 48.0468C120.285 46.8951 118.788 46.3193 117.521 46.3193C114.987 46.3193 112.799 47.5285 110.956 49.947C109.229 52.2504 107.789 55.2447 106.638 58.93C105.486 62.5002 104.622 66.4734 104.046 70.8498C103.586 75.2261 103.355 79.4297 103.355 83.4605C103.355 88.6431 103.701 92.8466 104.392 96.0713C105.198 99.296 106.177 101.772 107.329 103.5C108.48 105.227 109.747 106.436 111.129 107.127C112.511 107.703 113.835 107.991 115.102 107.991Z"
--                        fill="currentColor"
--                      />
--                      <path
--                        d="M239.554 9.52348V36.818H250.092V43.728H239.554V95.5531C239.554 100.39 240.187 103.615 241.454 105.227C242.836 106.724 245.197 107.473 248.537 107.473C251.877 107.473 254.641 106.033 256.829 103.154C259.132 100.275 260.457 96.6471 260.802 92.2708H268.058C267.136 99.296 265.524 104.939 263.221 109.2C260.917 113.346 258.326 116.571 255.447 118.874C252.568 121.062 249.631 122.502 246.637 123.193C243.642 123.884 240.993 124.23 238.69 124.23C229.822 124.23 223.603 121.811 220.033 116.974C216.463 112.022 214.678 105.515 214.678 97.4533V43.728H209.15V36.818H214.678V12.9785L239.554 9.52348Z"
--                        fill="currentColor"
--                      />
--                      <path
--                        d="M258.833 13.8422C258.833 10.0417 260.158 6.81706 262.806 4.16823C265.455 1.40422 268.68 0.0222168 272.48 0.0222168C276.281 0.0222168 279.506 1.40422 282.154 4.16823C284.918 6.81706 286.3 10.0417 286.3 13.8422C286.3 17.6427 284.918 20.8674 282.154 23.5162C279.506 26.1651 276.281 27.4895 272.48 27.4895C268.68 27.4895 265.455 26.1651 262.806 23.5162C260.158 20.8674 258.833 17.6427 258.833 13.8422ZM285.609 36.818V95.5531C285.609 100.39 286.243 103.615 287.51 105.227C288.892 106.724 291.253 107.473 294.592 107.473C296.09 107.473 297.184 107.358 297.875 107.127C298.681 106.897 299.372 106.667 299.948 106.436C300.063 107.012 300.12 107.588 300.12 108.164C300.12 108.74 300.12 109.315 300.12 109.891C300.12 112.77 299.602 115.131 298.566 116.974C297.644 118.817 296.377 120.314 294.765 121.466C293.268 122.502 291.598 123.193 289.755 123.539C288.028 123.999 286.358 124.23 284.746 124.23C275.878 124.23 269.659 121.811 266.089 116.974C262.518 112.022 260.733 105.515 260.733 97.4533V36.818H285.609ZM351.773 107.473C350.391 107.358 349.354 106.897 348.663 106.091C347.972 105.169 347.627 104.133 347.627 102.981C347.627 101.484 348.26 100.045 349.527 98.6626C350.794 97.1654 352.867 96.4168 355.746 96.4168C358.971 96.4168 361.389 97.5109 363.001 99.6991C364.614 101.772 365.42 104.248 365.42 107.127C365.42 108.97 365.074 110.87 364.383 112.828C363.692 114.671 362.598 116.398 361.101 118.011C359.604 119.508 357.761 120.775 355.573 121.811C353.385 122.732 350.851 123.193 347.972 123.193H300.293L334.152 46.1465H321.369C318.835 46.1465 316.704 46.3193 314.977 46.6648C313.365 46.8951 312.558 47.5285 312.558 48.565C312.558 49.0257 312.674 49.256 312.904 49.256C313.249 49.256 313.595 49.3712 313.94 49.6015C314.401 49.8318 314.747 50.2925 314.977 50.9835C315.322 51.6745 315.495 52.8838 315.495 54.6113C315.495 57.1449 314.689 58.9876 313.077 60.1393C311.579 61.2909 309.852 61.8668 307.894 61.8668C305.591 61.8668 303.345 61.1182 301.157 59.621C299.084 58.0087 298.047 55.5902 298.047 52.3655C298.047 50.638 298.393 48.9105 299.084 47.183C299.775 45.3403 300.811 43.6704 302.193 42.1733C303.575 40.5609 305.303 39.2941 307.376 38.3728C309.449 37.3363 311.867 36.818 314.631 36.818H362.138L329.142 109.891C329.833 109.891 330.812 109.949 332.079 110.064C333.346 110.179 334.67 110.294 336.052 110.41C337.55 110.525 338.989 110.64 340.371 110.755C341.868 110.87 343.193 110.928 344.344 110.928C346.417 110.928 348.145 110.697 349.527 110.237C351.024 109.776 351.773 108.855 351.773 107.473Z"
--                        fill="currentColor"
--                      />
--                    </svg>
-+                    <Wordmark height={30} className="text-textColor" />
-                   </div>
-                 </Link>
-               </div>
-diff -ruN a/apps/frontend/src/app/(app)/layout.tsx b/apps/frontend/src/app/(app)/layout.tsx
---- a/apps/frontend/src/app/(app)/layout.tsx	2026-12-16 01:35:33.946014964 +0000
-+++ b/apps/frontend/src/app/(app)/layout.tsx	2026-12-17 09:06:58.196560624 +0000
-@@ -35,14 +35,19 @@
- import Script from 'next/script';
+diff --git a/apps/frontend/src/app/(app)/layout.tsx b/apps/frontend/src/app/(app)/layout.tsx
+--- a/apps/frontend/src/app/(app)/layout.tsx
++++ b/apps/frontend/src/app/(app)/layout.tsx
+@@ -42,14 +42,19 @@ import Script from 'next/script';
  import { ChangeDirClient } from '@postmill-ai/frontend/components/new-layout/change.dir.client';
  import { ChunkErrorRecovery } from '@postmill-ai/frontend/components/layout/chunk-error-recovery';
+ import { isNotSecuredDev } from '@postmill-ai/helpers/utils/not.secured';
 +import {
 +  BRAND_COOKIE,
 +  brandIconUrl,
@@ -72,18 +24,18 @@ diff -ruN a/apps/frontend/src/app/(app)/layout.tsx b/apps/frontend/src/app/(app)
    },
  };
  
-@@ -50,6 +55,8 @@
-   const cookieStore = await cookies();
-   const language = cookieStore.get(cookieName)?.value || fallbackLng;
+@@ -61,6 +66,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
+     normalizeSupportedLanguage(cookieStore.get(cookieName)?.value) ||
+     fallbackLng;
    const mode = cookieStore.get('mode')?.value || 'dark';
 +  // The icon set follows the SmartVideo app the customer came from (cookie set by the identity broker).
 +  const brand = parseBrand(cookieStore.get(BRAND_COOKIE)?.value);
    // Plausible tracking has its own switch now (NEXT_PUBLIC_PLAUSIBLE_DOMAIN) —
    // it was gated on the billing switch, so analytics went dark on any
    // deployment with billing off. Legacy fallback keeps the old behavior.
-@@ -61,7 +68,10 @@
+@@ -78,7 +85,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
    return (
-     <html lang="en">
+     <html lang={language} dir={getLanguageDirection(language)}>
        <head>
 -        <link rel="icon" href="/favicon.ico" sizes="any" />
 +        <link rel="icon" href={brandIconUrl(brand, 'favicon.ico')} sizes="48x48" />
@@ -93,22 +45,229 @@ diff -ruN a/apps/frontend/src/app/(app)/layout.tsx b/apps/frontend/src/app/(app)
          {!!process.env.DATAFAST_WEBSITE_ID && (
            <Script
              data-website-id={process.env.DATAFAST_WEBSITE_ID}
-diff -ruN a/apps/frontend/src/components/dashboard/dashboard.component.spec.tsx b/apps/frontend/src/components/dashboard/dashboard.component.spec.tsx
---- a/apps/frontend/src/components/dashboard/dashboard.component.spec.tsx	2026-12-16 01:35:33.972568291 +0000
-+++ b/apps/frontend/src/components/dashboard/dashboard.component.spec.tsx	2026-12-17 09:11:11.455862615 +0000
-@@ -128,7 +128,7 @@
+diff --git a/apps/frontend/src/components/ai/ai-error-display.spec.tsx b/apps/frontend/src/components/ai/ai-error-display.spec.tsx
+--- a/apps/frontend/src/components/ai/ai-error-display.spec.tsx
++++ b/apps/frontend/src/components/ai/ai-error-display.spec.tsx
+@@ -126,7 +126,7 @@ describe('AiErrorDisplay', () => {
+     );
+     expect(
+       screen.getByText(
+-        'Google AI Studio returned an error — this comes from your Google AI Studio account, not Postmill.'
++        'Google AI Studio returned an error — this comes from your Google AI Studio account, not SmartSocial.'
+       )
+     ).toBeTruthy();
+     expect(screen.getByText(/You exceeded your current quota/)).toBeTruthy();
+diff --git a/apps/frontend/src/components/analytics/translation-catalogs.spec.ts b/apps/frontend/src/components/analytics/translation-catalogs.spec.ts
+--- a/apps/frontend/src/components/analytics/translation-catalogs.spec.ts
++++ b/apps/frontend/src/components/analytics/translation-catalogs.spec.ts
+@@ -9,8 +9,8 @@ const localeRoot = path.resolve(
+ );
+ const englishStrings = {
+   analytics_overview_channel_activity_note:
+-    'Totals cover all activity on connected channels, including posts made outside Postmill.',
+-  no_postmill_posts_period: 'No posts published from Postmill in this period',
++    'Totals cover all activity on connected channels, including posts made outside SmartSocial.',
++  no_postmill_posts_period: 'No posts published from SmartSocial in this period',
+   overview_counts_elsewhere: 'Overview also counts activity on posts made elsewhere.',
+   analytics_posts_page_out_of_range_title: 'This page has no posts',
+   analytics_posts_page_out_of_range_description:
+diff --git a/apps/frontend/src/components/analytics/views/overview.tab.spec.tsx b/apps/frontend/src/components/analytics/views/overview.tab.spec.tsx
+--- a/apps/frontend/src/components/analytics/views/overview.tab.spec.tsx
++++ b/apps/frontend/src/components/analytics/views/overview.tab.spec.tsx
+@@ -346,7 +346,7 @@ describe('OverviewTab', () => {
+     render(<OverviewTab {...baseProps} loading={false} data={sampleData} />);
+     expect(
+       screen.getByText(
+-        'Totals cover all activity on connected channels, including posts made outside Postmill.'
++        'Totals cover all activity on connected channels, including posts made outside SmartSocial.'
+       )
+     ).toBeTruthy();
+   });
+@@ -361,7 +361,7 @@ describe('OverviewTab', () => {
+     );
+     expect(
+       screen.queryByText(
+-        'Totals cover all activity on connected channels, including posts made outside Postmill.'
++        'Totals cover all activity on connected channels, including posts made outside SmartSocial.'
+       )
+     ).toBeNull();
+   });
+diff --git a/apps/frontend/src/components/analytics/views/posts.tab.spec.tsx b/apps/frontend/src/components/analytics/views/posts.tab.spec.tsx
+--- a/apps/frontend/src/components/analytics/views/posts.tab.spec.tsx
++++ b/apps/frontend/src/components/analytics/views/posts.tab.spec.tsx
+@@ -119,7 +119,7 @@ describe('PostsTab', () => {
+       />
+     );
+     expect(
+-      screen.getByText('No posts published from Postmill in this period')
++      screen.getByText('No posts published from SmartSocial in this period')
+     ).toBeTruthy();
+     expect(
+       screen.getByText('Overview also counts activity on posts made elsewhere.')
+@@ -142,7 +142,7 @@ describe('PostsTab', () => {
+     );
+ 
+     expect(
+-      screen.queryByText('No posts published from Postmill in this period')
++      screen.queryByText('No posts published from SmartSocial in this period')
+     ).toBeNull();
+     expect(screen.getByText('This page has no posts')).toBeTruthy();
+     fireEvent.click(screen.getByRole('button', { name: 'Go to page 2' }));
+diff --git a/apps/frontend/src/components/billing/first.billing.gate.spec.tsx b/apps/frontend/src/components/billing/first.billing.gate.spec.tsx
+--- a/apps/frontend/src/components/billing/first.billing.gate.spec.tsx
++++ b/apps/frontend/src/components/billing/first.billing.gate.spec.tsx
+@@ -187,7 +187,7 @@ describe('FirstBillingComponent gate actions', () => {
+ 
+     const logoutIcon = await waitFor(() => {
+       const icon = container.querySelector(
+-        'svg[data-tooltip-content="Logout from Postmill"]'
++        'svg[data-tooltip-content="Logout from SmartSocial"]'
+       );
+       expect(icon).not.toBeNull();
+       return icon;
+diff --git a/apps/frontend/src/components/composer/channel-localization.spec.ts b/apps/frontend/src/components/composer/channel-localization.spec.ts
+--- a/apps/frontend/src/components/composer/channel-localization.spec.ts
++++ b/apps/frontend/src/components/composer/channel-localization.spec.ts
+@@ -48,12 +48,12 @@ const pluralCases = [
+       'يحتاج Dribbble إلى 100 تفصيل',
+     ],
+     clearExpected: [
+-      'لن يُنشر هذا المنشور في 0 قنوات محددة. ستبقى حساباتك متصلة بـ Postmill.',
+-      'لن يُنشر هذا المنشور في 1 قناة محددة. ستبقى حساباتك متصلة بـ Postmill.',
+-      'لن يُنشر هذا المنشور في 2 قناتين محددتين. ستبقى حساباتك متصلة بـ Postmill.',
+-      'لن يُنشر هذا المنشور في 3 قنوات محددة. ستبقى حساباتك متصلة بـ Postmill.',
+-      'لن يُنشر هذا المنشور في 11 قناةً محددة. ستبقى حساباتك متصلة بـ Postmill.',
+-      'لن يُنشر هذا المنشور في 100 قناة محددة. ستبقى حساباتك متصلة بـ Postmill.',
++      'لن يُنشر هذا المنشور في 0 قنوات محددة. ستبقى حساباتك متصلة بـ SmartSocial.',
++      'لن يُنشر هذا المنشور في 1 قناة محددة. ستبقى حساباتك متصلة بـ SmartSocial.',
++      'لن يُنشر هذا المنشور في 2 قناتين محددتين. ستبقى حساباتك متصلة بـ SmartSocial.',
++      'لن يُنشر هذا المنشور في 3 قنوات محددة. ستبقى حساباتك متصلة بـ SmartSocial.',
++      'لن يُنشر هذا المنشور في 11 قناةً محددة. ستبقى حساباتك متصلة بـ SmartSocial.',
++      'لن يُنشر هذا المنشور في 100 قناة محددة. ستبقى حساباتك متصلة بـ SmartSocial.',
+     ],
+   },
+   {
+@@ -72,10 +72,10 @@ const pluralCases = [
+       'Dribbble wymaga 1.5 szczegółu',
+     ],
+     clearExpected: [
+-      'Ten post nie zostanie opublikowany w 1 wybranym kanale. Twoje konta pozostaną połączone z Postmill.',
+-      'Ten post nie zostanie opublikowany w 2 wybranych kanałach. Twoje konta pozostaną połączone z Postmill.',
+-      'Ten post nie zostanie opublikowany w 5 wybranych kanałach. Twoje konta pozostaną połączone z Postmill.',
+-      'Ten post nie zostanie opublikowany w 1.5 wybranym kanale. Twoje konta pozostaną połączone z Postmill.',
++      'Ten post nie zostanie opublikowany w 1 wybranym kanale. Twoje konta pozostaną połączone z SmartSocial.',
++      'Ten post nie zostanie opublikowany w 2 wybranych kanałach. Twoje konta pozostaną połączone z SmartSocial.',
++      'Ten post nie zostanie opublikowany w 5 wybranych kanałach. Twoje konta pozostaną połączone z SmartSocial.',
++      'Ten post nie zostanie opublikowany w 1.5 wybranym kanale. Twoje konta pozostaną połączone z SmartSocial.',
+     ],
+   },
+   {
+@@ -94,10 +94,10 @@ const pluralCases = [
+       'Для Dribbble требуется 1.5 дополнительной детали',
+     ],
+     clearExpected: [
+-      'Эта публикация не будет отправлена в 1 выбранный канал. Ваши аккаунты останутся подключены к Postmill.',
+-      'Эта публикация не будет отправлена в 2 выбранные канала. Ваши аккаунты останутся подключены к Postmill.',
+-      'Эта публикация не будет отправлена в 5 выбранных каналов. Ваши аккаунты останутся подключены к Postmill.',
+-      'Эта публикация не будет отправлена в 1.5 выбранного канала. Ваши аккаунты останутся подключены к Postmill.',
++      'Эта публикация не будет отправлена в 1 выбранный канал. Ваши аккаунты останутся подключены к SmartSocial.',
++      'Эта публикация не будет отправлена в 2 выбранные канала. Ваши аккаунты останутся подключены к SmartSocial.',
++      'Эта публикация не будет отправлена в 5 выбранных каналов. Ваши аккаунты останутся подключены к SmartSocial.',
++      'Эта публикация не будет отправлена в 1.5 выбранного канала. Ваши аккаунты останутся подключены к SmartSocial.',
+     ],
+   },
+ ];
+diff --git a/apps/frontend/src/components/composer/design-format-attachment.spec.tsx b/apps/frontend/src/components/composer/design-format-attachment.spec.tsx
+--- a/apps/frontend/src/components/composer/design-format-attachment.spec.tsx
++++ b/apps/frontend/src/components/composer/design-format-attachment.spec.tsx
+@@ -65,7 +65,7 @@ describe('DesignFormatAttachment', () => {
+     const onRemove = vi.fn();
+     render(<DesignFormatAttachments valueId="value-1" media={[{ id: 'file-ig', path: '/ig.png' }]} onRemove={onRemove} />);
+ 
+-    expect(screen.getByText('Postmill design')).toBeTruthy();
++    expect(screen.getByText('SmartSocial design')).toBeTruthy();
+     expect(screen.getByText('Launch')).toBeTruthy();
+     expect(screen.getByText('2 platform formats matched')).toBeTruthy();
+     expect(screen.getByText('Instagram → IG Portrait')).toBeTruthy();
+@@ -123,7 +123,7 @@ describe('DesignFormatAttachment', () => {
+ 
+     expect(useDesignExportedFormatsMock).toHaveBeenCalledOnce();
+     expect(useDesignExportedFormatsMock).toHaveBeenCalledWith(['plain', 'file-ig']);
+-    expect(screen.queryByText('Postmill design')).not.toBeNull();
++    expect(screen.queryByText('SmartSocial design')).not.toBeNull();
+     expect(screen.queryByAltText('plain')).toBeNull();
+     expect(useLaunchStore.getState().designAttachments['value-1:file-ig']).toEqual(catalog);
+     expect(useLaunchStore.getState().designAttachments['value-1:plain']).toBeUndefined();
+diff --git a/apps/frontend/src/components/composer/editor.spec.tsx b/apps/frontend/src/components/composer/editor.spec.tsx
+--- a/apps/frontend/src/components/composer/editor.spec.tsx
++++ b/apps/frontend/src/components/composer/editor.spec.tsx
+@@ -534,7 +534,7 @@ describe('EditorWrapper scheduled comment support note', () => {
+ 
+     expect(
+       screen.getAllByText(
+-        'Not posted to TikTok: these platforms do not accept comments from Postmill'
++        'Not posted to TikTok: these platforms do not accept comments from SmartSocial'
+       )
+     ).toHaveLength(2);
+   });
+@@ -543,7 +543,7 @@ describe('EditorWrapper scheduled comment support note', () => {
+     renderAllMode([channel]);
+ 
+     expect(
+-      screen.queryByText(/these platforms do not accept comments from Postmill/)
++      screen.queryByText(/these platforms do not accept comments from SmartSocial/)
+     ).toBeNull();
+   });
+ });
+diff --git a/apps/frontend/src/components/composer/picks.socials.component.spec.tsx b/apps/frontend/src/components/composer/picks.socials.component.spec.tsx
+--- a/apps/frontend/src/components/composer/picks.socials.component.spec.tsx
++++ b/apps/frontend/src/components/composer/picks.socials.component.spec.tsx
+@@ -468,7 +468,7 @@ describe('PicksSocialsComponent', () => {
+     expect(decisionOpen).toHaveBeenCalledWith({
+       title: 'Clear selected channels?',
+       description:
+-        "This post won't go to the 2 selected channels. Your accounts stay connected to Postmill.",
++        "This post won't go to the 2 selected channels. Your accounts stay connected to SmartSocial.",
+       approveLabel: 'Clear',
+       cancelLabel: 'Cancel',
+       approveDanger: true,
+diff --git a/apps/frontend/src/components/composer/select.current.spec.tsx b/apps/frontend/src/components/composer/select.current.spec.tsx
+--- a/apps/frontend/src/components/composer/select.current.spec.tsx
++++ b/apps/frontend/src/components/composer/select.current.spec.tsx
+@@ -157,7 +157,7 @@ describe('SelectCurrent', () => {
+     expect(decisionOpen).toHaveBeenCalledWith({
+       title: 'Remove Instagram from this post?',
+       description:
+-        "This post won't go to Instagram (Postmill AI). Your Instagram account stays connected to Postmill.",
++        "This post won't go to Instagram (Postmill AI). Your Instagram account stays connected to SmartSocial.",
+       approveLabel: 'Remove from post',
+       cancelLabel: 'Cancel',
+       approveDanger: true,
+@@ -182,7 +182,7 @@ describe('SelectCurrent', () => {
+       expect.objectContaining({
+         title: 'Remove Instagram from this post?',
+         description:
+-          "This post won't go to Instagram (Ben & Jerry's). Your Instagram account stays connected to Postmill.",
++          "This post won't go to Instagram (Ben & Jerry's). Your Instagram account stays connected to SmartSocial.",
+       }),
+     );
+   });
+diff --git a/apps/frontend/src/components/dashboard/dashboard.component.spec.tsx b/apps/frontend/src/components/dashboard/dashboard.component.spec.tsx
+--- a/apps/frontend/src/components/dashboard/dashboard.component.spec.tsx
++++ b/apps/frontend/src/components/dashboard/dashboard.component.spec.tsx
+@@ -281,7 +281,7 @@ describe('DashboardComponent shell', () => {
  
      expect(screen.getByText(/Rick/)).toBeTruthy();
      expect(screen.getByLabelText('Customize dashboard')).toBeTruthy();
 -    expect(screen.getByText('Welcome to Postmill')).toBeTruthy();
 +    expect(screen.getByText('Welcome to SmartSocial')).toBeTruthy();
      expect(screen.getByText('Needs attention')).toBeTruthy();
-     expect(screen.getByText('At a glance')).toBeTruthy();
-     expect(screen.getByText('7-day engagement')).toBeTruthy();
-diff -ruN a/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx b/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx
---- a/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx	2026-12-16 01:35:33.972568291 +0000
-+++ b/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx	2026-12-17 09:11:11.455283179 +0000
-@@ -66,7 +66,7 @@
+     expect(screen.getByText('Your channels')).toBeTruthy();
+     expect(screen.getByTestId('channels-widget')).toBeTruthy();
+diff --git a/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx b/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx
+--- a/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx
++++ b/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx
+@@ -66,7 +66,7 @@ describe('DashboardSetup (Part G)', () => {
    it('shows all six steps incomplete with empty data and 0/6 progress', () => {
      render(<DashboardSetup />);
  
@@ -117,7 +276,7 @@ diff -ruN a/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx b/ap
      expect(screen.getByText('0/6')).toBeTruthy();
      for (const key of ['channel', 'ai', 'storage', 'media', 'team', 'post']) {
        expect(isStepDone(key)).toBe(false);
-@@ -151,13 +151,13 @@
+@@ -151,13 +151,13 @@ describe('DashboardSetup (Part G)', () => {
      const { container } = render(<DashboardSetup />);
  
      expect(container.firstChild).toBeNull();
@@ -133,9 +292,160 @@ diff -ruN a/apps/frontend/src/components/dashboard/dashboard.setup.spec.tsx b/ap
      fireEvent.click(screen.getByText('Dismiss'));
  
      expect(localStorage.getItem('onboarding_dismissed')).toBe('true');
-diff -ruN a/apps/frontend/src/components/new-layout/logo.tsx b/apps/frontend/src/components/new-layout/logo.tsx
---- a/apps/frontend/src/components/new-layout/logo.tsx	2026-12-16 01:35:34.038139412 +0000
-+++ b/apps/frontend/src/components/new-layout/logo.tsx	2026-12-17 09:06:58.196670793 +0000
+diff --git a/apps/frontend/src/components/launches/calendar/card.spec.tsx b/apps/frontend/src/components/launches/calendar/card.spec.tsx
+--- a/apps/frontend/src/components/launches/calendar/card.spec.tsx
++++ b/apps/frontend/src/components/launches/calendar/card.spec.tsx
+@@ -374,7 +374,7 @@ describe('CalendarItem card layout (C2)', () => {
+       expect(screen.getByRole('menuitem', { name: 'View on X' })).toBeTruthy();
+       expect(screen.getByRole('menuitem', { name: 'Statistics' })).toBeTruthy();
+       expect(
+-        screen.getByRole('menuitem', { name: 'Remove from Postmill only' })
++        screen.getByRole('menuitem', { name: 'Remove from SmartSocial only' })
+       ).toBeTruthy();
+     });
+ 
+@@ -696,13 +696,13 @@ describe('CalendarItem card layout (C2)', () => {
+       ]);
+     });
+ 
+-    it('offers duplicate and Postmill-only removal instead of full editing', () => {
++    it('offers duplicate and SmartSocial-only removal instead of full editing', () => {
+       render(<CalendarItem {...baseProps()} />);
+       fireEvent.click(screen.getByLabelText('Post actions'));
+ 
+       expect(screen.queryByText('Edit Post')).toBeNull();
+       expect(screen.getByText('Duplicate as new post')).toBeTruthy();
+-      expect(screen.getByText('Remove from Postmill only')).toBeTruthy();
++      expect(screen.getByText('Remove from SmartSocial only')).toBeTruthy();
+     });
+ 
+     it('retries a failed post from the card', async () => {
+@@ -1020,7 +1020,7 @@ describe('CalendarItem card layout (C2)', () => {
+ 
+ 
+ describe('CalendarItem deletion actions', () => {
+-  it('keeps remote and Postmill-only actions distinct', () => {
++  it('keeps remote and SmartSocial-only actions distinct', () => {
+     const deletePost = vi.fn();
+     const deletePostFromPlatforms = vi.fn();
+     render(<CalendarItem {...baseProps({ deletePost, deletePostFromPlatforms })} />);
+@@ -1031,7 +1031,7 @@ describe('CalendarItem deletion actions', () => {
+     expect(deletePost).not.toHaveBeenCalled();
+ 
+     fireEvent.click(screen.getByLabelText('Post actions'));
+-    fireEvent.click(screen.getByText('Remove from Postmill only'));
++    fireEvent.click(screen.getByText('Remove from SmartSocial only'));
+     expect(deletePost).toHaveBeenCalledTimes(1);
+   });
+ 
+@@ -1040,6 +1040,6 @@ describe('CalendarItem deletion actions', () => {
+ 
+     fireEvent.click(screen.getByLabelText('Post actions'));
+     expect(screen.queryByText('Delete from platforms too')).toBeNull();
+-    expect(screen.queryByText('Remove from Postmill only')).toBeNull();
++    expect(screen.queryByText('Remove from SmartSocial only')).toBeNull();
+   });
+ });
+diff --git a/apps/frontend/src/components/launches/calendar/helpers.spec.tsx b/apps/frontend/src/components/launches/calendar/helpers.spec.tsx
+--- a/apps/frontend/src/components/launches/calendar/helpers.spec.tsx
++++ b/apps/frontend/src/components/launches/calendar/helpers.spec.tsx
+@@ -123,7 +123,7 @@ describe('usePostActions filtered group deletion', () => {
+     await result.current.deletePost(visiblePost)!();
+ 
+     expect(deleteDialog).toHaveBeenCalledWith(
+-      'Remove this post from Postmill only? It stays live on every platform, and this removes all of its channels from Postmill.'
++      'Remove this post from SmartSocial only? It stays live on every platform, and this removes all of its channels from SmartSocial.'
+     );
+     expect(mocks.fetch).toHaveBeenCalledWith('/posts/group-1', { method: 'DELETE' });
+   });
+diff --git a/apps/frontend/src/components/launches/delete-post.modal.spec.tsx b/apps/frontend/src/components/launches/delete-post.modal.spec.tsx
+--- a/apps/frontend/src/components/launches/delete-post.modal.spec.tsx
++++ b/apps/frontend/src/components/launches/delete-post.modal.spec.tsx
+@@ -80,10 +80,10 @@ describe('DeletePostModal', () => {
+ 
+     await waitFor(() => expect(props.onDeleted).toHaveBeenCalled());
+     expect(mockFetch).toHaveBeenCalledWith('/posts/group-1/remote', { method: 'DELETE' });
+-    expect(mockShow).toHaveBeenCalledWith('Post deleted from the platforms and Postmill', 'success');
++    expect(mockShow).toHaveBeenCalledWith('Post deleted from the platforms and SmartSocial', 'success');
+   });
+ 
+-  it('explains unavailable channels and keeps Postmill-only removal distinct', async () => {
++  it('explains unavailable channels and keeps SmartSocial-only removal distinct', async () => {
+     mockFetch.mockResolvedValue(response(preview({
+       canDelete: false,
+       channels: [channel({
+@@ -96,7 +96,7 @@ describe('DeletePostModal', () => {
+ 
+     expect(await screen.findByText('Platform deletion is unavailable for this channel version')).toBeTruthy();
+     expect(screen.queryByRole('button', { name: 'Delete everywhere' })).toBeNull();
+-    fireEvent.click(screen.getByRole('button', { name: 'Remove from Postmill only' }));
++    fireEvent.click(screen.getByRole('button', { name: 'Remove from SmartSocial only' }));
+     expect(props.onRemoveLocal).toHaveBeenCalled();
+     expect(mockFetch).toHaveBeenCalledTimes(1);
+   });
+@@ -119,7 +119,7 @@ describe('DeletePostModal', () => {
+       )
+     ).toBeTruthy();
+     expect(screen.queryByRole('button', { name: 'Delete everywhere' })).toBeNull();
+-    fireEvent.click(screen.getByRole('button', { name: 'Remove from Postmill only' }));
++    fireEvent.click(screen.getByRole('button', { name: 'Remove from SmartSocial only' }));
+     expect(props.onRemoveLocal).toHaveBeenCalled();
+   });
+ 
+diff --git a/apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx b/apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx
+--- a/apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx
++++ b/apps/frontend/src/components/launches/post-detail/post.detail.modal.spec.tsx
+@@ -760,7 +760,7 @@ describe('PostDetailModal', () => {
+     expect(screen.getByTestId('post-metadata-editor')).toBeTruthy();
+   });
+ 
+-  it('removes full editing and uses Postmill-only removal wording for published posts', () => {
++  it('removes full editing and uses SmartSocial-only removal wording for published posts', () => {
+     stubData({ postData: basePostData(), analyticsData: baseAnalyticsData() });
+     render(
+       <PostDetailModal postId="post-1" onEdit={vi.fn()} onDelete={vi.fn()} />
+@@ -768,7 +768,7 @@ describe('PostDetailModal', () => {
+     fireEvent.click(screen.getByLabelText('Post actions'));
+ 
+     expect(screen.queryByText('Edit Post')).toBeNull();
+-    expect(screen.getByText('Remove from Postmill only')).toBeTruthy();
++    expect(screen.getByText('Remove from SmartSocial only')).toBeTruthy();
+   });
+ 
+   it('retries and reconnects a failed post from details', async () => {
+@@ -2151,7 +2151,7 @@ describe('imported post details', () => {
+ });
+ 
+ describe('PostDetailModal remote deletion action', () => {
+-  it('uses distinct remote and Postmill-only callbacks', () => {
++  it('uses distinct remote and SmartSocial-only callbacks', () => {
+     const onDelete = vi.fn();
+     const onDeleteFromPlatforms = vi.fn();
+     stubData({ postData: basePostData(), analyticsData: baseAnalyticsData() });
+@@ -2168,7 +2168,7 @@ describe('PostDetailModal remote deletion action', () => {
+     expect(onDeleteFromPlatforms).toHaveBeenCalledTimes(1);
+ 
+     fireEvent.click(screen.getByLabelText('Post actions'));
+-    fireEvent.click(screen.getByText('Remove from Postmill only'));
++    fireEvent.click(screen.getByText('Remove from SmartSocial only'));
+     expect(onDelete).toHaveBeenCalledTimes(1);
+   });
+ });
+diff --git a/apps/frontend/src/components/launches/web3/providers/moltbook.provider.spec.tsx b/apps/frontend/src/components/launches/web3/providers/moltbook.provider.spec.tsx
+--- a/apps/frontend/src/components/launches/web3/providers/moltbook.provider.spec.tsx
++++ b/apps/frontend/src/components/launches/web3/providers/moltbook.provider.spec.tsx
+@@ -63,7 +63,7 @@ describe('MoltbookProvider', () => {
+       method: 'POST',
+       body: JSON.stringify({
+         name: 'MyAgent',
+-        description: 'Postmill social media scheduler',
++        description: 'SmartSocial social media scheduler',
+       }),
+     });
+     expect(mockFetch).toHaveBeenCalledWith('/integrations/moltbook/status', {
+diff --git a/apps/frontend/src/components/new-layout/logo.tsx b/apps/frontend/src/components/new-layout/logo.tsx
+--- a/apps/frontend/src/components/new-layout/logo.tsx
++++ b/apps/frontend/src/components/new-layout/logo.tsx
 @@ -1,5 +1,9 @@
  'use client';
  
@@ -146,7 +456,7 @@ diff -ruN a/apps/frontend/src/components/new-layout/logo.tsx b/apps/frontend/src
  export const Logo = ({
    size = 60,
    className = 'mt-[8px]',
-@@ -7,33 +11,16 @@
+@@ -7,33 +11,16 @@ export const Logo = ({
    size?: number;
    className?: string;
  }) => {
@@ -187,9 +497,10 @@ diff -ruN a/apps/frontend/src/components/new-layout/logo.tsx b/apps/frontend/src
 +    />
    );
  };
-diff -ruN a/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts b/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts
---- a/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts	2026-12-17 09:06:58.196730700 +0000
+diff --git a/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts b/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts
 @@ -0,0 +1,37 @@
 +import { describe, it, expect } from 'vitest';
 +import {
@@ -228,9 +539,10 @@ diff -ruN a/apps/frontend/src/components/new-layout/smartsocial-brand.spec.ts b/
 +    expect(BRAND_ACCENT.go).toMatch(/^linear-gradient/);
 +  });
 +});
-diff -ruN a/apps/frontend/src/components/new-layout/smartsocial-brand.ts b/apps/frontend/src/components/new-layout/smartsocial-brand.ts
---- a/apps/frontend/src/components/new-layout/smartsocial-brand.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/new-layout/smartsocial-brand.ts	2026-12-17 09:06:58.196772546 +0000
+diff --git a/apps/frontend/src/components/new-layout/smartsocial-brand.ts b/apps/frontend/src/components/new-layout/smartsocial-brand.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/new-layout/smartsocial-brand.ts
 @@ -0,0 +1,27 @@
 +// SmartSocial branding (SmartVideo's name for this workspace). One shared Postmill service serves two SmartVideo apps, and each app has
 +// its own colours: the identity broker sets a plain `ss_brand` cookie (smartvid | go) when it hands a customer over, and everything
@@ -259,9 +571,10 @@ diff -ruN a/apps/frontend/src/components/new-layout/smartsocial-brand.ts b/apps/
 +  smartvid: '#00d1ff',
 +  go: 'linear-gradient(90deg,#27c9e6,#8b5cf6)',
 +};
-diff -ruN a/apps/frontend/src/components/new-layout/use-brand.ts b/apps/frontend/src/components/new-layout/use-brand.ts
---- a/apps/frontend/src/components/new-layout/use-brand.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/new-layout/use-brand.ts	2026-12-17 09:06:58.196806158 +0000
+diff --git a/apps/frontend/src/components/new-layout/use-brand.ts b/apps/frontend/src/components/new-layout/use-brand.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/new-layout/use-brand.ts
 @@ -0,0 +1,13 @@
 +'use client';
 +
@@ -276,9 +589,10 @@ diff -ruN a/apps/frontend/src/components/new-layout/use-brand.ts b/apps/frontend
 +  }, []);
 +  return brand;
 +};
-diff -ruN a/apps/frontend/src/components/new-layout/wordmark.spec.tsx b/apps/frontend/src/components/new-layout/wordmark.spec.tsx
---- a/apps/frontend/src/components/new-layout/wordmark.spec.tsx	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/components/new-layout/wordmark.spec.tsx	2026-12-17 09:07:02.573109525 +0000
+diff --git a/apps/frontend/src/components/new-layout/wordmark.spec.tsx b/apps/frontend/src/components/new-layout/wordmark.spec.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/components/new-layout/wordmark.spec.tsx
 @@ -0,0 +1,56 @@
 +import React from 'react';
 +import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -336,9 +650,9 @@ diff -ruN a/apps/frontend/src/components/new-layout/wordmark.spec.tsx b/apps/fro
 +    expect(again.container.querySelector('img')!.getAttribute('src')).toBe('/smartsocial/go/icon-192.png');
 +  });
 +});
-diff -ruN a/apps/frontend/src/components/new-layout/wordmark.tsx b/apps/frontend/src/components/new-layout/wordmark.tsx
---- a/apps/frontend/src/components/new-layout/wordmark.tsx	2026-12-16 01:35:34.038139412 +0000
-+++ b/apps/frontend/src/components/new-layout/wordmark.tsx	2026-12-17 09:06:58.196894106 +0000
+diff --git a/apps/frontend/src/components/new-layout/wordmark.tsx b/apps/frontend/src/components/new-layout/wordmark.tsx
+--- a/apps/frontend/src/components/new-layout/wordmark.tsx
++++ b/apps/frontend/src/components/new-layout/wordmark.tsx
 @@ -1,11 +1,12 @@
  'use client';
  
@@ -356,7 +670,7 @@ diff -ruN a/apps/frontend/src/components/new-layout/wordmark.tsx b/apps/frontend
  export const Wordmark = ({
    height = 20,
    className = '',
-@@ -14,20 +15,34 @@
+@@ -14,20 +15,34 @@ export const Wordmark = ({
    className?: string;
  }) => {
    const t = useT();
@@ -402,9 +716,73 @@ diff -ruN a/apps/frontend/src/components/new-layout/wordmark.tsx b/apps/frontend
 +    </span>
    );
  };
-diff -ruN a/apps/frontend/src/components/ui/logo-text.component.tsx b/apps/frontend/src/components/ui/logo-text.component.tsx
---- a/apps/frontend/src/components/ui/logo-text.component.tsx	2026-12-16 01:35:34.049566745 +0000
-+++ b/apps/frontend/src/components/ui/logo-text.component.tsx	2026-12-17 09:06:58.196966359 +0000
+diff --git a/apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx b/apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx
+--- a/apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx
++++ b/apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx
+@@ -290,7 +290,7 @@ describe('CommsConfigForm platform vs flat mode', () => {
+     await renderForm('slack');
+ 
+     expect(await screen.findByText('Connect with Slack')).toBeDefined();
+-    expect(screen.getByText('Uses the Postmill app — no setup needed')).toBeDefined();
++    expect(screen.getByText('Uses the SmartSocial app — no setup needed')).toBeDefined();
+     const advanced = screen.getByRole('button', { name: 'Advanced' });
+     expect(advanced.getAttribute('aria-expanded')).toBe('false');
+     // Setup content is hidden until Advanced is expanded.
+@@ -573,7 +573,7 @@ describe('CommsConfigForm platform connect', () => {
+   it('env connect POSTs platform-connect and refetches on success', async () => {
+     await renderForm('discord');
+ 
+-    fireEvent.click(await screen.findByText('Use the Postmill app'));
++    fireEvent.click(await screen.findByText('Use the SmartSocial app'));
+ 
+     await waitFor(() =>
+       expect(mockFetchFn).toHaveBeenCalledWith(
+@@ -602,7 +602,7 @@ describe('CommsConfigForm platform connect', () => {
+     });
+     await renderForm('discord');
+ 
+-    fireEvent.click(await screen.findByText('Use the Postmill app'));
++    fireEvent.click(await screen.findByText('Use the SmartSocial app'));
+ 
+     expect(
+       await screen.findByText('Discord bot token rejected by the gateway'),
+diff --git a/apps/frontend/src/components/settings/storage/storage.tab.spec.tsx b/apps/frontend/src/components/settings/storage/storage.tab.spec.tsx
+--- a/apps/frontend/src/components/settings/storage/storage.tab.spec.tsx
++++ b/apps/frontend/src/components/settings/storage/storage.tab.spec.tsx
+@@ -163,8 +163,8 @@ describe('StorageTab', () => {
+ 
+       await waitFor(() => {
+         expect(screen.getByText('Storage Providers')).toBeDefined();
+-        // LOCAL provider surfaces as the "Postmill Storage" card.
+-        expect(screen.getByText('Postmill Storage')).toBeDefined();
++        // LOCAL provider surfaces as the "SmartSocial Storage" card.
++        expect(screen.getByText('SmartSocial Storage')).toBeDefined();
+       });
+     });
+ 
+@@ -294,16 +294,16 @@ describe('StorageTab', () => {
+       );
+     });
+ 
+-    it('local (Postmill Storage) is display-only: no modal on click, no Test action', async () => {
++    it('local (SmartSocial Storage) is display-only: no modal on click, no Test action', async () => {
+       mockProviders = [localProvider];
+ 
+       const { StorageTab } = await import('./storage.tab');
+       renderWithSWR(<StorageTab />);
+ 
+       await waitFor(() => {
+-        expect(screen.getByText('Postmill Storage')).toBeDefined();
++        expect(screen.getByText('SmartSocial Storage')).toBeDefined();
+       });
+-      fireEvent.click(screen.getByText('Postmill Storage'));
++      fireEvent.click(screen.getByText('SmartSocial Storage'));
+ 
+       expect(mockOpenModal).not.toHaveBeenCalled();
+       // Built-in storage has no settings and no connection test.
+diff --git a/apps/frontend/src/components/ui/logo-text.component.tsx b/apps/frontend/src/components/ui/logo-text.component.tsx
+--- a/apps/frontend/src/components/ui/logo-text.component.tsx
++++ b/apps/frontend/src/components/ui/logo-text.component.tsx
 @@ -1,13 +1,7 @@
  import React from 'react';
 +import { Wordmark } from '@postmill-ai/frontend/components/new-layout/wordmark';
@@ -422,9 +800,10 @@ diff -ruN a/apps/frontend/src/components/ui/logo-text.component.tsx b/apps/front
 -  );
 +  return <Wordmark height={33} />;
  };
-diff -ruN a/apps/frontend/src/proxy.smartsocial.spec.ts b/apps/frontend/src/proxy.smartsocial.spec.ts
---- a/apps/frontend/src/proxy.smartsocial.spec.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/apps/frontend/src/proxy.smartsocial.spec.ts	2026-12-17 09:30:18.502032512 +0000
+diff --git a/apps/frontend/src/proxy.smartsocial.spec.ts b/apps/frontend/src/proxy.smartsocial.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/frontend/src/proxy.smartsocial.spec.ts
 @@ -0,0 +1,22 @@
 +import { beforeEach, describe, expect, it } from 'vitest';
 +import { NextRequest } from 'next/server';
@@ -448,10 +827,10 @@ diff -ruN a/apps/frontend/src/proxy.smartsocial.spec.ts b/apps/frontend/src/prox
 +    expect(response.headers.get('location')).not.toBeNull();
 +  });
 +});
-diff -ruN a/apps/frontend/src/proxy.ts b/apps/frontend/src/proxy.ts
---- a/apps/frontend/src/proxy.ts	2026-12-16 01:35:34.049566745 +0000
-+++ b/apps/frontend/src/proxy.ts	2026-12-17 09:30:18.501638630 +0000
-@@ -56,6 +56,8 @@
+diff --git a/apps/frontend/src/proxy.ts b/apps/frontend/src/proxy.ts
+--- a/apps/frontend/src/proxy.ts
++++ b/apps/frontend/src/proxy.ts
+@@ -75,6 +75,8 @@ export async function proxy(request: NextRequest) {
      nextUrl.pathname.startsWith('/provider/') ||
      nextUrl.pathname.startsWith('/share/') ||
      nextUrl.pathname.startsWith('/icons/') ||
@@ -460,87 +839,23 @@ diff -ruN a/apps/frontend/src/proxy.ts b/apps/frontend/src/proxy.ts
      nextUrl.pathname.startsWith('/fonts/')
    ) {
      return topResponse;
-diff -ruN a/apps/frontend/vitest.config.ts b/apps/frontend/vitest.config.ts
---- a/apps/frontend/vitest.config.ts	2026-12-17 09:06:58.058060387 +0000
-+++ b/apps/frontend/vitest.config.ts	2026-12-17 09:30:18.501957220 +0000
-@@ -78,6 +78,8 @@
-       'src/components/new-layout/layout.component.spec.{ts,tsx}',
+diff --git a/apps/frontend/vitest.config.ts b/apps/frontend/vitest.config.ts
+--- a/apps/frontend/vitest.config.ts
++++ b/apps/frontend/vitest.config.ts
+@@ -144,6 +144,8 @@ export default defineConfig({
+       'src/components/new-layout/sentry.feedback.catalog.spec.{ts,tsx}',
        'src/components/new-layout/user-avatar-menu.spec.{ts,tsx}',
        'src/components/new-layout/bottom-tab-bar.spec.{ts,tsx}',
 +      'src/components/new-layout/smartsocial-brand.spec.{ts,tsx}',
 +      'src/components/new-layout/wordmark.spec.{ts,tsx}',
+       'src/components/new-layout/menu-item.spec.{ts,tsx}',
        'src/components/setup/**/*.spec.{ts,tsx}',
        'src/components/media-tools/designer/*.spec.{ts,tsx}',
-       'src/components/media-tools/designer/sell-design/*.spec.{ts,tsx}',
-@@ -102,6 +104,7 @@
+@@ -199,6 +201,7 @@ export default defineConfig({
+       'src/components/agents/**/*.spec.{ts,tsx}',
        'src/components/comments/**/*.spec.{ts,tsx}',
        'src/redirects.config.spec.ts',
-       'src/proxy.spec.ts',
 +      'src/proxy.smartsocial.spec.ts',
-       'src/frame-ancestors.spec.ts',
-       'src/app/**/*.spec.{ts,tsx}',
-       'src/components/auth/**/*.spec.{ts,tsx}',
-diff -ruN a/apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx b/apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx
---- a/apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx	2026-12-17 09:48:49.332571452 +0000
-+++ b/apps/frontend/src/components/settings/comms/comms-config.modal.spec.tsx	2026-12-17 09:48:49.333839953 +0000
-@@ -262,7 +262,7 @@
-     await renderForm('slack');
- 
-     expect(await screen.findByText('Connect with Slack')).toBeDefined();
--    expect(screen.getByText('Uses the Postmill app — no setup needed')).toBeDefined();
-+    expect(screen.getByText('Uses the SmartSocial app — no setup needed')).toBeDefined();
-     const advanced = screen.getByRole('button', { name: 'Advanced' });
-     expect(advanced.getAttribute('aria-expanded')).toBe('false');
-     // Setup content is hidden until Advanced is expanded.
-@@ -545,7 +545,7 @@
-   it('env connect POSTs platform-connect and refetches on success', async () => {
-     await renderForm('discord');
- 
--    fireEvent.click(await screen.findByText('Use the Postmill app'));
-+    fireEvent.click(await screen.findByText('Use the SmartSocial app'));
- 
-     await waitFor(() =>
-       expect(mockFetchFn).toHaveBeenCalledWith(
-@@ -574,7 +574,7 @@
-     });
-     await renderForm('discord');
- 
--    fireEvent.click(await screen.findByText('Use the Postmill app'));
-+    fireEvent.click(await screen.findByText('Use the SmartSocial app'));
- 
-     expect(
-       await screen.findByText('Discord bot token rejected by the gateway'),
-diff -ruN a/apps/frontend/src/components/settings/storage/storage.tab.spec.tsx b/apps/frontend/src/components/settings/storage/storage.tab.spec.tsx
---- a/apps/frontend/src/components/settings/storage/storage.tab.spec.tsx	2026-12-17 09:48:49.338949389 +0000
-+++ b/apps/frontend/src/components/settings/storage/storage.tab.spec.tsx	2026-12-17 09:48:49.340075588 +0000
-@@ -161,8 +161,8 @@
- 
-       await waitFor(() => {
-         expect(screen.getByText('Storage Providers')).toBeDefined();
--        // LOCAL provider surfaces as the "Postmill Storage" card.
--        expect(screen.getByText('Postmill Storage')).toBeDefined();
-+        // LOCAL provider surfaces as the "SmartSocial Storage" card.
-+        expect(screen.getByText('SmartSocial Storage')).toBeDefined();
-       });
-     });
- 
-@@ -266,16 +266,16 @@
-       );
-     });
- 
--    it('local (Postmill Storage) is display-only: no modal on click, no Test action', async () => {
-+    it('local (SmartSocial Storage) is display-only: no modal on click, no Test action', async () => {
-       mockProviders = [localProvider];
- 
-       const { StorageTab } = await import('./storage.tab');
-       renderWithSWR(<StorageTab />);
- 
-       await waitFor(() => {
--        expect(screen.getByText('Postmill Storage')).toBeDefined();
-+        expect(screen.getByText('SmartSocial Storage')).toBeDefined();
-       });
--      fireEvent.click(screen.getByText('Postmill Storage'));
-+      fireEvent.click(screen.getByText('SmartSocial Storage'));
- 
-       expect(mockOpenModal).not.toHaveBeenCalled();
-       // Built-in storage has no settings and no connection test.
+       'next.config.spec.ts',
+       'src/test/**/*.spec.{ts,tsx}',
+       'src/proxy.spec.ts',

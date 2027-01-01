@@ -1,0 +1,42 @@
+{
+  "mp4": {
+    "ok": true,
+    "codec": "h264",
+    "reason": null
+  },
+  "webm": {
+    "ok": true,
+    "codec": "vp9",
+    "reason": null
+  },
+  "mkv": {
+    "ok": true,
+    "reason": null
+  },
+  "mov": {
+    "ok": true,
+    "reason": null
+  },
+  "codecs": {
+    "h264": {
+      "ok": true,
+      "reason": null
+    },
+    "h265": {
+      "ok": false,
+      "reason": "This browser cannot encode HEVC (H.265). Chrome and Edge only offer HEVC with supported hardware, Firefox never; Safari on a recent Mac can. Use H.264 (MP4) or AV1/VP9 instead."
+    },
+    "vp9": {
+      "ok": true,
+      "reason": null
+    },
+    "vp8": {
+      "ok": true,
+      "reason": null
+    },
+    "av1": {
+      "ok": true,
+      "reason": null
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+ "missingRenamedKeys": [
+  "setup_intro_2"
+ ],
+ "renamedKeysTotal": 20,
+ "copyAssets": {
+  "ok": true,
+  "value": 9
+ },
+ "renameTitles": {
+  "ok": true,
+  "value": 18
+ },
+ "renameStringsPartial": {
+  "ok": true,
+  "value": "skipped (stops at first missing key)"
+ },
+ "renameDefaults": {
+  "ok": true,
+  "value": 25
+ },
+ "renameDataDeletionPage": {
+  "ok": true,
+  "value": 1
+ },
+ "overrideTexts": {
+  "ok": true,
+  "value": 17
+ }
+}

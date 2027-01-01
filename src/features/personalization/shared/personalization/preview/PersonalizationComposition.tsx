@@ -6,7 +6,7 @@ import { logoPlateStyle } from './logoPlate'
 import { useLogoNeedsPlate } from './useLogoPlate'
 import { cleanCta, cleanFieldText, dedupeOffer, endCardContactLine, endCardContactParts, endCardLogoBox } from './businessLayout'
 import { fitEndCardText } from './endCardFit'
-import { hasMixedDirection, isRtlText, textLayoutEpoch, type TextLayoutResult } from './textLayout'
+import { hasMixedDirection, isRtlText, paragraphGapBefore, textLayoutEpoch, type TextLayoutResult } from './textLayout'
 import { exitFactors, imageMotionTransform, revealFactors } from './imageStyle'
 import { presetStyle, resolveImageLook } from './imagePresets'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from './StyledBusinessImage'
@@ -25,13 +25,14 @@ import {
 import * as RemotionNs from 'remotion'
 import { Video, Audio } from '@remotion/media'
 import { ExportOpacityGroups } from '../templates/designs/webExportCompat/ExportOpacityGroups'
+import { ExportGroupMarker } from '../templates/designs/webExportCompat/ExportGroupMarker'
 import { ExactAnimatedImage } from './ExactAnimatedImage'
 import { planVideoSegments, sourceSecondsAtFrame, trimBeforeFrames, videoFreezeFrames, videoPlaybackRate } from './videoTiming'
 import { VideoLayersLayer } from './VideoLayersLayer'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
 import { darkenColor } from '../templates/designs/shared'
 import { entranceFor, exitFor, itemEntrance, staggerModeFor, usesWordEntrance, wordEntrance } from './motion'
-import { fxTransformParts, textRevealFor, unitMotion } from './motionFx'
+import { foldBlurPx, fxTransformParts, textRevealFor, unitMotion } from './motionFx'
 import { staggerPlan } from './motionPlan'
 import { MotionText } from './MotionText'
 import { MainTransitionWrap, SceneTransitionSide } from './SceneTransition'
@@ -41,19 +42,23 @@ import { isNeutralKeyframeState, keyframeStateFor, keyframeTransformParts } from
 import { layerEffectsFilter, lookFilter } from './effects'
 import { LookLayers } from './LookLayers'
 import { ShapesLayer } from './ShapesLayer'
+import { maskClipPathFor } from './shapeExtras'
+import { MASK_MAIN_TARGET } from './shapes'
 import { MotionBlurWrap, useShiftedFrame } from './MotionBlurWrap'
 import { isMotionBlurActive } from './motionBlur'
 import { LottieLayer } from './LottieLayer'
 import { hasFocus } from './focusTrack'
 import { FocusBackdrop } from './FocusBackdrop'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
+import { LiveEnvelopeAudio, useEnvelopeEngineFor } from './LiveEnvelopeAudio'
+import { mixPlanKey } from './audioEnvelope'
 import { TextBackgroundBox } from './TextBackgroundBox'
 import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpacity } from './textTypography'
 import { audioClockLeadFrames } from './audioClock'
 import { lookStyleEffects } from './lookStyleEffects'
 import { makeUnitGradient } from './unitGradient'
-import { OutlineStrokeUnderlay, StrokedCtaLabel, breakParts, strokedParts, strokeUnderlayEligible, strokeUnitEligible, type BidiContext } from './OutlineStrokeUnderlay'
-import { TextOpacityGroup } from './TextOpacityGroup'
+import { OutlineStrokeUnderlay, StrokedCtaLabel, analyzeRuns, breakParts, pieceStarts, realRuns, strokedParts, strokeUnderlayEligible, strokeUnitEligible, type BidiContext } from './OutlineStrokeUnderlay'
+import { BlurGroupMark, TextOpacityGroup } from './TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, TEXT_SHADOW, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle, withScrimFloor } from './scrim'
 import { layerBoxMetrics } from '../guided/overlayGeometry'
@@ -400,6 +405,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   brand,
   lumaSamples,
   viewerOverride,
+  transparent = false,
 }) => {
   const compFrame = useCurrentFrame()
   // A brand font on any text layer is loaded before a frame is drawn or captured (preview and export alike).
@@ -502,6 +508,21 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   const mixTracks = effectiveTracks(settings, audioUrl)
   // Live preview: shape the gain at the frame the SOUND is at (see audioClock.ts); exports are unchanged (lead 0 while rendering).
   const audioLead = useAudioLead(settings.fps)
+  const videoSoundSrc = videoUrl ? toPlayablePreviewMediaUrl(videoUrl) : null
+  const videoEnvelope = useEnvelopeEngineFor(videoSoundSrc)
+  // The video's own sound as an audio-thread envelope (live Player only); `fallback` is what plays when the engine is not in use.
+  const videoSound = (o: { startFrame: number; endFrame: number; trimFrames?: number; mediaRate?: number }, fallback: React.ReactNode = null) => videoSoundSrc ? (
+    <LiveEnvelopeAudio src={videoSoundSrc} fps={settings.fps} startFrame={o.startFrame} endFrame={o.endFrame} trimFrames={o.trimFrames} mediaRate={o.mediaRate}
+      gainAt={(f: number) => videoGainAt(settings, f)} planKey={mixKey} fallback={fallback} />
+  ) : null
+  const mixKey = React.useMemo(() => mixPlanKey(settings), [settings.audioTracks, settings.ducking, settings.audioDuck, settings.mixLimiter, settings.videoVolume, settings.videoMuted, settings.videoFadeIn, settings.videoFadeOut, settings.audioSolo, settings.fps, settings.durationInFrames]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A shape whose `maskTarget` is the main picture / footage clips it to the shape's outline (same clip the video layers get).
+  const maskMain = (el: React.ReactNode): React.ReactNode => {
+    if (!settings.shapes?.some((x) => x.maskTarget === MASK_MAIN_TARGET)) return el
+    const clip = maskClipPathFor(settings.shapes, MASK_MAIN_TARGET, frame, compW, compH)
+    return <AbsoluteFill data-testid="main-mask" style={clip ? { clipPath: clip } : undefined}>{el}</AbsoluteFill>
+  }
 
   const renderBackground = () => {
     if (cutoutActive && videoUrl && settings.cutout) {
@@ -510,7 +531,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <>
           <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} />
-          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
+          {videoSound({ startFrame: 0, endFrame: settings.durationInFrames }, <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />)}
         </>
       )
     }
@@ -529,7 +550,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <>
           <FocusBackdrop videoUrl={videoUrl} width={compW} height={compH} videoFocus={settings.videoFocus} videoFocusTrack={settings.videoFocusTrack} filter={lookCss} />
-          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
+          {videoSound({ startFrame: 0, endFrame: settings.durationInFrames }, <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />)}
         </>
       )
     }
@@ -546,13 +567,29 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       const trim = trimBeforeFrames(settings)
       const rate = videoPlaybackRate(settings)
       const freeze = videoFreezeFrames(settings)
+      // Live Player: the sound comes from the envelope engine (audio-thread gain), so the picture's own element stays silent. Never while exporting.
+      const envOn = videoEnvelope
+      const dur = settings.durationInFrames
+      // A line longer than the picture: 'freeze' holds the last picture in silence (the sound stops where the picture does); 'loop' plays the
+      // picture, and so its sound, again from the start. The sound of each pass is its own envelope window, in composition frames.
+      const holdSound = (o: { startFrame: number; endFrame: number; trimFrames?: number; mediaRate?: number }): React.ReactNode => {
+        if (!hold) return videoSound(o)
+        const H = hold.fromFrame
+        if (hold.kind === 'freeze') return o.startFrame < Math.min(o.endFrame, H) ? videoSound({ ...o, endFrame: Math.min(o.endFrame, H) }) : null
+        const passes: React.ReactNode[] = []
+        for (let k = 0; k * H < dur; k++) {
+          const s0 = o.startFrame + k * H, e0 = Math.min(o.endFrame + k * H, (k + 1) * H, dur)
+          if (s0 < e0) passes.push(<React.Fragment key={`pass${k}`}>{videoSound({ ...o, startFrame: s0, endFrame: e0 })}</React.Fragment>)
+        }
+        return passes
+      }
       const videoEl = (trimBefore: number, volume: number | ((f: number) => number)) => (
         <Video
           // Remote CDNs without CORS (e.g. the AI-viral demo library) are
           // streamed through the same-origin /api/media/remote proxy.
           src={src}
           muted={false}
-          volume={volume}
+          volume={envOn ? 0 : volume}
           // Trim and speed are plain settings, so the preview and the browser export play the same stretch of the source.
           trimBefore={trimBefore || undefined}
           playbackRate={rate}
@@ -562,6 +599,20 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
+      // The footage's own sound as envelope windows, in composition frames. Kept OUTSIDE the Loop / Sequences that draw the picture, which
+      // remount their children on every pass (a remount is an audible dropout); the windows already carry every pass of a 'loop' hold.
+      const mainSound = (): React.ReactNode => {
+        if (!envOn) return null
+        const segs = planVideoSegments(settings)
+        if (segs.length) return segs.map((s, i) => <React.Fragment key={`snd${i}`}>{holdSound({ startFrame: s.from, endFrame: s.from + s.length, trimFrames: s.trimBefore, mediaRate: s.rate })}</React.Fragment>)
+        if (freeze) {
+          const at = Math.min(freeze.start, Math.max(0, dur - 1))
+          const resumeFrom = trim + Math.round(at * rate)
+          const after = at + freeze.hold
+          return <>{at > 0 && holdSound({ startFrame: 0, endFrame: at, trimFrames: trim, mediaRate: rate })}{holdSound({ startFrame: after, endFrame: dur, trimFrames: resumeFrom, mediaRate: rate })}</>
+        }
+        return holdSound({ startFrame: 0, endFrame: dur, trimFrames: trim, mediaRate: rate })
+      }
       const playMain = (): React.JSX.Element => {
       const segments = planVideoSegments(settings)
       if (segments.length) {
@@ -573,7 +624,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 <Video
                   src={src}
                   muted={false}
-                  volume={(f: number) => videoGainAt(settings, f + s.from)}
+                  volume={envOn ? 0 : (f: number) => videoGainAt(settings, f + s.from)}
                   trimBefore={s.trimBefore || undefined}
                   playbackRate={s.rate}
                   onError={handleMediaError}
@@ -604,7 +655,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       const mainVideo = playMain()
       // A line that is longer than the picture: the picture is held on its last frame, or played again from the start (set in the Smart Speech window).
       // The preview and the export both draw this, so the extra seconds look the same in both.
-      if (hold?.kind === 'loop') return <Loop durationInFrames={hold.fromFrame}>{mainVideo}</Loop>
+      if (hold?.kind === 'loop') return <><Loop durationInFrames={hold.fromFrame}>{mainVideo}</Loop>{mainSound()}</>
       if (hold?.kind === 'freeze') {
         return (
           <>
@@ -612,10 +663,11 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             <Sequence from={hold.fromFrame} layout="none">
               <Freeze frame={hold.fromFrame - 1}>{videoEl(trim, 0)}</Freeze>
             </Sequence>
+            {mainSound()}
           </>
         )
       }
-      return mainVideo
+      return <>{mainVideo}{mainSound()}</>
     }
     if (mediaFailed && posterUrl) {
       return (
@@ -767,15 +819,15 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
         })
   return (
     <MaybeSequenceManager>
-    <AbsoluteFill style={{ background: '#05070a' }}>
+    <AbsoluteFill style={{ background: transparent ? 'transparent' : '#05070a' }}>
       {/* The opening scene plays first; the video and everything on it live on the video's own clock, which starts after it. */}
       {renderScenes('intro')}
       <Sequence from={introLen} durationInFrames={mainLen} layout="none" name="Your video">
       <MainTransitionWrap transition={settings.sceneTransition} intro={introLen} outro={outroLen} mainLen={mainLen} compFrame={compFrame} fps={settings.fps} width={compW} height={compH}>
-      {renderBackground()}
+      {!transparent && maskMain(renderBackground())}
       {(() => {
         // A viewer's own strip over captions that are part of the source footage. Sits above the video, below every overlay.
-        const cover = coverRect(viewerOverride?.cover)
+        const cover = transparent ? null : coverRect(viewerOverride?.cover)
         if (!cover) return null
         return (
           <div
@@ -794,6 +846,17 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
         if (!isAudible(track, settings.audioSolo)) return null
         return (
           <React.Fragment key={track.id}>
+          {/* Live Player: the gain is an audio-thread envelope of the plan (audioEnvelope.ts), so a stalled main thread cannot collapse a duck/fade ramp into one step. Export and fallback: Remotion's <Audio> below. */}
+          <LiveEnvelopeAudio
+            src={toPlayablePreviewMediaUrl(track.url)}
+            fps={settings.fps}
+            startFrame={w.startFrame}
+            endFrame={w.endFrame ?? settings.durationInFrames}
+            trimFrames={w.trimFrames}
+            loop={track.loop === true}
+            gainAt={(f: number) => trackGainAt(track, f, settings.fps, settings.durationInFrames, settings.audioSolo, { ...settings, audioTracks: mixTracks })}
+            planKey={mixKey}
+            fallback={<>
           <WarmAudio src={toPlayablePreviewMediaUrl(track.url)} untilFrame={w.startFrame + settings.fps} startFrame={w.startFrame} />
           <Sequence from={w.startFrame} durationInFrames={w.endFrame !== undefined ? w.endFrame - w.startFrame : undefined} layout="none">
             <Audio
@@ -805,16 +868,18 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               volume={(localFrame: number) => trackGainAt(track, localFrame + w.startFrame + audioLead, settings.fps, settings.durationInFrames, settings.audioSolo, { ...settings, audioTracks: mixTracks })}
             />
           </Sequence>
+            </>}
+          />
           </React.Fragment>
         )
       })}
-      <AbsoluteFill
+      {!transparent && <AbsoluteFill
           style={{
             background: '#000',
             opacity: settings.brandColors.backgroundDim,
             pointerEvents: 'none',
           }}
-        />
+        />}
         {visibleLayers.map((layer) => withKeyframes(layer, (() => {
           const isImage = isImageLayerKind(layer.kind)
           const isText = TEXT_LAYER_KINDS.includes(layer.kind)
@@ -1032,6 +1097,10 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               typography: layer.typography,
               strokeLabel: ctaStroke,
             })
+            // The label's rows get the same exporter-side treatment as the headline text (mirrored brackets in right-to-left labels, see `realRuns`).
+            const ctaRows = box.lines ?? []
+            const ctaAnalysis = analyzeRuns(ctaRows.join(' '))
+            const ctaStarts = pieceStarts(ctaRows)
             return (
               <AbsoluteFill key={layer.id} style={layerStyle}>
                 {/* Flex centering keeps a pill wider than its estimated box centered on both sides. */}
@@ -1043,9 +1112,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
                       {ctaStroke && layer.typography && box.lines ? (
                         // Outlined label: a true SVG stroke under the label rows (the pill's text-shadow ring is not used).
-                        <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSizePx} pillStyle={ctaPill} lines={box.lines} defaultShadow="none" rows={(decorative) => box.lines!.map((line, li) => <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>{line}</div>)} />
+                        <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSizePx} pillStyle={ctaPill} lines={box.lines} paragraphStarts={box.paragraphStarts} paragraphGapPx={box.paragraphGapPx} defaultShadow="none" rows={(decorative) => box.lines!.map((line, li) => <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGapPx, li) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGapPx, li) } : {}) }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis, true)}</div>)} />
                       ) : box.lines && box.lines.length > 0
-                        ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                        ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGapPx, li) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGapPx, li) } : {}) }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis, true)}</div>)
                         : text}
                     </TextOpacityGroup>
                   </span>
@@ -1082,6 +1151,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // the scrim and rule, so the text is not moved twice.
           const wordMode = usesWordEntrance(layer)
           const words = text.trim().split(/\s+/).filter(Boolean)
+          // What the exporter draws differently in the real text of a right-to-left paragraph (see `realRuns`), decided once for the whole text.
+          const runAnalysis = analyzeRuns(text)
+          const wordStarts = pieceStarts(words)
           const entryFrame = layer.startFrame + layer.animationDelay
           const unitMode = staggerModeFor(layer)
           const textReveal = textRevealFor(layer.animation, frame < entryFrame ? -1 : frame - entryFrame, settings.fps, layer.motion, box.fontSizePx)
@@ -1089,11 +1161,15 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // The measured layout's own lines are drawn as-is (one nowrap row each), so the browser cannot re-wrap them differently from the
           // layout that sized the box, the selection box and the scrim. Justified text keeps natural wrapping, which it needs to justify.
           const drawLines = box.lines && align !== 'justify' ? box.lines : null
+          const lineStarts = drawLines ? pieceStarts(drawLines) : []
+          // Justified text keeps natural wrapping inside each PARAGRAPH (a line break in the text is a block boundary, as in the layout engine), so the gap between paragraphs can be drawn.
+          const jParas = align === 'justify' && !drawLines && /[\r\n]/.test(text) ? text.replace(/\r\n?/g, '\n').split('\n') : null
           const wordsOf = (segment: string) => segment.split(/\s+/).filter(Boolean)
           // A text with both directions keeps its words as plain inline spans (fade only, no lift) so the browser's bidi ordering still sees
           // one run. Decided for the whole text, not per line: a wrapped line that holds only the Latin words of an Arabic sentence would
           // otherwise be drawn as atomic inline-blocks in a right-to-left paragraph and read backwards.
-          const mixedText = hasMixedDirection(text)
+          // A forced direction (LRO / RLO) also needs the plain inline spans: an atomic word box would end the override at its own edge and the row could not reorder its words.
+          const mixedText = hasMixedDirection(text) || Boolean(runAnalysis.open)
           // Every break-able part of every word of the text, and where a word's parts start in that list (the bidi context of a stroked part comes from its neighbours).
           const allParts = mixedText ? words.flatMap((x) => breakParts(x)) : []
           const partStart = (wordIndex: number) => words.slice(0, wordIndex).reduce((n, x) => n + breakParts(x).length, 0)
@@ -1103,12 +1179,16 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               const w = wordEntrance(offset + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx)
               return (
                 <React.Fragment key={offset + i}>
+                  {/* A wrapped row starts with the override still open from the rows before it. */}
+                  {i === 0 && mixed ? runAnalysis.open?.[wordStarts[offset] ?? 0] ?? null : null}
                   {i > 0 ? ' ' : null}
                   <span
                     data-testid={decorative ? undefined : 'entrance-word'}
                     style={mixed ? { opacity: w.opacity, ...(stroke ? { position: 'relative' as const } : {}) } : { display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined, ...(stroke ? { position: 'relative' as const } : {}) }}
                   >
-                    {split && mixed ? strokedParts(word, stroke, allParts, partStart(offset + i)) : <>{stroke ? stroke(word) : null}{word}</>}
+                    {/* Export only: a faded word is composited as one group (the renderer draws a text-shadowed glyph once per shadow plus once, so alpha < 1 stacked up to 1 - (1 - a)^3). */}
+                    {w.opacity < 1 ? <ExportGroupMarker /> : null}
+                    {split && mixed ? strokedParts(word, stroke, allParts, partStart(offset + i)) : <>{stroke ? stroke(word) : null}{realRuns(word, wordStarts[offset + i] ?? 0, runAnalysis)}</>}
                   </span>
                 </React.Fragment>
               )
@@ -1131,6 +1211,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 </AbsoluteFill>
               ) : null}
               <AbsoluteFill style={textBoxStyle}>
+                {typeof textBoxStyle.opacity === 'number' && textBoxStyle.opacity < 1 ? <ExportGroupMarker /> : null}
                 {/* Inside the text's own wrapper, so the box moves, fades and takes effects with the text it sits behind. */}
                 {typoMetrics && layer.typography?.background ? (
                   <TextBackgroundBox background={layer.typography.background} metrics={typoMetrics} align={align} rotation={layer.rotation} origin={{ leftPx: box.leftPx, topPx: box.topPx }} />
@@ -1157,7 +1238,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     }),
                     // Blur / mask / wipe reveals clip or blur the text block itself (its transform is left alone: that carries its placement and rotation).
                     ...(textReveal.clipPath ? { clipPath: textReveal.clipPath } : {}),
-                    ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}),
+                    // Staggered text blurs per unit (the block's blur is folded into each unit): the exporter keeps only the innermost filter, so a filter on the block would show in the preview only.
+                    ...(textReveal.blurPx > 0.05 && !unitMode ? { filter: `blur(${textReveal.blurPx}px)` } : {}),
                     ...(textReveal.opacity < 1 ? { opacity: textReveal.opacity } : {}),
                   }
                   // Gradient + per-unit stagger: each unit paints its own slice of the gradient (see unitGradient.ts); the block's own clip cannot reach inline-block units.
@@ -1177,49 +1259,69 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     : undefined
                   // The block itself then carries no gradient: the exporter ignores the opacity of every unit inside a block clipped to a gradient.
                   const ownGradient: React.CSSProperties = unitGradient ? { backgroundImage: 'none', WebkitBackgroundClip: 'border-box', backgroundClip: 'border-box' } : {}
+                  // One run of justified text (a paragraph, or all of it): its words, their stroke copies and bidi pieces start at the given offsets into the whole text.
+                  // Justified GRADIENT text: each word is its own box (as in the outlined and per-word cases). The exporter measures a word by wrapping it in a span,
+                  // and a comma that ends a justified row then moved about 5 px against the row (slice final50); inside a word box the measure is the browser's own.
+                  const justifiedGradientWords = Boolean(g) && align === 'justify' && !mixedText
+                  const justifiedBody = (seg: string, wordBase: number, pieceBase: number, decorative: boolean, stroke?: (t: string, c?: BidiContext) => React.ReactNode) =>
+                    wordMode
+                      ? renderWords(seg, wordBase, decorative, stroke, strokeUnits)
+                      : strokeUnits || justifiedGradientWords
+                        // Justified outlined text: the same word boxes in the text and its stroke copy, so the browser justifies both identically.
+                        ? (() => {
+                            // Text with both directions: a word is split where the browser may break it (after a hyphen or slash), and each part is stroked with the bidi context of its neighbours.
+                            const flat = mixedText ? allParts : []
+                            let at = mixedText ? partStart(wordBase) : 0
+                            return wordsOf(seg).map((word, i) => {
+                              const start = at
+                              if (mixedText) at += breakParts(word).length
+                              return (
+                                <React.Fragment key={i}>
+                                  {i > 0 ? ' ' : null}
+                                  {mixedText && strokeUnits ? <span>{strokedParts(word, stroke, flat, start)}</span> : <span style={mixedText ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{realRuns(word, wordStarts[wordBase + i] ?? 0, runAnalysis)}</span>}
+                                </React.Fragment>
+                              )
+                            })
+                          })()
+                        : realRuns(seg, pieceBase, runAnalysis)
                   const body = (decorative: boolean, stroke?: (t: string, c?: BidiContext) => React.ReactNode) =>
                     unitMode
-                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} plain={mixedText} splitParts={strokeUnits} />
+                      ? <MotionText lines={drawLines ?? jParas ?? [text]} rows={Boolean(drawLines)} blocks={Boolean(jParas)} paragraphStarts={drawLines ? box.paragraphStarts : undefined} paragraphGapPx={box.paragraphGapPx} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} revealBlurPx={textReveal.blurPx} decorative={decorative} stroke={stroke} unitGradient={unitGradient} plain={mixedText} splitParts={strokeUnits} host={textStyle} />
                       : drawLines
                       ? drawLines.map((line, li) => (
-                          <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>
-                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative, stroke, strokeUnits) : line || '\u00A0'}
+                          <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGapPx, li) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGapPx, li) } : {}) }}>
+                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative, stroke, strokeUnits) : line ? realRuns(line, lineStarts[li] ?? 0, runAnalysis, true) : '\u00A0'}
                           </div>
                         ))
-                      : wordMode
-                        ? renderWords(text, 0, decorative, stroke, strokeUnits)
-                        : strokeUnits
-                          // Justified outlined text: the same word boxes in the text and its stroke copy, so the browser justifies both identically.
-                          ? (() => {
-                              // Text with both directions: a word is split where the browser may break it (after a hyphen or slash), and each part is stroked with the bidi context of its neighbours.
-                              const flat = mixedText ? allParts : []
-                              let at = 0
-                              return wordsOf(text).map((word, i) => {
-                                const start = at
-                                if (mixedText) at += breakParts(word).length
-                                return (
-                                  <React.Fragment key={i}>
-                                    {i > 0 ? ' ' : null}
-                                    {mixedText && strokeUnits ? <span>{strokedParts(word, stroke, flat, start)}</span> : <span style={mixedText ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span>}
-                                  </React.Fragment>
-                                )
-                              })
-                            })()
-                          : text
+                      : jParas
+                        ? (() => {
+                            const pieceAt = pieceStarts(jParas)
+                            let wordBase = 0
+                            return jParas.map((para, pi) => {
+                              const base = wordBase
+                              wordBase += wordsOf(para).length
+                              return (
+                                <div key={pi} data-testid={decorative ? undefined : 'text-paragraph'} style={pi > 0 && box.paragraphGapPx ? { marginTop: box.paragraphGapPx } : undefined}>
+                                  {para.trim() ? justifiedBody(para, base, pieceAt[pi] ?? 0, decorative, stroke) : '\u00A0'}
+                                </div>
+                              )
+                            })
+                          })()
+                        : justifiedBody(text, 0, 0, decorative, stroke)
                   return (
                     <TextOpacityGroup opacity={textGroupOpacity(layer.typography)}>
                       {/* Gradient text with an outline: the ring comes from a copy of the text UNDER the (opaque) gradient copy, because the exporter paints a shadow ring over a gradient fill. */}
                       {strokeRows && layer.typography && drawLines ? (
-                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} rtl={isRtlText(text)} rowUnits={unitMode && mixedText && drawLines ? (line, li) => { const plan = staggerPlan(drawLines, unitMode); return plan.lines[li].units.map((u) => ({ text: u.text, ...(u.space ? { opacity: 1 } : (() => { const m = unitMotion(u.index, plan.count, frame, entryFrame, settings.fps, layer.motion, layer.animation, box.fontSizePx, unitMode); return { opacity: m.opacity, lift: m.translateY, shiftX: m.translateX, blur: m.blurPx } })()) })) } : undefined} rowWords={wordMode && mixedText ? (line, li) => { const off = drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0); return wordsOf(line).map((word, i) => ({ text: word, opacity: wordEntrance(off + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx).opacity })) } : undefined} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
+                        <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} lines={drawLines} paragraphStarts={box.paragraphStarts} paragraphGapPx={box.paragraphGapPx} rtl={isRtlText(text)} rowUnits={unitMode && mixedText && drawLines ? (line, li) => { const plan = staggerPlan(drawLines, unitMode); return plan.lines[li].units.map((u) => ({ text: u.text, ...(u.space ? { opacity: 1 } : (() => { const m = unitMotion(u.index, plan.count, frame, entryFrame, settings.fps, layer.motion, layer.animation, box.fontSizePx, unitMode); return { opacity: m.opacity, lift: m.translateY, shiftX: m.translateX, blur: foldBlurPx(m.blurPx, textReveal.blurPx) } })()) })) } : undefined} rowWords={wordMode && mixedText ? (line, li) => { const off = drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0); return wordsOf(line).map((word, i) => ({ text: word, opacity: wordEntrance(off + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx).opacity })) } : undefined} defaultShadow={TEXT_SHADOW}>{body(true)}</OutlineStrokeUnderlay>
                       ) : strokeUnits && layer.typography ? (
                         <OutlineStrokeUnderlay units mixed={mixedText} typography={layer.typography} fontSizePx={box.fontSizePx} widthPx={box.widthPx} hostStyle={textStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => body(true, stroke)}</OutlineStrokeUnderlay>
                       ) : layer.typography && needsOutlineUnderlay(layer.typography) ? (
                         <div aria-hidden="true" data-testid="text-outline-underlay" style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
-                          <div style={{ ...textStyle, ...(outlineUnderlayCss(layer.typography, box.fontSizePx) as React.CSSProperties), ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}) }}>{body(true)}</div>
+                          <div style={{ ...textStyle, ...(outlineUnderlayCss(layer.typography, box.fontSizePx) as React.CSSProperties), ...(textReveal.blurPx > 0.05 && !unitMode ? { filter: `blur(${textReveal.blurPx}px)` } : {}) }}>{unitMode ? null : <BlurGroupMark blurPx={textReveal.blurPx} />}{body(true)}</div>
                         </div>
                       ) : null}
                       {/* Above its outline underlay (an absolutely positioned sibling paints over an unpositioned one, which hid multi-line text in the live view). */}
-                      <div style={strokeUnder || (layer.typography && needsOutlineUnderlay(layer.typography)) ? { ...textStyle, ...ownGradient, position: textStyle.position ?? 'relative', zIndex: 1 } : { ...textStyle, ...ownGradient }}>{body(false)}</div>
+                      <div style={strokeUnder || (layer.typography && needsOutlineUnderlay(layer.typography)) || layer.typography?.background ? { ...textStyle, ...ownGradient, position: textStyle.position ?? 'relative', zIndex: 1 } : { ...textStyle, ...ownGradient }}>{unitMode ? null : <BlurGroupMark blurPx={textReveal.blurPx} />}{body(false)}</div>
                     </TextOpacityGroup>
                   )
                 })()}
@@ -1236,8 +1338,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           )
         })()))}
         <ShapesLayer shapes={settings.shapes} frame={frame} fps={settings.fps} compW={compW} compH={compH} fallbackFont={settings.brandFonts?.heading} />
-        <LottieLayer clips={settings.lotties} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} />
-        <VideoLayersLayer layers={settings.videoLayers} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} resolveSrc={toPlayablePreviewMediaUrl} />
+        <LottieLayer clips={settings.lotties} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} masks={settings.shapes} />
+        <VideoLayersLayer layers={settings.videoLayers} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} resolveSrc={toPlayablePreviewMediaUrl} masks={settings.shapes} />
         <CaptionsLayer captions={clearedCaptions} compH={compH} viewerCaptions={viewerOverride?.captions} />
         {settings.showEndCard ? (
           // zIndex: layers are stacked up to stackOrder 65 * 100 + 99 (see layerZIndex), so

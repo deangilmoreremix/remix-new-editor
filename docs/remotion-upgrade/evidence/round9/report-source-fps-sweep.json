@@ -1,0 +1,20 @@
+{
+ "src30": {
+  "file": "source/src30.mp4",
+  "ms": 16440,
+  "bytes": 3396869,
+  "frames": 240
+ },
+ "src24": {
+  "file": "source/src24.mp4",
+  "ms": 11519,
+  "bytes": 3406128,
+  "frames": 192
+ },
+ "src60": {
+  "file": "source/src60.mp4",
+  "ms": 27523,
+  "bytes": 3329787,
+  "frames": 480
+ }
+}
