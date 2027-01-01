@@ -9,6 +9,7 @@ const STORIES = [
   { id: 'maya', name: 'Maya Swamy', result: 'Two orders at $399 each' },
   { id: 'louie', name: 'Louie Feher-Peiker', result: '$200 plus up to 12 room nights a year' },
   { id: 'kimberly', name: 'Kimberly Schick-Puddicombe', result: '$5,775 a month in recurring business' },
+  { id: 'adam', name: 'Adam Kopacsy', result: '$179 agreed for a two-week personalization trial' }
 ];
 
 export function CustomerStoriesSection() {
