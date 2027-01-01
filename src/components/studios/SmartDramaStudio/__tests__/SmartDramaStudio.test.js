@@ -9,6 +9,7 @@ describe('SmartDrama inside this app', () => {
     const frame = el.querySelector('iframe');
     expect(frame.getAttribute('src')).toBe('/smartdrama-app/');
     expect(el.querySelector('[data-studio-header="microdrama"]')).not.toBeNull();
+    expect(frame.parentElement.className).toBe('studio-short-host');
     el.cleanup();
   });
 

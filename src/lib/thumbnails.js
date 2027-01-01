@@ -338,7 +338,7 @@ const STUDIO_THUMBNAILS = {
   academy: '/thumbnails/studios/academy.webp',
   'cinema-template': '/thumbnails/studios/cinema-template.webp',
   zackd: '/thumbnails/studios/zackd.webp',
-  microdrama: '/thumbnails/studios/storyboard.webp',
+  microdrama: '/thumbnails/studios/microdrama.webp',
   'media-hub': '/thumbnails/studios/smartviddownloader.webp',
   smartwarmupai: '/thumbnails/studios/smartwarmupai.webp',
   agentsdr: '/thumbnails/studios/agentsdr.webp',

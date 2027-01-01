@@ -7,7 +7,9 @@ const APP = '/smartdrama-app/';
 
 export function SmartDramaStudio() {
   const container = document.createElement('div');
-  Object.assign(container.style, { width: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' });
+  // On a short screen the page scrolls and the studio keeps a usable height, as in the other framed studios (src/style.css).
+  container.className = 'studio-short-scroll';
+  Object.assign(container.style, { width: '100%', display: 'flex', flexDirection: 'column' });
   // Pin to the viewport below the header (the app shell grows with the sidebar).
   const fit = () => {
     const header = document.querySelector('#app > header, header');
@@ -25,8 +27,12 @@ export function SmartDramaStudio() {
   frame.src = APP;
   frame.title = 'SmartDrama';
   frame.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen; microphone; camera; autoplay');
-  Object.assign(frame.style, { flex: '1 1 0%', minHeight: '0', width: '100%', border: '0', background: '#050505' });
-  container.append(createEditorBanner('microdrama', 'SmartDrama', 'Turn one story idea into a short drama'), frame);
+  Object.assign(frame.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', border: '0', background: '#050505' });
+  const body = document.createElement('div');
+  body.className = 'studio-short-host';
+  Object.assign(body.style, { position: 'relative', flex: '1 1 0%', minHeight: '0' });
+  body.appendChild(frame);
+  container.append(createEditorBanner('microdrama', 'SmartDrama', 'Turn one story idea into a short drama'), body);
 
   // The frame has no key screen of its own: it asks for this app's API keys window.
   const onMessage = (event) => {
