@@ -16,7 +16,7 @@ import type { PreviewInputProps, PreviewLayer, PreviewLayerKind } from '../../pr
 import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrack, type SpeechTrackInfo } from '../../preview/audioMix'
 import { DEFAULT_CAPTION_STYLE } from '../../preview/captions'
 import { totalDurationInFrames } from '../../preview/presets'
-import { planVisualSync, speechCaptionCues } from '../speech/applySpeech'
+import { buildTrackTimingPlan, publishTrackPlan } from '../speech/trackTimingPlan'
 import { resolveTemplate } from '../../registry/variableRegistry'
 import type { WebExportResult } from '../../webExport'
 import { runSpeechQa, audioStats, type ProbeResult, type QaCheck } from '../qa/speechQa'
@@ -228,9 +228,11 @@ export function personalizeInputProps(template: PreviewInputProps, profile: Batc
     const info = opts.speech.info
     if (info && info.verified && info.source !== 'estimated' && info.words.length) {
       // Measured timing: captions from the spoken words and each brand item appearing when it is said.
-      captions = { enabled: true, cues: speechCaptionCues(info, opts.speech.startSec), style: settings.captions?.style ?? DEFAULT_CAPTION_STYLE, language: info.language }
       const textOf = (kind: string) => settings.layers.find((l) => l.kind === kind && l.visible)?.text
-      const plan = planVisualSync(info, settings.layers, { businessName: textOf('businessName'), headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }, opts.speech.startSec, fps)
+      const timingPlan = buildTrackTimingPlan({ info, layers: settings.layers, brand: { businessName: textOf('businessName'), headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }, startSec: opts.speech.startSec, fps, videoSec: settings.durationInFrames / fps, trackId: opts.speech.track.id })
+      publishTrackPlan(timingPlan, 'batch')
+      captions = { enabled: true, cues: timingPlan.captions, style: settings.captions?.style ?? DEFAULT_CAPTION_STYLE, language: info.language }
+      const plan = timingPlan.visual
       if (plan.patches.length) settings = { ...settings, layers: settings.layers.map((l) => { const p = plan.patches.find((x) => x.layerId === l.id); return p ? { ...l, startFrame: p.startFrame, animationDelay: p.animationDelay } : l }) }
     } else if (captions?.cues?.length) {
       // The approved design's captions belong to other words: never keep them for this recipient.

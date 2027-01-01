@@ -1,0 +1,74 @@
+{
+  "mp4": "docs/evidence/smart-speech/captions/r6-wrap-with-webvtt-track.mp4",
+  "subtitleStream": {
+    "index": 0,
+    "type": "data",
+    "tag": "wvtt",
+    "language": "und"
+  },
+  "streams": [
+    {
+      "index": 0,
+      "type": "data",
+      "tag": "wvtt",
+      "language": "und"
+    },
+    {
+      "index": 1,
+      "type": "video",
+      "codec": "h264",
+      "tag": "avc1",
+      "language": "und"
+    },
+    {
+      "index": 2,
+      "type": "audio",
+      "codec": "aac",
+      "tag": "mp4a",
+      "language": "und"
+    }
+  ],
+  "subtitleSamples": 6,
+  "cueTextsRead": 5,
+  "srtCues": 5,
+  "srtCuesFoundInTrackExactly": 5,
+  "samples": [
+    {
+      "pts": 0,
+      "duration": 0.2,
+      "size": 8
+    },
+    {
+      "pts": 0.2,
+      "duration": 1,
+      "size": 129
+    },
+    {
+      "pts": 1.2,
+      "duration": 1,
+      "size": 135
+    },
+    {
+      "pts": 2.2,
+      "duration": 1,
+      "size": 231
+    },
+    {
+      "pts": 3.2,
+      "duration": 1,
+      "size": 159
+    },
+    {
+      "pts": 4.2,
+      "duration": 0.8,
+      "size": 255
+    }
+  ],
+  "firstTexts": [
+    "欢迎来到我们的牙科诊所，今天预约即可免费获得一次全面口腔检查，名额有限",
+    "ようこそ私たちの歯科医院へ。今日ご予約いただくと無料で検診を受けられます。",
+    "ยินดีต้อนรับสู่คลินิกทันตกรรมของเรานัดหมายวันนี้รับการตรวจฟันฟรีทันที",
+    "مرحبا بكم في عيادتنا لطب الأسنان احجز موعدك اليوم واحصل على فحص مجاني كامل",
+    "हमारे दंत चिकित्सालय में आपका स्वागत है आज ही अपॉइंटमेंट बुक करें और निःशुल्क जांच पाएं"
+  ]
+}

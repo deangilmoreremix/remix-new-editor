@@ -1,0 +1,101 @@
+{
+  "scenarios": {
+    "T6": {
+      "video": {
+        "status": "2 scenes found, on-screen text read. Check each line, then approve.",
+        "lines": [
+          "Welcome to Maple Dental.",
+          "Book your visit online."
+        ]
+      },
+      "transcript": [
+        "Welcome to Accidental.",
+        "Book your visit today."
+      ],
+      "replaceClips": [
+        {
+          "name": "Welcome to Maple Dental. Come and se… 0:02 ×",
+          "start": 0.38,
+          "end": 3.164,
+          "tts": true
+        }
+      ],
+      "exportQaReplace": {
+        "ok": "true",
+        "text": "Checked the finished video 8 passed · 2 to look at · 1 not checked Read back from the exported file itself, not from the timeline. ! No black frames. The start of the video is black. If this is not a deliberate fade, trim the video or check the opening and closing scenes. OPEN SCENES ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. – Spoken words in the finished video. Not checked. Nobody has listened to the finished file yet, so what it says is not confirmed. Listen to the exported file and compare it with the narration script. LISTEN AND CHECK THE VIDEO (DOWNLOADS WHISPER IF NEEDED, 80 MB) 8 passed",
+        "ffprobe": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "duration": "8.500000"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "duration": "8.512000"
+          }
+        ]
+      },
+      "replaceExport": {
+        "sec": 8.512,
+        "whisper": {
+          "model": "onnx-community/whisper-small",
+          "rows": [
+            {
+              "lang": "en",
+              "similarity": 1,
+              "expected": "Welcome to Maple Dental. Come and see us soon.",
+              "heard": "Welcome to Maple Dental. Come and see us soon."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "timelineAfterUpload": [
+    {
+      "name": "scene-a.mp4 0:06 ×",
+      "start": 0.5,
+      "end": 6.5,
+      "tts": false
+    },
+    {
+      "name": "scene-b.mp4 0:06 ×",
+      "start": 7,
+      "end": 13,
+      "tts": false
+    },
+    {
+      "name": "scene-a.mp4 (audio) 0:06 ×",
+      "start": 0.5,
+      "end": 6.5,
+      "tts": false
+    },
+    {
+      "name": "scene-b.mp4 (audio) 0:06 ×",
+      "start": 7,
+      "end": 13,
+      "tts": false
+    }
+  ],
+  "network": {
+    "total": 6440,
+    "hosts": [
+      "127.0.0.1:3421",
+      "cdn.jsdelivr.net",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "huggingface.co",
+      "placeholder.supabase.co",
+      "wise-yeti-37.clerk.accounts.dev",
+      "www.remotion.pro"
+    ],
+    "paid": [],
+    "unknownHosts": [
+      "wise-yeti-37.clerk.accounts.dev",
+      "placeholder.supabase.co",
+      "www.remotion.pro"
+    ],
+    "ok": false
+  }
+}

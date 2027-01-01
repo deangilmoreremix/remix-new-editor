@@ -1,0 +1,186 @@
+{
+  "preview": {
+    "summary": "6 recipients · 4 ready · 2 need attention",
+    "checks": "Maple Dental Ready “Hi Sarah, this video is for Maple Dental. Free checkup.” Blue Lake Veterinary Ready “Hi Marcus, this video is for Blue Lake Veterinary. Free vaccination day and a complimentary nail trim for every pet this month.” XYZ Bakery Ready “Hi Daniel, this video is for XYZ Bakery. Free tasting as loved by Maple Dental.” Maple Dental Duplicate of row-2 (will be skipped) Iron Anchor Roofing Missing offer dan@pine.test Ready “Hi Dan, this video is for dan@pine.test. Free polish.”"
+  },
+  "maps": [
+    "First Name",
+    "Business Name",
+    "Email",
+    "Offer",
+    "Call To Action",
+    "Voice",
+    "Pronunciation (Name = how to say it)"
+  ],
+  "rows": [
+    {
+      "who": "Sarah",
+      "file": "v-1.mp4",
+      "duration": 5.013333,
+      "mean": -22.3,
+      "max": -4.1,
+      "sound": {
+        "first": 0.357083,
+        "last": 3.7434,
+        "total": 5.013333
+      },
+      "speechSecInManifest": 3.66,
+      "voice": "en_US-lessac-medium",
+      "speechKey": "3ecdd87f629b4af32c47654e275cfb32c64d726a747a255b8afbe092e47e695c",
+      "heard": "Hi Sarah, this video is for Maple Dental. Free check up.",
+      "similarity": 1
+    },
+    {
+      "who": "Marcus",
+      "file": "v-2.mp4",
+      "duration": 8.981333,
+      "mean": -17.2,
+      "max": -1.7,
+      "sound": {
+        "first": 0.332,
+        "last": 8.981333,
+        "total": 8.981333
+      },
+      "speechSecInManifest": 8.66,
+      "voice": "en_GB-alan-low",
+      "speechKey": "3dfaf4f3fe0548f2c88ec1f8286333fd11784e9debba1a1f88f212c7f5961c7c",
+      "heard": "Hi Marcus, this video is for Blue Lake Veterinary, Free Vaccination Day and a complimentary nail trim for every pet this month.",
+      "similarity": 1
+    },
+    {
+      "who": "Daniel",
+      "file": "v-3.mp4",
+      "duration": 5.973333,
+      "mean": -21.9,
+      "max": -5.1,
+      "sound": {
+        "first": 0.333229,
+        "last": 5.973333,
+        "total": 5.973333
+      },
+      "speechSecInManifest": 5.64,
+      "voice": "en_US-lessac-medium",
+      "speechKey": "452e1b67a244360daa50e7cf6e76f5664ffb7770555a3844e67d08ed70f90be2",
+      "heard": "Hi Daniel, this video is for XYZ Bakery. Free tasting as loved by Maple Dental.",
+      "similarity": 1
+    },
+    {
+      "who": "Dan",
+      "file": "v-4.mp4",
+      "duration": 5.013333,
+      "mean": -22.6,
+      "max": -5.6,
+      "sound": {
+        "first": 0.362937,
+        "last": 4.3046,
+        "total": 5.013333
+      },
+      "speechSecInManifest": 4.2,
+      "voice": "en_US-lessac-medium",
+      "speechKey": "5c35b4a84523c263ef766bdd1b01bfbfa3db957bfdf54a81659e60031c6c7787",
+      "heard": "Hi Dan, this video is for Dan at Pine.test, free polish.",
+      "similarity": 1
+    }
+  ],
+  "isolation": {
+    "Sarah": {
+      "heard": "hi sarah, this video is for maple dental. free check up.",
+      "leaked": false
+    },
+    "Marcus": {
+      "heard": "hi marcus, this video is for blue lake veterinary, free vaccination day and a complimentary nail trim for every pet this month.",
+      "leaked": false
+    },
+    "Dan": {
+      "heard": "hi dan, this video is for dan at pine.test, free polish.",
+      "leaked": false
+    },
+    "Daniel": {
+      "heard": "hi daniel, this video is for xyz bakery. free tasting as loved by maple dental.",
+      "deliberateLeakHeard": true
+    }
+  },
+  "cache": {
+    "run1": {
+      "key": "3ecdd87f629b4af32c47654e275cfb32c64d726a747a255b8afbe092e47e695c",
+      "hit": true
+    },
+    "run2": {
+      "key": "3ecdd87f629b4af32c47654e275cfb32c64d726a747a255b8afbe092e47e695c",
+      "hit": true
+    },
+    "run3": {
+      "key": "7e2c9cd8884ae54e9e0ca033740246493b08e3efd04ccdd0ac577296372d48e7",
+      "hit": false,
+      "speed": 0.8
+    }
+  },
+  "analysis": {
+    "runsThisSession": 1,
+    "sharedByRecipients": 4
+  },
+  "jobQa": {
+    "Maple Dental Done 5.01s · 0.16 MB · avc/": {
+      "head": "Quality check: no failure · 17 passed · 1 not checked",
+      "rows": [
+        {
+          "id": "silent",
+          "status": "not-checked",
+          "text": "Audio is not silent / clipped. No audio was given to check."
+        }
+      ]
+    },
+    "Blue Lake Veterinary Done 8.98s · 0.32 M": {
+      "head": "Quality check: no failure · 17 passed · 1 not checked",
+      "rows": [
+        {
+          "id": "silent",
+          "status": "not-checked",
+          "text": "Audio is not silent / clipped. No audio was given to check."
+        }
+      ]
+    },
+    "XYZ Bakery Done 5.97s · 0.22 MB · avc/aa": {
+      "head": "Quality check: something to fix · 16 passed · 1 to fix · 1 not checked",
+      "rows": [
+        {
+          "id": "silent",
+          "status": "not-checked",
+          "text": "Audio is not silent / clipped. No audio was given to check."
+        },
+        {
+          "id": "personalizedContent",
+          "status": "fail",
+          "text": "Only this recipient’s content. This video contains another recipient’s business \"Maple Dental\". Check the recipient’s row and the line for a value that belongs to someone else."
+        }
+      ]
+    },
+    "dan@pine.test Done 5.01s · 0.16 MB · avc": {
+      "head": "Quality check: no failure · 16 passed · 1 to look at · 1 not checked",
+      "rows": [
+        {
+          "id": "silent",
+          "status": "not-checked",
+          "text": "Audio is not silent / clipped. No audio was given to check."
+        },
+        {
+          "id": "recipientMapping",
+          "status": "warn",
+          "text": "Recipient columns matched correctly. The business \"dan@pine.test\" looks like an e-mail address. Check which column is matched to the name and to the business."
+        }
+      ]
+    }
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3425",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "placeholder.supabase.co",
+    "wise-yeti-37.clerk.accounts.dev",
+    "www.remotion.pro"
+  ],
+  "paid": []
+}

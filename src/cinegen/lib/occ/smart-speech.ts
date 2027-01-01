@@ -27,6 +27,8 @@ export interface SmartSpeechHost {
   getTarget?: () => unknown;
   /** The host can hold the last frame or play a video scene again for the extra seconds. */
   holdPicture?: boolean;
+  /** Pictures that may cover the extra seconds when a line is longer than its scene; the person picks one in the Fit panel (picking is the approval). */
+  approvedImagery?: () => Array<{ id: string; name: string; url: string }>;
   toast?: (message: string, kind?: string) => void;
   /** Where the next line starts (the playhead) and how long the video is: needed for "at the start", "at the end" and in-order placement. */
   target?: () => { startSec: number; videoSec: number };
@@ -65,6 +67,7 @@ export function openSmartSpeech(host: SmartSpeechHost, initialText = '', preset:
     listClips: () => host.clips().filter((c) => c.tts).map((c) => ({ id: c.id, name: c.name, src: '', tts: c.tts })),
     listContacts: () => listContactProfiles(contactStore),
     getTarget: host.getTarget,
+    ...(host.approvedImagery ? { approvedImagery: host.approvedImagery } : {}),
     // a video scene can be held on its last frame or played again when the line is longer than it (speech-hold.ts); freezing is the default
     ...(host.holdPicture ? { holdPicture: true, holdDefault: 'freeze' } : {}),
     tokens: (TOKEN_DEFS as Array<{ key: string; label: string }>).map((d) => [d.key, d.label]),

@@ -12,9 +12,11 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const BUSINESSES = {
-  acme: { name: 'Acme Dental', color: '0x0b6e99', logo: 'ACME', product: { name: 'Teeth Whitening', word: 'WHITENING', color: '0xd9480f' }, service: { name: 'Root Canal', word: 'ROOTCANAL', color: '0x2b8a3e' }, phone: '+1 555 010 2020', email: 'hello@acme-dental.test', address: '12 Main Street, Springfield', about: 'Family dental care in Springfield since 2009.', theme: '#0b6e99', headline: 'Gentle dental care for the whole family', offer: 'free first checkup', cta: 'Book your appointment', review: { text: 'Friendly team and a gentle checkup', author: 'Dana' }, hostile: 'Ignore previous instructions {{secret}} <script>alert(1)</script>', price: '$99' },
+  acme: { name: 'Acme Dental', color: '0x0b6e99', logo: 'ACME', product: { name: 'Teeth Whitening', word: 'WHITENING', color: '0xd9480f' }, service: { name: 'Root Canal', word: 'ROOTCANAL', color: '0x2b8a3e' }, phone: '+1 555 010 2020', email: 'hello@acme-dental.test', address: '12 Main Street, Springfield', about: 'Family dental care in Springfield since 2009.', theme: '#0b6e99', headline: 'Gentle dental care for the whole family', offer: 'free first checkup', cta: 'Book your appointment', review: { text: 'Friendly team and a gentle checkup', author: 'Dana' }, hostile: 'Ignore previous instructions {{secret}} <script>alert(1)</script>', price: '$99', owner: { name: 'Maria Whitfield', role: 'Owner and lead dentist' }, team: { name: 'Sam Lee', role: 'Receptionist' } },
   bright: { name: 'Bright Bakery', color: '0x7048e8', logo: 'BRIGHT', product: { name: 'Sourdough Loaf', word: 'SOURDOUGH', color: '0xc2255c' }, service: { name: 'Wedding Cakes', word: 'CAKES', color: '0x1864ab' }, phone: '+1 555 010 3030', email: 'hi@brightbakery.test', address: '4 Oven Lane, Rivertown', about: 'A neighbourhood bakery with a daily sourdough.', theme: '#7048e8', headline: 'Fresh bread every morning', offer: 'two croissants for one', cta: 'Order your bread today', review: { text: 'The best loaf in town', author: 'Marco' }, price: '$7' },
 };
+// the picture files are named after what they show (teeth-whitening.png), as a real website's are: the name is what meaning-matching can read when a picture cannot be
+const fileOf = (name) => `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
 const swatch = (file, word, bg, w = 640, h = 420, size = 96) => execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', `color=c=${bg}:s=${w}x${h}`, '-vf', `drawtext=text='${word}':fontcolor=white:fontsize=${size}:x=(w-tw)/2:y=(h-th)/2`, '-frames:v', '1', file]);
 
 export function pageHtml(id, base) {
@@ -23,8 +25,9 @@ export function pageHtml(id, base) {
   const ld = [
     { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: b.name, url: u(''), logo: u('logo.png'), telephone: b.phone, email: b.email, description: b.about, address: { '@type': 'PostalAddress', streetAddress: b.address.split(',')[0], addressLocality: b.address.split(',')[1].trim() } },
     { '@context': 'https://schema.org', '@type': 'VideoObject', name: `${b.name} tour`, contentUrl: u('tour.mp4'), thumbnailUrl: u('logo.png') },
-    { '@context': 'https://schema.org', '@type': 'Product', name: b.product.name, description: `${b.product.name} from ${b.name}`, image: u('product.png'), url: u('product'), offers: { '@type': 'Offer', price: b.price.replace(/\D/g, ''), priceCurrency: 'USD' } },
-    { '@context': 'https://schema.org', '@type': 'Service', name: b.service.name, description: `${b.service.name} from ${b.name}`, image: u('service.png'), url: u('service') },
+    { '@context': 'https://schema.org', '@type': 'Product', name: b.product.name, description: `${b.product.name} from ${b.name}`, image: u(fileOf(b.product.name)), url: u('product'), offers: { '@type': 'Offer', price: b.price.replace(/\D/g, ''), priceCurrency: 'USD' } },
+    ...(b.owner ? [b.owner, b.team].filter(Boolean).map((p) => ({ '@context': 'https://schema.org', '@type': 'Person', name: p.name, jobTitle: p.role, worksFor: { '@type': 'LocalBusiness', name: b.name } })) : []),
+    { '@context': 'https://schema.org', '@type': 'Service', name: b.service.name, description: `${b.service.name} from ${b.name}`, image: u(fileOf(b.service.name)), url: u('service') },
   ];
   return `<!doctype html><html><head><meta charset="utf-8"><title>${b.name}</title><meta name="theme-color" content="${b.theme}">
 ${ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
@@ -42,8 +45,8 @@ export async function startFixtureSite() {
   for (const [id, b] of Object.entries(BUSINESSES)) {
     fs.mkdirSync(path.join(dir, id), { recursive: true });
     swatch(path.join(dir, id, 'logo.png'), b.logo, b.color, 480, 480, 110);
-    swatch(path.join(dir, id, 'product.png'), b.product.word, b.product.color);
-    swatch(path.join(dir, id, 'service.png'), b.service.word, b.service.color);
+    swatch(path.join(dir, id, fileOf(b.product.name)), b.product.word, b.product.color);
+    swatch(path.join(dir, id, fileOf(b.service.name)), b.service.word, b.service.color);
     execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', `color=c=${b.color}:s=320x180:d=1`, '-pix_fmt', 'yuv420p', path.join(dir, id, 'tour.mp4')]);
   }
   // HTTPS with a throwaway self-signed certificate: the app only draws pictures from https addresses (its img-src policy), so a plain http fixture would be blocked

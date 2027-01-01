@@ -1,0 +1,160 @@
+{
+  "startedAt": "2026-12-31T06:30:13.737Z",
+  "line": "Smile brighter today. Only forty nine dollars a month. Book your visit today.",
+  "logoAdded": "no logo URL box found",
+  "layoutPicked": "true",
+  "previewSeconds": 16.219,
+  "timingWords": 13,
+  "appStatus": "Added to the audio mix as a voiceover. Fitted: Sped up 1.23×, Stretched 1.05× (pitch kept), Silence trimmed · 5.0 s of room the whole video. Captions were created from the spoken words. 3 on-screen items now appear when spoken: headline at 0.00 s, offer at 1.47 s, cta at 3.57 s.",
+  "placedByApp": {
+    "headline": 0,
+    "offer": 1.47,
+    "cta": 3.57
+  },
+  "captionsOff": true,
+  "captionCues": [
+    {
+      "start": 0.05,
+      "end": 1.25,
+      "text": "Smile brighter today."
+    },
+    {
+      "start": 1.54,
+      "end": 3.31,
+      "text": "Only forty nine dollars a month."
+    },
+    {
+      "start": 3.64,
+      "end": 4.93,
+      "text": "Book your visit today."
+    }
+  ],
+  "render": {
+    "warning": "Look at these before rendering These can be rendered as they are, but read them first. ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY",
+    "renderSeconds": 14.114
+  },
+  "network": {
+    "paid": []
+  },
+  "bandText": {
+    "band1": "Smile brighter today",
+    "band2": "Only forty nine dollars a month",
+    "band3": "Book your visit today"
+  },
+  "rows": [
+    {
+      "band": "band1",
+      "ocrText": "Smile brighter today",
+      "layer": "headline",
+      "phrase": "Smile brighter today",
+      "region": [
+        0.019,
+        0.381,
+        0.459,
+        0.444
+      ],
+      "nativeCueStartSec": 0.05,
+      "whisperWordStartSec": 0.24,
+      "appPlacedAtSec": 0,
+      "measuredOnsetSec": 0.042,
+      "onsetVsNativeMs": -8,
+      "onsetVsWhisperMs": -198,
+      "entranceMs": 292,
+      "entranceFrames": 7,
+      "firstFramePixels": 91,
+      "steadyPixels": 829,
+      "curveAfterOnset": [
+        91,
+        251,
+        292,
+        381,
+        576,
+        628,
+        685,
+        799,
+        851,
+        836,
+        829,
+        841,
+        826,
+        829
+      ]
+    },
+    {
+      "band": "band2",
+      "ocrText": "Only forty nine dollars a month",
+      "layer": "offer",
+      "phrase": "Only forty nine dollars",
+      "region": [
+        0.13,
+        0.53,
+        0.874,
+        0.581
+      ],
+      "nativeCueStartSec": 1.54,
+      "whisperWordStartSec": null,
+      "appPlacedAtSec": 1.47,
+      "measuredOnsetSec": 1.5,
+      "onsetVsNativeMs": -40,
+      "onsetVsWhisperMs": null,
+      "entranceMs": 292,
+      "entranceFrames": 7,
+      "firstFramePixels": 215,
+      "steadyPixels": 1260,
+      "curveAfterOnset": [
+        215,
+        461,
+        656,
+        756,
+        887,
+        990,
+        1085,
+        1140,
+        1183,
+        1215,
+        1217,
+        1216,
+        1233,
+        1258
+      ]
+    },
+    {
+      "band": "band3",
+      "ocrText": "Book your visit today",
+      "layer": "cta",
+      "phrase": "Book your visit today",
+      "region": [
+        0.237,
+        0.759,
+        0.763,
+        0.841
+      ],
+      "nativeCueStartSec": 3.64,
+      "whisperWordStartSec": 3.74,
+      "appPlacedAtSec": 3.57,
+      "measuredOnsetSec": 3.667,
+      "onsetVsNativeMs": 27,
+      "onsetVsWhisperMs": -73,
+      "entranceMs": 0,
+      "entranceFrames": 0,
+      "firstFramePixels": 2513,
+      "steadyPixels": 2473,
+      "curveAfterOnset": [
+        2513,
+        2595,
+        2621,
+        2761,
+        2750,
+        2730,
+        2715,
+        2710,
+        2698,
+        2697,
+        2700,
+        2687,
+        2679,
+        2691
+      ]
+    }
+  ]
+}

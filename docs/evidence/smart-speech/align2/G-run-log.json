@@ -1,0 +1,167 @@
+[
+  {
+    "t": "2026-12-30T08:41:48.953Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-30T08:41:49.206Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3424/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-30T08:41:49.885Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/9ab2dd22-19d1-43d3-bbda-31189800dd1f"
+  },
+  {
+    "t": "2026-12-30T08:41:50.169Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/4cbcdf1e-a787-4951-b409-e9f03bf333e4"
+  },
+  {
+    "t": "2026-12-30T08:41:50.651Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:41:51.662Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:41:53.728Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:41:56.181Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-30T08:41:56.353Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-30T08:41:56.407Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-30T08:41:56.566Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-30T08:41:57.989Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T08:41:58.555Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:42:04.122Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:42:06.037Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T08:42:06.819Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:42:10.668Z",
+    "k": "generated",
+    "v": {
+      "s": 4.581,
+      "wav": "g-1.wav",
+      "first": 0,
+      "last": 3.25844,
+      "total": 3.408,
+      "gaps": []
+    }
+  },
+  {
+    "t": "2026-12-30T08:42:10.915Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T08:42:20.014Z",
+    "k": "verified",
+    "v": {
+      "label": "Timing verified (transcribed, confidence 0.90). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "words": 8
+    }
+  },
+  {
+    "t": "2026-12-30T08:42:20.120Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-30T08:42:21.688Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:42:27.801Z",
+    "k": "generated",
+    "v": {
+      "s": 4.574,
+      "wav": "g-2.wav",
+      "first": 0,
+      "last": 1.984,
+      "total": 1.984,
+      "gaps": []
+    }
+  },
+  {
+    "t": "2026-12-30T08:42:32.731Z",
+    "k": "verified",
+    "v": {
+      "label": "Timing verified (transcribed, confidence 0.90). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "words": 6
+    }
+  },
+  {
+    "t": "2026-12-30T08:42:32.832Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-30T08:42:34.383Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T08:42:35.352Z",
+    "k": "second add status",
+    "v": "Added to the audio mix as a voiceover. Fits as is (2.0 s line) in 4.5 s of room after the last voiceover (3.5 s) to the end of the video. Your existing captions were kept. Not spoken, so left where they were: logo. | Timing: transcribed (heard by Whisper), verified."
+  },
+  {
+    "t": "2026-12-30T08:42:39.541Z",
+    "k": "tracks",
+    "v": [
+      {
+        "id": "audio_my9vzq77_woput",
+        "start": 0,
+        "length": 0
+      },
+      {
+        "id": "audio_my9w000c_vov0o",
+        "start": 3.53,
+        "length": 0
+      }
+    ]
+  }
+]

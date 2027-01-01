@@ -1,0 +1,53 @@
+{
+  "lang": "es",
+  "voice": "ef_dora",
+  "line": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
+  "genSeconds": 15.284,
+  "preview": {
+    "duration": 3.995,
+    "mean": -23.4,
+    "max": -2.1
+  },
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "mean": -26.4,
+    "max": -2.3
+  },
+  "whisper": {
+    "lang": "ef_dora__es",
+    "similarity": 0.98,
+    "expected": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
+    "heard": "Hola, Alex, este video fue hecho solo para ti y para B.C. Roofing.",
+    "id": "ef_dora"
+  },
+  "dispatched": [
+    {
+      "provider": "local",
+      "voice": "ef_dora",
+      "language": "es",
+      "mode": "wasm",
+      "at": 1798693171799
+    }
+  ],
+  "dialogs": [
+    "This voice needs a one-time 24 MB download (eSpeak NG phonemizer, GPL-3.0) to this browser. The text you type stays on your device. Download now?",
+    "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?",
+    "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.",
+    "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  ],
+  "workers": [
+    "blob:http://127.0.0.1:3621/c546fc7f-402b-4372-9602-ecbaae9dd6d9",
+    "blob:http://127.0.0.1:3621/e2127b3d-da3d-4e34-a0ff-76f471f1dd1d",
+    "blob:http://127.0.0.1:3621/3af8a8c2-284b-44a9-a328-40e14d4255df",
+    "blob:http://127.0.0.1:3621/119a5b66-a2a8-44c6-b891-379723c938e4",
+    "blob:http://127.0.0.1:3621/f14f6b7c-e48d-44e8-92f0-d7863b1c4513",
+    "blob:http://127.0.0.1:3621/8c98c4fb-2b29-4205-badc-6eb7d7ec1557",
+    "http://127.0.0.1:3621/src/features/personalization/shared/personalization/backgroundRemoval/removeBackgroundWorker.js?worker_file&type=module",
+    "http://127.0.0.1:3621/src/lib/editor/ml/kokoroSession.worker.js?worker_file&type=module",
+    "http://127.0.0.1:3621/src/lib/editor/ml/kokoroPhonemizer.worker.js?worker_file&type=module",
+    "blob:http://127.0.0.1:3621/28c42db3-40a5-417e-8449-f93ea2dedecd",
+    "blob:http://127.0.0.1:3621/3a93159e-6cdb-4363-a3e7-116abc077df9"
+  ]
+}

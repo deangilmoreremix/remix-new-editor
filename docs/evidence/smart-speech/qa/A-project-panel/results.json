@@ -1,0 +1,2191 @@
+{
+  "baseline": [
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-listen-audio_mya1fzew_hdpwj",
+      "status": "not-checked",
+      "text": "– Voiceover: heard by an independent listener. Not checked. Nobody has listened to this audio yet, so the spoken name, business, price, web address and call to action are not confirmed. Listen and compare with the script. LISTEN AND CHECK"
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-drift-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "afterListen": [
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-drift-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "saysAfterListen": {
+    "QA-003": {
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    "QA-004": {
+      "status": "pass",
+      "text": ""
+    },
+    "QA-006": {
+      "status": "pass",
+      "text": ""
+    },
+    "QA-007": {
+      "status": "pass",
+      "text": ""
+    },
+    "price": {
+      "status": "pass",
+      "text": ""
+    }
+  },
+  "captionBoundsBroken": [
+    {
+      "id": "qa-captionBounds",
+      "status": "fail",
+      "text": "✕ Captions inside the video. 1 caption run past the end of the video. Cut the captions to the video, or let the video run longer. CUT CAPTIONS TO THE VIDEO"
+    },
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    {
+      "id": "qa-drift-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: captions follow the speech. Captions start +0.00 s and end +94.11 s from the spoken words (transcribed timing). Make the captions from the speech. MAKE CAPTIONS FROM THE SPEECH"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "captionBoundsFixed": [
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    {
+      "id": "qa-drift-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: captions follow the speech. Captions start +0.00 s and end +3.11 s from the spoken words (transcribed timing). Make the captions from the speech. MAKE CAPTIONS FROM THE SPEECH"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "captionTextBroken": [
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    {
+      "id": "qa-captionText",
+      "status": "warn",
+      "text": "! Voiceover: Captions match the spoken line. 60% of the spoken words appear in the captions. Regenerate the captions from the current line. MAKE CAPTIONS FROM THE SPEECH"
+    },
+    {
+      "id": "qa-drift-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: captions follow the speech. Captions start +0.00 s and end +3.11 s from the spoken words (transcribed timing). Make the captions from the speech. MAKE CAPTIONS FROM THE SPEECH"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "captionTextFixed": [
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-drift-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "driftBroken": [
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    {
+      "id": "qa-drift-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: captions follow the speech. Captions start -1.50 s and end -1.50 s from the spoken words (transcribed timing). Make the captions from the speech. MAKE CAPTIONS FROM THE SPEECH"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "cuesRowApplicable": false,
+  "driftFixed": [
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-drift-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "overflowBroken": [
+    {
+      "id": "qa-window-audio_mya1fzew_hdpwj",
+      "status": "fail",
+      "text": "✕ Voiceover: inside the video. It runs to 6.57 s but the video ends at 2.00 s. Let the video run longer, or shorten the line. EXTEND THE VIDEO TO 6.77 S"
+    },
+    {
+      "id": "qa-captionBounds",
+      "status": "fail",
+      "text": "✕ Captions inside the video. 4 captions run past the end of the video. Cut the captions to the video, or let the video run longer. CUT CAPTIONS TO THE VIDEO"
+    },
+    {
+      "id": "qa-overflow",
+      "status": "fail",
+      "text": "✕ Voiceover: Speech fits its scene. The speech ends at 6.39 s but the scene ends at 2.00 s. Shorten the line, speed it up a little, or allow the video to run longer. EXTEND THE VIDEO"
+    },
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-drift-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "overflowFixed": [
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-drift-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "clipBroken": [
+    {
+      "id": "qa-clip-audio_mya1gv49_v8bwp",
+      "status": "warn",
+      "text": "! Voiceover 2: not clipped. 84.35% of the samples are at full scale. Lower its volume. LOWER THE VOLUME"
+    },
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover 1: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it "
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-drift-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "clipFixed": [
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover 1: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it "
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1gv49_v8bwp",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-drift-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "staleBroken": [
+    {
+      "id": "qa-stale-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: says the current details. Changed since this line was made: “$50” is now “$75”; “Teeth whitening for $50” is now “Teeth whitening for $75”. The voice still says the old ones. Open Smart Speech with the line updated, then press Preview and Add. UPDATE THE SPOKEN LINE"
+    },
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-drift-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "staleCorrection": {
+    "windowText": "Welcome to Maple Dental. Try our Whitening Gel. Teeth whitening for $75. Call us today."
+  },
+  "staleRestored": [
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-drift-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "contentRows": [
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "mappingBroken": [
+    {
+      "id": "qa-recipientMapping",
+      "status": "warn",
+      "text": "! Recipient details matched correctly. The business \"owner@mapledental.test\" looks like an e-mail address. Check which value is in the name field and which is in the business field. OPEN OVERLAY TEXT"
+    },
+    {
+      "id": "qa-stale-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: says the current details. Changed since this line was made: “Maple Dental” is now “owner@mapledental.test”. The voice still says the old one. Open Smart Speech with the line updated, then press Preview and Add. UPDATE THE SPOKEN LINE"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-drift-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "mappingFixed": [
+    {
+      "id": "qa-say-business-audio_mya1fzew_hdpwj",
+      "status": "warn",
+      "text": "! Voiceover: Says the business name. the recogniser did not hear \"Maple Dental\" (it heard \"Welcome to Maplevental. Try our whitening gel, teeth whitening for $50. Call us today.\"). Names and web addresses are often misheard, so listen before deciding. Listen to the line; add a pronunciation if it is"
+    },
+    {
+      "id": "qa-paid",
+      "status": "warn",
+      "text": "! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges."
+    },
+    {
+      "id": "qa-pass-tokens",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientBusiness",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-recipientMapping",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-personalizedContent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-images",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-silent-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overlap",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionBounds",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-stale-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-agree-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-missing-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-repeat-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-extra-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-price-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-offer-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-cta-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-say-product-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-heard-language-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-timing",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-overflow",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionOrder",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-captionText",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-drift-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "qa-pass-lang-audio_mya1fzew_hdpwj",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "exportQa": [
+    {
+      "id": "export-qa-exportHeard",
+      "status": "not-checked",
+      "text": "– Spoken words in the finished video. Not checked. Nobody has listened to the finished file yet, so the spoken name, business, price, web address and call to action in it are not confirmed. Listen to the exported file and compare it with the script. LISTEN AND CHECK THE VIDEO (DOWNLOADS WHISPER IF N"
+    },
+    {
+      "id": "export-qa-pass-container",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "export-qa-pass-videoStream",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "export-qa-pass-audioStream",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "export-qa-pass-duration",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "export-qa-pass-previewDuration",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "export-qa-pass-drift",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "export-qa-pass-blackFrames",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "export-qa-pass-playable",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "export-qa-pass-exportSilent",
+      "status": "pass",
+      "text": ""
+    },
+    {
+      "id": "export-qa-pass-exportClip",
+      "status": "pass",
+      "text": ""
+    }
+  ],
+  "ffprobe": {
+    "v": "vp9",
+    "a": "opus",
+    "duration": 8.02,
+    "mean": -18.9,
+    "max": -1
+  },
+  "dialogs": [
+    "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3425",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "placeholder.supabase.co",
+    "wise-yeti-37.clerk.accounts.dev",
+    "www.remotion.pro"
+  ],
+  "paid": []
+}

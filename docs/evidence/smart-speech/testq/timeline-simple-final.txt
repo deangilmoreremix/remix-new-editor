@@ -1,0 +1,5 @@
+[simple] probe {"v":"h264 1280x720 24/1","a":"aac","dur":"8.085333"}
+[simple] probe {"video":"h264 1280x720","audio":"aac","duration":"8.085333"}
+[simple] audio level {"mean":-19.4,"max":-2.2}
+[simple] whisper {"model":"onnx-community/whisper-small","rows":[{"lang":"en","similarity":0.87,"expected":"Hi Sarah, welcome to Acme Dental. Schedule your appointment today.","heard":"Hi Sarah, welcome to Aki Dental. Shed you your appointment today."}]}
+  1 passed (1.7m)

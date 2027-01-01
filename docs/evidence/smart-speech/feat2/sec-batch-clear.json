@@ -1,0 +1,140 @@
+{
+  "summary": "Finished · 2 of 2 done",
+  "markers": [
+    "Sarah",
+    "Marcus",
+    "Maple Dental",
+    "Iron Anchor",
+    "sarah.zq1",
+    "marcus.zq2"
+  ],
+  "before": {
+    "hits": 14,
+    "found": [
+      "Marcus",
+      "Iron Anchor",
+      "Sarah",
+      "Maple Dental",
+      "sarah.zq1",
+      "marcus.zq2"
+    ],
+    "whereSample": [
+      {
+        "where": "idb:keyval-store/keyval/personalization-batch-speech:86abc059e876d96b348f2040a6ec4d9240aa11129209dc1bff8",
+        "marker": "Marcus"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-batch-speech:86abc059e876d96b348f2040a6ec4d9240aa11129209dc1bff8",
+        "marker": "Iron Anchor"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-batch-speech:994c340e22af5fa3af99c8163d07cb12e7a79b7cec5b4a81d22",
+        "marker": "Sarah"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-batch-speech:994c340e22af5fa3af99c8163d07cb12e7a79b7cec5b4a81d22",
+        "marker": "Maple Dental"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-batch-video-meta:batch-mycpcbdy",
+        "marker": "Sarah"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-batch-video-meta:batch-mycpcbdy",
+        "marker": "Marcus"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-batch-video-meta:batch-mycpcbdy",
+        "marker": "Maple Dental"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-batch-video-meta:batch-mycpcbdy",
+        "marker": "Iron Anchor"
+      }
+    ],
+    "bigBlobs": [
+      {
+        "where": "idb:keyval-store/keyval/personalization-batch-speech:86abc059e876d96b348f2040a6ec4d9240aa11129209dc1bff8.wav",
+        "size": 187004,
+        "type": "audio/wav"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-batch-speech:994c340e22af5fa3af99c8163d07cb12e7a79b7cec5b4a81d22.wav",
+        "size": 163004,
+        "type": "audio/wav"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-batch-video-mp4:batch-mycpcbdy/row-2__Maple_Dental.mp4",
+        "size": 114083,
+        "type": "video/mp4"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-batch-video-mp4:batch-mycpcbdy/row-3__Iron_Anchor_Roofing.mp4",
+        "size": 119853,
+        "type": "video/mp4"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-voice:7331b14e594ea334-84.samples",
+        "size": 373920,
+        "type": "view"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-voice:8d946c64487a17de-76.samples",
+        "size": 325920,
+        "type": "view"
+      }
+    ],
+    "stores": [
+      {
+        "db": "keyval-store",
+        "store": "keyval",
+        "entries": 8
+      }
+    ]
+  },
+  "after": {
+    "hits": [],
+    "bigBlobs": [
+      {
+        "where": "idb:keyval-store/keyval/personalization-voice:7331b14e594ea334-84.samples",
+        "size": 373920,
+        "type": "view"
+      },
+      {
+        "where": "idb:keyval-store/keyval/personalization-voice:8d946c64487a17de-76.samples",
+        "size": 325920,
+        "type": "view"
+      }
+    ],
+    "stores": [
+      {
+        "db": "keyval-store",
+        "store": "keyval",
+        "entries": 2
+      }
+    ],
+    "localStorageBatchKeys": [],
+    "cacheNames": [
+      "transformers-cache",
+      "kokoro-voices",
+      "ctc-align-a19f851b3d42"
+    ],
+    "opfs": [
+      "remotion-probe-web-fs-support",
+      "__remotion_render:1e42a0d1-638d-417b-8047-fdca264dba4a:adfaa129-a772-45e0-a9dd-cdb4d949d8b9",
+      "__remotion_render:1e42a0d1-638d-417b-8047-fdca264dba4a:7b6eacfb-6e16-483e-9bce-221f8b672a19"
+    ]
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3661",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

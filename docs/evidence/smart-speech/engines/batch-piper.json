@@ -1,0 +1,92 @@
+{
+  "engine": "piper",
+  "engineLabel": "Piper voices (free, in your browser)",
+  "voice": "en_US-lessac-medium",
+  "summary": "Finished · 2 of 2 done",
+  "batchSec": 16.095,
+  "items": [
+    {
+      "recipientId": "row-2",
+      "provider": "piper",
+      "voice": "en_US-lessac-medium",
+      "language": "en",
+      "speed": 1,
+      "spokenText": "Hi Sarah, this video is for Maple Dental.",
+      "modelRevision": "piper-voices@840e38a7e26d813bd6221b78cfbaefa3585b3f71+vits-web@vendored",
+      "speechKey": "487ea1656aa995e3",
+      "speechCacheHit": false,
+      "speechSec": 2.53,
+      "qaOk": true
+    },
+    {
+      "recipientId": "row-3",
+      "provider": "piper",
+      "voice": "en_US-lessac-medium",
+      "language": "en",
+      "speed": 1,
+      "spokenText": "Hi Marcus, this video is for Iron Anchor Roofing.",
+      "modelRevision": "piper-voices@840e38a7e26d813bd6221b78cfbaefa3585b3f71+vits-web@vendored",
+      "speechKey": "bc5cf5f966b76562",
+      "speechCacheHit": false,
+      "speechSec": 2.79,
+      "qaOk": true
+    }
+  ],
+  "probes": [
+    {
+      "file": "v1.mp4",
+      "video": "h264",
+      "audio": "aac",
+      "duration": 5.013333,
+      "size": "360x360",
+      "meanDb": -23.3
+    },
+    {
+      "file": "v2.mp4",
+      "video": "h264",
+      "audio": "aac",
+      "duration": 5.013333,
+      "size": "360x360",
+      "meanDb": -22.3
+    }
+  ],
+  "whisper": [
+    {
+      "id": "r1",
+      "heard": "Hi Sarah, this video is from April Dental.",
+      "similarity": 0.85
+    },
+    {
+      "id": "r2",
+      "heard": "Hi Marcus, this video is for iron anchor roofing.",
+      "similarity": 1
+    }
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3431",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev",
+    "www.remotion.pro"
+  ],
+  "paid": [],
+  "config": {
+    "provider": "piper",
+    "voice": "en_US-lessac-medium",
+    "language": "en",
+    "speed": 1,
+    "script": "Hi {{firstName}}, this video is for {{businessName}}.",
+    "visual": {
+      "businessName": "{{businessName}}",
+      "offer": "{{offer}}",
+      "cta": "{{callToAction}}"
+    },
+    "startSec": 0.3
+  }
+}

@@ -25,7 +25,7 @@ export interface SpeechKeyParts {
 export function modelRevisionFor(provider: string): string {
   switch (provider) {
     case 'multi': return `supertonic-3@${SUPERTONIC_REVISION}`
-    case 'piper': return 'piper-voices@main(unpinned)+vits-web@vendored'
+    case 'piper': return 'piper-voices@840e38a7e26d813bd6221b78cfbaefa3585b3f71+vits-web@vendored'
     case 'head': return 'headtts-kokoro-q8@package'
     case 'local': return 'kokoro-82m-q8@package'
     default: return `${provider}@unknown`
@@ -102,6 +102,20 @@ export class SpeechCache {
       const keys = await this.kv.keys()
       for (const k of keys.slice(0, Math.max(0, keys.length - this.maxEntries))) await this.kv.del(k)
     }
+  }
+
+  /**
+   * Deletes every cached line that was spoken for one of these recipients (the entry holds the spoken text, which has the person's name in it).
+   * Used by "Clear batch", so nothing of a cleared batch's recipients stays in this browser. Returns how many entries were removed.
+   */
+  async purgeRecipients(ids: ReadonlySet<string>): Promise<number> {
+    let removed = 0
+    for (const k of await this.kv.keys()) {
+      let v: CachedSpeech | undefined
+      try { v = await this.kv.get(k) } catch { v = undefined }
+      if (v && ids.has(v.parts?.recipientId)) { await this.kv.del(k); removed++ }
+    }
+    return removed
   }
 
   snapshot(): SpeechCacheStats & { hitRate: number } {

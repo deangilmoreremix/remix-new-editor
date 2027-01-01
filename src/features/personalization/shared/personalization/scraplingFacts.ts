@@ -7,7 +7,7 @@ import type { DiscoveredAsset } from './types'
  * Nothing here is approved: the window lists them unticked, and only facts the person ticks (and that have a source page) can reach a
  * script. The text is untrusted: the script generator sanitizes it and the window escapes it.
  */
-export type FactKind = 'business' | 'product' | 'service' | 'offer' | 'testimonial' | 'cta' | 'logo'
+export type FactKind = 'business' | 'product' | 'service' | 'offer' | 'testimonial' | 'cta' | 'logo' | 'owner'
 export interface ProfileFact {
   key: string
   kind: FactKind
@@ -22,6 +22,8 @@ export interface ProfileFact {
   imageFrom?: 'profile' | 'discovered-photo'
 }
 
+/** Only a person the site calls its owner or founder is offered as the owner; a receptionist or a team member is not. */
+export const OWNER_ROLE = /\b(owner|founder|co-?founder|proprietor|proprietress)\b/i
 const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 const norm = (s: string | null | undefined): string => (s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const https = (u: string | null | undefined): string | undefined => (u && /^https?:\/\//i.test(u) ? u : undefined)
@@ -56,6 +58,11 @@ export function factsFromProfile(profile: BeamBusinessProfile | null | undefined
   for (const t of profile.testimonials ?? []) {
     const text = (t.text ?? '').trim()
     if (text) add({ key: `testimonial:${slug(text).slice(0, 40)}`, kind: 'testimonial', text, author: t.author ?? undefined, sourceUrl: t.source_url, method: t.method })
+  }
+  // The owner or founder the website itself names (JSON-LD Person, a team page): offered, never ticked. Other team members are not offered.
+  for (const p of profile.people ?? []) {
+    const name = (p.name ?? '').trim(), role = (p.role ?? '').trim()
+    if (name && role && OWNER_ROLE.test(role)) add({ key: `owner:${slug(name)}`, kind: 'owner', name, text: role, sourceUrl: p.source_url, method: p.method })
   }
   // the logo the site publishes (its own brand section, or a photo the discovery sorted as a logo): shown while the business name is spoken
   const logoUrl = https(profile.brand?.logo_variants?.find((u) => https(u))) ?? https(assets.find((a) => !a.rejected && a.category === 'logo')?.previewUrl) ?? https(assets.find((a) => !a.rejected && a.category === 'logo')?.sourceUrl)

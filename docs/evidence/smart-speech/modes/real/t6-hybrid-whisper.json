@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 0.92,
+      "expected": "Welcome to Acme Dental. Book your visit today.",
+      "heard": "Welcome to Aki Dental, book your visit today."
+    }
+  ]
+}

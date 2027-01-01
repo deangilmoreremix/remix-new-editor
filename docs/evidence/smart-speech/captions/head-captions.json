@@ -1,0 +1,321 @@
+{
+  "version": 1,
+  "language": "en",
+  "timing": {
+    "source": "native",
+    "verified": true,
+    "confidence": 0.95
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.04,
+      "end": 1.373,
+      "text": "Welcome to our clinic today.",
+      "words": [
+        {
+          "text": "Welcome",
+          "start": 0.04,
+          "end": 0.352
+        },
+        {
+          "text": "to",
+          "start": 0.336,
+          "end": 0.532
+        },
+        {
+          "text": "our",
+          "start": 0.516,
+          "end": 0.697
+        },
+        {
+          "text": "clinic",
+          "start": 0.681,
+          "end": 0.903
+        },
+        {
+          "text": "today.",
+          "start": 0.887,
+          "end": 1.373
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 1.645,
+      "end": 3.023,
+      "text": "The Smile Plan costs forty nine dollars",
+      "words": [
+        {
+          "text": "The",
+          "start": 1.645,
+          "end": 1.762
+        },
+        {
+          "text": "Smile",
+          "start": 1.746,
+          "end": 1.971
+        },
+        {
+          "text": "Plan",
+          "start": 1.955,
+          "end": 2.236
+        },
+        {
+          "text": "costs",
+          "start": 2.22,
+          "end": 2.496
+        },
+        {
+          "text": "forty",
+          "start": 2.48,
+          "end": 2.665
+        },
+        {
+          "text": "nine",
+          "start": 2.649,
+          "end": 2.82
+        },
+        {
+          "text": "dollars",
+          "start": 2.804,
+          "end": 3.023
+        }
+      ]
+    },
+    {
+      "id": "speech-3",
+      "start": 3.023,
+      "end": 3.53,
+      "text": "a month.",
+      "words": [
+        {
+          "text": "a",
+          "start": 3.023,
+          "end": 3.09
+        },
+        {
+          "text": "month.",
+          "start": 3.074,
+          "end": 3.53
+        }
+      ]
+    },
+    {
+      "id": "speech-4",
+      "start": 3.896,
+      "end": 5.391,
+      "text": "Sarah says, I love this clinic.",
+      "words": [
+        {
+          "text": "Sarah",
+          "start": 3.896,
+          "end": 4.158
+        },
+        {
+          "text": "says,",
+          "start": 4.142,
+          "end": 4.502
+        },
+        {
+          "text": "I",
+          "start": 4.486,
+          "end": 4.637
+        },
+        {
+          "text": "love",
+          "start": 4.621,
+          "end": 4.784
+        },
+        {
+          "text": "this",
+          "start": 4.768,
+          "end": 4.913
+        },
+        {
+          "text": "clinic.",
+          "start": 4.897,
+          "end": 5.391
+        }
+      ]
+    },
+    {
+      "id": "speech-5",
+      "start": 5.735,
+      "end": 7.028,
+      "text": "Our founder is Doctor Lee.",
+      "words": [
+        {
+          "text": "Our",
+          "start": 5.735,
+          "end": 5.978
+        },
+        {
+          "text": "founder",
+          "start": 5.962,
+          "end": 6.237
+        },
+        {
+          "text": "is",
+          "start": 6.221,
+          "end": 6.354
+        },
+        {
+          "text": "Doctor",
+          "start": 6.338,
+          "end": 6.633
+        },
+        {
+          "text": "Lee.",
+          "start": 6.617,
+          "end": 7.028
+        }
+      ]
+    },
+    {
+      "id": "speech-6",
+      "start": 7.313,
+      "end": 8.332,
+      "text": "Here comes the swoosh.",
+      "words": [
+        {
+          "text": "Here",
+          "start": 7.313,
+          "end": 7.542
+        },
+        {
+          "text": "comes",
+          "start": 7.526,
+          "end": 7.727
+        },
+        {
+          "text": "the",
+          "start": 7.711,
+          "end": 7.81
+        },
+        {
+          "text": "swoosh.",
+          "start": 7.794,
+          "end": 8.332
+        }
+      ]
+    },
+    {
+      "id": "speech-7",
+      "start": 8.59,
+      "end": 9.47,
+      "text": "Now the next scene.",
+      "words": [
+        {
+          "text": "Now",
+          "start": 8.59,
+          "end": 8.778
+        },
+        {
+          "text": "the",
+          "start": 8.762,
+          "end": 8.834
+        },
+        {
+          "text": "next",
+          "start": 8.818,
+          "end": 9.017
+        },
+        {
+          "text": "scene.",
+          "start": 9.001,
+          "end": 9.47
+        }
+      ]
+    },
+    {
+      "id": "speech-8",
+      "start": 9.75,
+      "end": 10.732,
+      "text": "See the live demo.",
+      "words": [
+        {
+          "text": "See",
+          "start": 9.75,
+          "end": 9.932
+        },
+        {
+          "text": "the",
+          "start": 9.916,
+          "end": 10.002
+        },
+        {
+          "text": "live",
+          "start": 9.986,
+          "end": 10.22
+        },
+        {
+          "text": "demo.",
+          "start": 10.204,
+          "end": 10.732
+        }
+      ]
+    },
+    {
+      "id": "speech-9",
+      "start": 11.017,
+      "end": 12.139,
+      "text": "Look at the corner camera.",
+      "words": [
+        {
+          "text": "Look",
+          "start": 11.017,
+          "end": 11.184
+        },
+        {
+          "text": "at",
+          "start": 11.168,
+          "end": 11.298
+        },
+        {
+          "text": "the",
+          "start": 11.282,
+          "end": 11.364
+        },
+        {
+          "text": "corner",
+          "start": 11.348,
+          "end": 11.606
+        },
+        {
+          "text": "camera.",
+          "start": 11.59,
+          "end": 12.139
+        }
+      ]
+    },
+    {
+      "id": "speech-10",
+      "start": 12.427,
+      "end": 13.49,
+      "text": "Book your visit today.",
+      "words": [
+        {
+          "text": "Book",
+          "start": 12.427,
+          "end": 12.66
+        },
+        {
+          "text": "your",
+          "start": 12.644,
+          "end": 12.807
+        },
+        {
+          "text": "visit",
+          "start": 12.791,
+          "end": 13.015
+        },
+        {
+          "text": "today.",
+          "start": 12.999,
+          "end": 13.49
+        }
+      ]
+    }
+  ]
+}

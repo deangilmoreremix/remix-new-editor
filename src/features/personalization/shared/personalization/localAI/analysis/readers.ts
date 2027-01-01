@@ -24,8 +24,9 @@ export async function readOnScreenText(shots: readonly Shot[], keyframes: readon
         // Tesseract v6+ returns only plain text unless the block layout is requested.
         const { data } = await worker.recognize(k.blob, {}, { blocks: true })
         // everything read here is untrusted text: capped in length and count, shown as text only
-        const lines = classifyOcrLines(linesOf(data as never), 70).slice(0, 8)
-        for (const l of lines) out.push({ text: l.text.slice(0, 160), startSec: s.startSec, endSec: s.endSec, confidence: l.confidence / 100 })
+        const bmp = await createImageBitmap(k.blob); const size = { w: bmp.width, h: bmp.height }; bmp.close()
+        const lines = classifyOcrLines(linesOf(data as never), 70, size).slice(0, 8)
+        for (const l of lines) out.push({ text: l.text.slice(0, 160), startSec: s.startSec, endSec: s.endSec, confidence: l.confidence / 100, ...(l.box ? { box: l.box } : {}) })
       }
       o.onProgress?.((i + 1) / shots.length, `Reading the text in scene ${i + 1} of ${shots.length}…`)
     }

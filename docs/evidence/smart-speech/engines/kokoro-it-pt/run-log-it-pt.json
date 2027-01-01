@@ -1,0 +1,599 @@
+[
+  {
+    "ms": 6510,
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "ms": 6804,
+    "k": "http 403",
+    "v": "http://127.0.0.1:3431/functions/v1/muapi-proxy"
+  },
+  {
+    "ms": 7733,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3431/58f2cf0b-fe8d-4752-b2d6-1d34d2d3d549"
+  },
+  {
+    "ms": 7834,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 8063,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3431/17ac606a-720e-488d-8ce6-ec1c92ee6082"
+  },
+  {
+    "ms": 9019,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 11041,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 12939,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3431/api/personalization/business-profiles"
+  },
+  {
+    "ms": 13015,
+    "k": "modal open"
+  },
+  {
+    "ms": 13071,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3431/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "ms": 13133,
+    "k": "worker",
+    "v": "http://127.0.0.1:3431/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "ms": 14936,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3431/api/personalization/project"
+  },
+  {
+    "ms": 15261,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 16280,
+    "k": "language dropdown (Local)",
+    "v": [
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "pt",
+      "ja",
+      "zh"
+    ]
+  },
+  {
+    "ms": 16314,
+    "k": "voices for the language",
+    "v": [
+      "if_sara",
+      "im_nicola"
+    ]
+  },
+  {
+    "ms": 16499,
+    "k": "library rows",
+    "v": [
+      {
+        "key": "local:if_sara",
+        "text": "Sara LOCAL Italian · Italy · female Runs in your browser · Needs download (117 MB) · checked by listening ▶ Preview ☆ A B Use"
+      },
+      {
+        "key": "local:im_nicola",
+        "text": "Nicola LOCAL Italian · Italy · male Runs in your browser · Needs download (117 MB) · checked by listening ▶ Preview ☆ A B Use"
+      }
+    ]
+  },
+  {
+    "ms": 16719,
+    "k": "use button",
+    "v": {
+      "disabled": false,
+      "box": {
+        "x": 1123.59375,
+        "y": 627.75,
+        "width": 58.40625,
+        "height": 39.5,
+        "top": 627.75,
+        "right": 1182,
+        "bottom": 667.25,
+        "left": 1123.59375
+      },
+      "rows": 2
+    }
+  },
+  {
+    "ms": 16944,
+    "k": "dialog (accepted)",
+    "v": "This voice needs a one-time 24 MB download (eSpeak NG phonemizer, GPL-3.0) to this browser. The text you type stays on your device. Download now?"
+  },
+  {
+    "ms": 16975,
+    "k": "dialog (accepted)",
+    "v": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+  },
+  {
+    "ms": 17574,
+    "k": "console.warning",
+    "v": "[resolve_model_type] Architecture(s) not found in MODEL_TYPE_MAPPING: [(none)] for model type 'style_text_to_speech_2'. Falling back to EncoderOnly (single mode"
+  },
+  {
+    "ms": 22762,
+    "k": "worker",
+    "v": "http://127.0.0.1:3431/src/lib/editor/ml/kokoroPhonemizer.worker.js?worker_file&type=module"
+  },
+  {
+    "ms": 36744,
+    "k": "dispatch log",
+    "v": [
+      {
+        "provider": "local",
+        "voice": "if_sara",
+        "language": "it",
+        "mode": "wasm",
+        "at": 1798660348613
+      }
+    ]
+  },
+  {
+    "ms": 37108,
+    "k": "dialog (declined)",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to thi"
+  },
+  {
+    "ms": 37130,
+    "k": "dialog (accepted)",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "ms": 37574,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/5f6009fc7a14e874621a962209f6 net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 38936,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3431/api/personalization/project"
+  },
+  {
+    "ms": 38941,
+    "k": "approved"
+  },
+  {
+    "ms": 39587,
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "ms": 39830,
+    "k": "render started"
+  },
+  {
+    "ms": 39927,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3431/38e91e8a-daec-43d2-b545-2ab86f638466"
+  },
+  {
+    "ms": 40080,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3431/f9da71a8-3f2b-468a-a467-9d8925832f7c"
+  },
+  {
+    "ms": 41611,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3431/api/personalization/project"
+  },
+  {
+    "ms": 45360,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3431/f9da71a8-3f2b-468a-a467-9d8925832f7c"
+  },
+  {
+    "ms": 45466,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3431/38e91e8a-daec-43d2-b545-2ab86f638466"
+  },
+  {
+    "ms": 45487,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3431/src/features/personalizati"
+  },
+  {
+    "ms": 45648,
+    "k": "downloaded",
+    "v": {
+      "bytes": 318194,
+      "renderSeconds": 5.818
+    }
+  },
+  {
+    "ms": 49743,
+    "k": "whisper on the MP4",
+    "v": {
+      "lang": "if_sara__it",
+      "similarity": 0.96,
+      "expected": "Ciao Alex, questo video è stato fatto solo per te e per ABC Roofing.",
+      "heard": "Ciao Alex, questo video è stato fatto solo per te e per Abiciro Ofing.",
+      "id": "if_sara"
+    }
+  },
+  {
+    "ms": 49747,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3431/src/features/personalizati"
+  },
+  {
+    "ms": 49748,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3431/api/personalization/project"
+  },
+  {
+    "ms": 49748,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3431/src/features/personalizati"
+  },
+  {
+    "ms": 49759,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3431/58f2cf0b-fe8d-4752-b2d6-1d34d2d3d549"
+  },
+  {
+    "ms": 49759,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3431/17ac606a-720e-488d-8ce6-ec1c92ee6082"
+  },
+  {
+    "ms": 49759,
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3431/src/features/personalization/shared/personalizat"
+  },
+  {
+    "ms": 49759,
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3431/src/lib/editor/ml/kokoroPhonemizer.worker.js?wor"
+  },
+  {
+    "ms": 50168,
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "ms": 50392,
+    "k": "http 403",
+    "v": "http://127.0.0.1:3431/functions/v1/muapi-proxy"
+  },
+  {
+    "ms": 50912,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3431/4586b972-26e8-4947-8533-495303566ace"
+  },
+  {
+    "ms": 51179,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3431/52b61abd-5c59-43cd-b610-51aa313216d2"
+  },
+  {
+    "ms": 51756,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 53016,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 55315,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 56832,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3431/api/personalization/business-profiles"
+  },
+  {
+    "ms": 56974,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3431/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "ms": 57040,
+    "k": "worker",
+    "v": "http://127.0.0.1:3431/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "ms": 57302,
+    "k": "modal open"
+  },
+  {
+    "ms": 58898,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3431/api/personalization/project"
+  },
+  {
+    "ms": 59575,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 60802,
+    "k": "language dropdown (Local)",
+    "v": [
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "pt",
+      "ja",
+      "zh"
+    ]
+  },
+  {
+    "ms": 60904,
+    "k": "voices for the language",
+    "v": [
+      "pf_dora",
+      "pm_alex",
+      "pm_santa"
+    ]
+  },
+  {
+    "ms": 61175,
+    "k": "library rows",
+    "v": [
+      {
+        "key": "local:pf_dora",
+        "text": "Dora LOCAL Portuguese · Brazilian · female Runs in your browser · Downloaded (117 MB) · checked by listening ▶ Preview ☆ A B Use"
+      },
+      {
+        "key": "local:pm_alex",
+        "text": "Alex LOCAL Portuguese · Brazilian · male Runs in your browser · Downloaded (117 MB) · checked by listening ▶ Preview ☆ A B Use"
+      },
+      {
+        "key": "local:pm_santa",
+        "text": "Santa LOCAL Portuguese · Brazilian · male Runs in your browser · Downloaded (117 MB) · checked by listening ▶ Preview ☆ A B Use"
+      }
+    ]
+  },
+  {
+    "ms": 61400,
+    "k": "use button",
+    "v": {
+      "disabled": false,
+      "box": {
+        "x": 1123.59375,
+        "y": 577.5,
+        "width": 58.40625,
+        "height": 39.5,
+        "top": 577.5,
+        "right": 1182,
+        "bottom": 617,
+        "left": 1123.59375
+      },
+      "rows": 3
+    }
+  },
+  {
+    "ms": 62176,
+    "k": "console.warning",
+    "v": "[resolve_model_type] Architecture(s) not found in MODEL_TYPE_MAPPING: [(none)] for model type 'style_text_to_speech_2'. Falling back to EncoderOnly (single mode"
+  },
+  {
+    "ms": 64903,
+    "k": "worker",
+    "v": "http://127.0.0.1:3431/src/lib/editor/ml/kokoroPhonemizer.worker.js?worker_file&type=module"
+  },
+  {
+    "ms": 78151,
+    "k": "dispatch log",
+    "v": [
+      {
+        "provider": "local",
+        "voice": "pf_dora",
+        "language": "pt",
+        "mode": "wasm",
+        "at": 1798660393309
+      }
+    ]
+  },
+  {
+    "ms": 78478,
+    "k": "dialog (declined)",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to thi"
+  },
+  {
+    "ms": 78496,
+    "k": "dialog (accepted)",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "ms": 78961,
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/4d0518fb44f907ca8c55fe499335 net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "ms": 80225,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3431/api/personalization/project"
+  },
+  {
+    "ms": 80236,
+    "k": "approved"
+  },
+  {
+    "ms": 80991,
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "ms": 81253,
+    "k": "render started"
+  },
+  {
+    "ms": 81344,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3431/64778f0a-6e5b-40fd-9dfa-9e4888529e56"
+  },
+  {
+    "ms": 81468,
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3431/1233ff31-432a-4ba7-9cf7-c31affd3fb42"
+  },
+  {
+    "ms": 83001,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3431/api/personalization/project"
+  },
+  {
+    "ms": 86858,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3431/1233ff31-432a-4ba7-9cf7-c31affd3fb42"
+  },
+  {
+    "ms": 86867,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3431/64778f0a-6e5b-40fd-9dfa-9e4888529e56"
+  },
+  {
+    "ms": 87044,
+    "k": "downloaded",
+    "v": {
+      "bytes": 309404,
+      "renderSeconds": 5.791
+    }
+  },
+  {
+    "ms": 90887,
+    "k": "whisper on the MP4",
+    "v": {
+      "lang": "pf_dora__pt",
+      "similarity": 0.96,
+      "expected": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+      "heard": "Olá, Alex! Este vídeo foi feito só para você e para a ABC Cool Fing.",
+      "id": "pf_dora"
+    }
+  },
+  {
+    "ms": 90890,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3431/src/features/personalizati"
+  },
+  {
+    "ms": 90890,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3431/src/features/personalizati"
+  },
+  {
+    "ms": 90890,
+    "k": "http 500",
+    "v": "http://127.0.0.1:3431/api/personalization/project"
+  },
+  {
+    "ms": 90891,
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3431/src/features/personalizati"
+  },
+  {
+    "ms": 90900,
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3431/src/features/personalization/shared/personalizat"
+  },
+  {
+    "ms": 90900,
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3431/src/lib/editor/ml/kokoroPhonemizer.worker.js?wor"
+  },
+  {
+    "ms": 90900,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3431/4586b972-26e8-4947-8533-495303566ace"
+  },
+  {
+    "ms": 90900,
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3431/52b61abd-5c59-43cd-b610-51aa313216d2"
+  },
+  {
+    "ms": 90903,
+    "k": "events",
+    "v": [
+      {
+        "ms": 13349,
+        "kind": "model-request",
+        "url": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/preprocessor_config.json"
+      },
+      {
+        "ms": 13435,
+        "kind": "model-request",
+        "url": "https://huggingface.co/api/resolve-cache/models/studioludens/birefnet-lite-512/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/preprocessor_config."
+      },
+      {
+        "ms": 13459,
+        "kind": "model-request",
+        "url": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/config.json"
+      },
+      {
+        "ms": 13510,
+        "kind": "model-request",
+        "url": "https://huggingface.co/api/resolve-cache/models/studioludens/birefnet-lite-512/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/config.json?%2Fstudi"
+      },
+      {
+        "ms": 13563,
+        "kind": "model-request",
+        "url": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/onnx/model.onnx"
+      },
+      {
+        "ms": 16944,
+        "kind": "dialog",
+        "message": "This voice needs a one-time 24 MB download (eSpeak NG phonemizer, GPL-3.0) to this browser. The text you type stays on your device. Download now?"
+      },
+      {
+        "ms": 16975,
+        "kind": "dialog",
+        "message": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+      },
+      {
+        "ms": 17487,
+        "kind": "model-request",
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/config.json"
+      },
+      {
+        "ms": 17488,
+        "kind": "model-request",
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/tokenizer_config.json"
+      },
+      {
+        "ms": 17536,
+        "kind": "model-request",
+        "url": "https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/config.json?%2F"
+      },
+      {
+        "ms": 17545,
+        "kind": "model-request",
+        "url": "https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer_confi"
+      },
+      {
+        "ms": 17583,
+        "kind": "model-request",
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/tokenizer.json"
+      }
+    ]
+  }
+]

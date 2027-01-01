@@ -1,0 +1,23 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en_GB-alan-low__en",
+      "similarity": 1,
+      "expected": "Hello Alex, this video was made just for you and ABC Roofing.",
+      "heard": "Hello Alex, this video was made just for you and ABC Roofing."
+    },
+    {
+      "lang": "es_MX-ald-medium__es",
+      "similarity": 0.8,
+      "expected": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
+      "heard": "Hola Alex, este video fue hecho solo por vosotros y ABC Roofing."
+    },
+    {
+      "lang": "pt_BR-edresson-low__pt",
+      "similarity": 0.76,
+      "expected": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+      "heard": "Olá Alex, este vídeo foi feito só para ti e para a vez em Robin."
+    }
+  ]
+}

@@ -1291,6 +1291,8 @@ export default defineConfig({
             'gsap', 'gsap/TextPlugin', 'lodash/isEqual', '@remotion/zod-types', '@remotion/google-fonts/Inter', '@remotion/paths',
             // Smart Speech audio tools (src/lib/audio): loaded on first use, so pre-bundle them or the first use reloads the page.
             'soundtouchjs', '@jitsi/rnnoise-wasm/dist/rnnoise-sync.js',
+            // Final-soundtrack export loads the audio encoders on first render: pre-bundle them or the first render reloads the page ("Failed to fetch dynamically imported module").
+            '@remotion/web-renderer', 'onnxruntime-web', 'mediabunny', '@mediabunny/aac-encoder', '@mediabunny/mp3-encoder', '@mediabunny/flac-encoder',
             // Japanese / Mandarin Kokoro voices: the text front end loads on first use (kokoroJaZh.worker.js), so pre-bundle its CommonJS / ESM packages.
             '@sglkc/kuromoji', 'pinyin-pro',
             // The free Timed voice (HeadTTS) loads on first use; without this the first use discovers it, Vite re-optimizes and reloads the page mid-line (a flaky hang in the provider-card e2e spec).

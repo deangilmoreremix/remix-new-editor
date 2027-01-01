@@ -31,6 +31,24 @@ export function assetFacts({ logo, screenshot } = {}) {
   if (screenshot?.url) out.push({ key: `screenshot:${hash(screenshot.url)}`, kind: 'screenshot', name: 'Website screenshot', imageUrl: screenshot.url, sourceUrl: screenshot.sourceUrl, method: screenshot.method || 'screenshot', phrase: screenshot.phrase });
   return out;
 }
+/**
+ * Pictures the person can swap in for a fact's own recommended picture: the other VERIFIED pictures read from the same website (a real
+ * page address each), never a made-up or typed address. Returns [{ key, kind, label, imageUrl, sourceUrl }].
+ */
+export function pictureChoices(factKey, facts = [], assets, now = Date.now()) {
+  const all = [...facts, ...assetFacts(assets)];
+  const own = all.find((f) => f.key === factKey);
+  const ownUrl = httpUrl(own?.imageUrl);
+  const seen = new Set(ownUrl ? [ownUrl] : []);
+  const out = [];
+  for (const f of all) {
+    const url = httpUrl(f.imageUrl);
+    if (f.key === factKey || !CUE_LAYER[f.kind] || TEXT_KINDS.has(f.kind) || !url || seen.has(url) || !isVerifiedFact(f, now)) continue;
+    seen.add(url);
+    out.push({ key: f.key, kind: f.kind, label: sanitizeUntrusted(f.name || f.text || f.kind, 60), imageUrl: url, sourceUrl: String(f.sourceUrl) });
+  }
+  return out;
+}
 function hash(s) { let h = 5381; for (const c of String(s)) h = (Math.imul(h, 33) + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); }
 
 /**
@@ -43,7 +61,7 @@ function hash(s) { let h = 5381; for (const c of String(s)) h = (Math.imul(h, 33
  * }} i
  * @returns {{ cues: Array<object>, rejected: Array<{ key: string, kind: string, reason: string }>, skipped?: string }}
  */
-export function planBusinessCues({ facts = [], approved = [], assets, typed = {}, layers = [], takenLayers = [], timing, language = 'en', fps = 30, trackStartSec = 0, totalFrames, cueSec = 0, leadSec = 0.08, now = Date.now() }) {
+export function planBusinessCues({ facts = [], approved = [], assets, replace = {}, phraseFor = {}, pool = facts, typed = {}, layers = [], takenLayers = [], timing, language = 'en', fps = 30, trackStartSec = 0, totalFrames, cueSec = 0, leadSec = 0.08, now = Date.now() }) {
   const rejected = [];
   if (!timing?.verified || timing.source === 'estimated' || !timing.words?.length) {
     return { cues: [], rejected, skipped: 'The word timing is estimated or missing, so nothing was placed at a spoken word. Verify the timing first.' };
@@ -58,10 +76,14 @@ export function planBusinessCues({ facts = [], approved = [], assets, typed = {}
     if (!ok.has(f.key)) { rejected.push({ key: f.key, kind, reason: 'Not approved.' }); continue; }
     if (!isVerifiedFact(f, now)) { rejected.push({ key: f.key, kind, reason: factProblem(f, now) || 'Not verified.' }); continue; }
     const wantText = TEXT_KINDS.has(kind);
+    // the person swapped the recommended picture for another one read from the same website: only a verified picture of the pool qualifies
+    const swap = !wantText && replace[f.key] ? pictureChoices(f.key, pool, assets, now).find((c) => c.key === replace[f.key]) : undefined;
+    if (!wantText && replace[f.key] && !swap) { rejected.push({ key: f.key, kind, reason: 'The picture chosen to replace it is not a verified picture from the website, so the recommended one was used.' }); }
     const text = wantText ? sanitizeUntrusted(f.text || f.name, 120) : '';
-    const imageUrl = wantText ? '' : httpUrl(f.imageUrl);
+    const imageUrl = wantText ? '' : swap ? swap.imageUrl : httpUrl(f.imageUrl);
     if (wantText ? !text : !imageUrl) { rejected.push({ key: f.key, kind, reason: wantText ? 'No readable text to show.' : 'No picture address (http or https) to show.' }); continue; }
-    const phrase = kind === 'logo' ? firstWords(typed.businessName) : kind === 'screenshot' ? firstWords(f.phrase) : firstWords(f.name || f.text);
+    // a picture chosen by the meaning of a sentence appears when that sentence starts (its first words), not at the fact's own name
+    const phrase = phraseFor[f.key] ? firstWords(phraseFor[f.key]) : kind === 'logo' ? firstWords(typed.businessName) : kind === 'screenshot' ? firstWords(f.phrase) : firstWords(f.name || f.text);
     if (!phrase) { rejected.push({ key: f.key, kind, reason: 'There is no spoken phrase to wait for.' }); continue; }
     const layerKind = CUE_LAYER[kind];
     // a website screenshot takes whichever picture slot is still free (the product picture first, then the service picture)
@@ -71,7 +93,7 @@ export function planBusinessCues({ facts = [], approved = [], assets, typed = {}
     if (!layer) { rejected.push({ key: f.key, kind, reason: `This video has no free ${layerKind} layer to show it on.` }); continue; }
     claimed.add(layer.id);
     triggers.push({ trigger: f.key, layerId: layer.id, phrase });
-    meta.set(f.key, { fact: f, layer, layerKind: layer.kind, phrase, apply: wantText ? { text } : { imageUrl } });
+    meta.set(f.key, { fact: f, layer, layerKind: layer.kind, phrase, apply: wantText ? { text } : { imageUrl }, swap });
   }
   const { cues: heard, missing } = visualCues(timing.words, triggers, language, timing.source, Number.MAX_SAFE_INTEGER, leadSec);
   for (const k of missing) { const m = meta.get(k); rejected.push({ key: k, kind: m.fact.kind, reason: `“${m.phrase}” is not in the spoken words, so it was not placed.` }); }
@@ -86,7 +108,9 @@ export function planBusinessCues({ facts = [], approved = [], assets, typed = {}
       id: `cue:${c.trigger}`, factKey: c.trigger, kind: m.fact.kind, layerId: m.layer.id, layerKind: m.layerKind, phrase: m.phrase, apply: m.apply,
       startSec: Number((startFrame / fps).toFixed(3)), endSec: endFrame !== undefined ? Number((endFrame / fps).toFixed(3)) : undefined, startFrame, endFrame,
       timingSource: c.source, approved: true,
-      provenance: { sourceUrl: String(m.fact.sourceUrl), method: m.fact.method ?? null, factKey: m.fact.key },
+      provenance: m.swap
+        ? { sourceUrl: m.swap.sourceUrl, method: 'replaced-by-user', factKey: m.fact.key, pictureFactKey: m.swap.key, replaced: { imageUrl: httpUrl(m.fact.imageUrl), sourceUrl: String(m.fact.sourceUrl) } }
+        : { sourceUrl: String(m.fact.sourceUrl), method: m.fact.method ?? null, factKey: m.fact.key },
     });
   }
   return { cues, rejected };

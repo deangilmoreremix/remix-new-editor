@@ -35,7 +35,10 @@ export function protect(text: string, opts: { terms?: readonly string[]; style?:
 }
 
 /** Messages for every protected amount that is no longer in the text. */
-export const lostAmounts = (text: string, p: Protected): string[] => p.amounts.filter((a) => !text.includes(a)).map((a) => `The amount ${a} was changed.`)
+const digitsOnly = (s: string): string => s.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
+/** True when the text holds the amount as written, or the same number in another grouping ("1,234.50" as "1.234,50"): every digit is still there in order. */
+const hasAmount = (text: string, a: string): boolean => text.includes(a) || (text.match(/\d[\d.,\u00a0\u202f]*\d|\d/g) ?? []).some((t) => digitsOnly(t) === digitsOnly(a) && /^\d{1,3}(?:[.,\u00a0\u202f ]\d{3})*(?:[.,]\d{1,2})?$|^\d+(?:[.,]\d{1,2})?$/.test(t))
+export const lostAmounts = (text: string, p: Protected): string[] => p.amounts.filter((a) => !hasAmount(text, a)).map((a) => `The amount ${a} was changed.`)
 
 export interface RestoreResult { text: string; ok: boolean; problems: string[] }
 

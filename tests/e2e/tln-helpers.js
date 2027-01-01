@@ -123,6 +123,13 @@ export async function renderMp4(page, file, { preset = 'draft', fps, fast = fals
   if (fps) await page.locator('[data-testid="export-fps"]').selectOption(String(fps)).catch(() => {});
   const dl = page.waitForEvent('download', { timeout: 15 * 60 * 1000 });
   await btn.click();
+  // if nothing downloads for 3 minutes, record what the page shows so a stall can be diagnosed
+  const early = await Promise.race([dl.then(() => 'download'), page.waitForTimeout(90000).then(() => 'slow')]);
+  if (early === 'slow') {
+    const state = await page.evaluate(() => ({ dialogs: [...document.querySelectorAll('[role="dialog"]')].map((d) => (d.innerText || '').slice(0, 300)), text: (document.querySelector('.export-settings')?.innerText || '').slice(0, 200), tail: (document.body.innerText || '').slice(-900) })).catch(() => ({}));
+    console.log('[render] no download after 3 min', JSON.stringify(state));
+    await page.screenshot({ path: file.replace(/\.mp4$/, '-stalled.png') }).catch(() => {});
+  }
   await (await dl).saveAs(file);
   return file;
 }

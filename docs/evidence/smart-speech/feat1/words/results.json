@@ -1,0 +1,58 @@
+{
+  "result": {
+    "voiceOptionStart": false,
+    "modesBefore": [
+      "add",
+      "replace",
+      "speakers",
+      "human",
+      "hybrid",
+      "bookends",
+      "write",
+      "multilingual"
+    ],
+    "panelOpenBefore": "true",
+    "modesAfter": [
+      "add",
+      "replace",
+      "words",
+      "speakers",
+      "human",
+      "hybrid",
+      "bookends",
+      "write",
+      "dub",
+      "multilingual"
+    ],
+    "hint": "Change a name or phrase inside the original narration and keep the rest of the audio.",
+    "windowClosed": true,
+    "panelOpenAfter": "true",
+    "editorInView": true,
+    "words": [
+      "Hello",
+      "John,",
+      "welcome",
+      "to",
+      "AcmeDental.",
+      "Work",
+      "your",
+      "appointment",
+      "today."
+    ],
+    "johnFound": 1,
+    "variables": [
+      "{{firstName}}, ✕"
+    ]
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3481",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "placeholder.supabase.co",
+    "wise-yeti-37.clerk.accounts.dev"
+  ],
+  "paid": []
+}

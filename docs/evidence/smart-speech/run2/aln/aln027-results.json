@@ -1,0 +1,40 @@
+{
+  "line": "Welcome to Acme Dental. We whiten teeth gently and safely. Book a free visit this week.",
+  "measured": {
+    "source": "transcribed",
+    "words": "Welcome:0.301 to:0.584 Acme:0.726 Dental:1.08 We:1.576 whiten:1.753 teeth:2.172 gently:2.532 and:2.797 safely:3.205 Book:3.576 a:3.683 free:3.895 visit:4.161 this:4.497 week:4.834",
+    "n": 16
+  },
+  "moved": {
+    "words": "Welcome:0.701 to:0.984 Acme:1.126 Dental:1.48 We:1.976 whiten:2.153 teeth:2.572 gently:2.932 and:3.197 safely:3.605 Book:3.976 a:4.083 free:4.295 visit:4.561 this:4.897 week:5.234",
+    "firstWordShift": 0.4
+  },
+  "approved": {
+    "words": "Welcome:0.701 to:0.984 Acme:1.126 Dental:1.48 We:1.976 whiten:2.153 teeth:2.572 gently:2.932 and:3.197 safely:3.605 Book:3.976 a:4.083 free:4.295 visit:4.561 this:4.897 week:5.234",
+    "note": "Timing approved. A new measurement of this audio will not replace it."
+  },
+  "afterRemeasureApproved": {
+    "words": "Welcome:0.701 to:0.984 Acme:1.126 Dental:1.48 We:1.976 whiten:2.153 teeth:2.572 gently:2.932 and:3.197 safely:3.605 Book:3.976 a:4.083 free:4.295 visit:4.561 this:4.897 week:5.234",
+    "note": "The approved timing was kept; the new measurement was not applied. Remove the approval to measure again.",
+    "approvedStill": "true"
+  },
+  "afterRemeasureUnapproved": {
+    "words": "Welcome:0.3 to:0.58 Acme:0.72 Dental:1.02 We:1.56 whiten:1.74 teeth:2.192 gently:2.58 and:2.8 safely:3.24 Book:3.6 a:3.68 free:3.88 visit:4.16 this:4.48 week:4.8",
+    "note": "Measured again (transcribed, confidence 0.81): the words now follow the new measurement. Use \"Make captions from the speech\" to move the captions with them.",
+    "firstWordVsApproved": -0.401,
+    "firstWordVsFirstMeasurement": -0.001
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3631",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev"
+  ],
+  "paid": []
+}

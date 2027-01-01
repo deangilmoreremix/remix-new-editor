@@ -1,0 +1,73 @@
+{
+  "scenarios": {
+    "T5": {
+      "uploadInfo": "t1-0 · 3.3s",
+      "upload": {
+        "fileSec": 3.28,
+        "clip": {
+          "name": "t1-0: Welcome to Acme Dental. Book y 0:03 ×",
+          "start": 0,
+          "end": 3.28,
+          "tts": true
+        },
+        "clipSec": 3.28,
+        "ttsClipsBefore": 0,
+        "after": 1
+      },
+      "status": "Added 3.28 s of narration (measured from the audio).",
+      "record": {
+        "info": "Recorded narration · 3.4s",
+        "clip": {
+          "name": "Recorded narration: This line was recorded with th 0:03 ×",
+          "start": 0,
+          "end": 3.42,
+          "tts": true
+        },
+        "clipSec": 3.42,
+        "after": 2
+      }
+    }
+  },
+  "timelineAfterUpload": [
+    {
+      "name": "scene-a.mp4 0:06 ×",
+      "start": 0.5,
+      "end": 6.5,
+      "tts": false
+    },
+    {
+      "name": "scene-b.mp4 0:06 ×",
+      "start": 7,
+      "end": 13,
+      "tts": false
+    },
+    {
+      "name": "scene-a.mp4 (audio) 0:06 ×",
+      "start": 0.5,
+      "end": 6.5,
+      "tts": false
+    },
+    {
+      "name": "scene-b.mp4 (audio) 0:06 ×",
+      "start": 7,
+      "end": 13,
+      "tts": false
+    }
+  ],
+  "network": {
+    "total": 2046,
+    "hosts": [
+      "127.0.0.1:3421",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "placeholder.supabase.co",
+      "wise-yeti-37.clerk.accounts.dev"
+    ],
+    "paid": [],
+    "unknownHosts": [
+      "wise-yeti-37.clerk.accounts.dev",
+      "placeholder.supabase.co"
+    ],
+    "ok": false
+  }
+}

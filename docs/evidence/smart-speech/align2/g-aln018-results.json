@@ -1,0 +1,29 @@
+{
+  "status": "Added to the audio mix as a voiceover. Fits as is (2.0 s line) in 4.5 s of room after the last voiceover (3.5 s) to the end of the video. Your existing captions were kept. Not spoken, so left where they were: logo. | Timing: transcribed (heard by Whisper), verified.",
+  "tracks": [
+    {
+      "id": "audio_my9vzq77_woput",
+      "start": 0,
+      "length": 0
+    },
+    {
+      "id": "audio_my9w000c_vov0o",
+      "start": 3.53,
+      "length": 0
+    }
+  ],
+  "spans": [
+    {
+      "id": "audio_my9vzq77_woput",
+      "start": 0,
+      "firstWord": 0.38,
+      "lastWordEnd": 3.28
+    },
+    {
+      "id": "audio_my9w000c_vov0o",
+      "start": 3.53,
+      "firstWord": 7.32,
+      "lastWordEnd": 9.059999999999999
+    }
+  ]
+}

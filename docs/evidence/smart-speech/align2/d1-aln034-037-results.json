@@ -1,0 +1,16 @@
+{
+  "estimated": {
+    "status": "Added to the audio mix as a voiceover. Fits as is (4.3 s line) in 8.0 s of room the whole video. Warning: Word timing is estimated: the speech recogniser (Whisper base, about 80 MB) was not used. Use \"Verify timing\" to measure it. Warning: The word timing is an estimate, so it is not shown as verified. The word timing is estimated, so captions and on-screen text were not moved. Add the voiceover again and allow the timing download to sync them.",
+    "source": "estimated",
+    "verified": "false",
+    "warnings": [
+      {
+        "code": "estimated",
+        "severity": "warning",
+        "text": "The word timing is estimated, so captions and on-screen items are not placed by the speech. Verify the timing (downloads a speech recogniser)."
+      }
+    ],
+    "captions": 0,
+    "summary": "estimated"
+  }
+}

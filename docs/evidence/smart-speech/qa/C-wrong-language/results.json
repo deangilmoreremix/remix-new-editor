@@ -1,0 +1,35 @@
+{
+  "tries": [
+    {
+      "name": "english-text-spanish-voice",
+      "language": null,
+      "text": "Welcome to Maple Dental. Our teeth whitening costs fifty dollars. Call us today to book your visit.",
+      "heard": "The check could not run: token_ids must be a non-empty array of integers..",
+      "rows": []
+    },
+    {
+      "name": "spanish-text-english-voice",
+      "language": {
+        "id": "heard-language",
+        "status": "review",
+        "text": "? Spoken in the right language. Uncertain: the words heard look like en, but only 29% matched the script."
+      },
+      "text": "Bienvenido a Maple Dental. Nuestro blanqueamiento dental cuesta cincuenta dolares. Llame hoy para reservar su cita.",
+      "heard": "The recogniser heard: \"By Invernido and Maple Dental, New Strobe Lankwime into Dental Custer Syncune to Dollars, Lamehoy Pararizzo of Arsu's Sita.\"",
+      "rows": [
+        "heard-agree:review",
+        "heard-language:review"
+      ]
+    }
+  ],
+  "warned": {
+    "name": "spanish-text-english-voice",
+    "language": "en",
+    "text": "Bienvenido a Maple Dental. Nuestro blanqueamiento dental cuesta cincuenta dolares. Llame hoy para reservar su cita.",
+    "row": {
+      "id": "heard-language",
+      "status": "review",
+      "text": "? Spoken in the right language. Uncertain: the words heard look like en, but only 29% matched the script."
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "Maple Dental Done 5.01s · 0.16 MB · avc/": {
+    "head": "Quality check: no failure · 17 passed · 1 not checked",
+    "rows": [
+      {
+        "id": "silent",
+        "status": "not-checked",
+        "text": "Audio is not silent / clipped. No audio was given to check."
+      }
+    ]
+  },
+  "Blue Lake Veterinary Done 8.98s · 0.32 M": {
+    "head": "Quality check: no failure · 17 passed · 1 not checked",
+    "rows": [
+      {
+        "id": "silent",
+        "status": "not-checked",
+        "text": "Audio is not silent / clipped. No audio was given to check."
+      }
+    ]
+  },
+  "XYZ Bakery Done 5.97s · 0.22 MB · avc/aa": {
+    "head": "Quality check: something to fix · 16 passed · 1 to fix · 1 not checked",
+    "rows": [
+      {
+        "id": "silent",
+        "status": "not-checked",
+        "text": "Audio is not silent / clipped. No audio was given to check."
+      },
+      {
+        "id": "personalizedContent",
+        "status": "fail",
+        "text": "Only this recipient’s content. This video contains another recipient’s business \"Maple Dental\". Check the recipient’s row and the line for a value that belongs to someone else."
+      }
+    ]
+  },
+  "dan@pine.test Done 5.01s · 0.16 MB · avc": {
+    "head": "Quality check: no failure · 16 passed · 1 to look at · 1 not checked",
+    "rows": [
+      {
+        "id": "silent",
+        "status": "not-checked",
+        "text": "Audio is not silent / clipped. No audio was given to check."
+      },
+      {
+        "id": "recipientMapping",
+        "status": "warn",
+        "text": "Recipient columns matched correctly. The business \"dan@pine.test\" looks like an e-mail address. Check which column is matched to the name and to the business."
+      }
+    ]
+  }
+}

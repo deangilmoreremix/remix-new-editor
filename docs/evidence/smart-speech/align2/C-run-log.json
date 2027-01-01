@@ -1,0 +1,219 @@
+[
+  {
+    "t": "2026-12-30T06:11:00.191Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-30T06:11:00.486Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3424/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-30T06:11:01.160Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/25daf8af-f6eb-4c7e-b0a4-29f8a3981113"
+  },
+  {
+    "t": "2026-12-30T06:11:01.689Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3424/f1a23987-8c5c-450a-9795-262b77022a39"
+  },
+  {
+    "t": "2026-12-30T06:11:01.810Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T06:11:02.819Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T06:11:04.853Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T06:11:07.176Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-30T06:11:07.312Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-30T06:11:07.379Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-30T06:11:07.548Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-30T06:11:09.112Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T06:11:09.351Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T06:11:14.905Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T06:11:16.643Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T06:11:17.561Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T06:11:21.396Z",
+    "k": "generated",
+    "v": {
+      "s": 4.649,
+      "wav": "c-voice.wav",
+      "first": 0,
+      "last": 6.016,
+      "total": 6.016,
+      "gaps": [
+        {
+          "start": 1.577,
+          "end": 1.71694,
+          "len": 0.13993999999999995
+        },
+        {
+          "start": 3.93906,
+          "end": 4.15963,
+          "len": 0.22056999999999993
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T06:11:21.615Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3424/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T06:11:28.916Z",
+    "k": "verified",
+    "v": {
+      "label": "Timing verified (transcribed, confidence 0.84). Verify timing Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything.",
+      "words": 16
+    }
+  },
+  {
+    "t": "2026-12-30T06:11:29.013Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-30T06:11:30.580Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T06:11:35.573Z",
+    "k": "before pauses",
+    "v": {
+      "total": 6.016,
+      "gaps": [
+        0.14,
+        0.22,
+        0.1
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T06:11:35.576Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T06:11:36.296Z",
+    "k": "panel message",
+    "v": "Added 0.69 s of silence in 2 places (2 sentence ends, 0 commas). The words moved with the audio; the voiceover is that much longer."
+  },
+  {
+    "t": "2026-12-30T06:11:37.572Z",
+    "k": "after pauses",
+    "v": {
+      "total": 6.706,
+      "gaps": [
+        0.14,
+        0.35,
+        0.22,
+        0.34,
+        0.1
+      ]
+    }
+  },
+  {
+    "t": "2026-12-30T06:11:38.135Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T06:11:41.608Z",
+    "k": "timestamps recalculated vs Whisper on the new audio",
+    "v": {
+      "afterRecalc": {
+        "matched": 12,
+        "of": 16,
+        "medianStartDiff": 0.010000000000000675,
+        "maxStartDiff": 1.0099999999999998
+      },
+      "ifTheOldTimesWereKept": {
+        "matched": 12,
+        "of": 16,
+        "medianStartDiff": 0.3600000000000003,
+        "maxStartDiff": 0.7199999999999998
+      },
+      "lastWordMovedBy": 0.6899999999999995
+    }
+  },
+  {
+    "t": "2026-12-30T06:11:43.480Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T06:11:43.791Z",
+    "k": "dialog",
+    "v": "To measure how far the timing is from the audio, the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. The au"
+  },
+  {
+    "t": "2026-12-30T06:11:49.879Z",
+    "k": "measure message",
+    "v": {
+      "measureNote": "Measured on 12 of 16 words: the words are 0.41 s later than the audio (largest difference after that 0.36 s).",
+      "measured": -0.41
+    }
+  },
+  {
+    "t": "2026-12-30T06:11:51.834Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3424/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T06:11:51.992Z",
+    "k": "correct",
+    "v": {
+      "panel": "Corrected: every word moved earlier by 0.41 s. Use \"Make captions from the speech\" to move the captions with them.",
+      "firstWordAfterCorrect": 0.37,
+      "residualVsBefore": 0.010000000000000009
+    }
+  }
+]

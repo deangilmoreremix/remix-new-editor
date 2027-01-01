@@ -1,0 +1,48 @@
+{
+  "lang": "fr",
+  "voice": "ff_siwis",
+  "line": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
+  "genSeconds": 13.793,
+  "preview": {
+    "duration": 5.42,
+    "mean": -20.2,
+    "max": -3.7
+  },
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 8,
+    "mean": -22.3,
+    "max": -4.3
+  },
+  "whisper": {
+    "lang": "ff_siwis__fr",
+    "similarity": 1,
+    "expected": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
+    "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
+    "id": "ff_siwis"
+  },
+  "dispatched": [
+    {
+      "provider": "local",
+      "voice": "ff_siwis",
+      "language": "fr",
+      "mode": "wasm",
+      "at": 1798693208348
+    }
+  ],
+  "dialogs": [
+    "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.",
+    "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.",
+    "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  ],
+  "workers": [
+    "blob:http://127.0.0.1:3621/5d31fe3a-7d9a-4548-b5d0-7e6218b9fb64",
+    "blob:http://127.0.0.1:3621/ee34f446-d594-46d0-98ed-a4870125e040",
+    "http://127.0.0.1:3621/src/features/personalization/shared/personalization/backgroundRemoval/removeBackgroundWorker.js?worker_file&type=module",
+    "http://127.0.0.1:3621/src/lib/editor/ml/kokoroSession.worker.js?worker_file&type=module",
+    "http://127.0.0.1:3621/src/lib/editor/ml/kokoroPhonemizer.worker.js?worker_file&type=module",
+    "blob:http://127.0.0.1:3621/c0c4b9ad-2f00-47d6-b711-e44058fd8965",
+    "blob:http://127.0.0.1:3621/54fd5c18-3e18-4ffe-9e07-bce27e9c49a7"
+  ]
+}

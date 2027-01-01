@@ -8,7 +8,7 @@ import { defineConfig } from '@playwright/test';
 const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: 'video-analyzer.spec.js',
+  testMatch: /video-analyzer(-recognition)?\.spec\.js/,
   workers: 1,
   retries: 0,
   reporter: 'list',

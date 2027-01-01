@@ -20,7 +20,21 @@ const MARGIN_AFTER = 0.12;
 /**
  * @param {{ audioSec: number, timing?: {speechStartSec:number, speechEndSec:number}|null, target: {availableSec:number, canTrim?:boolean, canExtend?:boolean}, speed: number, speedMax: number, maxSpeedUp?: number, maxStretch?: number, allowExtendSec?: number }} i
  */
-export function planSpeechFit({ audioSec, timing, target, speed, speedMax, maxSpeedUp = 1.25, maxStretch = 1, allowExtendSec = 0, manualRate = null, hold = null }) {
+export const FIXED_SPEECH_MIN_RATE = 0.8;
+export const FIXED_SPEECH_MAX_RATE = 1.5;
+export const MIN_TRANSITION_SEC = 0.2;
+
+/**
+ * Extra inputs beyond the speed / stretch / extend chain:
+ *  - `fixedSpeechSec`: the person wants the SPEECH itself to last exactly this long (a slot of 6 s, an ad read of 15 s). Silence around the words is trimmed (measured timing
+ *    only), then the finished audio is stretched with the pitch kept by whatever rate lands on that length. Outside 0.8x to 1.5x (it would sound wrong) nothing is
+ *    changed and the person is told how long the line naturally is.
+ *  - `transitionOutSec`: the closing fade or dissolve of the scene. The line must end before it starts; the chain shortens it (never below MIN_TRANSITION_SEC, never
+ *    removes it) when that is what makes the line fit. Reported as `transitionTrimSec`.
+ *  - `imagery`: an approved business picture the person chose; it covers the extra seconds after the scene (reported as `hold: 'imagery'`).
+ */
+export function planSpeechFit({ audioSec, timing, target, speed, speedMax, maxSpeedUp = 1.25, maxStretch = 1, allowExtendSec = 0, manualRate = null, hold = null, fixedSpeechSec = null, transitionOutSec = 0, imagery = false }) {
+  if (fixedSpeechSec > 0) return planFixedSpeech({ audioSec, timing, target, fixedSpeechSec, transitionOutSec });
   const measured = !!timing && timing.verified !== false && timing.source !== 'estimated';
   const lead = measured ? Math.max(0, timing.speechStartSec - MARGIN_BEFORE) : 0;
   const tail = measured ? Math.max(0, audioSec - (timing.speechEndSec + MARGIN_AFTER)) : 0;
@@ -30,15 +44,18 @@ export function planSpeechFit({ audioSec, timing, target, speed, speedMax, maxSp
   // A manual speed is the person's decision: it is applied as asked (within the voice's own limit), then the rest of the chain runs on what is left.
   const forced = manualRate && manualRate > 0 ? Math.min(manualRate, Math.max(0.5, speedMax / Math.max(0.01, speed))) : null;
   // hold: when the line is longer than the picture, the last frame is held ('freeze') or the picture plays again ('loop') instead of the video simply being made longer.
-  const holdKind = hold === 'freeze' || hold === 'loop' ? hold : null;
+  const holdKind = hold === 'freeze' || hold === 'loop' || (hold === 'imagery' && imagery) ? hold : null;
+  const transOut = Math.max(0, Number(transitionOutSec) || 0);
+  const transSlack = Math.max(0, transOut - MIN_TRANSITION_SEC);
   const r = fitNarration({
-    speechSec: forced ? audioSec / forced : audioSec, trimmableSilenceSec: trimmable, sceneSec: target.availableSec, sceneLocked: extend <= 0,
+    speechSec: forced ? audioSec / forced : audioSec, trimmableSilenceSec: trimmable, sceneSec: Math.max(0.1, target.availableSec - transOut), sceneLocked: extend <= 0, transitionSlackSec: transSlack, canInsertImagery: holdKind === 'imagery',
     maxSpeed: forced ? 1 : headroom, maxStretch, maxExtendSec: extend, canFreeze: holdKind === 'freeze', canLoopBroll: holdKind === 'loop',
-    order: ['trim-silence', 'speed-up', 'stretch', holdKind === 'freeze' ? 'freeze-frame' : holdKind === 'loop' ? 'loop-broll' : 'extend-scene', 'flag'],
+    order: ['trim-silence', 'speed-up', 'stretch', 'adjust-transitions', holdKind === 'freeze' ? 'freeze-frame' : holdKind === 'loop' ? 'loop-broll' : holdKind === 'imagery' ? 'insert-imagery' : 'extend-scene', 'flag'],
   });
   const trimmed = r.silenceTrimmedSec > 0;
   // holding or looping is bounded by the same "longest the video may grow" limit as extending
   const overHold = !!holdKind && r.extendSec > extend + 1e-3;
+  // a transition that was not shortened leaves the room it reserved unused: only the shortened amount counts as used
   const steps = r.steps.map((st) => (st.strategy === 'loop-broll' ? `The video plays again from the start for ${r.extendSec.toFixed(2)}s.` : st.detail));
   return {
     ...(holdKind && r.extendSec > 0 ? { hold: holdKind } : {}),
@@ -47,9 +64,33 @@ export function planSpeechFit({ audioSec, timing, target, speed, speedMax, maxSp
     stretchRate: r.stretchRate,
     ...(forced ? { manual: true } : {}),
     extendSec: overHold ? extend : r.extendSec,
+    ...(r.transitionTrimSec > 0 ? { transitionTrimSec: r.transitionTrimSec, transitionNewSec: Math.max(MIN_TRANSITION_SEC, transOut - r.transitionTrimSec) } : {}),
     ...(trimmed ? { trimStartSec: lead, lengthSec: Math.max(0.1, audioSec - lead - tail) } : {}),
     steps: [...(forced ? [`Speed ${forced.toFixed(2)}x set by you.`] : []), ...steps],
     warning: overHold ? `Holding the picture would add ${r.extendSec.toFixed(1)}s, more than the ${extend.toFixed(1)}s the video may grow. Allow a longer video, or shorten the line.` : r.warning || '',
+  };
+}
+
+/** Fixed speech duration: see planSpeechFit. */
+function planFixedSpeech({ audioSec, timing, target, fixedSpeechSec, transitionOutSec = 0 }) {
+  const measured = !!timing && timing.verified !== false && timing.source !== 'estimated';
+  const lead = measured && target.canTrim ? Math.max(0, timing.speechStartSec - MARGIN_BEFORE) : 0;
+  const tail = measured && target.canTrim ? Math.max(0, audioSec - (timing.speechEndSec + MARGIN_AFTER)) : 0;
+  const base = Math.max(0.1, audioSec - lead - tail);
+  const rate = base / fixedSpeechSec;
+  const room = Math.max(0.1, target.availableSec - Math.max(0, Number(transitionOutSec) || 0));
+  const reachable = rate >= FIXED_SPEECH_MIN_RATE && rate <= FIXED_SPEECH_MAX_RATE;
+  const trimmed = lead + tail > 0.01;
+  if (!reachable) {
+    return { fits: false, rate: 1, stretchRate: 1, fixedSpeech: { targetSec: fixedSpeechSec, naturalSec: base, reachable: false }, extendSec: 0, steps: [],
+      warning: `The line is ${base.toFixed(1)} s long; making it exactly ${fixedSpeechSec.toFixed(1)} s would need ${rate.toFixed(2)}x, outside ${FIXED_SPEECH_MIN_RATE}x to ${FIXED_SPEECH_MAX_RATE}x where the voice still sounds natural. Nothing was changed. Choose a length between ${(base / FIXED_SPEECH_MAX_RATE).toFixed(1)} and ${(base / FIXED_SPEECH_MIN_RATE).toFixed(1)} s, or change the wording.` };
+  }
+  const fits = fixedSpeechSec <= room + 1e-3;
+  return {
+    fits, rate: 1, stretchRate: Math.abs(rate - 1) < 1e-3 ? 1 : rate, fixedSpeech: { targetSec: fixedSpeechSec, naturalSec: base, reachable: true }, extendSec: 0,
+    ...(trimmed ? { trimStartSec: lead, lengthSec: base } : {}),
+    steps: [...(trimmed ? ['Silence around the words trimmed.'] : []), `Speech made exactly ${fixedSpeechSec.toFixed(2)} s (stretched ${rate.toFixed(2)}x with the pitch kept).`],
+    warning: fits ? '' : `The speech is fixed at ${fixedSpeechSec.toFixed(1)} s but the scene only has ${room.toFixed(1)} s of room.`,
   };
 }
 
@@ -96,4 +137,23 @@ export function planVideoEndOverrun({ startSec = 0, audioSec, videoSec, fps = 30
   if (locked) return { overSec, extendSec: 0, extendFrames: 0, cutOff: true, lineEndSec: end };
   const frames = Math.ceil(overSec * fps - 1e-6);
   return { overSec, extendSec: frames / fps, extendFrames: frames, cutOff: false, lineEndSec: end };
+}
+
+/**
+ * Fitting AFTER the line is on the timeline: the check is made on what was really placed (the measured length of the audio file, the scene's end after any
+ * extension, the closing fade after any shortening), not on the estimate the window showed before Add.
+ * `reserveSec` is the closing fade the line has to end before (0 when the person did not ask for that).
+ */
+export function fitAfterInsert({ startSec = 0, audioSec, sceneEndSec, reserveSec = 0, tolerance = 0.03 }) {
+  const lineEndSec = Math.max(0, startSec) + Math.max(0, audioSec || 0);
+  const limit = (Number.isFinite(sceneEndSec) ? sceneEndSec : Infinity) - Math.max(0, reserveSec);
+  const overSec = lineEndSec - limit;
+  const fits = !(overSec > tolerance);
+  const f = (n) => n.toFixed(2);
+  return {
+    fits, lineEndSec, limitSec: limit, overSec: fits ? 0 : overSec,
+    message: !Number.isFinite(limit) ? `After adding: the line ends at ${f(lineEndSec)} s.`
+      : fits ? `After adding: the line ends at ${f(lineEndSec)} s, ${f(Math.max(0, limit - lineEndSec))} s before ${reserveSec > 0 ? 'the closing fade starts' : 'its scene ends'} (${f(limit)} s). It fits.`
+        : `After adding: the line ends at ${f(lineEndSec)} s, ${f(overSec)} s after ${reserveSec > 0 ? 'the closing fade starts' : 'its scene ends'} (${f(limit)} s). Check it.`,
+  };
 }

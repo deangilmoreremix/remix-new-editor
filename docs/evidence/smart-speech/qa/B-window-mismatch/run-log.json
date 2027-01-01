@@ -1,0 +1,143 @@
+[
+  {
+    "t": "2026-12-30T11:06:23.448Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-30T11:06:23.769Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3425/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-30T11:06:25.340Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/45205c19-b2aa-42fd-a81c-2dbae1f6e7b1"
+  },
+  {
+    "t": "2026-12-30T11:06:25.470Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:06:25.759Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3425/8ff1a708-37d0-401c-ad3a-6afc938d64d4"
+  },
+  {
+    "t": "2026-12-30T11:06:26.486Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:06:28.501Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:06:31.169Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-30T11:06:31.308Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-30T11:06:31.308Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-30T11:06:31.377Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3425/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-30T11:06:32.084Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/saved-searches"
+  },
+  {
+    "t": "2026-12-30T11:06:32.085Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/lead-feedback"
+  },
+  {
+    "t": "2026-12-30T11:06:32.770Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-30T11:06:33.523Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:06:36.039Z",
+    "k": "advanced content filled",
+    "v": {
+      "product": "Whitening Gel",
+      "offer": "Teeth whitening for $50",
+      "cta": "Call us today"
+    }
+  },
+  {
+    "t": "2026-12-30T11:06:37.599Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:06:39.256Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3425/api/personalization/project"
+  },
+  {
+    "t": "2026-12-30T11:06:40.992Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3425/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T11:06:45.011Z",
+    "k": "window audio ready",
+    "v": {
+      "language": "default",
+      "text": "Welcome to Acme Dental. Try our Whitening Gel. Free whitening kit for fifty doll"
+    }
+  },
+  {
+    "t": "2026-12-30T11:06:45.051Z",
+    "k": "text now",
+    "v": "Welcome to {{businessName}}. Try our {{productName}}. {{offer}}. We are open Monday to Friday. Visit mapledental.com. {{callToAction}}."
+  },
+  {
+    "t": "2026-12-30T11:06:45.442Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3425/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-30T11:06:45.887Z",
+    "k": "console.warning",
+    "v": "Failed to cache ort-wasm-simd-threaded.asyncify.wasm: NetworkError: Failed to execute 'put' on 'Cache': Cache.put() encountered a network error"
+  },
+  {
+    "t": "2026-12-30T11:06:56.821Z",
+    "k": "listen",
+    "v": {
+      "heard": "The recogniser heard: \"Welcome to Accidental. Try our whitening gel. Free whitening kit for $50. We are open Monday to Friday. Call us today.\"",
+      "rows": [
+        "heard-agree:pass",
+        "heard-missing:warn",
+        "heard-repeat:pass",
+        "heard-extra:warn",
+        "say-price:pass",
+        "say-url:warn",
+        "say-businessName:warn",
+        "say-productName:pass",
+        "say-offer:warn",
+        "say-callToAction:pass",
+        "heard-language:pass"
+      ]
+    }
+  }
+]

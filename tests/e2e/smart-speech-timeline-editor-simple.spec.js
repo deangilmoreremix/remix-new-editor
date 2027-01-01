@@ -118,6 +118,8 @@ test('Simple mode: select video, analyze, mode, language and voice, generate, sy
   await page.screenshot({ path: path.join(OUT, '3-after-generate.png') });
 
   // ── TLN-006: synchronize: the first word moves to the start of scene 2 ──
+  // the quality check opens by itself after a line is added when it has something to say; close it so the toolbar is reachable
+  if (await page.locator('[data-testid="timeline-qa"]').isVisible().catch(() => false)) { note('quality check opened after add', await page.locator('[data-testid="timeline-qa-summary"]').innerText().catch(() => '')); await page.locator('[data-testid="timeline-qa-close"]').click(); }
   await page.locator('[data-testid="tl-simple-sync"]').click();
   await expect(page.locator('[data-step="sync"]')).toHaveAttribute('data-done', 'true', { timeout: 20000 });
   const syncText = await page.locator('[data-status="sync"]').innerText();

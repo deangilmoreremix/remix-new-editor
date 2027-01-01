@@ -9,7 +9,7 @@ import { checkTranslation, tidyPunctuation, pairNote } from '../../../features/p
 import { rankProviders, opusAttribution } from '../../../features/personalization/shared/personalization/localAI/translation/TranslationProviderRegistry';
 import { TRANSLATION_PROVIDERS } from '../../../features/personalization/shared/personalization/localAI/translation/providers';
 import { memoryLookup, memoryStore, applyGlossaryPlan } from './translationMemory.js';
-import { localizeFormats, cleanUnicode } from './speechLocale.js';
+import { localizeFormats, localizeNumbers, cleanUnicode } from './speechLocale.js';
 
 const CONSENT_PREFIX = 'remix.smartSpeech.translateOk:';
 
@@ -117,7 +117,7 @@ export async function translateLine({ text, from, to, terms: baseTerms = [], sig
       const warnings = [...done.warnings, ...(pairNote(from, to) ? [pairNote(from, to)] : [])];
       let finalText = plan.finish(done.text);
       let formats = [];
-      if (localize) { const l = localizeFormats(finalText, to); finalText = l.text; formats = l.changes; }
+      if (localize) { const l = localizeFormats(finalText, to); const n = localizeNumbers(l.text, src, from, to); finalText = n.text; formats = [...l.changes, ...n.changes]; }
       finalText = cleanUnicode(finalText);
       if (useMemory) memoryStore(from, to, src, finalText, { engine: provider.id }, storage);
       return { text: finalText, glossaryUsed: plan.used.map(([t, w]) => `${t} = ${w}`), formats, engine: provider.id, strategy: done.strategy, ...(warnings.length ? { warnings } : {}), ...(attribution ? { attribution } : {}) };
@@ -142,4 +142,36 @@ export async function detectLanguage(text) {
     const best = det ? (await within(det.detect(String(text || ''))))?.[0] : null;
     return best && best.confidence >= 0.8 ? String(best.detectedLanguage).split('-')[0] : null;
   } catch { return null; }
+}
+
+/** Scenes of a script: blocks separated by a blank line. Returns the blocks and the exact separators between them. */
+export function splitScenes(text) {
+  const parts = String(text ?? '').split(/(\n[ \t]*\n\s*)/);
+  const blocks = [], seps = [];
+  parts.forEach((p, i) => (i % 2 ? seps.push(p) : blocks.push(p)));
+  return { blocks, seps };
+}
+
+/**
+ * Translates a script scene by scene: every blank-line separated block is translated on its own, so the scene count, the order and the
+ * blank lines stay exactly as they were and a long script never loses a scene inside one big model call. All options of `translateLine`
+ * apply; `onScene({ index, total })` reports progress. A scene that fails stops the run (nothing half-translated is returned).
+ * @returns {Promise<{ text: string, scenes: Array<{ from: string, to: string, engine: string }>, engine: string, formats: object[], glossaryUsed: string[], warnings: string[], fromMemory: boolean }>}
+ */
+export async function translateScenes({ text, onScene, signal, ...opts }) {
+  const { blocks, seps } = splitScenes(cleanUnicode(text));
+  const out = [], scenes = [], warnings = new Set(), formats = [], glossary = new Set(), engines = new Set();
+  const total = blocks.filter((b) => b.trim()).length;
+  let memoryAll = true, done = 0;
+  for (const block of blocks) {
+    if (!block.trim()) { out.push(block); continue; }
+    if (signal?.aborted) throw Object.assign(new Error('Cancelled.'), { name: 'AbortError' });
+    onScene?.({ index: ++done, total });
+    const r = await translateLine({ ...opts, signal, text: block });
+    out.push(r.text); engines.add(r.engine); if (!r.fromMemory) memoryAll = false;
+    (r.warnings || []).forEach((w) => warnings.add(w)); formats.push(...(r.formats || [])); (r.glossaryUsed || []).forEach((g) => glossary.add(g));
+    scenes.push({ from: block, to: r.text, engine: r.engine });
+  }
+  const joined = out.map((b, i) => b + (seps[i] ?? '')).join('');
+  return { text: joined, scenes, engine: [...engines].join('+') || 'none', formats, glossaryUsed: [...glossary], warnings: [...warnings], fromMemory: scenes.length > 0 && memoryAll };
 }

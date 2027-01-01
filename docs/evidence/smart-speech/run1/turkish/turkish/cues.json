@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "language": "tr",
+  "timing": {
+    "source": "transcribed",
+    "verified": true,
+    "confidence": 0.79
+  },
+  "cues": [
+    {
+      "id": "speech-1",
+      "start": 0.74,
+      "end": 3.66,
+      "text": "Merhaba Anna toplantı 3 dakika sonra başlıyor",
+      "words": [
+        {
+          "text": "Merhaba",
+          "start": 0.74,
+          "end": 1.24
+        },
+        {
+          "text": "Anna",
+          "start": 1.24,
+          "end": 1.74
+        },
+        {
+          "text": "toplantı",
+          "start": 1.74,
+          "end": 2.18
+        },
+        {
+          "text": "3",
+          "start": 2.18,
+          "end": 2.52
+        },
+        {
+          "text": "dakika",
+          "start": 2.52,
+          "end": 2.78
+        },
+        {
+          "text": "sonra",
+          "start": 2.78,
+          "end": 3.14
+        },
+        {
+          "text": "başlıyor",
+          "start": 3.14,
+          "end": 3.66
+        }
+      ]
+    },
+    {
+      "id": "speech-2",
+      "start": 3.84,
+      "end": 4.6,
+      "text": "Hazır mısın",
+      "words": [
+        {
+          "text": "Hazır",
+          "start": 3.84,
+          "end": 4.04
+        },
+        {
+          "text": "mısın",
+          "start": 4.04,
+          "end": 4.6
+        }
+      ]
+    }
+  ]
+}

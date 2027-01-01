@@ -1,0 +1,385 @@
+{
+  "video": "r1.mp4",
+  "transcript": " Hi, Al. Welcome to Oak Dental. We have a free checkup. Call today.",
+  "words": [
+    {
+      "word": "Hi,",
+      "startSec": 0.52,
+      "endSec": 0.68
+    },
+    {
+      "word": "Al.",
+      "startSec": 0.86,
+      "endSec": 1.06
+    },
+    {
+      "word": "Welcome",
+      "startSec": 1.32,
+      "endSec": 1.6
+    },
+    {
+      "word": "to",
+      "startSec": 1.6,
+      "endSec": 1.76
+    },
+    {
+      "word": "Oak",
+      "startSec": 1.76,
+      "endSec": 1.9
+    },
+    {
+      "word": "Dental.",
+      "startSec": 1.9,
+      "endSec": 2.34
+    },
+    {
+      "word": "We",
+      "startSec": 2.56,
+      "endSec": 2.68
+    },
+    {
+      "word": "have",
+      "startSec": 2.68,
+      "endSec": 2.78
+    },
+    {
+      "word": "a",
+      "startSec": 2.78,
+      "endSec": 2.96
+    },
+    {
+      "word": "free",
+      "startSec": 2.96,
+      "endSec": 3.22
+    },
+    {
+      "word": "checkup.",
+      "startSec": 3.22,
+      "endSec": 3.72
+    },
+    {
+      "word": "Call",
+      "startSec": 3.96,
+      "endSec": 4.28
+    },
+    {
+      "word": "today.",
+      "startSec": 4.28,
+      "endSec": 4.48
+    }
+  ],
+  "cues": [
+    {
+      "kind": "headline",
+      "startSec": 1.25,
+      "spoken": "Welcome",
+      "show": [
+        "Welcome"
+      ],
+      "region": [
+        0,
+        0.3,
+        0.6,
+        0.5
+      ],
+      "heardAt": {
+        "word": "Welcome",
+        "startSec": 1.32,
+        "endSec": 1.6
+      },
+      "offsetSec": -0.07,
+      "appearsAt": 1.45,
+      "appearsAfterCueSec": 0.2,
+      "stableBefore": true,
+      "before": {
+        "file": "cue0-headline-before.png",
+        "text": ""
+      },
+      "after": {
+        "file": "cue0-headline-after.png",
+        "text": "Welcome"
+      },
+      "afterT": 2.45,
+      "shownAfter": [
+        "Welcome"
+      ],
+      "shownBefore": [],
+      "pixelChange": 11.25,
+      "curve": [
+        {
+          "t": 0.65,
+          "diff": 0
+        },
+        {
+          "t": 0.85,
+          "diff": 0
+        },
+        {
+          "t": 1.05,
+          "diff": 0
+        },
+        {
+          "t": 1.25,
+          "diff": 0
+        },
+        {
+          "t": 1.45,
+          "diff": 10.76
+        },
+        {
+          "t": 1.65,
+          "diff": 10.77
+        },
+        {
+          "t": 1.85,
+          "diff": 10.77
+        },
+        {
+          "t": 2.05,
+          "diff": 10.77
+        },
+        {
+          "t": 2.25,
+          "diff": 10.77
+        },
+        {
+          "t": 2.45,
+          "diff": 10.77
+        },
+        {
+          "t": 2.65,
+          "diff": 10.77
+        },
+        {
+          "t": 2.85,
+          "diff": 11.07
+        },
+        {
+          "t": 3.05,
+          "diff": 11.2
+        },
+        {
+          "t": 3.25,
+          "diff": 11.25
+        },
+        {
+          "t": 3.45,
+          "diff": 11.25
+        },
+        {
+          "t": 3.65,
+          "diff": 11.25
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "kind": "offer",
+      "startSec": 2.7083333333333335,
+      "spoken": "free",
+      "show": [
+        "free"
+      ],
+      "region": [
+        0.1,
+        0.5,
+        0.9,
+        0.64
+      ],
+      "heardAt": {
+        "word": "free",
+        "startSec": 2.96,
+        "endSec": 3.22
+      },
+      "offsetSec": -0.25,
+      "appearsAt": 2.51,
+      "appearsAfterCueSec": -0.2,
+      "stableBefore": true,
+      "before": {
+        "file": "cue1-offer-before.png",
+        "text": "Il Al WEI AONE TNS AANVY"
+      },
+      "after": {
+        "file": "cue1-offer-after.png",
+        "text": "a free checkup"
+      },
+      "afterT": 3.51,
+      "shownAfter": [
+        "free"
+      ],
+      "shownBefore": [],
+      "pixelChange": 36.09,
+      "curve": [
+        {
+          "t": 2.11,
+          "diff": 0
+        },
+        {
+          "t": 2.31,
+          "diff": 0
+        },
+        {
+          "t": 2.51,
+          "diff": 19.53
+        },
+        {
+          "t": 2.71,
+          "diff": 19.55
+        },
+        {
+          "t": 2.91,
+          "diff": 28.83
+        },
+        {
+          "t": 3.11,
+          "diff": 34.8
+        },
+        {
+          "t": 3.31,
+          "diff": 35.75
+        },
+        {
+          "t": 3.51,
+          "diff": 36
+        },
+        {
+          "t": 3.71,
+          "diff": 36.02
+        },
+        {
+          "t": 3.91,
+          "diff": 36.03
+        },
+        {
+          "t": 4.11,
+          "diff": 36.04
+        },
+        {
+          "t": 4.31,
+          "diff": 36.04
+        },
+        {
+          "t": 4.51,
+          "diff": 36.03
+        },
+        {
+          "t": 4.71,
+          "diff": 36.03
+        },
+        {
+          "t": 4.91,
+          "diff": 36.03
+        },
+        {
+          "t": 5.11,
+          "diff": 36.09
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "kind": "cta",
+      "startSec": 3.875,
+      "spoken": "Call",
+      "show": [
+        "Call"
+      ],
+      "region": [
+        0.25,
+        0.72,
+        0.75,
+        0.9
+      ],
+      "heardAt": {
+        "word": "Call",
+        "startSec": 3.96,
+        "endSec": 4.28
+      },
+      "offsetSec": -0.08,
+      "appearsAt": 4.08,
+      "appearsAfterCueSec": 0.21,
+      "stableBefore": true,
+      "before": {
+        "file": "cue2-cta-before.png",
+        "text": ""
+      },
+      "after": {
+        "file": "cue2-cta-after.png",
+        "text": "Call today"
+      },
+      "afterT": 5.08,
+      "shownAfter": [
+        "Call"
+      ],
+      "shownBefore": [],
+      "pixelChange": 30.04,
+      "curve": [
+        {
+          "t": 3.27,
+          "diff": 0
+        },
+        {
+          "t": 3.48,
+          "diff": 0
+        },
+        {
+          "t": 3.68,
+          "diff": 0
+        },
+        {
+          "t": 3.88,
+          "diff": 0.01
+        },
+        {
+          "t": 4.08,
+          "diff": 20.3
+        },
+        {
+          "t": 4.28,
+          "diff": 28.49
+        },
+        {
+          "t": 4.48,
+          "diff": 29.13
+        },
+        {
+          "t": 4.68,
+          "diff": 28.39
+        },
+        {
+          "t": 4.88,
+          "diff": 26.91
+        },
+        {
+          "t": 5.08,
+          "diff": 26.38
+        },
+        {
+          "t": 5.28,
+          "diff": 27.25
+        },
+        {
+          "t": 5.48,
+          "diff": 28.5
+        },
+        {
+          "t": 5.68,
+          "diff": 29.53
+        },
+        {
+          "t": 5.88,
+          "diff": 30.04
+        },
+        {
+          "t": 6.08,
+          "diff": 29.05
+        },
+        {
+          "t": 6.28,
+          "diff": 28.01
+        }
+      ],
+      "verdict": "PASS"
+    }
+  ]
+}

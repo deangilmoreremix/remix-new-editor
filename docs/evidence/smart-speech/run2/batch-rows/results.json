@@ -1,0 +1,187 @@
+{
+  "rows": [
+    {
+      "recipient": "run2-a",
+      "name": "Al",
+      "business": "Oak Dental",
+      "duration": 14.016,
+      "transcript": " Hi, Al. Welcome to Oak Dental. We have a free checkup. Call today.",
+      "speech": {
+        "start": 0.52,
+        "end": 4.48
+      },
+      "planStart": 0.3,
+      "plan": {
+        "source": "transcribed",
+        "verified": true,
+        "firstWord": {
+          "w": "Hi",
+          "s": 0.5800000000000001,
+          "e": 0.7
+        },
+        "lastWord": {
+          "w": "today",
+          "s": 4.26,
+          "e": 4.46
+        }
+      },
+      "cues": [
+        {
+          "kind": "headline",
+          "plannedSec": 1.25,
+          "heardWord": "Welcome",
+          "heardAtSec": 1.32,
+          "offsetSec": -0.07,
+          "appearsAtSec": 1.45,
+          "appearsAfterCueSec": 0.2,
+          "stableBefore": true,
+          "shownAfter": [
+            "Welcome"
+          ],
+          "shownBefore": [],
+          "verdict": "PASS"
+        },
+        {
+          "kind": "offer",
+          "plannedSec": 2.7083333333333335,
+          "heardWord": "free",
+          "heardAtSec": 2.96,
+          "offsetSec": -0.25,
+          "appearsAtSec": 2.51,
+          "appearsAfterCueSec": -0.2,
+          "stableBefore": true,
+          "shownAfter": [
+            "free"
+          ],
+          "shownBefore": [],
+          "verdict": "PASS"
+        },
+        {
+          "kind": "cta",
+          "plannedSec": 3.875,
+          "heardWord": "Call",
+          "heardAtSec": 3.96,
+          "offsetSec": -0.08,
+          "appearsAtSec": 4.08,
+          "appearsAfterCueSec": 0.21,
+          "stableBefore": true,
+          "shownAfter": [
+            "Call"
+          ],
+          "shownBefore": [],
+          "verdict": "PASS"
+        }
+      ],
+      "music": {
+        "duringSpeechDb": -47.5,
+        "afterSpeechDb": -37.6,
+        "dropDb": 9.9
+      }
+    },
+    {
+      "recipient": "run2-b",
+      "name": "Bartholomew",
+      "business": "Wellington Heating and Plumbing",
+      "duration": 14.016,
+      "transcript": " Hi Bartholomew, welcome to Wellington Heating and Plumbing. We have a boiler service to scout this winter. Book online now.",
+      "speech": {
+        "start": 0.48,
+        "end": 7.32
+      },
+      "planStart": 0.3,
+      "plan": {
+        "source": "transcribed",
+        "verified": true,
+        "firstWord": {
+          "w": "Hi",
+          "s": 0.5,
+          "e": 0.6799999999999999
+        },
+        "lastWord": {
+          "w": "now",
+          "s": 7.24,
+          "e": 7.3
+        }
+      },
+      "cues": [
+        {
+          "kind": "headline",
+          "plannedSec": 1.7916666666666667,
+          "heardWord": "welcome",
+          "heardAtSec": 1.86,
+          "offsetSec": -0.07,
+          "appearsAtSec": 1.99,
+          "appearsAfterCueSec": 0.2,
+          "stableBefore": true,
+          "shownAfter": [
+            "Welcome"
+          ],
+          "shownBefore": [],
+          "verdict": "PASS"
+        },
+        {
+          "kind": "offer",
+          "plannedSec": 4.041666666666667,
+          "heardWord": "boiler",
+          "heardAtSec": 4.34,
+          "offsetSec": -0.3,
+          "appearsAtSec": 4.24,
+          "appearsAfterCueSec": 0.2,
+          "stableBefore": true,
+          "shownAfter": [
+            "boiler"
+          ],
+          "shownBefore": [],
+          "verdict": "PASS"
+        },
+        {
+          "kind": "cta",
+          "plannedSec": 6.333333333333333,
+          "heardWord": "Book",
+          "heardAtSec": 6.44,
+          "offsetSec": -0.11,
+          "appearsAtSec": 6.53,
+          "appearsAfterCueSec": 0.2,
+          "stableBefore": true,
+          "shownAfter": [
+            "Book"
+          ],
+          "shownBefore": [],
+          "verdict": "PASS"
+        }
+      ],
+      "music": {
+        "duringSpeechDb": -47.1,
+        "afterSpeechDb": -37.6,
+        "dropDb": 9.5
+      }
+    }
+  ],
+  "cross": {
+    "t0": 4.98,
+    "t1": 7.02,
+    "shorterRecipient": "run2-a",
+    "longerRecipient": "run2-b",
+    "shorterFileDb": -37.6,
+    "longerFileDb": -46.5,
+    "differenceDb": 8.9
+  },
+  "summary": "Finished · 2 of 2 done",
+  "batchSec": 40.198,
+  "summaryPre": "2 recipients · 2 ready",
+  "listed": "SELECT ALL SELECT NONE Oak Dental Wellington Heating and Plumbing Maple Bakery",
+  "ducking": {
+    "on": true,
+    "depthPct": "70"
+  },
+  "manifestItems": [
+    {
+      "recipientId": "run2-a",
+      "spokenText": "Hi Al, welcome to Oak Dental. We have a free checkup. Call today."
+    },
+    {
+      "recipientId": "run2-b",
+      "spokenText": "Hi Bartholomew, welcome to Wellington Heating and Plumbing. We have a boiler service discount this winter. Book online now."
+    }
+  ]
+}

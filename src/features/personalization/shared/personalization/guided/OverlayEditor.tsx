@@ -48,6 +48,7 @@ import { AudioPanel } from './AudioPanel'
 import { PersonalizationTypePicker } from './PersonalizationTypePicker'
 import { PersonalizationOptionPanels } from './PersonalizationOptionPanels'
 import { CaptionsPanel } from './CaptionsPanel'
+import { SpokenCuesPanel } from './SpokenCuesPanel'
 import { LayerEffectsControls } from './editor/LayerEffectsControls'
 import { TextTypographyControls } from './editor/TextTypographyControls'
 import { ArrangePanel } from './editor/ArrangePanel'
@@ -1322,6 +1323,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           <AudioPanel inputProps={inputProps} />
           {showOptionPanels && <PersonalizationOptionPanels />}
           <CaptionsPanel inputProps={inputProps} />
+          <SpokenCuesPanel />
           {showReviewPanels && <FixCenterAuto inputProps={inputProps} />}
           {showReviewPanels && <SafeZoneControls advanced />}
           <VideoCheckPanel advanced />

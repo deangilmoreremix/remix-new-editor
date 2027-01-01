@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import { renderReplacements, suggestSpeed, resampleLinear, type ReplacementEdit } from '../localAI/audio/audioReplacement'
-import { EditHistory } from '../localAI/audio/editHistory'
 
 const SR = 1000
 const flat = (n: number, v: number) => new Float32Array(n).fill(v)
@@ -74,21 +73,5 @@ describe('suggestSpeed', () => {
     expect(suggestSpeed(3, 2.5)).toEqual({ speed: 1.2, ok: true })
     expect(suggestSpeed(6, 2)).toEqual({ speed: 1.5, ok: false })
     expect(suggestSpeed(1, 3).ok).toBe(false)
-  })
-})
-
-describe('EditHistory', () => {
-  it('supports undo and redo, and clears redo on a new edit', () => {
-    const h = new EditHistory<string[]>([])
-    h.push(['a']); h.push(['a', 'b'])
-    expect(h.undo()).toEqual(['a'])
-    expect(h.canRedo).toBe(true)
-    expect(h.redo()).toEqual(['a', 'b'])
-    h.undo(); h.push(['a', 'c'])
-    expect(h.canRedo).toBe(false)
-    expect(h.value).toEqual(['a', 'c'])
-    h.undo(); h.undo()
-    expect(h.value).toEqual([])
-    expect(h.canUndo).toBe(false)
   })
 })

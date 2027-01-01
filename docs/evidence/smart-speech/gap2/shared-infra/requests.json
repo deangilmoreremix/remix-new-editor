@@ -1,0 +1,58 @@
+{
+  "line": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today.",
+  "generationSeconds": {
+    "modal": 10.214,
+    "timeline": 4.113
+  },
+  "requests": {
+    "modal": 2264,
+    "timeline": 2103
+  },
+  "modelRequests": {
+    "modal": 40,
+    "timeline": 0
+  },
+  "modelBytes": {
+    "modal": 339587485,
+    "timeline": 0
+  },
+  "modalModelUrls": [
+    "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/preprocessor_config.json",
+    "https://huggingface.co/api/resolve-cache/models/studioludens/birefnet-lite-512/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/preprocessor_config.json?%2Fstudioludens%2Fbirefnet-lite-512%2Fresolve%2F4a3c40c",
+    "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/config.json",
+    "https://huggingface.co/api/resolve-cache/models/studioludens/birefnet-lite-512/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/config.json?%2Fstudioludens%2Fbirefnet-lite-512%2Fresolve%2F4a3c40c36c94093cc1e7",
+    "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/onnx/model.onnx",
+    "https://us.aws.cdn.hf.co/xet-bridge-us/69e255ee35355f8209919bea/9e3e6171080ad8f2b2c8f501fe86889975e1cdf995d8492adaac71925b43bd4d?X-Xet-Cas-Uid=public&user_id=public&response-content-disposition=inline",
+    "https://huggingface.co/diffusionstudio/piper-voices/resolve/840e38a7e26d813bd6221b78cfbaefa3585b3f71/en/en_GB/alan/low/en_GB-alan-low.onnx.json",
+    "https://huggingface.co/api/resolve-cache/models/diffusionstudio/piper-voices/840e38a7e26d813bd6221b78cfbaefa3585b3f71/en%2Fen_GB%2Falan%2Flow%2Fen_GB-alan-low.onnx.json?%2Fdiffusionstudio%2Fpiper-voic",
+    "https://huggingface.co/diffusionstudio/piper-voices/resolve/840e38a7e26d813bd6221b78cfbaefa3585b3f71/en/en_GB/alan/low/en_GB-alan-low.onnx",
+    "https://us.aws.cdn.hf.co/xet-bridge-us/6687a6528ddbdb7b45f5f1be/fb1ec545db994817c6ef03e1435039966d88fce4fff25f2d5440c97b92a52c2c?xip=Drl82N5bGQI&user_id=public&X-Xet-Cas-Uid=public&response-content-di",
+    "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+    "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm",
+    "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/config.json",
+    "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/config.json?%2Fonnx-community%2Fwhisper-base_timestamped%2Fresolve%2Fma",
+    "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/tokenizer_config.json",
+    "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/tokenizer_config.json?%2Fonnx-community%2Fwhisper-base_timestamped%2Fre",
+    "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/preprocessor_config.json",
+    "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/preprocessor_config.json?%2Fonnx-community%2Fwhisper-base_timestamped%2",
+    "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/onnx/encoder_model_quantized.onnx",
+    "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/onnx/decoder_model_merged_quantized.onnx",
+    "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/generation_config.json",
+    "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/tokenizer.json",
+    "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/tokenizer.json?%2Fonnx-community%2Fwhisper-base_timestamped%2Fresolve%2",
+    "https://us.aws.cdn.hf.co/xet-bridge-us/6682a41a64c9e26664d3057e/8e2faf2a73ad021111a725bc9396a49d08f109c65e540878974c293a239352d2?user_id=public&response-content-disposition=inline%3B+filename*%3DUTF-8",
+    "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/generation_config.json?%2Fonnx-community%2Fwhisper-base_timestamped%2Fr",
+    "https://us.aws.cdn.hf.co/xet-bridge-us/6682a41a64c9e26664d3057e/add883dbd670772b37fb1928d66d38c0949e051859fc7b04098b3ae53b8e3366?X-Xet-Cas-Uid=public&response-content-disposition=inline%3B+filename*%3",
+    "https://us.aws.cdn.hf.co/xet-bridge-us/6682a41a64c9e26664d3057e/add883dbd670772b37fb1928d66d38c0949e051859fc7b04098b3ae53b8e3366?xip=Drl82N5bGQI&user_id=public&X-Xet-Cas-Uid=public&response-content-di",
+    "https://us.aws.cdn.hf.co/xet-bridge-us/6682a41a64c9e26664d3057e/8e2faf2a73ad021111a725bc9396a49d08f109c65e540878974c293a239352d2?X-Xet-Cas-Uid=public&user_id=public&response-content-disposition=inline",
+    "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.wasm",
+    "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.mjs"
+  ],
+  "timelineModelUrls": [],
+  "timelineExternalHosts": [
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "wise-yeti-37.clerk.accounts.dev",
+    "placeholder.supabase.co"
+  ]
+}

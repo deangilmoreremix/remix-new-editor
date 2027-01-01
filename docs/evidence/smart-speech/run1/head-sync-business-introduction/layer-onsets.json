@@ -1,0 +1,47 @@
+{
+  "video": "/tmp/claude-0/s/371114032132/scratchpad/run1/head-sync-business-introduction/head-sync.mp4",
+  "fps": 24,
+  "frames": 168,
+  "seconds": 7,
+  "layers": {
+    "band1": {
+      "region": [
+        0.019,
+        0.663,
+        0.459,
+        0.804
+      ],
+      "onsetFrame": 25,
+      "onsetSec": 1.042,
+      "steadyPixels": 722,
+      "settleFrame": 29,
+      "entranceFrames": 4,
+      "entranceMs": 167,
+      "curveAfterOnset": [
+        192,
+        333,
+        356,
+        512,
+        682,
+        718,
+        716,
+        713,
+        730,
+        713,
+        722,
+        722,
+        722,
+        722
+      ],
+      "firstFramePixels": 192
+    }
+  },
+  "autoRegions": {
+    "band1": [
+      0.019,
+      0.663,
+      0.459,
+      0.804
+    ]
+  }
+}

@@ -50,13 +50,13 @@ export function matchWords(scriptTokens: string[], heard: WordTiming[], start: n
   while (i < n && j < m) {
     if (a[i] && a[i] === b[j]) { hit[i] = heard[j]; matched++; i++; j++ } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++
   }
-  const words: WordTiming[] = scriptTokens.map((word, k) => ({ word, startSec: hit[k]?.startSec ?? NaN, endSec: hit[k]?.endSec ?? NaN }))
+  const words: WordTiming[] = scriptTokens.map((word, k) => ({ word, startSec: hit[k]?.startSec ?? NaN, endSec: hit[k]?.endSec ?? NaN, confidence: hit[k] ? 0.9 : 0.25 }))
   for (let k = 0; k < n; k++) {
     if (!Number.isNaN(words[k].startSec)) continue
     let r = k; while (r < n && Number.isNaN(words[r].startSec)) r++
     const from = k > 0 ? words[k - 1].endSec : start, to = r < n ? words[r].startSec : end
     const part = estimate(scriptTokens.slice(k, r), from, Math.max(from, to))
-    for (let q = k; q < r; q++) words[q] = part[q - k]
+    for (let q = k; q < r; q++) words[q] = { ...part[q - k], confidence: 0.25 }
     k = r - 1
   }
   return { words, matched }
@@ -94,7 +94,8 @@ export function captionCues(words: WordTiming[], opts: { maxWords?: number; maxC
   const maxWords = opts.maxWords ?? 7, maxChars = opts.maxChars ?? 42, gap = opts.gapSec ?? 0.7
   const cues: CaptionCue[] = []
   let cur: WordTiming[] = []
-  const flush = () => { if (cur.length) { cues.push({ text: cur.map((w) => w.word).join(' '), startSec: cur[0].startSec, endSec: cur.at(-1)!.endSec }); cur = [] } }
+  // Neighbouring words of a voice's own timing can overlap by a few milliseconds: a caption never runs into the next one.
+  const flush = () => { if (cur.length) { const startSec = cur[0].startSec, last = cues.at(-1); if (last && last.endSec > startSec) last.endSec = Math.max(last.startSec, startSec); cues.push({ text: cur.map((w) => w.word).join(' '), startSec, endSec: cur.at(-1)!.endSec }); cur = [] } }
   for (const w of words) {
     const prev = cur.at(-1)
     const chars = cur.reduce((a, x) => a + x.word.length + 1, 0) + w.word.length

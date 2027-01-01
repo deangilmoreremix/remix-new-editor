@@ -22,7 +22,7 @@ const SECONDS = process.env.SS_RENDER_SECONDS || '8';
 const TESS = { en: 'eng', es: 'spa', fr: 'fra', de: 'deu', it: 'ita', pt: 'por', nl: 'nld', sv: 'swe', da: 'dan', fi: 'fin', pl: 'pol', uk: 'ukr', ru: 'rus', ro: 'ron', hu: 'hun', bg: 'bul', cs: 'ces', sk: 'slk', hr: 'hrv', sl: 'slv', et: 'est', lv: 'lav', lt: 'lit', el: 'ell', ja: 'jpn', ko: 'kor', hi: 'hin', id: 'ind', vi: 'vie', ar: 'ara', tr: 'tur', zh: 'chi_sim', ca: 'cat', is: 'isl', no: 'nor', sr: 'srp', ne: 'nep' };
 test.setTimeout(40 * 60 * 1000);
 
-const norm = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[\p{P}\p{S}\s\p{M}]+/gu, '');
+const norm = (s) => String(s).toLowerCase().replace(/ı/g, 'i').normalize('NFKD').replace(/[\p{P}\p{S}\s\p{M}]+/gu, '');
 const lev = (a, b) => { let p = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; };
 const sim = (heard, ...refs) => Math.max(...refs.map((r) => { const x = norm(heard), y = norm(r); return !x.length && !y.length ? 1 : 1 - lev(x, y) / Math.max(x.length, y.length); }));
 /** Share of the expected letters (as a set) that the OCR found. Letters, not words: OCR of non-Latin scripts misreads words but still finds most letters. */
@@ -129,7 +129,7 @@ for (const rowName of ROWS) {
       const mids = cues.slice(0, 3).map((c) => (c.start + c.end) / 2);
       const files = mids.map((t, i) => { const f = path.join(dir, `frame-${i}.png`); run('ffmpeg', ['-y', '-v', 'error', '-ss', String(Math.max(0, t)), '-i', mp4, '-frames:v', '1', f]); return f; });
       let ocrText = {};
-      if (TESS[item.code] && fs.existsSync(path.join(LANGDIR, `${TESS[item.code]}.traineddata`))) { process.env.OCR_LANG = TESS[item.code]; ocrText = JSON.parse(run('node', ['scripts/speech-live/ocr-frames.mjs', LANGDIR, ...files])); }
+      if (TESS[item.code] && fs.existsSync(path.join(LANGDIR, `${TESS[item.code]}.traineddata`))) { process.env.OCR_LANG = TESS[item.code]; ocrText = Object.fromEntries(JSON.parse(run('node', ['scripts/speech-live/ocr-frames.mjs', LANGDIR, path.join(dir, 'ocr.json'), ...files])).map((r) => [r.file, r.text])); }
       const ocrAll = Object.values(ocrText).join(' ');
       const letters = recall(ocrAll, lines.join(' '));
       const row = {

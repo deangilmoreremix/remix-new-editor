@@ -121,3 +121,135 @@ export function localizeFormats(text, language) {
   });
   return { text: out, changes };
 }
+
+
+// ---- plain numbers in a translated line (TRN-029) ---------------------------------------------------------------------------------
+
+const separatorsOf = (language) => {
+  try {
+    const parts = new Intl.NumberFormat(localeFor(language)).formatToParts(12345.6);
+    return { group: parts.find((x) => x.type === 'group')?.value || '', decimal: parts.find((x) => x.type === 'decimal')?.value || '.' };
+  } catch { return { group: ',', decimal: '.' }; }
+};
+const norm = (c) => (c === '\u00a0' || c === '\u202f' ? ' ' : c);
+
+/**
+ * A number written the way `from` writes it ("12,500" and "3.5" in English), read exactly: the value and how many decimals it has.
+ * Null when the token is not a clean number in that convention (so "1,5,0" or "12.500" read as English decimals are never guessed).
+ */
+function readNumber(token, from) {
+  const { group, decimal } = separatorsOf(from);
+  const g = norm(group), d = decimal;
+  const t = [...token].map(norm).join('');
+  const re = new RegExp(`^(\\d{1,3}(?:${g ? g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '(?!)'}\\d{3})+|\\d+)(?:${d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\d+))?$`);
+  const m = t.match(re);
+  if (!m) return null;
+  const whole = m[1].split(g).join('');
+  return { value: Number(`${whole}${m[2] ? `.${m[2]}` : ''}`), decimals: m[2] ? m[2].length : 0 };
+}
+
+/**
+ * Rewrites the plain numbers of a translated line the way `to` writes them. A number is found in the SOURCE line in the source language's
+ * own convention, then the same characters are looked up in the translated line and replaced; so "12,500" and "3.5" in an English line
+ * become "12.500" and "3,5" in the Spanish one. Nothing is guessed: a number whose digits would change, or that the translation did not
+ * keep as written, stays as it is. Dates and amounts with a currency symbol are handled by `localizeFormats`.
+ * @returns {{ text: string, changes: Array<{ kind: 'number', from: string, to: string }> }}
+ */
+export function localizeNumbers(translated, source, from, to) {
+  const out = String(translated ?? '');
+  const changes = [];
+  if (langOf(from) === langOf(to)) return { text: out, changes };
+  const seen = new Set();
+  let text = out;
+  const re = /(?<![\d.,\u00a0\u202f-])\d[\d.,\u00a0\u202f]*\d(?!\d|[.,]\d)/g;
+  for (const m of String(source ?? '').matchAll(re)) {
+    const tok = m[0];
+    if (seen.has(tok) || !/[.,\u00a0\u202f]/.test(tok)) continue;
+    seen.add(tok);
+    const n = readNumber(tok, from);
+    if (!n) continue;
+    let f;
+    try { f = new Intl.NumberFormat(localeFor(to), { useGrouping: true, minimumFractionDigits: n.decimals, maximumFractionDigits: n.decimals }).format(n.value); } catch { continue; }
+    if (f === tok || localeDigits(f) !== localeDigits(tok)) continue;
+    const esc = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const find = new RegExp(`(?<![\\d.,])${esc}(?![\\d]|[.,]\\d)`, 'g');
+    if (!find.test(text)) continue;
+    text = text.replace(new RegExp(`(?<![\\d.,])${esc}(?![\\d]|[.,]\\d)`, 'g'), f);
+    changes.push({ kind: 'number', from: tok, to: f });
+  }
+  return { text, changes };
+}
+
+// ---- recipient values (VAR-018) ---------------------------------------------------------------------------------------------------
+
+/** How many digits each group of a phone number has, by language (the way it is read aloud or written). Digits are never changed. */
+const PHONE_GROUPS = {
+  en: { 10: [3, 3, 4], 7: [3, 4] }, fr: { 10: [2, 2, 2, 2, 2] }, es: { 9: [3, 3, 3] }, it: { 10: [3, 3, 4], 9: [3, 3, 3] }, pt: { 9: [3, 3, 3] },
+  de: { 10: [3, 3, 4], 11: [4, 3, 4] }, ja: { 10: [2, 4, 4], 11: [3, 4, 4] }, zh: { 11: [3, 4, 4] }, ru: { 10: [3, 3, 2, 2] }, ar: { 10: [3, 3, 4] }, hi: { 10: [5, 5] }, ko: { 11: [3, 4, 4] },
+};
+const groupDigits = (digits, sizes) => { const out = []; let at = 0; for (const n of sizes) { out.push(digits.slice(at, at + n)); at += n; } return out.join(' '); };
+
+/** A phone number with its digits grouped the way `language` groups them ("(555) 010-0199" -> "555 010 0199"; French pairs). Null when unsure. */
+export function formatPhoneFor(value, language) {
+  const raw = String(value).trim();
+  if (!/^\+?[\d\s().-]{7,20}$/.test(raw)) return null;
+  const plus = raw.startsWith('+');
+  const digits = raw.replace(/[^\d]/g, '');
+  if (digits.length < 7 || digits.length > 15) return null;
+  // a country code (+ or a leading 00) is spoken first, then the rest; only a plain national number is regrouped here
+  if (plus || digits.startsWith('00')) {
+    const cc = digits.length - 10 >= 1 && digits.length - 10 <= 3 && !digits.startsWith('00') ? digits.length - 10 : 0;
+    if (!cc) return null;
+    const rest = formatPhoneFor(digits.slice(cc), language);
+    return rest ? `+${digits.slice(0, cc)} ${rest}` : null;
+  }
+  const sizes = (PHONE_GROUPS[langOf(language)] || {})[digits.length] || PHONE_GROUPS.en[digits.length] || (digits.length === 9 ? [3, 3, 3] : null);
+  if (!sizes) return null;
+  const out = groupDigits(digits, sizes);
+  return out.replace(/\s/g, '') === digits ? out : null;
+}
+
+/** A plain number ("12,500", "1234.5", "1 234,5") in the language's own grouping and decimal mark. Null when the digits would change. */
+export function formatNumberFor(value, language) {
+  const raw = String(value).trim();
+  if (!/^-?\d{1,3}(?:[,. \u00a0]\d{3})+(?:[.,]\d+)?$|^-?\d+(?:[.,]\d+)?$/.test(raw)) return null;
+  // which mark is the decimal one: the last "," or "." that is followed by fewer than 3 digits, or the only one when it is not a grouping of 3
+  const last = Math.max(raw.lastIndexOf(','), raw.lastIndexOf('.'));
+  const tail = last >= 0 ? raw.slice(last + 1) : '';
+  const hasDecimal = last >= 0 && (tail.length !== 3 || (raw.match(/[.,]/g) || []).length === 1 && /^\d+[.,]\d{1,2}$/.test(raw));
+  const intPart = hasDecimal ? raw.slice(0, last) : raw;
+  const frac = hasDecimal ? tail : '';
+  const n = Number(`${intPart.replace(/[^\d-]/g, '')}${frac ? `.${frac}` : ''}`);
+  if (!Number.isFinite(n)) return null;
+  try {
+    const out = new Intl.NumberFormat(localeFor(language), { useGrouping: true, minimumFractionDigits: frac.length, maximumFractionDigits: frac.length }).format(n);
+    return localeDigits(out) === localeDigits(raw) ? out : null;
+  } catch { return null; }
+}
+
+/** A numeric date (month/day/year) when it can only be read one way; the day must be above 12 or the order is a guess and nothing is changed. */
+function numericDateToIso(v) {
+  const m = String(v).trim().match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/);
+  if (!m) return null;
+  const a = +m[1], b = +m[2];
+  const [mo, da] = a > 12 && b <= 12 ? [b, a] : b > 12 && a <= 12 ? [a, b] : [0, 0];
+  return mo ? `${m[3]}-${String(mo).padStart(2, '0')}-${String(da).padStart(2, '0')}` : null;
+}
+
+/**
+ * A recipient's value (a price, a date, a phone number, a plain number) written the way the video's language writes it. `kind` says what was recognised.
+ * Anything else (names, addresses, free text) is returned untouched, and a value is only changed when every digit is still there.
+ * @returns {{ value: string, kind: 'date'|'currency'|'number'|'phone'|null }}
+ */
+export function localizeVariableValue(value, language, key = '') {
+  const v = String(value ?? '').trim();
+  if (!v) return { value: String(value ?? ''), kind: null };
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : numericDateToIso(v);
+  if (iso) { const f = formatDateFor(iso, language); if (f) return { value: f, kind: 'date' }; }
+  const cur = v.match(/^([$€£¥])\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?$/);
+  if (cur) { const f = formatCurrencyFor(cur[1], `${cur[2]}${cur[3] || ''}`, language); if (f) return { value: f, kind: 'currency' }; }
+  const isPhoneKey = /phone|mobile|tel|whatsapp/i.test(key);
+  if (isPhoneKey || /^\+?[\d\s().-]{7,20}$/.test(v) && /[\s().-]/.test(v) && !/^\d{1,3}(?:[,.]\d{3})+/.test(v)) { const f = formatPhoneFor(v, language); if (f) return { value: f, kind: 'phone' }; }
+  if (!isPhoneKey) { const f = formatNumberFor(v, language); if (f && f !== v) return { value: f, kind: 'number' }; }
+  return { value: v, kind: null };
+}

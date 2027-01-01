@@ -1,0 +1,218 @@
+{
+  "startedAt": "2026-12-30T10:38:09.104Z",
+  "line": "Welcome to our clinic today. The Smile Plan costs forty nine dollars a month. Sarah says, I love this clinic. Our founder is Doctor Lee. Here comes the swoosh. Now the next scene. See the live demo. Look at the corner camera. Book your visit today.",
+  "errors": [],
+  "eng040": {
+    "askedFor": "each word timed by the voice itself",
+    "pickedProvider": "head",
+    "message": "Chose Timed (Timed speaks English; it measures word timing itself; needs a one-time 92 MB download; runs on WASM; this device reports 16 GB of memory).",
+    "noteWithoutTheNeed": "",
+    "pickedWithoutTheNeed": "piper"
+  },
+  "previewSeconds": 48.498,
+  "wavSeconds": 20.274875,
+  "eng037": {
+    "file": "head-timing.json",
+    "suggested": "smart-speech-timing-head.json",
+    "format": "smart-speech-timing/1",
+    "words": 46,
+    "sentences": 10,
+    "phonemes": 163,
+    "visemes": 163
+  },
+  "eng038": {
+    "segments": 10,
+    "played": {
+      "i": "2",
+      "start": 4.931,
+      "end": 5.717,
+      "text": "▶ 4.93–5.72 s a month."
+    },
+    "stoppedFlag": "5.904",
+    "audioTimeAtStop": 5.904,
+    "expectedEnd": 5.717,
+    "errorMs": 187
+  },
+  "eng029_030": {
+    "ok": true,
+    "problems": [],
+    "counts": {
+      "words": 46,
+      "phonemes": 163,
+      "visemes": 163
+    },
+    "ordered": true,
+    "overlaps": 0,
+    "maxGapSec": 0.62,
+    "wordsWithViseme": 46,
+    "firstVisemeVsWordStartMs": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      49,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      69,
+      0,
+      0,
+      0,
+      0,
+      0,
+      54,
+      0,
+      0,
+      0,
+      0,
+      108,
+      0,
+      0,
+      0,
+      63,
+      0,
+      0,
+      0,
+      76,
+      0,
+      0,
+      0,
+      69,
+      0,
+      -56,
+      0,
+      0,
+      75,
+      0,
+      0,
+      0
+    ]
+  },
+  "cuePlan": [
+    {
+      "kind": "testimonial",
+      "target": {
+        "v": "headline",
+        "t": "Text: headline (I love this clinic, says)"
+      },
+      "phrase": "I love"
+    },
+    {
+      "kind": "lowerThird",
+      "target": {
+        "v": "tagline",
+        "t": "Text: tagline (Doctor Lee, founder)"
+      },
+      "phrase": "Doctor Lee"
+    },
+    {
+      "kind": "motionGraphic",
+      "target": {
+        "v": "shape-rect-1",
+        "t": "Shape: Rectangle"
+      },
+      "phrase": "swoosh"
+    },
+    {
+      "kind": "transition",
+      "target": {
+        "v": "shape-ellipse-1",
+        "t": "Shape: Ellipse"
+      },
+      "phrase": "next scene"
+    },
+    {
+      "kind": "productDemo",
+      "target": {
+        "v": "videolayer-1",
+        "t": "Clip: demo.mp4"
+      },
+      "phrase": "live demo"
+    },
+    {
+      "kind": "pip",
+      "target": {
+        "v": "videolayer-2",
+        "t": "Clip: pip.mp4"
+      },
+      "phrase": "corner camera"
+    }
+  ],
+  "cueRowsBefore": [
+    {
+      "id": "cue-mya0hox9-0",
+      "time": "appears at 4.40 s (word starts 4.49 s, -86 ms)"
+    },
+    {
+      "id": "cue-mya0hpj3-1",
+      "time": "appears at 6.27 s (word starts 6.34 s, -71 ms)"
+    },
+    {
+      "id": "cue-mya0hq44-2",
+      "time": "appears at 7.70 s (word starts 7.79 s, -94 ms)"
+    },
+    {
+      "id": "cue-mya0hqp9-3",
+      "time": "appears at 8.73 s (word starts 8.82 s, -85 ms)"
+    },
+    {
+      "id": "cue-mya0hrbi-4",
+      "time": "appears at 9.90 s (word starts 9.99 s, -86 ms)"
+    },
+    {
+      "id": "cue-mya0hrxa-5",
+      "time": "appears at 11.27 s (word starts 11.35 s, -81 ms)"
+    }
+  ],
+  "cueRowsAfter": [
+    {
+      "id": "cue-mya0hox9-0",
+      "time": "appears at 4.40 s (word starts 4.49 s, -86 ms)",
+      "offset": "0"
+    },
+    {
+      "id": "cue-mya0hpj3-1",
+      "time": "appears at 6.27 s (word starts 6.34 s, -71 ms)",
+      "offset": "0"
+    },
+    {
+      "id": "cue-mya0hq44-2",
+      "time": "appears at 7.70 s (word starts 7.79 s, -94 ms)",
+      "offset": "0"
+    },
+    {
+      "id": "cue-mya0hqp9-3",
+      "time": "appears at 9.13 s (word starts 8.82 s, +315 ms)",
+      "offset": "400"
+    },
+    {
+      "id": "cue-mya0hrbi-4",
+      "time": "appears at 9.90 s (word starts 9.99 s, -86 ms)",
+      "offset": "0"
+    },
+    {
+      "id": "cue-mya0hrxa-5",
+      "time": "appears at 11.27 s (word starts 11.35 s, -81 ms)",
+      "offset": "0"
+    }
+  ],
+  "previewOnsets": {
+    "totalFrames": 576,
+    "demoClipGreenFrame": 238,
+    "pipClipMagentaFrame": 270
+  },
+  "captionsFile": "head-captions.json",
+  "variant": "b",
+  "render": {
+    "warning": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! No paid AI used. This session contacted MuAPI (1 request). That is expected only if you chose a paid voice or AI generation. Use the free local voice, timing and translation to avoid charges. I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY",
+    "renderSeconds": 54.502,
+    "file": "head-cues-b.mp4"
+  },
+  "networkPaid": []
+}

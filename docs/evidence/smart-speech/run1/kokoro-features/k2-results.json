@@ -1,0 +1,51 @@
+{
+  "at": "2026-12-31T05:37:41.823Z",
+  "app": "http://127.0.0.1:3621",
+  "runMode": "performance",
+  "storedBefore": [
+    {
+      "id": "transformers-cache|studioludens/birefnet-lite-512",
+      "label": "studioludens/birefnet-lite-512",
+      "bytes": 191877724
+    },
+    {
+      "id": "transformers-cache|onnx-community/Kokoro-82M-v1.0-ONNX",
+      "label": "Kokoro voice (English)",
+      "bytes": 92364770
+    },
+    {
+      "id": "transformers-cache|other",
+      "label": "other",
+      "bytes": 21875628
+    }
+  ],
+  "storedAfterDelete": [
+    {
+      "id": "transformers-cache|studioludens/birefnet-lite-512",
+      "label": "studioludens/birefnet-lite-512",
+      "bytes": 191877724
+    },
+    {
+      "id": "transformers-cache|other",
+      "label": "other",
+      "bytes": 21875628
+    }
+  ],
+  "kokoroBytes": 92364770,
+  "totalBefore": 306118122,
+  "totalAfter": 213753352,
+  "modelRequestsFirstDownload": 3,
+  "modelRequestsAfterDelete": 2,
+  "askedBefore": [
+    "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+  ],
+  "askedAgainCount": 0,
+  "consentRememberedAfterDelete": true,
+  "whisper": {
+    "lang": "after-delete__en",
+    "similarity": 1,
+    "expected": "Hello, welcome to Acme Dental. Your visit is confirmed.",
+    "heard": "Hello, welcome to Acme Dental. Your visit is confirmed.",
+    "id": "after-delete"
+  }
+}

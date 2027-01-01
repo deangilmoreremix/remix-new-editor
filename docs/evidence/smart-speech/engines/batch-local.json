@@ -1,0 +1,92 @@
+{
+  "engine": "local",
+  "engineLabel": "Local voice (free, in your browser)",
+  "voice": "af_heart",
+  "summary": "Finished · 2 of 2 done",
+  "batchSec": 30.581,
+  "items": [
+    {
+      "recipientId": "row-2",
+      "provider": "local",
+      "voice": "af_heart",
+      "language": "en",
+      "speed": 1,
+      "spokenText": "Hi Sarah, this video is for Maple Dental.",
+      "modelRevision": "kokoro-82m-q8@package",
+      "speechKey": "994c340e22af5fa3",
+      "speechCacheHit": false,
+      "speechSec": 3.39,
+      "qaOk": true
+    },
+    {
+      "recipientId": "row-3",
+      "provider": "local",
+      "voice": "af_heart",
+      "language": "en",
+      "speed": 1,
+      "spokenText": "Hi Marcus, this video is for Iron Anchor Roofing.",
+      "modelRevision": "kokoro-82m-q8@package",
+      "speechKey": "86abc059e876d96b",
+      "speechCacheHit": false,
+      "speechSec": 3.79,
+      "qaOk": true
+    }
+  ],
+  "probes": [
+    {
+      "file": "v1.mp4",
+      "video": "h264",
+      "audio": "aac",
+      "duration": 5.013333,
+      "size": "360x360",
+      "meanDb": -25.5
+    },
+    {
+      "file": "v2.mp4",
+      "video": "h264",
+      "audio": "aac",
+      "duration": 5.013333,
+      "size": "360x360",
+      "meanDb": -24.5
+    }
+  ],
+  "whisper": [
+    {
+      "id": "r1",
+      "heard": "Hi Sarah, this video is from Maple Dental.",
+      "similarity": 0.94
+    },
+    {
+      "id": "r2",
+      "heard": "Hi Marcus, this video is for Iron Anchor Roofing.",
+      "similarity": 1
+    }
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3431",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "wise-yeti-37.clerk.accounts.dev",
+    "www.remotion.pro"
+  ],
+  "paid": [],
+  "config": {
+    "provider": "local",
+    "voice": "af_heart",
+    "language": "en",
+    "speed": 1,
+    "script": "Hi {{firstName}}, this video is for {{businessName}}.",
+    "visual": {
+      "businessName": "{{businessName}}",
+      "offer": "{{offer}}",
+      "cta": "{{callToAction}}"
+    },
+    "startSec": 0.3
+  }
+}

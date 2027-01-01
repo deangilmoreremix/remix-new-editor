@@ -1,0 +1,109 @@
+{
+  "line": "Hi Sarah, welcome to Acme Dental. Teeth whitening for $50. Call us today.",
+  "status": "Added to the audio mix as a voiceover. Needs review: \"50 dollars\" was not found in the timed words, so it could not be confirmed. This line needs your review (see above). Captions were created from the spoken words. 1 on-screen item now appear when spoken: logo at 1.58 s. | Timing: transcribed (heard by Whisper), verified.",
+  "shown": {
+    "captions": [
+      "Hi Sarah welcome to Acme Dental 0.24 s-2.72 s",
+      "Teeth whitening for 50 2.72 s-4.54 s",
+      "Call us today 4.68 s-5.44 s"
+    ],
+    "cues": [
+      "logo appears at 1.58 s (the words “Acme Dental” are spoken, transcribed timing)"
+    ],
+    "phrases": [
+      "“Acme Dental” is spoken at 1.68 s in video, sentence 1"
+    ],
+    "warnings": "guessed-words",
+    "nCaptions": 3,
+    "nCues": 1,
+    "summary": "transcribed, confidence 0.82"
+  },
+  "planAdd": {
+    "where": "add",
+    "startSec": 0,
+    "captions": [
+      {
+        "start": 0.24,
+        "end": 2.72,
+        "text": "Hi Sarah welcome to Acme Dental"
+      },
+      {
+        "start": 2.72,
+        "end": 4.54,
+        "text": "Teeth whitening for 50"
+      },
+      {
+        "start": 4.68,
+        "end": 5.44,
+        "text": "Call us today"
+      }
+    ],
+    "cues": [
+      {
+        "trigger": "logo",
+        "layerId": "logo",
+        "phrase": "Acme Dental",
+        "startSec": 1.5833333333333333,
+        "endSec": 8,
+        "source": "transcribed"
+      }
+    ],
+    "warnings": [
+      "guessed-words",
+      "cue-off"
+    ],
+    "words": 13
+  },
+  "previewEqualsAdd": true,
+  "export": {
+    "codec": "vp9",
+    "audio": "opus",
+    "duration": 8.02
+  },
+  "exportAudio": {
+    "firstSound": 0,
+    "planFirstWord": 0.24,
+    "lastSound": 5.47506,
+    "planLastWord": 5.44
+  },
+  "picture": {
+    "peak": 0.04087936046511628,
+    "framesAgree": 117,
+    "framesCompared": 117,
+    "agreeShare": 1,
+    "disagreeAtSec": [],
+    "edges": [
+      {
+        "t": 0.333,
+        "kind": "appears",
+        "nearestPlanBoundary": 0.093
+      },
+      {
+        "t": 2.75,
+        "kind": "disappears",
+        "nearestPlanBoundary": 0.03
+      },
+      {
+        "t": 2.833,
+        "kind": "appears",
+        "nearestPlanBoundary": 0.113
+      },
+      {
+        "t": 4.542,
+        "kind": "disappears",
+        "nearestPlanBoundary": 0.002
+      },
+      {
+        "t": 4.792,
+        "kind": "appears",
+        "nearestPlanBoundary": 0.112
+      },
+      {
+        "t": 5.458,
+        "kind": "disappears",
+        "nearestPlanBoundary": 0.018
+      }
+    ]
+  },
+  "cueNote": "the studio sample has no logo picture (the pre-render check says logo and serviceImage have no picture), so the logo cue at 1.5833333333333333 s has nothing visible to read back; captions are the visible output of the plan"
+}

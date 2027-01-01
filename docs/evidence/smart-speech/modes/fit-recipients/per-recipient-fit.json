@@ -1,0 +1,122 @@
+{
+  "source": "docs/evidence/smart-speech/batch-video/A-10-recipients/manifest.json",
+  "verdict": {
+    "recipients": 10,
+    "allHoldTheirLine": true,
+    "allTrackPlan": true,
+    "distinctLengths": 10,
+    "spreadSec": 1.26
+  },
+  "rows": [
+    {
+      "recipientId": "r001",
+      "spokenChars": 102,
+      "speechSec": 5.93,
+      "needSec": 6.23,
+      "plannedSec": 6.23,
+      "exportedSec": 6.25,
+      "slackSec": 0.02,
+      "holdsLine": true,
+      "tracksPlan": true
+    },
+    {
+      "recipientId": "r002",
+      "spokenChars": 89,
+      "speechSec": 5.14,
+      "needSec": 5.44,
+      "plannedSec": 5.47,
+      "exportedSec": 5.48,
+      "slackSec": 0.04,
+      "holdsLine": true,
+      "tracksPlan": true
+    },
+    {
+      "recipientId": "r003",
+      "spokenChars": 93,
+      "speechSec": 5.74,
+      "needSec": 6.04,
+      "plannedSec": 6.07,
+      "exportedSec": 6.08,
+      "slackSec": 0.04,
+      "holdsLine": true,
+      "tracksPlan": true
+    },
+    {
+      "recipientId": "r004",
+      "spokenChars": 105,
+      "speechSec": 6.19,
+      "needSec": 6.49,
+      "plannedSec": 6.5,
+      "exportedSec": 6.51,
+      "slackSec": 0.02,
+      "holdsLine": true,
+      "tracksPlan": true
+    },
+    {
+      "recipientId": "r005",
+      "spokenChars": 110,
+      "speechSec": 6.25,
+      "needSec": 6.55,
+      "plannedSec": 6.57,
+      "exportedSec": 6.57,
+      "slackSec": 0.02,
+      "holdsLine": true,
+      "tracksPlan": true
+    },
+    {
+      "recipientId": "r006",
+      "spokenChars": 106,
+      "speechSec": 6.42,
+      "needSec": 6.72,
+      "plannedSec": 6.73,
+      "exportedSec": 6.74,
+      "slackSec": 0.02,
+      "holdsLine": true,
+      "tracksPlan": true
+    },
+    {
+      "recipientId": "r007",
+      "spokenChars": 102,
+      "speechSec": 6.37,
+      "needSec": 6.67,
+      "plannedSec": 6.7,
+      "exportedSec": 6.72,
+      "slackSec": 0.05,
+      "holdsLine": true,
+      "tracksPlan": true
+    },
+    {
+      "recipientId": "r008",
+      "spokenChars": 97,
+      "speechSec": 5.69,
+      "needSec": 5.99,
+      "plannedSec": 6,
+      "exportedSec": 6.02,
+      "slackSec": 0.03,
+      "holdsLine": true,
+      "tracksPlan": true
+    },
+    {
+      "recipientId": "r009",
+      "spokenChars": 90,
+      "speechSec": 5.5,
+      "needSec": 5.8,
+      "plannedSec": 5.83,
+      "exportedSec": 5.85,
+      "slackSec": 0.05,
+      "holdsLine": true,
+      "tracksPlan": true
+    },
+    {
+      "recipientId": "r010",
+      "spokenChars": 104,
+      "speechSec": 5.84,
+      "needSec": 6.14,
+      "plannedSec": 6.17,
+      "exportedSec": 6.19,
+      "slackSec": 0.05,
+      "holdsLine": true,
+      "tracksPlan": true
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 1,
+      "expected": "Welcome to Maple Dental. Come and see us soon.",
+      "heard": "Welcome to Maple Dental. Come and see us soon."
+    }
+  ]
+}

@@ -64,6 +64,14 @@ export function speechCaptionCues(info: SpeechTrackInfo, trackStartSec: number, 
     if (ends.has(i + 1) || /[.!?。！？]$/.test(w.word) || cur.length >= 7 || (next && next.startSec - w.endSec > 0.6)) flush()
   })
   flush()
+  // The voice's words overlap by a few ms; a caption must not still be showing when the next one starts (the pre-render check rejects it).
+  for (let k = 0; k + 1 < cues.length; k++) {
+    const limit = cues[k + 1].start
+    if (cues[k].end > limit && limit > cues[k].start) {
+      cues[k].end = limit
+      cues[k].words = cues[k].words?.map((w) => ({ ...w, end: Math.min(w.end, limit) }))
+    }
+  }
   return cues
 }
 

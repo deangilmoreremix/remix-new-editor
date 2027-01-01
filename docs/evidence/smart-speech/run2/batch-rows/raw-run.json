@@ -1,0 +1,284 @@
+{
+  "clients": [
+    {
+      "id": "run2-a",
+      "name": "Al Short",
+      "businessName": "Oak Dental"
+    },
+    {
+      "id": "run2-b",
+      "name": "Bartholomew Winterbourne",
+      "businessName": "Wellington Heating and Plumbing"
+    },
+    {
+      "id": "run2-c",
+      "name": "Dana Cruz",
+      "businessName": "Maple Bakery"
+    }
+  ],
+  "picked": [
+    "run2-a",
+    "run2-b"
+  ],
+  "ducking": {
+    "on": true,
+    "depthPct": "70"
+  },
+  "listed": "SELECT ALL SELECT NONE Oak Dental Wellington Heating and Plumbing Maple Bakery",
+  "summaryPre": "2 recipients · 2 ready",
+  "summary": "Finished · 2 of 2 done",
+  "batchSec": 40.198,
+  "jobs": [
+    {
+      "status": "done",
+      "text": "Oak Dental Done 14.02s · 0.69 MB · avc/aac Quality check: no failure · 17 passed · 1 not checked DOWNLOAD MP4"
+    },
+    {
+      "status": "done",
+      "text": "Wellington Heating and Plumbing Done 14.02s · 0.79 MB · avc/aac Quality check: no failure · 17 passed · 1 not checked DOWNLOAD MP4"
+    }
+  ],
+  "plans": [
+    {
+      "id": "audio_mycpate2_y7wqp",
+      "startSec": 0.3,
+      "source": "transcribed",
+      "verified": true,
+      "words": [
+        {
+          "w": "Hi",
+          "s": 0.5800000000000001,
+          "e": 0.7
+        },
+        {
+          "w": "Al",
+          "s": 0.8799999999999999,
+          "e": 1.04
+        },
+        {
+          "w": "welcome",
+          "s": 1.32,
+          "e": 1.62
+        },
+        {
+          "w": "to",
+          "s": 1.62,
+          "e": 1.76
+        },
+        {
+          "w": "Oak",
+          "s": 1.76,
+          "e": 1.9000000000000001
+        },
+        {
+          "w": "Dental",
+          "s": 1.9000000000000001,
+          "e": 2.38
+        },
+        {
+          "w": "We",
+          "s": 2.5599999999999996,
+          "e": 2.6999999999999997
+        },
+        {
+          "w": "have",
+          "s": 2.6999999999999997,
+          "e": 2.78
+        },
+        {
+          "w": "a",
+          "s": 2.78,
+          "e": 2.96
+        },
+        {
+          "w": "free",
+          "s": 2.96,
+          "e": 3.2199999999999998
+        },
+        {
+          "w": "checkup",
+          "s": 3.2199999999999998,
+          "e": 3.6999999999999997
+        },
+        {
+          "w": "Call",
+          "s": 3.96,
+          "e": 4.26
+        },
+        {
+          "w": "today",
+          "s": 4.26,
+          "e": 4.46
+        }
+      ],
+      "cues": [
+        {
+          "trigger": "headline",
+          "layerId": "headline",
+          "phrase": "Welcome",
+          "startSec": 1.25,
+          "endSec": 1.25,
+          "source": "transcribed"
+        },
+        {
+          "trigger": "offer",
+          "layerId": "offer",
+          "phrase": "a free checkup",
+          "startSec": 2.7083333333333335,
+          "endSec": 2.7083333333333335,
+          "source": "transcribed"
+        },
+        {
+          "trigger": "cta",
+          "layerId": "cta",
+          "phrase": "Call today",
+          "startSec": 3.875,
+          "endSec": 3.875,
+          "source": "transcribed"
+        }
+      ]
+    },
+    {
+      "id": "audio_mycpb7y0_9mnnm",
+      "startSec": 0.3,
+      "source": "transcribed",
+      "verified": true,
+      "words": [
+        {
+          "w": "Hi",
+          "s": 0.5,
+          "e": 0.6799999999999999
+        },
+        {
+          "w": "Bartholomew",
+          "s": 0.6799999999999999,
+          "e": 1.48
+        },
+        {
+          "w": "welcome",
+          "s": 1.86,
+          "e": 2.14
+        },
+        {
+          "w": "to",
+          "s": 2.14,
+          "e": 2.36
+        },
+        {
+          "w": "Wellington",
+          "s": 2.36,
+          "e": 2.6999999999999997
+        },
+        {
+          "w": "Heating",
+          "s": 2.6999999999999997,
+          "e": 3.04
+        },
+        {
+          "w": "and",
+          "s": 3.04,
+          "e": 3.2199999999999998
+        },
+        {
+          "w": "Plumbing",
+          "s": 3.2199999999999998,
+          "e": 3.76
+        },
+        {
+          "w": "We",
+          "s": 3.88,
+          "e": 4.0200000000000005
+        },
+        {
+          "w": "have",
+          "s": 4.0200000000000005,
+          "e": 4.14
+        },
+        {
+          "w": "a",
+          "s": 4.14,
+          "e": 4.359999999999999
+        },
+        {
+          "w": "boiler",
+          "s": 4.359999999999999,
+          "e": 4.76
+        },
+        {
+          "w": "service",
+          "s": 4.76,
+          "e": 5.02
+        },
+        {
+          "w": "discount",
+          "s": 5.02,
+          "e": 5.5
+        },
+        {
+          "w": "this",
+          "s": 5.5,
+          "e": 5.78
+        },
+        {
+          "w": "winter",
+          "s": 5.78,
+          "e": 6.1
+        },
+        {
+          "w": "Book",
+          "s": 6.3999999999999995,
+          "e": 6.8
+        },
+        {
+          "w": "online",
+          "s": 6.8,
+          "e": 7.24
+        },
+        {
+          "w": "now",
+          "s": 7.24,
+          "e": 7.3
+        }
+      ],
+      "cues": [
+        {
+          "trigger": "headline",
+          "layerId": "headline",
+          "phrase": "Welcome",
+          "startSec": 1.7916666666666667,
+          "endSec": 1.7916666666666667,
+          "source": "transcribed"
+        },
+        {
+          "trigger": "offer",
+          "layerId": "offer",
+          "phrase": "a boiler service",
+          "startSec": 4.041666666666667,
+          "endSec": 4.041666666666667,
+          "source": "transcribed"
+        },
+        {
+          "trigger": "cta",
+          "layerId": "cta",
+          "phrase": "Book online now",
+          "startSec": 6.333333333333333,
+          "endSec": 6.333333333333333,
+          "source": "transcribed"
+        }
+      ]
+    }
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3661",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "placeholder.supabase.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ],
+  "paid": []
+}

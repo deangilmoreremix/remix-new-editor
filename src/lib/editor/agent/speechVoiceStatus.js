@@ -4,24 +4,24 @@
  * `verified`: voices that passed (key -> { similarity, language }).
  */
 export const VOICE_STATUS = {
-  "generatedAt": "2026-12-16T18:35:56.105Z",
+  "generatedAt": "2026-12-31T17:55:39.763Z",
   "disabled": {
-    "piper:el_GR-rapunzelina-low": "Whisper heard something else (agreement 0.58, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)",
-    "piper:zh_CN-huayan-x_low": "Whisper heard something else (agreement 0.64, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)",
-    "piper:es_ES-mls_9972-low": "Whisper heard something else (agreement 0.08, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)",
-    "piper:ne_NP-google-x_low": "Whisper heard something else (agreement 0.67, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)",
-    "piper:nl_NL-mls_7432-low": "Whisper heard something else (agreement 0.58, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)",
-    "local:zf_xiaoni": "Whisper heard something else (agreement 0.4, needs 0.7) (voice-matrix run 2026-12-16)",
-    "sherpa:kokoro-multi/jf_alpha": "Whisper heard something else (agreement 0.31, needs 0.7) (voice-matrix run 2026-12-16)",
-    "sherpa:kokoro-multi/jf_gongitsune": "Whisper heard something else (agreement 0.22, needs 0.7) (voice-matrix run 2026-12-16)",
-    "sherpa:kokoro-multi/jf_nezumi": "Whisper heard something else (agreement 0.4, needs 0.7) (voice-matrix run 2026-12-16)",
-    "sherpa:kokoro-multi/jf_tebukuro": "Whisper heard something else (agreement 0.31, needs 0.7) (voice-matrix run 2026-12-16)",
-    "sherpa:kokoro-multi/jm_kumo": "Whisper heard something else (agreement 0.27, needs 0.7) (voice-matrix run 2026-12-16)",
-    "sherpa:kokoro-multi/zf_xiaoni": "Whisper heard something else (agreement 0.14, needs 0.7) (voice-matrix run 2026-12-16)",
-    "sherpa:kokoro-multi/zf_xiaoyi": "Whisper heard something else (agreement 0.59, needs 0.7) (voice-matrix run 2026-12-16)",
-    "sherpa:kokoro-multi/zm_yunjian": "Whisper heard something else (agreement 0.58, needs 0.7) (voice-matrix run 2026-12-16)",
-    "sherpa:kokoro-multi/zm_yunyang": "Whisper heard something else (agreement 0.69, needs 0.7) (voice-matrix run 2026-12-16)",
-    "sherpa:piper-lv/lv_LV-aivars-medium": "Whisper heard something else (agreement 0.68, needs 0.7) (voice-matrix run 2026-12-16)"
+    "piper:el_GR-rapunzelina-low": "Whisper heard something else (agreement 0.58, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-31)",
+    "piper:zh_CN-huayan-x_low": "Whisper heard something else (agreement 0.64, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-31)",
+    "piper:es_ES-mls_9972-low": "Whisper heard something else (agreement 0.08, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-31)",
+    "piper:ne_NP-google-x_low": "Whisper heard something else (agreement 0.67, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-31)",
+    "piper:nl_NL-mls_7432-low": "Whisper heard something else (agreement 0.58, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-31)",
+    "local:zf_xiaoni": "Whisper heard something else (agreement 0.4, needs 0.7) (voice-matrix run 2026-12-31)",
+    "sherpa:kokoro-multi/jf_alpha": "Whisper heard something else (agreement 0.31, needs 0.7) (voice-matrix run 2026-12-31)",
+    "sherpa:kokoro-multi/jf_gongitsune": "Whisper heard something else (agreement 0.22, needs 0.7) (voice-matrix run 2026-12-31)",
+    "sherpa:kokoro-multi/jf_nezumi": "Whisper heard something else (agreement 0.4, needs 0.7) (voice-matrix run 2026-12-31)",
+    "sherpa:kokoro-multi/jf_tebukuro": "Whisper heard something else (agreement 0.31, needs 0.7) (voice-matrix run 2026-12-31)",
+    "sherpa:kokoro-multi/jm_kumo": "Whisper heard something else (agreement 0.27, needs 0.7) (voice-matrix run 2026-12-31)",
+    "sherpa:kokoro-multi/zf_xiaoni": "Whisper heard something else (agreement 0.14, needs 0.7) (voice-matrix run 2026-12-31)",
+    "sherpa:kokoro-multi/zf_xiaoyi": "Whisper heard something else (agreement 0.59, needs 0.7) (voice-matrix run 2026-12-31)",
+    "sherpa:kokoro-multi/zm_yunjian": "Whisper heard something else (agreement 0.58, needs 0.7) (voice-matrix run 2026-12-31)",
+    "sherpa:kokoro-multi/zm_yunyang": "Whisper heard something else (agreement 0.69, needs 0.7) (voice-matrix run 2026-12-31)",
+    "sherpa:piper-lv/lv_LV-aivars-medium": "Whisper heard something else (agreement 0.68, needs 0.7) (voice-matrix run 2026-12-31)"
   },
   "verified": {
     "local:af_heart": {
@@ -221,7 +221,7 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "multi:F2": {
-      "similarity": 0.96,
+      "similarity": 1,
       "language": "en"
     },
     "multi:F3": {
@@ -245,7 +245,7 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "multi:M3": {
-      "similarity": 0.96,
+      "similarity": 1,
       "language": "en"
     },
     "multi:M4": {
@@ -313,7 +313,7 @@ export const VOICE_STATUS = {
       "language": "hu"
     },
     "piper:is_IS-bui-medium": {
-      "similarity": 0.78,
+      "similarity": 0.86,
       "language": "is"
     },
     "piper:it_IT-paola-medium": {
@@ -329,7 +329,7 @@ export const VOICE_STATUS = {
       "language": "kk"
     },
     "piper:lb_LU-marylux-medium": {
-      "similarity": 0.72,
+      "similarity": 0.7,
       "language": "lb"
     },
     "piper:ne_NP-google-medium": {
@@ -689,7 +689,7 @@ export const VOICE_STATUS = {
       "language": "nl"
     },
     "piper:nl_NL-mls_5809-low": {
-      "similarity": 0.84,
+      "similarity": 0.81,
       "language": "nl"
     },
     "piper:pl_PL-gosia-medium": {
@@ -785,11 +785,11 @@ export const VOICE_STATUS = {
       "language": "es"
     },
     "local:em_alex": {
-      "similarity": 0.98,
+      "similarity": 0.92,
       "language": "es"
     },
     "local:em_santa": {
-      "similarity": 0.92,
+      "similarity": 0.98,
       "language": "es"
     },
     "local:ff_siwis": {
@@ -809,7 +809,7 @@ export const VOICE_STATUS = {
       "language": "hi"
     },
     "local:hm_psi": {
-      "similarity": 0.81,
+      "similarity": 0.78,
       "language": "hi"
     },
     "local:if_sara": {
@@ -917,7 +917,7 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "sherpa:kokoro-multi/bf_emma": {
-      "similarity": 0.96,
+      "similarity": 1,
       "language": "en"
     },
     "sherpa:kokoro-multi/bf_isabella": {
@@ -945,19 +945,19 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "sherpa:kokoro-multi/ef_dora": {
-      "similarity": 0.98,
+      "similarity": 0.88,
       "language": "es"
     },
     "sherpa:kokoro-multi/em_alex": {
-      "similarity": 0.98,
+      "similarity": 0.92,
       "language": "es"
     },
     "sherpa:kokoro-multi/ff_siwis": {
-      "similarity": 0.9,
+      "similarity": 0.88,
       "language": "fr"
     },
     "sherpa:kokoro-multi/hf_alpha": {
-      "similarity": 0.83,
+      "similarity": 0.81,
       "language": "hi"
     },
     "sherpa:kokoro-multi/hf_beta": {
@@ -993,19 +993,19 @@ export const VOICE_STATUS = {
       "language": "pt"
     },
     "sherpa:kokoro-multi/zf_xiaobei": {
-      "similarity": 0.9,
+      "similarity": 0.97,
       "language": "zh"
     },
     "sherpa:kokoro-multi/zf_xiaoxiao": {
-      "similarity": 0.93,
+      "similarity": 0.97,
       "language": "zh"
     },
     "sherpa:kokoro-multi/zm_yunxi": {
-      "similarity": 0.93,
+      "similarity": 0.97,
       "language": "zh"
     },
     "sherpa:kokoro-multi/zm_yunxia": {
-      "similarity": 0.9,
+      "similarity": 0.76,
       "language": "zh"
     },
     "sherpa:kokoro-multi/em_santa": {

@@ -1,0 +1,47 @@
+app	PASS	195s
+[ss] requestfailed https://www.remotion.pro/api/track/register-usage-point net::ERR_TUNNEL_CONNECTION_FAILED
+  1 passed (3.2m)
+timeline-editor-simple	FAIL	214s
+[simple] requestfailed "https://placeholder.supabase.co/storage/v1/object/uploads/smartvideo/anonymous/1798760966672_yprbo781.mp4 net::ERR_TUNNEL_CONNECTION_FAILED"
+  1 failed
+w3-batch	PASS	129s
+[W1] per-recipient QA ["Quality check: no failure · 16 passed · 1 to listen to · 1 not checked","Quality check: no failure · 16 passed · 1 to listen to · 1 not checked","Quality check: no failure · 16 passed · 1 to listen to · 1 not checked"]
+  1 passed (2.1m)
+w3-fit-timeline	PASS	256s
+[fit] requestfailed https://placeholder.supabase.co/storage/v1/object/uploads/smartvideo/anonymous/1798761464928_njbqd24l.mp4 net::ERR_TUNNEL_CONNECTION_FAILED
+  1 passed (4.3m)
+timeline-editor-simple	FAIL	66s
+    Error: Smart Speech reported: Piper download failed (429) for en_GB-alan-low.onnx.json
+  1 failed
+w3-dub-preview	FAIL	25s
+[DUBAB] requestfailed https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED
+  1 failed
+w3-qa-checks	PASS	140s
+[QA] requestfailed https://placeholder.supabase.co/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd2eq/62f174e259bae44aafb20c4606d7 net::ERR_TUNNEL_CONNECTION_FAILED
+  1 passed (2.3m)
+timeline-editor-simple	FAIL	214s
+[simple] console.error "[popcorn] init failed TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:3661/node_modules/.vite/deps/popcorn-js_wrappers_null_popcorn__HTMLNullVideoElement.js?v=1d57643b"
+  1 failed
+w3-dub-preview	PASS	450s
+[DUBAB] requestfailed https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED
+  1 passed (7.5m)
+extra-C-qa	PASS	174s
+[C2] requestfailed https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED
+  2 passed (2.9m)
+extra-P-provider-card	PASS	337s
+[P] requestfailed https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED
+  1 passed (5.6m)
+extra-fixa-aln	PASS	1981s
+[aln26-unlocked] requestfailed https://placeholder.supabase.co/storage/v1/object/uploads/smartvideo/anonymous/1798783430192_sa6rro3k.mp4 net::ERR_TUNNEL_CONNECTION_FAILED
+  3 passed (33.0m)
+timeline-editor-simple	FAIL	1028s
+[simple] requestfailed "blob:http://127.0.0.1:3661/43737c51-6dd2-4f3c-8057-27f5b19a5f57 net::ERR_FILE_NOT_FOUND"
+  1 failed
+extra-run2-batch-rows	PASS	180s
+  1 passed (3.0m)
+extra-Z-sec-batch-clear	PASS	49s
+[sec-batch] requestfailed https://placeholder.supabase.co/rest/v1/instructions?select=*&studio_id=eq.image net::ERR_TUNNEL_CONNECTION_FAILED
+  1 passed (48.3s)
+ALLDONE
+
+# Reruns after this summary (same code, one spec at a time): w3-dub-preview PASS (450 s), timeline-editor-simple PASS (1.7 min, see timeline-simple-final.txt). The FAIL row above for simple is the earlier run, before the encoders were pre-bundled.

@@ -9,11 +9,12 @@ import type { PreviewLayer } from '../../preview/types'
 import { findUnresolvedTokens } from '../../intelligence/textIntel'
 import { detectScript, isRtl, languageName } from '../../captions/scripts'
 import { checkTranslation, pairNote } from '../translation/quality'
-import { planVisualSync } from '../speech/applySpeech'
+import { buildTrackTimingPlan } from '../speech/trackTimingPlan'
 import { refreshScript } from '../speech/refreshScript'
 import { runSpeechQa, type QaAction, type QaCheck } from './speechQa'
 import type { PaidReport } from './paidHosts'
 import { heardChecks, expectedInScript, type ExpectedSpoken } from './transcriptDiff'
+import { mappingProblems } from './batchQa'
 
 /** What reading a file from this page told us. 'unknown' = the browser would not let this page look (another site, no permission). */
 export interface AssetProbe { state: 'ok' | 'missing' | 'unknown'; seconds?: number; rms?: number; peak?: number; clippedFraction?: number }
@@ -109,6 +110,26 @@ export function runProjectQa(i: ProjectQaInput): QaCheck[] {
     const has = (v: string) => resolved.some((t) => norm(t).includes(norm(v)))
     if (wantBiz) add(has(wantBiz) ? { id: 'recipientBusiness', label: 'Business name appears', status: 'pass', detail: `"${wantBiz}" is in the video text or speech.` } : { id: 'recipientBusiness', label: 'Business name appears', status: 'warn', detail: `"${wantBiz}" is not in any overlay, script or caption.`, fix: 'Add it to a text layer or the spoken line.', action: act({ kind: 'open', op: 'openOverlay', label: 'Open overlay text' }) })
     if (wantName) add(has(wantName) ? { id: 'recipientName', label: 'Recipient name appears', status: 'pass', detail: `"${wantName}" is in the video text or speech.` } : { id: 'recipientName', label: 'Recipient name appears', status: 'review', detail: `"${wantName}" is not in any overlay, script or caption. That is fine only if this video does not greet by name.`, action: act({ kind: 'open', op: 'openOverlay', label: 'Open overlay text' }) })
+  }
+
+  // ── 2b. the details this video is meant to carry are really in it, and the name and business fields hold a name and a business ──────────
+  // The client form's own values are not counted as "in the video": only what an overlay, the script or a caption actually shows or says.
+  if (wantName || wantBiz) {
+    const mp = mappingProblems(wantName, wantBiz)
+    add(mp.length
+      ? { id: 'recipientMapping', label: 'Recipient details matched correctly', status: 'warn', detail: mp.join(' '), fix: 'Check which value is in the name field and which is in the business field.', action: act({ kind: 'open', op: 'openOverlay', label: 'Open overlay text' }) }
+      : { id: 'recipientMapping', label: 'Recipient details matched correctly', status: 'pass', detail: 'The name and business values read as a name and a business.' })
+  }
+  {
+    const shown = places.filter((p) => !p.where.startsWith('"form.')).map((p) => norm(p.text))
+    const wants: Array<[string, string | undefined]> = [['name', wantName], ['business', wantBiz], ['offer', i.expectedSpoken?.offer], ['call to action', i.expectedSpoken?.cta], ['product', i.expectedSpoken?.product], ['service', i.expectedSpoken?.service]]
+    const given = wants.filter(([, v]) => v && v.trim() && !/\{\{/.test(v)) as Array<[string, string]>
+    if (given.length) {
+      const absent = given.filter(([, v]) => !shown.some((t) => t.includes(norm(v))))
+      add(absent.length
+        ? { id: 'personalizedContent', label: 'Personalized content is in the video', status: 'warn', detail: `${absent.map(([k, v]) => `the ${k} "${v.slice(0, 40)}"`).join(', ')} ${absent.length === 1 ? 'is' : 'are'} in the project details but not in any overlay, script or caption.`, fix: 'Add it to a text layer or the spoken line, or clear the detail if this video does not use it.', action: act({ kind: 'open', op: 'openOverlay', label: 'Open overlay text' }) }
+        : { id: 'personalizedContent', label: 'Personalized content is in the video', status: 'pass', detail: `${given.length} project detail${given.length === 1 ? '' : 's'} (${given.map(([k]) => k).join(', ')}) appear in an overlay, script or caption.` })
+    }
   }
 
   // ── 3. pictures ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -221,7 +242,7 @@ export function runProjectQa(i: ProjectQaInput): QaCheck[] {
         }
       }
       const brand = (kind: string) => visibleLayers.find((l) => l.kind === kind)?.text
-      const plan = planVisualSync(sp, i.layers, { businessName: brand('businessName') ?? i.recipient?.business?.trim() ?? undefined, headline: brand('headline'), offer: brand('offer'), cta: brand('cta') }, t.start, fps)
+      const plan = buildTrackTimingPlan({ info: sp, layers: i.layers, brand: { businessName: brand('businessName') ?? i.recipient?.business?.trim() ?? undefined, headline: brand('headline'), offer: brand('offer'), cta: brand('cta') }, startSec: t.start, fps, videoSec, trackId: t.id }).visual
       const late = plan.patches.filter((p) => { const l = i.layers.find((x) => x.id === p.layerId); return l && Math.abs(l.startFrame + (l.animationDelay || 0) - p.startFrame) / fps > 0.3 })
       if (plan.patches.length) add(late.length ? { id: `cues-${t.id}`, label: `${nameOf(t)}: on-screen items appear when spoken`, status: 'warn', detail: `${late.length} of ${plan.patches.length} items appear more than 0.3 s away from their words.`, fix: 'Re-sync them to the speech.', action: act({ kind: 'fix', op: 'resyncLayers', label: 'Sync items to the speech', target: t.id }) } : { id: `cues-${t.id}`, label: `${nameOf(t)}: on-screen items appear when spoken`, status: 'pass', detail: `${plan.patches.length} items are within 0.3 s of their words.` })
     }

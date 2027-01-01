@@ -33,6 +33,8 @@ export interface StudioCaptionStyle {
   animation: 'highlight' | 'scale' | 'pop' | 'bounce' | 'glow' | 'box' | 'karaoke'
   /** Optional 1-6: the page's font shrinks (not below 3% of the frame height) until it wraps into at most this many lines. Absent = no limit (as before). */
   maxLines?: number
+  /** Optional platform safe zone id (see studioLayout SAFE_ZONES): captions stay out of the area that platform covers. Absent = the whole frame. */
+  safeZone?: string
   /** Optional typography (absent = the look as before). Tracking in em of the font size, -0.1..0.5. */
   letterSpacing?: number
   /** Letter case; absent = `uppercase` decides (as before). */
@@ -83,6 +85,7 @@ function cleanStyle(raw: unknown): StudioCaptionStyle {
     ...(r.textCase === 'upper' || r.textCase === 'lower' || r.textCase === 'title' ? { textCase: r.textCase } : {}),
     ...(num(r.strokeWidth) !== null ? { strokeWidth: clamp(num(r.strokeWidth) as number, 0, 0.2) } : {}),
     ...(r.shadow === false ? { shadow: false as const } : r.shadow && typeof r.shadow === 'object' ? { shadow: { color: color((r.shadow as Record<string, unknown>).color, '#000000'), blur: clamp(num((r.shadow as Record<string, unknown>).blur) ?? 0.2, 0, 1.5), distance: clamp(num((r.shadow as Record<string, unknown>).distance) ?? 0.05, 0, 1) } } : {}),
+    ...(typeof r.safeZone === 'string' && /^[a-z0-9-]{2,24}$/.test(r.safeZone) ? { safeZone: r.safeZone } : {}),
     ...(num(r.maxLines) !== null && (num(r.maxLines) as number) >= 1 ? { maxLines: Math.min(6, Math.round(num(r.maxLines) as number)) } : {}),
   }
 }

@@ -9,10 +9,10 @@ const state = { open: false, status: '', checking: false, draft: null }; // draf
 export function workerPanelHtml(storage, esc) {
   const c = state.draft ?? loadWorkerConfig(storage);
   if (!state.open) {
-    return `<button type="button" class="speech-modal__ghost" data-act="worker-toggle">${c.enabled ? 'Worker voices: on' : 'Worker voices (Chatterbox, Qwen3-TTS): off'}</button>`;
+    return `<button type="button" class="speech-modal__ghost" data-act="worker-toggle">${c.enabled ? 'Worker voices: on' : 'Advanced: your own GPU worker (not included): off'}</button>`;
   }
   return `<section class="speech-modal__worker" aria-label="Worker voices">
-    <p class="speech-modal__note">Chatterbox and Qwen3-TTS cannot run in a browser. They run on a GPU worker you deploy to your own Beam account (see backend/beam/speech_worker). It is off until you turn it on. Every line asks you first and shows an estimated cost; it never switches to another voice on its own.</p>
+    <p class="speech-modal__note">Not part of free Smart Speech and not verified. Kokoro, Piper, Supertonic and HeadTTS are the free voices and run in your browser. Chatterbox and Qwen3-TTS cannot run in a browser: they need a paid GPU worker that you deploy and pay for yourself (see backend/beam/speech_worker). It is off until you turn it on. Every line asks you first and shows an estimated cost; it never switches to another voice on its own.</p>
     ${Object.entries(WORKER_ENGINES).map(([id, name]) => `<label class="speech-modal__field"><span>${esc(name)} worker URL</span>
       <input type="url" data-w="url-${id}" placeholder="https://…" value="${esc(c.urls[id])}" autocomplete="off"/></label>`).join('')}
     <label class="speech-modal__field"><span>Worker token</span><input type="password" data-w="token" value="${esc(c.token)}" autocomplete="off"/></label>

@@ -1,0 +1,131 @@
+[
+  {
+    "t": "2026-12-31T16:59:05.493Z",
+    "k": "console.error",
+    "v": "[Supabase] Missing required environment variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY"
+  },
+  {
+    "t": "2026-12-31T16:59:05.805Z",
+    "k": "http 403",
+    "v": "http://127.0.0.1:3641/functions/v1/muapi-proxy"
+  },
+  {
+    "t": "2026-12-31T16:59:08.004Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3641/8d987817-ddd8-48e2-b811-baf96917be56"
+  },
+  {
+    "t": "2026-12-31T16:59:09.450Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3641/6e4b12a4-12a4-4f23-a073-04a0cc4cb80f"
+  },
+  {
+    "t": "2026-12-31T16:59:17.822Z",
+    "k": "console.log",
+    "v": "[native-video] renderer playback backend: HTML video"
+  },
+  {
+    "t": "2026-12-31T16:59:18.431Z",
+    "k": "requestfailed",
+    "v": "https://placeholder.supabase.co/storage/v1/object/uploads/smartvideo/anonymous/1798736358207_tjaxdd5w.mp4 net::ERR_TUNNEL_CONNECTION_FAILED"
+  },
+  {
+    "t": "2026-12-31T16:59:20.170Z",
+    "k": "http 404",
+    "v": "http://127.0.0.1:3641/api/timeline-llm"
+  },
+  {
+    "t": "2026-12-31T16:59:27.652Z",
+    "k": "before",
+    "v": {
+      "video": [
+        "0.50-4.00 LOCKED",
+        "4.00-8.50"
+      ],
+      "speech": [],
+      "raw": [
+        {
+          "id": "e5940cb6-3a16-4fad-98b8-3db59f0f73ff",
+          "start": 0.5,
+          "end": 4,
+          "locked": true
+        },
+        {
+          "id": "b15d2457-e919-4667-9cc9-a6a6c1fa7f46",
+          "start": 4,
+          "end": 8.5,
+          "locked": false
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-31T16:59:27.962Z",
+    "k": "\"Lock this scene's length\" when the window opens",
+    "v": true
+  },
+  {
+    "t": "2026-12-31T17:00:58.718Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-31T17:00:58.756Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3641/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T17:01:15.072Z",
+    "k": "fit panel",
+    "v": "Fit to the scene 3.5 s of room selected 2 clips (0.5–4.0 s) Video length Fixed: the video keeps its length Flexible: the last scene may grow to fit the line Lock this scene's length (never extend it) Fastest natural speech speed Never speed up 1.10× 1.25× (natural, default) 1.40× (hurried) 1.50× (fast) Speed override Automatic (only as much as needed) 1.00× (pitch kept) 1.10× (pitch kept) 1.20× (pitch kept) 1.30× (pitch kept) 1.50× (pitch kept) Stretch the sound if the voice cannot go faster Never stretch (pitch kept) Up to 1.10× (pitch kept) Up to 1.25× (default) (pitch kept) Up to 1.40× (pitch kept) Stretching uses SoundTouch (open source, LGPL-2.1, replaceable): licence. Make the speech exactly this long (seconds, optional) Needs review: Narration is 6.42s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 6.5s longer (the length is fixed now). Or shorten the line by about 65% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if the line is allowed to run past the scene. Speed 1.25x (limit 1.25x). Stretched 1.25x with the pitch kept (limit 1.25x). Narration is 6.42s longer than the scene after every allowed adjustment. Nothing was cut off. To fix it: unlock the scene so it may run about 6.5s longer (the length is fixed now). Or shorten the line by about 65% (names, prices, web addresses and the call to action must stay). Or approve the overflow by hand if "
+  },
+  {
+    "t": "2026-12-31T17:01:15.072Z",
+    "k": "warnings",
+    "v": [
+      "5 s of room selected 2 clips (0.",
+      "42s longer than the scene after every allowed adjustment.",
+      " Nothing was cut off.",
+      " Or approve the overflow by hand if the line is allowed to run past the scene.",
+      "42s longer than the scene after every allowed adjustment.",
+      " Nothing was cut off."
+    ]
+  },
+  {
+    "t": "2026-12-31T17:01:15.876Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-31T17:01:16.059Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3641/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-31T17:02:48.739Z",
+    "k": "after",
+    "v": {
+      "video": [
+        "0.50-4.00 LOCKED",
+        "4.00-8.50"
+      ],
+      "speech": [
+        "0.50-11.34"
+      ],
+      "raw": [
+        {
+          "id": "e5940cb6-3a16-4fad-98b8-3db59f0f73ff",
+          "start": 0.5,
+          "end": 4,
+          "locked": true
+        },
+        {
+          "id": "b15d2457-e919-4667-9cc9-a6a6c1fa7f46",
+          "start": 4,
+          "end": 8.5,
+          "locked": false
+        }
+      ]
+    }
+  }
+]

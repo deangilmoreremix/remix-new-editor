@@ -50,12 +50,16 @@ export function defaultVoiceFor({ language, projectId } = {}, storage) {
 
 const hay = (v) => `${v.name} ${v.desc} ${v.id} ${providerLabel(v.provider)} ${v.accent || ''} ${v.gender} ${v.characteristics.join(' ')} ${v.styles.join(' ')} ${v.languages.map(languageName).join(' ')} ${v.locale || ''}`.toLowerCase();
 
+/** `en_GB`, `en-GB` and `en-gb` are one region, written `en-GB`. A voice with no region part (a bare `es`, or no locale) has no region code and never matches a region filter. */
+export const regionCode = (loc) => { const [l, r] = String(loc || '').replace('_', '-').split('-'); return r ? `${l.toLowerCase()}-${r.toUpperCase()}` : ''; };
+
 export function filterVoices(voices, f = {}, storage) {
   const q = String(f.q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
   return voices.filter((v) => {
     if (q.length && !q.every((t) => hay(v).includes(t))) return false;
     if (f.language && !v.languages.includes(f.language)) return false;
     if (f.accent && v.accent !== f.accent) return false;
+    if (f.locale && (!regionCode(v.locale) || regionCode(v.locale) !== regionCode(f.locale))) return false;
     if (f.provider && v.provider !== f.provider) return false;
     if (f.gender && v.gender !== f.gender) return false;
     if (f.characteristic && !v.characteristics.includes(f.characteristic)) return false;
@@ -72,6 +76,7 @@ export function facets(voices) {
   return {
     languages: languageList().filter((l) => voices.some((v) => v.languages.includes(l.code))),
     accents: set((v) => [v.accent]),
+    locales: set((v) => [regionCode(v.locale)]), // region codes taken from the voice's own locale (Piper: en-GB, es-MX, pt-BR...); no accent quality is implied
     providers: [...new Set(voices.map((v) => v.provider))],
     genders: set((v) => [v.gender]),
     characteristics: set((v) => v.characteristics),
@@ -161,6 +166,7 @@ export function libraryHtml({ esc, ui, d, storage, projectId }) {
     <div class="speech-vlib__filters">
       ${sel('language', 'Language', fac.languages.map((l) => [l.code, `${l.name} (${l.code})`]), s.f.language)}
       ${sel('accent', 'Accent', fac.accents.map((a) => [a, a]), s.f.accent)}
+      ${sel('locale', 'Region (en-GB, es-MX, pt-BR…)', fac.locales.map((c) => [c, `${c} · ${all.find((v) => regionCode(v.locale) === c)?.accent || ''}`]), s.f.locale)}
       ${sel('provider', 'Provider', fac.providers.map((p) => [p, providerLabel(p)]), s.f.provider)}
       ${sel('gender', 'Voice', fac.genders.map((g) => [g, g]), s.f.gender)}
       ${sel('characteristic', 'Character', fac.characteristics.map((c) => [c, c]), s.f.characteristic)}

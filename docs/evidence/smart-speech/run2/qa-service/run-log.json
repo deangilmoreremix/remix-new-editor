@@ -1,0 +1,145 @@
+[
+  {
+    "t": "2026-12-31T06:35:39.730Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you type stays on your dev"
+  },
+  {
+    "t": "2026-12-31T06:35:45.786Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to thi"
+  },
+  {
+    "t": "2026-12-31T06:36:00.637Z",
+    "k": "listen",
+    "v": "Listened: the recogniser wrote \"Hi Sarah, welcome to Green Spa. Our massage is gentle and quick. Should you your…\". The result is in the list above."
+  },
+  {
+    "t": "2026-12-31T06:36:04.674Z",
+    "k": "good",
+    "v": [
+      {
+        "id": "recipientBusiness",
+        "status": "pass",
+        "text": "Business name appears. \"Green Spa\" is in the video text or speech."
+      },
+      {
+        "id": "recipientName",
+        "status": "pass",
+        "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+      },
+      {
+        "id": "recipientMapping",
+        "status": "pass",
+        "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+      },
+      {
+        "id": "personalizedContent",
+        "status": "pass",
+        "text": "Personalized content is in the video. 3 project details (name, business, service) appear in an overlay, script or caption."
+      },
+      {
+        "id": "heard-agree-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+        "status": "pass",
+        "text": "Voiceover: Heard by an independent listener. The recogniser matched 94% of the words in the script (15 of 16)."
+      },
+      {
+        "id": "say-name-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+        "status": "pass",
+        "text": "Voiceover: Says the name. \"Sarah\" was heard in the audio."
+      },
+      {
+        "id": "say-business-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+        "status": "pass",
+        "text": "Voiceover: Says the business name. \"Green Spa\" was heard in the audio."
+      },
+      {
+        "id": "say-service-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+        "status": "pass",
+        "text": "Voiceover: Says the service. \"Massage\" was heard in the audio."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T06:36:08.770Z",
+    "k": "missing",
+    "v": [
+      {
+        "id": "personalizedContent",
+        "status": "warn",
+        "text": "!Personalized content is in the video. the service \"Facial\" is in the project details but not in any overlay, script or caption.Add it to a text layer or the spoken line, or clear the detail if this video does not use it."
+      },
+      {
+        "id": "recipientBusiness",
+        "status": "pass",
+        "text": "Business name appears. \"Green Spa\" is in the video text or speech."
+      },
+      {
+        "id": "recipientName",
+        "status": "pass",
+        "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+      },
+      {
+        "id": "recipientMapping",
+        "status": "pass",
+        "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+      },
+      {
+        "id": "heard-agree-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+        "status": "pass",
+        "text": "Voiceover: Heard by an independent listener. The recogniser matched 94% of the words in the script (15 of 16)."
+      },
+      {
+        "id": "say-name-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+        "status": "pass",
+        "text": "Voiceover: Says the name. \"Sarah\" was heard in the audio."
+      },
+      {
+        "id": "say-business-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+        "status": "pass",
+        "text": "Voiceover: Says the business name. \"Green Spa\" was heard in the audio."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-31T06:36:12.872Z",
+    "k": "none",
+    "v": [
+      {
+        "id": "recipientBusiness",
+        "status": "pass",
+        "text": "Business name appears. \"Green Spa\" is in the video text or speech."
+      },
+      {
+        "id": "recipientName",
+        "status": "pass",
+        "text": "Recipient name appears. \"Sarah\" is in the video text or speech."
+      },
+      {
+        "id": "recipientMapping",
+        "status": "pass",
+        "text": "Recipient details matched correctly. The name and business values read as a name and a business."
+      },
+      {
+        "id": "personalizedContent",
+        "status": "pass",
+        "text": "Personalized content is in the video. 2 project details (name, business) appear in an overlay, script or caption."
+      },
+      {
+        "id": "heard-agree-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+        "status": "pass",
+        "text": "Voiceover: Heard by an independent listener. The recogniser matched 94% of the words in the script (15 of 16)."
+      },
+      {
+        "id": "say-name-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+        "status": "pass",
+        "text": "Voiceover: Says the name. \"Sarah\" was heard in the audio."
+      },
+      {
+        "id": "say-business-5f617b06-4360-47ce-aaeb-91494c2d79c7",
+        "status": "pass",
+        "text": "Voiceover: Says the business name. \"Green Spa\" was heard in the audio."
+      }
+    ]
+  }
+]

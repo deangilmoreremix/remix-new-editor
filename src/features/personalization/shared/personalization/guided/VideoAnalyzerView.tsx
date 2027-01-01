@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Loader2, Mic } from 'lucide-react'
 import { isModelCached, modelInfo, recordWhisperConsent, type ModelKey } from '../localAI/engine'
-import { describeSceneManually, mergeSceneInto, scenesNeedingThumb, splitSceneAt, withThumb, type StoredAnalysis } from '../localAI/analysis/analysisRecord'
+import { correctScene, describeSceneManually, mergeSceneInto, scenesNeedingThumb, splitSceneAt, withThumb, type StoredAnalysis } from '../localAI/analysis/analysisRecord'
 import { analyzeVideoSource, missingStages, type PipelineProgress, type Stages } from '../localAI/analysis/analysisPipeline'
 import { analysisStore, type AnalysisStore } from '../localAI/analysis/indexCache'
 import { speechSilenceSegments } from '../localAI/analysis/readers'
 import { narrationForScenes, type SceneNarration, type VerifiedFacts } from '../localAI/analysis/sceneScript'
-import { publishVideoIndex } from '../localAI/analysis/videoIndexBridge'
+import { publishVideoIndex, retireVideoIndex } from '../localAI/analysis/videoIndexBridge'
+import { matchScenesToText, type SceneMatch } from '../localAI/analysis/sceneMatch'
 import { sourceKeyOf } from '../localAI/analysis/sourceKey'
 import { readFrame } from '../localAI/analysis/structureClient'
 import { indexFromTemplate, type TemplateMetadata } from '../localAI/analysis/templateMetadata'
@@ -23,15 +24,16 @@ const MAX_BYTES = 400 * 1024 * 1024
 /** Tesseract engine (about 3.9 MB) plus English text data (about 3 MB), from the jsDelivr CDN. */
 const OCR_SIZE_MB = 7
 const OCR_FLAG = 'smartvideo-ocr-data-downloaded'
-const STAGE_LABEL = { scenes: 'Scenes', text: 'On-screen text', speech: 'Speech', describe: 'Descriptions' } as const
+const STAGE_LABEL = { scenes: 'Scenes', text: 'On-screen text', speech: 'Speech', describe: 'Descriptions', visual: 'Recognition' } as const
+const KINDS: SceneInfo['kind'][] = ['title', 'speaking', 'product', 'text', 'b-roll', 'unknown']
 
 const clock = (s: number) => { const t = Math.round(s * 10); return `${Math.floor(t / 600)}:${(Math.floor(t / 10) % 60).toString().padStart(2, '0')}.${t % 10}` }
 const sizeText = (mb: number) => `${mb < 10 ? mb : Math.round(mb)} MB`
 const confidenceLabel = (c: number) => (c >= 0.75 ? 'High' : c >= 0.45 ? 'Medium' : 'Low')
 const confidenceColor = (c: number) => (c >= 0.75 ? C.green : c >= 0.45 ? '#fcd34d' : C.danger)
 
-interface Sizes { whisper: number; clip: number; florence: number }
-const FALLBACK_SIZES: Sizes = { whisper: 40, clip: 90, florence: 240 }
+interface Sizes { whisper: number; clip: number; florence: number; detr: number }
+const FALLBACK_SIZES: Sizes = { whisper: 40, clip: 90, florence: 240, detr: 45 }
 
 export interface VideoAnalyzerViewProps {
   /** The video to analyse (a blob: or same-origin URL). */
@@ -53,7 +55,7 @@ interface Job { phase: 'idle' | 'confirm' | 'running' | 'error'; stage?: Pipelin
 /** "Analyze video": scenes, thumbnails, on-screen text, original speech and optional descriptions, cached per video, with per-scene narration scripts. */
 export function VideoAnalyzerView({ url, name, facts, template, speak, speakStatus, store: storeProp, deps }: VideoAnalyzerViewProps): React.JSX.Element | null {
   const store = useMemo(() => storeProp ?? analysisStore(), [storeProp])
-  const [stages, setStages] = useState<Stages>({ ocr: false, speech: false, describe: false })
+  const [stages, setStages] = useState<Stages>({ ocr: false, speech: false, describe: false, visual: false })
   const [sizes, setSizes] = useState<Sizes>(FALLBACK_SIZES)
   const [rec, setRec] = useState<StoredAnalysis | null>(null)
   const [templateIndex, setTemplateIndex] = useState<VideoContentIndex | null>(null)
@@ -64,19 +66,24 @@ export function VideoAnalyzerView({ url, name, facts, template, speak, speakStat
   const [splitAt, setSplitAt] = useState<Record<number, string>>({})
   const [describing, setDescribing] = useState<Record<number, string>>({})
   const [note, setNote] = useState<string | null>(null)
+  const [matchText, setMatchText] = useState('')
+  const [matches, setMatches] = useState<{ text: string; rows: SceneMatch[] } | null>(null)
+  const [matching, setMatching] = useState<'idle' | 'confirm' | 'running'>('idle')
+  const [matchError, setMatchError] = useState<string | null>(null)
+  const [fixText, setFixText] = useState<Record<number, string>>({})
   const file = useRef<Blob | null>(null)
   const ac = useRef<AbortController | null>(null)
   const alive = useRef(true)
   const forceNext = useRef(false)
   useEffect(() => { alive.current = true; return () => { alive.current = false; ac.current?.abort() } }, [])
   useEffect(() => { void (async () => {
-    const [w, c, f] = await Promise.all((['whisper', 'clip', 'florence'] as ModelKey[]).map((k) => modelInfo(k).then((m) => m.sizeMB).catch(() => 0)))
-    if (alive.current) setSizes({ whisper: w || FALLBACK_SIZES.whisper, clip: c || FALLBACK_SIZES.clip, florence: f || FALLBACK_SIZES.florence })
+    const [w, c, f, d] = await Promise.all((['whisper', 'clip', 'florence', 'detr'] as ModelKey[]).map((k) => modelInfo(k).then((m) => m.sizeMB).catch(() => 0)))
+    if (alive.current) setSizes({ whisper: w || FALLBACK_SIZES.whisper, clip: c || FALLBACK_SIZES.clip, florence: f || FALLBACK_SIZES.florence, detr: d || FALLBACK_SIZES.detr })
   })() }, [])
 
   // Look for an analysis made earlier in this browser, so reopening the modal (or another recipient) never repeats the work.
   useEffect(() => {
-    setRec(null); setReused(false); setNote(null); file.current = null
+    setRec(null); setReused(false); setNote(null); setMatches(null); file.current = null
     if (!url || template) return
     const c = new AbortController()
     void (async () => {
@@ -93,7 +100,7 @@ export function VideoAnalyzerView({ url, name, facts, template, speak, speakStat
 
   const index: VideoContentIndex | null = template ? templateIndex : rec?.index ?? null
   const narration = useMemo(() => (index ? narrationForScenes(index, facts) : []), [index, facts])
-  useEffect(() => { publishVideoIndex(index); return () => publishVideoIndex(null) }, [index])
+  useEffect(() => { publishVideoIndex(index); return () => retireVideoIndex() }, [index])
   const scriptKey = (n: SceneNarration) => `${index?.sourceKey}:${n.sceneIndex}:${n.startSec.toFixed(2)}`
   const textFor = (n: SceneNarration) => scripts[scriptKey(n)] ?? n.text
 
@@ -135,6 +142,10 @@ export function VideoAnalyzerView({ url, name, facts, template, speak, speakStat
     if (missing.includes('ocr') && !localStorage.getItem(OCR_FLAG)) downloads.push({ key: 'ocr', label: 'Text reader (Tesseract engine and English data)', mb: OCR_SIZE_MB })
     if (missing.includes('speech') && !(await isModelCached('whisper'))) downloads.push({ key: 'whisper', label: 'Speech recogniser (Whisper tiny)', mb: sizes.whisper })
     if (missing.includes('describe') && stages.describe && !(await isModelCached(stages.describe))) downloads.push({ key: stages.describe, label: stages.describe === 'clip' ? 'Scene labels (CLIP)' : 'Scene captions (Florence-2)', mb: stages.describe === 'clip' ? sizes.clip : sizes.florence })
+    if (missing.includes('visual')) {
+      if (!(await isModelCached('clip'))) downloads.push({ key: 'clip-visual', label: 'Product, service and activity labels (CLIP)', mb: sizes.clip })
+      if (!(await isModelCached('detr'))) downloads.push({ key: 'detr', label: 'Object detector (DETR)', mb: sizes.detr })
+    }
     if (downloads.length) { setNeed(downloads); setJob({ phase: 'confirm', progress: 0, message: '', error: null }); return }
     await startRun(stages, fresh)
   }
@@ -153,6 +164,19 @@ export function VideoAnalyzerView({ url, name, facts, template, speak, speakStat
   }
 
   if (!url && !template) return null
+  const runMatch = async (confirmed = false) => {
+    if (!rec || !file.current || !matchText.trim()) return
+    setMatchError(null)
+    if (!confirmed && !(await isModelCached('clip'))) { setMatching('confirm'); return }
+    setMatching('running')
+    try {
+      const keyframes = []
+      for (const sh of rec.raw.shots) keyframes.push({ atSec: sh.keyFrameSec, blob: (await readFrame(file.current, sh.keyFrameSec)).keyframe })
+      const rows = await matchScenesToText(matchText, rec.raw.shots, keyframes)
+      if (alive.current) setMatches({ text: matchText.trim(), rows })
+    } catch (e) { if (alive.current) setMatchError(e instanceof Error && e.message ? e.message : 'The pictures could not be compared on this device.') }
+    if (alive.current) setMatching('idle')
+  }
   const segments = rec && rec.raw.words ? speechSilenceSegments(rec.raw.words, rec.raw.silences, rec.durationSec) : rec?.hasAudio ? speechSilenceSegments(null, rec.raw.silences, rec.durationSec) : []
   const busy = job.phase === 'running'
   const download = () => {
@@ -176,6 +200,7 @@ export function VideoAnalyzerView({ url, name, facts, template, speak, speakStat
           <label style={{ ...hintStyle, margin: 0, display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked disabled /> Scenes, lengths and pictures (free, no download)</label>
           <label style={{ ...hintStyle, margin: 0, display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" data-testid="va-ocr" checked={stages.ocr} onChange={(e) => setStages((s) => ({ ...s, ocr: e.target.checked }))} /> Read the text on screen (downloads about {OCR_SIZE_MB} MB once)</label>
           <label style={{ ...hintStyle, margin: 0, display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" data-testid="va-speech" checked={stages.speech} onChange={(e) => setStages((s) => ({ ...s, speech: e.target.checked }))} /> Transcribe what is said and find speech and silence (downloads about {sizeText(sizes.whisper)} once)</label>
+          <label style={{ ...hintStyle, margin: 0, display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" data-testid="va-visual" checked={!!stages.visual} onChange={(e) => setStages((s) => ({ ...s, visual: e.target.checked }))} /> Recognise objects, product types, service settings and activities (downloads about {sizeText(sizes.clip + sizes.detr)} once)</label>
           <label style={{ ...hintStyle, margin: 0, display: 'flex', gap: 6, alignItems: 'center' }}>Describe each scene
             <select data-testid="va-describe" aria-label="Describe each scene" value={stages.describe || ''} onChange={(e) => setStages((s) => ({ ...s, describe: (e.target.value || false) as Stages['describe'] }))} style={{ ...inputStyle, width: 'auto', minHeight: 26, fontSize: 11 }}>
               <option value="">No (default)</option>
@@ -199,7 +224,7 @@ export function VideoAnalyzerView({ url, name, facts, template, speak, speakStat
           <ul style={{ margin: 0, paddingLeft: 16, ...hintStyle }}>{need.map((n) => <li key={n.key} data-testid="va-consent-item">{n.label}: about {sizeText(n.mb)}</li>)}</ul>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" data-testid="va-consent-yes" onClick={() => { if (need.some((n) => n.key === 'whisper')) recordWhisperConsent(); void startRun(stages, forceNext.current) }} style={{ ...primaryButtonStyle, minHeight: 30, fontSize: 11 }}>Download about {sizeText(need.reduce((a, n) => a + n.mb, 0))} and analyze</button>
-            <button type="button" data-testid="va-consent-no" onClick={() => { setJob({ phase: 'idle', progress: 0, message: '', error: null }); setStages((s) => ({ ...s, ocr: need.some((n) => n.key === 'ocr') ? false : s.ocr, speech: need.some((n) => n.key === 'whisper') ? false : s.speech, describe: need.some((n) => n.key === 'clip' || n.key === 'florence') ? false : s.describe })) }} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Skip those, scenes only</button>
+            <button type="button" data-testid="va-consent-no" onClick={() => { setJob({ phase: 'idle', progress: 0, message: '', error: null }); setStages((s) => ({ ...s, ocr: need.some((n) => n.key === 'ocr') ? false : s.ocr, speech: need.some((n) => n.key === 'whisper') ? false : s.speech, describe: need.some((n) => n.key === 'clip' || n.key === 'florence') ? false : s.describe, visual: need.some((n) => n.key === 'detr' || n.key === 'clip-visual') ? false : s.visual })) }} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Skip those, scenes only</button>
           </div>
         </div>
       )}
@@ -231,6 +256,31 @@ export function VideoAnalyzerView({ url, name, facts, template, speak, speakStat
               <div style={hintStyle}>Green is speech{rec?.raw.words ? '' : ' (not transcribed, so only silence is marked)'}, dark is silence, grey is other sound.</div>
             </div>
           )}
+          {!template && rec && (
+            <div data-testid="va-match" style={{ ...softPanelStyle, display: 'grid', gap: 6, padding: 10 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: C.text }}>Which scene fits a line?</div>
+              <div style={hintStyle}>Type a line of your script. The pictures of the scenes are compared with it on this device (CLIP, about {sizeText(sizes.clip)} once) and ranked. It compares pictures only: a high score means the scene looks like the line, not that the line is true.</div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <input data-testid="va-match-text" aria-label="A line of your script" value={matchText} maxLength={200} placeholder="For example: a person lifting weights in a gym" onChange={(e) => setMatchText(e.target.value)} style={{ ...inputStyle, flex: 1, minWidth: 180, minHeight: 28, fontSize: 11 }} />
+                <button type="button" data-testid="va-match-run" disabled={matching !== 'idle' || !matchText.trim() || !file.current} onClick={() => void runMatch()} style={small}>Find the best scene</button>
+              </div>
+              {matching === 'confirm' && (
+                <div data-testid="va-match-consent" role="alertdialog" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', fontSize: 11, color: C.text }}>
+                  The picture model (CLIP, about {sizeText(sizes.clip)}) is downloaded once and runs on this device.
+                  <button type="button" data-testid="va-match-yes" onClick={() => void runMatch(true)} style={small}>Download and compare</button>
+                  <button type="button" onClick={() => setMatching('idle')} style={small}>Not now</button>
+                </div>
+              )}
+              {matching === 'running' && <div role="status" data-testid="va-match-progress" style={hintStyle}>Comparing the scene pictures…</div>}
+              {matchError && <div data-testid="va-match-error" role="alert" style={{ fontSize: 11, color: C.danger }}>{matchError}</div>}
+              {matches && !template && (() => {
+                const best = matches.rows.find((r) => r.rank === 1)
+                return <div data-testid="va-match-result" style={{ fontSize: 11, color: C.text }}>
+                  “{matches.text}”: {best && best.band !== 'weak' ? `best fit is scene ${best.sceneIndex + 1} (${best.band}, ${Math.round(best.relevance * 100)}%).` : 'no scene looks like this line, so none is recommended.'}
+                </div>
+              })()}
+            </div>
+          )}
           <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
             {index.scenes.map((s, i) => (
               <SceneCard key={`${s.index}-${s.startSec}`} scene={s} narration={narration[i]} text={textFor(narration[i])} editable={!template}
@@ -241,6 +291,12 @@ export function VideoAnalyzerView({ url, name, facts, template, speak, speakStat
                 onMerge={() => void editScene((r) => mergeSceneInto(r, s.index))}
                 describeValue={describing[s.index] ?? ''} onDescribeValue={(v) => setDescribing((m) => ({ ...m, [s.index]: v }))}
                 onDescribe={() => void editScene((r) => describeSceneManually(r, s.index, describing[s.index] ?? ''))}
+                match={matches?.rows.find((r) => r.sceneIndex === s.index)}
+                fixValue={fixText[s.index] ?? s.onScreenText.map((t) => t.text).join('\n')} onFixValue={(v) => setFixText((m) => ({ ...m, [s.index]: v }))}
+                onKind={(k) => void editScene((r) => correctScene(r, s.index, { kind: k }))}
+                onFixText={() => void editScene((r) => correctScene(r, s.index, { texts: (fixText[s.index] ?? '').split('\n') }))}
+                onRemoveTag={(g, l) => void editScene((r) => correctScene(r, s.index, { removeTag: `${g}:${l}` }))}
+                onUndoFix={() => { setFixText((m) => { const { [s.index]: _x, ...rest } = m; return rest }); void editScene((r) => correctScene(r, s.index, { kind: null, texts: null, restoreTags: true })) }}
                 onSpeak={() => speak(textFor(narration[i]).trim())} />
             ))}
           </ol>
@@ -256,9 +312,12 @@ interface SceneCardProps {
   onText: (t: string) => void; onAddLine: (l: string) => void
   splitValue: string; onSplitValue: (v: string) => void; onSplit: () => void; onMerge: () => void
   describeValue: string; onDescribeValue: (v: string) => void; onDescribe: () => void; onSpeak: () => void
+  match?: SceneMatch
+  fixValue: string; onFixValue: (v: string) => void; onKind: (k: SceneInfo['kind']) => void; onFixText: () => void
+  onRemoveTag: (group: string, label: string) => void; onUndoFix: () => void
 }
 
-function SceneCard({ scene: s, narration: n, text, editable, onText, onAddLine, splitValue, onSplitValue, onSplit, onMerge, describeValue, onDescribeValue, onDescribe, onSpeak }: SceneCardProps): React.JSX.Element {
+function SceneCard({ scene: s, narration: n, text, editable, onText, onAddLine, splitValue, onSplitValue, onSplit, onMerge, describeValue, onDescribeValue, onDescribe, onSpeak, match, fixValue, onFixValue, onKind, onFixText, onRemoveTag, onUndoFix }: SceneCardProps): React.JSX.Element {
   const words = text.split(/\s+/).filter(Boolean).length
   const over = words > n.wordBudget
   return (
@@ -266,12 +325,14 @@ function SceneCard({ scene: s, narration: n, text, editable, onText, onAddLine, 
       <div style={{ display: 'flex', gap: 10 }}>
         {s.thumbnailUrl ? <img src={s.thumbnailUrl} alt={`Scene ${s.index + 1}`} width={96} style={{ borderRadius: 6, height: 'auto', alignSelf: 'flex-start' }} /> : <div aria-hidden style={{ width: 96, height: 54, borderRadius: 6, background: '#18181b', flex: 'none' }} />}
         <div style={{ display: 'grid', gap: 3, fontSize: 12, color: C.text, minWidth: 0 }}>
-          <div><strong>Scene {s.index + 1}</strong> · {clock(s.startSec)}–{clock(s.endSec)} · {(s.endSec - s.startSec).toFixed(1)}s · {s.kind}{s.silent ? ' · silent' : ''}{s.manual ? ' · edited by you' : ''}</div>
+          <div><strong>Scene {s.index + 1}</strong> · {clock(s.startSec)}–{clock(s.endSec)} · {(s.endSec - s.startSec).toFixed(1)}s · {s.kind}{s.silent ? ' · silent' : ''}{s.manual ? ' · edited by you' : ''}{s.corrected ? ' · corrected by you' : ''}</div>
           <div data-testid="va-confidence" title="How sure the picture change at the start of this scene is. A low value means the cut may be wrong: split or merge it." style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}>
             <span style={{ display: 'inline-block', width: 60, height: 6, borderRadius: 3, background: '#27272a', overflow: 'hidden' }}><span style={{ display: 'block', width: `${Math.round(s.confidence * 100)}%`, height: '100%', background: confidenceColor(s.confidence) }} /></span>
             Cut confidence: {confidenceLabel(s.confidence)} ({Math.round(s.confidence * 100)}%)
           </div>
-          {s.onScreenText.map((t, k) => <div key={k} style={{ fontSize: 11 }}>On screen: “{t.text}” <span style={{ color: C.muted }}>({t.kind}, read at {Math.round(t.confidence * 100)}%)</span></div>)}
+          {s.onScreenText.map((t, k) => <div key={k} style={{ fontSize: 11 }}>On screen: “{t.text}” <span style={{ color: C.muted }}>({t.kind}{t.manual ? ', typed by you' : `, read at ${Math.round(t.confidence * 100)}%`})</span></div>)}
+          {s.visual && <Recognised scene={s} editable={editable} onRemove={onRemoveTag} />}
+          {match && <div data-testid="va-fit" data-rank={match.rank} data-band={match.band} style={{ fontSize: 11, color: match.rank === 1 && match.band !== 'weak' ? C.green : C.text }}>Fit with your line: {match.band} ({Math.round(match.relevance * 100)}%, similarity {match.cosine.toFixed(2)}), rank {match.rank}{match.rank === 1 && match.band !== 'weak' ? ' · best fit' : ''}</div>}
           {s.speech.text && <div style={{ fontSize: 11 }}>Says: “{s.speech.text.slice(0, 160)}”</div>}
           {s.description && <div style={{ fontSize: 11 }}>{s.descriptionSource === 'manual' ? 'Your description' : `Automatic suggestion (${s.descriptionSource})`}: {s.description}{s.labels.length ? ` — ${s.labels.map((l) => `${l.label} ${Math.round(l.score * 100)}%`).join(', ')}` : ''}</div>}
         </div>
@@ -295,6 +356,45 @@ function SceneCard({ scene: s, narration: n, text, editable, onText, onAddLine, 
           <button type="button" data-testid="va-describe-save" onClick={onDescribe} style={small}>Save description</button>
         </>}
       </div>
+      {editable && (
+        <details data-testid="va-correct" style={{ fontSize: 11, color: C.text }}>
+          <summary style={{ cursor: 'pointer' }}>Correct this scene (type and on-screen text)</summary>
+          <div style={{ display: 'grid', gap: 6, marginTop: 6 }}>
+            <label style={{ ...hintStyle, margin: 0, display: 'flex', gap: 6, alignItems: 'center' }}>Scene type
+              <select data-testid="va-kind" aria-label={`Type of scene ${s.index + 1}`} value={s.kind} onChange={(e) => onKind(e.target.value as SceneInfo['kind'])} style={{ ...inputStyle, width: 'auto', minHeight: 26, fontSize: 11 }}>
+                {KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
+              </select>
+            </label>
+            <label style={{ ...hintStyle, margin: 0, display: 'grid', gap: 3 }}>Text on screen (one line per row; replaces what was read)
+              <textarea data-testid="va-fix-text" aria-label={`On-screen text of scene ${s.index + 1}`} rows={2} value={fixValue} onChange={(e) => onFixValue(e.target.value)} style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', fontSize: 11 }} />
+            </label>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button type="button" data-testid="va-fix-save" onClick={onFixText} style={small}>Save the corrected text</button>
+              <button type="button" data-testid="va-fix-undo" disabled={!s.corrected} onClick={onUndoFix} style={small}>Undo my corrections</button>
+            </div>
+          </div>
+        </details>
+      )}
     </li>
+  )
+}
+
+const GROUPS = [['objects', 'object', 'Objects'], ['products', 'product', 'Product types'], ['services', 'service', 'Service settings'], ['activities', 'activity', 'Activities']] as const
+
+/** Recognised items of one scene, each with its score and model; a wrong one can be removed. Only what looks reliable is listed. */
+function Recognised({ scene: s, editable, onRemove }: { scene: SceneInfo; editable: boolean; onRemove: (group: string, label: string) => void }): React.JSX.Element {
+  const any = GROUPS.some(([k]) => s.visual![k].length)
+  return (
+    <div data-testid="va-visual-tags" style={{ display: 'grid', gap: 2, fontSize: 11 }}>
+      {!any && <div style={{ color: C.muted }}>Nothing was recognised with enough certainty in this scene.</div>}
+      {GROUPS.map(([k, g, label]) => s.visual![k].length > 0 && (
+        <div key={k} data-testid={`va-${g}`}>{label} (suggestion): {s.visual![k].map((t) => (
+          <span key={t.label} data-tag={t.label} style={{ display: 'inline-flex', gap: 3, alignItems: 'center', marginRight: 8 }}>
+            {t.label}{t.count ? ` ×${t.count}` : ''} <span style={{ color: C.muted }}>{Math.round(t.score * 100)}% {t.source === 'detr' ? 'DETR' : 'CLIP'}</span>
+            {editable && <button type="button" aria-label={`Remove ${t.label}`} data-testid="va-tag-remove" onClick={() => onRemove(g, t.label)} style={{ ...small, minHeight: 18, padding: '0 5px', fontSize: 10 }}>✕</button>}
+          </span>
+        ))}</div>
+      ))}
+    </div>
   )
 }

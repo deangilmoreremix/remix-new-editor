@@ -2,7 +2,7 @@
 import { splitSentences, sentencesToIds, textToIds } from "./phonemeIds.js";
 import { phonemizerAssetFrom, opfsStore } from "./assetFetch.js";
 /* Vendored from @diffusionstudio/vits-web 1.0.3 (MIT). Changes: uses the app's own onnxruntime-web files (globalThis.__ortPaths) instead of a CDN copy of another version, single-threaded unless cross-origin isolated, a speed option (length_scale / speed), and ids from each voice's own phoneme_id_map (phonemeIds.js) instead of the phonemiser's one built-in table. */
-const u = "https://huggingface.co/diffusionstudio/piper-voices/resolve/main", B = "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/", x = "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize", c = {
+const u = "https://huggingface.co/diffusionstudio/piper-voices/resolve/840e38a7e26d813bd6221b78cfbaefa3585b3f71", B = "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/", x = "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize", c = {
   "ar_JO-kareem-low": "ar/ar_JO/kareem/low/ar_JO-kareem-low.onnx",
   "ar_JO-kareem-medium": "ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
   "ca_ES-upc_ona-medium": "ca/ca_ES/upc_ona/medium/ca_ES-upc_ona-medium.onnx",

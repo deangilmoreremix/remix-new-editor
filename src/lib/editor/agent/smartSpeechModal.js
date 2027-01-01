@@ -12,6 +12,7 @@
  * Runs on the user's own MuAPI / OpenAI keys (BYOK); the logic lives in
  * smartSpeech.js. Styled with the timeline tokens (timeline-addons.css).
  */
+import { timingMetadata } from './speechTimingExport.js';
 import { checkStorage } from './storagePreflight.js';
 import { kokoroLanguageOf } from './localVoices.js';
 import { ctcModelFor, editWordTiming } from './ctcAlignCore.js';
@@ -23,7 +24,7 @@ import { splitSentences, createSentenceVoicer, decodeUrlToMono, encodeWav } from
 import { planSpeechFit, shiftTiming, scaleTiming, DEFAULT_MAX_STRETCH } from './speechFit.js';
 import { shortenCandidates } from '../../../features/personalization/shared/personalization/localAI/fitting/shortenLine';
 import { qaForLine, listenLine } from './speechQaRun.js';
-import { translateLine, detectLanguage } from './speechTranslate.js';
+import { translateLine, translateScenes, splitScenes, detectLanguage } from './speechTranslate.js';
 import { detectSourceLanguage, textDirection } from './speechLocale.js';
 import { memoryStore, memorySize, getGlossaryText, setGlossaryText, parseGlossary } from './translationMemory.js';
 import { checkTokens, migrateLegacyTokens } from './speechVars.js';
@@ -80,7 +81,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const startProvider = isFreeProvider(services.initialProvider) ? services.initialProvider : 'minimax'; // callers that want the free in-browser voice first say so
   const projectId = String(services.projectId?.() || 'this-project');
   const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, language: PROVIDER_SETTINGS[startProvider].defaultLanguage ?? 'en', exec: 'auto', projectId, businessName: String(services.getBrand?.()?.businessName || ''), speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
-  const ui = { vl: newLibraryState(), notice: '', caps: knownCapabilities(), autoNeeds: false, autoMsg: '', sceneLock: !!services.getTarget?.()?.locked, manualRate: null, maxStretch: Number.isFinite(services.maxStretch) ? services.maxStretch : DEFAULT_MAX_STRETCH, cueSec: 0, timing: null, timingKey: null, timingIssues: [], verifying: false, cutAckKey: null, xlang: 'es', localize: true, detected: null, glossaryOpen: false, undo: null, translating: false, allowExtend: 0, hold: services.holdDefault === 'freeze' || services.holdDefault === 'loop' ? services.holdDefault : '', maxSpeedUp: 1.25, lengthMode: 'fixed', shortenUndo: null, fitAckKey: null, qa: null, qaAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
+  const ui = { vl: newLibraryState(), notice: '', caps: knownCapabilities(), autoNeeds: false, autoMsg: '', sceneLock: !!services.getTarget?.()?.locked, manualRate: null, maxStretch: Number.isFinite(services.maxStretch) ? services.maxStretch : DEFAULT_MAX_STRETCH, cueSec: 0, timing: null, timingKey: null, timingIssues: [], verifying: false, cutAckKey: null, xlang: 'es', localize: true, sceneWise: true, detected: null, glossaryOpen: false, undo: null, translating: false, allowExtend: 0, hold: services.holdDefault === 'freeze' || services.holdDefault === 'loop' ? services.holdDefault : '', maxSpeedUp: 1.25, fixedSpeechSec: null, clearTransitions: false, imageryId: '', lengthMode: 'fixed', shortenUndo: null, fitAckKey: null, qa: null, qaAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
   // Volume of the finished line (0..1) and the optional sentence-by-sentence voicing (free engines only): each sentence can be heard on its own,
   // voiced again alone, and the pause between sentences is real silence in the audio.
@@ -164,8 +165,11 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         <td><input type="number" step="0.01" min="0" aria-label="End of ${esc(w.word)} in seconds" data-word-i="${i}" data-word-edge="end" value="${Number(w.endSec).toFixed(2)}"></td>
         <td>${typeof w.confidence === 'number' ? `${Math.round(w.confidence * 100)}%${w.confidence < 0.5 ? ' (check)' : ''}` : '-'}${w.edited ? ' edited' : ''}</td></tr>`).join('');
     const ph = t.phonemes?.length || 0, vis = t.visemes?.length || 0;
+    const segs = (t.captions || []).slice(0, 40).map((c, i) => `<li data-segment="${i}" data-start="${c.startSec}" data-end="${c.endSec}"><button type="button" class="speech-modal__ghost" data-act="seg-play" data-seg="${i}" aria-label="Play segment ${i + 1}">▶ ${Number(c.startSec).toFixed(2)}–${Number(c.endSec).toFixed(2)} s</button> ${esc(c.text)}</li>`).join('');
     return `<details class="speech-modal__words" data-word-times data-timing-source="${esc(t.source)}" data-phonemes="${ph}" data-visemes="${vis}"><summary>Word times (${esc(t.source)}${t.verified ? '' : ', estimated'})${ph || vis ? ` · ${ph} phonemes, ${vis} mouth shapes timed by the voice` : ''}</summary>
-      <table><thead><tr><th>Word</th><th>Start s</th><th>End s</th><th>Sure</th></tr></thead><tbody>${rows}</tbody></table></details>`;
+      <table><thead><tr><th>Word</th><th>Start s</th><th>End s</th><th>Sure</th></tr></thead><tbody>${rows}</tbody></table>
+      ${segs ? `<ol class="speech-modal__segments" data-segments>${segs}</ol>` : ''}
+      <p><button type="button" class="speech-modal__ghost" data-act="dl-timing">Download timing (.json)</button></p></details>`;
   };
 
   /** The room the host has for the line, with the person's scene lock applied. Null when the host cannot say. */
@@ -178,12 +182,15 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const timingLabel = (t) => (!t ? 'Timing not measured yet.'
     : t.verified && t.source !== 'estimated' ? `Timing verified (${t.source}, confidence ${Number(t.confidence).toFixed(2)}).${t.edited ? ` ${t.edited} word${t.edited > 1 ? 's' : ''} adjusted by hand.` : ''}`
       : 'Timing is ESTIMATED, not verified: words are spread over the speech by length. Nothing is trimmed or moved by it.');
+  /** The newer fit options (fixed speech length, closing transition, approved picture) in the form planSpeechFit takes them. */
+  const fitExtras = (tg) => ({ fixedSpeechSec: ui.fixedSpeechSec > 0 ? ui.fixedSpeechSec : null, transitionOutSec: ui.clearTransitions ? Number(tg?.transitionOutSec) || 0 : 0, imagery: !!ui.imageryId && !!imageryList().some((x) => x.id === ui.imageryId) });
+  const imageryList = () => { try { return services.approvedImagery?.() || []; } catch { return []; } };
   /** What the fit would do to the audio generated so far, before Add. Estimated timing never trims. */
   function previewFit() {
     const tg = target();
     if (!tg || !last?.duration || !Number.isFinite(tg.availableSec)) return null;
     const timing = ui.timing && ui.timingKey === last.key ? ui.timing : null;
-    const fit = planSpeechFit({ audioSec: last.duration, timing, target: tg, speed: d.speed, speedMax: speedCeiling(), maxStretch: ui.maxStretch, maxSpeedUp: ui.maxSpeedUp, allowExtendSec: extendLimit(), hold: ui.hold, manualRate: ui.manualRate });
+    const fit = planSpeechFit({ audioSec: last.duration, timing, target: tg, speed: d.speed, speedMax: speedCeiling(), maxStretch: ui.maxStretch, maxSpeedUp: ui.maxSpeedUp, allowExtendSec: extendLimit(), hold: ui.hold, manualRate: ui.manualRate, ...fitExtras(tg) });
     const phrases = protectedPhrases(spokenFor(true), brandNow());
     const problems = timing?.verified ? protectedCut({ words: timing.words, phrases, trimStartSec: fit.trimStartSec || 0, lengthSec: fit.lengthSec, audioSec: last.duration }) : [];
     // step 1 of the chain, offered (never applied silently: the words are the person's): a shorter wording that keeps every protected phrase
@@ -210,6 +217,11 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         <select data-k="allowExtend" data-testid="fit-extend-limit">${[[0, 'Not at all'], [2, 'Up to 2 s longer'], [5, 'Up to 5 s longer'], [10, 'Up to 10 s longer']].map(([v, t]) => `<option value="${v}"${Number(ui.allowExtend) === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}
       ${tg.canExtend && ui.lengthMode === 'flexible' && services.holdPicture ? `<label class="speech-modal__field"><span>If the line is longer than the picture</span>
         <select data-fit="hold" data-testid="fit-hold">${[...(services.holdDefault ? [] : [['', 'Make the video longer']]), ['freeze', 'Hold the last frame'], ['loop', 'Play the video again']].map(([v, t]) => `<option value="${v}"${ui.hold === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
+      ${imageryList().length && tg.canExtend && ui.lengthMode === 'flexible' ? `<label class="speech-modal__field"><span>Approved picture to show if the line is longer than the picture</span>
+        <select data-fit="imageryId" data-testid="fit-imagery"><option value="">None (nothing is shown that you did not approve)</option>${imageryList().map((x) => `<option value="${esc(x.id)}"${ui.imageryId === x.id ? ' selected' : ''}>${esc(x.name || x.id)}</option>`).join('')}</select></label>` : ''}
+      ${tg.transitionOutSec > 0 ? `<label class="speech-modal__check"><input type="checkbox" data-fit="clearTransitions" data-testid="fit-clear-transitions"${ui.clearTransitions ? ' checked' : ''}/> End the line before the closing ${esc(tg.transitionKind || 'transition')} (${Number(tg.transitionOutSec).toFixed(1)} s) starts; shorten it if that is what makes the line fit</label>` : ''}
+      <label class="speech-modal__field"><span>Make the speech exactly this long (seconds, optional)</span>
+        <input type="number" min="0.5" max="600" step="0.1" data-fit="fixedSpeechSec" data-testid="fit-fixed-speech" value="${ui.fixedSpeechSec ?? ''}" placeholder="Natural length"/></label>
       ${services.cueControls ? `<label class="speech-modal__field"><span>On-screen text stays for</span>
         <select data-fit="cueSec">${[[0, 'Until the end of the video'], [2, '2 seconds'], [3, '3 seconds'], [5, '5 seconds'], [8, '8 seconds']].map(([v, t]) => `<option value="${v}"${Number(ui.cueSec) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
       ${pf ? `<p class="speech-modal__fit-result is-${esc(pf.shown.status)}" role="status" data-fit-status="${esc(pf.shown.status)}">${esc(pf.shown.headline)}</p>
@@ -295,12 +307,13 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             ${ui.translating ? '<button type="button" class="speech-modal__ghost" data-act="stop-translate">Cancel</button>' : ''}${ui.undo ? '<button type="button" class="speech-modal__ghost" data-act="untranslate">Undo</button><button type="button" class="speech-modal__ghost" data-act="remember" title="Reuse your wording the next time this line is translated">Save my wording to memory</button>' : ''}
             <button type="button" class="speech-modal__ghost" data-act="detect">Detect language</button></div>
             <div class="speech-modal__row">
-              <label><input type="checkbox" data-k="localize"${ui.localize ? ' checked' : ''}/> Write dates and prices the local way</label>
+              <label><input type="checkbox" data-k="localize"${ui.localize ? ' checked' : ''}/> Write dates, prices and numbers the local way</label>
+              <label><input type="checkbox" data-k="sceneWise" data-testid="translate-by-scene"${ui.sceneWise ? ' checked' : ''}/> Translate scene by scene (a blank line starts a new scene)</label>
               <button type="button" class="speech-modal__ghost" data-act="glossary-toggle" aria-expanded="${ui.glossaryOpen}">Glossary${parseGlossary(getGlossaryText(ui.xlang, storage)).length ? ` (${parseGlossary(getGlossaryText(ui.xlang, storage)).length})` : ''}</button></div>
             ${ui.glossaryOpen ? `<label class="speech-modal__field speech-modal__field--text"><span>Glossary for ${esc(ui.xlang.toUpperCase())}</span>
               <textarea data-k="glossary" rows="3" maxlength="2000" placeholder="One per line: Free estimate = Presupuesto gratis">${esc(getGlossaryText(ui.xlang, storage))}</textarea></label>` : ''}
             ${ui.detected ? `<small class="speech-modal__detected" data-detected>${esc(ui.detected)}</small>` : ''}
-            ${trStatusHtml()}${trNoteHtml()}
+            ${ui.translating && ui.trScene ? `<small class="speech-modal__trscene" data-testid="tr-scene">${esc(ui.trScene)}</small>` : ''}${trStatusHtml()}${trNoteHtml()}
             <small>Names, {{tokens}}, links and your protected terms are kept exactly. Runs on this device (free).</small></div>` : ''}
           <div class="speech-modal__sliders">
             ${p.speed[0] < p.speed[1] ? `<label class="speech-modal__field"><span>Speed <output data-out="speed">${Number(d.speed).toFixed(2)}×</output></span>
@@ -336,6 +349,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           ${fitHtml()}
           ${keyMissing() ? `<p class="speech-modal__key">Add your ${KEY_NAME[d.provider]} key in <strong>Settings → API keys</strong> to use ${PROVIDER_LABEL[d.provider]} voices.</p>` : ''}
           <audio class="speech-modal__audio" controls ${ui.previewUrl && last?.url === ui.previewUrl && last.key === previewKey() ? `src="${esc(ui.previewUrl)}"` : 'hidden'}></audio>
+          ${ui.previewUrl && last?.url === ui.previewUrl && last.key === previewKey() ? `<p><button type="button" class="speech-modal__ghost" data-act="dl-audio" data-testid="speech-dl-audio">Download this voice (.wav)</button></p>` : ''}
         </div>
         <aside class="speech-modal__voice" aria-label="Voice">
           <div class="speech-modal__carousel">
@@ -368,8 +382,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
 
   /** What this contact hears for the personalized line (text modes) or lines (other modes), or null when a detail is missing. */
   const lineFor = (c) => {
-    if (mc.isText()) return resolveLineFor(d.text, c);
-    const parts = mc.personalLines().map((l) => resolveLineFor(l.text, c));
+    if (mc.isText()) return resolveLineFor(d.text, c, d.language);
+    const parts = mc.personalLines().map((l) => resolveLineFor(l.text, c, d.language));
     return parts.length && parts.every(Boolean) ? parts.join(' ') : null;
   };
 
@@ -733,7 +747,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (mc.onInput(e)) return;
     const k = e.target.dataset?.k;
     if (k === 'glossary') { setGlossaryText(ui.xlang, e.target.value, storage); return; }
-    if (!k || k === 'voice' || k === 'localize' || k === 'bySentence') return;
+    if (!k || k === 'voice' || k === 'localize' || k === 'sceneWise' || k === 'bySentence') return;
     d[k] = ['speed', 'pitch', 'volume', 'pause', ...(p0().extras || []).map((x) => x.key)].includes(k) ? Number(e.target.value) : e.target.value;
     if ((p0().extras || []).some((x) => x.key === k)) backdrop.querySelector(`[data-out="${k}"]`).textContent = Number(d[k]).toFixed(2);
     if (k === 'speed') backdrop.querySelector('[data-out="speed"]').textContent = `${Number(d.speed).toFixed(2)}×`;
@@ -767,6 +781,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (e.target.dataset?.k === 'voice') { d.voice = e.target.value; draw(); }
     if (e.target.dataset?.k === 'xlang') { ui.xlang = e.target.value; if (ui.glossaryOpen) draw(); return; }
     if (e.target.dataset?.k === 'localize') { ui.localize = !!e.target.checked; return; }
+    if (e.target.dataset?.k === 'sceneWise') { ui.sceneWise = !!e.target.checked; return; }
     if (e.target.dataset?.k === 'bySentence') { d.bySentence = !!e.target.checked; ui.sentenceReport = null; draw(); return; }
     if (e.target.dataset?.wordI !== undefined && ui.timing) {
       const i = Number(e.target.dataset.wordI), v = Number(e.target.value);
@@ -776,7 +791,10 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     const fitKey = e.target.dataset?.fit;
     if (fitKey) {
       if (fitKey === 'lengthMode') { ui.fixedByChoice = e.target.value !== 'flexible'; ui.lengthMode = e.target.value === 'flexible' ? 'flexible' : 'fixed'; if (ui.lengthMode === 'fixed') ui.allowExtend = 0; else if (!ui.allowExtend) ui.allowExtend = 2; }
-      if (fitKey === 'hold') ui.hold = e.target.value === 'freeze' || e.target.value === 'loop' ? e.target.value : '';
+      if (fitKey === 'hold') ui.hold = ['freeze', 'loop', 'imagery'].includes(e.target.value) ? e.target.value : '';
+      if (fitKey === 'imageryId') { ui.imageryId = e.target.value; if (ui.imageryId) ui.hold = 'imagery'; else if (ui.hold === 'imagery') ui.hold = ''; } // picking a picture is the person's choice of how to cover the extra time
+      if (fitKey === 'fixedSpeechSec') { const v = Number(String(e.target.value).replace(',', '.')); ui.fixedSpeechSec = Number.isFinite(v) && v > 0 ? Math.min(600, v) : null; }
+      if (fitKey === 'clearTransitions') ui.clearTransitions = !!e.target.checked;
       if (fitKey === 'maxSpeedUp') ui.maxSpeedUp = Number(e.target.value) || 1.25;
       if (fitKey === 'sceneLock') { ui.sceneLock = !!e.target.checked; if (ui.sceneLock) ui.allowExtend = 0; }
       if (fitKey === 'manualRate') ui.manualRate = e.target.value ? Number(e.target.value) : null;
@@ -943,6 +961,29 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     }
     if (act === 'unshorten-line') { if (ui.shortenUndo !== null) { d.text = ui.shortenUndo; ui.shortenUndo = null; last = null; ui.fitAckKey = null; draw(); } return; }
     if (act === 'verify') { await verifyTiming(); return; }
+    if (act === 'dl-audio' && last?.url) {
+      // The clip as a PCM WAV file: a WAV from the engine is saved as it is, anything else is decoded and written as 16-bit WAV.
+      try {
+        let blob = await (await fetch(last.url)).blob();
+        const head = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+        if (String.fromCharCode(...head.slice(0, 4)) !== 'RIFF' || String.fromCharCode(...head.slice(8, 12)) !== 'WAVE') { const m = await decodeUrlToMono(last.url); blob = new Blob([encodeWav(m.samples, m.sampleRate)], { type: 'audio/wav' }); }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `smart-speech-${d.provider}-${String(d.voice).replace(/[^\w.-]+/g, '_')}.wav`; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      } catch (err) { setErrors([`The audio could not be saved: ${err?.message || err}`]); }
+      return;
+    }
+    if (act === 'dl-timing' && ui.timing) { downloadText(`smart-speech-timing-${d.provider}.json`, JSON.stringify(timingMetadata(ui.timing, { text: previewLine(d, services.resolveTokens), provider: d.provider, voice: d.voice, language: d.language || 'en', durationSec: last?.duration }), null, 2)); return; }
+    if (act === 'seg-play') {
+      // one sentence of the narration: play from its start and stop at its end (the person checks a segment without hearing the whole line)
+      const li = t.closest('[data-segment]'); const el = backdrop.querySelector('.speech-modal__audio');
+      if (li && el) {
+        const from = Number(li.dataset.start), to = Number(li.dataset.end);
+        el.hidden = false; el.currentTime = from;
+        const stop = () => { if (el.currentTime >= to) { el.pause(); el.removeEventListener('timeupdate', stop); ui.segmentPlayed = { from, to, stoppedAt: Number(el.currentTime.toFixed(3)) }; backdrop.dataset.segmentStopped = String(ui.segmentPlayed.stoppedAt); } };
+        el.addEventListener('timeupdate', stop); backdrop.dataset.segmentStopped = ''; Promise.resolve(el.play?.()).catch(() => {});
+      }
+      return;
+    }
     if (act === 'listen') { await listenAndCheck(); return; }
     if (act === 'align-forced') { await alignForced(); return; }
     if (act === 'add' && hasTokens(d.text)) {
@@ -987,9 +1028,14 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         const glossary = parseGlossary(getGlossaryText(ui.xlang, storage));
         const terms = services.protectedTerms?.() || [];
         const ask = async (info) => { const room = await checkStorage(info.sizeMB); if (!room.ok) throw new Error(room.message); return (services.confirmModelDownload ?? ((x) => globalThis.confirm?.(`Translating on this device needs a one-time ${x.sizeMB} MB download (${x.label || 'translation model'}). Your text stays on your device. Download now?`)))(info); };
-        const text = await translateLine({ text: d.text, from, to: ui.xlang, terms, glossary, localize: ui.localize, storage, confirmDownload: ask, onStatus, signal: ui.trController.signal });
+        const sceneCount = ui.sceneWise ? splitScenes(d.text).blocks.filter((b) => b.trim()).length : 0;
+        const common = { from, to: ui.xlang, terms, glossary, localize: ui.localize, storage, confirmDownload: ask, onStatus, signal: ui.trController.signal };
+        const text = sceneCount > 1
+          ? await translateScenes({ ...common, text: d.text, onScene: ({ index, total }) => { ui.trScene = `Scene ${index} of ${total}`; const el = backdrop.querySelector('.speech-modal__trscene'); if (el) el.textContent = ui.trScene; } })
+          : await translateLine({ ...common, text: d.text });
+        ui.trScene = null;
         const fallback = d.fallback && hasTokens(d.text) ? await translateLine({ text: d.fallback, from, to: ui.xlang, terms, glossary, localize: ui.localize, storage, confirmDownload: ask, onStatus, signal: ui.trController.signal }) : null;
-        ui.trNote = [...(text.fromMemory ? [text.edited ? 'Used your saved wording from translation memory.' : 'Used a saved translation from memory (no model needed).'] : []), ...(text.glossaryUsed?.length ? [`Glossary used: ${text.glossaryUsed.join('; ')}.`] : []), ...((text.formats || []).length ? [`Written the local way: ${text.formats.map((f) => `${f.from} to ${f.to}`).join('; ')}.`] : []), ...(text.warnings || []), ...(text.attribution ? [text.attribution] : [])];
+        ui.trNote = [...(sceneCount > 1 ? [`Translated scene by scene: ${text.scenes.length} scenes in, ${text.scenes.length} scenes out.`] : []), ...(text.fromMemory ? [text.edited ? 'Used your saved wording from translation memory.' : 'Used a saved translation from memory (no model needed).'] : []), ...(text.glossaryUsed?.length ? [`Glossary used: ${text.glossaryUsed.join('; ')}.`] : []), ...((text.formats || []).length ? [`Written the local way: ${text.formats.map((f) => `${f.from} to ${f.to}`).join('; ')}.`] : []), ...(text.warnings || []), ...(text.attribution ? [text.attribution] : [])];
         ui.detected = detected ? `Detected ${(p0().languages || []).find(([c]) => c === detected)?.[1] || detected} (${det.source === 'browser' ? 'by the browser' : 'by a local check of the words'}).` : null;
         ui.undo = { text: d.text, fallback: d.fallback, language: d.language };
         d.text = text.text; if (fallback) d.fallback = fallback.text;
@@ -1011,6 +1057,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         if (el) { el.hidden = false; el.volume = d.volume; el.src = audio.url; Promise.resolve(el.play?.()).catch(() => {}); }
         // A voice that times itself (HeadTTS) has real timing already; others are measured only when the clip is added.
         const own = nativeTimingFor(audio.url) ? await buildTtsTiming({ url: audio.url, script: previewLine(d, services.resolveTokens) }) : null;
+        if (own) { ui.timing = own; ui.timingKey = last?.key; }
         await runQa({ url: audio.url, script: previewLine(d, services.resolveTokens), timing: own });
         if (!closed) draw();
       } else {
@@ -1030,7 +1077,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         if (target && Number.isFinite(target.availableSec)) {
           const spoken = mc.speakable(tts.personalized ? String(d.fallback).trim() : previewLine(d, services.resolveTokens));
           const speedMax = PROVIDER_SETTINGS[d.provider].speed[1];
-          fit = planSpeechFit({ audioSec: place.duration, timing, target, speed: d.speed, speedMax, maxStretch: ui.maxStretch, maxSpeedUp: ui.maxSpeedUp, allowExtendSec: extendLimit(), hold: ui.hold, manualRate: ui.manualRate });
+          fit = planSpeechFit({ audioSec: place.duration, timing, target, speed: d.speed, speedMax, maxStretch: ui.maxStretch, maxSpeedUp: ui.maxSpeedUp, allowExtendSec: extendLimit(), hold: ui.hold, manualRate: ui.manualRate, ...fitExtras(target) });
           if (fit.rate > 1.001) {
             // speak it again, faster: the voice models speed up natively, so the pitch is kept
             ui.busy = true; draw();
@@ -1040,7 +1087,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
               // hand-corrected word times belong to the audio they were made on: the faster audio is timed again, and the person is told
               if (reuse && ui.timing?.edited) issues.push(`Your ${ui.timing.edited} word-time correction${ui.timing.edited > 1 ? 's were' : ' was'} made on the earlier, slower audio. The line was spoken again ${fit.rate.toFixed(2)}x faster, so its words were timed again; check the Word times table.`);
               timing = await buildTtsTiming({ url: place.url, ...timingOpts2 });
-              const after = planSpeechFit({ audioSec: place.duration, timing, target, speed: speedMax, speedMax, maxStretch: ui.maxStretch, maxSpeedUp: 1, allowExtendSec: extendLimit(), hold: ui.hold });
+              const after = planSpeechFit({ audioSec: place.duration, timing, target, speed: speedMax, speedMax, maxStretch: ui.maxStretch, maxSpeedUp: 1, allowExtendSec: extendLimit(), hold: ui.hold, ...fitExtras(target) });
               fit = { ...after, rate: fit.rate, steps: [...fit.steps.filter((x) => !/^Scene extended|^Last frame held|^The video plays again|^Narration is/.test(x)), ...after.steps] };
             } catch (err) {
               ui.errors = [err?.message || 'Could not speak the line faster']; return;
@@ -1067,11 +1114,11 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         }
         // The voice could not go faster: stretch the finished audio with the pitch kept. The stretched file (with any silence trim baked in) is
         // what goes on the timeline, so the preview and the exported video play exactly the same sound.
-        if (fit?.stretchRate > 1.001) {
+        if (fit && Math.abs((fit.stretchRate || 1) - 1) > 0.001) {
           ui.busy = true; draw();
           try {
             const { stretchAudio } = await import('../../audio/timeStretch.js');
-            const out = await stretchAudio(place.url, fit.stretchRate, { startSec: fit.trimStartSec || 0, lengthSec: fit.trimStartSec ? fit.lengthSec : null });
+            const out = await stretchAudio(place.url, fit.stretchRate, { startSec: fit.trimStartSec || 0, lengthSec: fit.trimStartSec !== undefined ? fit.lengthSec : null });
             const url = services.persistAudio ? await services.persistAudio(out.blob, 'speech-stretched') : URL.createObjectURL(out.blob);
             timing = scaleTiming(shiftTiming(timing, fit.trimStartSec || 0), fit.stretchRate);
             place = { ...place, url, duration: out.durationSec };
@@ -1091,9 +1138,10 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           return;
         }
         if (timing) tts.timing = stampTiming(timing, tts, place.duration);
-        if (fit) tts.fit = { rate: fit.rate, ...(fit.stretchRate > 1.001 ? { stretchRate: fit.stretchRate } : {}), extendSec: fit.extendSec, fits: fit.fits, steps: fit.steps };
+        if (fit) tts.fit = { rate: fit.rate, ...(Math.abs((fit.stretchRate || 1) - 1) > 0.001 ? { stretchRate: fit.stretchRate } : {}), ...(fit.fixedSpeech ? { fixedSpeechSec: fit.fixedSpeech.targetSec } : {}), ...(fit.transitionTrimSec ? { transitionTrimSec: fit.transitionTrimSec } : {}), ...(fit.hold ? { hold: fit.hold } : {}), extendSec: fit.extendSec, fits: fit.fits, steps: fit.steps };
         const timingWarnings = [...issues, ...(timing && !timing.verified ? ['The word timing is an estimate, so it is not shown as verified.'] : [])];
         noteUsed(voiceKey(d.provider, d.voice), d.language, storage);
+        if (fit && fit.hold === 'imagery') fit = { ...fit, imagery: imageryList().find((x) => x.id === ui.imageryId) || null };
         services.add?.({ url: place.url, duration: fit?.lengthSec ?? place.duration, fixedByChoice: !!ui.fixedByChoice, volume: d.volume, tts, fit, target, cueSec: ui.cueSec || undefined, review: shown?.status === 'needs-review', fitSummary: shown?.headline, timingWarnings, name: `Speech: ${label.slice(0, 40)}${label.length > 40 ? '…' : ''}` });
         mc.afterTextAdd();
         close();

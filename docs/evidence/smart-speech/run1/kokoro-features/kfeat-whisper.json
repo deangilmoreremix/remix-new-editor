@@ -1,0 +1,47 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "by-sentence__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, welcome to Acme Dental. We would love to see you this week. Book your visit today.",
+      "heard": "Hi, Sarah. Welcome to Acme Dental. We would love to see you this week. Book your visit today."
+    },
+    {
+      "lang": "long-1__en",
+      "similarity": 0.51,
+      "expected": "Welcome to Acme Dental, where every visit starts with a friendly smile. Our team has looked after families in this neighbourhood for more than twenty years. We offer cleanings, fillings, whitening and emergency care, all in one comfortable office. Parking is free and the waiting room has plenty of books for children. If you are nervous about the dentist, tell us and we will go slowly. Most appointments take less than an hour, and we always explain the price before we start. You can book online at any time, or call the front desk during the week. We also send a reminder the day before, so you never forget your visit.",
+      "heard": "Welcome to Acme Dental, where every visit starts with a friendly smile. Our team has looked after families in this neighborhood for more than 20 years. We offer cleanings, fillings, whitening and emergency care, all in one comfortable office. Parking is free and the waiting room has plenty of books for children."
+    },
+    {
+      "lang": "long-2__en",
+      "similarity": 0.48,
+      "expected": "Welcome to Acme Dental, where every visit starts with a friendly smile. Our team has looked after families in this neighbourhood for more than twenty years. We offer cleanings, fillings, whitening and emergency care, all in one comfortable office. Parking is free and the waiting room has plenty of books for children. If you are nervous about the dentist, tell us and we will go slowly. Most appointments take less than an hour, and we always explain the price before we start. You can book online at any time, or call the front desk during the week. We also send a reminder the day before, so you never forget your visit.",
+      "heard": "If you are nervous about the dentist, tell us and we will go slowly. Most appointments take less than an hour and we always explain the price before we start. You can book online at any time or call the front desk during the week. We also send a reminder the day before so you never forget your visit."
+    },
+    {
+      "lang": "dict__en",
+      "similarity": 1,
+      "expected": "Welcome to win Dental. Book your visit today.",
+      "heard": "Welcome to Windental. Book your visit today."
+    },
+    {
+      "lang": "raw__en",
+      "similarity": 0.9,
+      "expected": "Welcome to win Dental. Book your visit today.",
+      "heard": "Welcome to NewYan Dental. Book your visit today."
+    },
+    {
+      "lang": "final-preview__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, welcome to Acme Dental. We would love to see you this week. Book your visit today.",
+      "heard": "Hi, Sarah. Welcome to Acme Dental. We would love to see you this week. Book your visit today."
+    },
+    {
+      "lang": "mp4__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, welcome to Acme Dental. We would love to see you this week. Book your visit today.",
+      "heard": "Hi Sarah, welcome to Acme Dental. We would love to see you this week. Book your visit today."
+    }
+  ]
+}

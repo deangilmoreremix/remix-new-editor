@@ -58,7 +58,7 @@ const OneClip: React.FC<{ clip: LottieClip; frame: number; fps: number; compW: n
   const data = useMemo(() => safeData(clip), [clip])
   if (!clip.visible || !data) return null
   if (frame < clip.startFrame || (clip.endFrame !== undefined && frame > clip.endFrame)) return null
-  const entranceLayer = { startFrame: clip.startFrame, animationDelay: 0, animation: clip.animation } as PreviewLayer
+  const entranceLayer = { id: clip.id, startFrame: clip.startFrame, animationDelay: 0, animation: clip.animation } as PreviewLayer
   const e = entranceFor(entranceLayer, frame, fps)
   const x = exitFor({ endFrame: clip.endFrame }, frame)
   const box = lottieBoxPx({ width: clip.width, data }, compW)

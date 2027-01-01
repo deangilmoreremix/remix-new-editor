@@ -138,6 +138,15 @@ export async function labelImages(frames: FrameImage[], labels: string[], opts: 
   return embeds.map((e) => zeroShotTags(e, labelEmbeds, labels, { top: 3, minProb: 0 }))
 }
 
+/** CLIP cosine similarity (about -1..1; typical matches are 0.2 to 0.35) of each picture with one free-text sentence. About 90 MB model. */
+export async function scoreImagesAgainstText(frames: FrameImage[], text: string, opts: { onProgress?: (p: Progress) => void; signal?: AbortSignal } = {}): Promise<number[]> {
+  const { runLocalTask } = await loadClient()
+  const copies = frames.map((f) => new Uint8ClampedArray(f.data))
+  const embeds = await runLocalTask('clip.image', { images: frames.map((f, i) => ({ width: f.width, height: f.height, data: copies[i] })) }, { transfer: copies.map((c) => c.buffer), ...opts }) as Float32Array[]
+  const [q] = await runLocalTask('clip.text', { texts: [text] }, { signal: opts.signal }) as Float32Array[]
+  return embeds.map((e) => { let d = 0; for (let i = 0; i < e.length; i++) d += e[i] * q[i]; return d })
+}
+
 /** Speech to text for a video's audio. Cut into word-level captions (milliseconds from the start). */
 export async function transcribeVideo(src: string, opts: { /** Audio you already decoded (16 kHz mono); the video is then not fetched or decoded again. */ audio?: Float32Array; onProgress?: (p: Progress) => void; signal?: AbortSignal; /** ISO code to transcribe in; leave out to detect it. */ language?: string; /** Whisper model id (WHISPER_CHOICES); default is the small, fast one. */ model?: string } = {}): Promise<{ text: string; captions: CaptionLine[] }> {
   const { transcribeInBrowser } = await loadTranscribe()

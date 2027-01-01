@@ -9,6 +9,7 @@ import { SoundEffectsPicker } from './SoundEffectsPicker'
 import { SpeechQaPanel } from './SpeechQaPanel'
 import { TrackLevel } from './TrackLevel'
 import { TrackFx } from './TrackFx'
+import { SyncPreview } from './SyncPreview'
 import type { PreviewInputProps } from '../preview/types'
 import { decodeForMix } from '../localAI/audio/mixPlan'
 import { encodeSoundtrack, renderSoundtrack, SOUNDTRACK_RATES, type SoundtrackFormat } from '../localAI/audio/soundtrack'
@@ -155,6 +156,7 @@ export function AudioPanel({ inputProps }: { inputProps?: PreviewInputProps } = 
               </div>
               <TrackLevel track={t} onChange={(patch) => setTrack(t.id, patch)} />
               <TrackFx track={t} onChange={(patch) => setTrack(t.id, patch)} />
+              {t.speech && <SyncPreview track={t} onChange={(patch) => setTrack(t.id, patch)} />}
               <TrackEdits track={t} durationSec={durationSec} onSplit={(at) => splitTrack(t, at)} onDuplicate={() => void duplicateTrack(t)} onCrossfade={(sec) => void crossfadeWithPrevious(t, sec)} canCrossfade={tracks.length > 1} />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 6 }}>
                 <label htmlFor={`audio-length-${t.id}`} style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 9, color: C.muted2 }}>
