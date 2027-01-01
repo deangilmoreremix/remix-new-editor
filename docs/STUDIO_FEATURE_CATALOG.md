@@ -13,8 +13,8 @@ Every studio in the SmartVideo side menu, the pages inside them, and every featu
 - **Audio & Avatars**: [Audio Studio](#audio-studio), [Lip Sync Studio](#lip-sync-studio), [Avatar Studio](#avatar-studio), [Character Studio](#character-studio), [AI Influencer](#ai-influencer), [Zack D Studio](#zack-d-studio), [SmartDrama](#smartdrama)
 - **AI Agents**: [Animation Agent](#animation-agent), [Motion Director](#motion-director), [Director](#director)
 - **Editors**: [Timeline Editor](#timeline-editor), [Video Analytics & Retarget](#video-analytics--retarget), [SmartChat](#smartchat), [Workbench](#workbench)
-- **Marketing & Outreach**: [Personalizer](#personalizer), [Video Outreach](#video-outreach), [Find My Brand](#find-my-brand), [Lead Finder](#lead-finder), [Recorder](#recorder), [SmartWarmupAI](#smartwarmupai), [SmartReports](#smartreports), [SmartAgentSDR](#smartagentsdr), [SmartSales AI](#smartsales-ai), [Website Builder](#website-builder)
-- **Utilities**: [Smart Video Viral](#smart-video-viral), [SmartVidDownloader](#smartviddownloader), [SmartSocial](#smartsocial)
+- **Marketing & Outreach**: [Personalizer](#personalizer), [Video Outreach](#video-outreach), [Find My Brand](#find-my-brand), [Lead Finder](#lead-finder), [Recorder](#recorder), [SmartWarmupAI](#smartwarmupai), [SmartReports](#smartreports), [SmartAgentSDR](#smartagentsdr), [SmartSales AI](#smartsales-ai), [SmartSocial](#smartsocial), [Website Builder](#website-builder)
+- **Utilities**: [Smart Video Viral](#smart-video-viral), [SmartVidDownloader](#smartviddownloader)
 - **My Work**: [Library](#library), [Video Render](#video-render), [Content](#content)
 
 ## Start here
@@ -1417,6 +1417,22 @@ Rehearse sales calls against an AI buyer, learn in the Academy and track your sc
 | The SmartVideo Sales Playbook | Fourteen priced SmartVideo offers you can practise selling, inside Library > Sales scenarios (56). |
 | Objection coaching | Each of the 12 standard objections has its own customer replies, discovery questions and recommended rebuttal. |
 
+### SmartSocial
+
+Route `#/social` · public guide `/studios/smartsocial` · 5 features
+
+Plan, create, approve and publish social content in one workspace that signs you in with your SmartVideo account.
+
+**Best for:** Agency owners and marketers who want one place to plan content, produce personalized videos in bulk and publish only what has been approved.
+
+| Feature | What it does |
+|---|---|
+| Post composer | Write a post, see how it looks and how long it can be for each channel, and save it as a draft. |
+| Calendar | Place posts on dates to plan them. A date never publishes a post; you approve and publish it yourself. |
+| Bulk Create | Import a spreadsheet or your saved business profiles and map the columns to video layers. Each row becomes an editable SmartVideo project, and the videos are rendered one at a time in your browser (all now, the first few, or later). Free videos need no key an… |
+| Approval before publishing | Each post is shown to you with its exact content, and it is published only after you approve it. |
+| Locked preview | If SmartSocial is not part of your plan you see screenshots and an upgrade prompt. No workspace or account is created. |
+
 ### Website Builder
 
 Route `#/website-builder` · public guide `/studios/website-builder` · 21 features
@@ -1509,22 +1525,6 @@ Download videos and audio from links, then transcribe them and ask AI about them
 | Speakers and Info tabs | Under the transcript there are two tabs. 'Speakers (N)' shows talking-time shares and a clickable timeline of who speaks when. 'Info' groups details into three sections. Media has platform, channel, duration, views, tags, source URL with 'Open source URL', an… |
 | Built-in player playlist | The video player at the bottom of the transcript page has a playlist button ('Open playlist') that shows 'Playlist' with the item count. Items are added from a download's right-click menu ('Add to playlist') or by playing a download. Drag items to reorder, or… |
 | Troubleshoot a download | A download's row has a 'Troubleshoot' button. It opens a chat where the agent inspects that task's status, error details and logs, explains the likely cause and recommends next steps before taking any action. A completed download that ended on a lower quality… |
-
-### SmartSocial
-
-Route `#/social` · public guide `/studios/smartsocial` · 5 features
-
-Plan, create, approve and publish social content in one workspace that signs you in with your SmartVideo account.
-
-**Best for:** Agency owners and marketers who want one place to plan content, produce personalized videos in bulk and publish only what has been approved.
-
-| Feature | What it does |
-|---|---|
-| Post composer | Write a post, see how it looks and how long it can be for each channel, and save it as a draft. |
-| Calendar | Place posts on dates to plan them. A date never publishes a post; you approve and publish it yourself. |
-| Bulk Create | Import a spreadsheet or your saved business profiles and map the columns to video layers. Each row becomes an editable SmartVideo project, and the videos are rendered one at a time in your browser (all now, the first few, or later). Free videos need no key an… |
-| Approval before publishing | Each post is shown to you with its exact content, and it is published only after you approve it. |
-| Locked preview | If SmartSocial is not part of your plan you see screenshots and an upgrade prompt. No workspace or account is created. |
 
 ## My Work
 

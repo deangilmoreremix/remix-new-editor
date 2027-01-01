@@ -10,7 +10,7 @@
 
 ## Steps
 
-- [ ] Open SmartSocial in the side menu under Utilities.
+- [ ] Open SmartSocial in the side menu under Marketing & Outreach.
 - [ ] If an upgrade prompt appears, SmartSocial is not part of your plan.
 - [ ] With access, wait for the workspace to open; the first open can take a moment.
 - [ ] Write a post in the composer and place it on the calendar to plan it.

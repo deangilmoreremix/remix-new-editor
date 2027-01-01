@@ -97,6 +97,7 @@ Grouped as in the side menu. "↳" marks a page that lives inside the menu entry
 | SmartReports | #/smartreports | /studios/smartreports | 23 | 20 (rest use the studio thumbnail) |
 | SmartAgentSDR | #/agentsdr | /studios/smartagentsdr | 17 | 14 (rest use the studio thumbnail) |
 | SmartSales AI | #/smartsales | /studios/smartsales | 13 | 4 (rest use the studio thumbnail) |
+| SmartSocial | #/social | /studios/smartsocial | 5 | 3 (rest use the studio thumbnail) |
 | Website Builder | #/website-builder | /studios/website-builder | 21 | 0 (rest use the studio thumbnail) |
 
 ### Utilities
@@ -105,7 +106,6 @@ Grouped as in the side menu. "↳" marks a page that lives inside the menu entry
 |---|---|---|---|---|
 | Smart Video Viral | #/viral | /studios/smart-video-viral | 15 | 10 (rest use the studio thumbnail) |
 | SmartVidDownloader | #/media-hub | /studios/smartviddownloader | 22 | 13 (rest use the studio thumbnail) |
-| SmartSocial | #/social | /studios/smartsocial | 5 | 3 (rest use the studio thumbnail) |
 
 ### My Work
 

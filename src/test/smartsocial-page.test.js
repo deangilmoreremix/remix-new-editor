@@ -71,8 +71,9 @@ describe('SmartSocial public page', () => {
     expect(smartsocialHead('https://smartvid.app').title).toMatch(/\| SmartVideo AI$/);
     expect(html).not.toMatch(/GO AI/);
   });
-  it('SmartSocial is in the side menu, Utilities group', () => {
-    const utilities = NAV_GROUPS.find((g) => g.title === 'Utilities');
-    expect(utilities.items.map((i) => i.id)).toContain('social');
+  it('SmartSocial is in the side menu, Marketing & Outreach group', () => {
+    const marketing = NAV_GROUPS.find((g) => g.title === 'Marketing & Outreach');
+    expect(marketing.items.map((i) => i.id)).toContain('social');
+    expect(NAV_GROUPS.find((g) => g.title === 'Utilities').items.map((i) => i.id)).not.toContain('social');
   });
 });

@@ -12,7 +12,7 @@ You want a week of social posts planned in one place, but you do not want anythi
 
 ## The Concept
 
-- SmartSocial (#/social, under Utilities) is the social content workspace. It signs you in with your SmartVideo account, so there is no second login.
+- SmartSocial (#/social, under Marketing & Outreach) is the social content workspace. It signs you in with your SmartVideo account, so there is no second login.
 - If SmartSocial is not part of your plan you see a locked preview with an upgrade prompt, and nothing is created for you.
 - The calendar is for planning. Placing a post on a date never publishes it.
 - A post is published only after you approve its exact content.
@@ -22,7 +22,7 @@ You want a week of social posts planned in one place, but you do not want anythi
 
 ### Step 1: Open SmartSocial
 
-Open SmartSocial from Utilities in the side menu. If you see a preview with an upgrade prompt, SmartSocial is not part of your plan yet.
+Open SmartSocial from Marketing & Outreach in the side menu. If you see a preview with an upgrade prompt, SmartSocial is not part of your plan yet.
 
 * *You should see:* The workspace opens signed in, or a preview with an upgrade prompt.
 
@@ -63,7 +63,7 @@ Open the post, read the exact content and approve it when it is right. Nothing i
 
 ## What it is
 
-SmartSocial (#/social, under Utilities in the side menu) is the social content workspace. You sign in once with SmartVideo; there is no second login. Customers whose plan includes SmartSocial open the workspace. Everyone else sees a locked preview with an upgrade prompt, and nothing is created for them.
+SmartSocial (#/social, under Marketing & Outreach in the side menu) is the social content workspace. You sign in once with SmartVideo; there is no second login. Customers whose plan includes SmartSocial open the workspace. Everyone else sees a locked preview with an upgrade prompt, and nothing is created for them.
 
 The calendar is for planning: a date on a post never publishes it. A post goes out only when you approve it, and publishing runs through your own connected accounts. Bulk Create can turn a spreadsheet or your saved business profiles into personalized videos that are rendered in your browser.
 
@@ -109,7 +109,7 @@ If SmartSocial is not part of your plan you see screenshots and an upgrade promp
 
 ## How to use it
 
-1. Open SmartSocial in the side menu under Utilities.
+1. Open SmartSocial in the side menu under Marketing & Outreach.
 2. If an upgrade prompt appears, SmartSocial is not part of your plan.
 3. With access, wait for the workspace to open; the first open can take a moment.
 4. Write a post in the composer and place it on the calendar to plan it.

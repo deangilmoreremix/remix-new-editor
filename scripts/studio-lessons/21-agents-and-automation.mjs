@@ -1070,7 +1070,7 @@ export default {
       "time": "~10 minutes",
       "problem": "You want a week of social posts planned in one place, but you do not want anything to go out by accident. A date on a calendar should never publish a post, and every post should be checked by you first.",
       "concept": [
-          "SmartSocial (#/social, under Utilities) is the social content workspace. It signs you in with your SmartVideo account, so there is no second login.",
+          "SmartSocial (#/social, under Marketing & Outreach) is the social content workspace. It signs you in with your SmartVideo account, so there is no second login.",
           "If SmartSocial is not part of your plan you see a locked preview with an upgrade prompt, and nothing is created for you.",
           "The calendar is for planning. Placing a post on a date never publishes it.",
           "A post is published only after you approve its exact content.",
@@ -1079,7 +1079,7 @@ export default {
       "steps": [
           {
               "title": "Open SmartSocial",
-              "body": "Open SmartSocial from Utilities in the side menu. If you see a preview with an upgrade prompt, SmartSocial is not part of your plan yet.",
+              "body": "Open SmartSocial from Marketing & Outreach in the side menu. If you see a preview with an upgrade prompt, SmartSocial is not part of your plan yet.",
               "expect": "The workspace opens signed in, or a preview with an upgrade prompt."
           },
           {

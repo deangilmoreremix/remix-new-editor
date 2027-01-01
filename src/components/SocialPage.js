@@ -12,7 +12,7 @@
 // costs nothing to serve (no Postmill account is created for them and the sleeping service stays asleep). After they sign in or buy, the
 // page asks the server again and opens the real workspace without a reload.
 //
-// In the side menu (Utilities group, "SmartSocial"); #/social opens it. Unpaid visitors get the locked preview described above.
+// In the side menu (Marketing & Outreach group, "SmartSocial"); #/social opens it. Unpaid visitors get the locked preview described above.
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createEditorBanner } from '../lib/thumbnails.js';
 

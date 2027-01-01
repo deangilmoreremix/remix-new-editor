@@ -239,12 +239,12 @@ export const NAV_GROUPS = [
     { id: 'smartreports', label: 'SmartReports' },
     { id: 'agentsdr', label: 'SmartAgentSDR' },
     { id: 'smartsales', label: 'SmartSales AI' },
+    { id: 'social', label: 'SmartSocial' },
     { id: 'website-builder', label: 'Website' },
   ] },
   { title: 'Utilities', items: [
     { id: 'viral', label: 'Viral' },
     { id: 'media-hub', label: 'SmartVidDownloader' },
-    { id: 'social', label: 'SmartSocial' },
   ] },
   { title: 'My Work', items: [
     { id: 'library', label: 'Library' },
