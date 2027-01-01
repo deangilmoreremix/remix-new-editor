@@ -365,7 +365,7 @@
         "name": "SmartDrama",
         "route": "microdrama",
         "shortDescription": "Turn an idea or script into a short film or series on your MuAPI key.",
-        "features": 4,
+        "features": 5,
         "thumbnail": "/thumbnails/studios/storyboard.webp"
       },
       {

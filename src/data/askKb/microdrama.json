@@ -7,7 +7,8 @@
     "Script to film",
     "Free canvas",
     "All-round assistant",
-    "My works and Asset library"
+    "My works and Asset library",
+    "Example Gallery"
   ],
   "howToUse": "Open SmartDrama at #/microdrama. The first visit after a quiet spell can take a few minutes while its server starts. Generation uses paid credits on your own MuAPI key.",
   "howToSteps": [
@@ -100,6 +101,14 @@
       "inputRequired": "An idea, script or prompt.",
       "details": "Find your films, series, canvases and reusable assets again.",
       "restrictions": "Generation uses your MuAPI credits."
+    },
+    {
+      "feature": "Example Gallery",
+      "explanation": "Under the prompt box on the SmartDrama home screen: openly licensed scripts by other creators, with genre chips, sorting, View Prompt and Create This Style.",
+      "whyToUse": "To start from a finished script instead of a blank box.",
+      "inputRequired": "Nothing; choose a card.",
+      "details": "Create This Style opens the new project window with that script and its credit. The examples were not made with SmartDrama.",
+      "restrictions": "Browsing and applying an example uses no credits."
     }
   ],
   "inputDetails": [
