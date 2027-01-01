@@ -1,35 +1,173 @@
 diff --git a/apps/backend/src/inngest/functions/index.ts b/apps/backend/src/inngest/functions/index.ts
-index 18f344d..970d30d 100644
+index 741277b..005b7bb 100644
 --- a/apps/backend/src/inngest/functions/index.ts
 +++ b/apps/backend/src/inngest/functions/index.ts
-@@ -79,7 +79,7 @@ export interface InngestActivities {
+@@ -24,6 +24,7 @@ import {
+   createOrgPortabilityExport,
+ } from './org-portability-export';
+ import { InngestFunction } from 'inngest';
++import { isSmartvideoRegistrable } from './smartvideo-function-gate';
+ import {
+   createAnalyticsCollection,
+   createAnalyticsSyncOrg,
+@@ -81,7 +82,7 @@ export interface InngestActivities {
    templateStoreSubmissionService: TemplateStoreSubmissionService;
  }
  
 -export const createFunctions = (activities: InngestActivities): InngestFunction.Any[] => [
-+const createAllFunctions = (activities: InngestActivities): InngestFunction.Any[] => [
++export const createAllFunctions = (activities: InngestActivities): InngestFunction.Any[] => [
    createAnalyticsCollection(activities.analyticsActivity, activities.inngestRunService),
    createAnalyticsSyncOrg(activities.analyticsActivity),
    createAnalyticsSyncIntegration(activities.analyticsActivity),
-@@ -113,3 +113,18 @@ export const createFunctions = (activities: InngestActivities): InngestFunction.
+@@ -117,3 +118,8 @@ export const createFunctions = (activities: InngestActivities): InngestFunction.
    createCommsMatrixSyncOne(activities.commsInboundService),
    ...createPostPublishFunctions(activities.postActivity),
  ];
 +
-+// SMARTVIDEO PUBLISH GATE (carried patch, see services/postmill/patches). Postmill must never publish on its own:
-+// calendar dates are planning only, and publishing happens only through the host app's explicit-approval MuAPI flow.
-+// These workflows are never registered. There is deliberately no environment switch to turn them back on.
-+const SMARTVIDEO_BLOCKED_FUNCTION_IDS: RegExp[] = [/^post-publish-/, /^autopost-process$/, /^missing-post-finder$/];
++// SMARTVIDEO PUBLISH GATE (carried patch 0001, see services/postmill/patches and ./smartvideo-function-gate.ts).
++// Only reviewed ids on the allow-list are registered; publishing, scheduling, autopost, import and payment-reminder workflows never are.
++export const createFunctions = (activities: InngestActivities): InngestFunction.Any[] =>
++  createAllFunctions(activities).filter(isSmartvideoRegistrable);
+diff --git a/apps/backend/src/inngest/functions/smartvideo-function-gate.spec.ts b/apps/backend/src/inngest/functions/smartvideo-function-gate.spec.ts
+new file mode 100644
+index 0000000..4fff368
+--- /dev/null
++++ b/apps/backend/src/inngest/functions/smartvideo-function-gate.spec.ts
+@@ -0,0 +1,65 @@
++import { describe, it, expect, vi } from 'vitest';
 +
-+const functionId = (fn: InngestFunction.Any): string => {
++// SMARTVIDEO PUBLISH GATE (carried patch 0001): the Inngest registry is a closed list. This spec fails when an upstream bump adds a
++// function id that nobody has reviewed, so a new publisher cannot be registered silently.
++vi.mock('@postmill-ai/nestjs-libraries/inngest/inngest.client', () => ({
++  inngest: {
++    send: vi.fn(),
++    // Same shape the real client gives the id reader in smartvideo-function-gate.ts.
++    createFunction: vi.fn((opts: any, handler: any) => ({ opts, handler })),
++  },
++  isInngestEnabled: () => true,
++}));
++
++import { createAllFunctions, createFunctions } from './index';
++import { SMARTVIDEO_ALLOWED_FUNCTION_IDS, SMARTVIDEO_BLOCKED_FUNCTION_IDS, functionId, isSmartvideoBlocked } from './smartvideo-function-gate';
++
++// Any property is a callable stub, so every creator in index.ts can be constructed without a database.
++const anything: any = new Proxy(function () {}, {
++  get: (_t, prop) => (prop === 'then' ? undefined : anything),
++  apply: () => 1,
++});
++const activities: any = new Proxy({}, { get: () => anything });
++
++const everyId = () => (createAllFunctions(activities) as any[]).map(functionId);
++const registeredIds = () => (createFunctions(activities) as any[]).map(functionId);
++
++describe('Inngest function allow-list (publish gate)', () => {
++  it('knows every function id upstream builds: an id on neither list fails here, so read it and add it to one', () => {
++    const unreviewed = everyId().filter((id) => !SMARTVIDEO_ALLOWED_FUNCTION_IDS.has(id) && !isSmartvideoBlocked(id));
++    expect(unreviewed, `unreviewed Inngest function ids: ${unreviewed.join(', ')}`).toEqual([]);
++  });
++
++  it('registers only ids on the allow-list, and nothing on the blocked list', () => {
++    const got = registeredIds();
++    expect(got.length).toBeGreaterThan(0);
++    for (const id of got) {
++      expect(SMARTVIDEO_ALLOWED_FUNCTION_IDS.has(id), id).toBe(true);
++      expect(isSmartvideoBlocked(id), id).toBe(false);
++    }
++  });
++
++  it('never registers a publisher, scheduler, autopost, import or payment-reminder workflow', () => {
++    const got = registeredIds();
++    expect(got.filter((id) => /^post-publish-/.test(id))).toEqual([]);
++    for (const id of ['autopost-process', 'missing-post-finder', 'post-import-published', 'payments-renewal-reminders']) expect(got).not.toContain(id);
++    // Belt and braces: nothing whose id says publish, schedule, autopost, repeat or import.
++    expect(got.filter((id) => /publish|schedul|autopost|repeat|import-pub/i.test(id))).toEqual([]);
++  });
++
++  it('upstream still builds the blocked workflows (the gate is what removes them, not their absence)', () => {
++    const all = everyId();
++    expect(all.some((id) => id.startsWith('post-publish-'))).toBe(true);
++    for (const id of ['autopost-process', 'missing-post-finder', 'post-import-published', 'payments-renewal-reminders']) expect(all).toContain(id);
++  });
++
++  it('keeps the allow-list and the blocked patterns disjoint', () => {
++    for (const id of SMARTVIDEO_ALLOWED_FUNCTION_IDS) expect(isSmartvideoBlocked(id), id).toBe(false);
++    expect(SMARTVIDEO_BLOCKED_FUNCTION_IDS.length).toBeGreaterThanOrEqual(5);
++  });
++
++  it('every allow-listed id is actually built (a stale entry means the list drifted from upstream)', () => {
++    const all = new Set(everyId());
++    for (const id of SMARTVIDEO_ALLOWED_FUNCTION_IDS) expect(all.has(id), `${id} is on the allow-list but no longer built`).toBe(true);
++  });
++});
+diff --git a/apps/backend/src/inngest/functions/smartvideo-function-gate.ts b/apps/backend/src/inngest/functions/smartvideo-function-gate.ts
+new file mode 100644
+index 0000000..e2f6312
+--- /dev/null
++++ b/apps/backend/src/inngest/functions/smartvideo-function-gate.ts
+@@ -0,0 +1,63 @@
++import type { InngestFunction } from 'inngest';
++
++// SMARTVIDEO PUBLISH GATE (carried patch 0001, see services/postmill/patches).
++//
++// Postmill must never publish on its own: calendar dates are planning only, and publishing happens only through the host app's
++// explicit-approval MuAPI flow. So the Inngest registry is a closed list. A function is registered only when its id is on
++// SMARTVIDEO_ALLOWED_FUNCTION_IDS and not on SMARTVIDEO_BLOCKED_FUNCTION_IDS. An id that is on neither list (a workflow a later upstream
++// release adds) is NOT registered, and smartvideo-function-gate.spec.ts fails until someone reads it and puts it on one list.
++// There is deliberately no environment switch to turn the blocked workflows back on.
++
++/** Never registered: anything that publishes, schedules, auto-posts, imports a channel's posts, or sends billing reminders. */
++export const SMARTVIDEO_BLOCKED_FUNCTION_IDS: RegExp[] = [
++  /^post-publish-/, // publish, recurring posts, resume/pause dispatch
++  /^autopost-process$/, // RSS / autopost
++  /^missing-post-finder$/, // hourly finder that re-dispatches due posts
++  /^post-import-published$/, // v2.0.0: imports a connected account's last 30 days of posts on connect
++  /^payments-renewal-reminders$/, // v2.0.0: daily billing reminder cron (billing is off; the cron would still wake the host)
++];
++
++/** Reviewed against upstream v2.0.0. None of these publishes to a social network. */
++export const SMARTVIDEO_ALLOWED_FUNCTION_IDS: ReadonlySet<string> = new Set<string>([
++  'agent-digest',
++  'agent-digest-org',
++  'analytics-backfill',
++  'analytics-collection',
++  'analytics-sync-integration',
++  'analytics-sync-org',
++  'campaign-tag-purge',
++  'comments-collection',
++  'comments-sync-org',
++  'comms-inbound',
++  'comms-matrix-sync',
++  'comms-matrix-sync-one',
++  'digest-email-daily',
++  'digest-email-weekly',
++  'digest-send-one',
++  'media-design-export',
++  'media-jobs-poll',
++  'media-jobs-poll-job',
++  'media-render',
++  'media-video-thumbnail',
++  'org-portability-expiry',
++  'org-portability-export',
++  'org-portability-import',
++  'payments-expire-canceled',
++  'refresh-token',
++  'retention-purge',
++  'send-email',
++  'streak-tracker',
++  'template-store-submission',
++]);
++
++export const functionId = (fn: InngestFunction.Any): string => {
 +  const anyFn = fn as any;
 +  return String(anyFn.opts?.id ?? (typeof anyFn.id === 'function' ? anyFn.id() : anyFn.id) ?? '');
 +};
 +
-+export const createFunctions = (activities: InngestActivities): InngestFunction.Any[] =>
-+  createAllFunctions(activities).filter(
-+    (fn) => !SMARTVIDEO_BLOCKED_FUNCTION_IDS.some((re) => re.test(functionId(fn)))
-+  );
++export const isSmartvideoBlocked = (id: string): boolean => SMARTVIDEO_BLOCKED_FUNCTION_IDS.some((re) => re.test(id));
++
++export const isSmartvideoRegistrable = (fn: InngestFunction.Any): boolean => {
++  const id = functionId(fn);
++  return !!id && SMARTVIDEO_ALLOWED_FUNCTION_IDS.has(id) && !isSmartvideoBlocked(id);
++};
 diff --git a/apps/backend/src/providers.bootstrap.ts b/apps/backend/src/providers.bootstrap.ts
 index 9797f76..112fb24 100644
 --- a/apps/backend/src/providers.bootstrap.ts

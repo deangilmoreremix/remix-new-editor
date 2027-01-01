@@ -1,0 +1,27 @@
+--- libraries/nestjs-libraries/src/integrations/social/bluesky.provider.spec.ts	2026-12-16 01:35:34.156780566 +0000
++++ libraries/nestjs-libraries/src/integrations/social/bluesky.provider.spec.ts	2026-12-17 12:58:14.997966948 +0000
+@@ -170,15 +183,22 @@
+ 
+     it('handles API error gracefully', async () => {
+       mockAgent.post.mockRejectedValueOnce(new Error('API error'));
+-      const result = await provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration);
++      const result = await approvedBsky('reply', () => provider.replyToComment('did:plc:123', 'tok', 'at://post/1', 'at://parent/1', 'Thanks!', mockIntegration));
+       expect(result.platformCommentId).toBe('');
+       expect(result.content).toBe('Thanks!');
+     });
+   });
+ 
+   describe('likeComment', () => {
++    it('is refused outside an approved Publish Now (fail closed, nothing sent)', async () => {
++      await expect(
++        provider.likeComment('did:plc:123', 'tok', 'at://post/1', 'at://comment/1', true, mockIntegration)
++      ).rejects.toBeInstanceOf(NativePublishNotApprovedError);
++      expect(mockAgent.like).not.toHaveBeenCalled();
++    });
++
+     it('returns { liked: true } when liking', async () => {
+-      const result = await provider.likeComment('did:plc:123', 'tok', 'at://post/1', 'at://comment/1', true, mockIntegration);
++      const result = await approvedBsky('like', () => provider.likeComment('did:plc:123', 'tok', 'at://post/1', 'at://comment/1', true, mockIntegration));
+       expect(result).toEqual({ liked: true });
+     });
+ 

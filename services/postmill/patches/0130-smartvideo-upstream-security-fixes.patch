@@ -1,0 +1,736 @@
+# 0130: PORT-FIX-09 part A. upstream security fixes taken WITHOUT moving the vendored v2.0.0 snapshot.
+# Each item names its upstream postmill-app commit (post-pin history, read-only reference). Only fixes whose
+# vulnerable dependency or code is present in this tree are carried; see docs/postmill/PUBLISHING_ARCHITECTURE.md section 21.
+#
+#  - 86a0d6a8b  http-cache-semantics <4.3.0 (GHSA-f27v-pv5m-c5g6)    override -> >=4.3.0 <5   (lock 4.2.0 -> 4.3.0)
+#  - 01f28b80a  parse5 >=7.0.0 <8.1.1 (GHSA-wp8c-jm64-5g84)          override -> >=8.1.1 <9    (lock 7.3.0, 8.0.1 -> 8.1.1)
+#  - 2b54a7ad5  probe-image-size <=7.4.0 (GHSA-gvwc-5hr5-44p8 +2)    override -> ^7.5.0        (lock 7.4.0 -> 7.5.0)
+#  - 4202eee79  axios <1.21.0 (GHSA-6746-99mh-37fc)                  override -> ^1.21.0       (lock 1.20.0 -> 1.23.0)
+#               es-toolkit <1.53.1 (GHSA-mc5p-3gj7-h877)             override -> ^1.53.1       (lock 1.47.0 -> 1.54.0)
+#  - 3477cee1c / 405d805f9  member names no longer sent to ui-avatars.com (Settings -> Team); initials avatar instead
+#    (user-avatar.tsx is upstream's final file; data-table.tsx is upstream's diff; the teams hunk is only the removal
+#    of the ui-avatars URL builder, not upstream's later name-casing and column-header edits in 6b4398ce2).
+#
+# pnpm-lock.yaml: the hunks are upstream's own lockfile diffs for 86a0d6a8b, 01f28b80a, 2b54a7ad5, 4202eee79, applied in
+# that order to this tree's lockfile with no fuzz and no reject. `pnpm install --frozen-lockfile` was NOT run (no network);
+# the lockfile `overrides:` block was checked to equal upstream's block at 4202eee79 for these keys.
+# Not carried: 613386f91 (form-data floor restore: this lockfile has only form-data 2.5.6, already patched), the audit-allowlist
+# chain and security-audit.yml (CI only), minimumReleaseAge/trustPolicy, Next.js (already 16.5.1 here and upstream).
+#
+diff -ruN a/apps/frontend/src/components/settings/teams.component.tsx b/apps/frontend/src/components/settings/teams.component.tsx
+--- a/apps/frontend/src/components/settings/teams.component.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/settings/teams.component.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -447,11 +447,6 @@
+     return roleById.get(roleId)?.name || '—';
+   }, [roleById]);
+ 
+-  const getAvatarUrl = useCallback((email: string, name?: string | null) => {
+-    const displayName = name || email.split('@')[0];
+-    return `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=6366f1&color=fff&size=40`;
+-  }, []);
+-
+   return (
+     <div className="flex flex-col">
+       <div className="flex items-center justify-end gap-[8px] mb-[16px]">
+@@ -532,7 +527,7 @@
+                   header: t('name', 'Name'),
+                   render: (m: any) => (
+                     <AvatarCell
+-                      src={getAvatarUrl(m.user.email, m.user.profile?.name)}
++                      email={m.user.email}
+                       name={capitalize(m.user.profile?.name || m.user.email.split('@')[0]).split('.')[0]}
+                       subtitle={m.user.email}
+                     />
+diff -ruN a/apps/frontend/src/components/ui/data-table.tsx b/apps/frontend/src/components/ui/data-table.tsx
+--- a/apps/frontend/src/components/ui/data-table.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/ui/data-table.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -3,6 +3,7 @@
+ import React, { FC, useCallback, useMemo } from 'react';
+ import clsx from 'clsx';
+ import { EmptyState } from './empty-state';
++import { UserAvatar } from './user-avatar';
+ import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
+ 
+ export interface Column<T> {
+@@ -73,21 +74,13 @@
+   src?: string;
+   name: string;
+   subtitle?: string;
++  /** Picks the placeholder colour, so a member keeps theirs across pages. */
++  email?: string;
+   size?: number;
+-}> = ({ src, name, subtitle, size = 28 }) => {
++}> = ({ src, name, subtitle, email, size = 28 }) => {
+   return (
+     <div className="flex items-center gap-[8px]">
+-      {src ? (
+-        // eslint-disable-next-line @next/next/no-img-element -- external avatar
+-        <img src={src} alt="" className="rounded-full object-cover" style={{ width: size, height: size }} />
+-      ) : (
+-        <div
+-          className="rounded-full bg-newTableHeader flex items-center justify-center text-[12px] font-medium text-newTableText"
+-          style={{ width: size, height: size }}
+-        >
+-          {name.charAt(0).toUpperCase()}
+-        </div>
+-      )}
++      <UserAvatar src={src} name={name} email={email} size={size} />
+       <div className="flex flex-col">
+         <span className="text-[13px] text-textColor">{name}</span>
+         {subtitle && <span className="text-[11px] text-newTableText">{subtitle}</span>}
+diff -ruN a/apps/frontend/src/components/ui/user-avatar.spec.tsx b/apps/frontend/src/components/ui/user-avatar.spec.tsx
+--- a/apps/frontend/src/components/ui/user-avatar.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/ui/user-avatar.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,32 @@
++import React from 'react';
++import { fireEvent, render, screen } from '@testing-library/react';
++import { describe, expect, it } from 'vitest';
++import { avatarColor, avatarInitials, UserAvatar } from './user-avatar';
++import { AvatarCell } from './data-table';
++
++// smartvideo patch 0130: the member list must never build an external avatar URL
++// (upstream 3477cee1c stopped sending member names to ui-avatars.com).
++describe('UserAvatar', () => {
++  it('takes first and last initial from a name or an e-mail local part', () => {
++    expect(avatarInitials('Maya Lindqvist')).toBe('ML');
++    expect(avatarInitials(null, 'jordan.ellis@example.com')).toBe('JE');
++    expect(avatarInitials('', '')).toBe('?');
++  });
++
++  it('keeps the same colour for the same person', () => {
++    expect(avatarColor('A@B.com')).toBe(avatarColor('a@b.com'));
++  });
++
++  it('falls back to initials when the photo does not load', () => {
++    const { container } = render(<UserAvatar src="https://example.test/a.jpg" name="Maya Lindqvist" alt="Maya" />);
++    fireEvent.error(container.querySelector('img')!);
++    expect(screen.getByRole('img', { name: 'Maya' }).textContent).toBe('ML');
++  });
++
++  it('AvatarCell without a photo renders initials and no image request', () => {
++    const { container } = render(<AvatarCell name="Jordan Ellis" email="jordan.ellis@example.com" subtitle="jordan.ellis@example.com" />);
++    expect(container.querySelector('img')).toBeNull();
++    expect(container.textContent).toContain('JE');
++    expect(container.innerHTML).not.toContain('ui-avatars.com');
++  });
++});
+diff -ruN a/apps/frontend/src/components/ui/user-avatar.tsx b/apps/frontend/src/components/ui/user-avatar.tsx
+--- a/apps/frontend/src/components/ui/user-avatar.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/ui/user-avatar.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,86 @@
++'use client';
++
++import { FC, useState } from 'react';
++import clsx from 'clsx';
++
++// Material 800-level hues: each one keeps white initials above 4.5:1, so the
++// placeholder stays readable at small sizes in light and dark mode.
++const AVATAR_COLORS = [
++  '#C62828',
++  '#AD1457',
++  '#6A1B9A',
++  '#4527A0',
++  '#283593',
++  '#1565C0',
++  '#00695C',
++  '#2E7D32',
++  '#BF360C',
++  '#4E342E',
++  '#37474F',
++  '#00838F',
++];
++
++const firstLetter = (word: string) => (Array.from(word)[0] || '').toUpperCase();
++
++/** First and last initial of a name, or of an email's local part ("rick.smith@" → "RS"). */
++export const avatarInitials = (name?: string | null, email?: string | null) => {
++  const source = name?.trim() || email?.split('@')[0] || '';
++  const words = source.split(/[\s._-]+/).filter(Boolean);
++  if (!words.length) return '?';
++  if (words.length === 1) return firstLetter(words[0]);
++  return firstLetter(words[0]) + firstLetter(words[words.length - 1]);
++};
++
++/** The same person always gets the same background colour. */
++export const avatarColor = (seed: string) => {
++  let hash = 0;
++  for (const char of seed.toLowerCase()) {
++    hash = (hash * 31 + char.codePointAt(0)!) | 0;
++  }
++  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
++};
++
++export const UserAvatar: FC<{
++  src?: string | null;
++  name?: string | null;
++  email?: string | null;
++  size?: number;
++  className?: string;
++  /** Accessible name; omit when the avatar sits inside an already-labelled control. */
++  alt?: string;
++}> = ({ src, name, email, size = 28, className, alt }) => {
++  // Gravatar URLs are stored with d=404, so an email without a Gravatar
++  // returns an error instead of an image: fall back to the initials.
++  const [failedSrc, setFailedSrc] = useState<string | null>(null);
++  const style = { width: size, height: size };
++
++  if (src && failedSrc !== src) {
++    return (
++      // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/no-noninteractive-element-interactions -- arbitrary avatar URLs; onError is a load event, not a user interaction
++      <img
++        src={src}
++        alt={alt || ''}
++        onError={() => setFailedSrc(src)}
++        className={clsx('rounded-full object-cover shrink-0', className)}
++        style={style}
++      />
++    );
++  }
++
++  return (
++    <span
++      {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}
++      className={clsx(
++        'rounded-full shrink-0 inline-flex items-center justify-center font-[600] text-white select-none',
++        className
++      )}
++      style={{
++        ...style,
++        backgroundColor: avatarColor(email || name || ''),
++        fontSize: Math.round(size * 0.4),
++      }}
++    >
++      {avatarInitials(name, email)}
++    </span>
++  );
++};
+diff -ruN a/pnpm-lock.yaml b/pnpm-lock.yaml
+--- a/pnpm-lock.yaml	2026-12-28 00:00:00.000000000 +0000
++++ b/pnpm-lock.yaml	2026-12-28 00:00:00.000000000 +0000
+@@ -43,6 +43,8 @@
+   glob@>=10.2.0 <10.5.0: '>=10.5.0'
+   picomatch@>=4.0.0 <4.0.4: '>=4.0.4'
+   tmp@<0.2.6: '>=0.2.6'
++  http-cache-semantics@<4.3.0: '>=4.3.0 <5'
++  parse5@>=7.0.0 <8.1.1: '>=8.1.1 <9'
+   langsmith: '>=0.6.0'
+   socket.io-parser@>=4.0.0 <4.2.7: '>=4.2.7 <5'
+   ip-address@<=10.3.0: '>=10.3.1 <11'
+@@ -64,12 +66,13 @@
+   css-what@>=2.0.0 <8.1.0: '>=8.1.0 <9'
+   '@tootallnate/once@<2.0.1': '>=2.0.1 <3'
+   ibm-cloud-sdk-core@<5.9.8: '>=5.9.8 <6'
+-  axios: ^1.20.0
++  axios: ^1.21.0
++  es-toolkit: ^1.53.1
+   follow-redirects: ^1.16.2
+   node-forge: ^1.4.2
+   fastify: ^5.12.5
+   piscina: ^4.9.4
+-  probe-image-size: ^7.4.0
++  probe-image-size: ^7.5.0
+   basic-ftp: ^6.2.2
+   '@fastify/busboy': ^3.2.2
+   form-data: ^2.5.6
+@@ -105,8 +108,8 @@
+   .:
+     dependencies:
+       axios:
+-        specifier: ^1.20.0
+-        version: 1.20.0
++        specifier: ^1.21.0
++        version: 1.23.0
+       bufferutil:
+         specifier: ^4.0.8
+         version: 4.1.0
+@@ -13277,8 +13280,8 @@
+     resolution: {integrity: sha512-BASOg+YwO2C+346x3LZOeoovTIoTrRqEsqMa6fmfAV0P+U9mFr9NsyOEpiYvFjbc64NMrSswhV50WdXzdb/Z5A==}
+     engines: {node: '>=4'}
+ 
+-  axios@1.20.0:
+-    resolution: {integrity: sha512-r8aOh8j9cGKpgQAqpzrUHnSIc6a59Y3Xf/cv8sy1DrHCkZHzQGEuoq1tARk6qSyDdtQGSDgpb9kFlruzPvrgwg==}
++  axios@1.23.0:
++    resolution: {integrity: sha512-S/cGPf+AbgUwF3JU0/oGMEcYCKIcO7srHhHN+Y72g1cP/3pk/S0a7jF8plEXjc+d4QxmTshmK3m7tvSYnEYuCQ==}
+ 
+   axobject-query@3.2.4:
+     resolution: {integrity: sha512-aPTElBrbifBU1krmZxGZOlBkslORe7Ll7+BDnI50Wy4LgOt69luMgevkDfTq1O/ZgprooPCtWpjCwKSZw/iZ4A==}
+@@ -14920,16 +14923,12 @@
+     resolution: {integrity: sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==}
+     engines: {node: '>=0.12'}
+ 
+-  entities@6.0.1:
+-    resolution: {integrity: sha512-aN97NXWF6AWBTahfVOIrB/NShkzi5H7F9r1s9mD3cDj4Ko5f2qhhVoYMibXF7GlLveb/D2ioWay8lxI97Ven3g==}
+-    engines: {node: '>=0.12'}
+-
+   entities@7.0.1:
+     resolution: {integrity: sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA==}
+     engines: {node: '>=0.12'}
+ 
+-  entities@8.0.0:
+-    resolution: {integrity: sha512-zwfzJecQ/Uej6tusMqwAqU/6KL2XaB2VZ2Jg54Je6ahNBGNH6Ek6g3jjNCF0fG9EWQKGZNddNjU5F1ZQn/sBnA==}
++  entities@9.0.0:
++    resolution: {integrity: sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==}
+     engines: {node: '>=20.19.0'}
+ 
+   env-paths@2.2.1:
+@@ -14986,8 +14985,8 @@
+     resolution: {integrity: sha512-w+5mJ3GuFL+NjVtJlvydShqE1eN3h3PbI7/5LAsYJP/2qtuMXjfL2LpHSRqo4b4eSF5K/DH1JXKUAHSB2UW50g==}
+     engines: {node: '>= 0.4'}
+ 
+-  es-toolkit@1.47.0:
+-    resolution: {integrity: sha512-n1GuoD0WEQZMBk5tttoZSqwgyLx01oqa5XsBmCHwPyNe1S9jPBEmtR2pSgp2kJuWE3ciFZ6yRHmY4pM4C3OOkw==}
++  es-toolkit@1.54.0:
++    resolution: {integrity: sha512-FJGi3boRWj37yPXkjLxSJnz0NZoDrBZbmWFz1EBu4bi57oeiOubUrucPwm4TEF4z5G4RIfD28utqMrXa/evTNQ==}
+ 
+   es6-promise@4.2.8:
+     resolution: {integrity: sha512-HJDGx5daxeIvxdBxvG2cb9g4tEvwIk3i8+nhX0yGrYmZUzbkdg8QbDevheDB8gd0//uPj4c1EQua8Q+MViT0/w==}
+@@ -16186,8 +16185,8 @@
+   htmlparser2@8.0.2:
+     resolution: {integrity: sha512-GYdjWKDkbRLkZ5geuHs5NY1puJ+PXwP7+fHPRz06Eirsb9ugf6d8kkXav6ADhcODhFFPMIXyxkxSuMf3D6NCFA==}
+ 
+-  http-cache-semantics@4.2.0:
+-    resolution: {integrity: sha512-dTxcvPXqPvXBQpq5dUr6mEMJX4oIEFv6bwom3FDwKRDsuIjjJGANqhBuoAn9c1RQJIdAKav33ED65E2ys+87QQ==}
++  http-cache-semantics@4.3.0:
++    resolution: {integrity: sha512-M5t5LlJpS1UHMjvwRQVdFHvPISGeLAxNcrWuJkeGh0KxsqCHZ1O3NXZU/8x7cD0BDcGW8kapxMKTvwlqrNkHkA==}
+ 
+   http-errors@2.0.1:
+     resolution: {integrity: sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ==}
+@@ -16282,10 +16281,6 @@
+     resolution: {integrity: sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==}
+     engines: {node: '>=0.10.0'}
+ 
+-  iconv-lite@0.7.2:
+-    resolution: {integrity: sha512-im9DjEDQ55s9fL4EYzOAv0yMqmMBSZp6G0VvFyTMPKWxiSBHUj9NW/qqLmXUwXrrM7AvqSlTCfvqRb0cM8yYqw==}
+-    engines: {node: '>=0.10.0'}
+-
+   iconv-lite@0.7.3:
+     resolution: {integrity: sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==}
+     engines: {node: '>=0.10.0'}
+@@ -18625,11 +18620,8 @@
+   parse5-parser-stream@7.1.2:
+     resolution: {integrity: sha512-JyeQc9iwFLn5TbvvqACIF/VXG6abODeB3Fwmv/TGdLk2LfbWkaySGY72at4+Ty7EkPZj854u4CrICqNk2qIbow==}
+ 
+-  parse5@7.3.0:
+-    resolution: {integrity: sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==}
+-
+-  parse5@8.0.1:
+-    resolution: {integrity: sha512-z1e/HMG90obSGeidlli3hj7cbocou0/wa5HacvI3ASx34PecNjNQeaHNo5WIZpWofN9kgkqV1q5YvXe3F0FoPw==}
++  parse5@8.1.1:
++    resolution: {integrity: sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==}
+ 
+   parseley@0.12.1:
+     resolution: {integrity: sha512-e6qHKe3a9HWr0oMRVDTRhKce+bRO8VGQR3NyVwcjwrbhMmFCX9KszEV35+rn4AdilFAq9VPxP/Fe1wC9Qjd2lw==}
+@@ -19029,8 +19021,8 @@
+     resolution: {integrity: sha512-DEvV2ZF2r2/63V+tK8hQvrR2ZGn10srHbXviTlcv7Kpzw8jWiNTqbVgjO3IY8RxrrOUF8VPMQQFysYYYv0YZxw==}
+     engines: {node: '>=6'}
+ 
+-  probe-image-size@7.4.0:
+-    resolution: {integrity: sha512-cdEprVtZxV+awMde9X+4jILBFYh4CARxVrQaMl4wY4YcPWbul9jntXrIW95NInBDyJwcVUP3U0T6yukN8rMBaQ==}
++  probe-image-size@7.5.0:
++    resolution: {integrity: sha512-ietdx4XPgmnzHRZOq1/KtcnsBkL4bRsBe+Szj5Tuq1/KPqDG42OspG1IhJb7vz6Z9pSzhp0J6UPnw6hujJTWoQ==}
+ 
+   process-nextick-args@2.0.1:
+     resolution: {integrity: sha512-3ouUOpQhtgrbOa17J7+uxOTpITYWaGP7/AhoR3+A+/1e9skrzelGi/dXzEYyvbxubEF6Wn2ypscTKiKJFFn1ag==}
+@@ -19143,10 +19135,6 @@
+   proxy-from-env@1.1.0:
+     resolution: {integrity: sha512-D+zkORCbA9f1tdWRK0RaCR3GPv50cMxcrz4X8k5LTSUD1Dkw47mKJEZQNunItRTkWwgtaUSo1RVFRIG9ZXiFYg==}
+ 
+-  proxy-from-env@2.1.0:
+-    resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
+-    engines: {node: '>=10'}
+-
+   psl@1.15.0:
+     resolution: {integrity: sha512-JZd3gMVBAVQkSs6HdNZo9Sdo0LNcQeMNP3CozBJb3JYC/QUYZTnKxP+f8oWRX4rHP5EurWxqAHTSwUCjlNKa1w==}
+ 
+@@ -19760,7 +19748,7 @@
+     resolution: {integrity: sha512-pOLi+Gdll3JekwuFjXO3fTq+L9lzMQGcSq7M5gIjExcl3Gu1hd4XXuf5o3+LuSBsaULQH7DiNbsqPd1chVpQGQ==}
+     engines: {node: '>=10.7.0'}
+     peerDependencies:
+-      axios: ^1.20.0
++      axios: ^1.21.0
+ 
+   retry-request@7.0.2:
+     resolution: {integrity: sha512-dUOvLMJ0/JJYEn8NrpOaGNE7X3vpI5XlZS/u0ANjqtcZVKnIxP7IgCFwrKTxENw29emmwug53awKtaMm4i9g5w==}
+@@ -20299,9 +20287,6 @@
+   stream-json@1.9.1:
+     resolution: {integrity: sha512-uWkjJ+2Nt/LO9Z/JyKZbMusL8Dkh97uUBTv3AJQ74y07lVahLY4eEFsPsE97pxYBwr8nnjMAIch5eqI0gPShyw==}
+ 
+-  stream-parser@0.3.1:
+-    resolution: {integrity: sha512-bJ/HgKq41nlKvlhccD5kaCr/P+Hu0wPNKPJOH7en+YrJu/9EgqUF+88w5Jb6KNcjOFMhfX4B2asfeAtIGuHObQ==}
+-
+   stream-shift@1.0.3:
+     resolution: {integrity: sha512-76ORR0DO1o1hlKwTbi/DM3EXWGf3ZJYO8cXX5RJwnul2DEg2oyoZyjLNoQM8WsvZiFKCRfC1O0J7iCvie3RZmQ==}
+ 
+@@ -27300,7 +27285,7 @@
+       diff: 8.0.4
+       json-schema: 0.4.0
+       lru-cache: 11.5.3
+-      probe-image-size: 7.4.0
++      probe-image-size: 7.5.0
+       tokenx: 1.6.0
+       xxhash-wasm: 1.1.0
+       zod: 4.6.7
+@@ -28037,7 +28022,7 @@
+ 
+   '@neynar/nodejs-sdk@3.176.0(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@6.0.6)(zod@4.6.7)':
+     dependencies:
+-      axios: 1.20.0
++      axios: 1.23.0
+       semver: 7.8.5
+       viem: 2.52.2(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@6.0.6)(zod@4.6.7)
+     transitivePeerDependencies:
+@@ -35791,7 +35776,7 @@
+   '@sendgrid/client@8.1.6':
+     dependencies:
+       '@sendgrid/helpers': 8.0.0
+-      axios: 1.20.0
++      axios: 1.23.0
+     transitivePeerDependencies:
+       - debug
+       - supports-color
+@@ -36120,7 +36105,7 @@
+       '@slack/types': 2.22.0
+       '@slack/web-api': 7.19.0
+       '@types/express': 4.17.25
+-      axios: 1.20.0
++      axios: 1.23.0
+       express: 5.2.1
+       path-to-regexp: 8.4.2
+       raw-body: 3.0.2
+@@ -36168,7 +36153,7 @@
+       '@slack/types': 2.22.0
+       '@types/node': 24.13.3
+       '@types/retry': 0.12.0
+-      axios: 1.20.0
++      axios: 1.23.0
+       eventemitter3: 5.0.4
+       form-data: 2.5.6
+       is-electron: 2.2.2
+@@ -37794,7 +37779,7 @@
+     dependencies:
+       '@types/node': 24.13.3
+       '@types/tough-cookie': 4.0.5
+-      parse5: 7.3.0
++      parse5: 8.1.1
+ 
+   '@types/json-schema@7.0.15': {}
+ 
+@@ -39363,22 +39348,11 @@
+ 
+   axe-core@4.11.1: {}
+ 
+-  axios@1.20.0:
++  axios@1.23.0:
+     dependencies:
+       follow-redirects: 1.16.2(debug@4.3.7)
+       form-data: 2.5.6
+       https-proxy-agent: 5.0.1
+-      proxy-from-env: 2.1.0
+-    transitivePeerDependencies:
+-      - debug
+-      - supports-color
+-
+-  axios@1.20.0(debug@4.4.3):
+-    dependencies:
+-      follow-redirects: 1.16.2(debug@4.4.3)
+-      form-data: 2.5.6
+-      https-proxy-agent: 5.0.1
+-      proxy-from-env: 2.1.0
+     transitivePeerDependencies:
+       - debug
+       - supports-color
+@@ -39804,7 +39778,7 @@
+     dependencies:
+       '@types/http-cache-semantics': 4.2.0
+       get-stream: 9.0.1
+-      http-cache-semantics: 4.2.0
++      http-cache-semantics: 4.3.0
+       keyv: 5.6.0
+       mimic-response: 4.0.0
+       normalize-url: 8.1.1
+@@ -39814,7 +39788,7 @@
+     dependencies:
+       clone-response: 1.0.3
+       get-stream: 5.2.0
+-      http-cache-semantics: 4.2.0
++      http-cache-semantics: 4.3.0
+       keyv: 4.5.4
+       lowercase-keys: 2.0.0
+       normalize-url: 6.1.0
+@@ -39929,7 +39903,7 @@
+       domutils: 3.2.2
+       encoding-sniffer: 0.2.1
+       htmlparser2: 10.1.0
+-      parse5: 7.3.0
++      parse5: 8.1.1
+       parse5-htmlparser2-tree-adapter: 7.1.0
+       parse5-parser-stream: 7.1.2
+       undici: 7.30.1
+@@ -41053,11 +41027,9 @@
+ 
+   entities@4.5.0: {}
+ 
+-  entities@6.0.1: {}
+-
+   entities@7.0.1: {}
+ 
+-  entities@8.0.0: {}
++  entities@9.0.0: {}
+ 
+   env-paths@2.2.1: {}
+ 
+@@ -41188,7 +41160,7 @@
+       is-date-object: 1.1.0
+       is-symbol: 1.1.1
+ 
+-  es-toolkit@1.47.0: {}
++  es-toolkit@1.54.0: {}
+ 
+   es6-promise@4.2.8: {}
+ 
+@@ -41759,7 +41731,7 @@
+ 
+   facebook-nodejs-business-sdk@21.0.5:
+     dependencies:
+-      axios: 1.20.0
++      axios: 1.23.0
+       currency-codes: 1.5.1
+       iso-3166-1: 2.1.1
+       js-sha256: 0.9.0
+@@ -42118,10 +42090,6 @@
+     optionalDependencies:
+       debug: 4.3.7
+ 
+-  follow-redirects@1.16.2(debug@4.4.3):
+-    optionalDependencies:
+-      debug: 4.4.3(supports-color@5.5.0)
+-
+   fontkit@1.9.0:
+     dependencies:
+       '@swc/helpers': 0.3.17
+@@ -42742,7 +42710,7 @@
+       '@types/hast': 3.0.4
+       devlop: 1.1.0
+       hast-util-from-parse5: 8.0.3
+-      parse5: 7.3.0
++      parse5: 8.1.1
+       vfile: 6.0.3
+       vfile-message: 4.0.3
+ 
+@@ -42774,7 +42742,7 @@
+       hast-util-to-parse5: 8.0.1
+       html-void-elements: 3.0.0
+       mdast-util-to-hast: 13.2.1
+-      parse5: 7.3.0
++      parse5: 8.1.1
+       unist-util-position: 5.0.0
+       unist-util-visit: 5.1.0
+       vfile: 6.0.3
+@@ -42946,7 +42914,7 @@
+       entities: 4.5.0
+     optional: true
+ 
+-  http-cache-semantics@4.2.0: {}
++  http-cache-semantics@4.3.0: {}
+ 
+   http-errors@2.0.1:
+     dependencies:
+@@ -43053,7 +43021,7 @@
+     dependencies:
+       '@types/debug': 4.1.13
+       '@types/node': 18.19.130
+-      axios: 1.20.0(debug@4.4.3)
++      axios: 1.23.0
+       camelcase: 6.3.0
+       debug: 4.4.3(supports-color@5.5.0)
+       dotenv: 16.6.1
+@@ -43064,7 +43032,7 @@
+       jsonwebtoken: 9.0.3
+       load-esm: 1.0.3
+       mime-types: 2.1.35
+-      retry-axios: 2.6.0(axios@1.20.0)
++      retry-axios: 2.6.0(axios@1.23.0(debug@4.4.3))
+       tough-cookie: 6.1.0
+     transitivePeerDependencies:
+       - supports-color
+@@ -43077,10 +43045,6 @@
+     dependencies:
+       safer-buffer: 2.1.2
+ 
+-  iconv-lite@0.7.2:
+-    dependencies:
+-      safer-buffer: 2.1.2
+-
+   iconv-lite@0.7.3:
+     dependencies:
+       safer-buffer: 2.1.2
+@@ -43688,7 +43652,7 @@
+       https-proxy-agent: 5.0.1
+       is-potential-custom-element-name: 1.0.1
+       nwsapi: 2.2.23
+-      parse5: 7.3.0
++      parse5: 8.1.1
+       rrweb-cssom: 0.6.0
+       saxes: 6.0.0
+       symbol-tree: 3.2.4
+@@ -43720,7 +43684,7 @@
+       html-encoding-sniffer: 6.0.0(@noble/hashes@2.0.1)
+       is-potential-custom-element-name: 1.0.1
+       lru-cache: 11.5.3
+-      parse5: 8.0.1
++      parse5: 8.1.1
+       saxes: 6.0.0
+       symbol-tree: 3.2.4
+       tough-cookie: 6.0.2
+@@ -44363,7 +44327,7 @@
+ 
+   mailgun.js@11.0.0:
+     dependencies:
+-      axios: 1.20.0
++      axios: 1.23.0
+       base-64: 1.0.0
+       url-join: 4.0.1
+     transitivePeerDependencies:
+@@ -44694,7 +44658,7 @@
+       dagre-d3-es: 7.0.14
+       dayjs: 1.11.21
+       dompurify: 3.5.1
+-      es-toolkit: 1.47.0
++      es-toolkit: 1.54.0
+       katex: 0.16.35
+       khroma: 2.1.0
+       marked: 16.4.2
+@@ -46094,19 +46058,15 @@
+   parse5-htmlparser2-tree-adapter@7.1.0:
+     dependencies:
+       domhandler: 5.0.3
+-      parse5: 7.3.0
++      parse5: 8.1.1
+ 
+   parse5-parser-stream@7.1.2:
+     dependencies:
+-      parse5: 7.3.0
+-
+-  parse5@7.3.0:
+-    dependencies:
+-      entities: 6.0.1
++      parse5: 8.1.1
+ 
+-  parse5@8.0.1:
++  parse5@8.1.1:
+     dependencies:
+-      entities: 8.0.0
++      entities: 9.0.0
+ 
+   parseley@0.12.1:
+     dependencies:
+@@ -46543,7 +46503,7 @@
+ 
+   postmark@4.0.7:
+     dependencies:
+-      axios: 1.20.0
++      axios: 1.23.0
+     transitivePeerDependencies:
+       - debug
+       - supports-color
+@@ -46605,11 +46565,10 @@
+ 
+   prismjs@1.30.0: {}
+ 
+-  probe-image-size@7.4.0:
++  probe-image-size@7.5.0:
+     dependencies:
+       lodash.merge: 4.6.2
+       needle: 2.9.1
+-      stream-parser: 0.3.1
+     transitivePeerDependencies:
+       - supports-color
+ 
+@@ -46765,8 +46724,6 @@
+ 
+   proxy-from-env@1.1.0: {}
+ 
+-  proxy-from-env@2.1.0: {}
+-
+   psl@1.15.0:
+     dependencies:
+       punycode: 2.3.1
+@@ -46891,7 +46848,7 @@
+     dependencies:
+       bytes: 3.1.2
+       http-errors: 2.0.1
+-      iconv-lite: 0.7.2
++      iconv-lite: 0.7.3
+       unpipe: 1.0.0
+ 
+   rc@1.2.8:
+@@ -47548,9 +47505,9 @@
+ 
+   ret@0.5.0: {}
+ 
+-  retry-axios@2.6.0(axios@1.20.0):
++  retry-axios@2.6.0(axios@1.23.0(debug@4.4.3)):
+     dependencies:
+-      axios: 1.20.0
++      axios: 1.23.0
+ 
+   retry-request@7.0.2:
+     dependencies:
+@@ -48288,12 +48245,6 @@
+     dependencies:
+       stream-chain: 2.2.5
+ 
+-  stream-parser@0.3.1:
+-    dependencies:
+-      debug: 2.6.9
+-    transitivePeerDependencies:
+-      - supports-color
+-
+   stream-shift@1.0.3: {}
+ 
+   streamdown@1.6.11(@types/mdast@4.0.4)(micromark-util-types@2.0.2)(micromark@4.0.2)(react@19.2.7):
+diff -ruN a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+--- a/pnpm-workspace.yaml	2026-12-28 00:00:00.000000000 +0000
++++ b/pnpm-workspace.yaml	2026-12-28 00:00:00.000000000 +0000
+@@ -138,6 +138,17 @@
+   # tmp <0.2.6: high path traversal via unsanitized prefix/postfix (GHSA-ph9p-34f9-6g65),
+   # pulled by external-editor via inquirer. Bump to patched 0.2.x.
+   'tmp@<0.2.6': '>=0.2.6'
++  # http-cache-semantics <4.3.0: high — improperly matches Vary wildcard values
++  # (GHSA-f27v-pv5m-c5g6), pulled by got/cacheable-request under @swc/cli's binary
++  # downloader (build tooling only). Bump to patched 4.3.x (same major).
++  # smartvideo: taken from upstream 86a0d6a8b (patch 0130).
++  'http-cache-semantics@<4.3.0': '>=4.3.0 <5'
++  # parse5 >=7.0.0 <8.1.1: high (GHSA-wp8c-jm64-5g84), pulled by jsdom (frontend tests)
++  # and cheerio under @copilotkit/runtime -> @langchain/community. 7.x has no patched
++  # release, so both move to 8.1.x; cheerio's require() loads the ESM-only parse5 8
++  # through Node 24's require(esm).
++  # smartvideo: taken from upstream 01f28b80a (patch 0130).
++  'parse5@>=7.0.0 <8.1.1': '>=8.1.1 <9'
+   # langsmith <0.6.0: high public prompt pull deserializes untrusted manifests
+   # (GHSA-3644-q5cj-c5c7), pulled by older @langchain/core paths. Bump to patched 0.6+.
+   langsmith: '>=0.6.0'
+@@ -195,12 +206,21 @@
+ 
+   # Migrated from the resurrected package.json pnpm.overrides block (it shadowed this
+   # file's overrides). Keep pnpm-workspace.yaml as the single source of truth.
+-  'axios': '^1.20.0'
++  # axios >=1.7.6 <1.21.0: high prototype-polluted signal cleanup DoS
++  # (GHSA-6746-99mh-37fc). Bump direct and transitive copies to patched 1.21.x.
++  # smartvideo: taken from upstream 4202eee79 (patch 0130).
++  'axios': '^1.21.0'
++  # es-toolkit >=1.26.0 <1.53.1: high code injection in compat template options
++  # (GHSA-mc5p-3gj7-h877), pulled by mermaid through streamdown. Same-major fix.
++  # smartvideo: taken from upstream 4202eee79 (patch 0130).
++  'es-toolkit': '^1.53.1'
+   'follow-redirects': '^1.16.2'
+   'node-forge': '^1.4.2'
+   'fastify': '^5.12.5'
+   'piscina': '^4.9.4'
+-  'probe-image-size': '^7.4.0'
++  # probe-image-size <=7.4.0: GHSA-gvwc-5hr5-44p8 and two siblings (WebP/AVIF unbounded buffering,
++  # EXIF sub-IFD event-loop block), reached through @mastra/memory. smartvideo: upstream 2b54a7ad5 (patch 0130).
++  'probe-image-size': '^7.5.0'
+   'basic-ftp': '^6.2.2'
+   '@fastify/busboy': '^3.2.2'
+   'form-data': '^2.5.6'

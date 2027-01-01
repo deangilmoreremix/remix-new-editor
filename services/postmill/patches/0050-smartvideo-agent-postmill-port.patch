@@ -1,0 +1,541 @@
+diff --git a/libraries/nestjs-libraries/src/chat/load.tools.service.ts b/libraries/nestjs-libraries/src/chat/load.tools.service.ts
+--- a/libraries/nestjs-libraries/src/chat/load.tools.service.ts
++++ b/libraries/nestjs-libraries/src/chat/load.tools.service.ts
+@@ -18,6 +18,7 @@ import { AnalyticsAgentBuilder } from '@postmill-ai/nestjs-libraries/chat/agents
+ import { OpsAgentBuilder } from '@postmill-ai/nestjs-libraries/chat/agents/ops.agent';
+ import { CommsConfirmationGate } from '@postmill-ai/nestjs-libraries/chat/tools/comms-confirmation.gate';
+ import { loadSmartVideoTools } from '@postmill-ai/nestjs-libraries/chat/tools/smartvideo.hook';
++import { SmartVideoAgentPortService } from '@postmill-ai/nestjs-libraries/smartvideo/agent-port/smartvideo-agent-port.service';
+ import { SMARTVIDEO_PUBLISHING_RULES } from '@postmill-ai/nestjs-libraries/smartvideo/agent-publishing-rules';
+ 
+ // The supervisor holds only this tool directly; specialists partition the
+@@ -127,9 +128,19 @@ export class LoadToolsService {
+    * hook (a policy for each, never a publishing class); here they get the same chain as every other tool, comms gate outside
+    * (parks write tools for approval), firewall inside.
+    */
++  /** The in-process draft/campaign service for the hook module (patch 0050); undefined when it is not provided. */
++  private _smartVideoPostmill() {
++    try {
++      const svc: any = this._moduleRef.get(SmartVideoAgentPortService, { strict: false });
++      return svc && typeof svc.createDraft === 'function' && typeof svc.getDraft === 'function' ? svc : undefined;
++    } catch {
++      return undefined;
++    }
++  }
++
+   async loadTools() {
+     const tools = await this._loadUpstreamTools();
+-    for (const [name, tool] of Object.entries(await loadSmartVideoTools(tools))) {
++    for (const [name, tool] of Object.entries(await loadSmartVideoTools(tools, { postmill: this._smartVideoPostmill() }))) {
+       if (name in tools) {
+         throw new Error(`SmartVideo tool "${name}" collides with an existing tool`);
+       }
+diff --git a/libraries/nestjs-libraries/src/chat/load.tools.smartvideo.spec.ts b/libraries/nestjs-libraries/src/chat/load.tools.smartvideo.spec.ts
+--- a/libraries/nestjs-libraries/src/chat/load.tools.smartvideo.spec.ts
++++ b/libraries/nestjs-libraries/src/chat/load.tools.smartvideo.spec.ts
+@@ -156,6 +156,19 @@ describe('LoadToolsService with the SmartVideo hook', () => {
+     expect(Object.keys((flat as any).tools)).toEqual(expect.arrayContaining(['svRead', 'svWrite']));
+   });
+ 
++  it('hands the module the in-process Postmill service only when the container has a real one (patch 0050)', async () => {
++    process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = writeModule(`export const createSmartVideoTools = async (a) => { globalThis.__svPm = a.postmill; return { tools: {}, policies: {}, assignment: {} }; };`);
++    // The stub container answers every class with { name, run }: that is not the service, so nothing is handed over.
++    await makeService().loadTools();
++    expect((globalThis as any).__svPm).toBeUndefined();
++    const svc = makeService();
++    const real = { createDraft: async () => ({}), getDraft: async () => null };
++    (svc as any)._moduleRef = { get: (cls: { name: string }) => (cls.name === 'SmartVideoAgentPortService' ? real : { name: cls.name, run: async () => ({ id: cls.name, description: 'x', mcp: { annotations: { readOnlyHint: true } }, execute: async () => ({}) }) }) };
++    await svc.loadTools();
++    expect((globalThis as any).__svPm).toBe(real);
++    delete (globalThis as any).__svPm;
++  });
++
+   it('a hook tool named like an upstream tool is a load error, and nothing is registered', async () => {
+     process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = writeModule(`export const createSmartVideoTools = async ({ createTool }) => ({
+       tools: { listPosts: createTool({ id: 'listPosts', description: 'x', inputSchema: undefined, mcp: { annotations: { readOnlyHint: true } }, execute: async () => ({}) }) },
+diff --git a/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.spec.ts b/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.spec.ts
+--- a/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.spec.ts
++++ b/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.spec.ts
+@@ -243,6 +243,19 @@ describe('smartvideo hook: module loading', () => {
+     };
+   };`;
+ 
++  const RECORD = (dest: string) => `export const createSmartVideoTools = async (a) => { globalThis.__svArgs = Object.keys(a).sort(); globalThis.__svPostmill = a.postmill; return { tools: {}, policies: {}, assignment: {} }; };`;
++  it('(patch 0050) passes { createTool, postmill } only when services are given', async () => {
++    process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = writeModule(RECORD(''));
++    const svc = { createDraft: async () => ({}) };
++    await loadSmartVideoTools({}, { postmill: svc });
++    expect((globalThis as any).__svArgs).toEqual(['createTool', 'postmill']);
++    expect((globalThis as any).__svPostmill).toBe(svc);
++    await loadSmartVideoTools({});
++    expect((globalThis as any).__svArgs).toEqual(['createTool']);
++    delete (globalThis as any).__svArgs;
++    delete (globalThis as any).__svPostmill;
++  });
++
+   it('registers policies and specialist assignment, idempotently across repeated loadTools() calls', async () => {
+     process.env.SMARTVIDEO_AGENT_TOOLS_MODULE = writeModule(GOOD);
+     const first = await loadSmartVideoTools({});
+diff --git a/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.ts b/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.ts
+--- a/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.ts
++++ b/libraries/nestjs-libraries/src/chat/tools/smartvideo.hook.ts
+@@ -187,8 +187,15 @@ export function validateSmartVideoBundle(
+   return { tools, policies, assignment };
+ }
+ 
++/**
++ * In-process Postmill services handed to the module (patch 0050): `{ createDraft, getDraft, createCampaign }`, each taking the organization
++ * id first. Absent when the host did not provide them; the module then keeps its own (refusing) binding.
++ */
++export type SmartVideoHookServices = { postmill?: unknown };
++
+ export async function loadSmartVideoTools(
+   existing: Record<string, unknown> = {},
++  services: SmartVideoHookServices = {},
+ ): Promise<Record<string, any>> {
+   const modulePath = process.env.SMARTVIDEO_AGENT_TOOLS_MODULE;
+   if (!modulePath) return {};
+@@ -196,7 +203,7 @@ export async function loadSmartVideoTools(
+   if (typeof mod?.createSmartVideoTools !== 'function') {
+     throw new Error(`${modulePath} does not export createSmartVideoTools`);
+   }
+-  const checked = validateSmartVideoBundle(await mod.createSmartVideoTools({ createTool }), existing);
++  const checked = validateSmartVideoBundle(await mod.createSmartVideoTools({ createTool, ...(services.postmill ? { postmill: services.postmill } : {}) }), existing);
+   // Everything validated: only now touch shared state. Idempotent, `loadTools()` runs for the agent and again for MCP.
+   for (const [name, policy] of Object.entries(checked.policies)) registerExternalToolPolicy(name, policy);
+   for (const n of checked.assignment.media) if (!MEDIA_TOOL_NAMES.includes(n)) MEDIA_TOOL_NAMES.push(n);
+diff --git a/libraries/nestjs-libraries/src/database/prisma/database.module.ts b/libraries/nestjs-libraries/src/database/prisma/database.module.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/database.module.ts
++++ b/libraries/nestjs-libraries/src/database/prisma/database.module.ts
+@@ -115,6 +115,7 @@ import { AuditRepository } from '@postmill-ai/nestjs-libraries/database/prisma/a
+ import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
+ import { SmartVideoChannelsRepository } from '@postmill-ai/nestjs-libraries/smartvideo/channels/smartvideo-channels.repository';
+ import { SmartVideoChannelsService } from '@postmill-ai/nestjs-libraries/smartvideo/channels/smartvideo-channels.service';
++import { SmartVideoAgentPortService } from '@postmill-ai/nestjs-libraries/smartvideo/agent-port/smartvideo-agent-port.service';
+ import { ApiKeysRepository } from '@postmill-ai/nestjs-libraries/database/prisma/api-keys/api-keys.repository';
+ import { ApiKeysService } from '@postmill-ai/nestjs-libraries/database/prisma/api-keys/api-keys.service';
+ import { EmailLogRepository } from '@postmill-ai/nestjs-libraries/database/prisma/emails/email-log.repository';
+@@ -261,6 +262,7 @@ import { PostDeletionService } from '@postmill-ai/nestjs-libraries/database/pris
+     AuditService,
+     SmartVideoChannelsRepository,
+     SmartVideoChannelsService,
++    SmartVideoAgentPortService,
+     ApiKeysRepository,
+     ApiKeysService,
+     EmailLogRepository,
+diff --git a/libraries/nestjs-libraries/src/smartvideo/agent-port/draft-request.ts b/libraries/nestjs-libraries/src/smartvideo/agent-port/draft-request.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/agent-port/draft-request.ts
+@@ -0,0 +1,113 @@
++/**
++ * SmartVideo agent port, pure half (carried patch 0050). No Nest, no database: it turns what the agent tools may ask for into the one thing
++ * Postmill will be asked to store, a channel-less DRAFT, and refuses everything else before any service is called.
++ *
++ * Rules, each with a test in `smartvideo-agent-port.spec.ts`:
++ *   - only the fields in DRAFT_REQUEST_KEYS are accepted; any other key is refused (a date, a schedule, a publish flag, a type, a state, a
++ *     channel, provider settings, tags). Dates and "now" never reach the post body: the body's type is the literal 'draft' and it has no `date`.
++ *   - the video is one absolute https URL without credentials; the caption is escaped text (each line a paragraph), never HTML from the caller.
++ *   - the idempotency key is a short hex string made by the tool from the request; it is stored in the draft's own settings so a retry finds
++ *     the draft that already exists instead of creating another.
++ */
++export const DRAFT_REQUEST_KEYS = ['videoUrl', 'caption', 'title', 'integrationIds', 'campaignId', 'projectId', 'idempotencyKey'] as const;
++
++export class AgentPortRefusal extends Error {
++  constructor(readonly code: string, message: string) {
++    super(message);
++    this.name = 'AgentPortRefusal';
++  }
++}
++
++const SCHEDULE_OR_PUBLISH = /date|time|schedul|publish|post|type|state|now|autopost|when|repeat|inter/i;
++const ID = /^[A-Za-z0-9_.:@-]{1,80}$/;
++const KEY = /^[a-f0-9]{16,64}$/;
++export const SETTINGS_NAMESPACE = 'smartvideoAgent';
++
++export type DraftRequest = {
++  videoUrl: string;
++  caption: string;
++  title?: string;
++  integrationIds?: string[];
++  campaignId?: string;
++  projectId?: string;
++  idempotencyKey: string;
++};
++
++export const escapeHtml = (s: string) =>
++  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
++
++/** Plain caption text to the paragraph HTML Postmill stores. Every character from the caller is escaped. */
++export function captionToHtml(caption: string): string {
++  return caption
++    .replace(/\r\n?/g, '\n')
++    .split('\n')
++    .map((line) => `<p>${escapeHtml(line.trim())}</p>`)
++    .join('');
++}
++
++export function parseVideoUrl(raw: unknown): string {
++  if (typeof raw !== 'string' || !raw.trim() || raw.length > 2048) throw new AgentPortRefusal('invalid_video_url', 'videoUrl must be an https URL.');
++  let u: URL;
++  try { u = new URL(raw.trim()); } catch { throw new AgentPortRefusal('invalid_video_url', 'videoUrl must be an https URL.'); }
++  if (u.protocol !== 'https:' || u.username || u.password) throw new AgentPortRefusal('invalid_video_url', 'videoUrl must be an https URL without credentials.');
++  return u.toString();
++}
++
++export function parseDraftRequest(req: unknown): DraftRequest {
++  if (!req || typeof req !== 'object' || Array.isArray(req)) throw new AgentPortRefusal('invalid_request', 'A draft request is an object.');
++  const r = req as Record<string, unknown>;
++  for (const k of Object.keys(r)) {
++    if ((DRAFT_REQUEST_KEYS as readonly string[]).includes(k)) continue;
++    throw new AgentPortRefusal(
++      SCHEDULE_OR_PUBLISH.test(k) ? 'draft_only' : 'unknown_field',
++      SCHEDULE_OR_PUBLISH.test(k)
++        ? `"${k.slice(0, 40)}" is refused: the agent can only create a draft. Scheduling and publishing are not available here.`
++        : `"${k.slice(0, 40)}" is not an accepted draft field.`,
++    );
++  }
++  const videoUrl = parseVideoUrl(r.videoUrl);
++  if (typeof r.caption !== 'string' || !r.caption.trim() || r.caption.length > 5000) throw new AgentPortRefusal('invalid_caption', 'caption must be 1 to 5000 characters.');
++  if (typeof r.idempotencyKey !== 'string' || !KEY.test(r.idempotencyKey)) throw new AgentPortRefusal('invalid_idempotency_key', 'idempotencyKey must be a hex string of 16 to 64 characters.');
++  const out: DraftRequest = { videoUrl, caption: r.caption, idempotencyKey: r.idempotencyKey };
++  if (r.title !== undefined) {
++    if (typeof r.title !== 'string' || r.title.length > 200) throw new AgentPortRefusal('invalid_title', 'title must be at most 200 characters.');
++    out.title = r.title.trim();
++  }
++  if (r.integrationIds !== undefined) {
++    if (!Array.isArray(r.integrationIds) || r.integrationIds.length > 10 || r.integrationIds.some((i) => typeof i !== 'string' || !ID.test(i))) throw new AgentPortRefusal('invalid_integration_ids', 'integrationIds must be up to 10 ids.');
++    out.integrationIds = [...new Set(r.integrationIds as string[])];
++  }
++  for (const k of ['campaignId', 'projectId'] as const) {
++    if (r[k] === undefined) continue;
++    if (typeof r[k] !== 'string' || !ID.test(r[k] as string)) throw new AgentPortRefusal(`invalid_${k}`, `${k} is not a valid id.`);
++    out[k] = r[k] as string;
++  }
++  return out;
++}
++
++/**
++ * The exact `createPost` body. Channel-less on purpose (`integration` absent): a draft that is not connected to a channel can never be picked
++ * up by a publishing workflow. `integrationIds` and `projectId` are kept as planning hints in the draft's settings only.
++ */
++export function buildDraftBody(req: DraftRequest) {
++  return {
++    type: 'draft' as const,
++    shortLink: false,
++    tags: [] as Array<{ value: string; label: string }>,
++    ...(req.campaignId ? { campaignId: req.campaignId } : {}),
++    posts: [
++      {
++        value: [{ id: '', delay: 0, content: captionToHtml(req.caption), image: [{ id: '', path: req.videoUrl }] }],
++        group: '',
++        settings: {
++          [SETTINGS_NAMESPACE]: {
++            idempotencyKey: req.idempotencyKey,
++            ...(req.title ? { title: req.title } : {}),
++            ...(req.integrationIds?.length ? { integrationHints: req.integrationIds } : {}),
++            ...(req.projectId ? { projectId: req.projectId } : {}),
++          },
++        },
++      },
++    ],
++  };
++}
+diff --git a/libraries/nestjs-libraries/src/smartvideo/agent-port/smartvideo-agent-port.service.ts b/libraries/nestjs-libraries/src/smartvideo/agent-port/smartvideo-agent-port.service.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/agent-port/smartvideo-agent-port.service.ts
+@@ -0,0 +1,122 @@
++import { Injectable, Logger } from '@nestjs/common';
++import { CreationMethod } from '@prisma/client';
++import { PostsService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service';
++import { PrismaRepository } from '@postmill-ai/nestjs-libraries/database/prisma/prisma.service';
++import { CampaignsService } from '@postmill-ai/nestjs-libraries/database/prisma/campaigns/campaigns.service';
++import { htmlToText } from '@postmill-ai/helpers/utils/html.to.text';
++import { sanitizePostContent } from '@postmill-ai/helpers/utils/sanitize.post.content';
++import { AgentPortRefusal, SETTINGS_NAMESPACE, buildDraftBody, parseDraftRequest } from './draft-request';
++
++/**
++ * SMARTVIDEO AGENT PORT (carried patch 0050): what the agent-tools hook module gets, in process, to create a Postmill DRAFT for the
++ * organization the tool call is authenticated as. Every method takes the organization id and passes it to Postmill's own services, which
++ * scope every query to it; nothing here reads another organization's rows. There is no method that schedules or publishes: `createDraft`
++ * builds a `type: 'draft'` body with no date and no channel, and any other field in the request is refused before a service is called.
++ */
++export interface SmartVideoPostmillServices {
++  createDraft(orgId: string, req: unknown): Promise<{ draftId: string; groupId?: string; existing: boolean }>;
++  getDraft(orgId: string, draftId: string): Promise<{ id: string; caption: string; videoUrl?: string; status: string } | null>;
++  createCampaign(orgId: string, req: { name: string; description?: string; startDate?: string; endDate?: string; tags?: string[]; client?: string; project?: string }): Promise<{ id: string; name: string }>;
++}
++
++const DAY = /^[A-Za-z0-9_.:@-]{1,80}$/;
++
++@Injectable()
++export class SmartVideoAgentPortService implements SmartVideoPostmillServices {
++  private readonly _logger = new Logger(SmartVideoAgentPortService.name);
++  private readonly _inflight = new Map<string, Promise<{ draftId: string; groupId?: string; existing: boolean }>>();
++
++  constructor(
++    private _posts: PostsService,
++    private _post: PrismaRepository<'post'>,
++    private _campaigns: CampaignsService,
++  ) {}
++
++  private _needOrg(orgId: string) {
++    if (typeof orgId !== 'string' || !DAY.test(orgId)) throw new AgentPortRefusal('invalid_organization', 'No organization.');
++  }
++
++  /** The draft this organization already made for this key, if any (soft-deleted rows do not count). */
++  private async _findExisting(orgId: string, key: string) {
++    const row = await this._post.model.post.findFirst({
++      where: {
++        organizationId: orgId,
++        deletedAt: null,
++        state: 'DRAFT',
++        settings: { contains: `"idempotencyKey":"${key}"` },
++      },
++      orderBy: { createdAt: 'asc' },
++      select: { id: true, group: true, settings: true },
++    });
++    if (!row) return null;
++    try {
++      if (JSON.parse(row.settings || '{}')?.[SETTINGS_NAMESPACE]?.idempotencyKey !== key) return null;
++    } catch {
++      return null;
++    }
++    return { draftId: row.id, groupId: row.group };
++  }
++
++  async createDraft(orgId: string, req: unknown) {
++    this._needOrg(orgId);
++    const parsed = parseDraftRequest(req);
++    const slot = `${orgId}:${parsed.idempotencyKey}`;
++    const running = this._inflight.get(slot);
++    if (running) return running;
++    const work = (async () => {
++      const found = await this._findExisting(orgId, parsed.idempotencyKey);
++      if (found) return { ...found, existing: true };
++      const body = buildDraftBody(parsed);
++      body.posts[0].value[0].content = sanitizePostContent(body.posts[0].value[0].content);
++      // `createPost` resolves the campaign inside this organization and throws NotFound for another organization's id; with `integration`
++      // absent the draft is channel-less, so `startWorkflow` is never called for it.
++      const made = await this._posts.createPost(orgId, body as any, CreationMethod.MCP);
++      const post = made?.[0]?.posts?.[0];
++      if (!post?.id) throw new AgentPortRefusal('draft_not_created', 'Postmill did not create the draft.');
++      return { draftId: post.id as string, groupId: made[0]?.posts?.[0]?.group as string | undefined, existing: false };
++    })();
++    this._inflight.set(slot, work);
++    try {
++      return await work;
++    } finally {
++      this._inflight.delete(slot);
++    }
++  }
++
++  async getDraft(orgId: string, draftId: string) {
++    this._needOrg(orgId);
++    if (typeof draftId !== 'string' || !DAY.test(draftId)) return null;
++    let found: Awaited<ReturnType<PostsService['getPost']>>;
++    try {
++      found = await this._posts.getPost(orgId, draftId);
++    } catch {
++      return null;
++    }
++    const post: any = found?.posts?.find((p: any) => p.id === draftId) ?? found?.posts?.[0];
++    if (!post || post.state !== 'DRAFT') return null;
++    const media = Array.isArray(post.image) ? post.image[0] : undefined;
++    const videoUrl = typeof media?.path === 'string' ? media.path : typeof media?.url === 'string' ? media.url : undefined;
++    return { id: post.id as string, caption: htmlToText(post.content || ''), ...(videoUrl ? { videoUrl } : {}), status: 'draft' };
++  }
++
++  async createCampaign(orgId: string, req: { name: string; description?: string; startDate?: string; endDate?: string; tags?: string[]; client?: string; project?: string }) {
++    this._needOrg(orgId);
++    const date = (v?: string) => {
++      if (v === undefined) return undefined;
++      const d = new Date(v);
++      if (Number.isNaN(d.getTime())) throw new AgentPortRefusal('invalid_date', 'A campaign date is not a valid date.');
++      return d;
++    };
++    const created: any = await this._campaigns.create({
++      organizationId: orgId,
++      name: String(req.name).slice(0, 120),
++      description: req.description,
++      startDate: date(req.startDate),
++      endDate: date(req.endDate),
++      client: req.client,
++      project: req.project,
++      tags: req.tags,
++    });
++    return { id: String(created.id), name: String(created.name) };
++  }
++}
+diff --git a/libraries/nestjs-libraries/src/smartvideo/agent-port/smartvideo-agent-port.spec.ts b/libraries/nestjs-libraries/src/smartvideo/agent-port/smartvideo-agent-port.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/libraries/nestjs-libraries/src/smartvideo/agent-port/smartvideo-agent-port.spec.ts
+@@ -0,0 +1,166 @@
++/**
++ * Patch 0050. Against IN-MEMORY FAKES of PostsService / the post model / CampaignsService (not Postgres, not the real services): they
++ * prove what this code sends and what it refuses. The real `createPost` was not run here.
++ */
++import { describe, expect, it, vi } from 'vitest';
++import { SmartVideoAgentPortService } from './smartvideo-agent-port.service';
++import { AgentPortRefusal, buildDraftBody, captionToHtml, parseDraftRequest } from './draft-request';
++
++const KEY = 'a'.repeat(32);
++const base = { videoUrl: 'https://cdn.example.com/v/final.mp4', caption: 'Hello <b>world</b>\nline two', idempotencyKey: KEY };
++
++function rig() {
++  const rows: any[] = [];
++  let n = 0;
++  const createPost = vi.fn(async (orgId: string, body: any, _m: any) => {
++    if (body.campaignId && !rows.some((r) => r.kind === 'campaign' && r.id === body.campaignId && r.organizationId === orgId)) throw new Error('Campaign not found');
++    const v = body.posts[0].value[0];
++    const row = { id: `post_${++n}`, organizationId: orgId, deletedAt: null, state: body.type === 'draft' ? 'DRAFT' : 'QUEUE', group: `grp_${n}`, content: v.content, image: v.image, settings: JSON.stringify(body.posts[0].settings), createdAt: n };
++    rows.push(row);
++    return [{ posts: [row] }];
++  });
++  const getPost = vi.fn(async (orgId: string, id: string) => {
++    const r = rows.find((x) => x.id === id && x.organizationId === orgId && !x.deletedAt);
++    if (!r) throw new Error('Post not found');
++    return { group: r.group, posts: [r] };
++  });
++  const findFirst = vi.fn(async ({ where }: any) => {
++    const needle = where.settings.contains as string;
++    return rows.find((r) => r.organizationId === where.organizationId && r.deletedAt === where.deletedAt && r.state === where.state && String(r.settings).includes(needle)) ?? null;
++  });
++  const createCampaign = vi.fn(async (p: any) => ({ id: `camp_${++n}`, name: p.name, organizationId: p.organizationId }));
++  const svc = new SmartVideoAgentPortService({ createPost, getPost } as any, { model: { post: { findFirst } } } as any, { create: createCampaign } as any);
++  return { svc, rows, createPost, getPost, findFirst, createCampaign };
++}
++
++describe('request parsing: draft only', () => {
++  it('builds a type "draft" body with no date, no channel, no short link and escaped HTML', () => {
++    const body = buildDraftBody(parseDraftRequest({ ...base, title: 'T', integrationIds: ['i1', 'i1'], projectId: 'p1' })) as any;
++    expect(body.type).toBe('draft');
++    expect(body).not.toHaveProperty('date');
++    expect(body.shortLink).toBe(false);
++    expect(body.posts[0]).not.toHaveProperty('integration');
++    expect(body.posts[0].value[0].content).toBe('<p>Hello &lt;b&gt;world&lt;/b&gt;</p><p>line two</p>');
++    expect(body.posts[0].value[0].image).toEqual([{ id: '', path: 'https://cdn.example.com/v/final.mp4' }]);
++    expect(body.posts[0].settings.smartvideoAgent).toEqual({ idempotencyKey: KEY, title: 'T', integrationHints: ['i1'], projectId: 'p1' });
++  });
++  it.each(['date', 'type', 'schedule', 'publishDate', 'publishAt', 'scheduledAt', 'state', 'now', 'autopost', 'publish', 'inter', 'integration', 'settings', 'tags', 'shortLink'])('refuses the field "%s"', (k) => {
++    expect(() => parseDraftRequest({ ...base, [k]: 'x' })).toThrow(AgentPortRefusal);
++  });
++  it('labels schedule and publish fields draft_only', () => {
++    for (const k of ['date', 'type', 'schedule', 'publish', 'state']) {
++      try { parseDraftRequest({ ...base, [k]: '2027-01-01T00:00:00Z' }); throw new Error('no throw'); } catch (e: any) { expect(e.code, k).toBe('draft_only'); }
++    }
++    try { parseDraftRequest({ ...base, colour: 'red' }); } catch (e: any) { expect(e.code).toBe('unknown_field'); }
++  });
++  it('refuses a non-https video, credentials, a bad key and an empty caption', () => {
++    for (const videoUrl of ['http://a.example.com/v.mp4', 'ftp://a.example.com/v.mp4', 'javascript:alert(1)', 'https://u:p@a.example.com/v.mp4', '', 'not a url', 5 as any]) expect(() => parseDraftRequest({ ...base, videoUrl })).toThrow(AgentPortRefusal);
++    expect(() => parseDraftRequest({ ...base, idempotencyKey: 'short' })).toThrow(/idempotencyKey/);
++    expect(() => parseDraftRequest({ ...base, idempotencyKey: `${KEY}"}` })).toThrow(AgentPortRefusal);
++    expect(() => parseDraftRequest({ ...base, caption: '   ' })).toThrow(AgentPortRefusal);
++    expect(() => parseDraftRequest(null)).toThrow(AgentPortRefusal);
++  });
++  it('captionToHtml escapes everything', () => {
++    expect(captionToHtml('<img src=x onerror=alert(1)> & "q"')).toBe('<p>&lt;img src=x onerror=alert(1)&gt; &amp; &quot;q&quot;</p>');
++  });
++});
++
++describe('createDraft', () => {
++  it('creates one draft through PostsService.createPost for that organization, as MCP, and nothing else', async () => {
++    const { svc, createPost, rows } = rig();
++    const out = await svc.createDraft('org_a', base);
++    expect(out).toMatchObject({ draftId: 'post_1', existing: false });
++    expect(createPost).toHaveBeenCalledTimes(1);
++    const [org, body, method, createdBy] = createPost.mock.calls[0] as any[];
++    expect(org).toBe('org_a');
++    expect(body.type).toBe('draft');
++    expect(body.date).toBeUndefined();
++    expect(method).toBe('MCP');
++    expect(createdBy).toBeUndefined();
++    expect(rows).toHaveLength(1);
++    expect(rows[0].state).toBe('DRAFT');
++  });
++  it('is idempotent: the same key for the same organization returns the same draft and creates nothing', async () => {
++    const { svc, createPost, rows } = rig();
++    const a = await svc.createDraft('org_a', base);
++    const b = await svc.createDraft('org_a', base);
++    expect(b).toMatchObject({ draftId: a.draftId, existing: true });
++    expect(createPost).toHaveBeenCalledTimes(1);
++    expect(rows).toHaveLength(1);
++  });
++  it('concurrent identical calls in this process make one draft', async () => {
++    const { svc, createPost } = rig();
++    const [a, b] = await Promise.all([svc.createDraft('org_a', base), svc.createDraft('org_a', base)]);
++    expect(a.draftId).toBe(b.draftId);
++    expect(createPost).toHaveBeenCalledTimes(1);
++  });
++  it('another organization with the same key gets its own draft (tenant isolation)', async () => {
++    const { svc, createPost } = rig();
++    const a = await svc.createDraft('org_a', base);
++    const b = await svc.createDraft('org_b', base);
++    expect(b.draftId).not.toBe(a.draftId);
++    expect(b.existing).toBe(false);
++    expect(createPost).toHaveBeenCalledTimes(2);
++    expect((createPost.mock.calls[1] as any[])[0]).toBe('org_b');
++  });
++  it('a different key makes a different draft; a soft-deleted draft does not block a retry', async () => {
++    const { svc, rows } = rig();
++    const a = await svc.createDraft('org_a', base);
++    expect((await svc.createDraft('org_a', { ...base, idempotencyKey: 'b'.repeat(32) })).draftId).not.toBe(a.draftId);
++    rows[0].deletedAt = new Date();
++    expect((await svc.createDraft('org_a', base)).existing).toBe(false);
++  });
++  it('refuses schedule/publish fields before any service call', async () => {
++    const { svc, createPost, findFirst } = rig();
++    for (const extra of [{ date: '2027-01-01T00:00:00Z' }, { type: 'schedule' }, { type: 'now' }, { publish: true }]) {
++      await expect(svc.createDraft('org_a', { ...base, ...extra })).rejects.toMatchObject({ code: 'draft_only' });
++    }
++    expect(createPost).not.toHaveBeenCalled();
++    expect(findFirst).not.toHaveBeenCalled();
++  });
++  it('a campaign of another organization is refused by Postmill (not found) and no draft exists', async () => {
++    const { svc, rows } = rig();
++    await expect(svc.createDraft('org_a', { ...base, campaignId: 'camp_other' })).rejects.toThrow(/Campaign not found/);
++    expect(rows).toHaveLength(0);
++  });
++  it('needs an organization', async () => {
++    const { svc } = rig();
++    for (const org of ['', undefined as any, 'org a', 'x'.repeat(200)]) await expect(svc.createDraft(org, base)).rejects.toMatchObject({ code: 'invalid_organization' });
++  });
++  it('does not treat a key written inside the title as the key', async () => {
++    const { svc, createPost } = rig();
++    await svc.createDraft('org_a', { ...base, idempotencyKey: 'c'.repeat(32), title: `"idempotencyKey":"${KEY}"` });
++    await svc.createDraft('org_a', base);
++    expect(createPost).toHaveBeenCalledTimes(2);
++  });
++});
++
++describe('getDraft', () => {
++  it('reads a draft of the organization (text caption, video URL)', async () => {
++    const { svc, rows } = rig();
++    const { draftId } = await svc.createDraft('org_a', base);
++    rows[0].image = [{ id: '', path: 'https://cdn.example.com/v/final.mp4' }];
++    expect(await svc.getDraft('org_a', draftId)).toEqual({ id: draftId, caption: expect.stringContaining('Hello'), videoUrl: 'https://cdn.example.com/v/final.mp4', status: 'draft' });
++  });
++  it('is null for another organization, an unknown id, a malformed id and a post that is not a draft', async () => {
++    const { svc, rows } = rig();
++    const { draftId } = await svc.createDraft('org_a', base);
++    expect(await svc.getDraft('org_b', draftId)).toBeNull();
++    expect(await svc.getDraft('org_a', 'nope')).toBeNull();
++    expect(await svc.getDraft('org_a', '../x')).toBeNull();
++    rows[0].state = 'PUBLISHED';
++    expect(await svc.getDraft('org_a', draftId)).toBeNull();
++  });
++});
++
++describe('createCampaign', () => {
++  it('creates a campaign for the organization only, with parsed dates', async () => {
++    const { svc, createCampaign } = rig();
++    const out = await svc.createCampaign('org_a', { name: 'Spring', startDate: '2027-03-01T00:00:00Z', tags: ['a'] });
++    expect(out.name).toBe('Spring');
++    const arg = createCampaign.mock.calls[0][0] as any;
++    expect(arg.organizationId).toBe('org_a');
++    expect(arg.startDate).toBeInstanceOf(Date);
++    await expect(svc.createCampaign('org_a', { name: 'x', startDate: 'garbage' })).rejects.toMatchObject({ code: 'invalid_date' });
++  });
++});

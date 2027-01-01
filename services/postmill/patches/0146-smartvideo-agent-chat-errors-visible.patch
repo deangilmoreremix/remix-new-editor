@@ -1,0 +1,845 @@
+--- a/apps/backend/src/api/gateways/ai-designer.gateway.spec.ts
++++ b/apps/backend/src/api/gateways/ai-designer.gateway.spec.ts
+@@ -1178,6 +1178,54 @@
+   });
+ });
+ 
++describe('AiDesignerGateway handleStart when the AI spend ledger cannot be read (0146)', () => {
++  const authContext = { resolve: vi.fn() } as any;
++  const roles = {
++    getEffectivePermissions: vi.fn().mockResolvedValue({ permissions: ['media:create'] }),
++  } as any;
++  const permissions = { check: vi.fn().mockResolvedValue(abilityThatCan()) } as any;
++  const defaultsGate = { missingDefaults: vi.fn().mockResolvedValue({ blocked: false }) } as any;
++  const policy = { check: vi.fn().mockResolvedValue({ ok: true, instruction: undefined }) } as any;
++  const run = async (failure: Error) => {
++    const budgetGuard = { checkStartBudget: vi.fn().mockRejectedValue(failure) } as any;
++    const service = {
++      atSessionCap: vi.fn().mockResolvedValue(false),
++      createSession: vi.fn(),
++      deleteSession: vi.fn(),
++    } as any;
++    const idempotency = {
++      start: vi.fn().mockResolvedValue(true),
++      releaseStart: vi.fn().mockResolvedValue(undefined),
++    } as any;
++    const gw = makeGateway({ authContext, roles, permissions, budgetGuard, defaultsGate, idempotency, policy, service }) as any;
++    gw.server = { to: vi.fn().mockReturnValue({ emit: vi.fn() }) } as any;
++    const client = fakeSocket({ userId: 'u1', orgId: 'o1', lastAuthzAt: Date.now() });
++    await gw.handleStart(client, { nonce: 'n1', mode: 'chat', config: { channels: ['x-post'], variants: 1 } });
++    return { client, idempotency, service };
++  };
++
++  it('answers the AI-unavailable sentence (typed AiSpendUnavailable), releases the nonce, creates no session', async () => {
++    const { AiSpendUnavailable } = await import('@postmill-ai/nestjs-libraries/ai/governance/errors');
++    const { client, idempotency, service } = await run(new AiSpendUnavailable());
++    expect(client.emit).toHaveBeenCalledWith('error', {
++      code: 'ai_unavailable',
++      message: 'AI is temporarily unavailable. Try again later.',
++      nonce: 'n1',
++    });
++    expect(idempotency.releaseStart).toHaveBeenCalledWith('n1', 'u1', 'o1');
++    expect(service.createSession).not.toHaveBeenCalled();
++  });
++
++  it('keeps the generic internal_error for an unclassified failure', async () => {
++    const { client } = await run(new Error('permission denied for table AISpendLog'));
++    expect(client.emit).toHaveBeenCalledWith('error', {
++      code: 'internal_error',
++      message: 'Something went wrong.',
++      nonce: 'n1',
++    });
++  });
++});
++
+ describe('AiDesignerGateway handleStart attachment validation', () => {
+   const makeStartFixture = () => {
+     const session: any = {
+--- a/apps/backend/src/api/gateways/ai-designer.gateway.ts
++++ b/apps/backend/src/api/gateways/ai-designer.gateway.ts
+@@ -38,6 +38,10 @@
+   aiDesignerFailureLog,
+ } from '@postmill-ai/nestjs-libraries/ai-designer/conductor/failure-recovery';
+ import { AiDesignerInputPolicyService } from '@postmill-ai/nestjs-libraries/ai-designer';
++import {
++  AiSpendUnavailable,
++  AI_SPEND_UNAVAILABLE_MESSAGE,
++} from '@postmill-ai/nestjs-libraries/ai/governance/errors';
+ import { resolveClientIp } from '@postmill-ai/nestjs-libraries/utils/client-ip';
+ 
+ interface SocketContext {
+@@ -1183,23 +1187,35 @@
+     const invalidPayload = err instanceof BadRequestException;
+     const safeValidation = err instanceof AiDesignerValidationException;
+     const busy = err instanceof AiDesignerBusyError;
++    // SmartSocial (patch 0146): the AI spend ledger could not be read or written, so the call was refused
++    // before any model ran; say so in plain words instead of "Something went wrong."
++    const aiUnavailable = err instanceof AiSpendUnavailable;
+     const code = safeValidation
+       ? 'invalid_attachment'
+       : invalidPayload
+         ? 'invalid_payload'
+         : busy
+           ? 'busy'
+-          : 'internal_error';
++          : aiUnavailable
++            ? 'ai_unavailable'
++            : 'internal_error';
+     this.logger.warn(
+       `${event} failed after nonce claim (${aiDesignerFailureLog(
+         err,
+-        invalidPayload ? 'invalid_payload' : busy ? 'busy' : 'unknown'
++        invalidPayload
++          ? 'invalid_payload'
++          : busy
++            ? 'busy'
++            : aiUnavailable
++              ? 'ai_unavailable'
++              : 'unknown'
+       )})`,
+       AiDesignerGateway.name
+     );
+     this._emitError(client, code, {
+       nonce,
+       ...(safeValidation ? { message: err.message } : {}),
++      ...(aiUnavailable ? { message: AI_SPEND_UNAVAILABLE_MESSAGE } : {}),
+     });
+   }
+ 
+--- a/apps/frontend/src/components/agents/agent.chat.real-library.spec.tsx
++++ b/apps/frontend/src/components/agents/agent.chat.real-library.spec.tsx
+@@ -0,0 +1,200 @@
++import React from 'react';
++import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
++import { render, screen, fireEvent, waitFor } from '@testing-library/react';
++
++// Patches 0145/0146 (N6). The 0145 spec called a captured `onError` prop by hand, which is why it passed while a real
++// browser showed nothing: CopilotKit's v1 wrapper never calls that prop without a CopilotKit Cloud key. THIS spec mounts the
++// REAL AgentChat with the REAL installed @copilotkit/react-core and @copilotkit/react-ui (no CopilotKit mock) against a
++// stubbed network (the runtime's single-endpoint answers) and asserts what the person would see: a toast.
++// Only the app's own heavy neighbours (composer, modals, uploads) and the toaster are replaced.
++
++const toastShow = vi.fn();
++
++vi.mock('@postmill-ai/frontend/components/composer/composer', () => ({ Composer: () => <div /> }));
++vi.mock('@postmill-ai/frontend/components/agents/agent', () => ({
++  MediaPortal: () => <div />,
++  PropertiesContext: React.createContext({ properties: [] }),
++}));
++// A bare input that sends through the REAL CopilotChat onSend (the same entry point the real input uses).
++vi.mock('@postmill-ai/frontend/components/agents/agent.input', () => ({
++  Input: ({ onSend }: any) => (
++    <button data-testid="send" onClick={() => onSend('hello')}>
++      send
++    </button>
++  ),
++}));
++vi.mock('@postmill-ai/frontend/components/layout/new-modal', () => ({ useModals: () => ({ openModal: vi.fn() }) }));
++vi.mock('@postmill-ai/frontend/components/launches/helpers/use.existing.data', () => ({
++  ExistingDataContextProvider: ({ children }: any) => <>{children}</>,
++}));
++vi.mock('@postmill-ai/frontend/components/shared/safe-content', () => ({
++  SafeContent: ({ content }: any) => <div>{content}</div>,
++}));
++vi.mock('@postmill-ai/frontend/components/agent/agent-context-bridge', () => ({ AgentContextBridge: () => null }));
++vi.mock('@postmill-ai/frontend/components/layout/use-ai-active', () => ({
++  useAiActive: () => true,
++  AI_SETUP_HREF: '/settings/ai/llm-providers',
++}));
++vi.mock('@postmill-ai/react/form/button', () => ({
++  Button: ({ children, ...p }: any) => <button {...p}>{children}</button>,
++}));
++vi.mock('@postmill-ai/react/helpers/variable.context', () => ({
++  useVariables: () => ({ backendUrl: 'http://x' }),
++}));
++const toaster = { show: toastShow };
++vi.mock('@postmill-ai/react/toaster/toaster', () => ({ useToaster: () => toaster }));
++const t = (_k: string, fallback?: string) => fallback || _k;
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({ useT: () => t }));
++vi.mock('next/navigation', () => ({
++  useParams: () => ({ id: 'new' }),
++  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
++}));
++vi.mock('swr', () => ({ default: vi.fn(), useSWRConfig: () => ({ mutate: vi.fn() }) }));
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({
++  useFetch: () => vi.fn(() => new Promise(() => {})),
++}));
++
++import { AgentChat } from './agent.chat';
++
++type RunAnswer = { status: number; body: string; contentType: string };
++let runAnswer: RunAnswer;
++let runCalls = 0;
++const originalFetch = globalThis.fetch;
++
++const sse = (...events: object[]): RunAnswer => ({
++  status: 200,
++  contentType: 'text/event-stream',
++  body: events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(''),
++});
++
++const installRuntime = () => {
++  globalThis.fetch = vi.fn(async (_url: any, init?: any) => {
++    const body = (() => {
++      try {
++        return JSON.parse(init?.body ?? '{}');
++      } catch {
++        return {};
++      }
++    })();
++    if (body.method === 'info') {
++      return new Response(
++        JSON.stringify({
++          version: '1.69.3',
++          agents: { postmill: { name: 'postmill', description: 'agent', className: 'BuiltInAgent' } },
++          audioFileTranscriptionEnabled: false,
++        }),
++        { status: 200, headers: { 'content-type': 'application/json' } }
++      );
++    }
++    if (body.method === 'agent/connect') {
++      const a = sse({ type: 'RUN_STARTED', threadId: 'c', runId: 'c' }, { type: 'RUN_FINISHED', threadId: 'c', runId: 'c' });
++      return new Response(a.body, { status: 200, headers: { 'content-type': a.contentType } });
++    }
++    if (body.method === 'agent/run') {
++      runCalls += 1;
++      return new Response(runAnswer.body, {
++        status: runAnswer.status,
++        headers: { 'content-type': runAnswer.contentType },
++      });
++    }
++    return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
++  }) as any;
++};
++
++const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
++
++const sendOnce = async () => {
++  render(<AgentChat />);
++  const send = await screen.findByTestId('send');
++  // Wait until the runtime has told the client about the agent, then send like the person would.
++  await waitFor(() => expect((globalThis.fetch as any).mock.calls.length).toBeGreaterThan(0), { timeout: 5000 });
++  await sleep(1500);
++  fireEvent.click(send);
++};
++
++describe('AgentChat with the real CopilotKit libraries (0146)', () => {
++  beforeEach(() => {
++    toastShow.mockClear();
++    runCalls = 0;
++    installRuntime();
++    vi.spyOn(console, 'error').mockImplementation(() => {});
++    vi.spyOn(console, 'warn').mockImplementation(() => {});
++  });
++  afterEach(() => {
++    globalThis.fetch = originalFetch;
++    vi.restoreAllMocks();
++  });
++
++  it('shows the AI-unavailable sentence once when the run ends with that RUN_ERROR', async () => {
++    runAnswer = sse(
++      { type: 'RUN_STARTED', threadId: 't1', runId: 'r1' },
++      { type: 'RUN_ERROR', message: 'AI is temporarily unavailable. Try again later.', code: 'ai_spend_unavailable' }
++    );
++    await sendOnce();
++    await waitFor(() => expect(toastShow).toHaveBeenCalled(), { timeout: 5000 });
++    await sleep(500);
++    expect(runCalls).toBe(1);
++    expect(toastShow).toHaveBeenCalledTimes(1);
++    expect(toastShow).toHaveBeenCalledWith('AI is temporarily unavailable. Try again later.', 'warning');
++  });
++
++  it('shows the generic sentence when the server ends the run with its generic RUN_ERROR', async () => {
++    runAnswer = sse(
++      { type: 'RUN_STARTED', threadId: 't1', runId: 'r1' },
++      { type: 'RUN_ERROR', message: 'Something went wrong. Try again.', code: 'agent_run_failed' }
++    );
++    await sendOnce();
++    await waitFor(() => expect(toastShow).toHaveBeenCalled(), { timeout: 5000 });
++    expect(toastShow).toHaveBeenCalledWith('Something went wrong. Try again.', 'warning');
++  });
++
++  it('never shows raw error text, even from an older server that still sends it', async () => {
++    runAnswer = sse(
++      { type: 'RUN_STARTED', threadId: 't1', runId: 'r1' },
++      { type: 'RUN_ERROR', message: 'PrismaClientKnownRequestError: connect ECONNREFUSED 10.0.0.5', code: 'INCOMPLETE_STREAM' }
++    );
++    await sendOnce();
++    await waitFor(() => expect(toastShow).toHaveBeenCalled(), { timeout: 5000 });
++    expect(toastShow).toHaveBeenCalledWith('Something went wrong. Try again.', 'warning');
++    expect(JSON.stringify(toastShow.mock.calls)).not.toMatch(/ECONNREFUSED|Prisma|RUN_ERROR|INCOMPLETE/);
++  });
++
++  it('shows a plain sentence when the agent refuses the request with HTTP 429 (agent_rate_limited)', async () => {
++    runAnswer = {
++      status: 429,
++      contentType: 'application/json',
++      body: JSON.stringify({
++        statusCode: 429,
++        code: 'agent_rate_limited',
++        message: 'Too many assistant requests for this account. Try again in 5 seconds.',
++        retryAfterSeconds: 5,
++      }),
++    };
++    await sendOnce();
++    await waitFor(() => expect(toastShow).toHaveBeenCalled(), { timeout: 5000 });
++    expect(toastShow).toHaveBeenCalledWith('You are sending messages too quickly. Try again in a few seconds.', 'warning');
++    expect(JSON.stringify(toastShow.mock.calls)).not.toMatch(/agent_rate_limited|statusCode/);
++  });
++
++  it('shows nothing for a run that finishes normally', async () => {
++    runAnswer = sse(
++      { type: 'RUN_STARTED', threadId: 't1', runId: 'r1' },
++      { type: 'RUN_FINISHED', threadId: 't1', runId: 'r1' }
++    );
++    await sendOnce();
++    await waitFor(() => expect(runCalls).toBe(1), { timeout: 5000 });
++    await sleep(500);
++    expect(toastShow).not.toHaveBeenCalled();
++  });
++
++  it('shows nothing for a stop the person asked for (the server marks it code abort)', async () => {
++    runAnswer = sse(
++      { type: 'RUN_STARTED', threadId: 't1', runId: 'r1' },
++      { type: 'RUN_ERROR', message: 'Run stopped by user', code: 'abort' }
++    );
++    await sendOnce();
++    await waitFor(() => expect(runCalls).toBe(1), { timeout: 5000 });
++    await sleep(500);
++    expect(toastShow).not.toHaveBeenCalled();
++  });
++});
+--- a/apps/frontend/src/components/agents/agent.chat.spec.tsx
++++ b/apps/frontend/src/components/agents/agent.chat.spec.tsx
+@@ -23,6 +23,11 @@
+   useCopilotChatInternal: () => ({ setMessages, messages: [] }),
+ }));
+ 
++// The error toaster subscribes to the CopilotKit core; the real wiring is tested in agent.chat.real-library.spec.tsx.
++vi.mock('@copilotkit/react-core/v2', () => ({
++  useCopilotKit: () => ({ copilotkit: { subscribe: () => ({ unsubscribe: () => {} }) } }),
++}));
++
+ vi.mock('@copilotkit/react-ui', () => ({
+   CopilotChat: () => <div />,
+ }));
+@@ -751,56 +756,47 @@
+   });
+ });
+ 
+-// Patch 0145 (N6): the stream answered 200 and ended with RUN_ERROR; the chat showed nothing.
+-describe('AgentChat run errors', () => {
++// Patches 0145/0146 (N6): the wording of a failed run. (That the toast really appears through the installed CopilotKit
++// libraries is proven in agent.chat.real-library.spec.tsx; 0145 tested a captured `onError` prop by hand and that was wrong:
++// CopilotKit never calls that prop without a Cloud key.)
++describe('agentRunErrorText', () => {
++  const t = (_k: string, f: string) => f;
+   const runError = (message: string, code = 'agent_run_error_event', extra: any = {}) => ({
+     code,
+     error: Object.assign(new Error(message), extra),
+     context: {},
+   });
+-  const mountAndGetOnError = () => {
+-    copilotKitProps.mockClear();
+-    toastShow.mockClear();
+-    render(<AgentChat />);
+-    const onError = copilotKitProps.mock.calls.at(-1)![0].onError;
+-    expect(typeof onError).toBe('function');
+-    return onError as (e: any) => void;
+-  };
+ 
+-  it('shows the AI-unavailable text as a toast when the spend ledger cannot record', () => {
+-    const onError = mountAndGetOnError();
+-    onError(runError('AI is temporarily unavailable. Try again later.', 'agent_run_error_event', { code: 'ai_spend_unavailable' }));
+-    expect(toastShow).toHaveBeenCalledTimes(1);
+-    expect(toastShow).toHaveBeenCalledWith('AI is temporarily unavailable. Try again later.', 'warning');
+-  });
+-
+-  it('also recognises an older server\'s raw AiSpendUnavailable text and never shows it raw', () => {
+-    const onError = mountAndGetOnError();
+-    onError(runError('AiSpendUnavailable: AI spend could not be recorded, so the AI call was not made.', 'agent_run_error_event', { code: 'INCOMPLETE_STREAM' }));
+-    expect(toastShow).toHaveBeenCalledWith('AI is temporarily unavailable. Try again later.', 'warning');
+-  });
+-
+-  it('shows a plain generic sentence for any other failed run, without its raw text', () => {
+-    const onError = mountAndGetOnError();
+-    onError(runError('connect ECONNREFUSED 10.0.0.5', 'agent_run_failed_event'));
+-    expect(toastShow).toHaveBeenCalledWith('Something went wrong. Try again.', 'warning');
+-    expect(JSON.stringify(toastShow.mock.calls)).not.toContain('ECONNREFUSED');
+-  });
+-
+-  it('shows one failed run once, even when it is reported twice', () => {
+-    const onError = mountAndGetOnError();
+-    onError(runError('x', 'agent_run_failed_event'));
+-    onError(runError('x', 'agent_run_error_event'));
+-    expect(toastShow).toHaveBeenCalledTimes(1);
++  it('answers the AI-unavailable sentence when the spend ledger cannot record', () => {
++    expect(agentRunErrorText(runError('AI is temporarily unavailable. Try again later.', 'agent_run_error_event', { code: 'ai_spend_unavailable' }), t)).toBe(
++      'AI is temporarily unavailable. Try again later.'
++    );
++  });
++
++  it("also recognises an older server's raw AiSpendUnavailable text and never returns it raw", () => {
++    expect(agentRunErrorText(runError('AiSpendUnavailable: AI spend could not be recorded, so the AI call was not made.', 'agent_run_error_event', { code: 'INCOMPLETE_STREAM' }), t)).toBe(
++      'AI is temporarily unavailable. Try again later.'
++    );
++  });
++
++  it('answers a plain generic sentence for any other failed run, without its raw text', () => {
++    const text = agentRunErrorText(runError('connect ECONNREFUSED 10.0.0.5', 'agent_run_failed_event'), t);
++    expect(text).toBe('Something went wrong. Try again.');
++  });
++
++  it('answers a plain rate-limit sentence for the agent HTTP 429 (agent_rate_limited), without its raw text', () => {
++    const raw = 'HTTP 429: {"statusCode":429,"code":"agent_rate_limited","message":"Too many assistant requests for this account. Try again in 5 seconds."}';
++    const text = agentRunErrorText(runError(raw, 'agent_run_failed_event', { status: 429 }), t);
++    expect(text).toBe('You are sending messages too quickly. Try again in a few seconds.');
++    expect(agentRunErrorText(runError(raw, 'agent_run_failed_event'), t)).toBe(text);
+   });
+ 
+   it('stays silent for a stop the person asked for and for errors that are not a failed run', () => {
+-    const onError = mountAndGetOnError();
+-    onError(runError('aborted', 'agent_run_failed_event', { name: 'AbortError' }));
+-    onError({ code: 'runtime_info_fetch_failed', error: new Error('404'), context: {} });
+-    onError(undefined);
+-    expect(toastShow).not.toHaveBeenCalled();
+-    expect(agentRunErrorText(null, (_k, f) => f)).toBeNull();
++    expect(agentRunErrorText(runError('aborted', 'agent_run_failed_event', { name: 'AbortError' }), t)).toBeNull();
++    expect(agentRunErrorText({ code: 'agent_run_error_event', error: new Error('x'), context: { event: { code: 'abort' } } }, t)).toBeNull();
++    expect(agentRunErrorText({ code: 'runtime_info_fetch_failed', error: new Error('404'), context: {} }, t)).toBeNull();
++    expect(agentRunErrorText(undefined, t)).toBeNull();
++    expect(agentRunErrorText(null, t)).toBeNull();
+   });
+ });
+ 
+--- a/apps/frontend/src/components/agents/agent.chat.tsx
++++ b/apps/frontend/src/components/agents/agent.chat.tsx
+@@ -11,6 +11,7 @@
+   createContext,
+ } from 'react';
+ import { CopilotChat, CopilotKitCSSProperties, InputProps, UserMessageProps } from '@copilotkit/react-ui';
++import { useCopilotKit } from '@copilotkit/react-core/v2';
+ import { Input } from '@postmill-ai/frontend/components/agents/agent.input';
+ import { useModals } from '@postmill-ai/frontend/components/layout/new-modal';
+ import {
+@@ -53,9 +54,14 @@
+   setMedia: (media: MediaAttachment[]) => void;
+ }>({ media: [], setMedia: () => {} });
+ 
+-// SmartSocial (patch 0145, N6): a run the server ended with an error (the AI spend ledger cannot record, a provider or tool
+-// failure) arrives as a RUN_ERROR event after the 200 answer, and the chat used to show nothing. The server sends a plain
+-// sentence; anything else (an older server's raw text, a dropped stream) is shown as the honest generic one.
++// SmartSocial (patches 0145 and 0146, N6): a run the server ended with an error (the AI spend ledger cannot record, a provider
++// or tool failure) arrives as a RUN_ERROR event after the 200 answer, and a refused request (the agent's HTTP 429) arrives as a
++// failed run; the chat used to show nothing for either. The server sends a plain sentence; anything else (an older server's raw
++// text, a dropped stream) is shown as the honest generic one, and raw error text is never shown.
++//
++// Patch 0145 passed `onError` to <CopilotKit>, which CopilotKit's v1 wrapper drops (it only calls it when a CopilotKit Cloud
++// key is set; this app has none), so the sentence never showed in a browser. Patch 0146 subscribes to the CopilotKit core's own
++// error event through `useCopilotKit().copilotkit.subscribe({ onError })` (public `@copilotkit/react-core/v2` API, no key needed).
+ const AGENT_RUN_ERROR_CODES = new Set([
+   'agent_run_error_event',
+   'agent_run_failed',
+@@ -83,36 +89,56 @@
+       'AI is temporarily unavailable. Try again later.'
+     );
+   }
++  // The agent's own per-account rate limit (HTTP 429, code agent_rate_limited).
++  if (error?.status === 429 || /agent_rate_limited|HTTP 429/i.test(text)) {
++    return t(
++      'agent_rate_limited_try_again',
++      'You are sending messages too quickly. Try again in a few seconds.'
++    );
++  }
+   return t('agent_run_failed_try_again', 'Something went wrong. Try again.');
+ };
+ 
++/**
++ * Shows a failed agent run as a toast, once per failed run. Mounted inside <CopilotKit>.
++ */
++export const AgentRunErrorToaster: FC = () => {
++  const { copilotkit } = useCopilotKit();
++  const t = useT();
++  const toaster = useToaster();
++  // t and toaster are not referentially stable; read them through a ref so the
++  // subscription keeps one identity.
++  const helpers = useRef({ t, toaster });
++  useEffect(() => {
++    helpers.current = { t, toaster };
++  });
++  useEffect(() => {
++    const last = { text: '', at: 0 };
++    const subscription = copilotkit.subscribe({
++      onError: ({ error, code, context }: any) => {
++        const { t, toaster } = helpers.current;
++        const text = agentRunErrorText({ error, code, context }, t);
++        if (!text) return;
++        // One failed run is reported twice (failed run + error event): show it once.
++        const now = Date.now();
++        if (last.text === text && now - last.at < 2000) return;
++        last.text = text;
++        last.at = now;
++        toaster.show(text, 'warning');
++      },
++    });
++    return () => subscription.unsubscribe();
++  }, [copilotkit]);
++  return null;
++};
++
+ export const AgentChat: FC = () => {
+   const { backendUrl } = useVariables();
+   const params = useParams<{ id: string }>();
+   const t = useT();
+   const router = useRouter();
+   const aiActive = useAiActive();
+-  const toaster = useToaster();
+   const [media, setMedia] = useState<MediaAttachment[]>([]);
+-  // t and toaster are not referentially stable; read them through a ref so the
+-  // handler handed to CopilotKit keeps one identity.
+-  const errorHelpers = useRef({ t, toaster });
+-  useEffect(() => {
+-    errorHelpers.current = { t, toaster };
+-  });
+-  const lastRunError = useRef({ text: '', at: 0 });
+-  const onRunError = useCallback((event: any) => {
+-    const { t, toaster } = errorHelpers.current;
+-    const text = agentRunErrorText(event, t);
+-    if (!text) return;
+-    // One failed run can be reported twice (failed run + error event): show it once.
+-    const now = Date.now();
+-    if (lastRunError.current.text === text && now - lastRunError.current.at < 2000) {
+-      return;
+-    }
+-    lastRunError.current = { text, at: now };
+-    toaster.show(text, 'warning');
+-  }, []);
+ 
+   // No AI provider configured → CopilotKit's /copilot/agent handshake would
+   // 403 and the "postmill" agent wouldn't resolve. Send the user to set one up.
+@@ -150,7 +176,6 @@
+       credentials="include"
+       runtimeUrl={backendUrl + '/copilot/agent'}
+       headers={csrfHeader()}
+-      onError={onRunError}
+       // Backend serves the single-route (POST-only) transport; skip the
+       // `GET …/info` auto-detect probe that 404s. See copilot.provider.tsx.
+       useSingleEndpoint
+@@ -160,6 +185,7 @@
+     >
+       <MediaAttachmentContext.Provider value={{ media, setMedia }}>
+         <Hooks />
++        <AgentRunErrorToaster />
+         <AgentContextBridge />
+         <LoadMessages id={params.id} />
+         <ThreadListRefresher id={params.id} />
+--- a/apps/frontend/src/components/smartvideo/new-strings-translations.spec.ts
++++ b/apps/frontend/src/components/smartvideo/new-strings-translations.spec.ts
+@@ -116,7 +116,7 @@
+   'webhook_delivery_failed', 'webhook_delivery_reason_http_status', 'webhook_delivery_reason_timeout',
+   'webhook_delivery_reason_blocked_url', 'webhook_delivery_reason_redirect_refused',
+   'webhook_delivery_reason_network_error', 'webhooks_best_effort_note', 'select_post',
+-  'ai_temporarily_unavailable', 'agent_run_failed_try_again',
++  'ai_temporarily_unavailable', 'agent_run_failed_try_again', 'agent_rate_limited_try_again',
+ ];
+ 
+ // Locales in which the text is intentionally the same as the English text (brand names, loan words, product-only text).
+--- a/apps/frontend/vitest.config.ts
++++ b/apps/frontend/vitest.config.ts
+@@ -30,7 +30,7 @@
+         // those with ERR_UNSUPPORTED_DIR_IMPORT, which breaks any spec that
+         // loads CopilotKit's textarea (it depends on @mui/material). Inline the
+         // affected packages so Vite's resolver handles them instead of Node.
+-        inline: [/@mui\//, /@copilotkit\/react-textarea/],
++        inline: [/@mui\//, /@copilotkit\/react-textarea/, /@copilotkit\/react-core/, /@copilotkit\/react-ui/],
+       },
+     },
+     include: [
+--- a/libraries/nestjs-libraries/src/ai/governance/budget.service.spend-probe.spec.ts
++++ b/libraries/nestjs-libraries/src/ai/governance/budget.service.spend-probe.spec.ts
+@@ -128,4 +128,48 @@
+     insertError = new Error('denied');
+     expect((await make().checkBudget('copilot', undefined, 'openai')).allowed).toBe(true);
+   });
++
++  // 0146: the ledger can also be unreadable (SELECT revoked) while the probe INSERT is not even reached (pre-flight) or after it passed.
++  describe('an unreadable ledger is the same typed refusal (0146)', () => {
++    const denied = () => Object.assign(new Error('permission denied for table AISpendLog'), { code: '42501' });
++
++    it('refuses a pre-flight (checkOnly) check with the typed AiSpendUnavailable when the org cap needs a ledger read that fails', async () => {
++      mockGetOrgBudget.mockResolvedValue({ monthlyCap: 5, dailyCap: 1 });
++      mockGroupBy.mockRejectedValue(denied());
++      await expect(make().checkBudget('agent', 'org-1', undefined, { checkOnly: true })).rejects.toBeInstanceOf(AiSpendUnavailable);
++    });
++
++    it('refuses a pre-flight check when a provider cap needs a ledger read that fails', async () => {
++      mockGroupBy.mockRejectedValue(denied());
++      const svc = new BudgetService(
++        new (AiSettingsManager as any)(),
++        new (AiSettingsService as any)(),
++        { model: { aIOrgProviderConfig: { findFirst: vi.fn().mockResolvedValue({ budgetMonthlyCap: 5, budgetDailyCap: null, budgetAlertThresholdPct: null }) } } } as any,
++        { model: { aISpendLog: { groupBy: mockGroupBy } } } as any,
++        { notifyBudgetThreshold: vi.fn() } as any,
++        { model: { aIBudgetReservation: { deleteMany: vi.fn() } } } as any,
++        transaction as any,
++      );
++      await expect(svc.checkBudget('copilot', 'org-1', 'openai', { checkOnly: true })).rejects.toBeInstanceOf(AiSpendUnavailable);
++    });
++
++    it('refuses a paid call (reservation path) with the typed AiSpendUnavailable when the ledger read inside admission fails', async () => {
++      mockGetOrgBudget.mockResolvedValue({ monthlyCap: 5, dailyCap: 1 });
++      mockGroupBy.mockRejectedValue(denied());
++      await expect(make().checkBudget('copilot', 'org-1', 'openai')).rejects.toBeInstanceOf(AiSpendUnavailable);
++      expect(reservationCreate).not.toHaveBeenCalled();
++    });
++
++    it('never leaks the raw database text in the typed error', async () => {
++      mockGetOrgBudget.mockResolvedValue({ monthlyCap: 5, dailyCap: 1 });
++      mockGroupBy.mockRejectedValue(denied());
++      await expect(make().checkBudget('agent', 'org-1', undefined, { checkOnly: true })).rejects.toThrow(/could not be recorded/);
++      await expect(make().checkBudget('agent', 'org-1', undefined, { checkOnly: true })).rejects.not.toThrow(/permission denied/);
++    });
++
++    it('still allows a pre-flight check when no cap needs a ledger read', async () => {
++      mockGroupBy.mockRejectedValue(denied());
++      expect((await make().checkBudget('agent', 'org-1', undefined, { checkOnly: true })).allowed).toBe(true);
++    });
++  });
+ });
+--- a/libraries/nestjs-libraries/src/ai/governance/budget.service.ts
++++ b/libraries/nestjs-libraries/src/ai/governance/budget.service.ts
+@@ -779,10 +779,8 @@
+     // the actual model wrapper will do that immediately before its call.
+     if (options?.checkOnly) {
+       if (hasOrgCap) {
+-        const orgSpend = await this._orgSpend(
+-          organizationId,
+-          startOfMonth,
+-          startOfDay,
++        const orgSpend = await this._ledgerOrUnavailable(organizationId, () =>
++          this._orgSpend(organizationId, startOfMonth, startOfDay),
+         );
+         if (
+           orgCaps!.monthlyCap != null &&
+@@ -799,11 +797,8 @@
+       }
+ 
+       if (hasProviderCap) {
+-        const spend = await this._providerSpend(
+-          organizationId,
+-          provider!,
+-          startOfMonth,
+-          startOfDay,
++        const spend = await this._ledgerOrUnavailable(organizationId, () =>
++          this._providerSpend(organizationId, provider!, startOfMonth, startOfDay),
+         );
+         if (
+           caps!.monthlyCap != null &&
+@@ -827,16 +822,37 @@
+       return { allowed: true };
+     }
+ 
+-    return this._admitWithReservation({
+-      scope,
+-      organizationId,
+-      provider,
+-      orgCaps,
+-      providerCaps: caps,
+-      amountUsd: this._reservationAmount(options?.reservationUsd),
+-      startOfMonth,
+-      startOfDay,
+-    });
++    return this._ledgerOrUnavailable(organizationId, () =>
++      this._admitWithReservation({
++        scope,
++        organizationId,
++        provider,
++        orgCaps,
++        providerCaps: caps,
++        amountUsd: this._reservationAmount(options?.reservationUsd),
++        startOfMonth,
++        startOfDay,
++      }),
++    );
++  }
++
++  /**
++   * SmartSocial (patch 0146): a ledger that cannot be READ (the runtime role lost SELECT on
++   * AISpendLog, the database refuses) is the same refusal as one that cannot be written: the
++   * caller gets the typed AiSpendUnavailable, which every paid route answers with
++   * "AI is temporarily unavailable", instead of a raw database error that reads as an unknown failure.
++   * Still fail closed: the call is not made.
++   */
++  private async _ledgerOrUnavailable<T>(organizationId: string, read: () => Promise<T>): Promise<T> {
++    try {
++      return await read();
++    } catch (err) {
++      if (err instanceof AiSpendUnavailable) throw err;
++      this._logger.error(
++        `BudgetService: AI spend cannot be read for org ${organizationId}; the call was not made: ${(err as Error)?.message}`,
++      );
++      throw new AiSpendUnavailable();
++    }
+   }
+ 
+   // @reaatech/agent-budget-pricing — token→cost normalization. Lazy + guarded so an
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+@@ -9736,5 +9736,6 @@
+   "webhooks_best_effort_note": "تُرسل Webhooks مرة واحدة وموقَّعة عند انتهاء الإجراء. التسليم يتم بأفضل جهد: الـ webhook المتوقف يفوّت الحدث ولا شيء يعيد المحاولة. يحتفظ الخادم بآخر نتيجة حتى إعادة تشغيله.",
+   "select_post": "تحديد المنشور",
+   "ai_temporarily_unavailable": "الذكاء الاصطناعي غير متاح مؤقتًا. حاول مرة أخرى لاحقًا.",
+-  "agent_run_failed_try_again": "حدث خطأ ما. حاول مرة أخرى."
++  "agent_run_failed_try_again": "حدث خطأ ما. حاول مرة أخرى.",
++  "agent_rate_limited_try_again": "أنت ترسل الرسائل بسرعة كبيرة. حاول مرة أخرى بعد بضع ثوان."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+@@ -9392,5 +9392,6 @@
+   "webhooks_best_effort_note": "Webhooks werden einmal und signiert gesendet, wenn eine Aktion abgeschlossen ist. Die Zustellung erfolgt nach bestem Bemühen: Ein nicht erreichbarer Webhook verpasst das Ereignis, und nichts wiederholt es. Das letzte Ergebnis wird vom Server bis zu seinem Neustart aufbewahrt.",
+   "select_post": "Beitrag auswählen",
+   "ai_temporarily_unavailable": "KI ist vorübergehend nicht verfügbar. Versuche es später erneut.",
+-  "agent_run_failed_try_again": "Etwas ist schiefgelaufen. Versuche es erneut."
++  "agent_run_failed_try_again": "Etwas ist schiefgelaufen. Versuche es erneut.",
++  "agent_rate_limited_try_again": "Du sendest Nachrichten zu schnell. Versuche es in ein paar Sekunden erneut."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+@@ -9392,5 +9392,6 @@
+   "webhooks_best_effort_note": "Webhooks are sent once, signed, when an action finishes. Delivery is best effort: a webhook that is down misses the event and nothing retries it. The last result is kept by the server until it restarts.",
+   "select_post": "Select post",
+   "ai_temporarily_unavailable": "AI is temporarily unavailable. Try again later.",
+-  "agent_run_failed_try_again": "Something went wrong. Try again."
++  "agent_run_failed_try_again": "Something went wrong. Try again.",
++  "agent_rate_limited_try_again": "You are sending messages too quickly. Try again in a few seconds."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+@@ -9400,5 +9400,6 @@
+   "webhooks_best_effort_note": "Los webhooks se envían una vez, firmados, cuando termina una acción. La entrega es de mejor esfuerzo: un webhook que no está disponible pierde el evento y nada lo reintenta. El servidor conserva el último resultado hasta que se reinicia.",
+   "select_post": "Seleccionar publicación",
+   "ai_temporarily_unavailable": "La IA no está disponible temporalmente. Inténtalo de nuevo más tarde.",
+-  "agent_run_failed_try_again": "Algo salió mal. Inténtalo de nuevo."
++  "agent_run_failed_try_again": "Algo salió mal. Inténtalo de nuevo.",
++  "agent_rate_limited_try_again": "Estás enviando mensajes demasiado rápido. Inténtalo de nuevo en unos segundos."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+@@ -9400,5 +9400,6 @@
+   "webhooks_best_effort_note": "Les webhooks sont envoyés une fois, signés, à la fin d'une action. La livraison se fait au mieux : un webhook indisponible manque l'événement et rien ne le renvoie. Le dernier résultat est conservé par le serveur jusqu'à son redémarrage.",
+   "select_post": "Sélectionner la publication",
+   "ai_temporarily_unavailable": "L'IA est temporairement indisponible. Réessayez plus tard.",
+-  "agent_run_failed_try_again": "Une erreur s'est produite. Réessayez."
++  "agent_run_failed_try_again": "Une erreur s'est produite. Réessayez.",
++  "agent_rate_limited_try_again": "Vous envoyez des messages trop vite. Réessayez dans quelques secondes."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+@@ -9392,5 +9392,6 @@
+   "webhooks_best_effort_note": "Webhook dikirim satu kali, bertanda tangan, saat suatu tindakan selesai. Pengiriman dilakukan dengan upaya terbaik: webhook yang mati melewatkan peristiwa dan tidak ada yang mengulanginya. Hasil terakhir disimpan oleh server hingga dimulai ulang.",
+   "select_post": "Pilih postingan",
+   "ai_temporarily_unavailable": "AI sementara tidak tersedia. Coba lagi nanti.",
+-  "agent_run_failed_try_again": "Terjadi kesalahan. Coba lagi."
++  "agent_run_failed_try_again": "Terjadi kesalahan. Coba lagi.",
++  "agent_rate_limited_try_again": "Anda mengirim pesan terlalu cepat. Coba lagi dalam beberapa detik."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+@@ -9400,5 +9400,6 @@
+   "webhooks_best_effort_note": "I webhook vengono inviati una volta, firmati, quando un'azione termina. La consegna è best effort: un webhook non raggiungibile perde l'evento e nulla lo ritenta. L'ultimo risultato viene conservato dal server fino al suo riavvio.",
+   "select_post": "Seleziona post",
+   "ai_temporarily_unavailable": "L'IA non è temporaneamente disponibile. Riprova più tardi.",
+-  "agent_run_failed_try_again": "Qualcosa è andato storto. Riprova."
++  "agent_run_failed_try_again": "Qualcosa è andato storto. Riprova.",
++  "agent_rate_limited_try_again": "Stai inviando messaggi troppo velocemente. Riprova tra qualche secondo."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+@@ -9392,5 +9392,6 @@
+   "webhooks_best_effort_note": "Webhookは、アクションが完了したときに署名付きで1回だけ送信されます。配信はベストエフォートです。停止中のWebhookはイベントを受け取れず、再試行もされません。最後の結果は、サーバーが再起動するまで保持されます。",
+   "select_post": "投稿を選択",
+   "ai_temporarily_unavailable": "AIは一時的に利用できません。しばらくしてからもう一度お試しください。",
+-  "agent_run_failed_try_again": "問題が発生しました。もう一度お試しください。"
++  "agent_run_failed_try_again": "問題が発生しました。もう一度お試しください。",
++  "agent_rate_limited_try_again": "メッセージの送信が速すぎます。数秒後にもう一度お試しください。"
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+@@ -9392,5 +9392,6 @@
+   "webhooks_best_effort_note": "웹훅은 작업이 끝날 때 서명되어 한 번 전송됩니다. 전달은 최선 노력 방식입니다. 다운된 웹훅은 이벤트를 놓치며 재시도되지 않습니다. 마지막 결과는 서버가 다시 시작될 때까지 보관됩니다.",
+   "select_post": "게시물 선택",
+   "ai_temporarily_unavailable": "AI를 일시적으로 사용할 수 없습니다. 나중에 다시 시도해 주세요.",
+-  "agent_run_failed_try_again": "문제가 발생했습니다. 다시 시도해 주세요."
++  "agent_run_failed_try_again": "문제가 발생했습니다. 다시 시도해 주세요.",
++  "agent_rate_limited_try_again": "메시지를 너무 빠르게 보내고 있습니다. 몇 초 후에 다시 시도해 주세요."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+@@ -9392,5 +9392,6 @@
+   "webhooks_best_effort_note": "Webhooks worden eenmaal en ondertekend verzonden wanneer een actie is voltooid. Aflevering gebeurt op best-effortbasis: een webhook die niet bereikbaar is, mist het evenement en niets probeert het opnieuw. Het laatste resultaat wordt door de server bewaard tot hij opnieuw start.",
+   "select_post": "Bericht selecteren",
+   "ai_temporarily_unavailable": "AI is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
+-  "agent_run_failed_try_again": "Er ging iets mis. Probeer het opnieuw."
++  "agent_run_failed_try_again": "Er ging iets mis. Probeer het opnieuw.",
++  "agent_rate_limited_try_again": "Je verstuurt berichten te snel. Probeer het over een paar seconden opnieuw."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+@@ -9572,5 +9572,6 @@
+   "webhooks_best_effort_note": "Webhooki są wysyłane jednokrotnie, podpisane, gdy akcja się zakończy. Dostarczenie odbywa się w trybie najlepszych starań: webhook, który nie działa, pomija zdarzenie i nic go nie ponawia. Ostatni wynik jest przechowywany przez serwer do jego ponownego uruchomienia.",
+   "select_post": "Wybierz post",
+   "ai_temporarily_unavailable": "AI jest tymczasowo niedostępna. Spróbuj ponownie później.",
+-  "agent_run_failed_try_again": "Coś poszło nie tak. Spróbuj ponownie."
++  "agent_run_failed_try_again": "Coś poszło nie tak. Spróbuj ponownie.",
++  "agent_rate_limited_try_again": "Wysyłasz wiadomości zbyt szybko. Spróbuj ponownie za kilka sekund."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+@@ -9400,5 +9400,6 @@
+   "webhooks_best_effort_note": "Os webhooks são enviados uma vez, assinados, quando uma ação termina. A entrega é feita com o melhor esforço: um webhook fora do ar perde o evento e nada o reenvia. O último resultado é mantido pelo servidor até ele reiniciar.",
+   "select_post": "Selecionar publicação",
+   "ai_temporarily_unavailable": "A IA está temporariamente indisponível. Tente novamente mais tarde.",
+-  "agent_run_failed_try_again": "Algo deu errado. Tente novamente."
++  "agent_run_failed_try_again": "Algo deu errado. Tente novamente.",
++  "agent_rate_limited_try_again": "Você está enviando mensagens rápido demais. Tente novamente em alguns segundos."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+@@ -9564,5 +9564,6 @@
+   "webhooks_best_effort_note": "Вебхуки отправляются один раз, с подписью, когда действие завершено. Доставка выполняется по принципу максимальных усилий: недоступный вебхук пропускает событие, и ничто не повторяет его. Последний результат хранится на сервере до его перезапуска.",
+   "select_post": "Выбрать публикацию",
+   "ai_temporarily_unavailable": "ИИ временно недоступен. Повторите попытку позже.",
+-  "agent_run_failed_try_again": "Что-то пошло не так. Повторите попытку."
++  "agent_run_failed_try_again": "Что-то пошло не так. Повторите попытку.",
++  "agent_rate_limited_try_again": "Вы отправляете сообщения слишком быстро. Повторите попытку через несколько секунд."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+@@ -9392,5 +9392,6 @@
+   "webhooks_best_effort_note": "Webhook'lar, bir eylem bittiğinde bir kez ve imzalı olarak gönderilir. Teslimat en iyi çaba esaslıdır: çalışmayan bir webhook olayı kaçırır ve hiçbir şey onu yeniden denemez. Son sonuç, sunucu yeniden başlayana kadar saklanır.",
+   "select_post": "Gönderiyi seç",
+   "ai_temporarily_unavailable": "Yapay zeka geçici olarak kullanılamıyor. Daha sonra tekrar deneyin.",
+-  "agent_run_failed_try_again": "Bir şeyler ters gitti. Tekrar deneyin."
++  "agent_run_failed_try_again": "Bir şeyler ters gitti. Tekrar deneyin.",
++  "agent_rate_limited_try_again": "Mesajları çok hızlı gönderiyorsunuz. Birkaç saniye sonra tekrar deneyin."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+@@ -9392,5 +9392,6 @@
+   "webhooks_best_effort_note": "Webhook được gửi một lần, có chữ ký, khi một hành động kết thúc. Việc gửi theo nguyên tắc nỗ lực tối đa: webhook đang ngừng hoạt động sẽ bỏ lỡ sự kiện và không có gì thử lại. Kết quả gần nhất được máy chủ giữ cho đến khi nó khởi động lại.",
+   "select_post": "Chọn bài đăng",
+   "ai_temporarily_unavailable": "AI tạm thời không khả dụng. Hãy thử lại sau.",
+-  "agent_run_failed_try_again": "Đã xảy ra lỗi. Hãy thử lại."
++  "agent_run_failed_try_again": "Đã xảy ra lỗi. Hãy thử lại.",
++  "agent_rate_limited_try_again": "Bạn đang gửi tin nhắn quá nhanh. Hãy thử lại sau vài giây."
+ }
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+@@ -9392,5 +9392,6 @@
+   "webhooks_best_effort_note": "Webhook 在操作完成时发送一次，并带有签名。投递采用尽力而为的方式：宕机的 Webhook 会错过该事件，且不会有任何重试。最近一次结果由服务器保留，直到其重启。",
+   "select_post": "选择帖子",
+   "ai_temporarily_unavailable": "AI 暂时不可用。请稍后再试。",
+-  "agent_run_failed_try_again": "出了点问题。请重试。"
++  "agent_run_failed_try_again": "出了点问题。请重试。",
++  "agent_rate_limited_try_again": "你发送消息太快了。请几秒后重试。"
+ }

@@ -1,0 +1,37 @@
+{
+ "scenario": "controls",
+ "mode": "envelope",
+ "policy": "no-user-gesture-required",
+ "steady": 0.0442,
+ "muted": {
+  "max": 0
+ },
+ "unmuted": {
+  "ratio": 1
+ },
+ "volume05": {
+  "ratio": 0.5,
+  "expected": 0.5
+ },
+ "seekWhilePlaying": {
+  "longestSilentBins10ms": 0,
+  "frame": 61
+ },
+ "seekWhilePaused": {
+  "max": 0,
+  "frame": 90
+ },
+ "playAfterSeek": {
+  "ratio": 1
+ },
+ "rate2": {
+  "framesPer2s": 120,
+  "expectedAbout": 120,
+  "ratio": 1
+ },
+ "planChange": {
+  "levelInWindowRatio": 0.7,
+  "expected": 0.7,
+  "note": "depth 0.3 leaves 0.7 of the level"
+ }
+}

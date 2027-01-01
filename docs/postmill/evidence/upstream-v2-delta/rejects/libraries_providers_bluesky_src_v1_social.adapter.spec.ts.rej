@@ -1,0 +1,83 @@
+--- libraries/providers/bluesky/src/v1/social.adapter.spec.ts	2026-12-16 01:35:34.189596958 +0000
++++ libraries/providers/bluesky/src/v1/social.adapter.spec.ts	2026-12-17 11:44:34.814670996 +0000
+@@ -59,7 +59,7 @@
+           accessJwt: 'access-jwt',
+           refreshJwt: 'refresh-jwt',
+           handle: 'me.bsky.social',
+-          did: 'did:plc:abc',
++          did: 'did:plc:abcdefghijklmnopqrstuvwx',
+         },
+       };
+     }
+@@ -125,9 +125,20 @@
+   }
+ }
+ 
+-import { safeFetch, setSocialFetchPorts } from '@postmill-ai/provider-kernel';
++import { safeFetch, setSocialFetchPorts, runWithApprovedNativePublish } from '@postmill-ai/provider-kernel';
+ import { BlueskyProvider } from './social.adapter';
+ 
++// SMARTVIDEO (patch 0009): BlueskyProvider.post() only runs inside an approved Publish Now. These upstream remediation tests
++// exercise the media/upload paths, so they run post() inside the approved context exactly as SmartVideoNativePublishService does.
++class ApprovedBluesky extends BlueskyProvider {
++  override post(...a: Parameters<BlueskyProvider['post']>) {
++    return runWithApprovedNativePublish(
++      { operation: 'post', provider: 'bluesky', postId: 'p1', integrationId: 'int-1', approvalId: 'approval-1' },
++      () => super.post(...a)
++    );
++  }
++}
++
+ beforeEach(() => {
+   vi.clearAllMocks();
+   h.postArgs.length = 0;
+@@ -256,7 +267,7 @@
+       return { ok: false, status: 404 };
+     });
+ 
+-    const provider = new BlueskyProvider();
++    const provider = new ApprovedBluesky();
+     await provider.post(
+       'me.bsky.social',
+       'unused-access-token',
+@@ -268,11 +279,11 @@
+           settings: {},
+         } as any,
+       ],
+-      { customInstanceDetails: 'encrypted' } as any
++      { id: 'int-1', customInstanceDetails: 'encrypted' } as any
+     );
+ 
+     expect((safeFetch as any).mock.calls.some((c: any[]) => c[0] === imageUrl)).toBe(true);
+-    expect(h.agentOpts[0]).toEqual({ service: 'https://bsky.social' });
++    expect(h.agentOpts[0]).toEqual({ service: 'https://bsky.social', fetch: expect.any(Function) });
+     expect(h.postArgs[0].text).toBe('hello bluesky world');
+   });
+ 
+@@ -291,7 +302,7 @@
+       },
+     });
+ 
+-    const provider = new BlueskyProvider();
++    const provider = new ApprovedBluesky();
+     const err = await provider
+       .post(
+         'me.bsky.social',
+@@ -351,7 +362,7 @@
+       },
+     });
+ 
+-    const provider = new BlueskyProvider();
++    const provider = new ApprovedBluesky();
+     const result = await provider.post(
+       'me.bsky.social',
+       'unused-access-token',
+@@ -387,7 +398,7 @@
+       return new Response('media-bytes', { status: 200 });
+     });
+ 
+-    const provider = new BlueskyProvider();
++    const provider = new ApprovedBluesky();
+     const err = await provider
+       .post(
+         'me.bsky.social',

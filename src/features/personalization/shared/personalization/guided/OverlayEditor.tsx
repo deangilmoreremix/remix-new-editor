@@ -107,6 +107,7 @@ import {
   resolveCompositionSize,
   scaleLayerTo,
   stageScaleFactor,
+  paddingBoxWidth,
   toStageBox,
 } from './overlayGeometry'
 import { AddDesignsPanel } from './AddDesignsPanel'
@@ -244,12 +245,26 @@ function layerImageUrl(layer: PreviewLayer, brand: PreviewInputProps['brand']): 
 }
 
 /** Measures the stage element so layer boxes can mirror composition geometry. */
+/**
+ * The stage's drawn width in CSS px, fractional. `clientWidth` is rounded to a whole pixel, and the stage has a 1px border, so
+ * a 913.33 px wide stage reported 911 for its 911.33 px inside: every layer was drawn 0.04 to 0.4% smaller than the live player and
+ * the composition behind it (26.85 px instead of 26.95 px text). The computed width keeps the fraction.
+ */
+function stagePaddingBoxWidth(element: HTMLElement): number {
+  if (typeof getComputedStyle !== 'function') return element.clientWidth || 0
+  const cs = getComputedStyle(element)
+  const px = (v: string) => parseFloat(v) || 0
+  const exact = paddingBoxWidth(px(cs.width), cs.boxSizing, px(cs.borderLeftWidth) + px(cs.borderRightWidth), px(cs.paddingLeft) + px(cs.paddingRight))
+  // computed width is the used width in browsers; if it is missing (jsdom) or differs by more than a pixel from the layout, trust the layout
+  return exact > 0 && Math.abs(exact - element.clientWidth) <= 1 ? exact : element.clientWidth || 0
+}
+
 function useStageWidth(ref: React.RefObject<HTMLDivElement | null>): number {
   const [width, setWidth] = useState(0)
   useEffect(() => {
     const element = ref.current
     if (!element) return
-    const measure = () => setWidth(element.clientWidth || 0)
+    const measure = () => setWidth(stagePaddingBoxWidth(element))
     measure()
     if (typeof ResizeObserver === 'undefined') {
       window.addEventListener('resize', measure)
@@ -632,7 +647,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
     const allowed = contractOf(layer)
     if (mode === 'move' ? !allowed.userMovable : mode === 'rotate' ? !allowed.userRotatable : !allowed.userResizable) return
     if (layer.locked) return // locked: selectable, but not draggable until unlocked
-    const origin = clampLayerToBounds(layer, compW, compH)
+    const origin = layer // the layer as drawn (the stage no longer clamps it first), so grabbing it does not make it jump
     const m = layerBoxMetrics(origin, compW, compH, isImageLayerKind(layer.kind) || layer.kind === 'design' ? undefined : layerText(layer, brand), settings.brandFonts)
     dragRef.current = {
       layerId: layer.id,

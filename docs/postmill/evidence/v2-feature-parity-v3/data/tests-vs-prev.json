@@ -1,0 +1,166 @@
+{
+ "roots": {
+  "upstream": {
+   "apps_backend": {
+    "numTotalTests": 2956,
+    "passed": 2956,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 804
+   },
+   "apps_commands": {
+    "numTotalTests": 51,
+    "passed": 51,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 20
+   },
+   "apps_sdk": {
+    "numTotalTests": 28,
+    "passed": 28,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 4
+   },
+   "libraries_helpers": {
+    "numTotalTests": 483,
+    "passed": 483,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 83
+   },
+   "libraries_nestjs-libraries": {
+    "numTotalTests": 14340,
+    "passed": 14301,
+    "failed": 2,
+    "pending": 37,
+    "todo": 0,
+    "suitesFailed": 2,
+    "suites": 3151
+   },
+   "libraries_providers": {
+    "numTotalTests": 6831,
+    "passed": 6821,
+    "failed": 0,
+    "pending": 10,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 1732
+   }
+  },
+  "patched": {
+   "apps_backend": {
+    "numTotalTests": 2967,
+    "passed": 2967,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 808
+   },
+   "apps_commands": {
+    "numTotalTests": 51,
+    "passed": 51,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 20
+   },
+   "apps_sdk": {
+    "numTotalTests": 28,
+    "passed": 28,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 4
+   },
+   "libraries_helpers": {
+    "numTotalTests": 484,
+    "passed": 484,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 85
+   },
+   "libraries_nestjs-libraries": {
+    "numTotalTests": 14349,
+    "passed": 14310,
+    "failed": 2,
+    "pending": 37,
+    "todo": 0,
+    "suitesFailed": 2,
+    "suites": 3155
+   },
+   "libraries_providers": {
+    "numTotalTests": 6831,
+    "passed": 6821,
+    "failed": 0,
+    "pending": 10,
+    "todo": 0,
+    "suitesFailed": 0,
+    "suites": 1732
+   }
+  }
+ },
+ "tests_upstream": 24625,
+ "tests_patched": 24646,
+ "in_both": 24614,
+ "matrix": {
+  "failed/failed": 2,
+  "passed/passed": 24565,
+  "skipped/skipped": 47
+ },
+ "only_upstream": [
+  "apps/backend/src/inngest/functions/scale-to-zero.spec.ts :: scale-to-zero function registration drops the jobs that would only wake a sleeping host, and keeps the work-driven and daily-purge jobs [passed]",
+  "apps/backend/src/inngest/functions/scale-to-zero.spec.ts :: what still runs on a timer in scale-to-zero mode is exactly the three daily purge crons (no event-less minutely or hourly timer remains) [passed]",
+  "apps/backend/src/inngest/functions/smartvideo-function-gate.spec.ts :: Inngest function allow-list (publish gate) never registers a publisher, scheduler, autopost, import or payment-reminder workflow [passed]",
+  "apps/backend/src/services/auth/auth.service.spec.ts :: AuthService (backend) getOrgFromCookie returns false for an invalid invite claim: {\"timeLimit\":\"2026-12-26T16:46:15.135Z\"} [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts :: DesignShareService rejects invalid expiry Mon Dec 27 2027 17:45:05 GMT+0000 (Coordinated Universal Time) [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts :: DesignShareService rejects invalid expiry Sat Dec 26 2026 17:45:04 GMT+0000 (Coordinated Universal Time) [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/file/file.access.spec.ts :: FileService.assertFileAvailable rejects a missing or soft-deleted file: {\"id\":\"file-1\",\"deletedAt\":\"2026-12-26T17:45:57.938Z\"} [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts :: CalendarShareService rejects invalid expiry 2026-12-26T17:44:38.602Z [passed]",
+  "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts :: CalendarShareService rejects invalid expiry 2027-12-27T17:44:39.602Z [passed]",
+  "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts :: LINKEDIN_API_VERSION is the only LinkedIn-Version value in /tmp/claude-0/s/590833020237/scratchpad/p3/b24/libraries/providers/kernel/src/domains/social-families/linkedin-base.ts [passed]",
+  "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts :: LINKEDIN_API_VERSION is the only LinkedIn-Version value in /tmp/claude-0/s/590833020237/scratchpad/p3/b24/libraries/providers/linkedin-page/src/v1/social.adapter.ts [passed]"
+ ],
+ "only_patched_count": 32,
+ "only_patched_by_file": {
+  "apps/backend/src/inngest/functions/scale-to-zero.spec.ts": 8,
+  "libraries/helpers/src/swagger/load.swagger.spec.ts": 1,
+  "libraries/nestjs-libraries/src/comms/comms-matrix-sync-request.spec.ts": 5,
+  "apps/backend/src/api/routes/smartvideo-refresh-routes.spec.ts": 4,
+  "libraries/nestjs-libraries/src/database/prisma/posts/calendar-share.service.spec.ts": 2,
+  "libraries/nestjs-libraries/src/smartvideo/comments-refresh.spec.ts": 4,
+  "libraries/nestjs-libraries/src/database/prisma/design/design-share.service.spec.ts": 2,
+  "libraries/providers/kernel/src/domains/social-families/linkedin-base.spec.ts": 2,
+  "apps/backend/src/services/auth/auth.service.spec.ts": 1,
+  "apps/backend/src/inngest/functions/smartvideo-function-gate.spec.ts": 2,
+  "libraries/nestjs-libraries/src/database/prisma/file/file.access.spec.ts": 1
+ },
+ "pass_upstream_fail_patched": [],
+ "fail_upstream_pass_patched": [],
+ "fail_both": [
+  "libraries/nestjs-libraries/src/ai-designer/conductor/ai-designer-conductor.service.spec.ts :: AiDesignerConductorService video scene generation + media revise _generateSceneVideos awaits an async media job and links the library file",
+  "libraries/nestjs-libraries/src/ai-designer/conductor/ai-designer-conductor.service.spec.ts :: AiDesignerConductorService video scene generation + media revise _generateSceneVideos layers a generated clip above the background still and reports the count"
+ ],
+ "files_failed_to_run_upstream": {},
+ "files_failed_to_run_patched": {},
+ "files_only_upstream": [],
+ "files_only_patched": [
+  "apps/backend/src/api/routes/smartvideo-refresh-routes.spec.ts",
+  "libraries/helpers/src/swagger/load.swagger.spec.ts",
+  "libraries/nestjs-libraries/src/comms/comms-matrix-sync-request.spec.ts",
+  "libraries/nestjs-libraries/src/smartvideo/comments-refresh.spec.ts"
+ ]
+}

@@ -5,13 +5,16 @@
 // contains none of the editor's controls.
 //   dev server on :3100, then:  node tests/e2e/thumbnail-demo/canvas.mjs --out /some/dir     (PLAYWRIGHT_MODULE points at playwright)
 import fs from 'node:fs'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+import { routeDevWorker } from './harness/devWorker.mjs';
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './canvas-out'); const URL_ = arg('url', 'http://localhost:3100'); fs.mkdirSync(OUT, { recursive: true });
 const results = []; const ok = (name, pass, detail = '') => { results.push({ name, pass: !!pass, detail: String(detail) }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
 
-const b = await chromium.launch({ args: ['--no-sandbox'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {}));
 const init = () => { try { localStorage.setItem('smartvideo-tours-v1:guest', JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* storage blocked */ } };
 const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } }); await ctx.addInitScript(init);
 const page = await ctx.newPage(); page.setDefaultTimeout(20000);
@@ -236,11 +239,13 @@ if (sel2 && sel2.x > 0 && sel2.x < 1400) {
   ok('zoomed in, the same 40 screen pixels move it by a smaller share: design units do not depend on zoom', near(dPct2, (40 / w2) * 100, 0.4) && dPct2 < dPct1 * 0.7, `${dPct2.toFixed(2)}% vs ${((40 / w2) * 100).toFixed(2)}%`);
 } else ok('the selected layer is on screen after zooming', false, JSON.stringify(sel2));
 const scrollBox = page.locator('[data-testid=designer-stage-scroll]');
+const room = await scrollBox.evaluate((e) => ({ x: e.scrollWidth - e.clientWidth, y: e.scrollHeight - e.clientHeight })); // how far the view CAN scroll each way
 const sc0 = await scrollBox.evaluate((e) => ({ l: e.scrollLeft, t: e.scrollTop }));
 const sbox = await box(scrollBox);
 await stage(page).focus(); await page.keyboard.down('Space'); await page.mouse.move(sbox.x + 200, sbox.y + 150); await page.mouse.down(); await page.mouse.move(sbox.x + 120, sbox.y + 90, { steps: 5 }); await page.mouse.up(); await page.keyboard.up('Space'); await page.waitForTimeout(200);
 const sc1 = await scrollBox.evaluate((e) => ({ l: e.scrollLeft, t: e.scrollTop }));
-ok('Space and drag pans the view', near(sc1.l - sc0.l, 80, 3) && (near(sc1.t - sc0.t, 60, 3) || sc1.t > sc0.t), `scroll +${sc1.l - sc0.l}, +${sc1.t - sc0.t}`);
+ok('Space and drag pans the view', near(sc1.l - sc0.l, 80, 3) && (near(sc1.t - sc0.t, 60, 3) || sc1.t > sc0.t || sc0.t >= room.y - 1), // a view already scrolled to its bottom edge has no room left to pan down
+  `scroll +${sc1.l - sc0.l}, +${sc1.t - sc0.t} (started at ${sc0.l}, ${sc0.t}; room to scroll: ${room.x}, ${room.y})`);
 await page.click('[data-testid=hand-tool]'); const sc2 = sc1;
 await page.mouse.move(sbox.x + 120, sbox.y + 120); await page.mouse.down(); await page.mouse.move(sbox.x + 170, sbox.y + 120, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(150);
 const sc3 = await scrollBox.evaluate((e) => ({ l: e.scrollLeft, t: e.scrollTop }));
@@ -305,6 +310,9 @@ ok('a restored group is selectable and moves as one', outl === nLayers2 && near(
 await page.screenshot({ path: `${OUT}/6-reopened-group.png` });
 
 // ------------------------------------------------------------------ 10. touch: tap, one-finger drag, two-finger pinch and pan
+// Touch gestures are sent through the Chrome DevTools Protocol, which only Chromium offers; other engines skip this section and say so.
+if (BROWSER !== 'chromium') console.log(`NOTE: touch gestures (section 10) were not run in ${BROWSER}: they are driven through the Chrome DevTools Protocol, a Chromium-only interface`);
+else {
 const tctx = await b.newContext({ viewport: { width: 820, height: 1100 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); await tctx.addInitScript(init);
 const tp = await tctx.newPage(); tp.setDefaultTimeout(60000); const terrs = []; tp.on('pageerror', (e) => terrs.push(e.message));
 await openDesigner(tp);
@@ -351,6 +359,7 @@ if (touched) {
 }
 ok('no page errors during touch', terrs.length === 0, terrs.slice(0, 2).join(' | '));
 await tctx.close();
+}
 
 ok('no page errors in the desktop run', errs.length === 0, errs.slice(0, 3).join(' | '));
 fs.writeFileSync(`${OUT}/canvas-results.json`, JSON.stringify(results, null, 2));

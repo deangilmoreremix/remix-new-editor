@@ -1,0 +1,34 @@
+{
+ "total": 149,
+ "social": [
+  "social/bluesky@v1"
+ ],
+ "allowed": [
+  "bluesky"
+ ],
+ "schemaPlatformText": "platform identifier (bluesky)",
+ "inngest": [
+  "analytics-sync-org",
+  "analytics-sync-integration",
+  "comments-sync-org",
+  "media-jobs-poll",
+  "media-jobs-poll-job",
+  "media-render",
+  "media-video-thumbnail",
+  "media-design-export",
+  "org-portability-export",
+  "org-portability-import",
+  "template-store-submission",
+  "org-portability-expiry",
+  "send-email",
+  "digest-send-one",
+  "agent-digest-org",
+  "campaign-tag-purge",
+  "retention-purge",
+  "refresh-token",
+  "streak-tracker",
+  "analytics-backfill",
+  "comms-inbound",
+  "comms-matrix-sync-one"
+ ]
+}

@@ -1,0 +1,565 @@
+--- a/apps/backend/src/public-api/routes/v1/public.analytics.share-access.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/public-api/routes/v1/public.analytics.share-access.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,72 @@
++import 'reflect-metadata';
++import { describe, it, expect, vi, afterEach } from 'vitest';
++import { ForbiddenException, NotFoundException, ExecutionContext } from '@nestjs/common';
++import { Reflector } from '@nestjs/core';
++import { OrgRbacGuard } from '@postmill-ai/backend/services/auth/rbac/org-rbac.guard';
++import { CalendarShareSwitchGuard } from '@postmill-ai/nestjs-libraries/smartvideo/calendar-share.switch';
++import { PublicAnalyticsV1Controller } from './public.analytics.v1.controller';
++
++/**
++ * SMARTVIDEO (patch 0134): who may manage the org-wide analytics share link (GET/POST/DELETE /public/v1/analytics/share).
++ * The permission is analytics:update. The seeded roles are: owner = analytics:manage (implies every action), admin = analytics:update,
++ * editor / member / viewer = analytics:read only. The switch SMARTVIDEO_CALENDAR_SHARE=1 stays in front of the permission (404 when off).
++ */
++const ROLE_PERMISSIONS: Record<string, string[]> = {
++  owner: ['analytics:manage', 'organization:manage'],
++  admin: ['analytics:read', 'analytics:update', 'organization:update'],
++  editor: ['analytics:read', 'posts:create'],
++  member: ['analytics:read', 'comments:read'],
++  viewer: ['analytics:read'],
++};
++
++const proto = PublicAnalyticsV1Controller.prototype as any;
++const ROUTES = ['getShare', 'mintShare', 'disableShare'] as const;
++
++const ctx = (handler: unknown, request: Record<string, unknown>): ExecutionContext =>
++  ({
++    getHandler: () => handler,
++    getClass: () => PublicAnalyticsV1Controller,
++    switchToHttp: () => ({ getRequest: () => request }),
++  }) as unknown as ExecutionContext;
++
++const guardFor = (role: string) => {
++  const roles = { getEffectivePermissions: vi.fn(async () => ({ role, isSystem: true, permissions: ROLE_PERMISSIONS[role] })) };
++  const audit = { record: vi.fn().mockResolvedValue(undefined) };
++  return new OrgRbacGuard(new Reflector(), roles as never, audit as never);
++};
++
++const request = () => ({ user: { id: 'u1' }, orgId: 'o1' });
++
++describe('analytics share management (patch 0134)', () => {
++  afterEach(() => {
++    delete process.env.SMARTVIDEO_CALENDAR_SHARE;
++  });
++
++  it.each(ROUTES)('%s requires analytics:update', (name) => {
++    expect(Reflect.getMetadata('require_permission', proto[name])).toEqual({ resource: 'analytics', action: 'update' });
++  });
++
++  it.each(ROUTES)('%s sits behind the share switch', (name) => {
++    const guards: unknown[] = Reflect.getMetadata('__guards__', proto[name]) || [];
++    expect(guards).toContain(CalendarShareSwitchGuard);
++  });
++
++  it.each(['owner', 'admin'])('the workspace %s can read, mint and disable the share', async (role) => {
++    for (const name of ROUTES) {
++      await expect(guardFor(role).canActivate(ctx(proto[name], request()))).resolves.toBe(true);
++    }
++  });
++
++  it.each(['editor', 'member', 'viewer'])('a %s still cannot manage the share (403)', async (role) => {
++    for (const name of ROUTES) {
++      await expect(guardFor(role).canActivate(ctx(proto[name], request()))).rejects.toBeInstanceOf(ForbiddenException);
++    }
++  });
++
++  it('with the switch off even the owner gets 404 (not a permission problem)', () => {
++    delete process.env.SMARTVIDEO_CALENDAR_SHARE;
++    expect(() => new CalendarShareSwitchGuard().canActivate()).toThrow(NotFoundException);
++    process.env.SMARTVIDEO_CALENDAR_SHARE = '1';
++    expect(new CalendarShareSwitchGuard().canActivate()).toBe(true);
++  });
++});
+--- a/apps/frontend/src/components/analytics/hooks/useAnalyticsShare.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/analytics/hooks/useAnalyticsShare.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -48,4 +48,16 @@
+     expect(mockFetchFn.mock.calls[0][1].method).toBe('DELETE');
+     expect(mockMutate).toHaveBeenCalled();
+   });
++
++  it('patch 0134: a failed load, save and disable carry the HTTP status so the dialog can tell 403 from 404', async () => {
++    renderHook(() => useAnalyticsShare());
++    const load = mockUseSWR.mock.calls[0][1] as (path: string) => Promise<unknown>;
++    mockFetchFn.mockResolvedValueOnce({ ok: false, status: 404, json: async () => ({}) });
++    await expect(load('/public/v1/analytics/share')).rejects.toMatchObject({ status: 404 });
++    const { result } = renderHook(() => useAnalyticsShare());
++    mockFetchFn.mockResolvedValueOnce({ ok: false, status: 403, json: async () => ({}) });
++    await expect(result.current.save({ rangePreset: '30d' })).rejects.toMatchObject({ status: 403 });
++    mockFetchFn.mockResolvedValueOnce({ ok: false, status: 403, json: async () => ({}) });
++    await expect(result.current.disable()).rejects.toMatchObject({ status: 403 });
++  });
+ });
+--- a/apps/frontend/src/components/analytics/hooks/useAnalyticsShare.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/analytics/hooks/useAnalyticsShare.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -29,7 +29,7 @@
+   const load = useCallback(
+     async (path: string) => {
+       const res = await fetch(path);
+-      if (!res.ok) throw createFetchError('share_config_fetch_failed', 'Failed to load share config');
++      if (!res.ok) throw createFetchError('share_config_fetch_failed', 'Failed to load share config', res.status);
+       return res.json() as Promise<AnalyticsShareConfig>;
+     },
+     [fetch]
+@@ -49,7 +49,7 @@
+         headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify(config),
+       });
+-      if (!res.ok) throw createFetchError('share_update_failed', 'Failed to update share');
++      if (!res.ok) throw createFetchError('share_update_failed', 'Failed to update share', res.status);
+       const data = (await res.json()) as AnalyticsShareConfig;
+       await mutate(data, { revalidate: false });
+       return data;
+@@ -59,7 +59,7 @@
+ 
+   const disable = useCallback(async () => {
+     const res = await fetch(key, { method: 'DELETE' });
+-    if (!res.ok) throw createFetchError('share_disable_failed', 'Failed to disable share');
++    if (!res.ok) throw createFetchError('share_disable_failed', 'Failed to disable share', res.status);
+     await mutate();
+   }, [fetch, mutate]);
+ 
+--- a/apps/frontend/src/components/analytics/views/analytics-share.modal.spec.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/analytics/views/analytics-share.modal.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -220,6 +220,40 @@
+     expect(screen.queryByText('Date range')).toBeFalsy();
+   });
+ 
++  describe('patch 0134: an owner is only told "no access" for a real 401/403', () => {
++    const withStatus = (status: number) => Object.assign(new Error(String(status)), { status });
++
++    it('a 403 (a member without analytics:update) still gets the admins-only notice', () => {
++      stub({ data: undefined, error: withStatus(403) });
++      render(<AnalyticsShareModal />);
++      expect(screen.getByText(/you don.t have access to the public share settings/i)).toBeTruthy();
++    });
++
++    it('a 404 (SMARTVIDEO_CALENDAR_SHARE off) tells the owner sharing is off, not that access is missing', () => {
++      stub({ data: undefined, error: withStatus(404) });
++      render(<AnalyticsShareModal />);
++      expect(screen.getByText(/Public sharing is turned off on this service/i)).toBeTruthy();
++      expect(screen.queryByText(/you don.t have access/i)).toBeFalsy();
++    });
++
++    it('a 500 is reported as a load problem, not as missing access', () => {
++      stub({ data: undefined, error: withStatus(500) });
++      render(<AnalyticsShareModal />);
++      expect(screen.getByText(/could not be loaded/i)).toBeTruthy();
++      expect(screen.queryByText(/you don.t have access/i)).toBeFalsy();
++    });
++
++    it('a 403 on save names who may change the link', async () => {
++      stub();
++      mockSave.mockRejectedValue(withStatus(403));
++      render(<AnalyticsShareModal />);
++      fireEvent.click(screen.getByText('Create link'));
++      await waitFor(() =>
++        expect(mockToasterShow).toHaveBeenCalledWith('Only workspace owners and admins can change the public share link.', 'warning')
++      );
++    });
++  });
++
+   it('disables the link and toasts success', async () => {
+     stub({ data: { token: 'tok123', enabled: true, config: {} } });
+     mockDisable.mockResolvedValue(undefined);
+--- a/apps/frontend/src/components/analytics/views/analytics-share.modal.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/analytics/views/analytics-share.modal.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -47,6 +47,14 @@
+     ? storedRange
+     : DEFAULT_RANGE_PRESET;
+ 
++  const shareErrorText = (err: unknown, fallback: string) => {
++    const status = (err as { status?: number })?.status;
++    if (status === 401 || status === 403) {
++      return t('analytics_share_no_access_short', 'Only workspace owners and admins can change the public share link.');
++    }
++    return fallback;
++  };
++
+   const origin = typeof window !== 'undefined' ? window.location.origin : '';
+   const publicUrl =
+     data?.enabled && data?.token ? `${origin}/share/analytics/${data.token}` : '';
+@@ -69,8 +77,8 @@
+           : t('share_link_created', 'Public share link created'),
+         'success'
+       );
+-    } catch {
+-      toaster.show(t('share_failed', 'Failed to update share link'), 'warning');
++    } catch (err) {
++      toaster.show(shareErrorText(err, t('share_failed', 'Failed to update share link')), 'warning');
+     } finally {
+       setBusy(false);
+     }
+@@ -81,8 +89,8 @@
+     try {
+       await disable();
+       toaster.show(t('share_removed', 'Public share link removed'), 'success');
+-    } catch {
+-      toaster.show(t('share_delete_failed', 'Failed to remove share link'), 'warning');
++    } catch (err) {
++      toaster.show(shareErrorText(err, t('share_delete_failed', 'Failed to remove share link')), 'warning');
+     } finally {
+       setBusy(false);
+     }
+@@ -112,17 +120,23 @@
+     );
+   }
+ 
+-  // The share config GET is permission-gated (analytics:update) — a 403 (or
+-  // any load failure) renders a quiet notice instead of a broken form.
++  // The share config GET is permission-gated (analytics:update: owner and admin) and sits behind SMARTVIDEO_CALENDAR_SHARE=1. Only a real
++  // 401/403 (or an error with no status) means "no access"; the switch being off answers 404 and any other failure is a load problem, so the workspace owner is never
++  // told they lack access when the service has sharing turned off or the request failed.
+   if (error) {
+-    return (
+-      <div className="w-full sm:w-[520px] max-w-full">
+-        <p className="text-[13px] text-newTableText">
+-          {t(
++    const status = (error as { status?: number }).status;
++    const text =
++      status === undefined || status === 401 || status === 403
++        ? t(
+             'analytics_share_no_access',
+             'Sharing is managed by org admins — you don’t have access to the public share settings.'
+-          )}
+-        </p>
++          )
++        : status === 404
++          ? t('analytics_share_off', 'Public sharing is turned off on this service, so no share link can be created.')
++          : t('analytics_share_load_failed', 'The share settings could not be loaded. Close this window and try again.');
++    return (
++      <div className="w-full sm:w-[520px] max-w-full">
++        <p className="text-[13px] text-newTableText">{text}</p>
+       </div>
+     );
+   }
+--- a/apps/frontend/src/components/autopost/autopost.mutations.spec.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/autopost/autopost.mutations.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -263,6 +263,20 @@
+     expect(mocks.fetchFn.mock.calls.filter(([u]) => u === `/autopost/${rule.id}/generate-drafts`)).toHaveLength(1);
+   });
+ 
++  it('patch 0134: items already turned into drafts are reported as such, not as "no new items"', async () => {
++    mockBackend((url) => (url === `/autopost/${rule.id}/generate-drafts` ? response(200, { created: [], failed: [], skipped: [], outcome: 'already_imported', alreadyImported: 3 }) : response(200, {})));
++    renderList();
++    fireEvent.click(await screen.findByRole('button', { name: 'Generate drafts now' }));
++    await waitFor(() => expect(mocks.toasterShow).toHaveBeenCalledWith('All 3 items in this feed already became drafts. Nothing new was created.', 'success'));
++  });
++
++  it('patch 0134: new items with no usable text are not reported as "no new items"', async () => {
++    mockBackend((url) => (url === `/autopost/${rule.id}/generate-drafts` ? response(200, { created: [], failed: [], skipped: [{ url: 'u', reason: 'no_text' }], outcome: 'no_text', alreadyImported: 0 }) : response(200, {})));
++    renderList();
++    fireEvent.click(await screen.findByRole('button', { name: 'Generate drafts now' }));
++    await waitFor(() => expect(mocks.toasterShow).toHaveBeenCalledWith('The new items had no text to use. Nothing was created.', 'warning'));
++  });
++
+   it('shows the server message when no AI key is configured and claims nothing was created', async () => {
+     const MESSAGE = 'Add your own OpenAI (or another AI provider) key in Settings > AI, then try again.';
+     mockBackend((url) => {
+--- a/apps/frontend/src/components/autopost/autopost.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/autopost/autopost.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -325,7 +325,14 @@
+       }
+       const run = await res.json();
+       const created = run?.created?.length || 0;
+-      if (created === 0 && !(run?.failed?.length)) {
++      if (created === 0 && !(run?.failed?.length) && run?.outcome === 'no_text') {
++        toaster.show(t('autopost_no_text', 'The new items had no text to use. Nothing was created.'), 'warning');
++      } else if (created === 0 && !(run?.failed?.length) && run?.alreadyImported > 0) {
++        toaster.show(
++          t('autopost_already_imported', 'All {{n}} items in this feed already became drafts. Nothing new was created.', { n: String(run.alreadyImported) }),
++          'success'
++        );
++      } else if (created === 0 && !(run?.failed?.length)) {
+         toaster.show(t('autopost_nothing_new', 'No new items in this feed. Nothing was created.'), 'success');
+       } else if (run?.failed?.length) {
+         toaster.show(
+--- a/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.outcomes.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.outcomes.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,203 @@
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++import { RunnableLambda } from '@langchain/core/runnables';
++
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/autopost/autopost.repository', () => ({
++  AutopostRepository: class {
++    getAutopost = vi.fn();
++    updateUrl = vi.fn().mockResolvedValue({});
++  },
++}));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.service', () => ({
++  IntegrationService: class {
++    getIntegrationsList = vi.fn().mockResolvedValue([]);
++  },
++}));
++vi.mock('@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service', () => ({
++  PostsService: class {
++    findFreeDateTime = vi.fn().mockResolvedValue('2030-01-01T12:00:00');
++    createPost = vi.fn().mockResolvedValue([{ postId: 'p-1', integration: 'i-1' }]);
++  },
++}));
++vi.mock('@postmill-ai/nestjs-libraries/ai/ai-model.provider', () => ({
++  AIModelProvider: class {
++    langchainModel = vi.fn();
++  },
++}));
++vi.mock('@postmill-ai/nestjs-libraries/ai/governance/media.service', () => ({
++  AiMediaService: class {
++    generateImage = vi.fn();
++  },
++}));
++vi.mock('@postmill-ai/nestjs-libraries/inngest/inngest.client', () => ({
++  inngest: { send: vi.fn() },
++  isInngestEnabled: vi.fn().mockReturnValue(true),
++}));
++
++// The injectable seam: the module's `safeFetch`. A public-looking host is answered by the mock (with a REAL rss-parser reading real XML);
++// any other host goes to the REAL safeFetch, so the SSRF guard is never relaxed, bypassed or stubbed.
++const { stubFetch } = vi.hoisted(() => ({ stubFetch: { impl: undefined as undefined | ((url: string) => Promise<unknown>) } }));
++vi.mock('@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch', async (orig) => {
++  const actual = await orig<typeof import('@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch')>();
++  return {
++    ...actual,
++    safeFetch: (url: string, init?: any) =>
++      new URL(url).hostname.endsWith('.example.com') && stubFetch.impl ? stubFetch.impl(url) : actual.safeFetch(url, init),
++  };
++});
++
++import { HttpException } from '@nestjs/common';
++import { AutopostService } from './autopost.service';
++import { inngest } from '@postmill-ai/nestjs-libraries/inngest/inngest.client';
++import { AutopostRepository } from '@postmill-ai/nestjs-libraries/database/prisma/autopost/autopost.repository';
++import { IntegrationService } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.service';
++import { PostsService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service';
++import { AIModelProvider } from '@postmill-ai/nestjs-libraries/ai/ai-model.provider';
++import { AiMediaService } from '@postmill-ai/nestjs-libraries/ai/governance/media.service';
++import { AiConfigurationError } from '@postmill-ai/nestjs-libraries/ai/governance/errors';
++
++const FEED = 'https://feeds.example.com/feed.xml';
++const rssItem = (n: number, body = `Body ${n}`) =>
++  `<item><title>Title ${n}</title><link>https://feeds.example.com/p/${n}</link><pubDate>${new Date(Date.UTC(2026, 0, n)).toUTCString()}</pubDate><description>${body}</description></item>`;
++const rss = (...items: string[]) => `<?xml version="1.0"?><rss version="2.0"><channel><title>T</title>${items.join('')}</channel></rss>`;
++const atom = (...ns: number[]) =>
++  `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>T</title>${ns
++    .map((n) => `<entry><title>Title ${n}</title><link rel="alternate" href="https://feeds.example.com/a/${n}"/><id>tag:${n}</id><updated>2026-01-0${n}T00:00:00Z</updated><summary>Body ${n}</summary></entry>`)
++    .join('')}</feed>`;
++const respond = (xml: string, headers: Record<string, string> = {}) => ({
++  ok: true,
++  status: 200,
++  headers: new Headers(headers),
++  text: async () => xml,
++});
++const serve = (xml: string, headers?: Record<string, string>) => {
++  stubFetch.impl = async () => respond(xml, headers);
++};
++
++const rule = (extra: Record<string, unknown> = {}) => ({
++  id: 'ap-1', organizationId: 'org-1', url: FEED, title: 'Blog', integrations: '[]', active: false,
++  generateContent: true, addPicture: true, syncLast: false, onSlot: true, content: '', lastUrl: '', ...extra,
++});
++const aiModel = () => ({ withStructuredOutput: () => RunnableLambda.from(async () => ({ socialMediaPostContent: 'Short AI text' })) });
++
++let service: AutopostService; let repo: any; let integrations: any; let posts: any; let ai: any; let media: any;
++
++beforeEach(() => {
++  vi.clearAllMocks();
++  stubFetch.impl = undefined;
++  repo = new AutopostRepository(); integrations = new IntegrationService(); posts = new PostsService(); ai = new AIModelProvider(); media = new AiMediaService();
++  service = new AutopostService(repo, integrations, posts, ai, media);
++  repo.getAutopost.mockResolvedValue(rule());
++  integrations.getIntegrationsList.mockResolvedValue([{ id: 'i-1', providerIdentifier: 'bluesky', organizationId: 'org-1', disabled: false }]);
++  ai.langchainModel.mockResolvedValue(aiModel());
++});
++
++const refusal = async (p: Promise<unknown>) => {
++  const err: any = await p.then(() => undefined, (e) => e);
++  expect(err).toBeInstanceOf(HttpException);
++  return { status: err.getStatus(), body: err.getResponse() as any };
++};
++
++describe('Generate drafts now: every outcome says what happened (patch 0134)', () => {
++  it('RSS with three items, fresh source: three drafts, outcome created', async () => {
++    serve(rss(rssItem(1), rssItem(2), rssItem(3)));
++    const run = await service.generateDraftsNow('org-1', 'u1', 'ap-1');
++    expect(run.created.map((c) => c.title)).toEqual(['Title 1', 'Title 2', 'Title 3']);
++    expect(run.outcome).toBe('created');
++  });
++
++  it('Atom entries are read as well', async () => {
++    serve(atom(1, 2));
++    const run = await service.generateDraftsNow('org-1', 'u1', 'ap-1');
++    expect(run.created).toHaveLength(2);
++    expect(run.created[0].url).toBe('https://feeds.example.com/a/1');
++  });
++
++  it('an RSS item without <link> but with a permalink <guid> is not dropped', async () => {
++    serve(rss('<item><title>G</title><guid isPermaLink="true">https://feeds.example.com/g/1</guid><description>Body</description></item>'));
++    const run = await service.generateDraftsNow('org-1', 'u1', 'ap-1');
++    expect(run.created.map((c) => c.url)).toEqual(['https://feeds.example.com/g/1']);
++  });
++
++  it.each([false, true])('the "sync" flag (syncLast=%s) does not gate the manual click', async (syncLast) => {
++    repo.getAutopost.mockResolvedValue(rule({ syncLast }));
++    serve(rss(rssItem(1), rssItem(2)));
++    const run = await service.generateDraftsNow('org-1', 'u1', 'ap-1');
++    expect(run.created).toHaveLength(2);
++  });
++
++  it('items already imported on an earlier click: nothing created, outcome already_imported with the count', async () => {
++    repo.getAutopost.mockResolvedValue(rule({ lastUrl: 'https://feeds.example.com/p/3' }));
++    serve(rss(rssItem(1), rssItem(2), rssItem(3)));
++    const run = await service.generateDraftsNow('org-1', 'u1', 'ap-1');
++    expect(run.created).toEqual([]);
++    expect(run.outcome).toBe('already_imported');
++    expect(run.alreadyImported).toBe(3);
++    expect(run.feedItems).toBe(3);
++    expect(posts.createPost).not.toHaveBeenCalled();
++  });
++
++  it('a feed with nothing usable is a 422 empty_feed, not a success', async () => {
++    serve(rss('<item><title>No link</title></item>'));
++    const { status, body } = await refusal(service.generateDraftsNow('org-1', 'u1', 'ap-1'));
++    expect([status, body.code]).toEqual([422, 'empty_feed']);
++  });
++
++  it('new items without any text to use: outcome no_text, never "already imported"', async () => {
++    repo.getAutopost.mockResolvedValue(rule({ generateContent: false, content: '' }));
++    serve(rss('<item><title></title><link>https://feeds.example.com/p/9</link></item>'));
++    const run = await service.generateDraftsNow('org-1', 'u1', 'ap-1');
++    expect(run.created).toEqual([]);
++    expect(run.skipped).toEqual([{ url: 'https://feeds.example.com/p/9', reason: 'no_text' }]);
++    expect(run.outcome).toBe('no_text');
++  });
++
++  it('caps one click at 5 items, drafts only, no picture, no Inngest event', async () => {
++    serve(rss(...[1, 2, 3, 4, 5, 6, 7].map((n) => rssItem(n))));
++    const run = await service.generateDraftsNow('org-1', 'u1', 'ap-1');
++    expect(run.created).toHaveLength(5);
++    expect(run.remaining).toBe(0);
++    for (const call of posts.createPost.mock.calls) expect(call[1].type).toBe('draft');
++    expect(media.generateImage).not.toHaveBeenCalled();
++    expect(inngest.send).not.toHaveBeenCalled();
++  });
++
++  it('no OpenAI key: 422 ai_not_configured, nothing created, no platform key used', async () => {
++    ai.langchainModel.mockRejectedValue(new AiConfigurationError('AI is not configured'));
++    serve(rss(rssItem(1)));
++    const { status, body } = await refusal(service.generateDraftsNow('org-1', 'u1', 'ap-1'));
++    expect([status, body.code]).toEqual([422, 'ai_not_configured']);
++    expect(posts.createPost).not.toHaveBeenCalled();
++  });
++
++  it('feed larger than 1 MB: 422 too_large', async () => {
++    serve(rss(rssItem(1)), { 'content-length': String(2_000_000) });
++    const { status, body } = await refusal(service.generateDraftsNow('org-1', 'u1', 'ap-1'));
++    expect([status, body.code]).toEqual([422, 'too_large']);
++  });
++
++  it('a feed that does not answer in time: 422 timeout with its own message', async () => {
++    stubFetch.impl = async () => { throw new Error('safeFetch request timed out after 10000ms'); };
++    const { status, body } = await refusal(service.generateDraftsNow('org-1', 'u1', 'ap-1'));
++    expect([status, body.code]).toEqual([422, 'timeout']);
++    expect(body.message).toMatch(/10 seconds/);
++  });
++
++  it('an unreachable feed is fetch_failed, a 5xx answer is http_status', async () => {
++    stubFetch.impl = async () => { throw new Error('connect ECONNREFUSED'); };
++    expect((await refusal(service.generateDraftsNow('org-1', 'u1', 'ap-1'))).body.code).toBe('fetch_failed');
++    stubFetch.impl = async () => ({ ok: false, status: 503, headers: new Headers(), text: async () => '' });
++    expect((await refusal(service.generateDraftsNow('org-1', 'u1', 'ap-1'))).body.code).toBe('http_status');
++  });
++
++  it.each(['https://127.0.0.1:8443/feed.xml', 'https://localhost:8443/feed.xml', 'https://10.0.0.5/feed.xml'])(
++    'a local TLS stub (%s) is refused by the REAL SSRF guard with a message that says so, never "No new items"',
++    async (url) => {
++      repo.getAutopost.mockResolvedValue(rule({ url }));
++      const { status, body } = await refusal(service.generateDraftsNow('org-1', 'u1', 'ap-1'));
++      expect([status, body.code]).toEqual([422, 'blocked_url']);
++      expect(body.message).toMatch(/local, private and non-https addresses are refused/);
++      expect(body.message).not.toMatch(/No new items/i);
++      expect(posts.createPost).not.toHaveBeenCalled();
++    }
++  );
++});
+--- a/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/autopost/autopost.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -54,6 +54,10 @@
+   channelsCapped: boolean;
+   feedItems: number;
+   maxPerClick: number;
++  /** Feed items at or before the stored mark: they already became drafts on an earlier click. */
++  alreadyImported: number;
++  /** Why nothing was created (or that something was): lets the screen say the truth instead of "no new items". */
++  outcome: 'created' | 'already_imported' | 'no_text' | 'failed';
+ };
+ 
+ export type AutopostTestResult = {
+@@ -287,6 +291,8 @@
+         channelsCapped: capped,
+         feedItems: items.length,
+         maxPerClick: AUTOPOST_MAX_ITEMS_PER_CLICK,
++        alreadyImported: pick.freshStart ? 0 : items.length - items.findIndex((i) => i.url === rule.lastUrl),
++        outcome: 'already_imported',
+       };
+       if (pick.selected.length === 0) return result;
+ 
+@@ -366,6 +372,8 @@
+         }
+       }
+ 
++      result.outcome =
++        result.created.length > 0 ? 'created' : result.failed.length > 0 ? 'failed' : result.skipped.length > 0 ? 'no_text' : 'already_imported';
+       await this.tellDrafts(orgId, rule.id, result);
+       if (result.created.length === 0 && firstError) {
+         return rethrowAiRouteError(firstError, 'AI is temporarily unavailable. Try again later.');
+--- a/libraries/nestjs-libraries/src/smartvideo/autopost/autopost-feed.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/autopost/autopost-feed.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -17,7 +17,7 @@
+ export const AUTOPOST_MAX_SOURCE_CHARS = 6_000;
+ export const AUTOPOST_MAX_PAGE_BYTES = 500_000;
+ 
+-export type AutopostFeedErrorCode = 'blocked_url' | 'fetch_failed' | 'http_status' | 'too_large' | 'not_a_feed' | 'empty_feed';
++export type AutopostFeedErrorCode = 'blocked_url' | 'timeout' | 'fetch_failed' | 'http_status' | 'too_large' | 'not_a_feed' | 'empty_feed';
+ 
+ export class AutopostFeedError extends Error {
+   constructor(public readonly code: AutopostFeedErrorCode, message: string) {
+@@ -74,7 +74,13 @@
+     res = await safeFetch(url, { timeoutMs: AUTOPOST_FETCH_TIMEOUT_MS });
+   } catch (err) {
+     if (/blocked url/i.test((err as Error)?.message || '')) {
+-      throw new AutopostFeedError('blocked_url', 'That address is not allowed. Use a public https:// address.');
++      throw new AutopostFeedError(
++        'blocked_url',
++        'That address is not allowed: local, private and non-https addresses are refused. Use a public https:// address.'
++      );
++    }
++    if (/timed out/i.test((err as Error)?.message || '')) {
++      throw new AutopostFeedError('timeout', `The feed did not answer within ${AUTOPOST_FETCH_TIMEOUT_MS / 1000} seconds.`);
+     }
+     throw new AutopostFeedError('fetch_failed', 'The address could not be reached.');
+   }
+@@ -111,7 +117,8 @@
+   const seen = new Set<string>();
+   const items: Array<AutopostFeedItem & { order: number; time: number }> = [];
+   (parsed?.items ?? []).slice(0, AUTOPOST_MAX_FEED_ITEMS * 2).forEach((raw, order) => {
+-    const link = safeHttpUrl(raw?.link);
++    // An RSS item without <link> may still carry a permalink in <guid>.
++    const link = safeHttpUrl(raw?.link) ?? safeHttpUrl(raw?.guid);
+     if (!link || seen.has(link)) return;
+     seen.add(link);
+     const time = raw?.pubDate || raw?.isoDate ? new Date(raw.pubDate || raw.isoDate).getTime() : NaN;
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9301,6 +9301,11 @@
+   "autopost_generate_failed": "Could not generate drafts",
+   "autopost_test_failed": "Could not read this feed",
+   "autopost_nothing_new": "No new items in this feed. Nothing was created.",
++  "autopost_already_imported": "All {{n}} items in this feed already became drafts. Nothing new was created.",
++  "autopost_no_text": "The new items had no text to use. Nothing was created.",
++  "analytics_share_off": "Public sharing is turned off on this service, so no share link can be created.",
++  "analytics_share_load_failed": "The share settings could not be loaded. Close this window and try again.",
++  "analytics_share_no_access_short": "Only workspace owners and admins can change the public share link.",
+   "autopost_generate_partial": "{{n}} AI draft(s) created; one item could not be drafted. Try again later.",
+   "autopost_generate_done": "{{n}} AI draft(s) created. Review them in the calendar before scheduling anything.",
+   "autopost_ai_missing": "Add your own OpenAI key in Settings > AI before generating drafts. Nothing was created.",

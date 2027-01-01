@@ -9,6 +9,7 @@
  * engine, and it never calls a paid service: generation is a separate, approved step (`createGenerationLedger`).
  */
 import type { PreviewInputProps } from './preview/types'
+import { withTextColumns } from './preview/textColumn'
 
 export type FactoryMode = 'free' | 'hybrid' | 'full'
 
@@ -167,7 +168,8 @@ export function applyRowToMaster(master: PreviewInputProps, values: ResolvedRow[
     isImageSource: values.backgroundUrl ? false : master.isImageSource,
     audioUrl: values.audioUrl ?? master.audioUrl,
     brand,
-    settings: { ...master.settings, layers, brandColors },
+    // Long headlines and two-line calls to action stay in their own column when a product / service picture sits beside them.
+    settings: withTextColumns({ ...master.settings, layers, brandColors }),
   }
 }
 

@@ -1,0 +1,12 @@
+diff -ruN a/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-strip.tsx b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-strip.tsx
+--- a/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-strip.tsx	2026-12-28 20:38:18.976845910 +0000
++++ b/apps/frontend/src/components/smartvideo/channel-menu/channel-menu-strip.tsx	2026-12-28 20:38:18.980333787 +0000
+@@ -19,7 +19,7 @@
+   return (
+     <details className="w-fit min-w-[260px] max-w-full rounded-[10px] border border-newTableBorder bg-newTableHeader px-[12px] py-[8px]" data-testid="channel-menu-strip">
+       <summary className="cursor-pointer select-none text-[13px] font-medium text-textColor">
+-        {t('channels_and_menus', 'Channels')} ({rows.length})
++        {t('channels', 'Channels')} ({rows.length})
+       </summary>
+       <ul className="mt-[8px] flex flex-col gap-[6px]">
+         {rows.map((row) => (

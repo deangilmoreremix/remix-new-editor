@@ -1,0 +1,405 @@
+{
+ "label": "unset",
+ "env": {
+  "SMARTVIDEO_SCALE_TO_ZERO": null,
+  "SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS": null,
+  "SMARTVIDEO_CALENDAR_SHARE": null,
+  "USE_INNGEST": null
+ },
+ "routeCount": 755,
+ "calendarShareRoutes": [
+  "DELETE /calendar-share",
+  "DELETE /calendar-share/",
+  "GET /calendar-share",
+  "GET /calendar-share/",
+  "GET /public/calendar-share/:token",
+  "POST /public/calendar-share/:token/posts/:reference/approve",
+  "POST /public/calendar-share/:token/posts/:reference/request-changes",
+  "PUT /calendar-share",
+  "PUT /calendar-share/"
+ ],
+ "providers": [
+  "ai/anthropic@v1",
+  "ai/apertus@v1",
+  "ai/azure@v1",
+  "ai/bedrock@v1",
+  "ai/bitdeer@v1",
+  "ai/cohere@v1",
+  "ai/deepinfra@v1",
+  "ai/deepseek@v1",
+  "ai/demonroute@v1",
+  "ai/fireworks@v1",
+  "ai/gateway@v1",
+  "ai/gmihub@v1",
+  "ai/google@v1",
+  "ai/groq@v1",
+  "ai/kimi@v1",
+  "ai/lightning@v1",
+  "ai/meta-llama@v1",
+  "ai/minimax@v1",
+  "ai/mistral@v1",
+  "ai/nvidia@v1",
+  "ai/openai-compatible@v1",
+  "ai/openai@v1",
+  "ai/openrouter@v1",
+  "ai/perplexity@v1",
+  "ai/qwen@v1",
+  "ai/siliconflow@v1",
+  "ai/togetherai@v1",
+  "ai/vertex@v1",
+  "ai/vultr@v1",
+  "ai/xai@v1",
+  "ai/zai@v1",
+  "auth/apple@v1",
+  "auth/facebook@v1",
+  "auth/farcaster@v1",
+  "auth/generic@v1",
+  "auth/github@v1",
+  "auth/google@v1",
+  "auth/linkedin@v1",
+  "auth/local@v1",
+  "auth/wallet@v1",
+  "auth/x@v1",
+  "comms/discord@v1",
+  "comms/line@v1",
+  "comms/matrix@v1",
+  "comms/slack@v1",
+  "comms/telegram@v1",
+  "contentpack/adobe-stock@v1",
+  "contentpack/envato@v1",
+  "contentpack/magnific@v1",
+  "contentpack/vecteezy@v1",
+  "email/empty@v1",
+  "email/mailgun@v1",
+  "email/postmark@v1",
+  "email/resend@v1",
+  "email/sendgrid@v1",
+  "email/ses@v1",
+  "email/smtp@v1",
+  "media/azure@v1",
+  "media/bedrock@v1",
+  "media/black-forest-labs@v1",
+  "media/deepgram@v1",
+  "media/deepinfra@v1",
+  "media/did@v1",
+  "media/elevenlabs@v1",
+  "media/fal@v1",
+  "media/fireworks@v1",
+  "media/gateway@v1",
+  "media/genviral@v1",
+  "media/google@v1",
+  "media/groq@v1",
+  "media/hedra@v1",
+  "media/heygen@v1",
+  "media/higgsfield@v1",
+  "media/ideogram@v1",
+  "media/kling@v1",
+  "media/leonardo@v1",
+  "media/ltx@v1",
+  "media/luma@v1",
+  "media/minimax@v1",
+  "media/openai@v1",
+  "media/openrouter@v1",
+  "media/qwen@v1",
+  "media/recraft@v1",
+  "media/reelfarm@v1",
+  "media/replicate@v1",
+  "media/runway@v1",
+  "media/siliconflow@v1",
+  "media/stability-ai@v1",
+  "media/suno@v1",
+  "media/tavus@v1",
+  "media/togetherai@v1",
+  "media/vertex@v1",
+  "media/wan@v1",
+  "media/xai@v1",
+  "payments/apple@v1",
+  "payments/google@v1",
+  "payments/paypal@v1",
+  "payments/stripe@v1",
+  "shortlink/bitly@v1",
+  "shortlink/blink@v1",
+  "shortlink/cleanuri@v1",
+  "shortlink/cuttly@v1",
+  "shortlink/dub@v1",
+  "shortlink/isgd@v1",
+  "shortlink/linkly@v1",
+  "shortlink/lnkify@v1",
+  "shortlink/owly@v1",
+  "shortlink/pixelme@v1",
+  "shortlink/rebrandly@v1",
+  "shortlink/replug@v1",
+  "shortlink/shortio@v1",
+  "shortlink/sniply@v1",
+  "shortlink/switchy@v1",
+  "shortlink/t2m@v1",
+  "shortlink/tinycc@v1",
+  "shortlink/tinyurl@v1",
+  "shortlink/tly@v1",
+  "shortlink/vgd@v1",
+  "storage/backblaze_b2@v1",
+  "storage/cloudflare_r2@v1",
+  "storage/digitalocean_spaces@v1",
+  "storage/hetzner@v1",
+  "storage/idrive_e2@v1",
+  "storage/linode@v1",
+  "storage/local@v1",
+  "storage/medialocker@v1",
+  "storage/s3@v1",
+  "storage/s3_compatible@v1",
+  "storage/scaleway@v1",
+  "storage/storj@v1",
+  "storage/vultr@v1",
+  "storage/wasabi@v1",
+  "vpn/custom@v1",
+  "vpn/cyberghost@v1",
+  "vpn/expressvpn@v1",
+  "vpn/hideme@v1",
+  "vpn/hotspotshield@v1",
+  "vpn/ipvanish@v1",
+  "vpn/mozillavpn@v1",
+  "vpn/mullvad@v1",
+  "vpn/nordvpn@v1",
+  "vpn/pia@v1",
+  "vpn/protonvpn@v1",
+  "vpn/purevpn@v1",
+  "vpn/surfshark@v1",
+  "vpn/tunnelbear@v1",
+  "vpn/vyprvpn@v1",
+  "vpn/windscribe@v1"
+ ],
+ "inngest": [
+  {
+   "id": "agent-digest",
+   "triggers": [
+    {
+     "cron": "TZ=America/New_York 0 7 * * 1"
+    }
+   ]
+  },
+  {
+   "id": "agent-digest-org",
+   "triggers": [
+    {
+     "event": "agent/digest-org"
+    }
+   ]
+  },
+  {
+   "id": "analytics-backfill",
+   "triggers": [
+    {
+     "event": "analytics/backfill"
+    }
+   ]
+  },
+  {
+   "id": "analytics-collection",
+   "triggers": [
+    {
+     "cron": "TZ=UTC 0 2 * * *"
+    }
+   ]
+  },
+  {
+   "id": "analytics-sync-integration",
+   "triggers": [
+    {
+     "event": "analytics/sync-integration"
+    }
+   ]
+  },
+  {
+   "id": "analytics-sync-org",
+   "triggers": [
+    {
+     "event": "analytics/sync-org"
+    }
+   ]
+  },
+  {
+   "id": "campaign-tag-purge",
+   "triggers": [
+    {
+     "cron": "TZ=UTC 0 3 * * *"
+    }
+   ]
+  },
+  {
+   "id": "comments-collection",
+   "triggers": [
+    {
+     "cron": "TZ=UTC * * * * *"
+    }
+   ]
+  },
+  {
+   "id": "comments-sync-org",
+   "triggers": [
+    {
+     "event": "comments/sync-org"
+    }
+   ]
+  },
+  {
+   "id": "comms-inbound",
+   "triggers": [
+    {
+     "event": "comms/inbound.message"
+    }
+   ]
+  },
+  {
+   "id": "comms-matrix-sync",
+   "triggers": [
+    {
+     "cron": "TZ=UTC * * * * *"
+    }
+   ]
+  },
+  {
+   "id": "comms-matrix-sync-one",
+   "triggers": [
+    {
+     "event": "comms/matrix.sync-one"
+    }
+   ]
+  },
+  {
+   "id": "digest-email-daily",
+   "triggers": [
+    {
+     "cron": "TZ=America/New_York 0 9 * * *"
+    }
+   ]
+  },
+  {
+   "id": "digest-email-weekly",
+   "triggers": [
+    {
+     "cron": "TZ=America/New_York 0 9 * * 1"
+    }
+   ]
+  },
+  {
+   "id": "digest-send-one",
+   "triggers": [
+    {
+     "event": "digest/send-one"
+    }
+   ]
+  },
+  {
+   "id": "media-design-export",
+   "triggers": [
+    {
+     "event": "media/design-export"
+    }
+   ]
+  },
+  {
+   "id": "media-jobs-poll",
+   "triggers": [
+    {
+     "cron": "TZ=UTC * * * * *"
+    }
+   ]
+  },
+  {
+   "id": "media-jobs-poll-job",
+   "triggers": [
+    {
+     "event": "media/poll-job"
+    }
+   ]
+  },
+  {
+   "id": "media-render",
+   "triggers": [
+    {
+     "event": "media/render"
+    }
+   ]
+  },
+  {
+   "id": "media-video-thumbnail",
+   "triggers": [
+    {
+     "event": "media/video-thumbnail.generate"
+    }
+   ]
+  },
+  {
+   "id": "org-portability-expiry",
+   "triggers": [
+    {
+     "cron": "17 * * * *"
+    }
+   ]
+  },
+  {
+   "id": "org-portability-export",
+   "triggers": [
+    {
+     "event": "org/portability.export"
+    }
+   ]
+  },
+  {
+   "id": "org-portability-import",
+   "triggers": [
+    {
+     "event": "org/portability.import"
+    }
+   ]
+  },
+  {
+   "id": "payments-expire-canceled",
+   "triggers": [
+    {
+     "cron": "TZ=UTC 15 3 * * *"
+    }
+   ]
+  },
+  {
+   "id": "refresh-token",
+   "triggers": [
+    {
+     "event": "integration/refresh-token"
+    }
+   ]
+  },
+  {
+   "id": "retention-purge",
+   "triggers": [
+    {
+     "cron": "TZ=UTC 30 3 * * *"
+    }
+   ]
+  },
+  {
+   "id": "send-email",
+   "triggers": [
+    {
+     "event": "email/send"
+    }
+   ]
+  },
+  {
+   "id": "streak-tracker",
+   "triggers": [
+    {
+     "event": "streak/start"
+    }
+   ]
+  },
+  {
+   "id": "template-store-submission",
+   "triggers": [
+    {
+     "event": "template-store/submit"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "ar": {
+  "upstreamKeys": 9488,
+  "patchedKeys": 9554,
+  "removed": 0,
+  "added": 66,
+  "changed": 123
+ },
+ "de": {
+  "upstreamKeys": 9144,
+  "patchedKeys": 9210,
+  "removed": 0,
+  "added": 66,
+  "changed": 115
+ },
+ "en": {
+  "upstreamKeys": 9144,
+  "patchedKeys": 9210,
+  "removed": 0,
+  "added": 66,
+  "changed": 114
+ },
+ "es": {
+  "upstreamKeys": 9152,
+  "patchedKeys": 9218,
+  "removed": 0,
+  "added": 66,
+  "changed": 117
+ },
+ "fr": {
+  "upstreamKeys": 9152,
+  "patchedKeys": 9218,
+  "removed": 0,
+  "added": 66,
+  "changed": 117
+ },
+ "id": {
+  "upstreamKeys": 9144,
+  "patchedKeys": 9210,
+  "removed": 0,
+  "added": 66,
+  "changed": 115
+ },
+ "it": {
+  "upstreamKeys": 9152,
+  "patchedKeys": 9218,
+  "removed": 0,
+  "added": 66,
+  "changed": 117
+ },
+ "ja": {
+  "upstreamKeys": 9144,
+  "patchedKeys": 9210,
+  "removed": 0,
+  "added": 66,
+  "changed": 112
+ },
+ "ko": {
+  "upstreamKeys": 9144,
+  "patchedKeys": 9210,
+  "removed": 0,
+  "added": 66,
+  "changed": 115
+ },
+ "nl": {
+  "upstreamKeys": 9144,
+  "patchedKeys": 9210,
+  "removed": 0,
+  "added": 66,
+  "changed": 115
+ },
+ "pl": {
+  "upstreamKeys": 9324,
+  "patchedKeys": 9390,
+  "removed": 0,
+  "added": 66,
+  "changed": 119
+ },
+ "pt": {
+  "upstreamKeys": 9152,
+  "patchedKeys": 9218,
+  "removed": 0,
+  "added": 66,
+  "changed": 117
+ },
+ "ru": {
+  "upstreamKeys": 9316,
+  "patchedKeys": 9382,
+  "removed": 0,
+  "added": 66,
+  "changed": 119
+ },
+ "tr": {
+  "upstreamKeys": 9144,
+  "patchedKeys": 9210,
+  "removed": 0,
+  "added": 66,
+  "changed": 115
+ },
+ "vi": {
+  "upstreamKeys": 9144,
+  "patchedKeys": 9210,
+  "removed": 0,
+  "added": 66,
+  "changed": 115
+ },
+ "zh": {
+  "upstreamKeys": 9144,
+  "patchedKeys": 9210,
+  "removed": 0,
+  "added": 66,
+  "changed": 115
+ }
+}

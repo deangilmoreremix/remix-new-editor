@@ -131,3 +131,20 @@ describe('applyRowToMaster with a master whose layers already carry text', () =>
     expect(master.settings.layers.find((l) => l.kind === 'headline')?.text).toBe('Master headline')
   })
 })
+
+describe('applyRowToMaster keeps long text in its column beside the product tile', () => {
+  const showcase = applyLayoutPreset(createDefaultPreviewSettings({ aspectRatio: '16:9', durationInFrames: 150 }), 'product-showcase')
+  const withTile = { videoUrl: 'https://cdn.example.com/m.mp4', posterUrl: null, isImageSource: false, settings: showcase, brand: { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null }, audioUrl: null } as unknown as PreviewInputProps
+  it('stamps a column on the headline and offer when a product tile is present', () => {
+    const out = applyRowToMaster(withTile, { headline: 'A very long headline '.repeat(6), offer: 'Two for one every Tuesday through the end of the month, no code needed' })
+    const col = (kind: string) => out.settings.layers.find((l) => l.kind === kind)?.column
+    expect(col('headline')).toBeTruthy()
+    expect(col('offer')).toBeTruthy()
+    expect(col('headline')!.right).toBeLessThan(0.6)
+    expect(withTile.settings.layers.some((l) => l.column)).toBe(false) // the master is never mutated
+  })
+  it('leaves a master without a product tile exactly as it was (wide layout)', () => {
+    const noTile = { ...withTile, settings: { ...showcase, layers: showcase.layers.filter((l) => l.kind !== 'productImage') } } as PreviewInputProps
+    expect(applyRowToMaster(noTile, { headline: 'x'.repeat(100) }).settings.layers.some((l) => l.column)).toBe(false)
+  })
+})

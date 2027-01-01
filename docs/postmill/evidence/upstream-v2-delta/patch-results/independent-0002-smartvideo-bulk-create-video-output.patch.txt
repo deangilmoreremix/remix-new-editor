@@ -1,0 +1,17 @@
+checking file apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
+Hunk #1 FAILED at 14.
+Hunk #2 succeeded at 52 (offset 1 line).
+Hunk #3 succeeded at 96 (offset 1 line).
+Hunk #4 succeeded at 138 (offset 1 line).
+Hunk #5 succeeded at 237 (offset 1 line).
+Hunk #6 succeeded at 326 (offset 3 lines).
+Hunk #7 succeeded at 440 (offset 3 lines).
+Hunk #8 succeeded at 475 (offset 3 lines).
+Hunk #9 succeeded at 730 (offset 3 lines).
+Hunk #10 succeeded at 786 (offset 3 lines).
+Hunk #11 succeeded at 801 (offset 3 lines).
+1 out of 11 hunks FAILED
+checking file apps/frontend/src/components/media-tools/designer/bulk-video/client.ts
+checking file apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts
+checking file apps/frontend/src/components/media-tools/designer/bulk-video/videoOptions.ts
+rc=1

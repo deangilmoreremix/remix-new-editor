@@ -1,0 +1,8 @@
+{
+  "api": {
+    "public API with the org key / with a wrong key": {
+      "withKey": 200,
+      "wrongKey": 401
+    }
+  }
+}

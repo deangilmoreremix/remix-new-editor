@@ -1,0 +1,69 @@
+{
+ "tree": "patched2",
+ "phase": "on",
+ "agents": {
+  "copilotListStatuses": [
+   200
+  ],
+  "showsThread": true,
+  "textSample": [
+   "Home",
+   "Agent",
+   "Analytics",
+   "Brand Studio",
+   "Campaigns",
+   "Files",
+   "Inbox",
+   "Media",
+   "Posts",
+   "Settings",
+   "Agent",
+   "P",
+   "Start a new chat",
+   "P13 renamed",
+   "AI is not configured",
+   "Configure an AI provider to use the assistant and build agents.",
+   "Configure AI provider"
+  ]
+ },
+ "posts": {
+  "shareButtonCount": 1,
+  "textHasShare": true
+ },
+ "modal": {
+  "unavailableTextShown": false,
+  "clientLinkInput": 1,
+  "expiryField": 1,
+  "saveSettings": 1,
+  "disableLink": 1,
+  "copyButton": 1,
+  "linkPath": "/share/calendar/<token>",
+  "savePutStatuses": [
+   200
+  ]
+ },
+ "publicReal": {
+  "api": [
+   "200 /public/calendar-share/<token>"
+  ],
+  "viewOnly": true,
+  "unavailable": false
+ },
+ "calendarShareApi": [
+  "200 GET /calendar-share",
+  "200 PUT /calendar-share"
+ ],
+ "publicBogus": {
+  "api": [
+   "404 /public/calendar-share/<token>"
+  ],
+  "unavailableText": true,
+  "retryButton": 1,
+  "pageErrors": [],
+  "text": [
+   "This calendar is unavailable or has expired.",
+   "Ask the team for an active link.",
+   "Retry"
+  ]
+ }
+}

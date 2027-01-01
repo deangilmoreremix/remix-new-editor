@@ -1,0 +1,27 @@
+checking file apps/backend/src/api/api.module.ts
+Hunk #1 succeeded at 19 with fuzz 1 (offset 1 line).
+Hunk #2 succeeded at 126 with fuzz 2 (offset 5 lines).
+checking file apps/backend/src/api/routes/__tests__/rbac-coverage.spec.ts
+Hunk #1 succeeded at 10 with fuzz 2.
+Hunk #2 succeeded at 144 with fuzz 2 (offset 6 lines).
+checking file apps/backend/src/api/routes/smartvideo-channels.controller.spec.ts
+checking file apps/backend/src/api/routes/smartvideo-channels.controller.ts
+checking file 'apps/frontend/src/app/(app)/(site)/layout.tsx'
+checking file apps/frontend/src/components/media-tools/designer/bulk-video/channelSync.ts
+checking file apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx
+checking file apps/frontend/src/components/smartvideo/channel-sync/smartvideo-channel-sync.tsx
+checking file apps/frontend/vitest.config.ts
+Hunk #1 FAILED at 106.
+1 out of 1 hunk FAILED
+checking file libraries/nestjs-libraries/src/database/prisma/database.module.ts
+Hunk #1 succeeded at 113 (offset 8 lines).
+Hunk #2 succeeded at 259 (offset 21 lines).
+checking file libraries/nestjs-libraries/src/smartvideo/channels/channelRows.ts
+checking file libraries/nestjs-libraries/src/smartvideo/channels/fake-integration-db.test.ts
+checking file libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.dto.ts
+checking file libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.realdb.spec.ts
+checking file libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.repository.ts
+checking file libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.spec.ts
+checking file libraries/nestjs-libraries/src/smartvideo/channels/smartvideo-channels.service.ts
+checking file libraries/nestjs-libraries/src/smartvideo/hash.ts
+rc=1

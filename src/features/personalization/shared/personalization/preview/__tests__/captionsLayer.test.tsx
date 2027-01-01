@@ -74,7 +74,10 @@ describe('CaptionsLayer: the customizer', () => {
   })
   it('keeps a dragged height (centered on it) AND a manual offset: they compose instead of one replacing the other', () => {
     const c = styled({ positionY: 0.4, offsetY: 0.1 })
-    expect((line(c).parentElement as HTMLElement).style.transform).toBe('translateY(-50%)')
+    // the block is centred on the dragged height by an explicit, clamped `top` (captionFit.nominalCaptionTop), not by a -50% transform
+    const parent = line(c).parentElement as HTMLElement
+    expect(parent.style.transform).toBe('')
+    expect(parent.style.top).toMatch(/px$/)
     expect(line(c).style.transform).toBe('translateY(-108px)')
   })
 })

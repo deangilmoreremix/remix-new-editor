@@ -1,0 +1,216 @@
+[
+ {
+  "route": "/",
+  "vp": "desktop",
+  "final": "/auth",
+  "title": "SmartSocial Register",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone",
+  "inputs": 0
+ },
+ {
+  "route": "/",
+  "vp": "mobile",
+  "final": "/auth",
+  "title": "SmartSocial Register",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again",
+  "inputs": 0
+ },
+ {
+  "route": "/auth",
+  "vp": "desktop",
+  "final": "/auth",
+  "title": "SmartSocial Register",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone",
+  "inputs": 0
+ },
+ {
+  "route": "/auth",
+  "vp": "mobile",
+  "final": "/auth",
+  "title": "SmartSocial Register",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/login",
+  "vp": "desktop",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone",
+  "inputs": 0,
+  "axe": [
+   {
+    "id": "landmark-one-main",
+    "impact": "moderate",
+    "n": 1,
+    "sample": [
+     "html"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 6,
+    "sample": [
+     ".gap-\\[10px\\]",
+     ".gap-\\[16px\\].flex-col.items-center"
+    ]
+   }
+  ]
+ },
+ {
+  "route": "/auth/login",
+  "vp": "mobile",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/login-required",
+  "vp": "desktop",
+  "final": "/auth/login-required",
+  "title": "SmartSocial",
+  "text": "SmartSocial | Login to use the wizard to generate API code | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snaps",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/login-required",
+  "vp": "mobile",
+  "final": "/auth/login-required",
+  "title": "SmartSocial",
+  "text": "SmartSocial | Login to use the wizard to generate API code",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/forgot",
+  "vp": "desktop",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone",
+  "inputs": 0,
+  "axe": [
+   {
+    "id": "landmark-one-main",
+    "impact": "moderate",
+    "n": 1,
+    "sample": [
+     "html"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 6,
+    "sample": [
+     ".gap-\\[10px\\]",
+     ".gap-\\[16px\\].flex-col.items-center"
+    ]
+   }
+  ]
+ },
+ {
+  "route": "/auth/forgot",
+  "vp": "mobile",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/forgot/parity-token",
+  "vp": "desktop",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/forgot/parity-token",
+  "vp": "mobile",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/activate",
+  "vp": "desktop",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/activate",
+  "vp": "mobile",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/activate/parity-code",
+  "vp": "desktop",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/activate/parity-code",
+  "vp": "mobile",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/verify-email/parity-code",
+  "vp": "desktop",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/verify-email/parity-code",
+  "vp": "mobile",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/native/invite-outcome",
+  "vp": "desktop",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/native/invite-outcome",
+  "vp": "mobile",
+  "final": "/auth/login",
+  "title": "SmartSocial Login",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/logout",
+  "vp": "desktop",
+  "final": "/auth?returnUrl=%2Fsso%2Flogout",
+  "title": "SmartSocial Register",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone",
+  "inputs": 0
+ },
+ {
+  "route": "/auth/logout",
+  "vp": "mobile",
+  "final": "/auth?returnUrl=%2Fsso%2Flogout",
+  "title": "SmartSocial Register",
+  "text": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again",
+  "inputs": 0
+ }
+]

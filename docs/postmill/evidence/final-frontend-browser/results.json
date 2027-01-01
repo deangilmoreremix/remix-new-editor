@@ -1,0 +1,393 @@
+{
+ "results": [
+  {
+   "id": "S01",
+   "screen": "SSO handoff lands signed in (host iframe, no login page)",
+   "status": "PASS",
+   "detail": {
+    "finalPath": "/dashboard",
+    "elapsedMs": 824,
+    "clicks": 0,
+    "sawSignInButton": false,
+    "sawPasswordOrEmailInput": false,
+    "sawSetup": false,
+    "frameUrls": [
+     "https://app.smartvid.test:8602/fake-sign-in?user=ada",
+     "https://app.smartvid.test:8602/social",
+     "about:blank",
+     "https://social.smartvid.test:8601/auth",
+     "https://social.smartvid.test:8601/auth?code=<code>&state=<state>&provider=GENERIC",
+     "https://social.smartvid.test:8601/dashboard"
+    ]
+   }
+  },
+  {
+   "id": "S02",
+   "screen": "Dashboard renders with SmartSocial branding (top-level)",
+   "status": "PASS",
+   "detail": {
+    "title": "Dashboard",
+    "headerWordmark": "SmartSocial wordmark visible in S02 screenshot (image/SVG, not text)",
+    "smartSocialInText": true,
+    "postmillWordsInVisibleText": 0,
+    "welcome": true
+   }
+  },
+  {
+   "id": "S03",
+   "screen": "Composer lists 8 MuAPI planning-only channels and native channels",
+   "status": "PASS",
+   "detail": {
+    "muapiChannelsListed": [
+     "YouTube",
+     "Instagram",
+     "TikTok",
+     "Facebook",
+     "LinkedIn",
+     "Pinterest",
+     "Threads",
+     "X"
+    ],
+    "nativeBluesky": true,
+    "groupHeaders": 9
+   }
+  },
+  {
+   "id": "S04",
+   "screen": "Composer: save a draft; calendar shows it",
+   "status": "PASS",
+   "detail": {
+    "requestTypes": [
+     "draft"
+    ],
+    "dbState": "DRAFT",
+    "draftVisibleInUndatedTray": true,
+    "note": "upstream saves a draft without a date; date then set by SQL, drag-to-date not driven",
+    "wording": {
+     "savedraft": true,
+     "planForNow": true,
+     "noPublishNow": true
+    }
+   }
+  },
+  {
+   "id": "S05",
+   "screen": "Calendar: planning-only wording and week/day/month views",
+   "status": "PASS",
+   "detail": {
+    "shareDialogNotice": "Share with client | Anyone with the link can view this calendar without an account. Approvals are optional. | Planning only. The link shows drafts, planned dates and what was already published. Nothing on it publishes automatically, and it never shows account tokens or keys. Links expire within 90 days and you can revoke one at ",
+    "draftInMonthOrList": true,
+    "emptyStateWording": "Dates are for planning; publishing is a separate step."
+   }
+  },
+  {
+   "id": "S06",
+   "screen": "Share link: create, open logged out, read-only",
+   "status": "PASS",
+   "detail": {
+    "planningNotice": "Planning only. Nothing on this page publishes automatically.",
+    "editableInputs": 0,
+    "publishOrEditButtons": [],
+    "showsDraft": true,
+    "authCookiesInLoggedOutContext": [],
+    "linkShape": "https://social.smartvid.test:8601/share/calendar/<token>"
+   }
+  },
+  {
+   "id": "S07",
+   "screen": "Composer: Plan for now never publishes; approval is host-side",
+   "status": "PASS",
+   "detail": {
+    "requestTypes": [
+     "now"
+    ],
+    "messageShown": true,
+    "dbRowStateAndReleaseUrl": "QUEUE|",
+    "note": "The composer posts type \"now\" for the signed-in person (INFO E04b of FINAL_SERVICE_VERIFICATION): the row is QUEUE, nothing published, UI says to approve in SmartVideo. The approval dialog itself lives in the host apps and is NOT RUN here."
+   }
+  },
+  {
+   "id": "S08",
+   "screen": "Composer: no Publish-now wording anywhere in composer, menus or calendar cards",
+   "status": "PASS",
+   "detail": {
+    "scanned": [
+     "calendar",
+     "open draft",
+     "more save options",
+     "more menu"
+    ],
+    "publishNowHits": [],
+    "composerButtons": [
+     "Post actions",
+     "Edit draft",
+     "Plan",
+     "Pause all posts",
+     "Planned",
+     "Draft",
+     "Published",
+     "All posts",
+     "Post actions",
+     "Post actions",
+     "Draft"
+    ]
+   }
+  },
+  {
+   "id": "S09",
+   "screen": "Settings > AI shows the Add-your-OpenAI-key state",
+   "status": "PASS",
+   "detail": {
+    "openaiOnlyText": true,
+    "otherProviderNamesVisible": []
+   }
+  },
+  {
+   "id": "S10",
+   "screen": "Settings > SmartVideo account (org page)",
+   "status": "PASS",
+   "detail": {
+    "workspaceRoleManagedText": true,
+    "passwordInputs": 0
+   }
+  },
+  {
+   "id": "S11",
+   "screen": "Settings > Team: invite shows a copyable link, nothing e-mailed",
+   "status": "PASS",
+   "detail": {
+    "dialogCopy": "Invite Member | Create a link and send it yourself. The person signs in with their own SmartVideo account; no e-mail is needed and no separate password is created. | Who is this for? (optional note) | Role | Select Role ",
+    "linkShown": [
+     "https://social.smartvid.test:8601/?org=<jwt redacted>"
+    ],
+    "copyButtons": [
+     "Copy invite link"
+    ],
+    "afterText": "Invite Member | Your invitation link is ready. Send it to the person you want to add. | It works once and expires in 72 hours. The person must sign in to their own SmartVideo account with an active plan; they never create a second login here. | Copy invite lin"
+   }
+  },
+  {
+   "id": "S12",
+   "screen": "Agent page loads with the key-missing state",
+   "status": "PASS",
+   "detail": {
+    "url": "/agents/new",
+    "keyMissingText": true
+   }
+  },
+  {
+   "id": "S13",
+   "screen": "Direct visit without handoff cookie: no login form, points back to SmartVideo",
+   "status": "PASS",
+   "detail": {
+    "text": "Open Social from SmartVideo | Social has no separate sign-in. It opens from inside your SmartVideo account, so your existing sign-in is used. | Open it from the app you use: | SmartVideo AI | SmartVid",
+    "formsOrInputs": 0,
+    "links": [
+     "https://app.smartvid.test:8602/",
+     "https://go.smartvid.test:8603/"
+    ]
+   }
+  }
+ ],
+ "consoleErrors": [
+  {
+   "id": "S02",
+   "text": "REQFAILED https://js.stripe.com/clover/stripe.js net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S02",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://js.stripe.com/clover/stripe.js"
+  },
+  {
+   "id": "S02",
+   "text": "REQFAILED https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200 net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S02",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200"
+  },
+  {
+   "id": "S03",
+   "text": "REQFAILED https://js.stripe.com/clover/stripe.js net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S03",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://js.stripe.com/clover/stripe.js"
+  },
+  {
+   "id": "S03",
+   "text": "REQFAILED https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200 net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S03",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200"
+  },
+  {
+   "id": "S04",
+   "text": "REQFAILED https://js.stripe.com/clover/stripe.js net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S04",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://js.stripe.com/clover/stripe.js"
+  },
+  {
+   "id": "S04",
+   "text": "REQFAILED https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200 net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S04",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200"
+  },
+  {
+   "id": "S05",
+   "text": "REQFAILED https://js.stripe.com/clover/stripe.js net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S05",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://js.stripe.com/clover/stripe.js"
+  },
+  {
+   "id": "S05",
+   "text": "REQFAILED https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200 net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S05",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200"
+  },
+  {
+   "id": "S07",
+   "text": "REQFAILED https://js.stripe.com/clover/stripe.js net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S07",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://js.stripe.com/clover/stripe.js"
+  },
+  {
+   "id": "S07",
+   "text": "REQFAILED https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200 net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S07",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200"
+  },
+  {
+   "id": "S08",
+   "text": "REQFAILED https://js.stripe.com/clover/stripe.js net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S08",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://js.stripe.com/clover/stripe.js"
+  },
+  {
+   "id": "S08",
+   "text": "REQFAILED https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200 net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S08",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200"
+  },
+  {
+   "id": "S09",
+   "text": "REQFAILED https://js.stripe.com/clover/stripe.js net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S09",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://js.stripe.com/clover/stripe.js"
+  },
+  {
+   "id": "S09",
+   "text": "REQFAILED https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200 net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S09",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200"
+  },
+  {
+   "id": "S10",
+   "text": "REQFAILED https://js.stripe.com/clover/stripe.js net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S10",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://js.stripe.com/clover/stripe.js"
+  },
+  {
+   "id": "S10",
+   "text": "REQFAILED https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200 net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S10",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200"
+  },
+  {
+   "id": "S11",
+   "text": "REQFAILED https://js.stripe.com/clover/stripe.js net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S11",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://js.stripe.com/clover/stripe.js"
+  },
+  {
+   "id": "S11",
+   "text": "REQFAILED https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200 net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S11",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200"
+  },
+  {
+   "id": "S12",
+   "text": "REQFAILED https://js.stripe.com/clover/stripe.js net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S12",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://js.stripe.com/clover/stripe.js"
+  },
+  {
+   "id": "S12",
+   "text": "REQFAILED https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200 net::ERR_NAME_NOT_RESOLVED"
+  },
+  {
+   "id": "S12",
+   "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+   "url": "https://www.gravatar.com/avatar/940d3de92952df73c1237741cffb2e5c?d=404&s=200"
+  },
+  {
+   "id": "S13",
+   "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "url": "https://social.smartvid.test:8601/sso/authorize?client_id=postmill-597902ab0f59&scope=openid+profile+email&response_type"
+  }
+ ],
+ "titles": {
+  "S02": "Dashboard",
+  "S03": "SmartSocial",
+  "S04": "SmartSocial Posts",
+  "S05": "SmartSocial Posts",
+  "S06": "SmartSocial Posts",
+  "S07": "SmartSocial Posts",
+  "S08": "SmartSocial Posts",
+  "S09": "SmartSocial",
+  "S10": "SmartSocial",
+  "S11": "SmartSocial",
+  "S12": "SmartSocial - Agent",
+  "S13": "SmartSocial - Agent"
+ }
+}

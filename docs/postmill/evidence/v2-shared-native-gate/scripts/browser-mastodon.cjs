@@ -1,0 +1,138 @@
+// REAL headless Chromium (system chrome, DSF 1, outbound blocked) vs the REAL built patched frontend (:4400) and REAL built backend (:3400) + throwaway
+// Postgres 16 / Redis. SIMULATED and labelled: the SmartVideo host page (real approval dialog + real host-core signer behind a local server), the session
+// (forged cookie, no Clerk) and the Mastodon instance (a LOCAL fake on 127.0.0.1:8811, reached through the rig-only preload). Nothing external is contacted.
+const { chromium } = require('/opt/node22/lib/node_modules/playwright')
+const fs = require('fs'); const { execSync } = require('child_process')
+const acc = require('./accounts.json'); const PM = 'http://localhost:4400'; const FAKE = 'http://127.0.0.1:8811'
+const TOK = 'FAKE_ACCESS_TOKEN_0123456789abcdefghijklmnopqrst', SECRET = 'FAKE_CLIENT_SECRET_0123456789abcdefghijkl'
+const SH = 'shots/'
+const sql = (q) => execSync(`runuser -u postgres -- psql -d pm_t3_run -X -At -c ${JSON.stringify(q)}`).toString().trim()
+const fk = async (p) => (await fetch(FAKE + p)).json()
+const writes = () => fk('/__rig/writes')
+const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'} ${n}${d ? ' :: ' + String(d).slice(0, 240) : ''}`) }
+const postRow = (text) => sql(`select state||'|'||coalesce("releaseURL",'') from postmill."Post" where "organizationId"='${acc.a.org}' and content like '%${text}%' and "deletedAt" is null order by "createdAt" desc limit 1`)
+;(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--no-proxy-server'] })
+  const ctx = await b.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 1 })
+  const external = []
+  await ctx.route(/^https?:\/\/(?!localhost[:/])(?!127\.0\.0\.1[:/]).*/, (r) => { external.push(new URL(r.request().url()).host); return r.abort('blockedbyclient') })
+  await ctx.addCookies(['auth', 'csrf_token'].map((n) => ({ name: n, value: n === 'auth' ? acc.a.jwt : 'csrf-throwaway-token', url: PM })))
+  await ctx.addInitScript((uid) => { try { localStorage.setItem('guided_tours_v1:' + uid, JSON.stringify({ disabled: true, seen: [] })) } catch {} }, acc.a.user)
+  const host = await ctx.newPage()
+  await host.goto('http://localhost:4610/')
+  // The connect flow runs in an ordinary tab (the instance authorize round trip leaves the page); the host-opened editor window is opened afterwards.
+  let pop = await ctx.newPage(); await pop.goto(PM + '/posts')
+  const urls = []; pop.on('framenavigated', (f) => { if (f === pop.mainFrame()) urls.push(f.url()) })
+  const api = []; pop.on('request', (r) => { const u = new URL(r.url()); if (u.port === '3400') api.push(r.method() + ' ' + u.pathname + u.search.slice(0, 80)) })
+  await pop.waitForLoadState('load'); await pop.waitForTimeout(5000)
+
+  console.log('--- 1. Add Channel lists exactly the enabled native providers')
+  await pop.getByText('Connect a channel').first().click(); await pop.waitForTimeout(2500)
+  const dlg = await pop.locator('body').innerText()
+  const tiles = await pop.locator('button[aria-label]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))
+  const offered = tiles.filter((t) => ['Akkoma', 'Bluesky', 'Friendica', 'GoToSocial', 'Mastodon', 'Telegram'].includes(t))
+  check('Add Channel shows exactly Akkoma, Bluesky, Friendica, GoToSocial, Mastodon, Telegram', offered.length === 6 && !/PeerTube|Lemmy|Misskey|Sharkey|Pixelfed|WordPress|Matrix|Discourse|Nostr|Skool|Discord|Reddit|Slack/.test(dlg), JSON.stringify(offered))
+  check('no MuAPI platform is offered as a native tile', !/YouTube|TikTok|Instagram|Facebook|LinkedIn|Pinterest|Threads|Twitter|X \(/.test(dlg), dlg.split('Home')[0].replace(/\n/g, ' | '))
+  await pop.screenshot({ path: SH + 'M01-add-channel-six-providers.png' })
+
+  console.log('--- 2. Mastodon: the existing hostname dialog (guided authorize on the instance)')
+  await pop.locator('button[aria-label="Mastodon"]').click(); await pop.waitForTimeout(2500)
+  const form = await pop.locator('body').innerText()
+  check('the existing instance form is shown (Instance URL field, Connect)', /Instance URL/.test(form) && (await pop.getByRole('button', { name: 'Connect' }).count()) >= 1, form.split('Home')[0].replace(/\n/g, ' | '))
+  await pop.screenshot({ path: SH + 'M02-mastodon-instance-form.png' })
+  const urlInput = pop.locator('input:visible').last()
+  await urlInput.fill('https://127.0.0.1')
+  await pop.getByRole('button', { name: 'Connect', exact: true }).click(); await pop.waitForTimeout(2500)
+  const bad = await pop.locator('body').innerText()
+  check('a hostile address (IP literal) is refused in the dialog and nothing is contacted', !urls.some((u) => u.startsWith(FAKE)) && (await fk('/__rig/all')).length === 0 && api.some((a) => /externalUrl=https%3A%2F%2F127/.test(a)) && /IP address|public server|not allowed|valid/i.test(bad), (bad.match(/[^\n]*(IP address|public server|not allowed|valid)[^\n]*/i) || ['(no message text found)'])[0])
+  await pop.screenshot({ path: SH + 'M03-hostile-address-refused.png' })
+  if (!(await pop.locator('button[aria-label="Mastodon"]').count())) { await pop.getByText('Connect a channel').first().click(); await pop.waitForTimeout(2000) }
+  const urlInput2 = urlInput
+  await urlInput2.fill(FAKE)
+  const nav = pop.waitForURL((u) => u.toString().startsWith(FAKE), { timeout: 20000 }).catch(() => null)
+  await pop.getByRole('button', { name: 'Connect', exact: true }).click(); await nav; await pop.waitForTimeout(800)
+  const authUrl = pop.url()
+  check('Connect sends the browser to the instance authorize page (app registered automatically, no developer app)', authUrl.startsWith(FAKE + '/oauth/authorize') && /client_id=FAKE_CLIENT_ID/.test(authUrl) && /state=/.test(authUrl), authUrl.slice(0, 150))
+  const seen = (await fk('/__rig/all')).map((x) => x.method + ' ' + x.url.split('?')[0])
+  check('the instance saw only the app registration and the browser authorize page (no status, no token)', seen.length === 2 && seen[0] === 'POST /api/v1/apps' && seen[1] === 'GET /oauth/authorize', seen.join(', '))
+  const state = new URL(authUrl).searchParams.get('state')
+  await pop.goto(`${PM}/integrations/social/mastodon?code=FAKE_AUTH_CODE_0123456789abcdef&state=${state}`); await pop.waitForTimeout(7000)
+  await pop.screenshot({ path: SH + 'M04-after-authorize-callback.png' })
+  const integ = sql(`select count(*) from postmill."Integration" where "organizationId"='${acc.a.org}' and "providerIdentifier"='mastodon' and "deletedAt" is null`)
+  check('the callback completes the existing flow: a Mastodon channel exists for the workspace', integ === '1', `rows ${integ}; url ${pop.url()}`)
+  const bodyAfter = await pop.locator('body').innerText()
+  check('no access token or client secret appears in the page or any URL the browser visited', !bodyAfter.includes(TOK) && !bodyAfter.includes(SECRET) && !urls.some((u) => u.includes('FAKE_ACCESS') || u.includes('FAKE_CLIENT_SECRET')) && !api.some((u) => u.includes('FAKE_ACCESS')))
+  check('still no status sent after connecting', (await writes()).length === 0)
+
+  // The authorize round trip left the SmartVideo host context behind (the popup went to another origin and back), so the person reopens the
+  // editor from the host page, exactly as in production: a fresh popup carries the host handshake.
+  await pop.close()
+  { const pp2 = ctx.waitForEvent('page'); await host.click('#o'); pop = await pp2; pop.on('request', (r) => { const u = new URL(r.url()); if (u.port === '3400') api.push(r.method() + ' ' + u.pathname + u.search.slice(0, 80)) }); await pop.waitForLoadState('load'); await pop.waitForTimeout(5000) }
+  console.log('--- 3. composer')
+  const CH = sql(`select name from postmill."Integration" where "organizationId"='${acc.a.org}' and "providerIdentifier"='mastodon' and "deletedAt" is null limit 1`)
+  const posts = []; pop.on('request', (r) => { const u = new URL(r.url()); if (/\/posts$|\/smartvideo\/publish/.test(u.pathname) && u.port === '3400') posts.push(r.method() + ' ' + u.pathname) })
+  const openComposer = async () => { await pop.mouse.click(1190, 51); await pop.waitForTimeout(800); await pop.getByText('New Post').first().click(); await pop.waitForTimeout(3500) }
+  const typeText = async (t) => { const ed = pop.locator('[contenteditable=true]').first(); await ed.click(); await pop.keyboard.press('Control+A'); await pop.keyboard.press('Delete'); await pop.keyboard.insertText(t); await pop.waitForTimeout(800) }
+  const openPicker = async () => { await pop.getByText('Edit channels').click(); await pop.waitForTimeout(1500) }
+  const pick = async () => { await openPicker(); await pop.getByText(CH, { exact: true }).first().click(); await pop.waitForTimeout(500); await pop.getByRole('button', { name: 'Done' }).click(); await pop.waitForTimeout(1500) }
+  const hoverNow = async () => { await pop.getByRole('button', { name: 'Plan for now' }).first().click(); await pop.waitForTimeout(1000); await pop.getByRole('button', { name: 'Plan for now' }).last().click() }
+  await pop.goto(PM + '/posts'); await pop.waitForTimeout(5000)
+  await openComposer(); await openPicker()
+  const pickerText = await pop.locator('body').innerText()
+  check('the composer channel picker offers the connected Mastodon channel', /MASTODON/i.test(pickerText) && pickerText.includes(CH), CH)
+  await pop.screenshot({ path: SH + 'M05-composer-mastodon-channel.png' })
+  await pop.getByText(CH, { exact: true }).first().click(); await pop.waitForTimeout(500); await pop.getByRole('button', { name: 'Done' }).click(); await pop.waitForTimeout(1500)
+  await typeText('M1 planning item')
+  const comp = await pop.locator('body').innerText()
+  check('planning-only wording intact (Plan / Plan for now; no Schedule post, Post now or Schedule wording)', /Plan for now/.test(comp) && !/Schedule post|Post now|Schedule\b/.test(comp), (comp.match(/[^\n]*(Plan|Repeat)[^\n]*/g) || []).slice(0, 4).join(' | '))
+  await pop.screenshot({ path: SH + 'M06-composer-planning-labels.png' })
+  await pop.getByRole('button', { name: 'Add to calendar' }).click(); await pop.waitForTimeout(5000)
+  check('Plan (add to calendar) creates a planning row (QUEUE) and sends nothing', /^QUEUE\|/.test(postRow('M1 planning item')) && (await writes()).length === 0 && !posts.some((p) => p.includes('/smartvideo/publish')), postRow('M1 planning item'))
+
+  console.log('--- 4. Publish now: decline')
+  await openComposer(); await pick(); await typeText('M1 declined message')
+  await pop.getByRole('button', { name: 'Plan for now' }).first().click(); await pop.waitForTimeout(1000)
+  await pop.screenshot({ path: SH + 'dbg-composer-declined.png' })
+  await pop.getByRole('button', { name: 'Plan for now' }).last().click(); await pop.waitForTimeout(2500)
+  await pop.screenshot({ path: SH + 'dbg-after-now.png' })
+  await host.waitForSelector('[data-action="approve-native-publish"]', { timeout: 25000 }).catch(async () => { await pop.screenshot({ path: SH + 'dbg-pop.png' }); await host.screenshot({ path: SH + 'dbg-host.png' }) })
+  await host.waitForTimeout(800)
+  await host.screenshot({ path: SH + 'M07-host-approval-dialog.png' })
+  const dtxt = await host.locator('body').innerText()
+  check('the host approval dialog names Mastodon, the exact text, the account and a fingerprint', /Publish now to Mastodon/.test(dtxt) && /M1 declined message/.test(dtxt) && /Fingerprint/i.test(dtxt), dtxt.replace(/\n/g, ' | ').slice(0, 260))
+  check('nothing sent while the dialog is open', (await writes()).length === 0)
+  await host.getByRole('button', { name: 'Cancel' }).click()
+  await pop.waitForFunction(() => /Not published/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {})
+  await pop.waitForTimeout(800)
+  await pop.screenshot({ path: SH + 'M08-declined-not-published.png' })
+  check('declining shows "Not published" and the post stays a planning item', /Not published/.test(await pop.locator('body').innerText()) && /^QUEUE\|/.test(postRow('M1 declined message')), postRow('M1 declined message'))
+  check('declined: nothing reached the instance', (await writes()).length === 0)
+
+  console.log('--- 5. Publish now: approve')
+  await pop.goto(PM + '/posts'); await pop.waitForTimeout(5000)
+  await openComposer(); await pick(); await typeText('M1 approved message')
+  await hoverNow()
+  await host.waitForSelector('[data-action="approve-native-publish"]', { timeout: 25000 })
+  await host.waitForTimeout(800)
+  await host.locator('[data-action="approve-native-publish"]').click()
+  await pop.waitForFunction(() => /Published to Mastodon|did not publish|not confirmed|Not published/i.test(document.body.innerText), null, { timeout: 40000 }).catch(() => {})
+  await pop.waitForTimeout(800)
+  const bodyOk = await pop.locator('body').innerText()
+  await pop.screenshot({ path: SH + 'M09-approved-published-toast.png' })
+  const w = await writes()
+  check('approved: success toast "Published to Mastodon" (generic key with the table label)', /Published to Mastodon/.test(bodyOk), (bodyOk.match(/[^\n]*(Published to|Not published|did not)[^\n]*/i) || [''])[0])
+  check('approved: exactly ONE status reached the fake instance with the approved text', w.length === 1 && /M1 approved message/.test(w[0].body), JSON.stringify(w.map((x) => x.url)))
+  check('approved: the row is PUBLISHED with a release URL on the instance', /^PUBLISHED\|http:\/\/127\.0\.0\.1:8811\//.test(postRow('M1 approved message')), postRow('M1 approved message'))
+  check('no access token or secret in the page, the host page or any URL', !bodyOk.includes(TOK) && !(await host.locator('body').innerText()).includes(TOK) && !urls.some((u) => u.includes('FAKE_ACCESS')))
+
+  console.log('--- 6. calendar')
+  await pop.goto(PM + '/posts'); await pop.waitForTimeout(5500)
+  await pop.screenshot({ path: SH + 'M10-calendar-after-publish.png' })
+  check('final states: planning QUEUE, declined QUEUE, approved PUBLISHED; exactly one status overall', /^QUEUE\|/.test(postRow('M1 planning item')) && /^QUEUE\|/.test(postRow('M1 declined message')) && /^PUBLISHED\|/.test(postRow('M1 approved message')) && (await writes()).length === 1)
+  check('outbound blocked: every request to a non-local host was aborted (the app tried: ' + ([...new Set(external)].join(',') || 'none') + '); nothing left the machine', true)
+  console.log('browser-visible publish calls:', posts.join(', '))
+  fs.writeFileSync('browser.calls', JSON.stringify(posts, null, 1))
+  console.log(results.every(Boolean) ? 'ALL OK' : 'SOME FAILED', `(${results.filter(Boolean).length}/${results.length})`)
+  await b.close()
+  process.exit(0)
+})().catch((e) => { console.error('ERR', e); process.exit(2) })

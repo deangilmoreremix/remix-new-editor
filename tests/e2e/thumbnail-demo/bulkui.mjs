@@ -5,7 +5,10 @@
 //   Pictures are the repo's own same-origin pictures (no network, nothing paid).
 //   node tests/e2e/thumbnail-demo/bulkui.mjs --out DIR [--n 1000] [--cancel-at 300] [--reload-at 600]      (dev server on :3100; PLAYWRIGHT_MODULE)
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+import { routeDevWorker } from './harness/devWorker.mjs';
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './bulkui-out'); const URL_ = arg('url', 'http://localhost:3100'); const N = Number(arg('n', '1000')); const CANCEL_AT = Number(arg('cancel-at', '300')); const RELOAD_AT = Number(arg('reload-at', '600'));
 fs.mkdirSync(OUT, { recursive: true });
@@ -17,7 +20,7 @@ const SHOTS = ['/landing-previews/app-window.jpg', '/academy/09-ai-real-estate-s
 const csv = ['name,business,website,logo,screenshot,brand_color'];
 for (let i = 0; i < N; i++) csv.push(`Person${i} Tester,Biz${i} Co,https://biz${i}.example,https://pics.test${LOGOS[i % LOGOS.length]},https://pics.test${SHOTS[i % SHOTS.length]},#${((i * 2654435) % 0xffffff).toString(16).padStart(6, '0')}`);
 const CSV = csv.join('\n');
-const b = await chromium.launch({ args: ['--no-sandbox', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox', '--enable-precise-memory-info', '--js-flags=--expose-gc'] } : {}));
 const ctx = await b.newContext({ viewport: { width: 1300, height: 1000 }, acceptDownloads: true });
 await ctx.addInitScript(() => { try { localStorage.setItem('smartvideo-tours-v1:guest', JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* storage blocked */ } });
 await ctx.route('https://pics.test/**', (r) => { const f = `public${decodeURIComponent(new URL(r.request().url()).pathname)}`; if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); return r.fulfill({ status: 200, contentType: /png$/.test(f) ? 'image/png' : 'image/jpeg', body: fs.readFileSync(f), headers: { 'access-control-allow-origin': '*' } }); });

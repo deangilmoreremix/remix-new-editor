@@ -1,0 +1,332 @@
+[
+ {
+  "dur": 5.013333,
+  "fmt": "mov,mp4,m4a,3gp,3g2,mj2",
+  "size": 1839704,
+  "v": [
+   "h264",
+   1920,
+   1080,
+   "30/1",
+   "yuvj420p"
+  ],
+  "a": [
+   "aac",
+   "48000",
+   2
+  ],
+  "decode_ok": true,
+  "mean_vol_db": -21.1,
+  "tile_px": [
+   13,
+   166,
+   231
+  ],
+  "tile_vs_primary": 2,
+  "tile_corner_px": [
+   247,
+   113,
+   20
+  ],
+  "tile_corner_vs_accent": 2,
+  "file": "row01.mp4",
+  "row": "Bright Smile Dental"
+ },
+ {
+  "dur": 5.013333,
+  "fmt": "mov,mp4,m4a,3gp,3g2,mj2",
+  "size": 1958092,
+  "v": [
+   "h264",
+   1920,
+   1080,
+   "30/1",
+   "yuvj420p"
+  ],
+  "a": [
+   "aac",
+   "48000",
+   2
+  ],
+  "decode_ok": true,
+  "mean_vol_db": -21.1,
+  "tile_px": [
+   145,
+   63,
+   16
+  ],
+  "tile_vs_primary": 2,
+  "tile_corner_px": [
+   250,
+   189,
+   34
+  ],
+  "tile_corner_vs_accent": 2,
+  "file": "row02.mp4",
+  "row": "Harbor Coffee Roasters"
+ },
+ {
+  "dur": 5.013333,
+  "fmt": "mov,mp4,m4a,3gp,3g2,mj2",
+  "size": 1963780,
+  "v": [
+   "h264",
+   1920,
+   1080,
+   "30/1",
+   "yuvj420p"
+  ],
+  "a": [
+   "aac",
+   "48000",
+   2
+  ],
+  "decode_ok": true,
+  "mean_vol_db": -21.1,
+  "tile_px": [
+   219,
+   37,
+   35
+  ],
+  "tile_vs_primary": 3,
+  "tile_corner_px": [
+   16,
+   24,
+   38
+  ],
+  "tile_corner_vs_accent": 1,
+  "file": "row03.mp4",
+  "row": "Summit Roofing Co"
+ },
+ {
+  "dur": 5.013333,
+  "fmt": "mov,mp4,m4a,3gp,3g2,mj2",
+  "size": 1961621,
+  "v": [
+   "h264",
+   1920,
+   1080,
+   "30/1",
+   "yuvj420p"
+  ],
+  "a": [
+   "aac",
+   "48000",
+   2
+  ],
+  "decode_ok": true,
+  "mean_vol_db": -21.1,
+  "tile_px": [
+   23,
+   162,
+   75
+  ],
+  "tile_vs_primary": 1,
+  "tile_corner_px": [
+   133,
+   203,
+   21
+  ],
+  "tile_corner_vs_accent": 1,
+  "file": "row04.mp4",
+  "row": "Green Leaf Landscaping"
+ },
+ {
+  "dur": 5.013333,
+  "fmt": "mov,mp4,m4a,3gp,3g2,mj2",
+  "size": 1943802,
+  "v": [
+   "h264",
+   1920,
+   1080,
+   "30/1",
+   "yuvj420p"
+  ],
+  "a": [
+   "aac",
+   "48000",
+   2
+  ],
+  "decode_ok": true,
+  "mean_vol_db": -21.1,
+  "tile_px": [
+   122,
+   57,
+   237
+  ],
+  "tile_vs_primary": 2,
+  "tile_corner_px": [
+   233,
+   70,
+   152
+  ],
+  "tile_corner_vs_accent": 3,
+  "file": "row05.mp4",
+  "row": "Pixel Perfect Print"
+ },
+ {
+  "dur": 5.013333,
+  "fmt": "mov,mp4,m4a,3gp,3g2,mj2",
+  "size": 1981161,
+  "v": [
+   "h264",
+   1920,
+   1080,
+   "30/1",
+   "yuvj420p"
+  ],
+  "a": [
+   "aac",
+   "48000",
+   2
+  ],
+  "decode_ok": true,
+  "mean_vol_db": -21.1,
+  "tile_px": [
+   179,
+   81,
+   8
+  ],
+  "tile_vs_primary": 2,
+  "tile_corner_px": [
+   242,
+   157,
+   9
+  ],
+  "tile_corner_vs_accent": 3,
+  "file": "row06.mp4",
+  "row": "Maple Street Bakery"
+ },
+ {
+  "dur": 5.013333,
+  "fmt": "mov,mp4,m4a,3gp,3g2,mj2",
+  "size": 1963244,
+  "v": [
+   "h264",
+   1920,
+   1080,
+   "30/1",
+   "yuvj420p"
+  ],
+  "a": [
+   "aac",
+   "48000",
+   2
+  ],
+  "decode_ok": true,
+  "mean_vol_db": -21.1,
+  "tile_px": [
+   30,
+   78,
+   215
+  ],
+  "tile_vs_primary": 1,
+  "tile_corner_px": [
+   6,
+   181,
+   211
+  ],
+  "tile_corner_vs_accent": 1,
+  "file": "row07.mp4",
+  "row": "Northwind Plumbing"
+ },
+ {
+  "dur": 5.013333,
+  "fmt": "mov,mp4,m4a,3gp,3g2,mj2",
+  "size": 1893392,
+  "v": [
+   "h264",
+   1920,
+   1080,
+   "30/1",
+   "yuvj420p"
+  ],
+  "a": [
+   "aac",
+   "48000",
+   2
+  ],
+  "decode_ok": true,
+  "mean_vol_db": -21.1,
+  "tile_px": [
+   188,
+   24,
+   91
+  ],
+  "tile_vs_primary": 2,
+  "tile_corner_px": [
+   165,
+   139,
+   249
+  ],
+  "tile_corner_vs_accent": 2,
+  "file": "row08.mp4",
+  "row": "Lotus Yoga Studio"
+ },
+ {
+  "dur": 5.013333,
+  "fmt": "mov,mp4,m4a,3gp,3g2,mj2",
+  "size": 1903542,
+  "v": [
+   "h264",
+   1920,
+   1080,
+   "30/1",
+   "yuvj420p"
+  ],
+  "a": [
+   "aac",
+   "48000",
+   2
+  ],
+  "decode_ok": true,
+  "mean_vol_db": -21.1,
+  "tile_px": [
+   48,
+   64,
+   83
+  ],
+  "tile_vs_primary": 3,
+  "tile_corner_px": [
+   237,
+   67,
+   66
+  ],
+  "tile_corner_vs_accent": 2,
+  "file": "row09.mp4",
+  "row": "Ironclad Auto Repair"
+ },
+ {
+  "dur": 5.013333,
+  "fmt": "mov,mp4,m4a,3gp,3g2,mj2",
+  "size": 1945232,
+  "v": [
+   "h264",
+   1920,
+   1080,
+   "30/1",
+   "yuvj420p"
+  ],
+  "a": [
+   "aac",
+   "48000",
+   2
+  ],
+  "decode_ok": true,
+  "mean_vol_db": -21.1,
+  "tile_px": [
+   232,
+   87,
+   9
+  ],
+  "tile_vs_primary": 3,
+  "tile_corner_px": [
+   248,
+   203,
+   20
+  ],
+  "tile_corner_vs_accent": 2,
+  "file": "row10.mp4",
+  "row": "Sunrise Realty Group"
+ }
+]

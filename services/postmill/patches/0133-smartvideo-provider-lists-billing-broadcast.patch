@@ -1,0 +1,1225 @@
+diff -ruN a/apps/backend/src/api/routes/billing.controller.sso.spec.ts b/apps/backend/src/api/routes/billing.controller.sso.spec.ts
+--- a/apps/backend/src/api/routes/billing.controller.sso.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/billing.controller.sso.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,23 @@
++import 'reflect-metadata';
++import { describe, expect, it } from 'vitest';
++import { GUARDS_METADATA } from '@nestjs/common/constants';
++import { BillingController } from './billing.controller';
++import { SsoHostManagedBillingGuard } from '@postmill-ai/nestjs-libraries/smartvideo/org-settings/org-settings.guard';
++
++const proto = BillingController.prototype as unknown as Record<string, unknown>;
++const guarded = (name: string) =>
++  (Reflect.getMetadata(GUARDS_METADATA, proto[name] as object) ?? []).includes(SsoHostManagedBillingGuard);
++
++describe('BillingController under SMARTVIDEO_SSO=1 (patch 0133)', () => {
++  it.each([
++    'embedded', 'subscribe', 'modifyPayment', 'changePlan', 'manageAddons', 'cancelAddon',
++    'lifetime', 'finishTrial', 'applyDiscount', 'prorate', 'verifyNativePurchase',
++  ])('%s (checkout, portal, plan, add-on, trial or discount) refuses under SSO', (name) => {
++    expect(typeof proto[name]).toBe('function');
++    expect(guarded(name)).toBe(true);
++  });
++
++  it.each(['getConfig', 'getCurrentBilling', 'checkId', 'isTrialFinished'])('%s (read-only) stays open', (name) => {
++    expect(guarded(name)).toBe(false);
++  });
++});
+diff -ruN a/apps/backend/src/api/routes/billing.controller.ts b/apps/backend/src/api/routes/billing.controller.ts
+--- a/apps/backend/src/api/routes/billing.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/billing.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -25,6 +25,7 @@
+ import { RequirePermission } from '@postmill-ai/backend/services/auth/rbac/require-permission.decorator';
+ import { OrgRbacGuard } from '@postmill-ai/backend/services/auth/rbac/org-rbac.guard';
+ import { SuperAdminGuard } from '@postmill-ai/backend/services/auth/rbac/super-admin.guard';
++import { SsoHostManagedBillingGuard } from '@postmill-ai/nestjs-libraries/smartvideo/org-settings/org-settings.guard';
+ 
+ @ApiTags('Billing')
+ @Controller('/billing')
+@@ -78,6 +79,7 @@
+   }
+ 
+   @Post('/apply-discount')
++  @UseGuards(SsoHostManagedBillingGuard) // SmartVideo patch 0133: host-managed under SMARTVIDEO_SSO=1
+   @RequirePermission('billing', 'manage')
+   async applyDiscount(@GetOrgFromRequest() org: Organization) {
+     if (!(await this._payments.applyDiscount(org))) {
+@@ -86,6 +88,7 @@
+   }
+ 
+   @Post('/finish-trial')
++  @UseGuards(SsoHostManagedBillingGuard) // SmartVideo patch 0133: host-managed under SMARTVIDEO_SSO=1
+   @RequirePermission('billing', 'manage')
+   async finishTrial(@GetOrgFromRequest() org: Organization) {
+     // Only acknowledge once the provider has actually ended the trial. Let
+@@ -117,6 +120,7 @@
+   }
+ 
+   @Post('/embedded')
++  @UseGuards(SsoHostManagedBillingGuard) // SmartVideo patch 0133: host-managed under SMARTVIDEO_SSO=1
+   @RequirePermission('billing', 'manage')
+   embedded(
+     @GetOrgFromRequest() org: Organization,
+@@ -136,6 +140,7 @@
+   }
+ 
+   @Post('/subscribe')
++  @UseGuards(SsoHostManagedBillingGuard) // SmartVideo patch 0133: host-managed under SMARTVIDEO_SSO=1
+   @RequirePermission('billing', 'manage')
+   subscribe(
+     @GetOrgFromRequest() org: Organization,
+@@ -155,6 +160,7 @@
+   }
+ 
+   @Get('/portal')
++  @UseGuards(SsoHostManagedBillingGuard) // SmartVideo patch 0133: host-managed under SMARTVIDEO_SSO=1
+   @RequirePermission('billing', 'manage')
+   async modifyPayment(@GetOrgFromRequest() org: Organization) {
+     return this._payments.portalUrl(org.id);
+@@ -193,6 +199,7 @@
+   }
+ 
+   @Post('/prorate')
++  @UseGuards(SsoHostManagedBillingGuard) // SmartVideo patch 0133: host-managed under SMARTVIDEO_SSO=1
+   @RequirePermission('billing', 'manage')
+   prorate(
+     @GetOrgFromRequest() org: Organization,
+@@ -202,6 +209,7 @@
+   }
+ 
+   @Post('/lifetime')
++  @UseGuards(SsoHostManagedBillingGuard) // SmartVideo patch 0133: host-managed under SMARTVIDEO_SSO=1
+   @RequirePermission('billing', 'manage')
+   async lifetime(
+     @GetOrgFromRequest() org: Organization,
+@@ -259,6 +267,7 @@
+   }
+ 
+   @Post('/change-plan')
++  @UseGuards(SsoHostManagedBillingGuard) // SmartVideo patch 0133: host-managed under SMARTVIDEO_SSO=1
+   @RequirePermission('billing', 'manage')
+   async changePlan(
+     @GetOrgFromRequest() org: Organization,
+@@ -269,6 +278,7 @@
+   }
+ 
+   @Post('/addons')
++  @UseGuards(SsoHostManagedBillingGuard) // SmartVideo patch 0133: host-managed under SMARTVIDEO_SSO=1
+   @RequirePermission('billing', 'manage')
+   async manageAddons(
+     @GetOrgFromRequest() org: Organization,
+@@ -282,6 +292,7 @@
+   }
+ 
+   @Delete('/addons/:type')
++  @UseGuards(SsoHostManagedBillingGuard) // SmartVideo patch 0133: host-managed under SMARTVIDEO_SSO=1
+   @RequirePermission('billing', 'manage')
+   async cancelAddon(
+     @GetOrgFromRequest() org: Organization,
+@@ -295,6 +306,7 @@
+ 
+   /** Mobile app hands over a store purchase; the server verifies it with the store. */
+   @Post('/native/verify')
++  @UseGuards(SsoHostManagedBillingGuard) // SmartVideo patch 0133: host-managed under SMARTVIDEO_SSO=1
+   @RequirePermission('billing', 'manage')
+   @Throttle({ default: { limit: 10, ttl: 60000 } })
+   async verifyNativePurchase(
+diff -ruN a/apps/backend/src/api/routes/providers.controller.ts b/apps/backend/src/api/routes/providers.controller.ts
+--- a/apps/backend/src/api/routes/providers.controller.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/providers.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -11,6 +11,7 @@
+   Query,
+   UseGuards,
+ } from '@nestjs/common';
++import { isAiProviderAllowed } from '@postmill-ai/nestjs-libraries/smartvideo/ai/customer-ai-key';
+ import { ApiTags } from '@nestjs/swagger';
+ import { User } from '@prisma/client';
+ import { GetUserFromRequest } from '@postmill-ai/nestjs-libraries/user/user.from.request';
+@@ -55,7 +56,9 @@
+   @UseGuards(AuthGuard)
+   async catalog(@Query('domain') domain?: string) {
+     const domainFilter = resolveDomainFilter(domain);
+-    return this._catalog.buildCatalog(domainFilter);
++    const entries = await this._catalog.buildCatalog(domainFilter);
++    // SmartSocial (patch 0133): AI and media providers are limited to SMARTVIDEO_AI_PROVIDERS (stock Postmill: unrestricted).
++    return entries.filter((e) => (e.domain !== 'ai' && e.domain !== 'media') || isAiProviderAllowed(e.providerId));
+   }
+ }
+ 
+diff -ruN a/apps/frontend/src/app/(app)/(site)/billing/lifetime/page.tsx b/apps/frontend/src/app/(app)/(site)/billing/lifetime/page.tsx
+--- a/apps/frontend/src/app/(app)/(site)/billing/lifetime/page.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/app/(app)/(site)/billing/lifetime/page.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -1,4 +1,5 @@
+ import { LifetimeDeal } from '@postmill-ai/frontend/components/billing/lifetime.deal';
++import { HostBillingGate } from '@postmill-ai/frontend/components/smartvideo/host-billing-gate';
+ export const dynamic = 'force-dynamic';
+ import { Metadata } from 'next';
+ export const metadata: Metadata = {
+@@ -6,5 +7,9 @@
+   description: '',
+ };
+ export default async function Page() {
+-  return <LifetimeDeal />;
++  return (
++    <HostBillingGate>
++      <LifetimeDeal />
++    </HostBillingGate>
++  );
+ }
+diff -ruN a/apps/frontend/src/app/(app)/(site)/settings/subscription/page.tsx b/apps/frontend/src/app/(app)/(site)/settings/subscription/page.tsx
+--- a/apps/frontend/src/app/(app)/(site)/settings/subscription/page.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/app/(app)/(site)/settings/subscription/page.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -1,12 +1,15 @@
+ 'use client';
+ 
+ import { Suspense } from 'react';
++import { HostBillingGate } from '@postmill-ai/frontend/components/smartvideo/host-billing-gate';
+ import { SubscriptionPanel } from '@postmill-ai/frontend/components/settings/subscription/subscription.panel';
+ 
+ export default function Page() {
+   return (
+-    <Suspense fallback={null}>
+-      <SubscriptionPanel />
+-    </Suspense>
++    <HostBillingGate>
++      <Suspense fallback={null}>
++        <SubscriptionPanel />
++      </Suspense>
++    </HostBillingGate>
+   );
+ }
+diff -ruN a/apps/frontend/src/components/billing/billing.component.tsx b/apps/frontend/src/components/billing/billing.component.tsx
+--- a/apps/frontend/src/components/billing/billing.component.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/billing/billing.component.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -5,7 +5,8 @@
+ import { LoadingComponent } from '@postmill-ai/frontend/components/layout/loading';
+ import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
+ import { MainBillingComponent } from './main.billing.component';
+-export const BillingComponent = () => {
++import { HostBillingGate } from '@postmill-ai/frontend/components/smartvideo/host-billing-gate';
++const PostmillBilling = () => {
+   const fetch = useFetch();
+   const load = useCallback(async (path: string) => {
+     return await (await fetch(path)).json();
+@@ -23,3 +24,10 @@
+   }
+   return <MainBillingComponent sub={subscription?.subscription} />;
+ };
++
++// SmartVideo patch 0133: under SMARTVIDEO_SSO=1 the gate shows the host-managed notice and PostmillBilling (its plan and tier requests) never mounts.
++export const BillingComponent = () => (
++  <HostBillingGate>
++    <PostmillBilling />
++  </HostBillingGate>
++);
+diff -ruN a/apps/frontend/src/components/dashboard/dashboard.setup.sso.spec.tsx b/apps/frontend/src/components/dashboard/dashboard.setup.sso.spec.tsx
+--- a/apps/frontend/src/components/dashboard/dashboard.setup.sso.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/dashboard/dashboard.setup.sso.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,41 @@
++import React from 'react';
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++import { render, screen } from '@testing-library/react';
++
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string) => fallback,
++}));
++vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
++vi.mock('@postmill-ai/frontend/components/launches/helpers/use.integration.list', () => ({
++  useIntegrationList: () => ({ data: [] }),
++}));
++vi.mock('./hooks/useDashboardSummary', () => ({
++  useDashboardSummary: () => ({ data: { aiProviderActive: false, teamMembers: 1, totalPosts: 0 } }),
++}));
++let vars: Record<string, unknown> = {};
++vi.mock('@postmill-ai/react/helpers/variable.context', () => ({ useVariables: () => vars }));
++
++import { DashboardSetup } from './dashboard.setup.tsx';
++
++beforeEach(() => { localStorage.clear(); vars = {}; });
++
++describe('DashboardSetup under SMARTVIDEO_SSO=1 (patch 0133)', () => {
++  it('names the customer-owned OpenAI key and drops the media and storage provider steps and the other vendors', () => {
++    vars = { smartvideoSso: true };
++    render(<DashboardSetup />);
++    expect(screen.getByText('Add your OpenAI key')).toBeTruthy();
++    expect(screen.getByText('Settings > AI, your own key')).toBeTruthy();
++    expect(screen.queryByText(/Anthropic|DeepSeek|Replicate|Luma|AWS S3|Cloudflare R2|Backblaze/)).toBeNull();
++    expect(screen.queryByText('Connect an AI Media Provider')).toBeNull();
++    expect(screen.queryByText('Connect a Storage Provider')).toBeNull();
++    expect(screen.getByText('Connected in SmartVideo')).toBeTruthy();
++    expect(screen.getByText('0/4')).toBeTruthy();
++  });
++
++  it('keeps the stock six steps without SSO', () => {
++    render(<DashboardSetup />);
++    expect(screen.getByText('Connect an AI (LLM) Provider')).toBeTruthy();
++    expect(screen.getByText('Connect a Storage Provider')).toBeTruthy();
++    expect(screen.getByText('0/6')).toBeTruthy();
++  });
++});
+diff -ruN a/apps/frontend/src/components/dashboard/dashboard.setup.tsx b/apps/frontend/src/components/dashboard/dashboard.setup.tsx
+--- a/apps/frontend/src/components/dashboard/dashboard.setup.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/dashboard/dashboard.setup.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -7,6 +7,7 @@
+ import { useDashboardSummary } from './hooks/useDashboardSummary';
+ import { SectionCard } from './kit/section-card';
+ import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { useVariables } from '@postmill-ai/react/helpers/variable.context';
+ 
+ const DISMISS_KEY = 'onboarding_dismissed';
+ const DISMISS_EVENT = 'onboarding-dismiss-change';
+@@ -44,6 +45,7 @@
+   const { data: integrations } = useIntegrationList();
+   const { data: summary } = useDashboardSummary();
+   const t = useT();
++  const { smartvideoSso } = useVariables();
+   const dismissedRaw = useSyncExternalStore(
+     subscribeDismissed,
+     readDismissedRaw,
+@@ -51,30 +53,46 @@
+   );
+   const dismissed = parseDismissed(dismissedRaw);
+ 
++  // SmartVideo patch 0133 (SMARTVIDEO_SSO=1): the assistant runs on the customer's own OpenAI key only (Settings > AI), image and video
++  // generation uses that same key, and uploads work out of the box on built-in storage, so there is no separate media-provider or
++  // storage-provider step to finish. Channels are connected in SmartVideo. Stock Postmill keeps its six steps.
+   const SETUP_STEPS = useMemo(
+     () => [
+-      {
+-        key: 'ai',
+-        label: t('setup_step_ai_label', 'Connect an AI (LLM) Provider'),
+-        hint: 'OpenAI, Anthropic, DeepSeek',
+-        href: '/settings/ai/llm-providers',
+-      },
+-      {
+-        key: 'media',
+-        label: t('setup_step_media_label', 'Connect an AI Media Provider'),
+-        hint: 'OpenAI, Replicate, Luma',
+-        href: '/settings/content/ai-media',
+-      },
+-      {
+-        key: 'storage',
+-        label: t('setup_step_storage_label', 'Connect a Storage Provider'),
+-        hint: 'AWS S3, Cloudflare R2, Backblaze B2',
+-        href: '/settings/storage/providers',
+-      },
++      smartvideoSso
++        ? {
++            key: 'ai',
++            label: t('setup_step_ai_openai_label', 'Add your OpenAI key'),
++            hint: t('setup_step_ai_openai_hint', 'Settings > AI, your own key'),
++            href: '/settings/ai/llm-providers',
++          }
++        : {
++            key: 'ai',
++            label: t('setup_step_ai_label', 'Connect an AI (LLM) Provider'),
++            hint: 'OpenAI, Anthropic, DeepSeek',
++            href: '/settings/ai/llm-providers',
++          },
++      ...(smartvideoSso
++        ? []
++        : [
++            {
++              key: 'media',
++              label: t('setup_step_media_label', 'Connect an AI Media Provider'),
++              hint: 'OpenAI, Replicate, Luma',
++              href: '/settings/content/ai-media',
++            },
++            {
++              key: 'storage',
++              label: t('setup_step_storage_label', 'Connect a Storage Provider'),
++              hint: 'AWS S3, Cloudflare R2, Backblaze B2',
++              href: '/settings/storage/providers',
++            },
++          ]),
+       {
+         key: 'channel',
+         label: t('setup_step_channel_label', 'Connect a Social Channel'),
+-        hint: 'Instagram, TikTok, YouTube',
++        hint: smartvideoSso
++          ? t('setup_step_channel_sso_hint', 'Connected in SmartVideo')
++          : 'Instagram, TikTok, YouTube',
+         href: '/settings/channels',
+       },
+       {
+@@ -90,7 +108,7 @@
+         href: '/settings/team',
+       },
+     ],
+-    [t]
++    [t, smartvideoSso]
+   );
+ 
+   const steps: Record<string, boolean> = useMemo(() => ({
+@@ -102,7 +120,7 @@
+     team: (summary?.teamMembers || 0) > 1,
+   }), [integrations, summary]);
+ 
+-  const completedCount = Object.values(steps).filter(Boolean).length;
++  const completedCount = SETUP_STEPS.filter((s) => steps[s.key]).length;
+   const allComplete = completedCount === SETUP_STEPS.length;
+ 
+   const handleDismiss = useCallback(() => {
+diff -ruN a/apps/frontend/src/components/launches/add.provider.component.tsx b/apps/frontend/src/components/launches/add.provider.component.tsx
+--- a/apps/frontend/src/components/launches/add.provider.component.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/add.provider.component.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -30,6 +30,7 @@
+ } from '@postmill-ai/frontend/components/launches/helpers/add-channel-visibility';
+ 
+ import { resolveOAuthStart } from '@postmill-ai/frontend/components/launches/helpers/oauth-start';
++import { DEFAULT_HOST_ACCOUNT_URL } from '@postmill-ai/nestjs-libraries/smartvideo/org-settings/org-settings.policy';
+ 
+ // `IntegrationsController.init` converts provider/credential-set failures into
+ // HTTP 200 `{ err: true }`, so a resolved fetch is NOT success. Only a 2xx
+@@ -510,7 +511,7 @@
+ }> = (props) => {
+   const { update, social, onboarding, isMobile, campaignId } = props;
+   const t = useT();
+-  const { isGeneral, extensionId } = useVariables();
++  const { isGeneral, extensionId, smartvideoSso, hostAccountUrl } = useVariables();
+   const toaster = useToaster();
+   const router = useRouter();
+   const fetch = useFetch();
+@@ -1117,6 +1118,7 @@
+                     platform has no app for the network, say so and point at the
+                     setup instructions. */}
+                 {!isMobile &&
++                  !smartvideoSso &&
+                   !item.customFields &&
+                   !item.isExternal &&
+                   !item.isWeb3 &&
+@@ -1158,6 +1160,28 @@
+             ))}
+         </div>
+       </div>
++      {!props.invite && smartvideoSso && (
++        <div
++          className="flex flex-wrap items-center justify-between gap-[10px] rounded-[8px] border border-newTableBorder bg-newBgColorInner px-[12px] py-[10px]"
++          data-testid="muapi-connect-note"
++        >
++          <p className="text-[12px] leading-snug text-newTableText max-w-[640px]">
++            {t(
++              'muapi_connect_note',
++              'YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as "(MuAPI)" channels for planning. Publish Now goes through SmartVideo\'s approval.'
++            )}
++          </p>
++          <a
++            className="text-[12px] font-[600] underline w-fit"
++            href={hostAccountUrl || DEFAULT_HOST_ACCOUNT_URL}
++            target="_top"
++            rel="noopener"
++            data-testid="muapi-connect-host-link"
++          >
++            {t('connect_channels_in_smartvideo', 'Connect channels in SmartVideo')}
++          </a>
++        </div>
++      )}
+       {!props.invite && settingsOnlyChannels.length > 0 && (
+         <div className="flex flex-wrap items-center justify-between gap-[10px] rounded-[8px] border border-newTableBorder bg-newBgColorInner px-[12px] py-[10px]">
+           <p className="text-[12px] leading-snug text-newTableText">
+diff -ruN a/apps/frontend/src/components/launches/add.provider.sso.spec.tsx b/apps/frontend/src/components/launches/add.provider.sso.spec.tsx
+--- a/apps/frontend/src/components/launches/add.provider.sso.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/add.provider.sso.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,65 @@
++import React from 'react';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { cleanup, render, screen } from '@testing-library/react';
++import { AddProviderComponent } from './add.provider.component';
++
++let vars: Record<string, unknown> = {};
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => vi.fn() }));
++vi.mock('swr', () => ({ default: () => ({ data: [] }) }));
++vi.mock('@postmill-ai/frontend/components/layout/new-modal', () => ({
++  useModals: () => ({ openModal: vi.fn(), closeAll: vi.fn() }),
++}));
++vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({
++  usePermissions: () => ({ hasPermission: () => true }),
++}));
++vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
++vi.mock('@postmill-ai/react/helpers/variable.context', () => ({ useVariables: () => vars }));
++vi.mock('@postmill-ai/react/toaster/toaster', () => ({ useToaster: () => ({ show: vi.fn() }) }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback?: string) => fallback || _key,
++}));
++vi.mock('next/image', () => ({
++  default: ({ src, alt }: any) => (
++    // eslint-disable-next-line @next/next/no-img-element -- test mock
++    <img src={typeof src === 'string' ? src : ''} alt={alt} />
++  ),
++}));
++vi.mock('copy-to-clipboard', () => ({ default: vi.fn() }));
++vi.mock('@postmill-ai/frontend/components/launches/web3/web3.list', () => ({ web3List: [] }));
++
++const reddit = { identifier: 'reddit', name: 'Reddit', isExternal: false, isWeb3: false, platformConfigured: true };
++const draw = (invite = false) => render(<AddProviderComponent social={[reddit] as any} article={[]} invite={invite} />);
++
++describe('Add Channel under SSO (patch 0133)', () => {
++  afterEach(() => { cleanup(); vars = {}; });
++
++  it('explains the eight managed platforms, MuAPI channels and approval, links back to the configured host, and shows no developer-app prompt', () => {
++    vars = { isGeneral: true, smartvideoSso: true, hostAccountUrl: 'https://go.smartvid.app' };
++    draw();
++    const note = screen.getByTestId('muapi-connect-note');
++    for (const name of ['YouTube', 'Instagram', 'TikTok', 'Facebook', 'LinkedIn', 'Pinterest', 'Threads', 'X']) {
++      expect(note.textContent).toContain(name);
++    }
++    expect(note.textContent).toContain('(MuAPI)');
++    expect(note.textContent).toContain('approval');
++    expect((screen.getByTestId('muapi-connect-host-link') as HTMLAnchorElement).getAttribute('href')).toBe('https://go.smartvid.app');
++    expect(screen.queryByText(/use your own app/i)).toBeNull();
++    expect(screen.queryByText(/does not provide an app/i)).toBeNull();
++  });
++
++  it('falls back to the production host and is absent from invite mode', () => {
++    vars = { isGeneral: true, smartvideoSso: true };
++    draw();
++    expect((screen.getByTestId('muapi-connect-host-link') as HTMLAnchorElement).getAttribute('href')).toBe('https://smartvid.app');
++    cleanup();
++    draw(true);
++    expect(screen.queryByTestId('muapi-connect-note')).toBeNull();
++  });
++
++  it('without SSO nothing changes: no note, and the advanced own-app control is still there', () => {
++    vars = { isGeneral: true };
++    draw();
++    expect(screen.queryByTestId('muapi-connect-note')).toBeNull();
++    expect(screen.getByText('Advanced: use your own app')).toBeTruthy();
++  });
++});
+diff -ruN a/apps/frontend/src/components/new-layout/layout.component.tsx b/apps/frontend/src/components/new-layout/layout.component.tsx
+--- a/apps/frontend/src/components/new-layout/layout.component.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/new-layout/layout.component.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -78,7 +78,7 @@
+   const fetch = useFetch();
+   const t = useT();
+ 
+-  const { billingEnabled, isGeneral } = useVariables();
++  const { billingEnabled, isGeneral, smartvideoSso } = useVariables();
+ 
+   // Feedback icon component attaches Sentry feedback to a top-bar icon when DSN is present
+   const searchParams = useSearchParams();
+@@ -144,7 +144,8 @@
+   // waits for a live plan too so the gate cannot bounce the exempt routes
+   // (billing/checkout, account) back to /setup, where the same gate renders.
+   const paywallApplies =
+-    !!user && billingEnabled && isGeneral && !user.hasLivePlan;
++    // SmartVideo patch 0133: under SMARTVIDEO_SSO=1 the plan lives in the SmartVideo account, so Postmill never gates on it.
++    !!user && billingEnabled && isGeneral && !smartvideoSso && !user.hasLivePlan;
+   const showFirstPurchaseGate =
+     paywallApplies && !isBillingGateExemptPath(pathname);
+   const setupIncomplete = !!user && !user.setupCompleted;
+diff -ruN a/apps/frontend/src/components/settings/broadcast/broadcast.tab.sso.spec.tsx b/apps/frontend/src/components/settings/broadcast/broadcast.tab.sso.spec.tsx
+--- a/apps/frontend/src/components/settings/broadcast/broadcast.tab.sso.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/settings/broadcast/broadcast.tab.sso.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,43 @@
++import React from 'react';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
++
++const fetchMock = vi.fn(async () => ({ ok: true, text: async () => '' }));
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => fetchMock }));
++vi.mock('@postmill-ai/react/toaster/toaster', () => ({ useToaster: () => ({ show: vi.fn() }) }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string) => fallback,
++}));
++let vars: Record<string, unknown> = {};
++vi.mock('@postmill-ai/react/helpers/variable.context', () => ({ useVariables: () => vars }));
++
++import { BroadcastTab } from './broadcast.tab';
++
++const send = async () => {
++  fireEvent.change(screen.getByPlaceholderText('Announcement title'), { target: { value: 'T' } });
++  fireEvent.change(screen.getByPlaceholderText('Announcement message'), { target: { value: 'M' } });
++  fireEvent.click(screen.getByText('Send Broadcast'));
++  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
++  return JSON.parse((fetchMock.mock.calls[0] as any)[1].body);
++};
++
++describe('BroadcastTab e-mail option (patch 0133)', () => {
++  afterEach(() => { cleanup(); fetchMock.mockClear(); vars = {}; });
++
++  it('under SSO offers no e-mail option, says so, and sends with e-mail off and in-app on', async () => {
++    vars = { smartvideoSso: true };
++    render(<BroadcastTab />);
++    expect(screen.queryByText('Send email')).toBeNull();
++    expect(screen.getByTestId('broadcast-no-email')).toBeTruthy();
++    expect(screen.getByText('Send in-app')).toBeTruthy();
++    const body = await send();
++    expect(body.channels).toEqual({ email: false, push: false, inApp: true });
++  });
++
++  it('without SSO keeps the e-mail option (ticked, as upstream)', async () => {
++    render(<BroadcastTab />);
++    expect((screen.getByLabelText('Send email') as HTMLInputElement).checked).toBe(true);
++    const body = await send();
++    expect(body.channels.email).toBe(true);
++  });
++});
+diff -ruN a/apps/frontend/src/components/settings/broadcast/broadcast.tab.tsx b/apps/frontend/src/components/settings/broadcast/broadcast.tab.tsx
+--- a/apps/frontend/src/components/settings/broadcast/broadcast.tab.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/settings/broadcast/broadcast.tab.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -4,16 +4,19 @@
+ import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
+ import { useToaster } from '@postmill-ai/react/toaster/toaster';
+ import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { useVariables } from '@postmill-ai/react/helpers/variable.context';
+ 
+ export const BroadcastTab: React.FC = () => {
+   const t = useT();
+   const fetch = useFetch();
++  const { smartvideoSso } = useVariables();
+   const toaster = useToaster();
+   const [title, setTitle] = useState('');
+   const [message, setMessage] = useState('');
+   const [type, setType] = useState('info');
+   const [targetRoles, setTargetRoles] = useState('');
+-  const [sendEmail, setSendEmail] = useState(true);
++  // SmartVideo patch 0133: under SMARTVIDEO_SSO=1 no e-mail is sent (members sign in through SmartVideo), so e-mail is off and not offered.
++  const [sendEmail, setSendEmail] = useState(!smartvideoSso);
+   const [sendInApp, setSendInApp] = useState(true);
+   const [sending, setSending] = useState(false);
+ 
+@@ -35,7 +38,7 @@
+             .map((r) => r.trim())
+             .filter(Boolean),
+           channels: {
+-            email: sendEmail,
++            email: smartvideoSso ? false : sendEmail,
+             push: false,
+             inApp: sendInApp,
+           },
+@@ -53,7 +56,7 @@
+     } finally {
+       setSending(false);
+     }
+-  }, [fetch, toaster, t, title, message, type, targetRoles, sendEmail, sendInApp]);
++  }, [fetch, toaster, t, title, message, type, targetRoles, sendEmail, sendInApp, smartvideoSso]);
+ 
+   return (
+     <div className="flex flex-col gap-[16px]">
+@@ -111,15 +114,21 @@
+             </div>
+           </div>
+           <div className="flex items-center gap-[16px]">
+-            <label className="flex items-center gap-[6px] cursor-pointer text-[13px]">
+-              <input
+-                type="checkbox"
+-                className="accent-btnPrimary w-[14px] h-[14px]"
+-                checked={sendEmail}
+-                onChange={(e) => setSendEmail(e.target.checked)}
+-              />
+-              {t('send_email', 'Send email')}
+-            </label>
++            {smartvideoSso ? (
++              <p className="text-[12px] text-newTableText" data-testid="broadcast-no-email">
++                {t('broadcast_no_email_sso', 'Announcements are shown in the app only. No e-mail is sent from SmartSocial.')}
++              </p>
++            ) : (
++              <label className="flex items-center gap-[6px] cursor-pointer text-[13px]">
++                <input
++                  type="checkbox"
++                  className="accent-btnPrimary w-[14px] h-[14px]"
++                  checked={sendEmail}
++                  onChange={(e) => setSendEmail(e.target.checked)}
++                />
++                {t('send_email', 'Send email')}
++              </label>
++            )}
+             <label className="flex items-center gap-[6px] cursor-pointer text-[13px]">
+               <input
+                 type="checkbox"
+diff -ruN a/apps/frontend/src/components/smartvideo/host-billing-gate.spec.tsx b/apps/frontend/src/components/smartvideo/host-billing-gate.spec.tsx
+--- a/apps/frontend/src/components/smartvideo/host-billing-gate.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/host-billing-gate.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,31 @@
++import React from 'react';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { cleanup, render, screen } from '@testing-library/react';
++
++let vars: Record<string, unknown> = {};
++vi.mock('@postmill-ai/react/helpers/variable.context', () => ({ useVariables: () => vars }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string) => fallback,
++}));
++
++import { HostBillingGate } from './host-billing-gate';
++
++describe('HostBillingGate (patch 0133)', () => {
++  afterEach(() => { cleanup(); vars = {}; });
++
++  it('under SSO replaces the plan screen with the host-managed notice and the link back, and never mounts the children', () => {
++    vars = { smartvideoSso: true, hostAccountUrl: 'https://smartvid.app' };
++    render(<HostBillingGate><div data-testid="pricing">Start 30 days free trial $9 $29 $99 $249</div></HostBillingGate>);
++    expect(screen.queryByTestId('pricing')).toBeNull();
++    expect(screen.getByText('Your plan, billing and payment details are managed in your SmartVideo account.')).toBeTruthy();
++    expect(screen.queryByText(/password/i)).toBeNull();
++    expect((screen.getByTestId('host-account-link') as HTMLAnchorElement).getAttribute('href')).toBe('https://smartvid.app');
++    expect(document.querySelectorAll('button, form, input')).toHaveLength(0);
++  });
++
++  it('without SSO (stock Postmill) renders the plan screen unchanged', () => {
++    render(<HostBillingGate><div data-testid="pricing">plans</div></HostBillingGate>);
++    expect(screen.getByTestId('pricing')).toBeTruthy();
++    expect(screen.queryByTestId('host-billing-gate')).toBeNull();
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/host-billing-gate.tsx b/apps/frontend/src/components/smartvideo/host-billing-gate.tsx
+--- a/apps/frontend/src/components/smartvideo/host-billing-gate.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/host-billing-gate.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,25 @@
++'use client';
++
++import React, { FC, ReactNode } from 'react';
++import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
++import { useVariables } from '@postmill-ai/react/helpers/variable.context';
++import { PageHeader } from '@postmill-ai/frontend/components/ui/page-header';
++import { HostManagedNotice } from '@postmill-ai/frontend/components/smartvideo/host-managed-notice';
++
++// SmartVideo patch 0133. With SMARTVIDEO_SSO=1 plans, pricing and checkout belong to the SmartVideo account (patch 0111 shows the same
++// notice in Settings > SmartVideo account). Every Postmill plan or checkout screen is wrapped in this gate, so /billing, /billing/lifetime and
++// /settings/subscription never show Postmill prices or a checkout button, and the plan, price and checkout requests are not even made.
++export const HostBillingGate: FC<{ children: ReactNode }> = ({ children }) => {
++  const t = useT();
++  const { smartvideoSso } = useVariables();
++  if (!smartvideoSso) return <>{children}</>;
++  return (
++    <div className="flex flex-col gap-[16px]" data-testid="host-billing-gate">
++      <PageHeader
++        title={t('smartvideo_account_settings', 'SmartVideo account')}
++        description={t('host_billing_page_description', 'Plans, pricing and payment are handled in your SmartVideo account, not here.')}
++      />
++      <HostManagedNotice areas={['billing']} testId="host-billing-notice" />
++    </div>
++  );
++};
+diff -ruN a/apps/frontend/src/components/smartvideo/host-managed-copy.keys.spec.ts b/apps/frontend/src/components/smartvideo/host-managed-copy.keys.spec.ts
+--- a/apps/frontend/src/components/smartvideo/host-managed-copy.keys.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/host-managed-copy.keys.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,19 @@
++import { describe, expect, it } from 'vitest';
++import { readdirSync, readFileSync } from 'node:fs';
++import { join, resolve } from 'node:path';
++
++const LOCALES = resolve(__dirname, '../../../../../libraries/react-shared-libraries/src/translation/locales');
++
++const KEYS = [
++  'setup_step_ai_openai_label', 'setup_step_ai_openai_hint', 'setup_step_channel_sso_hint', 'host_billing_page_description',
++  'broadcast_no_email_sso', 'muapi_connect_note', 'connect_channels_in_smartvideo',
++];
++
++describe('patch 0133 translation keys', () => {
++  const dirs = readdirSync(LOCALES, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
++  it('has all 16 catalogs', () => expect(dirs).toHaveLength(16));
++  it.each(dirs)('%s has every key (English text where not yet translated)', (dir) => {
++    const json = JSON.parse(readFileSync(join(LOCALES, dir, 'translation.json'), 'utf8'));
++    for (const k of KEYS) expect(typeof json[k]).toBe('string');
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/ai/defaults/defaults-resolution.service.ts b/libraries/nestjs-libraries/src/ai/defaults/defaults-resolution.service.ts
+--- a/libraries/nestjs-libraries/src/ai/defaults/defaults-resolution.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/ai/defaults/defaults-resolution.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,4 +1,5 @@
+ import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
++import { isAiProviderAllowed } from '@postmill-ai/nestjs-libraries/smartvideo/ai/customer-ai-key';
+ import { OrgDefaultModelRepository } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/org-default-model.repository';
+ import { OrgAiSettingsService } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/org-ai-settings.service';
+ import { OrgMediaProviderSettingsService } from '@postmill-ai/nestjs-libraries/database/prisma/media-providers/org-media-provider-settings.service';
+@@ -216,6 +217,7 @@
+ 
+       const addCandidate = (providerId: string, version: string, metadata: ProviderMetadata) => {
+         if (candidateSet.has(providerId)) return;
++        if (!isAiProviderAllowed(providerId)) return; // SmartSocial (patch 0133): only providers SMARTVIDEO_AI_PROVIDERS names
+         candidateSet.set(providerId, { providerId, version, metadata });
+       };
+ 
+diff -ruN a/libraries/nestjs-libraries/src/ai/defaults/media-defaults.service.ts b/libraries/nestjs-libraries/src/ai/defaults/media-defaults.service.ts
+--- a/libraries/nestjs-libraries/src/ai/defaults/media-defaults.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/ai/defaults/media-defaults.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,4 +1,5 @@
+ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
++import { isAiProviderAllowed } from '@postmill-ai/nestjs-libraries/smartvideo/ai/customer-ai-key';
+ import { DefaultsResolutionService } from './defaults-resolution.service';
+ import { OrgDefaultModelRepository } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/org-default-model.repository';
+ import { DefaultsSettingsValidator } from './defaults-settings.validator';
+@@ -52,6 +53,9 @@
+     if (!safeCategory) {
+       throw new BadRequestException(`Invalid media category: ${category}`);
+     }
++    if (body.providerId && !isAiProviderAllowed(body.providerId)) {
++      throw new BadRequestException(`Media provider "${body.providerId}" is not available in SmartSocial.`); // patch 0133
++    }
+     this._assertModelMatchesCategory(safeCategory, body);
+     const cleaned = this._sanitizeSettings('media', safeCategory, body);
+     await this._defaultsRepository.upsert(orgId, 'media', safeCategory, cleaned);
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/media-providers/media-provider.allow-list.spec.ts b/libraries/nestjs-libraries/src/database/prisma/media-providers/media-provider.allow-list.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/media-providers/media-provider.allow-list.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/media-providers/media-provider.allow-list.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,39 @@
++import { afterEach, describe, expect, it } from 'vitest';
++import { OrgMediaProviderSettingsService } from './org-media-provider-settings.service';
++
++const manifests = ['replicate', 'heygen', 'fal', 'bedrock', 'azure', 'openai'].map((providerId) => ({
++  providerId, displayName: providerId, capabilities: {}, credentialFields: [],
++}));
++const make = () => {
++  const svc = Object.create(OrgMediaProviderSettingsService.prototype) as any;
++  svc._kernel = { listManifests: () => manifests };
++  svc._resolution = { resolveMedia: (id: string) => ({ id }) };
++  return svc as OrgMediaProviderSettingsService & Record<string, any>;
++};
++
++describe('media providers follow SMARTVIDEO_AI_PROVIDERS (patch 0133)', () => {
++  const was = process.env.SMARTVIDEO_AI_PROVIDERS;
++  afterEach(() => {
++    if (was === undefined) delete process.env.SMARTVIDEO_AI_PROVIDERS;
++    else process.env.SMARTVIDEO_AI_PROVIDERS = was;
++  });
++
++  it('lists only OpenAI when the deployment allows openai', () => {
++    process.env.SMARTVIDEO_AI_PROVIDERS = 'openai';
++    expect(make().listProviderMetadata().map((p) => p.identifier)).toEqual(['openai']);
++  });
++
++  it('refuses to save or test any other provider', () => {
++    process.env.SMARTVIDEO_AI_PROVIDERS = 'openai';
++    const svc = make();
++    expect(() => svc._requireAdapter('replicate')).toThrow(/not available/);
++    expect(svc._requireAdapter('openai')).toEqual({ id: 'openai' });
++    expect(svc.testConnectionAdapter('heygen')).toBeNull();
++    expect(svc.testConnectionAdapter('openai')).toEqual({ id: 'openai' });
++  });
++
++  it('stock Postmill (variable unset) lists every provider', () => {
++    delete process.env.SMARTVIDEO_AI_PROVIDERS;
++    expect(make().listProviderMetadata()).toHaveLength(6);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/media-providers/org-media-provider-settings.service.ts b/libraries/nestjs-libraries/src/database/prisma/media-providers/org-media-provider-settings.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/media-providers/org-media-provider-settings.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/media-providers/org-media-provider-settings.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -14,6 +14,7 @@
+ import { OrgAiSettingsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/org-ai-settings.repository';
+ import { isSafePublicHttpsUrl } from '@postmill-ai/nestjs-libraries/dtos/webhooks/webhook.url.validator';
+ import { ioRedis } from '@postmill-ai/nestjs-libraries/redis/redis.service';
++import { isAiProviderAllowed } from '@postmill-ai/nestjs-libraries/smartvideo/ai/customer-ai-key';
+ import { MediaProviderAdapter } from '@postmill-ai/nestjs-libraries/media/media-provider-adapter.interface';
+ 
+ const STANDARD_FOLDERS = ['documents', 'audio', 'images', 'video', 'other'];
+@@ -75,6 +76,8 @@
+     for (const manifest of this._kernel.listManifests('media')) {
+       if (seen.has(manifest.providerId)) continue;
+       seen.add(manifest.providerId);
++      // SmartSocial (patch 0133): customer-key mode lists only the providers SMARTVIDEO_AI_PROVIDERS names (stock Postmill: all).
++      if (!isAiProviderAllowed(manifest.providerId)) continue;
+       out.push({
+         identifier: manifest.providerId,
+         name: manifest.displayName,
+@@ -86,6 +89,10 @@
+ 
+   // Resolve a media adapter through the kernel; throws when the provider is unknown.
+   private _requireAdapter(identifier: string): MediaProviderAdapter {
++    // SmartSocial (patch 0133): the same allow-list as AI providers; a provider the deployment does not offer cannot be saved or switched on.
++    if (!isAiProviderAllowed(identifier)) {
++      throw new HttpException('This media provider is not available in SmartSocial. Use your own OpenAI key in Settings > AI.', 400);
++    }
+     try {
+       return this._resolution.resolveMedia(identifier);
+     } catch {
+@@ -98,6 +105,7 @@
+    * unknown provider so the controller can map to its preferred status code.
+    */
+   testConnectionAdapter(identifier: string): MediaProviderAdapter | null {
++    if (!isAiProviderAllowed(identifier)) return null; // patch 0133
+     try {
+       return this._resolution.resolveMedia(identifier);
+     } catch {
+@@ -166,6 +174,7 @@
+     for (const manifest of this._kernel.listManifests('media')) {
+       if (seen.has(manifest.providerId)) continue;
+       seen.add(manifest.providerId);
++      if (!isAiProviderAllowed(manifest.providerId)) continue; // patch 0133
+       out.push({
+         identifier: manifest.providerId,
+         name: manifest.displayName,
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/notifications/notification.broadcast.sso.spec.ts b/libraries/nestjs-libraries/src/database/prisma/notifications/notification.broadcast.sso.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/notifications/notification.broadcast.sso.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/notifications/notification.broadcast.sso.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,33 @@
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { NotificationService } from './notification.service';
++
++const make = () => {
++  const svc = Object.create(NotificationService.prototype) as any;
++  svc._organizationRepository = { getTeam: async () => ({ users: [{ user: { id: 'u1' }, roleRef: { key: 'owner' } }] }) };
++  svc.notify = vi.fn(async () => undefined);
++  return svc as NotificationService & { notify: ReturnType<typeof vi.fn> };
++};
++
++describe('broadcast e-mail channel (patch 0133)', () => {
++  const was = process.env.SMARTVIDEO_SSO;
++  afterEach(() => {
++    if (was === undefined) delete process.env.SMARTVIDEO_SSO;
++    else process.env.SMARTVIDEO_SSO = was;
++  });
++
++  it('under SSO forces e-mail off even when the request asks for it, keeping in-app', async () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    const svc = make();
++    await svc.broadcast('o1', { title: 't', message: 'm', channels: { email: true, push: false, inApp: true } } as any);
++    expect(svc.notify.mock.calls[0][0].channels).toEqual({ email: false, push: false, inApp: true });
++    await svc.broadcast('o1', { title: 't', message: 'm' } as any);
++    expect(svc.notify.mock.calls[1][0].channels.email).toBe(false);
++  });
++
++  it('without SSO keeps upstream behaviour', async () => {
++    delete process.env.SMARTVIDEO_SSO;
++    const svc = make();
++    await svc.broadcast('o1', { title: 't', message: 'm' } as any);
++    expect(svc.notify.mock.calls[0][0].channels).toEqual({ email: true, push: false, inApp: true });
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.ts b/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/notifications/notification.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -1,4 +1,5 @@
+ import { Injectable, Logger } from '@nestjs/common';
++import { ssoEnabled } from '@postmill-ai/nestjs-libraries/smartvideo/sso';
+ import { SubscriptionTier } from '@prisma/client';
+ import { normalizeSupportedLanguage } from '@postmill-ai/helpers/translation/languages';
+ import { getTranslationCatalog } from '@postmill-ai/react/translation/get.translation.catalog';
+@@ -615,7 +616,10 @@
+       category: 'announcements',
+       title: body.title,
+       message: body.message,
+-      channels: body.channels ?? { email: true, push: false, inApp: true },
++      // SmartVideo patch 0133: under SMARTVIDEO_SSO=1 members have synthetic addresses and no e-mail is sent, so the e-mail channel is off.
++      channels: ssoEnabled()
++        ? { ...(body.channels ?? { push: false, inApp: true }), email: false }
++        : body.channels ?? { email: true, push: false, inApp: true },
+       override: true,
+       targetUserIds: Array.from(targetUserIds),
+       // Preserve the sender's chosen presentation type with the announcement row;
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/org-settings/host-managed-billing.spec.ts b/libraries/nestjs-libraries/src/smartvideo/org-settings/host-managed-billing.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/org-settings/host-managed-billing.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/org-settings/host-managed-billing.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,26 @@
++import { afterEach, describe, expect, it } from 'vitest';
++import { ForbiddenException } from '@nestjs/common';
++import {
++  HOST_MANAGED_BILLING_MESSAGE,
++  SsoHostManagedBillingGuard,
++} from './org-settings.guard';
++
++describe('SsoHostManagedBillingGuard (patch 0133)', () => {
++  const was = process.env.SMARTVIDEO_SSO;
++  afterEach(() => {
++    if (was === undefined) delete process.env.SMARTVIDEO_SSO;
++    else process.env.SMARTVIDEO_SSO = was;
++  });
++
++  it('refuses with the host-managed reason under SMARTVIDEO_SSO=1, reading the variable on every request', () => {
++    process.env.SMARTVIDEO_SSO = '1';
++    const guard = new SsoHostManagedBillingGuard();
++    expect(() => guard.canActivate()).toThrow(ForbiddenException);
++    expect(() => guard.canActivate()).toThrow(HOST_MANAGED_BILLING_MESSAGE);
++  });
++
++  it('allows the request when SSO is off (stock Postmill)', () => {
++    delete process.env.SMARTVIDEO_SSO;
++    expect(new SsoHostManagedBillingGuard().canActivate()).toBe(true);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.guard.ts b/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.guard.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.guard.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/org-settings/org-settings.guard.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -15,3 +15,18 @@
+     return true;
+   }
+ }
++
++/**
++ * SMARTVIDEO BILLING UNDER SSO (patch 0133). Plans, checkout, the payment portal, add-ons and trial or discount actions belong to the
++ * SmartVideo host account, so Postmill's own checkout routes refuse with an honest reason instead of creating a Stripe session. Reads
++ * (plan status, config) stay open. With the variable unset nothing changes.
++ */
++export const HOST_MANAGED_BILLING_MESSAGE = 'Your plan and billing are managed in your SmartVideo account.';
++
++@Injectable()
++export class SsoHostManagedBillingGuard implements CanActivate {
++  canActivate(): boolean {
++    if (ssoEnabled()) throw new ForbiddenException(HOST_MANAGED_BILLING_MESSAGE);
++    return true;
++  }
++}
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9689,6 +9689,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,6 +9345,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,6 +9345,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9353,6 +9353,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9353,6 +9353,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,6 +9345,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9353,6 +9353,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,6 +9345,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,6 +9345,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,6 +9345,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9525,6 +9525,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9353,6 +9353,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9517,6 +9517,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,6 +9345,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,6 +9345,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -9345,6 +9345,13 @@
+   "host_managed_email": "Your sign-in e-mail is managed in your SmartVideo account.",
+   "host_managed_account_delete": "Deleting your account is done in your SmartVideo account.",
+   "open_smartvideo_account": "Open your SmartVideo account",
++  "setup_step_ai_openai_label": "Add your OpenAI key",
++  "setup_step_ai_openai_hint": "Settings > AI, your own key",
++  "setup_step_channel_sso_hint": "Connected in SmartVideo",
++  "host_billing_page_description": "Plans, pricing and payment are handled in your SmartVideo account, not here.",
++  "broadcast_no_email_sso": "Announcements are shown in the app only. No e-mail is sent from SmartSocial.",
++  "muapi_connect_note": "YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads and X are connected in SmartVideo (managed publishing). Once connected there they appear here automatically as \"(MuAPI)\" channels for planning. Publish Now goes through SmartVideo's approval.",
++  "connect_channels_in_smartvideo": "Connect channels in SmartVideo",
+   "workspace_name": "Workspace",
+   "your_role": "Your role",
+   "workspace_edit_allowed": "You can change workspace settings and share links.",

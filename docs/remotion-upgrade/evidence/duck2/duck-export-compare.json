@@ -1,0 +1,22 @@
+{
+ "export": {
+  "steadyAmplitude": 0.0881,
+  "bestLagMs": -1,
+  "rmsErrDbAtBestLag": 0.022,
+  "maxAbsErrDbAtLag0": 0.09,
+  "maxAbsErrDbAtBestLag": 0.09,
+  "framesCompared": 270,
+  "planMinGain": 0.3
+ },
+ "liveVsExport": {
+  "framesCompared": 206,
+  "maxAbsDiffDb": 0.114,
+  "rmsDiffDb": 0.027
+ },
+ "live": {
+  "startOffsetMs(audio clock vs timeline)": 3,
+  "rmsErrDb": 0.016,
+  "maxAbsErrDb": 0.131,
+  "framesCompared": 206
+ }
+}

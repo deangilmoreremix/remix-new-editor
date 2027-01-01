@@ -1,0 +1,70 @@
+{
+ "default": {
+  "tried": 2808,
+  "supportedConfigs": 0,
+  "sample": [],
+  "decoders": [
+   {
+    "codec": "hvc1.1.6.L93.B0",
+    "supported": false
+   },
+   {
+    "codec": "hev1.1.6.L93.B0",
+    "supported": false
+   }
+  ],
+  "mediaRecorder": [
+   [
+    "video/mp4;codecs=hvc1",
+    false
+   ],
+   [
+    "video/mp4;codecs=hev1.1.6.L93.B0",
+    false
+   ],
+   [
+    "video/webm;codecs=h265",
+    false
+   ],
+   [
+    "video/x-matroska;codecs=hevc",
+    false
+   ]
+  ],
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "flags": {
+  "tried": 2808,
+  "supportedConfigs": 0,
+  "sample": [],
+  "decoders": [
+   {
+    "codec": "hvc1.1.6.L93.B0",
+    "supported": false
+   },
+   {
+    "codec": "hev1.1.6.L93.B0",
+    "supported": false
+   }
+  ],
+  "mediaRecorder": [
+   [
+    "video/mp4;codecs=hvc1",
+    false
+   ],
+   [
+    "video/mp4;codecs=hev1.1.6.L93.B0",
+    false
+   ],
+   [
+    "video/webm;codecs=h265",
+    false
+   ],
+   [
+    "video/x-matroska;codecs=hevc",
+    false
+   ]
+  ],
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ }
+}

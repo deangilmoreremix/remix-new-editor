@@ -112,7 +112,7 @@ describe('smartvideoRenderBatchPrepare', () => {
   it('never touches a renderer, a paid service or any writing port', async () => {
     const deps = makeDeps();
     await run(deps, 'smartvideoRenderBatchPrepare', { projectIds: ['p1'] });
-    for (const f of [deps.muapi.generate, deps.muapi.plan, deps.publisher.submit, deps.publisher.describe, deps.postmill.createDraft, deps.projects.saveFactoryProjects, deps.projects.buildFactoryProjects]) expect(f).not.toHaveBeenCalled();
+    for (const f of [deps.muapi.generate, deps.muapi.plan, deps.muapi.planBatch, deps.postmill.createDraft, deps.projects.saveFactoryProjects, deps.projects.buildFactoryProjects]) expect(f).not.toHaveBeenCalled();
   });
   it('the plan id is stable for the same org and projects', async () => {
     const deps = makeDeps();

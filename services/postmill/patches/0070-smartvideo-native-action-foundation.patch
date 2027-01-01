@@ -1,0 +1,980 @@
+diff -ruN a/apps/frontend/src/components/launches/helpers/native-action-support.spec.ts b/apps/frontend/src/components/launches/helpers/native-action-support.spec.ts
+--- a/apps/frontend/src/components/launches/helpers/native-action-support.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/helpers/native-action-support.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,32 @@
++// PORT-FIX-02 (patch 0070): the UI helper reads the action table; an unsupported action is hidden, a blocked or MuAPI channel has none.
++import { describe, it, expect } from 'vitest';
++import { enabledNativeProviderIds } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
++import { PROVIDER_ACTION_CAPABILITIES, NATIVE_ACTION_NAMES } from '@postmill-ai/nestjs-libraries/smartvideo/providerActions';
++import { nativeActionAvailable, nativeActionFlags, unavailableNativeActions } from './native-action-support';
++
++describe('native action support (UI)', () => {
++  it('matches the table for every enabled native provider', () => {
++    for (const id of enabledNativeProviderIds()) {
++      for (const a of NATIVE_ACTION_NAMES) expect(nativeActionAvailable(id, a), `${id} ${a}`).toBe(PROVIDER_ACTION_CAPABILITIES[id][a]);
++    }
++  });
++  it('hides what a provider cannot do', () => {
++    expect(nativeActionAvailable('telegram', 'like')).toBe(false);
++    expect(nativeActionAvailable('wordpress', 'thread')).toBe(false);
++    expect(nativeActionAvailable('bluesky', 'like')).toBe(true);
++    expect(unavailableNativeActions('matrix')).toEqual([...NATIVE_ACTION_NAMES]);
++    expect(unavailableNativeActions('bluesky')).toEqual([]);
++  });
++  it('a blocked, MuAPI, planning or unknown channel has no native action', () => {
++    for (const id of ['youtube', 'x', 'muapi-x', 'reddit', 'peertube', 'unknown', '', undefined, null]) {
++      for (const a of NATIVE_ACTION_NAMES) expect(nativeActionAvailable(id as string, a), String(id)).toBe(false);
++    }
++  });
++  it('flags of a channel row: the row can only narrow the table', () => {
++    expect(nativeActionFlags({ identifier: 'mastodon' })).toEqual({ reply: true, like: true, delete: true, thread: true, firstComment: true });
++    expect(nativeActionFlags({ identifier: 'mastodon', smartvideo: { actions: { like: false } } }).like).toBe(false);
++    expect(nativeActionFlags({ identifier: 'telegram', smartvideo: { actions: { like: true } } }).like).toBe(false);
++    expect(nativeActionFlags({ providerIdentifier: 'muapi-x' })).toEqual({ reply: false, like: false, delete: false, thread: false, firstComment: false });
++    expect(nativeActionFlags(null)).toEqual({ reply: false, like: false, delete: false, thread: false, firstComment: false });
++  });
++});
+diff -ruN a/apps/frontend/src/components/launches/helpers/native-action-support.ts b/apps/frontend/src/components/launches/helpers/native-action-support.ts
+--- a/apps/frontend/src/components/launches/helpers/native-action-support.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/helpers/native-action-support.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,44 @@
++import { classificationOf } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
++import {
++  NATIVE_ACTION_NAMES,
++  actionCapabilitiesOf,
++  providerSupportsAction,
++  type NativeActionName,
++} from '@postmill-ai/nestjs-libraries/smartvideo/providerActions';
++
++/**
++ * PORT-FIX-02 (patch 0070): can this channel do this action at all? True only for an enabled native provider whose upstream adapter
++ * implements the method (`providerActions.ts`). The composer, the comment inbox and the manage-posts menu read this to HIDE an affordance
++ * a provider cannot do (a like button on Telegram, a thread on WordPress), instead of showing a button that always fails.
++ *
++ * It says nothing about whether the action is open: every action is still behind a host-signed approval, and a later change decides when
++ * an affordance appears. `channel.smartvideo.actions` (integration list and catalog) carries the same flags for a row the UI already has.
++ */
++export const nativeActionAvailable = (
++  providerId: string | undefined | null,
++  action: NativeActionName
++): boolean => {
++  const entry = classificationOf(providerId);
++  if (!entry || entry.route !== 'native' || entry.verdict !== 'enabled') {
++    return false;
++  }
++  return providerSupportsAction(entry.id, action);
++};
++
++/** The actions to hide for a channel: every action name it does not support. */
++export const unavailableNativeActions = (
++  providerId: string | undefined | null
++): NativeActionName[] =>
++  NATIVE_ACTION_NAMES.filter((a) => !nativeActionAvailable(providerId, a));
++
++/** The flags of a channel row (`row.smartvideo.actions`) when present, else the table's. */
++export const nativeActionFlags = (
++  row: { identifier?: string; providerIdentifier?: string; smartvideo?: { actions?: Partial<Record<NativeActionName, boolean>> } | null } | null | undefined
++): Record<NativeActionName, boolean> => {
++  const id = row?.providerIdentifier ?? row?.identifier;
++  const fromRow = row?.smartvideo?.actions;
++  const base = actionCapabilitiesOf(id);
++  return Object.fromEntries(
++    NATIVE_ACTION_NAMES.map((a) => [a, nativeActionAvailable(id, a) && (fromRow ? fromRow[a] !== false : base[a])])
++  ) as Record<NativeActionName, boolean>;
++};
+diff -ruN a/libraries/nestjs-libraries/src/integrations/integration.manager.ts b/libraries/nestjs-libraries/src/integrations/integration.manager.ts
+--- a/libraries/nestjs-libraries/src/integrations/integration.manager.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/integrations/integration.manager.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -28,6 +28,7 @@
+ } from '@postmill-ai/nestjs-libraries/integrations/channel-env-credentials';
+ import { isSmartVideoNativeProvider } from '@postmill-ai/nestjs-libraries/smartvideo/native-providers';
+ import { describeProviderCapability } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
++import { withActionCapabilities } from '@postmill-ai/nestjs-libraries/smartvideo/providerActions';
+ import { describeMuapiChannel, isMuapiChannelIdentifier } from '@postmill-ai/nestjs-libraries/smartvideo/publish/muapiPublish';
+ import { IntegrationRepository } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.repository';
+ import { CommsConfigRepository } from '@postmill-ai/nestjs-libraries/comms/comms-config.repository';
+@@ -234,7 +235,9 @@
+               }),
+               toolTip: p.toolTip,
+               // SMARTVIDEO (patch 0022): the one capability description (route, auth, media, replies) read from the classification table.
+-              smartvideo: describeProviderCapability(p.identifier),
++              // PORT-FIX-02 (patch 0070): plus `actions`, what the upstream adapter implements beyond publish (reply, like, delete, thread,
++              // first comment), so the UI can hide an affordance a provider cannot do. Flags only; nothing here performs an action.
++              smartvideo: withActionCapabilities(describeProviderCapability(p.identifier)),
+               editor: p.editor,
+               isExternal: !!p.externalUrl,
+               isWeb3: !!p.isWeb3,
+@@ -697,7 +700,8 @@
+               // SMARTVIDEO (patch 0022): same capability view, with this account's connection status.
+               // PORT-FIX-01 (patch 0060): a `muapi-<platform>` row gets its platform's view (route muapi, MuAPI media rules, the list of
+               // what MuAPI does not provide, this account's status); every other row is unchanged.
+-              smartvideo: describeMuapiChannel(p.providerIdentifier, p) ?? describeProviderCapability(p.providerIdentifier, p),
++              // PORT-FIX-02 (patch 0070): the same `actions` flags on every channel row (a MuAPI planning row has none).
++              smartvideo: withActionCapabilities(describeMuapiChannel(p.providerIdentifier, p) ?? describeProviderCapability(p.providerIdentifier, p)),
+               ...(findIntegration.customFields
+                 ? { customFields: await findIntegration.customFields() }
+                 : {}),
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/providerActions.spec.ts b/libraries/nestjs-libraries/src/smartvideo/providerActions.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/providerActions.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/providerActions.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,69 @@
++// Patch 0070 (PORT-FIX-02): the action capability table against the provider adapters of THIS tree, the target id validators, and the
++// integration manager wiring. The same table is checked against the pristine upstream sources by the host test muapi/test/providerActions.test.ts.
++import { describe, it, expect } from 'vitest';
++import { readFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { enabledNativeProviderIds } from './providerClassification';
++import {
++  ACTION_TARGET_KIND, NATIVE_ACTION_NAMES, PROVIDER_ACTION_CAPABILITIES, actionCapabilitiesOf, isValidTargetId, providerSupportsAction, withActionCapabilities,
++} from './providerActions';
++
++const providersDir = join(__dirname, '..', '..', '..', 'providers');
++const KERNEL = join(providersDir, 'kernel', 'src', 'domains', 'social-families');
++const BASE: Record<string, string> = {
++  mastodon: 'mastodon-base.ts', gotosocial: 'mastodon-base.ts', akkoma: 'mastodon-base.ts', friendica: 'mastodon-base.ts', misskey: 'misskey-base.ts', sharkey: 'misskey-base.ts',
++};
++const sourceOf = (id: string) =>
++  readFileSync(join(providersDir, id, 'src', 'v1', 'social.adapter.ts'), 'utf8') + (BASE[id] ? '\n' + readFileSync(join(KERNEL, BASE[id]), 'utf8') : '');
++const defines = (src: string, name: string) => new RegExp(`^\\s+(?:async\\s+)?${name}\\s*\\(`, 'm').test(src);
++const ENABLED = [...enabledNativeProviderIds()];
++
++describe('provider action capabilities', () => {
++  it('one row per enabled native provider, frozen', () => {
++    expect(Object.keys(PROVIDER_ACTION_CAPABILITIES).sort()).toEqual([...ENABLED].sort());
++    expect(Object.isFrozen(PROVIDER_ACTION_CAPABILITIES)).toBe(true);
++  });
++  it.each(ENABLED)('%s: a flag is true exactly where the adapter defines the method', (id) => {
++    const src = sourceOf(id);
++    expect(PROVIDER_ACTION_CAPABILITIES[id]).toEqual({
++      reply: defines(src, 'replyToComment'),
++      like: defines(src, 'likeComment'),
++      delete: defines(src, 'deletePost'),
++      thread: defines(src, 'comment'),
++      firstComment: defines(src, 'comment'),
++    });
++  });
++  it('unknown, blocked and MuAPI ids have no action; the view helper adds flags and keeps null', () => {
++    for (const id of ['x', 'youtube', 'muapi-x', '__proto__', undefined]) {
++      for (const a of NATIVE_ACTION_NAMES) expect(providerSupportsAction(id, a)).toBe(false);
++    }
++    expect(actionCapabilitiesOf('bluesky')).toEqual({ reply: true, like: true, delete: true, thread: true, firstComment: true });
++    expect(withActionCapabilities({ id: 'telegram' }).actions.like).toBe(false);
++    expect(withActionCapabilities(null)).toBeNull();
++  });
++});
++
++describe('remote target ids', () => {
++  const did = 'did:plc:z72i7hdynmk6r22z27h6tvur';
++  it('are validated per provider and per kind', () => {
++    expect(ACTION_TARGET_KIND).toEqual({ reply: 'comment', like: 'comment', delete: 'post' });
++    expect(isValidTargetId('bluesky', 'comment', `at://${did}/app.bsky.feed.post/3kabcdefghij2`)).toBe(true);
++    expect(isValidTargetId('bluesky', 'comment', '12345')).toBe(false);
++    expect(isValidTargetId('mastodon', 'comment', '109350883214752379')).toBe(true);
++    expect(isValidTargetId('mastodon', 'comment', '../1')).toBe(false);
++    expect(isValidTargetId('gotosocial', 'post', '01F8MH17FWEB39HZJ76B6VXSKF')).toBe(true);
++    expect(isValidTargetId('telegram', 'post', '12,13')).toBe(true);
++    expect(isValidTargetId('telegram', 'comment', '12,13')).toBe(false);
++    expect(isValidTargetId('hashnode', 'comment', '65f1c0a4b3e2d10012345678')).toBe(true);
++    expect(isValidTargetId('matrix', 'comment', '1')).toBe(false);
++    expect(isValidTargetId('pixelfed', 'comment', '1')).toBe(false);
++  });
++});
++
++describe('integration manager', () => {
++  it('adds the action flags to the catalog item and to every channel row', () => {
++    const src = readFileSync(join(__dirname, '..', 'integrations', 'integration.manager.ts'), 'utf8');
++    expect(src).toContain('smartvideo: withActionCapabilities(describeProviderCapability(p.identifier))');
++    expect(src).toContain('smartvideo: withActionCapabilities(describeMuapiChannel(p.providerIdentifier, p) ?? describeProviderCapability(p.providerIdentifier, p))');
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/providerActions.ts b/libraries/nestjs-libraries/src/smartvideo/providerActions.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/providerActions.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/providerActions.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,151 @@
++/**
++ * PORT-FIX-02 (patch 0070): what each ENABLED native provider can do beyond "publish", and which remote ids it accepts.
++ *
++ * Pure data and pure functions, NO imports and no environment access, so the very same file is carried verbatim into the Postmill backend
++ * (libraries/nestjs-libraries/src/smartvideo/providerActions.ts, created by patch 0070) and lives in the SmartVideo host
++ * (services/postmill/muapi/src/providerActions.ts). `muapi/test/nativePublishPatch.test.ts` fails if the two copies drift, and
++ * `muapi/test/providerActions.test.ts` reads the vendored upstream adapters and fails if a flag is true where the adapter has no such
++ * method (or false where it has one).
++ *
++ * A flag is TRUE only where the upstream adapter (`libraries/providers/<id>/src/v1/social.adapter.ts`, or the shared family base it
++ * extends) really implements the method:
++ *   reply         `replyToComment`   answer an inbound comment
++ *   like          `likeComment`      like / unlike an inbound comment
++ *   delete        `deletePost`       remove the REMOTE copy of a published post
++ *   thread        `comment`          publish the follow-up items of a thread (Postmill publishes item 1 with `post`, the rest with `comment`)
++ *   firstComment  `comment`          publish the first comment under a published post (the same method, one item)
++ * `thread` and `firstComment` are the same upstream method; the table keeps both so a later provider that separates them needs no new shape.
++ *
++ * This table does NOT open anything. Every outward call of these providers still sits behind the server-verified approval gate; an action
++ * becomes usable only when a later change wires it to a host-signed action approval AND the table says the provider has it.
++ */
++
++export type NativeActionName = 'reply' | 'like' | 'delete' | 'thread' | 'firstComment'
++export const NATIVE_ACTION_NAMES: readonly NativeActionName[] = Object.freeze(['reply', 'like', 'delete', 'thread', 'firstComment'] as const)
++
++export interface ProviderActionCapability {
++  readonly reply: boolean
++  readonly like: boolean
++  readonly delete: boolean
++  readonly thread: boolean
++  readonly firstComment: boolean
++}
++
++const A = (reply: boolean, like: boolean, del: boolean, thread: boolean, firstComment: boolean): ProviderActionCapability =>
++  Object.freeze({ reply, like, delete: del, thread, firstComment })
++
++const NONE = A(false, false, false, false, false)
++
++/** Mastodon API family base (`social-families/mastodon-base.ts`): replyToComment, likeComment, deletePost, comment. */
++const MASTODON_API = A(true, true, true, true, true)
++/** Misskey family base (`social-families/misskey-base.ts`): replyToComment, deletePost, comment; there is no like method. */
++const MISSKEY_API = A(true, false, true, true, true)
++
++/**
++ * One row per enabled native provider (the 16 `enabled` rows of providerClassification.ts; a spec requires the two key sets to be equal).
++ * Evidence: the adapter methods named in each comment, read from the vendored upstream v2.0.0 sources.
++ */
++export const PROVIDER_ACTION_CAPABILITIES: Readonly<Record<string, ProviderActionCapability>> = Object.freeze({
++  // bluesky/social.adapter.ts: deletePost, comment, replyToComment, likeComment.
++  bluesky: A(true, true, true, true, true),
++  // telegram/social.adapter.ts: deletePost, comment, replyToComment. No likeComment (Bot API has no like on a message).
++  telegram: A(true, false, true, true, true),
++  mastodon: MASTODON_API,
++  gotosocial: MASTODON_API,
++  akkoma: MASTODON_API,
++  friendica: MASTODON_API,
++  misskey: MISSKEY_API,
++  sharkey: MISSKEY_API,
++  // pixelfed/social.adapter.ts: deletePost, comment. No replyToComment, no likeComment.
++  pixelfed: A(false, false, true, true, true),
++  // wordpress/social.adapter.ts: replyToComment, deletePost (a post, or a comment when parentReleaseId is set). No comment() method.
++  wordpress: A(true, false, true, false, false),
++  // matrix/social.adapter.ts: post only.
++  matrix: NONE,
++  // discourse/social.adapter.ts: comment (a reply inside the topic created by post). No replyToComment, likeComment or deletePost.
++  discourse: A(false, false, false, true, true),
++  // devto/social.adapter.ts: post and fetchComments only (no write route for comments, likes or deletes).
++  devto: NONE,
++  // hashnode/social.adapter.ts: replyToComment (addReply mutation) and post. No deletePost, likeComment or comment().
++  hashnode: A(true, false, false, false, false),
++  // medium/social.adapter.ts: post only.
++  medium: NONE,
++  // line/social.adapter.ts: post (broadcast) only.
++  line: NONE,
++})
++
++const NO_ACTIONS = NONE
++
++/** The action flags of one provider id. Unknown ids (and prototype keys) have none. */
++export const actionCapabilitiesOf = (providerId: unknown): ProviderActionCapability =>
++  typeof providerId === 'string' && Object.prototype.hasOwnProperty.call(PROVIDER_ACTION_CAPABILITIES, providerId) ? PROVIDER_ACTION_CAPABILITIES[providerId] : NO_ACTIONS
++
++export const providerSupportsAction = (providerId: unknown, action: NativeActionName): boolean => actionCapabilitiesOf(providerId)[action] === true
++
++/**
++ * Add the `actions` flags to a capability view (describeProviderCapability / describeMuapiChannel output) without editing the table file.
++ * `null` stays `null`. A MuAPI planning row has no actions.
++ */
++export const withActionCapabilities = <T extends { id: string } | null | undefined>(view: T): T extends { id: string } ? T & { actions: ProviderActionCapability } : T =>
++  (view ? { ...view, actions: actionCapabilitiesOf(view.id) } : view) as never
++
++/** Ids of the providers that support an action, in table order. */
++export const providersSupporting = (action: NativeActionName): readonly string[] =>
++  Object.keys(PROVIDER_ACTION_CAPABILITIES).filter((id) => PROVIDER_ACTION_CAPABILITIES[id][action])
++
++// ---- remote target id validators -------------------------------------------------------------------------------------------------
++//
++// A remote id comes back from a provider (a comment listing, a stored release id) and ends up in a URL path, a GraphQL variable or a
++// request body. It is validated per provider and per kind of target BEFORE an approval is signed or verified, so the approval can only name
++// an id of the shape that provider really issues. Every pattern is fully anchored, has a length cap and allows no `/`, `?`, `#`, `%`,
++// whitespace or `..`, so an id cannot change the request path.
++//   comment  the id of an inbound comment (reply, like)
++//   post     the id of a PUBLISHED post on the network (remote delete); Telegram may hold several message ids joined by `,` (a media group)
++
++export type NativeTargetKind = 'comment' | 'post'
++
++const AT_URI = /^at:\/\/(did:(?:plc:[a-z2-7]{24}|web:[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?))\/app\.bsky\.feed\.post\/([A-Za-z0-9._~:-]{1,512})$/
++const isAtUri = (v: string): boolean => {
++  if (v.length > 700) return false
++  const m = AT_URI.exec(v)
++  return !!m && m[2] !== '.' && m[2] !== '..'
++}
++
++const POSITIVE_INT = (max: number) => new RegExp(`^[1-9][0-9]{0,${max - 1}}$`)
++const NUMERIC_30 = POSITIVE_INT(30) // Mastodon snowflake (about 18 digits today)
++const NUMERIC_20 = POSITIVE_INT(20) // Friendica, Pixelfed
++const NUMERIC_15 = POSITIVE_INT(15) // Telegram message id (the previous Telegram-only check allowed 15 digits)
++const NUMERIC_12 = POSITIVE_INT(12) // WordPress post / comment id, Discourse post id
++const ULID_26 = /^[0-9A-HJKMNP-TV-Z]{26}$/ // GoToSocial
++const FLAKE_ID = /^[0-9A-Za-z]{1,64}$/ // Akkoma (Pleroma FlakeId, base 62; older rows are integers)
++const MISSKEY_ID = /^[0-9A-Za-z]{8,32}$/ // aid / aidx / meid / objectid / ulid
++const OBJECT_ID_24 = /^[0-9a-f]{24}$/ // Hashnode (MongoDB ObjectId)
++const TELEGRAM_POST = /^[1-9][0-9]{0,14}(?:,[1-9][0-9]{0,14}){0,9}$/
++
++type Validator = (id: string) => boolean
++const re = (r: RegExp): Validator => (id) => r.test(id)
++
++const TARGET_VALIDATORS: Readonly<Record<string, Partial<Record<NativeTargetKind, Validator>>>> = Object.freeze({
++  bluesky: { comment: isAtUri, post: isAtUri },
++  telegram: { comment: re(NUMERIC_15), post: re(TELEGRAM_POST) },
++  mastodon: { comment: re(NUMERIC_30), post: re(NUMERIC_30) },
++  gotosocial: { comment: re(ULID_26), post: re(ULID_26) },
++  akkoma: { comment: re(FLAKE_ID), post: re(FLAKE_ID) },
++  friendica: { comment: re(NUMERIC_20), post: re(NUMERIC_20) },
++  misskey: { comment: re(MISSKEY_ID), post: re(MISSKEY_ID) },
++  sharkey: { comment: re(MISSKEY_ID), post: re(MISSKEY_ID) },
++  pixelfed: { post: re(NUMERIC_20) },
++  wordpress: { comment: re(NUMERIC_12), post: re(NUMERIC_12) },
++  hashnode: { comment: re(OBJECT_ID_24) },
++})
++
++/** Which kind of remote id each approvable action names. A thread names a LOCAL post (validated by the approval content builder). */
++export const ACTION_TARGET_KIND: Readonly<Record<'reply' | 'like' | 'delete', NativeTargetKind>> = Object.freeze({ reply: 'comment', like: 'comment', delete: 'post' })
++
++/** True only for a string of the shape this provider issues for this kind of target. Unknown providers and kinds are never valid. */
++export const isValidTargetId = (providerId: unknown, kind: NativeTargetKind, id: unknown): id is string => {
++  if (typeof providerId !== 'string' || typeof id !== 'string' || id.length === 0 || id.length > 700) return false
++  if (!Object.prototype.hasOwnProperty.call(TARGET_VALIDATORS, providerId)) return false
++  const v = TARGET_VALIDATORS[providerId][kind]
++  return v ? v(id) : false
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeActionApproval.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeActionApproval.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeActionApproval.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeActionApproval.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,104 @@
++// Patch 0070 (PORT-FIX-02): the server-side verifier of native ACTION approvals (reply, like, delete, thread). The host test
++// (services/postmill/host-core/test/nativeActionApprovals.test.ts) signs with the HOST signer; this spec signs with the same construction
++// (`nativeActionSigningMessage`) and covers the refusal matrix inside the Postmill tree.
++import { describe, it, expect } from 'vitest';
++import { generateKeyPairSync, sign } from 'node:crypto';
++import { NATIVE_ACTION_APPROVAL_ACTIONS, NATIVE_ACTION_KINDS, buildNativeActionContent, type NativeActionKind } from './nativeActionContent';
++import {
++  nativeActionApprovalId, nativeActionSigningMessage, verifyAndConsumeNativeActionApproval, verifyNativeActionApproval, type NativeActionExpectation,
++} from './nativeActionApproval';
++
++const DID = 'did:plc:z72i7hdynmk6r22z27h6tvur';
++const URI = (k: string) => `at://${DID}/app.bsky.feed.post/${k}`;
++const BASE = { provider: 'bluesky', organizationId: 'org_1', integrationId: 'int_1', postId: 'post_1', settings: '{}' };
++const RAW: Record<NativeActionKind, Record<string, unknown>> = {
++  reply: { ...BASE, targetId: URI('3kcommentaaaa'), text: 'Thanks!' },
++  like: { ...BASE, targetId: URI('3kcommentaaaa'), like: true },
++  delete: { ...BASE, targetId: URI('3kpublishedaa') },
++  thread: { ...BASE, items: [{ id: 'post_1', content: '<p>One</p>', media: [], settings: '{}' }, { id: 'post_2', content: '<p>Two</p>', media: [], settings: '{}' }] },
++};
++const { privateKey, publicKey } = generateKeyPairSync('ed25519');
++const NOW = Date.parse('2026-12-28T12:00:00Z');
++const USER = 'user_alice';
++
++function approve(kind: NativeActionKind, signingKind: NativeActionKind = kind, over: Record<string, unknown> = {}) {
++  const built = buildNativeActionContent(kind, RAW[kind], USER);
++  if (!built.ok) throw new Error(built.message);
++  const c = built.content;
++  const doc: Record<string, unknown> = {
++    action: NATIVE_ACTION_APPROVAL_ACTIONS[kind], provider: c.provider, integrationId: c.integrationId, organizationId: c.organizationId, postId: c.postId, targetId: c.targetId,
++    contentHash: built.contentHash, approvedBy: USER, approvedAt: new Date(NOW).toISOString(), expiresAt: new Date(NOW + 10 * 60_000).toISOString(),
++    ...(c.kind === 'thread' ? { itemCount: c.items.length } : {}), ...over,
++  };
++  const signature = sign(null, nativeActionSigningMessage(signingKind, doc), privateKey).toString('base64url');
++  return { doc: { ...doc, signature }, built };
++}
++const expectation = (kind: NativeActionKind, over: Partial<NativeActionExpectation> = {}): NativeActionExpectation => {
++  const built = buildNativeActionContent(kind, RAW[kind], USER);
++  if (!built.ok) throw new Error('x');
++  return {
++    signedInUser: USER, organizationId: 'org_1', provider: 'bluesky', integrationId: 'int_1', postId: 'post_1', targetId: built.content.targetId, contentHash: built.contentHash,
++    ...(kind === 'thread' ? { itemCount: 2 } : {}), nowMs: NOW + 1000, publicKey, ...over,
++  };
++};
++const code = (v: { ok: boolean; code?: string }) => (v.ok ? 'ok' : v.code);
++
++describe.each(NATIVE_ACTION_KINDS)('%s approval', (kind) => {
++  it('is approved for exactly this content, then refused on replay', async () => {
++    const { doc } = approve(kind);
++    expect(verifyNativeActionApproval(kind, doc, expectation(kind)).ok).toBe(true);
++    const used = new Set<string>();
++    const store = { setIfAbsent: async (k: string) => (used.has(k) ? false : (used.add(k), true)) };
++    expect((await verifyAndConsumeNativeActionApproval(kind, doc, expectation(kind), store)).ok).toBe(true);
++    expect(code(await verifyAndConsumeNativeActionApproval(kind, doc, expectation(kind), store))).toBe('approval_replayed');
++  });
++  it('refuses a wrong user, organization, provider, account, post, target and hash', () => {
++    const { doc } = approve(kind);
++    const refusal = (over: Partial<NativeActionExpectation>) => code(verifyNativeActionApproval(kind, doc, expectation(kind, over)));
++    expect(refusal({ signedInUser: 'user_bob' })).toBe('approval_wrong_user');
++    expect(refusal({ organizationId: 'org_2' })).toBe('approval_wrong_organization');
++    expect(refusal({ provider: 'mastodon' })).toBe('approval_wrong_provider');
++    expect(refusal({ integrationId: 'int_2' })).toBe('approval_wrong_account');
++    expect(refusal({ postId: 'post_2' })).toBe('approval_wrong_post');
++    expect(refusal({ targetId: 'other' })).toBe('approval_wrong_target');
++    expect(refusal({ contentHash: 'a'.repeat(64) })).toBe('approval_content_mismatch');
++    expect(refusal({ publicKey: undefined })).toBe('approval_key_missing');
++  });
++  it('refuses an expired approval and an over-long window', () => {
++    expect(code(verifyNativeActionApproval(kind, approve(kind).doc, expectation(kind, { nowMs: NOW + 11 * 60_000 })))).toBe('approval_expired');
++    const long = approve(kind, kind, { expiresAt: new Date(NOW + 3_600_000).toISOString() }).doc;
++    expect(code(verifyNativeActionApproval(kind, long, expectation(kind)))).toBe('approval_invalid_window');
++  });
++  it('refuses every other action, and a signature made in another action domain', () => {
++    const { doc } = approve(kind);
++    for (const other of NATIVE_ACTION_KINDS.filter((k) => k !== kind)) {
++      expect(verifyNativeActionApproval(other, doc, expectation(other)).ok, `${kind} as ${other}`).toBe(false);
++      expect(nativeActionApprovalId(other, doc)).not.toBe(nativeActionApprovalId(kind, doc));
++    }
++    const other = NATIVE_ACTION_KINDS.find((k) => k !== kind) as NativeActionKind;
++    const wrongDomain = approve(kind, other).doc;
++    expect(code(verifyNativeActionApproval(kind, wrongDomain, expectation(kind)))).toBe('approval_signature_invalid');
++  });
++  it('refuses a publish-domain signature and extra or missing fields', () => {
++    const { doc } = approve(kind);
++    const { signature: _s, ...rest } = doc;
++    const asPublish = sign(null, Buffer.from(`postmill-approval/v1\npublish\n${JSON.stringify(rest)}`), privateKey).toString('base64url');
++    expect(code(verifyNativeActionApproval(kind, { ...rest, signature: asPublish }, expectation(kind)))).toBe('approval_signature_invalid');
++    expect(code(verifyNativeActionApproval(kind, { ...doc, extra: 1 }, expectation(kind)))).toBe('approval_malformed');
++    expect(code(verifyNativeActionApproval(kind, { ...doc, targetId: undefined }, expectation(kind)))).toBe('approval_malformed');
++  });
++});
++
++describe('thread items', () => {
++  it('refuses a partial or extra set of children', () => {
++    const { doc } = approve('thread');
++    expect(code(verifyNativeActionApproval('thread', doc, expectation('thread', { itemCount: 1 })))).toBe('approval_wrong_items');
++    expect(code(verifyNativeActionApproval('thread', doc, expectation('thread', { itemCount: 3 })))).toBe('approval_wrong_items');
++    expect(code(verifyNativeActionApproval('thread', { ...(doc as object), itemCount: 3 }, expectation('thread', { itemCount: 3 })))).toBe('approval_signature_invalid');
++  });
++  it('the hash covers the order and the content of every child', () => {
++    const swap = buildNativeActionContent('thread', { ...RAW.thread, items: [...(RAW.thread.items as object[])].reverse().map((i, n) => ({ ...i, id: `post_${n + 1}` })) }, USER);
++    const base = buildNativeActionContent('thread', RAW.thread, USER);
++    expect(swap.ok && base.ok && swap.contentHash !== base.contentHash).toBe(true);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeActionApproval.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeActionApproval.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeActionApproval.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeActionApproval.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,185 @@
++/**
++ * PORT-FIX-02 (patch 0070): server-side check of a host-signed native ACTION approval (reply, like, delete, thread). Node only
++ * (node:crypto). Carried VERBATIM into the Postmill backend by patch 0070
++ * (libraries/nestjs-libraries/src/smartvideo/publish/nativeActionApproval.ts) next to nativeApproval.ts and nativeActionContent.ts.
++ * `test/nativePublishPatch.test.ts` fails if the copy drifts, and test/nativeActionApproval.test.ts signs with the HOST signer
++ * (host-core/src/signing.ts) and verifies with this file, so the two can never silently diverge.
++ *
++ * Same trust model as nativeApproval.ts (Ed25519, per host app keys from SMARTVIDEO_APPROVAL_PUBLIC_KEYS, a 15 minute maximum window,
++ * single use through the caller's atomic store), with these differences:
++ *   - SIGNING DOMAIN PER ACTION. The signed bytes are `postmill-approval/v1\nnative-action:<kind>\n<document without signature>`, whereas a
++ *     publish approval signs `postmill-approval/v1\npublish\n...`. A signature made for one kind of action can never verify for another,
++ *     even if every other field were equal, and the single-use id (a hash of the signed bytes) is different for every kind.
++ *   - The document `action` names the action (`reply_native`, `like_native`, `delete_native`, `thread_native`), and the caller states which
++ *     action it is performing; a mismatch is `approval_wrong_action` before anything else is looked at.
++ *   - It is bound to the remote TARGET id as well as to user, organization, provider, account and post.
++ *   - A thread approval carries `itemCount`; the server's own count must equal it (and the content hash covers every item in order).
++ *
++ * Order (first failure wins, every failure has a stable `code`):
++ *   shape -> action -> human approver -> the approver IS the signed-in person -> window -> organization -> provider (and that it has the action)
++ *   -> account -> post -> target -> thread item count -> content hash -> key present -> signature.
++ * Single use is NOT decided by the pure verifier (it needs shared state): `verifyAndConsumeNativeActionApproval` does both, in that order.
++ */
++import { createHash, verify, type KeyObject } from 'node:crypto'
++import { stableStringify } from '../hash'
++import { providerSupportsAction } from '../providerActions'
++import { isCanonicalEd25519Signature } from './nativeApproval'
++import { NATIVE_ACTION_APPROVAL_ACTIONS, NATIVE_ACTION_MAX_TTL_MS, isNativeActionKind, nativeActionSigningKind, type NativeActionKind } from './nativeActionContent'
++import { isHumanApprover, isNativePublishProvider } from './nativeContent'
++
++const DOMAIN = 'postmill-approval/v1'
++const CLOCK_SKEW_MS = 60_000
++
++export { nativeActionSigningKind }
++
++/** The exact bytes the host signed (same construction as host-core/src/signing.ts with kind `native-action:<kind>`). */
++export function nativeActionSigningMessage(kind: NativeActionKind, doc: Record<string, unknown>): Buffer {
++  const { signature: _omit, ...rest } = doc
++  return Buffer.from(`${DOMAIN}\n${nativeActionSigningKind(kind)}\n${stableStringify(rest)}`, 'utf8')
++}
++
++/** Stable identity of one approval (the single-use key): SHA-256 of the signed bytes, so a re-encoded signature cannot be redeemed twice. */
++export function nativeActionApprovalId(kind: NativeActionKind, doc: Record<string, unknown>): string {
++  return createHash('sha256').update(nativeActionSigningMessage(kind, doc)).digest('hex')
++}
++
++export function verifyNativeActionSignature(kind: NativeActionKind, doc: Record<string, unknown>, signature: unknown, publicKey: KeyObject | readonly KeyObject[]): boolean {
++  if (!isCanonicalEd25519Signature(signature)) return false
++  const message = nativeActionSigningMessage(kind, doc)
++  const bytes = Buffer.from(signature, 'base64url')
++  for (const key of Array.isArray(publicKey) ? publicKey : [publicKey as KeyObject]) {
++    try {
++      if (key.asymmetricKeyType === 'ed25519' && verify(null, message, key, bytes)) return true
++    } catch {
++      // try the next key of the rotation list
++    }
++  }
++  return false
++}
++
++export type NativeActionRefusalCode =
++  | 'approval_missing'
++  | 'approval_malformed'
++  | 'approval_wrong_action'
++  | 'approval_not_human'
++  | 'approval_wrong_user'
++  | 'approval_invalid_window'
++  | 'approval_expired'
++  | 'approval_wrong_organization'
++  | 'approval_wrong_provider'
++  | 'approval_action_unsupported'
++  | 'approval_wrong_account'
++  | 'approval_wrong_post'
++  | 'approval_wrong_target'
++  | 'approval_wrong_items'
++  | 'approval_content_mismatch'
++  | 'approval_signature_invalid'
++  | 'approval_key_missing'
++  | 'approval_replayed'
++
++export type NativeActionVerdict =
++  | { ok: true; approvalId: string; expiresAtMs: number }
++  | { ok: false; code: NativeActionRefusalCode; message: string }
++
++export interface NativeActionExpectation {
++  /** From the server session: the Clerk user id derived from the signed-in Postmill user. */
++  signedInUser: string
++  organizationId: string
++  provider: string
++  integrationId: string
++  /** The local post the server found for this request. */
++  postId: string
++  /** The remote id the server is about to act on (comment id, remote post id) or, for a thread, the head post id. */
++  targetId: string
++  /** Recomputed on the server from its own data (never read from the request): see buildNativeActionContent. */
++  contentHash: string
++  /** Thread only: the number of items the server will publish. */
++  itemCount?: number
++  nowMs: number
++  /** The verification key(s) of the host app this user signed in through, or undefined when none is configured. */
++  publicKey: KeyObject | readonly KeyObject[] | undefined
++}
++
++const FIELDS = ['action', 'provider', 'integrationId', 'organizationId', 'postId', 'targetId', 'contentHash', 'approvedBy', 'approvedAt', 'expiresAt', 'signature']
++const REFUSAL_TEXT: Record<NativeActionRefusalCode, string> = {
++  approval_missing: 'This action needs an explicit approval. None was given.',
++  approval_malformed: 'The approval is not a valid approval document.',
++  approval_wrong_action: 'The approval is for a different kind of action.',
++  approval_not_human: 'The approval must name the person who approved it.',
++  approval_wrong_user: 'The approval was granted to a different person than the one signed in.',
++  approval_invalid_window: 'The approval dates are not valid or the window is longer than allowed.',
++  approval_expired: 'The approval has expired. Confirm the action again.',
++  approval_wrong_organization: 'The approval is for a different organization.',
++  approval_wrong_provider: 'The approval is for a different channel type.',
++  approval_action_unsupported: 'This channel type does not support this action.',
++  approval_wrong_account: 'The approval is for a different connected account.',
++  approval_wrong_post: 'The approval is for a different post.',
++  approval_wrong_target: 'The approval is for a different comment or published post.',
++  approval_wrong_items: 'The thread does not have the number of items that was approved.',
++  approval_content_mismatch: 'What would be sent changed after it was approved. Review it and confirm again.',
++  approval_signature_invalid: 'The approval signature is not valid.',
++  approval_key_missing: 'This deployment has no approval verification key for this sign-in.',
++  approval_replayed: 'This approval was already used. Confirm the action again.',
++}
++const refuse = (code: NativeActionRefusalCode): NativeActionVerdict => ({ ok: false, code, message: REFUSAL_TEXT[code] })
++const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
++
++/** Validate an action approval against what the server itself computed. Pure and synchronous. `kind` is the action the SERVER is about to perform. */
++export function verifyNativeActionApproval(kind: NativeActionKind, approval: unknown, expected: NativeActionExpectation): NativeActionVerdict {
++  if (!isNativeActionKind(kind)) return refuse('approval_wrong_action')
++  if (approval === undefined || approval === null) return refuse('approval_missing')
++  if (!isObj(approval)) return refuse('approval_malformed')
++  const a = approval
++  for (const k of FIELDS) {
++    if (typeof a[k] !== 'string' || !(a[k] as string)) return refuse('approval_malformed')
++  }
++  // Nothing but the fields the host signs: an extra field would be covered by the signature but ignored by every other check.
++  const allowed = kind === 'thread' ? [...FIELDS, 'itemCount'] : FIELDS
++  for (const k of Object.keys(a)) {
++    if (!allowed.includes(k)) return refuse('approval_malformed')
++  }
++  if (kind === 'thread' && (typeof a.itemCount !== 'number' || !Number.isInteger(a.itemCount) || a.itemCount < 1)) return refuse('approval_malformed')
++  if (a.action !== NATIVE_ACTION_APPROVAL_ACTIONS[kind]) return refuse('approval_wrong_action')
++  if (!isHumanApprover(a.approvedBy)) return refuse('approval_not_human')
++  if (a.approvedBy !== expected.signedInUser) return refuse('approval_wrong_user')
++  const approvedAt = Date.parse(a.approvedAt as string)
++  const expiresAt = Date.parse(a.expiresAt as string)
++  if (!Number.isFinite(approvedAt) || !Number.isFinite(expiresAt) || approvedAt > expected.nowMs + CLOCK_SKEW_MS || expiresAt <= approvedAt || expiresAt - approvedAt > NATIVE_ACTION_MAX_TTL_MS) {
++    return refuse('approval_invalid_window')
++  }
++  if (expiresAt <= expected.nowMs) return refuse('approval_expired')
++  if (a.organizationId !== expected.organizationId) return refuse('approval_wrong_organization')
++  if (!isNativePublishProvider(a.provider) || a.provider !== expected.provider) return refuse('approval_wrong_provider')
++  if (!providerSupportsAction(a.provider, kind)) return refuse('approval_action_unsupported')
++  if (a.integrationId !== expected.integrationId) return refuse('approval_wrong_account')
++  if (a.postId !== expected.postId) return refuse('approval_wrong_post')
++  if (a.targetId !== expected.targetId) return refuse('approval_wrong_target')
++  if (kind === 'thread' && (typeof expected.itemCount !== 'number' || a.itemCount !== expected.itemCount)) return refuse('approval_wrong_items')
++  if (a.contentHash !== expected.contentHash) return refuse('approval_content_mismatch')
++  if (!expected.publicKey || (Array.isArray(expected.publicKey) && expected.publicKey.length === 0)) return refuse('approval_key_missing')
++  if (!verifyNativeActionSignature(kind, a, a.signature, expected.publicKey)) return refuse('approval_signature_invalid')
++  return { ok: true, approvalId: nativeActionApprovalId(kind, a), expiresAtMs: expiresAt }
++}
++
++/** What the replay check needs from the shared store: Redis `SET key value EX ttl NX` (the same contract as NativePublishStore.setIfAbsent). */
++export interface NativeActionUseStore {
++  setIfAbsent(key: string, value: string, ttlSeconds: number): Promise<boolean>
++}
++export const NATIVE_ACTION_APPROVAL_KEY = (approvalId: string): string => `smartvideo:native-action-approval:${approvalId}`
++
++/**
++ * Verify, then consume the approval atomically (SET NX): the second use of the same approval is `approval_replayed`. A store error
++ * propagates (the caller answers "paused, nothing was sent"), it is never treated as "not used". The key outlives the approval by an hour.
++ */
++export async function verifyAndConsumeNativeActionApproval(
++  kind: NativeActionKind,
++  approval: unknown,
++  expected: NativeActionExpectation,
++  store: NativeActionUseStore,
++): Promise<NativeActionVerdict> {
++  const verdict = verifyNativeActionApproval(kind, approval, expected)
++  if (!verdict.ok) return verdict
++  const ttl = Math.max(3600, Math.ceil((verdict.expiresAtMs - expected.nowMs) / 1000) + 3600)
++  if (!(await store.setIfAbsent(NATIVE_ACTION_APPROVAL_KEY(verdict.approvalId), String(expected.nowMs), ttl))) return refuse('approval_replayed')
++  return verdict
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeActionContent.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeActionContent.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeActionContent.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeActionContent.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,335 @@
++/**
++ * PORT-FIX-02 (patch 0070): the content an ACTION approval covers, for the four actions that are not "publish": `reply`, `like`, `delete`
++ * and `thread`. Pure and dependency-free except for the shared helpers; carried VERBATIM into the Postmill backend by patch 0070
++ * (libraries/nestjs-libraries/src/smartvideo/publish/nativeActionContent.ts) next to nativeContent.ts, so the host that shows the person the
++ * action, the host endpoint that signs it and the Postmill server that performs it all compute the SAME content hash.
++ * `test/nativePublishPatch.test.ts` fails if the copy drifts from this file.
++ *
++ * Every action is bound to: the approving person (tenantId), the organization, the provider, the connected account (integrationId), the
++ * local post, the REMOTE target id (comment id for reply / like, remote post id for delete, the head post for a thread) and the exact
++ * content (reply text, like or unlike, every item of a thread in order). Any of them changing changes the hash.
++ *
++ * Nothing here can publish, schedule or call a provider; a schedule / calendar / automation field refuses, as for publish.
++ */
++import { hashOf } from '../hash'
++import { ACTION_TARGET_KIND, isValidTargetId, providerSupportsAction } from '../providerActions'
++import { PROVIDER_CLASSIFICATION } from '../providerClassification'
++import { MAX_NATIVE_MEDIA_BY_PROVIDER, MAX_NATIVE_TEXT, NATIVE_APPROVAL_DEFAULT_TTL_MS, NATIVE_APPROVAL_MAX_TTL_MS, canonicalSettings, findNativeScheduleMarkers, isHumanApprover, isNativePublishProvider, NATIVE_PUBLISH_PROVIDERS, plainTextOf } from './nativeContent'
++
++/** The four approvable actions besides publish. */
++export const NATIVE_ACTION_KINDS = ['reply', 'like', 'delete', 'thread'] as const
++export type NativeActionKind = (typeof NATIVE_ACTION_KINDS)[number]
++export const isNativeActionKind = (v: unknown): v is NativeActionKind => typeof v === 'string' && (NATIVE_ACTION_KINDS as readonly string[]).includes(v)
++
++/**
++ * `action` of each approval document. None of them equals `publish_now` (MuAPI) or `publish_now_native` (native publish), so no approval
++ * of one kind can be read as another, and the signing domain differs as well (see the action approval verifier).
++ */
++export const NATIVE_ACTION_APPROVAL_ACTIONS: Readonly<Record<NativeActionKind, string>> = Object.freeze({
++  reply: 'reply_native',
++  like: 'like_native',
++  delete: 'delete_native',
++  thread: 'thread_native',
++})
++/**
++ * The signing "kind" (domain label) of an action approval: a publish approval signs under `publish`, each action under its own label, so a
++ * signature made for one can never verify for another. Defined here (no Node imports) so the host signer can name it without importing the
++ * Node-only verifier.
++ */
++export const nativeActionSigningKind = (kind: NativeActionKind): `native-action:${NativeActionKind}` => `native-action:${kind}`
++
++export const NATIVE_ACTION_DEFAULT_TTL_MS = NATIVE_APPROVAL_DEFAULT_TTL_MS
++export const NATIVE_ACTION_MAX_TTL_MS = NATIVE_APPROVAL_MAX_TTL_MS
++
++/** Items of one thread (head post included). A thread of one item is a plain publish. */
++export const MIN_THREAD_ITEMS = 2
++export const MAX_THREAD_ITEMS = 25
++export const MAX_THREAD_TOTAL_CHARS = 100_000
++export const MAX_REPLY_TEXT = 20_000
++
++const ID = /^[A-Za-z0-9_.:-]{1,120}$/
++// Text sent to a network: no NUL or other control characters except tab, line feed and carriage return.
++const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/
++
++export interface NativeThreadItemMedia {
++  path: string
++  alt: string
++}
++
++export interface NativeThreadItem {
++  /** The Postmill post row id of this item. */
++  id: string
++  /** The item's body exactly as Postmill stores it. */
++  content: string
++  media: NativeThreadItemMedia[]
++  /** The item's settings as canonical JSON text. */
++  settings: string
++}
++
++interface ContentBase {
++  v: 1
++  /** The approving person's host id (Clerk user id). Always the authenticated user, never taken from a client. */
++  tenantId: string
++  organizationId: string
++  provider: string
++  /** The connected account (Postmill Integration.id). */
++  integrationId: string
++  /** The local Postmill post this action belongs to (for a thread: the head post). */
++  postId: string
++}
++export interface NativeReplyContent extends ContentBase {
++  kind: 'reply'
++  /** The inbound comment being answered (remote id, validated per provider). */
++  targetId: string
++  /** The exact reply text. */
++  text: string
++  settings: string
++}
++export interface NativeLikeContent extends ContentBase {
++  kind: 'like'
++  targetId: string
++  /** true = like, false = remove the like. */
++  like: boolean
++  settings: string
++}
++export interface NativeDeleteContent extends ContentBase {
++  kind: 'delete'
++  /** The published post on the network (remote id, validated per provider). */
++  targetId: string
++  settings: string
++}
++export interface NativeThreadContent extends ContentBase {
++  kind: 'thread'
++  /** Equal to `postId`: the head post of the thread. */
++  targetId: string
++  /** Every item in publishing order, head first. The hash covers all of them, in this order. */
++  items: NativeThreadItem[]
++}
++export type NativeActionContent = NativeReplyContent | NativeLikeContent | NativeDeleteContent | NativeThreadContent
++
++export interface NativeActionApproval {
++  action: string
++  provider: string
++  integrationId: string
++  organizationId: string
++  postId: string
++  targetId: string
++  contentHash: string
++  approvedBy: string
++  approvedAt: string
++  expiresAt: string
++  /** Thread only: how many items the approval covers (the server's own count must equal it). */
++  itemCount?: number
++  signature?: string
++}
++
++export interface NativeActionDisplay {
++  accountName?: string
++  accountHandle?: string
++}
++
++export interface NativeActionSummary {
++  kind: NativeActionKind
++  provider: string
++  providerLabel: string
++  integrationId: string
++  accountName?: string
++  accountHandle?: string
++  postId: string
++  targetId: string
++  /** Reply text, or the plain text of every thread item joined for the dialog. */
++  text: string
++  like?: boolean
++  itemCount?: number
++  items?: Array<{ id: string; text: string; media: NativeThreadItemMedia[] }>
++  contentHash: string
++}
++
++export type BuildNativeActionResult =
++  | { ok: true; content: NativeActionContent; contentHash: string; summary: NativeActionSummary }
++  | { ok: false; code: 'scheduled_publish_refused' | 'content_invalid' | 'action_unsupported'; message: string; issues: string[] }
++
++const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
++
++const httpsUrl = (v: unknown): v is string => {
++  if (typeof v !== 'string' || v.length === 0 || v.length > 2000) return false
++  try {
++    const u = new URL(v)
++    return u.protocol === 'https:' && !u.username && !u.password
++  } catch {
++    return false
++  }
++}
++const codePoints = (s: string): number => Array.from(s).length
++
++/** The hash both sides compute. */
++export const computeNativeActionContentHash = (content: NativeActionContent): string => hashOf(content)
++
++const LABEL = (provider: string): string => NATIVE_PUBLISH_PROVIDERS[provider] ?? provider
++const textLimitOf = (provider: string): number => {
++  const entry = PROVIDER_CLASSIFICATION.find((e) => e.id === provider)
++  return Math.min(MAX_REPLY_TEXT, entry?.maxLength ?? MAX_REPLY_TEXT)
++}
++
++/**
++ * Whitelist-build the content of one action from a raw object. `tenantId` is ALWAYS the authenticated person (the argument), whatever the
++ * raw object says. The provider must be an enabled native provider that HAS this action in providerActions.ts (an unsupported action is
++ * `action_unsupported`, never a signed approval), and every id must have the shape that provider issues.
++ */
++export function buildNativeActionContent(kind: NativeActionKind, raw: unknown, tenantId: string, display: NativeActionDisplay = {}): BuildNativeActionResult {
++  const fail = (issues: string[], code: 'scheduled_publish_refused' | 'content_invalid' | 'action_unsupported' = 'content_invalid'): BuildNativeActionResult => ({
++    ok: false,
++    code,
++    message:
++      code === 'scheduled_publish_refused'
++        ? 'Scheduled, calendar or automatic actions are not allowed. Remove the schedule fields and confirm the action now.'
++        : code === 'action_unsupported'
++          ? issues[0]
++          : `The ${kind} is not valid: ${issues[0]}`,
++    issues,
++  })
++  if (!isNativeActionKind(kind)) return fail(['Unknown action.'])
++  if (!isObj(raw)) return fail(['The request must be an object.'])
++
++  const rawSettings = canonicalSettings(raw.settings)
++  const markers = [
++    ...findNativeScheduleMarkers(raw),
++    ...(rawSettings ? findNativeScheduleMarkers(JSON.parse(rawSettings), '$.settings') : []),
++    ...(kind === 'thread' && Array.isArray(raw.items)
++      ? raw.items.flatMap((it, i) => (isObj(it) ? [...findNativeScheduleMarkers(it, `$.items[${i}]`), ...(canonicalSettings(it.settings) ? findNativeScheduleMarkers(JSON.parse(canonicalSettings(it.settings) as string), `$.items[${i}].settings`) : [])] : []))
++      : []),
++  ]
++  if (markers.length) return fail(markers, 'scheduled_publish_refused')
++
++  const issues: string[] = []
++  if (!isHumanApprover(tenantId)) issues.push('The approving person is not a signed-in user.')
++
++  const provider = raw.provider
++  if (!isNativePublishProvider(provider)) {
++    return fail(['provider must be an enabled native provider.', ...issues])
++  }
++  if (!providerSupportsAction(provider, kind)) {
++    return fail([`${LABEL(provider)} does not support ${kind === 'thread' ? 'threads' : kind === 'reply' ? 'replies' : kind === 'like' ? 'likes' : 'remote delete'} here.`], 'action_unsupported')
++  }
++  const id = (k: string): string => {
++    const v = raw[k]
++    if (typeof v !== 'string' || !ID.test(v)) {
++      issues.push(`${k} must be 1-120 characters of letters, digits and _ . : -`)
++      return ''
++    }
++    return v
++  }
++  const organizationId = id('organizationId')
++  const integrationId = id('integrationId')
++  const postId = id('postId')
++  const settings = rawSettings
++  if (settings === null) issues.push('settings must be a JSON object of at most 4000 characters.')
++
++  const base = { v: 1 as const, tenantId, organizationId, provider, integrationId, postId }
++  let content: NativeActionContent | null = null
++  let summaryText = ''
++  let summaryExtra: Partial<NativeActionSummary> = {}
++
++  if (kind === 'thread') {
++    // A thread has no remote target yet: its target is the head post, and the items are what is hashed.
++    if (typeof raw.targetId === 'string' && raw.targetId !== postId) issues.push('targetId of a thread must be the head post id.')
++    if (!Array.isArray(raw.items)) issues.push('items must be a list.')
++    else if (raw.items.length < MIN_THREAD_ITEMS || raw.items.length > MAX_THREAD_ITEMS) {
++      issues.push(`A thread has ${MIN_THREAD_ITEMS} to ${MAX_THREAD_ITEMS} items (got ${raw.items.length}).`)
++    } else {
++      const items: NativeThreadItem[] = []
++      const seen = new Set<string>()
++      let total = 0
++      const mediaLimit = MAX_NATIVE_MEDIA_BY_PROVIDER[provider] ?? 0
++      for (const [i, it] of raw.items.entries()) {
++        if (!isObj(it)) {
++          issues.push(`items[${i}] must be an object.`)
++          continue
++        }
++        const itemId = it.id
++        if (typeof itemId !== 'string' || !ID.test(itemId)) issues.push(`items[${i}].id must be 1-120 characters of letters, digits and _ . : -`)
++        else if (seen.has(itemId)) issues.push(`items[${i}].id repeats an earlier item.`)
++        else seen.add(itemId)
++        const body = typeof it.content === 'string' ? it.content : (issues.push(`items[${i}].content must be text.`), '')
++        if (body.length > MAX_NATIVE_TEXT) issues.push(`items[${i}].content is longer than ${MAX_NATIVE_TEXT} characters.`)
++        total += body.length
++        const media: NativeThreadItemMedia[] = []
++        if (it.media !== undefined && it.media !== null) {
++          if (!Array.isArray(it.media)) issues.push(`items[${i}].media must be a list.`)
++          else if (it.media.length > mediaLimit) issues.push(`items[${i}].media has more than ${mediaLimit} items.`)
++          else {
++            for (const [j, m] of it.media.entries()) {
++              const path = isObj(m) ? m.path : undefined
++              const alt = isObj(m) && m.alt !== undefined && m.alt !== null ? m.alt : ''
++              if (!httpsUrl(path)) issues.push(`items[${i}].media[${j}].path must be a public https link.`)
++              else if (typeof alt !== 'string' || alt.length > 2000) issues.push(`items[${i}].media[${j}].alt must be text of at most 2000 characters.`)
++              else media.push({ path, alt })
++            }
++          }
++        }
++        const itemSettings = canonicalSettings(it.settings)
++        if (itemSettings === null) issues.push(`items[${i}].settings must be a JSON object of at most 4000 characters.`)
++        if (!body.trim() && media.length === 0) issues.push(`items[${i}] has no text and no media.`)
++        items.push({ id: typeof itemId === 'string' ? itemId : '', content: body, media, settings: itemSettings ?? '' })
++      }
++      if (total > MAX_THREAD_TOTAL_CHARS) issues.push(`The thread is longer than ${MAX_THREAD_TOTAL_CHARS} characters in total.`)
++      if (!issues.length && items[0]?.id !== postId) issues.push('items[0].id must be the head post id (postId).')
++      if (!issues.length) {
++        content = { ...base, kind: 'thread', targetId: postId, items }
++        summaryText = items.map((i) => plainTextOf(i.content)).join('\n\n')
++        summaryExtra = { itemCount: items.length, items: items.map((i) => ({ id: i.id, text: plainTextOf(i.content), media: i.media })) }
++      }
++    }
++  } else {
++    const targetKind = ACTION_TARGET_KIND[kind]
++    const targetId = raw.targetId
++    if (!isValidTargetId(provider, targetKind, targetId)) {
++      issues.push(`targetId is not a valid ${LABEL(provider)} ${targetKind === 'comment' ? 'comment' : 'post'} id.`)
++    }
++    if (kind === 'reply') {
++      const text = typeof raw.text === 'string' ? raw.text : (issues.push('text must be text.'), '')
++      if (!text.trim()) issues.push('The reply is empty.')
++      if (CONTROL.test(text)) issues.push('The reply contains control characters.')
++      const limit = textLimitOf(provider)
++      if (codePoints(text) > limit) issues.push(`The reply is longer than ${limit} characters.`)
++      if (!issues.length) {
++        content = { ...base, kind: 'reply', targetId: targetId as string, text, settings: settings as string }
++        summaryText = text
++      }
++    } else if (kind === 'like') {
++      if (typeof raw.like !== 'boolean') issues.push('like must be true (like) or false (remove the like).')
++      if (!issues.length) {
++        content = { ...base, kind: 'like', targetId: targetId as string, like: raw.like as boolean, settings: settings as string }
++        summaryExtra = { like: raw.like as boolean }
++      }
++    } else if (!issues.length) {
++      content = { ...base, kind: 'delete', targetId: targetId as string, settings: settings as string }
++    }
++  }
++
++  if (issues.length || !content) return fail(issues.length ? issues : ['The request is not valid.'])
++  let contentHash: string
++  try {
++    contentHash = computeNativeActionContentHash(content)
++  } catch (e) {
++    return fail([`The request cannot be hashed: ${e instanceof Error ? e.message : 'invalid value'}.`])
++  }
++  return {
++    ok: true,
++    content,
++    contentHash,
++    summary: {
++      kind,
++      provider,
++      providerLabel: LABEL(provider),
++      integrationId,
++      accountName: typeof display.accountName === 'string' ? display.accountName.slice(0, 200) : undefined,
++      accountHandle: typeof display.accountHandle === 'string' ? display.accountHandle.slice(0, 200) : undefined,
++      postId,
++      targetId: content.targetId,
++      text: summaryText,
++      ...summaryExtra,
++      contentHash,
++    },
++  }
++}

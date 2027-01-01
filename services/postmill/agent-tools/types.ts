@@ -6,8 +6,12 @@
  */
 import type { z } from 'zod';
 
-/** What a tool can do to the world. The class is fixed in the tool's own definition and can never be raised by arguments. */
-export const SIDE_EFFECT_CLASSES = ['read', 'write', 'paid', 'publish'] as const;
+/**
+ * What a tool can do to the world. The class is fixed in the tool's own definition and can never be raised by arguments.
+ * There is deliberately NO publishing class: nothing in this bundle posts, schedules or autoposts anything (the Postmill hook
+ * rejects such a class too). Publishing stays in the explicit-approval flow (Bluesky native Publish Now, MuAPI via the host UI).
+ */
+export const SIDE_EFFECT_CLASSES = ['read', 'write', 'paid'] as const;
 export type SideEffectClass = (typeof SIDE_EFFECT_CLASSES)[number];
 
 /**
@@ -28,29 +32,13 @@ export interface SpendAuthorization {
   acceptUnpriced?: boolean;
 }
 
-/**
- * Proof that a person pressed "Publish Now" for ONE specific post. Structural copy of `PublishApproval` in
- * services/postmill/muapi/src/publish/types.ts. `contentHash` covers the exact media, copy and destinations; `signature` is the
- * host's signature, which agent tools need (MuAPI's publish service verifies it again and refuses agent triggers without it).
- */
-export interface PublishApproval {
-  postId: string;
-  platforms: string[];
-  contentHash: string;
-  approvedBy: string;
-  approvedAt: string;
-  expiresAt: string;
-  action: 'publish_now';
-  signature?: string;
-}
-
 /** Where durable, single-use approval state lives. The host implements it; `createInMemoryApprovalStore` is for tests and dev. */
 export interface ApprovalStore {
   /**
    * Atomically mark this approval used. True only when the host issued exactly this document, it has not been used, and it has
    * not expired. Anything else is false; never throws for "unknown" or "used".
    */
-  consume(kind: 'spend' | 'publish', doc: SpendAuthorization | PublishApproval): Promise<boolean>;
+  consume(kind: 'spend', doc: SpendAuthorization): Promise<boolean>;
 }
 
 /** The acting user, read from trusted request context (not from tool arguments). */
@@ -73,7 +61,6 @@ export const CTX = {
   user: 'user',
   access: 'access',
   spendAuthorization: 'spendAuthorization',
-  publishApproval: 'publishApproval',
   /** Set to 'true' by the guard once third-party content reached the model in this run. */
   untrustedSeen: 'smartvideo.untrustedContentSeen',
 } as const;

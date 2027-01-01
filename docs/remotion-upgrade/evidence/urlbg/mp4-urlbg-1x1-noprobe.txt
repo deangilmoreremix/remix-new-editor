@@ -1,0 +1,7 @@
+exported webm ms 41052 bytes 615288 {"codec_name":"vp9","width":1080,"height":1080,"r_frame_rate":"30/1","nb_read_frames":"150"} comp 1080x1080 frames 150
+  15 mp4/preview 10.67% mad5.992 | still/preview 1.23% | mp4/still 10.34% || scaleVsOne null || off {"1":18.38,"-1":23.07} blurred: mp4/preview 4.13% still/preview 0.51%
+  18 mp4/preview 12.62% mad6.454 | still/preview 1.27% | mp4/still 12.25% || scaleVsOne null || off {"1":10.09,"-1":15.75} blurred: mp4/preview 4.9% still/preview 0.62%
+  21 mp4/preview 4.84% mad4.152 | still/preview 1.43% | mp4/still 3.98% || scaleVsOne null || off {"1":2.23,"-1":2.05} blurred: mp4/preview 0.74% still/preview 0.63%
+  24 mp4/preview 4.57% mad4.049 | still/preview 1.38% | mp4/still 3.74% || scaleVsOne null || off {"1":1.19,"-1":0.78} blurred: mp4/preview 0.7% still/preview 0.62%
+  30 mp4/preview 3.54% mad3.615 | still/preview 1.26% | mp4/still 2.53% || scaleVsOne null || off {"1":0.05,"-1":0.33} blurred: mp4/preview 0.62% still/preview 0.6%
+  60 mp4/preview 2.72% mad2.543 | still/preview 0.82% | mp4/still 1.66% || scaleVsOne null || off {"1":0.02,"-1":0.02} blurred: mp4/preview 0.58% still/preview 0.6%

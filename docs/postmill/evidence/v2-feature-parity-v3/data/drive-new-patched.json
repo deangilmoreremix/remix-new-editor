@@ -1,0 +1,38 @@
+{
+ "tree": "patched",
+ "steps": {
+  "rowsVisible": 1,
+  "syncButtonCount": 1,
+  "syncRequests": [
+   {
+    "method": "POST",
+    "status": 201,
+    "body": "{\"requested\":false,\"reason\":\"background_jobs_disabled\"}"
+   }
+  ],
+  "toastText": [
+   "Background jobs are not available, so Matrix cannot be synced now",
+   "Sync now"
+  ],
+  "syncRequestsAfterSecondClick": [
+   {
+    "method": "POST",
+    "status": 201,
+    "body": "{\"requested\":false,\"reason\":\"background_jobs_disabled\"}"
+   },
+   {
+    "method": "POST",
+    "status": 201,
+    "body": "{\"requested\":false,\"reason\":\"background_jobs_disabled\"}"
+   }
+  ],
+  "dialogOpened": 0
+ },
+ "errs": {
+  "console": [
+   "e: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+   "w: Error: Failed to load Stripe.js\n    at HTMLScriptElement.ag (http://localhost:4400/_next/static/chunks/0a4i-01ocps94.js:2:22229)"
+  ],
+  "http": []
+ }
+}

@@ -22,6 +22,7 @@ import { probeExport } from './localAI/qa/probeExport'
 import { addLibraryAnimationsToVideo, hasLibraryAnimations } from './preview/libraryAnimations'
 import { ensureMasks } from './preview/cutout/maskStore'
 import { withTextShadowAlphaFix } from './templates/designs/webExportCompat/textShadowAlpha'
+import { withExportRenderScale } from './templates/designs/webExportCompat/exportRenderScale'
 import type {
   CanRenderMediaOnWebOptions,
   CanRenderMediaOnWebResult,
@@ -39,14 +40,21 @@ import { totalDurationInFrames } from './preview/presets'
 import { creditsForInput } from './provenanceWiring'
 import {
   PERSONALIZATION_COMPOSITION_ID,
+  TRANSPARENT_CONTAINERS,
+  TRANSPARENT_MP4_MESSAGE,
+  TRANSPARENT_VIDEO_CODECS,
   WEB_RENDER_EXTENSION,
+  transparentBlocker,
   WEB_RENDER_MIME_TYPE,
+  containerHoldsCodec,
   chooseWebExportProfile,
   preferredWebRenderProfile,
   webRenderUnsupportedMessage,
   type WebExportAudioSupport,
   type WebExportPlan,
   type WebRenderCodecSupport,
+  type WebRenderContainer,
+  type WebRenderVideoCodec,
 } from './finalOutput'
 import { withWorkerBlobCleanup } from './workerBlobCleanup'
 
@@ -54,7 +62,10 @@ const REMOTION_LICENSE_KEY: string =
   (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_REMOTION_LICENSE_KEY || 'free-license'
 
 /** Video codecs the export engine can ask the renderer for. */
-export type WebExportVideoCodec = 'h264' | 'vp9' | 'vp8'
+export type WebExportVideoCodec = WebRenderVideoCodec
+
+/** File containers the export can write. */
+export type WebExportContainer = WebRenderContainer
 
 /** Audio codecs the export engine can ask the renderer for. */
 export type WebExportAudioCodec = 'aac' | 'opus' | 'vorbis'
@@ -73,6 +84,8 @@ export interface WebExportOptions {
   inputProps: PreviewInputProps
   /** Force a video codec. Rejected when the browser cannot encode it. */
   videoCodec?: WebExportVideoCodec | null
+  /** Force the file container (MP4, WebM, MKV, MOV). Absent: the one the codec normally goes into. Rejected when the container cannot hold the codec. */
+  container?: WebExportContainer | null
   /** Force an audio codec. Falls back when the container cannot carry it. */
   audioCodec?: WebExportAudioCodec | null
   /** Real render progress, 0..1. */
@@ -94,15 +107,18 @@ export interface WebExportOptions {
    * `scale: exportScaleForResolution(settings, '720p')`. The composition is laid out at its own size and the renderer scales the result.
    */
   scale?: number
-  /** OPTIONAL encoder quality (the renderer's own presets). Absent = the renderer's default (high). With library animations it is applied to the final (second) pass. */
-  videoBitrate?: WebExportQuality
+  /**
+   * OPTIONAL video bitrate: one of the renderer's quality presets, or a NUMBER of bits per second (4 Mbps = 4_000_000). Absent = the renderer's
+   * default (high). With library animations it is applied to the final (second) pass.
+   */
+  videoBitrate?: WebExportQuality | number
   /** Make an animated GIF instead of a video (see `gifExport.ts`): 480 px wide at most, no sound, same length as the video. Codec/quality/scale are ignored. */
   gif?: boolean
   /** Make an animated WebP instead (same frames and limits as the GIF, see `gifExport.ts` / `webpAnim.ts`). */
   webp?: boolean
   /**
    * WebM with an alpha channel: the picture behind your layers (footage, backdrop colour, dim) is left transparent, so only text, logos and shapes are in the file.
-   * Forces VP9 (or VP8) in WebM; the footage's own sound is not included (it belongs to the hidden footage). Not available with library animations.
+   * Forces VP9 (or VP8); the footage's own sound is not included (it belongs to the hidden footage). Not available with library animations.
    */
   transparent?: boolean
 }
@@ -110,6 +126,18 @@ export interface WebExportOptions {
 /** The renderer's video quality presets, lowest to highest bitrate. */
 export type WebExportQuality = 'very-low' | 'low' | 'medium' | 'high' | 'very-high'
 export const WEB_EXPORT_QUALITIES: readonly WebExportQuality[] = ['very-low', 'low', 'medium', 'high', 'very-high']
+
+/** A numeric video bitrate must be a whole number of bits per second in this range (50 kbps to 500 Mbps); anything else is ignored, never guessed. */
+export const MIN_EXPORT_BITRATE = 50_000
+export const MAX_EXPORT_BITRATE = 500_000_000
+export function validExportBitrate(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value >= MIN_EXPORT_BITRATE && value <= MAX_EXPORT_BITRATE ? Math.round(value) : null
+}
+/** The quality preset or numeric bitrate the caller asked for, or null (renderer default). */
+export function chosenExportBitrate(value: unknown): WebExportQuality | number | null {
+  if (typeof value === 'string' && (WEB_EXPORT_QUALITIES as readonly string[]).includes(value)) return value as WebExportQuality
+  return validExportBitrate(value)
+}
 
 /** Output resolutions by SHORT side (a 9:16 project at 720p is 720x1280). */
 export type WebExportResolution = '720p' | '1080p'
@@ -187,8 +215,10 @@ type LoadedWebRenderer = {
     videoCodec: WebRendererVideoCodec
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
+    /** Container metadata tags (mediabunny `MetadataTags`); the export writes the credits as the description. */
+    metadata?: { description?: string } | null
     scale?: number
-    videoBitrate?: WebExportQuality
+    videoBitrate?: WebExportQuality | number
     transparent?: boolean
     licenseKey: string
     signal: AbortSignal
@@ -422,19 +452,16 @@ async function detectCodecSupport(renderer: LoadedWebRenderer): Promise<{
   audio: WebExportAudioSupport
 }> {
   const empty = [] as string[]
-  const [mp4Video, webmVideo, mp4Audio, webmAudio] = await Promise.all([
-    renderer.getEncodableVideoCodecs('mp4').catch(() => empty),
-    renderer.getEncodableVideoCodecs('webm').catch(() => empty),
-    renderer.getEncodableAudioCodecs('mp4').catch(() => empty),
-    renderer.getEncodableAudioCodecs('webm').catch(() => empty),
+  const video = (c: WebRendererContainer) => renderer.getEncodableVideoCodecs(c).catch(() => empty)
+  const audio = (c: WebRendererContainer) => renderer.getEncodableAudioCodecs(c).catch(() => empty)
+  const [mp4Video, webmVideo, mkvVideo, movVideo, mp4Audio, webmAudio, mkvAudio, movAudio] = await Promise.all([
+    video('mp4'), video('webm'), video('mkv'), video('mov'), audio('mp4'), audio('webm'), audio('mkv'), audio('mov'),
   ])
+  // A codec is available when this browser can encode it into at least one container that can hold it.
+  const any = (codec: string) => [mp4Video, webmVideo, mkvVideo, movVideo].some((list) => list.includes(codec as never))
   return {
-    video: {
-      h264: mp4Video.includes('h264'),
-      vp9: webmVideo.includes('vp9'),
-      vp8: webmVideo.includes('vp8'),
-    },
-    audio: { mp4: mp4Audio, webm: webmAudio },
+    video: { h264: any('h264'), h265: any('h265'), vp9: any('vp9'), vp8: any('vp8'), av1: any('av1') },
+    audio: { mp4: mp4Audio, webm: webmAudio, mkv: mkvAudio, mov: movAudio },
   }
 }
 
@@ -443,6 +470,11 @@ export interface WebExportSupport {
   /** Per output format: can it be produced here, and with what; otherwise the plain-language reason. */
   mp4: { ok: boolean, codec: 'h264' | null, reason: string | null }
   webm: { ok: boolean, codec: 'vp9' | 'vp8' | null, reason: string | null }
+  /** MKV / MOV: available when at least one codec that container can hold is encodable here. Absent in older callers' fixtures. */
+  mkv?: { ok: boolean, reason: string | null }
+  mov?: { ok: boolean, reason: string | null }
+  /** Per video codec (H.264, HEVC, VP9, VP8, AV1): can this browser encode it, or the plain-language compatibility message. */
+  codecs?: Record<WebExportVideoCodec, { ok: boolean, reason: string | null }>
   /**
    * Set when the renderer's own capability check (`canRenderMediaOnWeb`) reports an environment problem (no WebCodecs, no WebGL on an
    * OffscreenCanvas) although the encoders exist. Both formats are then unavailable and this is the message to show.
@@ -450,12 +482,33 @@ export interface WebExportSupport {
   environment?: { ok: false, message: string, issues: string[] }
 }
 
+export { TRANSPARENT_VIDEO_CODECS, TRANSPARENT_CONTAINERS, TRANSPARENT_MP4_MESSAGE, transparentBlocker }
+
+const CODEC_REASON: Partial<Record<WebExportVideoCodec, string>> = {
+  h265: 'This browser cannot encode HEVC (H.265). Chrome and Edge only offer HEVC with supported hardware, Firefox never; Safari on a recent Mac can. Use H.264 (MP4) or AV1/VP9 instead.',
+  av1: 'This browser cannot encode AV1. Use a recent Chrome, Edge or Firefox, or choose H.264 or VP9.',
+  vp9: 'This browser cannot encode VP9. Choose H.264 (MP4).',
+  vp8: 'This browser cannot encode VP8. Choose H.264 (MP4) or VP9.',
+  h264: 'This browser cannot encode H.264. Use WebM (VP9), or a recent Chrome, Edge or Safari for MP4.',
+}
+
 export function describeExportSupport(video: WebRenderCodecSupport): WebExportSupport {
   const none = webRenderUnsupportedMessage()
   const webmCodec = video.vp9 ? 'vp9' : video.vp8 ? 'vp8' : null
+  const codecs = {} as Record<WebExportVideoCodec, { ok: boolean, reason: string | null }>
+  for (const codec of ['h264', 'h265', 'vp9', 'vp8', 'av1'] as const) {
+    const ok = video[codec] === true
+    codecs[codec] = { ok, reason: ok ? null : (CODEC_REASON[codec] ?? null) }
+  }
+  const anyEncodable = Object.values(codecs).some((c) => c.ok)
+  const holds = (container: WebExportContainer) => (['h264', 'h265', 'vp9', 'vp8', 'av1'] as const).some((c) => video[c] === true && containerHoldsCodec(container, c))
+  const containerEntry = (container: 'mkv' | 'mov') => holds(container) ? { ok: true, reason: null } : { ok: false, reason: anyEncodable ? `This browser cannot encode a video codec ${container.toUpperCase()} can hold here.` : none }
   return {
     mp4: video.h264 ? { ok: true, codec: 'h264', reason: null } : { ok: false, codec: null, reason: video.vp9 || video.vp8 ? 'This browser cannot encode MP4 (H.264) here. WebM is available instead. For MP4 use a recent Chrome, Edge or Safari.' : none },
     webm: webmCodec ? { ok: true, codec: webmCodec, reason: null } : { ok: false, codec: null, reason: video.h264 ? 'This browser cannot encode WebM here. MP4 is available instead.' : none },
+    mkv: containerEntry('mkv'),
+    mov: containerEntry('mov'),
+    codecs,
   }
 }
 
@@ -466,7 +519,7 @@ export async function probeWebExportSupport(options: { userAgent?: string } = {}
     const support = describeExportSupport(codecs.video)
     // The encoders being present is not enough: the renderer also needs WebGL on an OffscreenCanvas. Ask it for the profile we would use.
     const profile = preferredWebRenderProfile(codecs.video)
-    if (!support.mp4.ok && !support.webm.ok) return support
+    if (!support.mp4.ok && !support.webm.ok && !support.codecs?.av1.ok && !support.codecs?.vp8.ok) return support
     try {
       const cap = await renderer.canRenderMediaOnWeb({ container: profile.container, videoCodec: profile.videoCodec, width: 1280, height: 720, muted: true })
       const errors = cap.issues.filter((i) => i.severity === 'error')
@@ -474,7 +527,7 @@ export async function probeWebExportSupport(options: { userAgent?: string } = {}
         const message = describeEnvironmentIssues(errors, detectBrowser(options.userAgent ?? currentUserAgent()))
         if (message) {
           const blocked = { ok: false as const, codec: null, reason: message }
-          return { mp4: blocked, webm: blocked, environment: { ok: false, message, issues: errors.map((i) => i.type) } }
+          return { mp4: blocked, webm: blocked, mkv: blocked, mov: blocked, ...(support.codecs ? { codecs: Object.fromEntries(Object.keys(support.codecs).map((k) => [k, blocked])) as unknown as NonNullable<WebExportSupport['codecs']> } : {}), environment: { ok: false, message, issues: errors.map((i) => i.type) } }
         }
       }
     } catch { /* the export itself runs the same check and reports its own error */ }
@@ -541,8 +594,8 @@ async function exportPersonalizedVideoPrepared(
   const finalScale = clampExportScale(options.scale)
   const scale = withLibrary ? 1 : finalScale
   if (transparent && withLibrary) return { ok: false, reason: 'unsupported-codec', error: 'A transparent video cannot include library animations (they are drawn by a second pass that has no alpha). Remove them or turn transparency off.' }
-  if (transparent && options.videoCodec && options.videoCodec !== 'vp8' && options.videoCodec !== 'vp9') return { ok: false, reason: 'unsupported-codec', error: 'Transparent video needs WebM (VP9 or VP8), and MP4 (H.264) has no alpha channel.' }
-  const chosenQuality = options.videoBitrate && WEB_EXPORT_QUALITIES.includes(options.videoBitrate) ? options.videoBitrate : null
+  if (transparent) { const blocked = transparentBlocker(options.videoCodec ?? null, options.container ?? null); if (blocked) return { ok: false, reason: 'unsupported-codec', error: blocked } }
+  const chosenQuality = chosenExportBitrate(options.videoBitrate)
   // The first pass of a library export is an intermediate that gets encoded again: it keeps the renderer's default quality.
   const quality = withLibrary ? null : chosenQuality
   const width = evenDimension(settings?.width ?? 0)
@@ -601,6 +654,7 @@ async function exportPersonalizedVideoPrepared(
     video: codecSupport.video,
     audio: codecSupport.audio,
     requestedVideoCodec: options.videoCodec ?? (transparent ? 'vp9' : null),
+    requestedContainer: options.container ?? (transparent && !options.videoCodec ? 'webm' : null),
     requestedAudioCodec: options.audioCodec ?? null,
   })
   if (plan.error) {
@@ -679,7 +733,11 @@ async function exportPersonalizedVideoPrepared(
   })
   try {
     // The race sits INSIDE the wrappers, so the canvas patch and the worker-URL cleanup unwind even if the renderer never settles.
-    const result = await withWorkerBlobCleanup(() => withTextShadowAlphaFix(() => Promise.race([stallGuard.promise, renderer.renderMediaOnWeb({
+    // A transparent render makes mediabunny's colour/alpha splitter worker, whose script URL mediabunny keeps for the life of the page and reuses
+    // for every later transparent render: revoking it (what the cleanup does) made the 3rd transparent export of a session fail with
+    // "Color/alpha splitter worker error". That URL exists once per page, not per render, and a transparent render has no AAC worker to clean up.
+    const cleanup: typeof withWorkerBlobCleanup = transparent ? (run) => run() : withWorkerBlobCleanup
+    const result = await cleanup(() => withExportRenderScale(scale, () => withTextShadowAlphaFix(() => Promise.race([stallGuard.promise, renderer.renderMediaOnWeb({
       composition: {
         id: PERSONALIZATION_COMPOSITION_ID,
         component: PersonalizationComposition,
@@ -713,19 +771,20 @@ async function exportPersonalizedVideoPrepared(
         // With library animations a second pass follows, so this pass fills the first 70% of the bar.
         onProgress?.(clamped * (withLibrary ? 0.7 : 1))
       },
-    })])))
+    })])))) 
     stallGuard.stop()
     const blob = await result.getBlob()
     if (withLibrary) {
       // The animations come from the Timeline Editor's library and run in its sandboxed export frame: render them over the finished video.
       const second = await addLibraryAnimationsToVideo(blob, settings, { width, height, durationInFrames }, {
         // Same container and codec as the first pass, so a browser without H.264 still works.
-        container: plan.profile.container as 'mp4' | 'webm' | 'mkv' | 'mov',
+        container: plan.profile.container,
         videoCodec: plan.profile.videoCodec,
         audioCodec: plan.audioCodec,
         muted: plan.muted,
         ...(finalScale < 1 ? { scale: finalScale } : {}),
-        ...(chosenQuality ? { videoQuality: chosenQuality } : {}),
+        ...(typeof chosenQuality === 'string' ? { videoQuality: chosenQuality } : {}),
+        ...(typeof chosenQuality === 'number' ? { videoBitrate: chosenQuality } : {}),
         signal: controller.signal,
         onProgress: (p) => onProgress?.(clampProgress(0.7 + p * 0.3)),
       })

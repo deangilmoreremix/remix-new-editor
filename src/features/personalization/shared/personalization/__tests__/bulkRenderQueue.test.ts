@@ -110,4 +110,14 @@ describe('bulk render queue', () => {
     fresh.restoreStatuses(saved)
     expect(fresh.counts()).toMatchObject({ projects: 3, videosRendered: 0, queued: 2, failed: 1 })
   })
+
+  it('cancel marks only the rows of this run cancelled: rows that were not asked to render stay queued', async () => {
+    const holder: { q?: ReturnType<typeof createBulkRenderQueue> } = {}
+    const render: BulkRenderFn = async () => { holder.q?.cancel(); return okBlob() }
+    const q = createBulkRenderQueue({ render, sleep: noSleep })
+    holder.q = q
+    q.add(items(5))
+    await q.start({ ids: ['b0', 'b1', 'b2'] })
+    expect(q.items().map((i) => i.status)).toEqual(['done', 'cancelled', 'cancelled', 'queued', 'queued'])
+  })
 })

@@ -1,0 +1,242 @@
+[
+ {
+  "mode": "sso",
+  "route": "/",
+  "loc": "en",
+  "url": "/auth",
+  "title": "Sign in | SmartSocial",
+  "h1": [
+   "Sign-in did not finish",
+   "Plan, create and review your social content"
+  ],
+  "text45": false,
+  "tagline": false,
+  "shell": [
+   "Your connected channels in one composer",
+   "AI writer & design studio — on your own keys",
+   "Visual calendar, timezone-aware planning",
+   "Daily analytics snapshots & a prioritized reply inbox"
+  ],
+  "body": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again | SmartSocial | Plan, create and review your social content | Your connected channels in one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snapshots & a prioritized reply inbox"
+ },
+ {
+  "mode": "sso",
+  "route": "/",
+  "loc": "de",
+  "url": "/auth",
+  "title": "Sign in | SmartSocial",
+  "h1": [
+   "Anmeldung nicht abgeschlossen",
+   "Plan, create and review your social content"
+  ],
+  "text45": false,
+  "tagline": false,
+  "shell": [
+   "Your connected channels in one composer",
+   "AI writer & design studio — on your own keys",
+   "Visual calendar, timezone-aware planning",
+   "Daily analytics snapshots & a prioritized reply inbox"
+  ],
+  "body": "SmartSocial | Anmeldung nicht abgeschlossen | Die Anmeldung konnte nicht gestartet werden. Bitte versuchen Sie es erneut. | Erneut versuchen | SmartSocial | Plan, create and review your social content | Your connected channels in one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snapshots & a prioritized reply inbox"
+ },
+ {
+  "mode": "sso",
+  "route": "/",
+  "loc": "ar",
+  "url": "/auth",
+  "title": "Sign in | SmartSocial",
+  "h1": [
+   "لم يكتمل تسجيل الدخول",
+   "Plan, create and review your social content"
+  ],
+  "text45": false,
+  "tagline": false,
+  "shell": [
+   "Your connected channels in one composer",
+   "AI writer & design studio — on your own keys",
+   "Visual calendar, timezone-aware planning",
+   "Daily analytics snapshots & a prioritized reply inbox"
+  ],
+  "body": "SmartSocial | لم يكتمل تسجيل الدخول | تعذّر بدء تسجيل الدخول. يرجى المحاولة مرة أخرى. | حاول مرة أخرى | SmartSocial | Plan, create and review your social content | Your connected channels in one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snapshots & a prioritized reply inbox"
+ },
+ {
+  "mode": "sso",
+  "route": "/auth",
+  "loc": "en",
+  "url": "/auth",
+  "title": "Sign in | SmartSocial",
+  "h1": [
+   "Sign-in did not finish",
+   "Plan, create and review your social content"
+  ],
+  "text45": false,
+  "tagline": false,
+  "shell": [
+   "Your connected channels in one composer",
+   "AI writer & design studio — on your own keys",
+   "Visual calendar, timezone-aware planning",
+   "Daily analytics snapshots & a prioritized reply inbox"
+  ],
+  "body": "SmartSocial | Sign-in did not finish | Could not start the sign-in. Please try again. | Try again | SmartSocial | Plan, create and review your social content | Your connected channels in one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snapshots & a prioritized reply inbox"
+ },
+ {
+  "mode": "sso",
+  "route": "/auth",
+  "loc": "de",
+  "url": "/auth",
+  "title": "Sign in | SmartSocial",
+  "h1": [
+   "Anmeldung nicht abgeschlossen",
+   "Plan, create and review your social content"
+  ],
+  "text45": false,
+  "tagline": false,
+  "shell": [
+   "Your connected channels in one composer",
+   "AI writer & design studio — on your own keys",
+   "Visual calendar, timezone-aware planning",
+   "Daily analytics snapshots & a prioritized reply inbox"
+  ],
+  "body": "SmartSocial | Anmeldung nicht abgeschlossen | Die Anmeldung konnte nicht gestartet werden. Bitte versuchen Sie es erneut. | Erneut versuchen | SmartSocial | Plan, create and review your social content | Your connected channels in one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snapshots & a prioritized reply inbox"
+ },
+ {
+  "mode": "sso",
+  "route": "/auth",
+  "loc": "ar",
+  "url": "/auth",
+  "title": "Sign in | SmartSocial",
+  "h1": [
+   "لم يكتمل تسجيل الدخول",
+   "Plan, create and review your social content"
+  ],
+  "text45": false,
+  "tagline": false,
+  "shell": [
+   "Your connected channels in one composer",
+   "AI writer & design studio — on your own keys",
+   "Visual calendar, timezone-aware planning",
+   "Daily analytics snapshots & a prioritized reply inbox"
+  ],
+  "body": "SmartSocial | لم يكتمل تسجيل الدخول | تعذّر بدء تسجيل الدخول. يرجى المحاولة مرة أخرى. | حاول مرة أخرى | SmartSocial | Plan, create and review your social content | Your connected channels in one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snapshots & a prioritized reply inbox"
+ },
+ {
+  "mode": "plain",
+  "route": "/",
+  "loc": "en",
+  "url": "/auth",
+  "title": "SmartSocial Register",
+  "h1": [
+   "Sign Up",
+   "Create. Post. Track. Engage."
+  ],
+  "text45": true,
+  "tagline": true,
+  "shell": [
+   "45+ social & chat channels, one composer",
+   "AI writer & design studio — on your own keys",
+   "Visual calendar, timezone-aware planning",
+   "Daily analytics snapshots & a prioritized reply inbox"
+  ],
+  "body": "SmartSocial | Sign Up | Email |   | Password |   | Name |   | Company |   | By registering you agree to our Terms of Service and Privacy Policy  | Create Account | Already Have An Account? Sign In | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snapshots & a prioritized reply inbox"
+ },
+ {
+  "mode": "plain",
+  "route": "/",
+  "loc": "de",
+  "url": "/auth",
+  "title": "SmartSocial Register",
+  "h1": [
+   "Registrieren",
+   "Create. Post. Track. Engage."
+  ],
+  "text45": true,
+  "tagline": true,
+  "shell": [
+   "45+ social & chat channels, one composer",
+   "AI writer & design studio — on your own keys",
+   "Visual calendar, timezone-aware planning",
+   "Daily analytics snapshots & a prioritized reply inbox"
+  ],
+  "body": "SmartSocial | Registrieren | E-Mail |   | Passwort |   | Name |   | Unternehmen |   | Mit der Registrierung stimmen Sie unseren Nutzungsbedingungen und Datenschutzrichtlinien  | Konto erstellen | Sie haben bereits ein Konto? Anmelden | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snapshots & a prioritized reply inbox"
+ },
+ {
+  "mode": "plain",
+  "route": "/",
+  "loc": "ar",
+  "url": "/auth",
+  "title": "SmartSocial Register",
+  "h1": [
+   "تسجيل حساب",
+   "Create. Post. Track. Engage."
+  ],
+  "text45": true,
+  "tagline": true,
+  "shell": [
+   "45+ social & chat channels, one composer",
+   "AI writer & design studio — on your own keys",
+   "Visual calendar, timezone-aware planning",
+   "Daily analytics snapshots & a prioritized reply inbox"
+  ],
+  "body": "SmartSocial | تسجيل حساب | البريد الإلكتروني |   | كلمة المرور |   | الاسم |   | الشركة |   | بتسجيلك، أنت توافق على شروط الخدمة و سياسة الخصوصية  | إنشاء حساب | هل لديك حساب بالفعل؟ تسجيل الدخول | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snapshots & a prioritized reply inbox"
+ },
+ {
+  "mode": "plain",
+  "route": "/auth",
+  "loc": "en",
+  "url": "/auth",
+  "title": "SmartSocial Register",
+  "h1": [
+   "Sign Up",
+   "Create. Post. Track. Engage."
+  ],
+  "text45": true,
+  "tagline": true,
+  "shell": [
+   "45+ social & chat channels, one composer",
+   "AI writer & design studio — on your own keys",
+   "Visual calendar, timezone-aware planning",
+   "Daily analytics snapshots & a prioritized reply inbox"
+  ],
+  "body": "SmartSocial | Sign Up | Email |   | Password |   | Name |   | Company |   | By registering you agree to our Terms of Service and Privacy Policy  | Create Account | Already Have An Account? Sign In | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snapshots & a prioritized reply inbox"
+ },
+ {
+  "mode": "plain",
+  "route": "/auth",
+  "loc": "de",
+  "url": "/auth",
+  "title": "SmartSocial Register",
+  "h1": [
+   "Registrieren",
+   "Create. Post. Track. Engage."
+  ],
+  "text45": true,
+  "tagline": true,
+  "shell": [
+   "45+ social & chat channels, one composer",
+   "AI writer & design studio — on your own keys",
+   "Visual calendar, timezone-aware planning",
+   "Daily analytics snapshots & a prioritized reply inbox"
+  ],
+  "body": "SmartSocial | Registrieren | E-Mail |   | Passwort |   | Name |   | Unternehmen |   | Mit der Registrierung stimmen Sie unseren Nutzungsbedingungen und Datenschutzrichtlinien  | Konto erstellen | Sie haben bereits ein Konto? Anmelden | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snapshots & a prioritized reply inbox"
+ },
+ {
+  "mode": "plain",
+  "route": "/auth",
+  "loc": "ar",
+  "url": "/auth",
+  "title": "SmartSocial Register",
+  "h1": [
+   "تسجيل حساب",
+   "Create. Post. Track. Engage."
+  ],
+  "text45": true,
+  "tagline": true,
+  "shell": [
+   "45+ social & chat channels, one composer",
+   "AI writer & design studio — on your own keys",
+   "Visual calendar, timezone-aware planning",
+   "Daily analytics snapshots & a prioritized reply inbox"
+  ],
+  "body": "SmartSocial | تسجيل حساب | البريد الإلكتروني |   | كلمة المرور |   | الاسم |   | الشركة |   | بتسجيلك، أنت توافق على شروط الخدمة و سياسة الخصوصية  | إنشاء حساب | هل لديك حساب بالفعل؟ تسجيل الدخول | SmartSocial | Create. Post. Track. Engage. | 45+ social & chat channels, one composer | AI writer & design studio — on your own keys | Visual calendar, timezone-aware planning | Daily analytics snapshots & a prioritized reply inbox"
+ }
+]

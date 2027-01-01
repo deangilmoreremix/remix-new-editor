@@ -1,0 +1,1 @@
+apps/frontend vitest run (patched tree, single React copy via hard-linked node_modules from a clean pnpm install): files=960 suites=2705 tests=9328 passed=9328 failed=0 pending=0

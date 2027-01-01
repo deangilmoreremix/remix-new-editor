@@ -1,0 +1,293 @@
+ ✓ telegram/src/v1/fake-server.spec.ts > control: what the raw library does (why the wrapper exists) > the raw library puts the token in its error objects and reads any server path it is given
+ ✓ telegram/src/v1/fake-server.spec.ts > failure paths through the real library, wrapped > happy path: POST to /bot<token>/<method> on the configured host
+ ✓ telegram/src/v1/fake-server.spec.ts > failure paths through the real library, wrapped > 401 unauthorized: ETELEGRAM, status kept, no token anywhere
+ ✓ telegram/src/v1/fake-server.spec.ts > failure paths through the real library, wrapped > 429 with retry_after: status and retry_after survive, no token
+ ✓ telegram/src/v1/fake-server.spec.ts > failure paths through the real library, wrapped > 5xx JSON, 5xx HTML that echoes the URL, and an empty 500: scrubbed
+ ✓ telegram/src/v1/fake-server.spec.ts > failure paths through the real library, wrapped > network reset and refused connection: scrubbed EFATAL
+ ✓ telegram/src/v1/fake-server.spec.ts > failure paths through the real library, wrapped > malformed JSON with a 200: scrubbed EPARSE (the body echoes the token)
+ ✓ telegram/src/v1/fake-server.spec.ts > failure paths through the real library, wrapped > 409 webhook conflict keeps the text the connect route and the self-heal match on
+ ✓ telegram/src/v1/fake-server.spec.ts > failure paths through the real library, wrapped > a redirect is not followed: the second host never sees the request or the token
+ ✓ telegram/src/v1/fake-server.spec.ts > failure paths through the real library, wrapped > HTTP(S)_PROXY in the environment does not receive the token
+ ✓ telegram/src/v1/fake-server.spec.ts > failure paths through the real library, wrapped > only the allowed Bot API methods exist on the wrapped library instance
+ ✓ telegram/src/v1/fake-server.spec.ts > the provider against the fake server > post: sends once, returns ids, and a 401 reaches the caller without the token
+ ✓ telegram/src/v1/fake-server.spec.ts > the provider against the fake server > replyToComment: 429 becomes SocialRateLimitError, 500 stays ambiguous, 400 is a BadBody; none carries the token
+ ✓ telegram/src/v1/fake-server.spec.ts > the provider against the fake server > getBotMe, analytics, deletePost, fetchComments: errors and logs stay clean on a reset connection
+ ✓ telegram/src/v1/fake-server.spec.ts > the provider against the fake server > getBotId: a 409 on a bot that carries THIS org comms webhook is healed once (deleteWebhook) and the connect completes, with no write to the chat
+ ✓ telegram/src/v1/fake-server.spec.ts > the provider against the fake server > getBotId: another org's comms webhook is never detached; the 409 is surfaced scrubbed
+ ✓ telegram/src/v1/fake-server.spec.ts > the provider against the fake server > post uploads a validated local file as a real multipart stream, and the Bot API never sees a server path
+ ✓ telegram/src/v1/fake-server.spec.ts > the provider against the fake server > scrubTelegramError on a real library error from the fake server drops the response and request objects
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.analytics > logs a warning and returns [] when the member-count call throws
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.processMedia > classifies a query-string image as a photo with its real filename
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.getBotId > DM misfire: guides the user and keeps polling instead of connecting the private chat
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.getBotId > channel_post match returns the chat id
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.getBotId > detaches a stale comms webhook on the org's channel bot and retries
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.getBotId > never detaches another org's comms webhook on a shared bot
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.getBotId > never sends, deletes or looks up the bot in the chat while connecting (admin or not)
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.getBotId > schedules no delayed work after a connect (no timer is left behind)
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.fetchComments > detaches a stale comms webhook on the org's channel bot and still returns comments
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.fetchComments > never detaches another org's comms webhook on a shared bot
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.fetchComments > leaves a BYO bot's own webhook alone and surfaces the getUpdates conflict
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.fetchComments > leaves a Postmill comms webhook alone when the org has no comms config
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider shared per-bot update reader > a connect poll does not drop pending comment replies
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider shared per-bot update reader > a comment drain does not swallow a pending /connect message
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider shared per-bot update reader > never uses the browser-supplied id as the polling offset
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider shared per-bot update reader > releases a connect command when the handler throws so the next poll retries
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider shared per-bot update reader > retries a released /connect even after the unclaimed-command cap elapses
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider shared per-bot update reader > reaches a /connect behind a full page of channel chatter
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider shared per-bot update reader > an unclaimed /connect does not stop later updates in the queue from being processed
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider shared per-bot update reader > persists replies before paging past them to reach a /connect
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider shared per-bot update reader > does not move the acknowledgement past replies it cannot persist
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider shared per-bot update reader > returns no cursor in the connect response
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.post media resolution > maps local frontend-URL uploads to a validated file inside UPLOAD_DIRECTORY (uploaded as a stream, not a path)
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.post media resolution > keeps legacy upload URLs remote in S3 mode so Telegram follows the bucket redirect
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.post media resolution > passes remote storage URLs through untouched
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider HTML payloads > keeps italic, strikethrough and monospace in text messages
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider HTML payloads > keeps italic, strikethrough and monospace in photo captions
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.authenticate > accepts the platform env-app credential shape (token, not client_id)
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.post media groups > records every message id created by one album (10 items, the Telegram maximum)
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.post media groups > replies to the first message of a compound parent id and records every reply message
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.post media groups > deletes every message in a compound release id
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.post media groups > reports already_deleted only when every message is already gone
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.post media groups > fails the deletion when any album message cannot be removed
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider queue-backed comments > drains every pending reply once, with the chat it came from
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider queue-backed comments > maps a linked discussion-group reply back to the original channel post
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider queue-backed comments > per-post fetchComments matches a discussion-group reply to the channel post
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider queue-backed comments > per-post fetchComments matches an album post against every message id in its compound release id
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider queue-backed comments > keeps a manual forward in its own chat instead of the forwarded channel
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider queue-backed comments > reads an automatic forward from forward_origin when the legacy fields are absent
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider queue-backed comments > passes the persisted cursor as the acknowledgement offset
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider queue-backed comments > per-post fetchComments never acknowledges the bot queue or crosses chats
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.replyToComment > replies in the discussion group the comment came from, not the channel
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.replyToComment > stores the sent message so a reply to Postmill’s own reply stays in the group
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.replyToComment > falls back to the connected chat when the stored raw payload is missing
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.replyToComment > reads replyContext from the ninth argument, after postSettings
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.replyToComment > maps a definite Telegram 4xx rejection to a BadBody error, not an empty id
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.replyToComment > reads the Telegram status from the SDK error text when no response status is present
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.replyToComment > maps Telegram 429 to a retriable typed rate-limit error
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.replyToComment > rethrows a typed RefreshToken error unchanged
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.replyToComment > rethrows a definite 4xx BadBody error unchanged
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.replyToComment > treats a 5xx Telegram rejection as ambiguous and preserves the status
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.replyToComment > treats a lost response or timeout as ambiguous
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.replyToComment > treats a success response without a message id as ambiguous
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.deletePost > deletes the message from the connected chat
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.deletePost > maps an already missing message to already_deleted
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.fetchComments > treats a direct reply to the post as top-level (no parent)
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider.post — media groups > refuses 11 media before sending anything (no partial album, no single-item album)
+ ✓ telegram/src/v1/social.adapter.spec.ts > TelegramProvider comment likes capability > advertises likes as unsupported and exposes no likeComment stub
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > post: every hostile error shape is scrubbed (message, stack, cause, properties, logs, return value)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > comment: every hostile error shape is scrubbed (message, stack, cause, properties, logs, return value)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > replyToComment: every hostile error shape is scrubbed (message, stack, cause, properties, logs, return value)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > deletePost: every hostile error shape is scrubbed (message, stack, cause, properties, logs, return value)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > fetchComments: every hostile error shape is scrubbed (message, stack, cause, properties, logs, return value)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > fetchCommentUpdates: every hostile error shape is scrubbed (message, stack, cause, properties, logs, return value)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > analytics: every hostile error shape is scrubbed (message, stack, cause, properties, logs, return value)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > authenticate: every hostile error shape is scrubbed (message, stack, cause, properties, logs, return value)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > getBotMe: every hostile error shape is scrubbed (message, stack, cause, properties, logs, return value)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > getBotId: every hostile error shape is scrubbed (message, stack, cause, properties, logs, return value)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > botIsAdmin: every hostile error shape is scrubbed (message, stack, cause, properties, logs, return value)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > a 429 and a 5xx from the library keep their meaning after the scrub (retry_after, status)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > the bot token never leaves the provider in an error, a log line or a return value > getBotId, getBotMe and the connect token argument: the token is used, never returned
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > a Telegram channel never stores a token-bearing picture > authenticate does not call getFileLink and returns an empty picture
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > customer-managed bots only > ignores the env-app credential shape (token, empty client_id): no usable token is resolved
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > customer-managed bots only > refuses a token equal to TELEGRAM_TOKEN on every method, before any Telegram call
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > customer-managed bots only > analytics refuses it too (and still returns [] without logging the token)
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > customer-managed bots only > a customer's own token still works while TELEGRAM_TOKEN is set
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local upload: dot-dot
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local upload: encoded dot-dot
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local upload: double encoded
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local upload: encoded slash
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local upload: backslash
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local upload: NUL
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local upload: absolute
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local upload: relative prefix dot-dot
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local upload: relative prefix encoded
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local upload: symlink out of the directory
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local upload: directory
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local upload: missing file
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media: plain http
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media: file scheme
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media: ftp
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media: data url
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media: absolute server path
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media: relative path
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media: credentials in the URL
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media: empty
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media on a non-public host (kernel SSRF helper): loopback
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media on a non-public host (kernel SSRF helper): localhost
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media on a non-public host (kernel SSRF helper): metadata
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media on a non-public host (kernel SSRF helper): private 10/8
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media on a non-public host (kernel SSRF helper): private 192.168
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media on a non-public host (kernel SSRF helper): ipv6 loopback
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media on a non-public host (kernel SSRF helper): ipv6 unique local
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > remote media on a non-public host (kernel SSRF helper): ipv4-mapped ipv6 loopback
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > without UPLOAD_DIRECTORY (remote storage) a /uploads path is not a URL and is refused
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > an https URL on a public host still goes through untouched, typed by extension
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > local photo, video and document keep their types and upload from streams
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > size caps: a local photo over 10 MB and any local file over 50 MB are refused
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > count: 10 items go out as one album, 11 are refused before anything is sent
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > a document cannot be mixed with photos or videos in one album
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > text and caption limits count visible characters and are enforced before sending
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > media: hostile inputs are refused before any request > file names sent to Telegram are cleaned
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > comment, reply and delete: the target id must be a real message id > a reply target that is not an integer would have become a new top-level message: it is refused
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > comment, reply and delete: the target id must be a real message id > delete refuses a release id that is not an integer before calling Telegram
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > connect polling handshake > never writes to a chat and never schedules work
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > connect polling handshake > refuses the connect word "" from the browser
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > connect polling handshake > refuses the connect word "a b" from the browser
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > connect polling handshake > refuses the connect word "ab12;drop" from the browser
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > connect polling handshake > refuses the connect word "../x" from the browser
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > connect polling handshake > refuses the connect word "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" from the browser
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > connect polling handshake > refuses the connect word "é" from the browser
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > connect polling handshake > refuses the connect word "\n" from the browser
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > connect polling handshake > is bounded: a long backlog is read in at most 5 pages and within a wall-clock budget
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > connect polling handshake > logs no chat content: neither the text nor the title of a message reaches a log
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > connect polling handshake > cross-org isolation: another org never reads this bot, its queue, or its credential
+ ✓ telegram/src/v1/social.adapter.security.spec.ts > connect polling handshake > readers are keyed by a hash of the token and the table is bounded
+ ✓ telegram/src/v1/security.spec.ts > scrubTelegramText > redacts the raw token, the bot-prefixed URL form, the file URL form and the percent-encoded form
+ ✓ telegram/src/v1/security.spec.ts > scrubTelegramText > redacts a token it was never told about when it has the BotFather shape
+ ✓ telegram/src/v1/security.spec.ts > scrubTelegramText > redacts a token that does not have the BotFather shape when it is given explicitly
+ ✓ telegram/src/v1/security.spec.ts > scrubTelegramText > leaves ordinary text, ids and short secrets alone
+ ✓ telegram/src/v1/security.spec.ts > scrubTelegramError > removes the token from message, stack, every property and the whole cause chain
+ ✓ telegram/src/v1/security.spec.ts > scrubTelegramError > keeps what callers need: class, code, message text, status and retry_after
+ ✓ telegram/src/v1/security.spec.ts > scrubTelegramError > turns strings, plain objects and axios-like objects into scrubbed Errors
+ ✓ telegram/src/v1/security.spec.ts > scrubTelegramError > survives a frozen error and a circular cause
+ ✓ telegram/src/v1/security.spec.ts > assertNotPlatformBotToken > refuses the platform bot and allows any other token or none
+ ✓ telegram/src/v1/security.spec.ts > assertNotPlatformBotToken > never puts the token in the refusal
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > accepts a regular file inside the directory (also with a query, a fragment, an encoded space and a symlink that stays inside)
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses plain dot-dot
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses nested dot-dot
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses encoded dot-dot
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses upper-case encoded
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses encoded slash
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses double encoded
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses triple encoded
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses backslash
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses encoded backslash
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses NUL byte
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses encoded NUL
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses control character
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses absolute path
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses encoded absolute path
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses empty segment
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses dot segment
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses drive letter
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses empty
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses bad percent encoding
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses percent left after decoding
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses a symlinked file and a symlinked directory that point outside the directory
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > refuses a missing file, a directory and a sibling directory with the same prefix
+ ✓ telegram/src/v1/security.spec.ts > resolveLocalUpload > never puts the host path in the refusal
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > accepts an https URL
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "http://cdn.example.com/a.jpg"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "file:///etc/passwd"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "ftp://cdn.example.com/a.jpg"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "data:image/png;base64,AAAA"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "javascript:alert(1)"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "gopher://x/"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "//cdn.example.com/a.jpg"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "/uploads/a.jpg"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "uploads/a.jpg"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "/etc/passwd"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "https://user:pw@cdn.example.com/a.jpg"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "https://cdn.example.com\\@evil.example/a.jpg"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "https://cdn.example.com/a b.jpg"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "https://cdn.example.com/a\u0000.jpg"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "https://cdn.example.com/a\n.jpg"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "https://cdn.example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses "https://"
+ ✓ telegram/src/v1/security.spec.ts > assertHttpsMediaUrl > refuses ""
+ ✓ telegram/src/v1/security.spec.ts > text helpers > counts what Telegram counts: visible characters after tags and entities
+ ✓ telegram/src/v1/security.spec.ts > text helpers > cleans file names
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > declares its manifest
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > verifyWebhook > accepts the matching secret token header
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > verifyWebhook > rejects a wrong or missing secret token
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > refuses to send to a group chat id left by a group-claimed link
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > parseInbound > maps a private text message update
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > parseInbound > ignores group chat messages so the group id never becomes a linked user
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > parseInbound > ignores supergroup chat messages so the group id never becomes a linked user
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > parseInbound > ignores channel chat messages so the group id never becomes a linked user
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > parseInbound > refuses a connect code posted in a group chat
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > parseInbound > ignores bot messages and non-text updates
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > sends a DM via sendMessage
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > registers the webhook with the secret token
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > detaches the webhook so a legacy shared channel bot resumes polling
+ ✓ telegram/src/v1/comms.adapter.spec.ts > TelegramCommsAdapter > throws on a Telegram error payload
+ ✓ telegram/src/v1/security.bot.spec.ts > fixed API host and transport options > the host is the constant https://api.telegram.org
+ ✓ telegram/src/v1/security.bot.spec.ts > fixed API host and transport options > the provider builds its bot with the fixed host, no redirects, no proxy, a timeout and no path reading
+ ✓ telegram/src/v1/security.bot.spec.ts > fixed API host and transport options > uploads get a longer, still bounded, timeout
+ ✓ telegram/src/v1/security.bot.spec.ts > fixed API host and transport options > no environment variable, proxy variable or provider input can change the host
+ ✓ telegram/src/v1/security.bot.spec.ts > fixed API host and transport options > the production create path takes no host argument: extra arguments are ignored
+ ✓ telegram/src/v1/security.bot.spec.ts > the test seam cannot move the token > works only for plain-http loopback outside production
+ ✓ telegram/src/v1/security.bot.spec.ts > the test seam cannot move the token > is ignored when NODE_ENV is production
+ ✓ telegram/src/v1/security.bot.spec.ts > the test seam cannot move the token > refuses the host "https://evil.example" even outside production
+ ✓ telegram/src/v1/security.bot.spec.ts > the test seam cannot move the token > refuses the host "http://evil.example" even outside production
+ ✓ telegram/src/v1/security.bot.spec.ts > the test seam cannot move the token > refuses the host "http://10.0.0.5:80" even outside production
+ ✓ telegram/src/v1/security.bot.spec.ts > the test seam cannot move the token > refuses the host "http://169.254.169.254" even outside production
+ ✓ telegram/src/v1/security.bot.spec.ts > the test seam cannot move the token > refuses the host "http://127.0.0.1.evil.example" even outside production
+ ✓ telegram/src/v1/security.bot.spec.ts > the test seam cannot move the token > refuses the host "http://user:pw@127.0.0.1:1" even outside production
+ ✓ telegram/src/v1/security.bot.spec.ts > the test seam cannot move the token > refuses the host "https://127.0.0.1:1" even outside production
+ ✓ telegram/src/v1/security.bot.spec.ts > the test seam cannot move the token > refuses the host "ftp://127.0.0.1" even outside production
+ ✓ telegram/src/v1/security.bot.spec.ts > the test seam cannot move the token > refuses the host "not a url" even outside production
+ ✓ telegram/src/v1/security.bot.spec.ts > the test seam cannot move the token > refuses the host "" even outside production
+ ✓ telegram/src/v1/security.bot.spec.ts > DEBUG logging of the library > refuses to build a bot while DEBUG=* (the library would log the token URL)
+ ✓ telegram/src/v1/security.bot.spec.ts > DEBUG logging of the library > refuses to build a bot while DEBUG=node-telegram-bot-api (the library would log the token URL)
+ ✓ telegram/src/v1/security.bot.spec.ts > DEBUG logging of the library > refuses to build a bot while DEBUG=node-telegram-bot-api* (the library would log the token URL)
+ ✓ telegram/src/v1/security.bot.spec.ts > DEBUG logging of the library > refuses to build a bot while DEBUG=app:*,node-telegram-bot-api (the library would log the token URL)
+ ✓ telegram/src/v1/security.bot.spec.ts > DEBUG logging of the library > refuses to build a bot while DEBUG=express:*, * (the library would log the token URL)
+ ✓ telegram/src/v1/security.bot.spec.ts > DEBUG logging of the library > allows DEBUG=""
+ ✓ telegram/src/v1/security.bot.spec.ts > DEBUG logging of the library > allows DEBUG="express:*"
+ ✓ telegram/src/v1/security.bot.spec.ts > DEBUG logging of the library > allows DEBUG="app:telegram"
+ ✓ telegram/src/v1/security.bot.spec.ts > DEBUG logging of the library > allows DEBUG="*,-node-telegram-bot-api"
+ ✓ telegram/src/v1/security.bot.spec.ts > the wrapper exposes only the Bot API methods the provider uses > hides the token, the options and every method that carries the token in a URL
+ ✓ telegram/src/v1/telegram.post.int-spec.ts > telegram provider post() contract > sends the message to the chat via the bot SDK and returns a t.me release URL
+ ✓ telegram/src/v1/comms.adapter.security.spec.ts > TelegramCommsAdapter: the token does not leave in an error or a result > calls the fixed host
+ ✓ telegram/src/v1/comms.adapter.security.spec.ts > TelegramCommsAdapter: the token does not leave in an error or a result > every API method rejects with a scrubbed error when the transport fails
+ ✓ telegram/src/v1/comms.adapter.security.spec.ts > TelegramCommsAdapter: the token does not leave in an error or a result > a Telegram description that echoes the URL is scrubbed in the thrown error and in testConnection
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > facebook deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > threads deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > pinterest deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > gmb deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > tumblr deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > reddit deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > discord deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > slack deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > wordpress deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > pixelfed deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > peertube deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > lemmy deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > mastodon deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > misskey deletes through its provider endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > reddit deletes a reply through its reply endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > discord deletes a reply through its reply endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > wordpress deletes a reply through its reply endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > peertube deletes a reply through its reply endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > lemmy deletes a reply through its reply endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > vk deletes a reply through its reply endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > linkedin deletes a reply through its reply endpoint
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > deletes LinkedIn root posts with an encoded URN
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > facebook treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > threads treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > pinterest treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > gmb treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > tumblr treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > reddit treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > wordpress treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > pixelfed treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > peertube treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > lemmy treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > vk treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > mastodon treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > misskey treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > linkedin treats not found as already deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > preserves VK post deletion error 15
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > preserves VK post deletion error 100
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > preserves VK post deletion error 200
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > preserves VK post deletion error 211
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > preserves VK post deletion error 212
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > preserves VK comment deletion access errors
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > maps Slack message_not_found to already_deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > maps Discord Unknown Message (code 10008) to already_deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > does not treat a bare Discord 404 as already_deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > maps Telegram message to delete not found to already_deleted
+ ✓ kernel/src/__tests__/social-delete.adapters.spec.ts > social deletePost REST adapters > deletes every Reddit id in a compound release
+ Test Files  9 passed (9)
+      Tests  291 passed (291)

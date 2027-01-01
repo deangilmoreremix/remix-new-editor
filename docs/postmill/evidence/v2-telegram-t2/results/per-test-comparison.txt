@@ -1,0 +1,17 @@
+Per-test comparison: tree with patches 0001-0020 (base, unbranded) vs 0001-0021 (work, unbranded). Same machine, same command per suite (vitest run, json reporter).
+
+libraries/nestjs-libraries: before 13639/13678 passed (0 failed); after 13701/13740 passed (0 failed); tests whose name no longer exists: 22; new tests: 84 (all passing)
+apps/backend: before 2742/2743 passed (1 failed); after 2753/2754 passed (1 failed); tests whose name no longer exists: 7; new tests: 18 (all passing)
+apps/frontend: before 9021/9053 passed (32 failed); after 9040/9073 passed (33 failed); tests whose name no longer exists: 1; new tests: 21 (all passing)
+libraries/providers/kernel: before 2380/2380 passed (0 failed); after 2380/2380 passed (0 failed); tests whose name no longer exists: 3; new tests: 3 (all passing)
+libraries/providers/telegram: before 244/244 passed (0 failed); after 264/264 passed (0 failed); tests whose name no longer exists: 4; new tests: 24 (all passing)
+
+Not a regression, each case:
+- nestjs-libraries (22 names gone): 12 integration.manager cases (11 "Bluesky only" plus the token-only env app) renamed or replaced (registered list is now bluesky+telegram; Telegram env token path removed); telegram-bot-token-conflict case C (another org's bot is now refused, O1); 4 post-deletion Telegram album/refresh tests replaced by the 409 refusal tests; 5 tests whose NAME contains a timestamp (design-share, calendar-share, file.access) - the same tests pass under a new name.
+- apps/backend (7 names gone): 6 smartvideo-native-gate 'only Bluesky' registration tests replaced by the two-provider assertions; 1 auth.service test with a timestamp in its name. Remaining failure (template-store.controller.spec 'registered for session auth and CSRF') fails identically before and after, also in the older 0001-0019 tree (ENOENT path issue, unrelated).
+- apps/frontend: 'only bluesky is a native publish identifier' replaced (Telegram is native too). web3-init.spec 'opens the provider modal with the nonce' FAILED in the first full run of the new tree (the Telegram tile now needs a saved bot first); the spec was updated (saved-bot fixture plus a new 'no bot saved -> Settings' test) and passes 7/7. The 32 failures that exist before AND after are brand-dependent texts of the UNBRANDED comparison trees; the 19 files containing them pass 418/418 in the branded tree built from the final patch set (run in freshA).
+- kernel (3 names gone): Telegram deletePost 'already_deleted' mapping (the adapter now refuses before any call); 2 linkedin-base tests whose NAME contains the absolute path of the tree.
+- telegram package (4 names gone): the comms adapter tests (send DM, webhook, group-chat refusal, error payload) are replaced by refusal tests (`telegram_comms_disabled`), owner decision 4.
+
+
+Note: the frontend 'after' line is from the first full run of the new tree, taken before the web3-init.spec fix; after the fix the file has 7 tests (6 before + 1 new) and passes 7/7, so the final frontend figures are 9074 tests, 9042 passed, 32 failed (the same 32 unbranded-tree failures as before).

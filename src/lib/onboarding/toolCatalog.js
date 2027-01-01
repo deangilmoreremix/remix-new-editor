@@ -7,7 +7,7 @@ import { getStudio } from '../studioDirectory.js';
 
 /**
  * The picker's groups: what each studio helps you accomplish (Create, Enhance, Produce, Localize, Automate, Scale).
- * Every one of the 40 studios is in exactly one group (a test guards it). The Apps page and the side menu keep their
+ * Every one of the 46 studios is in exactly one group (a test guards it). The Apps page and the side menu keep their
  * own grouping.
  */
 export const PURPOSE_GROUPS = Object.freeze([

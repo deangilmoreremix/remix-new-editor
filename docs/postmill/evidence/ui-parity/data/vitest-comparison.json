@@ -1,0 +1,92 @@
+{
+ "upstream": {
+  "files": 451,
+  "tests": 4012,
+  "passed": 4012,
+  "failed": 0
+ },
+ "patched": {
+  "files": 460,
+  "tests": 4099,
+  "passed": 4099,
+  "failed": 0
+ },
+ "compared_by_file_and_full_name": {
+  "in_both": 3994,
+  "pass_upstream_fail_patched": [],
+  "only_upstream": [
+   [
+    "src/components/settings/storage/storage.tab.spec.tsx",
+    "StorageTab provider list (ProviderListShell) local (Postmill Storage) is display-only: no modal on click, no Test action"
+   ]
+  ],
+  "only_patched_count": 88,
+  "spec_files_only_patched": [
+   "src/components/auth/smartvideo-sign-in.spec.tsx",
+   "src/components/new-layout/smartsocial-brand.spec.ts",
+   "src/components/new-layout/wordmark.spec.tsx",
+   "src/components/smartvideo/channel-sync/smartvideo-channel-sync.spec.tsx",
+   "src/components/smartvideo/native-publish/connect-handoff.spec.ts",
+   "src/components/smartvideo/native-publish/manage-modal-native-publish.spec.tsx",
+   "src/components/smartvideo/native-publish/native-publish-now.spec.ts",
+   "src/frame-ancestors.spec.ts",
+   "src/proxy.smartsocial.spec.ts"
+  ]
+ },
+ "export_format_spec": {
+  "upstream": [
+   "passed"
+  ],
+  "patched": [
+   "passed"
+  ]
+ },
+ "spec_files_modified_by_patches": [
+  "src/components/dashboard/dashboard.component.spec.tsx",
+  "src/components/dashboard/dashboard.setup.spec.tsx",
+  "src/components/launches/continue.integration.spec.tsx",
+  "src/components/launches/launches.component.spec.tsx",
+  "src/components/settings/comms/comms-config.modal.spec.tsx",
+  "src/components/settings/storage/storage.tab.spec.tsx"
+ ],
+ "upstream_versions_of_those_specs_run_on_patched_source": {
+  "files": 6,
+  "tests": 77,
+  "passed": 69,
+  "failed": 8,
+  "failed_tests": [
+   [
+    "src/components/dashboard/dashboard.component.spec.tsx",
+    "DashboardComponent shell renders the header, setup, attention, kpi, trend, schedule, campaigns, inbox, media, usage, and recommendations sections"
+   ],
+   [
+    "src/components/dashboard/dashboard.setup.spec.tsx",
+    "DashboardSetup (Part G) shows all six steps incomplete with empty data and 0/6 progress"
+   ],
+   [
+    "src/components/dashboard/dashboard.setup.spec.tsx",
+    "DashboardSetup (Part G) dismiss persists to localStorage and hides the panel"
+   ],
+   [
+    "src/components/settings/comms/comms-config.modal.spec.tsx",
+    "CommsConfigForm platform vs flat mode platform mode: Connect is primary, everything else collapsed under Advanced"
+   ],
+   [
+    "src/components/settings/comms/comms-config.modal.spec.tsx",
+    "CommsConfigForm platform connect env connect POSTs platform-connect and refetches on success"
+   ],
+   [
+    "src/components/settings/comms/comms-config.modal.spec.tsx",
+    "CommsConfigForm platform connect env connect shows the backend error verbatim inline on failure"
+   ],
+   [
+    "src/components/settings/storage/storage.tab.spec.tsx",
+    "StorageTab provider list (ProviderListShell) renders the \"Storage Providers\" heading and the always-on LOCAL card"
+   ],
+   [
+    "src/components/settings/storage/storage.tab.spec.tsx",
+    "StorageTab provider list (ProviderListShell) local (Postmill Storage) is display-only: no modal on click, no Test action"
+   ]
+  ]
+ }
+}

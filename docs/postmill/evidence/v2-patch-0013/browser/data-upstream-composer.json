@@ -1,0 +1,512 @@
+{
+ "tree": "upstream",
+ "phase": "measure",
+ "repeat": {
+  "390": {
+   "found": true,
+   "repeat": {
+    "text": "Repeat: Never",
+    "aria": null,
+    "title": null,
+    "lines": 1,
+    "btn": {
+     "w": 169,
+     "h": 34
+    },
+    "parentH": 36
+   },
+   "row": [
+    {
+     "text": "Add comment / post",
+     "lines": 1,
+     "box": {
+      "x": 52,
+      "y": 517,
+      "w": 189,
+      "h": 34
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Add tag",
+     "lines": 1,
+     "box": {
+      "x": 41,
+      "y": 539,
+      "w": 127,
+      "h": 34
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Color on the calendar",
+     "lines": 1,
+     "box": {
+      "x": 177,
+      "y": 538,
+      "w": 184,
+      "h": 36
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Repeat: Never",
+     "lines": 1,
+     "box": {
+      "x": 40,
+      "y": 582,
+      "w": 171,
+      "h": 36
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Post now",
+     "lines": 1,
+     "box": {
+      "x": 20,
+      "y": 626,
+      "w": 88,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Schedule",
+     "lines": 1,
+     "box": {
+      "x": 110,
+      "y": 626,
+      "w": 89,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Dec 23, 2026 09:20 AM UTC",
+     "lines": 3,
+     "box": {
+      "x": 227,
+      "y": 613,
+      "w": 110,
+      "h": 63
+     },
+     "textH": 58.3,
+     "overflowY": 0,
+     "overflowX": 0
+    }
+   ]
+  },
+  "1440": {
+   "found": true,
+   "repeat": {
+    "text": "Repeat: Never",
+    "aria": null,
+    "title": null,
+    "lines": 2,
+    "btn": {
+     "w": 146,
+     "h": 42
+    },
+    "parentH": 44
+   },
+   "row": [
+    {
+     "text": "Add tag",
+     "lines": 2,
+     "box": {
+      "x": 161,
+      "y": 785,
+      "w": 115,
+      "h": 42
+     },
+     "textH": 42.3,
+     "overflowY": 0.3,
+     "overflowX": 0
+    },
+    {
+     "text": "Color on the calendar",
+     "lines": 3,
+     "box": {
+      "x": 285,
+      "y": 784,
+      "w": 121,
+      "h": 44
+     },
+     "textH": 65.5,
+     "overflowY": 10.9,
+     "overflowX": 0
+    },
+    {
+     "text": "Repeat: Never",
+     "lines": 2,
+     "box": {
+      "x": 415,
+      "y": 784,
+      "w": 148,
+      "h": 44
+     },
+     "textH": 42.3,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Post now",
+     "lines": 1,
+     "box": {
+      "x": 480,
+      "y": 787,
+      "w": 88,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Schedule",
+     "lines": 1,
+     "box": {
+      "x": 570,
+      "y": 787,
+      "w": 89,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Dec 23, 2026 09:20 AM UTC",
+     "lines": 2,
+     "box": {
+      "x": 692,
+      "y": 794,
+      "w": 222,
+      "h": 23
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Best time",
+     "lines": 1,
+     "box": {
+      "x": 938,
+      "y": 784,
+      "w": 102,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Save draft",
+     "lines": 1,
+     "box": {
+      "x": 1048,
+      "y": 784,
+      "w": 108,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Schedule post",
+     "lines": 1,
+     "box": {
+      "x": 1208,
+      "y": 784,
+      "w": 160,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    }
+   ]
+  },
+  "1536": {
+   "found": true,
+   "repeat": {
+    "text": "Repeat: Never",
+    "aria": null,
+    "title": null,
+    "lines": 2,
+    "btn": {
+     "w": 146,
+     "h": 42
+    },
+    "parentH": 44
+   },
+   "row": [
+    {
+     "text": "Add tag",
+     "lines": 2,
+     "box": {
+      "x": 161,
+      "y": 785,
+      "w": 115,
+      "h": 42
+     },
+     "textH": 42.3,
+     "overflowY": 0.3,
+     "overflowX": 0
+    },
+    {
+     "text": "Color on the calendar",
+     "lines": 3,
+     "box": {
+      "x": 285,
+      "y": 784,
+      "w": 136,
+      "h": 44
+     },
+     "textH": 65.5,
+     "overflowY": 10.9,
+     "overflowX": 0
+    },
+    {
+     "text": "Repeat: Never",
+     "lines": 2,
+     "box": {
+      "x": 429,
+      "y": 784,
+      "w": 148,
+      "h": 44
+     },
+     "textH": 42.3,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Post now",
+     "lines": 1,
+     "box": {
+      "x": 576,
+      "y": 787,
+      "w": 88,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Schedule",
+     "lines": 1,
+     "box": {
+      "x": 666,
+      "y": 787,
+      "w": 89,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Dec 23, 2026 09:20 AM UTC",
+     "lines": 2,
+     "box": {
+      "x": 788,
+      "y": 794,
+      "w": 222,
+      "h": 23
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Best time",
+     "lines": 1,
+     "box": {
+      "x": 1034,
+      "y": 784,
+      "w": 102,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Save draft",
+     "lines": 1,
+     "box": {
+      "x": 1144,
+      "y": 784,
+      "w": 108,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Schedule post",
+     "lines": 1,
+     "box": {
+      "x": 1304,
+      "y": 784,
+      "w": 160,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    }
+   ]
+  },
+  "1600": {
+   "found": true,
+   "repeat": {
+    "text": "Repeat: Never",
+    "aria": null,
+    "title": null,
+    "lines": 2,
+    "btn": {
+     "w": 159,
+     "h": 42
+    },
+    "parentH": 44
+   },
+   "row": [
+    {
+     "text": "Add tag",
+     "lines": 2,
+     "box": {
+      "x": 161,
+      "y": 785,
+      "w": 118,
+      "h": 42
+     },
+     "textH": 42.3,
+     "overflowY": 0.3,
+     "overflowX": 0
+    },
+    {
+     "text": "Color on the calendar",
+     "lines": 2,
+     "box": {
+      "x": 288,
+      "y": 784,
+      "w": 183,
+      "h": 44
+     },
+     "textH": 42.3,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Repeat: Never",
+     "lines": 2,
+     "box": {
+      "x": 479,
+      "y": 784,
+      "w": 161,
+      "h": 44
+     },
+     "textH": 42.3,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Post now",
+     "lines": 1,
+     "box": {
+      "x": 640,
+      "y": 787,
+      "w": 88,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Schedule",
+     "lines": 1,
+     "box": {
+      "x": 730,
+      "y": 787,
+      "w": 89,
+      "h": 38
+     },
+     "textH": 16,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Dec 23, 2026 09:20 AM UTC",
+     "lines": 2,
+     "box": {
+      "x": 852,
+      "y": 794,
+      "w": 222,
+      "h": 23
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Best time",
+     "lines": 1,
+     "box": {
+      "x": 1098,
+      "y": 784,
+      "w": 102,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Save draft",
+     "lines": 1,
+     "box": {
+      "x": 1208,
+      "y": 784,
+      "w": 108,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    },
+    {
+     "text": "Schedule post",
+     "lines": 1,
+     "box": {
+      "x": 1368,
+      "y": 784,
+      "w": 160,
+      "h": 44
+     },
+     "textH": 19,
+     "overflowY": 0,
+     "overflowX": 0
+    }
+   ]
+  }
+ }
+}

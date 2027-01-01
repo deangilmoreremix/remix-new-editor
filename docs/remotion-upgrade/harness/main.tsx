@@ -186,3 +186,78 @@ w.__tl = TL
 w.__pr = PR
 
 w.__ready = true
+
+// Codec slice: capability matrix + export with any production option (container, codec, numeric bitrate, transparent).
+w.__capMatrix = async () => {
+  const r = await import('@remotion/web-renderer')
+  const out: Record<string, unknown> = {}
+  for (const c of ['mp4', 'webm', 'mkv', 'mov'] as const) {
+    out[c] = { video: await r.getEncodableVideoCodecs(c), audio: await r.getEncodableAudioCodecs(c), supportedVideo: r.getSupportedVideoCodecsForContainer(c) }
+  }
+  const raw: Record<string, unknown> = {}
+  const VE = (window as unknown as { VideoEncoder?: { isConfigSupported: (c: unknown) => Promise<{ supported: boolean; config?: unknown }> } }).VideoEncoder
+  for (const [n, codec] of Object.entries({ h264: 'avc1.640028', h265: 'hvc1.1.6.L93.B0', hevc2: 'hev1.1.6.L93.B0', vp8: 'vp8', vp9: 'vp09.00.10.08', av1: 'av01.0.04M.08' })) {
+    raw[n] = {} as Record<string, unknown>
+    for (const alpha of ['discard', 'keep']) for (const hw of ['no-preference', 'prefer-software', 'prefer-hardware']) {
+      try { (raw[n] as Record<string, boolean>)[`${alpha}/${hw}`] = !!(await VE?.isConfigSupported({ codec, width: 1280, height: 720, bitrate: 2_000_000, framerate: 30, alpha, hardwareAcceleration: hw }))?.supported } catch (e) { (raw[n] as Record<string, unknown>)[`${alpha}/${hw}`] = String(e) }
+    }
+  }
+  return { renderer: out, rawVideoEncoder: raw, ua: navigator.userAgent }
+}
+w.__exportFull = async (c: Case, opts: Record<string, unknown>) => {
+  const props = build(c)
+  const t0 = performance.now()
+  const r = await exportPersonalizedVideo({ inputProps: props, ...opts } as never)
+  const ms = Math.round(performance.now() - t0)
+  if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, ext: r.extension, mime: r.mimeType, warning: r.warning, ms, bytes: buf.length, w: props.settings.width, h: props.settings.height, fps: props.settings.fps, frames: totalDurationInFrames(props.settings), b64: bin ? btoa(bin) : '' }
+}
+
+// Codec slice: transparent probe that calls the renderer directly (no engine guard), to learn which codec/container pairs really keep alpha.
+w.__rawAlpha = async (c: Case, container: string, videoCodec: string) => {
+  const r = await import('@remotion/web-renderer')
+  const props = { ...build(c), transparent: true } as PreviewInputProps
+  const cap = await r.canRenderMediaOnWeb({ container, videoCodec, width: 960, height: 540, muted: true, transparent: true } as never)
+  try {
+    const res = await r.renderMediaOnWeb({
+      composition: { id: 'PersonalizationComposition', component: PersonalizationComposition, width: 960, height: 540, fps: 30, durationInFrames: 30, defaultProps: props },
+      inputProps: props, container, videoCodec, audioCodec: null, muted: true, transparent: true, licenseKey: 'free-license',
+    } as never)
+    const blob = await res.getBlob()
+    const buf = new Uint8Array(await blob.arrayBuffer())
+    let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+    return { ok: true, canRender: cap.canRender, issues: cap.issues.map((i) => i.type), bytes: buf.length, b64: btoa(bin) }
+  } catch (e) { return { ok: false, canRender: cap.canRender, issues: cap.issues.map((i) => i.type), error: String((e as Error).message ?? e) } }
+}
+
+// Codec slice: the whole path a customer's saved export settings take (normalize -> resolveExportOptions -> exportPersonalizedVideo), plus the support probe the panel shows.
+w.__probeSupport = async () => (await import('../../../src/features/personalization/shared/personalization/webExport')).probeWebExportSupport()
+w.__exportPrefs = async (c: Case, prefs: Record<string, unknown>) => {
+  const { normalizeExportPrefs, resolveExportOptions } = await import('../../../src/features/personalization/shared/personalization/exportPrefs')
+  const props = build(c)
+  const p = normalizeExportPrefs(prefs)
+  const options = resolveExportOptions(p, props.settings)
+  const t0 = performance.now()
+  const r = await exportPersonalizedVideo({ inputProps: props, ...options } as never)
+  const ms = Math.round(performance.now() - t0)
+  if (!r.ok) return { ok: false, prefs: p, options, error: r.error, reason: r.reason, ms }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, prefs: p, options, ext: r.extension, mime: r.mimeType, warning: r.warning, ms, bytes: buf.length, probe: r.probe ?? null, b64: btoa(bin) }
+}
+
+// Codec slice 2: one export (any production option) with an optional cancel (abort signal or cancelActiveExport) at a progress fraction; returns a summary only.
+w.__exportRaw = async (c: Case, opts: Record<string, unknown>, cancel?: { atProgress: number; viaCancelFn?: boolean }) => {
+  const props = build(c)
+  const ac = new AbortController()
+  let fired = false
+  const t0 = performance.now()
+  const r = await exportPersonalizedVideo({ inputProps: props, ...opts, signal: ac.signal, onProgress: (p) => { if (cancel && !fired && p >= cancel.atProgress) { fired = true; if (cancel.viaCancelFn) cancelActiveExport(); else ac.abort() } } } as never)
+  const ms = Math.round(performance.now() - t0)
+  if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms, active: isExportActive(), cancelFired: fired }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, ext: r.extension, ms, bytes: buf.length, active: isExportActive(), b64: btoa(bin) }
+}

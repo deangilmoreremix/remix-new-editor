@@ -76,6 +76,12 @@ export interface PreviewLayer {
   textAlign?: import('./textLayout').HorizontalAlign
   /** Where the layer's y anchors its text block: top (default, as before), middle or bottom. */
   verticalAlign?: import('./textLayout').VerticalAlign
+  /**
+   * Text only: the part of the frame this text must stay inside (0..1 fractions of the width, and optionally the lowest y the block may
+   * reach). Set by `withTextColumns` (textColumn.ts) when a product / service picture sits beside the text, so a long headline or a
+   * two-line call to action wraps and shrinks inside its own column instead of running over the picture. Absent = the full width as before.
+   */
+  column?: { left: number; right: number; bottom?: number }
   /** Most lines the text may wrap to; the font is reduced to honor it. Absent = unlimited. */
   maxLines?: number
   /**

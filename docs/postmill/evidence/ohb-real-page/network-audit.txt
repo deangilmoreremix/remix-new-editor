@@ -1,0 +1,12 @@
+Browser requests in the reload-resume scenario (3 videos), by host:
+{
+ "go.smartvid.test:9603": 287,
+ "fonts.googleapis.com": 3,
+ "fonts.gstatic.com": 5,
+ "social.smartvid.test:9601": 728,
+ "js.stripe.com": 4,
+ "www.gravatar.com": 3,
+ "": 4,
+ "www.remotion.pro": 8
+}
+requests to MuAPI / OpenAI / Beam / Anthropic / ElevenLabs hosts: 0

@@ -1,0 +1,60 @@
+{
+ "label": "before",
+ "base": "http://127.0.0.1:3200",
+ "mcp": {
+  "status": 200,
+  "serverInfo": {
+   "name": "Postmill MCP",
+   "version": "1.0.0"
+  }
+ },
+ "mediaMcp": {
+  "status": 200,
+  "serverInfo": {
+   "name": "media-pipeline-mcp",
+   "version": "0.4.0"
+  }
+ },
+ "publicIntegrations": {
+  "status": 200,
+  "identifiers": [
+   "bluesky",
+   "x"
+  ],
+  "count": 2,
+  "keys": [
+   "disabled",
+   "id",
+   "identifier",
+   "name",
+   "picture",
+   "profile"
+  ]
+ },
+ "internalList": {
+  "status": 200,
+  "identifiers": [
+   "bluesky"
+  ]
+ },
+ "listsAgree": false,
+ "docsJson": {
+  "status": 200,
+  "operations": 681,
+  "smartvideo": [
+   "GET /smartvideo/publish/preview",
+   "POST /smartvideo/channels/sync",
+   "POST /smartvideo/publish/now"
+  ]
+ },
+ "openapiYml": {
+  "note": "computed against the openapi.yml shipped before patch 0017 (copy of the file as of patch 0015); the probe run itself read a file regenerated in the scratch tree",
+  "operations": 678,
+  "smartvideo": [],
+  "runtimeOnly": [
+   "GET /smartvideo/publish/preview",
+   "POST /smartvideo/channels/sync",
+   "POST /smartvideo/publish/now"
+  ]
+ }
+}

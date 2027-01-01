@@ -1,0 +1,1215 @@
+{
+  "startedAt": "2026-12-27T00:34:34.128Z",
+  "repo": "remix-new-editor",
+  "phases": {
+    "A": {
+      "saved": {
+        "saved": 100
+      },
+      "savedClientsReadBack": 100,
+      "withSavedProfile": 100,
+      "rows": 100,
+      "planProblems": [],
+      "fieldMap": {
+        "businessName": "businessName",
+        "headline": "headline",
+        "offer": "offer",
+        "cta": "cta",
+        "phone": "phone",
+        "website": "website",
+        "logoUrl": "logoUrl",
+        "productUrl": "productUrl",
+        "primaryColor": "primaryColor",
+        "accentColor": "accentColor"
+      },
+      "cancelSeconds": 0.483,
+      "storeCounts": {
+        "items": 100,
+        "done": 0,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 100,
+        "withSavedOutput": 0
+      },
+      "mp4DoneAfterCancel": 0,
+      "editable": {
+        "rows": 100,
+        "storedProjects": 100,
+        "storedItems": 100,
+        "ready": 100,
+        "invalid": 0,
+        "duplicates": 0,
+        "roundTripOk": 100,
+        "distinctIds": 100,
+        "distinctNames": 100,
+        "problems": []
+      },
+      "storeErrors": [],
+      "seconds": 1,
+      "editedRenders": [
+        {
+          "name": "edited-row003.mp4",
+          "bytes": 1887841,
+          "ok": true,
+          "edits": {
+            "headline": "EDITED headline for the test",
+            "cta": "EDITED call to action"
+          }
+        },
+        {
+          "name": "edited-row058.mp4",
+          "bytes": 1892738,
+          "ok": true,
+          "edits": {
+            "businessName": "EDITED Business Name",
+            "offer": "EDITED offer 50% off"
+          }
+        }
+      ]
+    },
+    "B": {
+      "approvedRowIndexes0": [
+        0,
+        11,
+        22,
+        33,
+        44,
+        55,
+        66,
+        77,
+        88,
+        99
+      ],
+      "alreadyDoneBeforeApproval": [],
+      "perRowMs": [
+        7326,
+        7848,
+        7942,
+        8084,
+        8037,
+        7699,
+        7962,
+        7873,
+        8188,
+        7951
+      ],
+      "seconds": 79,
+      "storeCounts": {
+        "items": 100,
+        "done": 10,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 90,
+        "withSavedOutput": 10
+      },
+      "items": [
+        {
+          "row": 1,
+          "label": "Sunrise Pharmacy",
+          "attempts": 2,
+          "sha256": "dab5792498b1889f14f1d5f7088979b154464988fff5f24283f98e6969e21a2a",
+          "bytes": 1884603
+        },
+        {
+          "row": 12,
+          "label": "Ember Pizza",
+          "attempts": 1,
+          "sha256": "799f7ed49c7053afcff9c05eabef2664b3c89ccfe713f3818a987188dfbc15d3",
+          "bytes": 1898310
+        },
+        {
+          "row": 23,
+          "label": "Alder Photography",
+          "attempts": 1,
+          "sha256": "21df58a19ccf7f47e5fd5e178c8ce916d641a9aeb9be3c6f7b76ddd0d7c0a7b5",
+          "bytes": 1895093
+        },
+        {
+          "row": 34,
+          "label": "Northwind Cleaning",
+          "attempts": 1,
+          "sha256": "fb49c3a311a430313949099b4ec265309ce43a2db9d765d8322f995b118643c5",
+          "bytes": 1913852
+        },
+        {
+          "row": 45,
+          "label": "Tidewater Florist",
+          "attempts": 1,
+          "sha256": "8c08d393a5ccbd9dbff4ad5ea12048773b3d82e79714e287fa005cc22d5ade4c",
+          "bytes": 1870609
+        },
+        {
+          "row": 56,
+          "label": "Meadow Photography",
+          "attempts": 1,
+          "sha256": "e6e5469c235abd9afe710361941a1cd636087eeeeeb889f9c2bd526ffc4455cd",
+          "bytes": 1926907
+        },
+        {
+          "row": 67,
+          "label": "Pixel Cleaning",
+          "attempts": 1,
+          "sha256": "bc92e1690e0003a59d871f7e7463eda910fe92b299fb47b738061953e0d965e7",
+          "bytes": 1902356
+        },
+        {
+          "row": 78,
+          "label": "Quartz Print",
+          "attempts": 1,
+          "sha256": "8dae7c4f7f6cfc35595bbc19d6cbf4af07d58f606fab90942a61d4c74b861202",
+          "bytes": 1908093
+        },
+        {
+          "row": 89,
+          "label": "Sunrise Realty Group",
+          "attempts": 1,
+          "sha256": "865e0353fedc3fa36198357896d57c9e7cab5ca8148c3e2bca50e6d554a1f1e9",
+          "bytes": 1895614
+        },
+        {
+          "row": 100,
+          "label": "Bright Smile Dental",
+          "attempts": 1,
+          "sha256": "5a8b10fd95a978676d1037b05e8bf0d1cf203b7a7c1d07451bfd8f6133a703fd",
+          "bytes": 1923175
+        }
+      ],
+      "projectsAfter": {
+        "rows": 100,
+        "storedProjects": 100,
+        "storedItems": 100,
+        "ready": 100,
+        "invalid": 0,
+        "duplicates": 0,
+        "roundTripOk": 100,
+        "distinctIds": 100,
+        "distinctNames": 100,
+        "problems": []
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "A 100 fixture profiles saved and read back from storage",
+      "pass": true,
+      "detail": {
+        "clients": 100,
+        "rows": 100
+      }
+    },
+    {
+      "name": "A 100 projects stored in the batch store (100 rows, 100 projects, 100 items)",
+      "pass": true,
+      "detail": {
+        "rows": 100,
+        "storedProjects": 100,
+        "storedItems": 100,
+        "ready": 100,
+        "invalid": 0,
+        "duplicates": 0,
+        "roundTripOk": 100,
+        "distinctIds": 100,
+        "distinctNames": 100,
+        "problems": []
+      }
+    },
+    {
+      "name": "A every project is editable: rebuilt from its stored row, JSON round-trips, equals its row",
+      "pass": true,
+      "detail": {
+        "rows": 100,
+        "storedProjects": 100,
+        "storedItems": 100,
+        "ready": 100,
+        "invalid": 0,
+        "duplicates": 0,
+        "roundTripOk": 100,
+        "distinctIds": 100,
+        "distinctNames": 100,
+        "problems": []
+      }
+    },
+    {
+      "name": "A project creation made no paid request",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "B 10 approved projects rendered: 10 done, the rest still cancelled (not rendered)",
+      "pass": true,
+      "detail": {
+        "items": 100,
+        "done": 10,
+        "queued": 0,
+        "rendering": 0,
+        "failed": 0,
+        "cancelled": 90,
+        "withSavedOutput": 10
+      }
+    },
+    {
+      "name": "B project count unchanged by rendering (100 projects, 100 editable)",
+      "pass": true,
+      "detail": {
+        "rows": 100,
+        "storedProjects": 100,
+        "storedItems": 100,
+        "ready": 100,
+        "invalid": 0,
+        "duplicates": 0,
+        "roundTripOk": 100,
+        "distinctIds": 100,
+        "distinctNames": 100,
+        "problems": []
+      }
+    },
+    {
+      "name": "B 10 MP4 files exist for the batch, all h264+aac, > 4 s, 1920x1080, clean full decode",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "B distinct SHA-256 for every MP4, and equal to what IndexedDB recorded",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "A edited stored projects (2) rendered to playable MP4s",
+      "pass": true,
+      "detail": [
+        {
+          "file": "edited-row003.mp4",
+          "bytes": 1887841,
+          "video": "h264 1920x1080",
+          "audio": "aac",
+          "duration": 5.013333,
+          "sha256": "c33e75a8ae5b1f6b10ba263ad0fa9065e1af4c87606e26148fd96707d717f0a8",
+          "decodeExit": 0,
+          "decodeStderrBytes": 0,
+          "playable": true
+        },
+        {
+          "file": "edited-row058.mp4",
+          "bytes": 1892738,
+          "video": "h264 1920x1080",
+          "audio": "aac",
+          "duration": 5.013333,
+          "sha256": "a604309ebe163feb3edd0eb0a4f90d66c4079db5e88a755ea03b2d885087ae0a",
+          "decodeExit": 0,
+          "decodeStderrBytes": 0,
+          "playable": true
+        }
+      ]
+    },
+    {
+      "name": "free mode: 0 provider/paid requests at the network level (whole page, whole run)",
+      "pass": true,
+      "detail": {
+        "totalRequests": 544,
+        "paidOrProviderRequests": 0,
+        "paidLike": [],
+        "standInProviderLog": 0,
+        "externalHosts": [
+          "",
+          "www.remotion.pro"
+        ]
+      }
+    },
+    {
+      "name": "no unexpected console errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "consoleErrors": [],
+  "stand_ins": [
+    "The 100 business profiles are FIXTURES generated by gen-assets.py (invented names on .example hosts, generated logo/product pictures served by the harness). They are saved through the app's own saveClient/snapshotProfile path but were not discovered from real websites.",
+    "The \"Postmill window\" is a same-origin iframe driven with real bridge envelopes. It is NOT the Postmill dialog.",
+    "The token endpoint is a local stand-in; uploads go to a local sink; the master video is a generated gradient clip."
+  ],
+  "chromium": {
+    "version": "158.0.8127.88",
+    "launch": "chromium.launch() with no options",
+    "headless": true
+  },
+  "storeBatchId": "batch_scale_100_01",
+  "mp4": {
+    "completedMp4Files": 10,
+    "playable": 10,
+    "distinctSha256": 10,
+    "frameSizes": [
+      "h264 1920x1080"
+    ],
+    "durations": [
+      5.013333,
+      5.013333,
+      5.013333,
+      5.013333,
+      5.013333,
+      5.013333,
+      5.013333,
+      5.013333,
+      5.013333,
+      5.013333
+    ],
+    "totalBytes": 19018612,
+    "sinkHashesMatchStoreHashes": true,
+    "files": [
+      {
+        "file": "batch_scale_100_01-row01-16x9.mp4",
+        "bytes": 1884603,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "sha256": "dab5792498b1889f14f1d5f7088979b154464988fff5f24283f98e6969e21a2a",
+        "decodeExit": 0,
+        "decodeStderrBytes": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_scale_100_01-row100-16x9.mp4",
+        "bytes": 1923175,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "sha256": "5a8b10fd95a978676d1037b05e8bf0d1cf203b7a7c1d07451bfd8f6133a703fd",
+        "decodeExit": 0,
+        "decodeStderrBytes": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_scale_100_01-row12-16x9.mp4",
+        "bytes": 1898310,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "sha256": "799f7ed49c7053afcff9c05eabef2664b3c89ccfe713f3818a987188dfbc15d3",
+        "decodeExit": 0,
+        "decodeStderrBytes": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_scale_100_01-row23-16x9.mp4",
+        "bytes": 1895093,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "sha256": "21df58a19ccf7f47e5fd5e178c8ce916d641a9aeb9be3c6f7b76ddd0d7c0a7b5",
+        "decodeExit": 0,
+        "decodeStderrBytes": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_scale_100_01-row34-16x9.mp4",
+        "bytes": 1913852,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "sha256": "fb49c3a311a430313949099b4ec265309ce43a2db9d765d8322f995b118643c5",
+        "decodeExit": 0,
+        "decodeStderrBytes": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_scale_100_01-row45-16x9.mp4",
+        "bytes": 1870609,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "sha256": "8c08d393a5ccbd9dbff4ad5ea12048773b3d82e79714e287fa005cc22d5ade4c",
+        "decodeExit": 0,
+        "decodeStderrBytes": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_scale_100_01-row56-16x9.mp4",
+        "bytes": 1926907,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "sha256": "e6e5469c235abd9afe710361941a1cd636087eeeeeb889f9c2bd526ffc4455cd",
+        "decodeExit": 0,
+        "decodeStderrBytes": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_scale_100_01-row67-16x9.mp4",
+        "bytes": 1902356,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "sha256": "bc92e1690e0003a59d871f7e7463eda910fe92b299fb47b738061953e0d965e7",
+        "decodeExit": 0,
+        "decodeStderrBytes": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_scale_100_01-row78-16x9.mp4",
+        "bytes": 1908093,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "sha256": "8dae7c4f7f6cfc35595bbc19d6cbf4af07d58f606fab90942a61d4c74b861202",
+        "decodeExit": 0,
+        "decodeStderrBytes": 0,
+        "playable": true
+      },
+      {
+        "file": "batch_scale_100_01-row89-16x9.mp4",
+        "bytes": 1895614,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "sha256": "865e0353fedc3fa36198357896d57c9e7cab5ca8148c3e2bca50e6d554a1f1e9",
+        "decodeExit": 0,
+        "decodeStderrBytes": 0,
+        "playable": true
+      }
+    ]
+  },
+  "editedProjectRenders": {
+    "files": [
+      {
+        "file": "edited-row003.mp4",
+        "bytes": 1887841,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "sha256": "c33e75a8ae5b1f6b10ba263ad0fa9065e1af4c87606e26148fd96707d717f0a8",
+        "decodeExit": 0,
+        "decodeStderrBytes": 0,
+        "playable": true
+      },
+      {
+        "file": "edited-row058.mp4",
+        "bytes": 1892738,
+        "video": "h264 1920x1080",
+        "audio": "aac",
+        "duration": 5.013333,
+        "sha256": "a604309ebe163feb3edd0eb0a4f90d66c4079db5e88a755ea03b2d885087ae0a",
+        "decodeExit": 0,
+        "decodeStderrBytes": 0,
+        "playable": true
+      }
+    ],
+    "playable": 2
+  },
+  "frames": 36,
+  "network": {
+    "totalRequests": 544,
+    "paidOrProviderRequests": 0,
+    "paidLike": [],
+    "standInProviderLog": 0,
+    "externalHosts": [
+      "",
+      "www.remotion.pro"
+    ]
+  },
+  "heapMB": 47,
+  "passed": true,
+  "finishedAt": "2026-12-27T00:36:28.946Z",
+  "rowsUsed": [
+    {
+      "businessName": "Sunrise Pharmacy",
+      "headline": "Explore Sunrise Pharmacy signature offer",
+      "cta": "Book online",
+      "offer": "Locals save 10%",
+      "primaryColor": "#919e2c"
+    },
+    {
+      "businessName": "Ironclad Cleaning",
+      "headline": "Explore Ironclad Cleaning signature offer",
+      "cta": "Message us",
+      "offer": "Seasonal special from $49",
+      "primaryColor": "#2c709e"
+    },
+    {
+      "businessName": "Lotus Yoga",
+      "headline": "Explore Lotus Yoga signature offer",
+      "cta": "Get a free quote",
+      "offer": "First visit free",
+      "primaryColor": "#9e2c4f"
+    },
+    {
+      "businessName": "Northwind Dental",
+      "headline": "Explore Northwind Dental signature offer",
+      "cta": "Call today",
+      "offer": "Same-day service",
+      "primaryColor": "#2e9e2c"
+    },
+    {
+      "businessName": "Maple Pizza",
+      "headline": "Explore Maple Pizza signature offer",
+      "cta": "Reserve your spot",
+      "offer": "Free delivery on orders over $50",
+      "primaryColor": "#4c2c9e"
+    },
+    {
+      "businessName": "Pixel Florist",
+      "headline": "Explore Pixel Florist signature offer",
+      "cta": "Visit us",
+      "offer": "Bring a friend, save 20%",
+      "primaryColor": "#9e6d2c"
+    },
+    {
+      "businessName": "Green Print",
+      "headline": "Explore Green Print signature offer",
+      "cta": "Claim the offer",
+      "offer": "Two for one this week",
+      "primaryColor": "#2c9e8f"
+    },
+    {
+      "businessName": "Summit Tailoring",
+      "headline": "Explore Summit Tailoring signature offer",
+      "cta": "Order now",
+      "offer": "Free estimate, no obligation",
+      "primaryColor": "#9e2c8c"
+    },
+    {
+      "businessName": "Harbor Fitness",
+      "headline": "Explore Harbor Fitness signature offer",
+      "cta": "Book online",
+      "offer": "15% off this month",
+      "primaryColor": "#6b9e2c"
+    },
+    {
+      "businessName": "Bright Auto Repair",
+      "headline": "Explore Bright Auto Repair signature offer",
+      "cta": "Message us",
+      "offer": "Free first consultation",
+      "primaryColor": "#2c4a9e"
+    },
+    {
+      "businessName": "Fjord Dental",
+      "headline": "Explore Fjord Dental signature offer",
+      "cta": "Get a free quote",
+      "offer": "Locals save 10%",
+      "primaryColor": "#9e302c"
+    },
+    {
+      "businessName": "Ember Pizza",
+      "headline": "Explore Ember Pizza signature offer",
+      "cta": "Call today",
+      "offer": "Seasonal special from $49",
+      "primaryColor": "#2c9e51"
+    },
+    {
+      "businessName": "Cobalt Florist",
+      "headline": "Explore Cobalt Florist signature offer",
+      "cta": "Reserve your spot",
+      "offer": "First visit free",
+      "primaryColor": "#722c9e"
+    },
+    {
+      "businessName": "Aspen Print",
+      "headline": "Explore Aspen Print signature offer",
+      "cta": "Visit us",
+      "offer": "Same-day service",
+      "primaryColor": "#9e932c"
+    },
+    {
+      "businessName": "Tidewater Tailoring",
+      "headline": "Explore Tidewater Tailoring signature offer",
+      "cta": "Claim the offer",
+      "offer": "Free delivery on orders over $50",
+      "primaryColor": "#2c889e"
+    },
+    {
+      "businessName": "Birch Auto Repair",
+      "headline": "Explore Birch Auto Repair signature offer",
+      "cta": "Book online",
+      "offer": "Two for one this week",
+      "primaryColor": "#459e2c"
+    },
+    {
+      "businessName": "Saffron Fitness",
+      "headline": "Explore Saffron Fitness signature offer",
+      "cta": "Order now",
+      "offer": "Bring a friend, save 20%",
+      "primaryColor": "#9e2c66"
+    },
+    {
+      "businessName": "Quartz Coffee",
+      "headline": "Explore Quartz Coffee signature offer",
+      "cta": "Message us",
+      "offer": "Free estimate, no obligation",
+      "primaryColor": "#352c9e"
+    },
+    {
+      "businessName": "Lantern Legal",
+      "headline": "Explore Lantern Legal signature offer",
+      "cta": "Get a free quote",
+      "offer": "15% off this month",
+      "primaryColor": "#9e562c"
+    },
+    {
+      "businessName": "Prairie Pet Care",
+      "headline": "Explore Prairie Pet Care signature offer",
+      "cta": "Call today",
+      "offer": "Free first consultation",
+      "primaryColor": "#2c9e77"
+    },
+    {
+      "businessName": "Onyx Bakery",
+      "headline": "Explore Onyx Bakery signature offer",
+      "cta": "Reserve your spot",
+      "offer": "Locals save 10%",
+      "primaryColor": "#982c9e"
+    },
+    {
+      "businessName": "Juniper Hardware",
+      "headline": "Explore Juniper Hardware signature offer",
+      "cta": "Visit us",
+      "offer": "Seasonal special from $49",
+      "primaryColor": "#839e2c"
+    },
+    {
+      "businessName": "Alder Photography",
+      "headline": "Explore Alder Photography signature offer",
+      "cta": "Claim the offer",
+      "offer": "First visit free",
+      "primaryColor": "#2c629e"
+    },
+    {
+      "businessName": "Copper Realty",
+      "headline": "Explore Copper Realty signature offer",
+      "cta": "Order now",
+      "offer": "Same-day service",
+      "primaryColor": "#9e2c40"
+    },
+    {
+      "businessName": "Meadow Roofing",
+      "headline": "Explore Meadow Roofing signature offer",
+      "cta": "Book online",
+      "offer": "Free delivery on orders over $50",
+      "primaryColor": "#2c9e39"
+    },
+    {
+      "businessName": "Falcon Accounting",
+      "headline": "Explore Falcon Accounting signature offer",
+      "cta": "Message us",
+      "offer": "Bring a friend, save 20%",
+      "primaryColor": "#5b2c9e"
+    },
+    {
+      "businessName": "Coral Electric",
+      "headline": "Explore Coral Electric signature offer",
+      "cta": "Get a free quote",
+      "offer": "Two for one this week",
+      "primaryColor": "#9e7c2c"
+    },
+    {
+      "businessName": "Willow Books",
+      "headline": "Explore Willow Books signature offer",
+      "cta": "Reserve your spot",
+      "offer": "15% off this month",
+      "primaryColor": "#9e2c7e"
+    },
+    {
+      "businessName": "Granite Plumbing",
+      "headline": "Explore Granite Plumbing signature offer",
+      "cta": "Call today",
+      "offer": "Free estimate, no obligation",
+      "primaryColor": "#2c9e9d"
+    },
+    {
+      "businessName": "Cedar Tutoring",
+      "headline": "Explore Cedar Tutoring signature offer",
+      "cta": "Visit us",
+      "offer": "Free first consultation",
+      "primaryColor": "#5d9e2c"
+    },
+    {
+      "businessName": "Sunrise Bikes",
+      "headline": "Explore Sunrise Bikes signature offer",
+      "cta": "Claim the offer",
+      "offer": "Locals save 10%",
+      "primaryColor": "#2c3c9e"
+    },
+    {
+      "businessName": "Lotus Pharmacy",
+      "headline": "Explore Lotus Pharmacy signature offer",
+      "cta": "Book online",
+      "offer": "First visit free",
+      "primaryColor": "#2c9e5f"
+    },
+    {
+      "businessName": "Ironclad Landscaping",
+      "headline": "Explore Ironclad Landscaping signature offer",
+      "cta": "Order now",
+      "offer": "Seasonal special from $49",
+      "primaryColor": "#9e3e2c"
+    },
+    {
+      "businessName": "Northwind Cleaning",
+      "headline": "Explore Northwind Cleaning signature offer",
+      "cta": "Message us",
+      "offer": "Same-day service",
+      "primaryColor": "#812c9e"
+    },
+    {
+      "businessName": "Maple Yoga",
+      "headline": "Explore Maple Yoga signature offer",
+      "cta": "Get a free quote",
+      "offer": "Free delivery on orders over $50",
+      "primaryColor": "#9a9e2c"
+    },
+    {
+      "businessName": "Green Pizza",
+      "headline": "Explore Green Pizza signature offer",
+      "cta": "Reserve your spot",
+      "offer": "Two for one this week",
+      "primaryColor": "#9e2c58"
+    },
+    {
+      "businessName": "Pixel Dental",
+      "headline": "Explore Pixel Dental signature offer",
+      "cta": "Call today",
+      "offer": "Bring a friend, save 20%",
+      "primaryColor": "#2c799e"
+    },
+    {
+      "businessName": "Summit Florist",
+      "headline": "Explore Summit Florist signature offer",
+      "cta": "Visit us",
+      "offer": "Free estimate, no obligation",
+      "primaryColor": "#379e2c"
+    },
+    {
+      "businessName": "Bright Tailoring",
+      "headline": "Explore Bright Tailoring signature offer",
+      "cta": "Order now",
+      "offer": "Free first consultation",
+      "primaryColor": "#9e642c"
+    },
+    {
+      "businessName": "Harbor Print",
+      "headline": "Explore Harbor Print signature offer",
+      "cta": "Claim the offer",
+      "offer": "15% off this month",
+      "primaryColor": "#432c9e"
+    },
+    {
+      "businessName": "Fjord Cleaning",
+      "headline": "Explore Fjord Cleaning signature offer",
+      "cta": "Book online",
+      "offer": "Locals save 10%",
+      "primaryColor": "#2c9e86"
+    },
+    {
+      "businessName": "Ember Yoga",
+      "headline": "Explore Ember Yoga signature offer",
+      "cta": "Message us",
+      "offer": "Seasonal special from $49",
+      "primaryColor": "#9e2c95"
+    },
+    {
+      "businessName": "Aspen Pizza",
+      "headline": "Explore Aspen Pizza signature offer",
+      "cta": "Call today",
+      "offer": "Same-day service",
+      "primaryColor": "#2c539e"
+    },
+    {
+      "businessName": "Cobalt Dental",
+      "headline": "Explore Cobalt Dental signature offer",
+      "cta": "Get a free quote",
+      "offer": "First visit free",
+      "primaryColor": "#749e2c"
+    },
+    {
+      "businessName": "Tidewater Florist",
+      "headline": "Explore Tidewater Florist signature offer",
+      "cta": "Reserve your spot",
+      "offer": "Free delivery on orders over $50",
+      "primaryColor": "#9e2c32"
+    },
+    {
+      "businessName": "Birch Tailoring",
+      "headline": "Explore Birch Tailoring signature offer",
+      "cta": "Claim the offer",
+      "offer": "Two for one this week",
+      "primaryColor": "#692c9e"
+    },
+    {
+      "businessName": "Saffron Print",
+      "headline": "Explore Saffron Print signature offer",
+      "cta": "Visit us",
+      "offer": "Bring a friend, save 20%",
+      "primaryColor": "#2c9e48"
+    },
+    {
+      "businessName": "Lantern Auto Repair",
+      "headline": "Explore Lantern Auto Repair signature offer",
+      "cta": "Book online",
+      "offer": "15% off this month",
+      "primaryColor": "#2c919e"
+    },
+    {
+      "businessName": "Quartz Fitness",
+      "headline": "Explore Quartz Fitness signature offer",
+      "cta": "Order now",
+      "offer": "Free estimate, no obligation",
+      "primaryColor": "#9e8a2c"
+    },
+    {
+      "businessName": "Onyx Legal",
+      "headline": "Explore Onyx Legal signature offer",
+      "cta": "Get a free quote",
+      "offer": "Locals save 10%",
+      "primaryColor": "#4e9e2c"
+    },
+    {
+      "businessName": "Prairie Coffee",
+      "headline": "Explore Prairie Coffee signature offer",
+      "cta": "Message us",
+      "offer": "Free first consultation",
+      "primaryColor": "#9e2c6f"
+    },
+    {
+      "businessName": "Juniper Pet Care",
+      "headline": "Explore Juniper Pet Care signature offer",
+      "cta": "Call today",
+      "offer": "Seasonal special from $49",
+      "primaryColor": "#2c2d9e"
+    },
+    {
+      "businessName": "Copper Hardware",
+      "headline": "Explore Copper Hardware signature offer",
+      "cta": "Visit us",
+      "offer": "Same-day service",
+      "primaryColor": "#2c9e6e"
+    },
+    {
+      "businessName": "Alder Bakery",
+      "headline": "Explore Alder Bakery signature offer",
+      "cta": "Reserve your spot",
+      "offer": "First visit free",
+      "primaryColor": "#9e4d2c"
+    },
+    {
+      "businessName": "Falcon Realty",
+      "headline": "Explore Falcon Realty signature offer",
+      "cta": "Order now",
+      "offer": "Bring a friend, save 20%",
+      "primaryColor": "#8c9e2c"
+    },
+    {
+      "businessName": "Meadow Photography",
+      "headline": "Explore Meadow Photography signature offer",
+      "cta": "Claim the offer",
+      "offer": "Free delivery on orders over $50",
+      "primaryColor": "#8f2c9e"
+    },
+    {
+      "businessName": "Granite Accounting",
+      "headline": "Explore Granite Accounting signature offer",
+      "cta": "Message us",
+      "offer": "Free estimate, no obligation",
+      "primaryColor": "#9e2c49"
+    },
+    {
+      "businessName": "Coral Roofing",
+      "headline": "Explore Coral Roofing signature offer",
+      "cta": "Book online",
+      "offer": "Two for one this week",
+      "primaryColor": "#2c6b9e"
+    },
+    {
+      "businessName": "Willow Electric",
+      "headline": "Explore Willow Electric signature offer",
+      "cta": "Get a free quote",
+      "offer": "15% off this month",
+      "primaryColor": "#2c9e30"
+    },
+    {
+      "businessName": "Sunrise Books",
+      "headline": "Explore Sunrise Books signature offer",
+      "cta": "Reserve your spot",
+      "offer": "Locals save 10%",
+      "primaryColor": "#9e732c"
+    },
+    {
+      "businessName": "Cedar Plumbing",
+      "headline": "Explore Cedar Plumbing signature offer",
+      "cta": "Call today",
+      "offer": "Free first consultation",
+      "primaryColor": "#522c9e"
+    },
+    {
+      "businessName": "Lotus Bikes",
+      "headline": "Explore Lotus Bikes signature offer",
+      "cta": "Claim the offer",
+      "offer": "First visit free",
+      "primaryColor": "#9e2c87"
+    },
+    {
+      "businessName": "Ironclad Tutoring",
+      "headline": "Explore Ironclad Tutoring signature offer",
+      "cta": "Visit us",
+      "offer": "Seasonal special from $49",
+      "primaryColor": "#2c9e94"
+    },
+    {
+      "businessName": "Maple Pharmacy",
+      "headline": "Explore Maple Pharmacy signature offer",
+      "cta": "Book online",
+      "offer": "Free delivery on orders over $50",
+      "primaryColor": "#2c449e"
+    },
+    {
+      "businessName": "Northwind Landscaping",
+      "headline": "Explore Northwind Landscaping signature offer",
+      "cta": "Order now",
+      "offer": "Same-day service",
+      "primaryColor": "#669e2c"
+    },
+    {
+      "businessName": "Green Yoga",
+      "headline": "Explore Green Yoga signature offer",
+      "cta": "Get a free quote",
+      "offer": "Two for one this week",
+      "primaryColor": "#2c9e56"
+    },
+    {
+      "businessName": "Pixel Cleaning",
+      "headline": "Explore Pixel Cleaning signature offer",
+      "cta": "Message us",
+      "offer": "Bring a friend, save 20%",
+      "primaryColor": "#9e352c"
+    },
+    {
+      "businessName": "Bright Florist",
+      "headline": "Explore Bright Florist signature offer",
+      "cta": "Visit us",
+      "offer": "Free first consultation",
+      "primaryColor": "#2c829e"
+    },
+    {
+      "businessName": "Harbor Pizza",
+      "headline": "Explore Harbor Pizza signature offer",
+      "cta": "Reserve your spot",
+      "offer": "15% off this month",
+      "primaryColor": "#9e992c"
+    },
+    {
+      "businessName": "Summit Dental",
+      "headline": "Explore Summit Dental signature offer",
+      "cta": "Call today",
+      "offer": "Free estimate, no obligation",
+      "primaryColor": "#782c9e"
+    },
+    {
+      "businessName": "Ember Pharmacy",
+      "headline": "Explore Ember Pharmacy signature offer",
+      "cta": "Order now",
+      "offer": "Seasonal special from $49",
+      "primaryColor": "#409e2c"
+    },
+    {
+      "businessName": "Fjord Landscaping",
+      "headline": "Explore Fjord Landscaping signature offer",
+      "cta": "Claim the offer",
+      "offer": "Locals save 10%",
+      "primaryColor": "#9e2c61"
+    },
+    {
+      "businessName": "Saffron Pizza",
+      "headline": "Explore Saffron Pizza signature offer",
+      "cta": "Call today",
+      "offer": "Bring a friend, save 20%",
+      "primaryColor": "#9e2c9e"
+    },
+    {
+      "businessName": "Tidewater Dental",
+      "headline": "Explore Tidewater Dental signature offer",
+      "cta": "Get a free quote",
+      "offer": "Free delivery on orders over $50",
+      "primaryColor": "#2c9e7d"
+    },
+    {
+      "businessName": "Aspen Yoga",
+      "headline": "Explore Aspen Yoga signature offer",
+      "cta": "Message us",
+      "offer": "Same-day service",
+      "primaryColor": "#9e5b2c"
+    },
+    {
+      "businessName": "Cobalt Cleaning",
+      "headline": "Explore Cobalt Cleaning signature offer",
+      "cta": "Book online",
+      "offer": "First visit free",
+      "primaryColor": "#3a2c9e"
+    },
+    {
+      "businessName": "Lantern Tailoring",
+      "headline": "Explore Lantern Tailoring signature offer",
+      "cta": "Claim the offer",
+      "offer": "15% off this month",
+      "primaryColor": "#9e2c3b"
+    },
+    {
+      "businessName": "Quartz Print",
+      "headline": "Explore Quartz Print signature offer",
+      "cta": "Visit us",
+      "offer": "Free estimate, no obligation",
+      "primaryColor": "#2c5c9e"
+    },
+    {
+      "businessName": "Birch Florist",
+      "headline": "Explore Birch Florist signature offer",
+      "cta": "Reserve your spot",
+      "offer": "Two for one this week",
+      "primaryColor": "#7d9e2c"
+    },
+    {
+      "businessName": "Alder Legal",
+      "headline": "Explore Alder Legal signature offer",
+      "cta": "Get a free quote",
+      "offer": "First visit free",
+      "primaryColor": "#2c9a9e"
+    },
+    {
+      "businessName": "Juniper Coffee",
+      "headline": "Explore Juniper Coffee signature offer",
+      "cta": "Message us",
+      "offer": "Seasonal special from $49",
+      "primaryColor": "#9e812c"
+    },
+    {
+      "businessName": "Onyx Auto Repair",
+      "headline": "Explore Onyx Auto Repair signature offer",
+      "cta": "Book online",
+      "offer": "Locals save 10%",
+      "primaryColor": "#602c9e"
+    },
+    {
+      "businessName": "Prairie Fitness",
+      "headline": "Explore Prairie Fitness signature offer",
+      "cta": "Order now",
+      "offer": "Free first consultation",
+      "primaryColor": "#2c9e3f"
+    },
+    {
+      "businessName": "Coral Photography",
+      "headline": "Explore Coral Photography signature offer",
+      "cta": "Claim the offer",
+      "offer": "Two for one this week",
+      "primaryColor": "#9e442c"
+    },
+    {
+      "businessName": "Falcon Hardware",
+      "headline": "Explore Falcon Hardware signature offer",
+      "cta": "Visit us",
+      "offer": "Bring a friend, save 20%",
+      "primaryColor": "#2c369e"
+    },
+    {
+      "businessName": "Meadow Bakery",
+      "headline": "Explore Meadow Bakery signature offer",
+      "cta": "Reserve your spot",
+      "offer": "Free delivery on orders over $50",
+      "primaryColor": "#579e2c"
+    },
+    {
+      "businessName": "Copper Pet Care",
+      "headline": "Explore Copper Pet Care signature offer",
+      "cta": "Call today",
+      "offer": "Same-day service",
+      "primaryColor": "#9e2c78"
+    },
+    {
+      "businessName": "Ironclad Auto Repair",
+      "headline": "Explore Ironclad Auto Repair signature offer",
+      "cta": "Schedule your service",
+      "offer": "Free brake check",
+      "primaryColor": "#334155"
+    },
+    {
+      "businessName": "Sunrise Realty Group",
+      "headline": "Explore Sunrise Realty Group signature offer",
+      "cta": "Talk to an agent",
+      "offer": "Free home valuation",
+      "primaryColor": "#ea580c"
+    },
+    {
+      "businessName": "Cedar Accounting",
+      "headline": "Explore Cedar Accounting signature offer",
+      "cta": "Message us",
+      "offer": "Free first consultation",
+      "primaryColor": "#959e2c"
+    },
+    {
+      "businessName": "Willow Roofing",
+      "headline": "Explore Willow Roofing signature offer",
+      "cta": "Book online",
+      "offer": "15% off this month",
+      "primaryColor": "#862c9e"
+    },
+    {
+      "businessName": "Granite Realty",
+      "headline": "Explore Granite Realty signature offer",
+      "cta": "Order now",
+      "offer": "Free estimate, no obligation",
+      "primaryColor": "#2c9e65"
+    },
+    {
+      "businessName": "Harbor Coffee Roasters",
+      "headline": "Explore Harbor Coffee Roasters signature offer",
+      "cta": "Order beans online",
+      "offer": "Buy one bag, get one half off",
+      "primaryColor": "#92400e"
+    },
+    {
+      "businessName": "Summit Roofing Co",
+      "headline": "Explore Summit Roofing Co signature offer",
+      "cta": "Call for a free quote",
+      "offer": "Free roof inspection this week",
+      "primaryColor": "#dc2626"
+    },
+    {
+      "businessName": "Green Leaf Landscaping",
+      "headline": "Explore Green Leaf Landscaping signature offer",
+      "cta": "Get your yard quote",
+      "offer": "Spring cleanup from $99",
+      "primaryColor": "#16a34a"
+    },
+    {
+      "businessName": "Pixel Perfect Print",
+      "headline": "Explore Pixel Perfect Print signature offer",
+      "cta": "Upload your design",
+      "offer": "20% off first print order",
+      "primaryColor": "#7c3aed"
+    },
+    {
+      "businessName": "Maple Street Bakery",
+      "headline": "Explore Maple Street Bakery signature offer",
+      "cta": "Reserve your loaf",
+      "offer": "Fresh sourdough every morning",
+      "primaryColor": "#b45309"
+    },
+    {
+      "businessName": "Northwind Plumbing",
+      "headline": "Explore Northwind Plumbing signature offer",
+      "cta": "Call now, we answer 24/7",
+      "offer": "Same-day leak repair",
+      "primaryColor": "#1d4ed8"
+    },
+    {
+      "businessName": "Lotus Yoga Studio",
+      "headline": "Explore Lotus Yoga Studio signature offer",
+      "cta": "Join a class today",
+      "offer": "First class free",
+      "primaryColor": "#be185d"
+    },
+    {
+      "businessName": "Bright Smile Dental",
+      "headline": "Explore Bright Smile Dental signature offer",
+      "cta": "Book your first visit",
+      "offer": "New patients: free whitening",
+      "primaryColor": "#0ea5e9"
+    }
+  ]
+}

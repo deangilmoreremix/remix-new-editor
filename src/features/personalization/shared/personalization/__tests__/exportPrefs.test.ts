@@ -86,9 +86,9 @@ describe('transparent output', () => {
   it('asks for VP9 + alpha with Automatic and WebM, and is ignored for MP4, GIF and WebP', () => {
     const base = { resolution: 'source' as const, quality: 'default' as const, transparent: true }
     const s = { width: 1920, height: 1080 }
-    expect(resolveExportOptions({ ...base, format: 'auto' }, s)).toEqual({ transparent: true, videoCodec: 'vp9' })
-    expect(resolveExportOptions({ ...base, format: 'webm' }, s)).toEqual({ transparent: true, videoCodec: 'vp9' })
-    expect(resolveExportOptions({ ...base, format: 'mp4' }, s)).toEqual({ videoCodec: 'h264' })
+    expect(resolveExportOptions({ ...base, format: 'auto' }, s)).toEqual({ transparent: true, videoCodec: 'vp9', container: 'webm' })
+    expect(resolveExportOptions({ ...base, format: 'webm' }, s)).toEqual({ transparent: true, videoCodec: 'vp9', container: 'webm' })
+    expect(resolveExportOptions({ ...base, format: 'mp4' }, s)).toEqual({ videoCodec: 'h264', container: 'mp4' })
     expect(resolveExportOptions({ ...base, format: 'gif' }, s)).toEqual({ gif: true })
     expect(resolveExportOptions({ ...base, format: 'webp' }, s)).toEqual({ webp: true })
   })

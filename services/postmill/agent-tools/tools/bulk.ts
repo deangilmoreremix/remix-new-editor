@@ -24,7 +24,7 @@ const cellText = (raw: unknown): string => {
 export const createBulkProjects = defineSpec({
   name: 'smartvideoBulkProjectsCreate',
   title: 'Create Bulk Video Projects',
-  description: 'Turn a table of rows (one business per row) into one editable, personalized video PROJECT each, cloned from a saved master project, using the Bulk Create factory. Reports invalid rows and exact duplicates instead of dropping them. This creates projects only: no video is rendered and nothing is generated or paid for.',
+  description: 'Turn a table of rows (one business per row) into one editable, personalized video PROJECT each, cloned from a saved master project, using the Bulk Create factory. Reports invalid rows and exact duplicates instead of dropping them. This is Free Personalization Mode: it creates projects only, makes zero paid calls, renders no video and nothing leaves the system.',
   sideEffect: 'write',
   feature: FEATURES.bulkVideo,
   input: z.object({
@@ -44,6 +44,8 @@ export const createBulkProjects = defineSpec({
       issues: z.array(z.string()),
     })),
     videosRendered: z.literal(0),
+    mode: z.literal('free'),
+    paidCalls: z.literal(0),
     notice: z.string(),
   }),
   // Media cells must be public https URLs. The factory checks this too (and reports it per row); checking here as well
@@ -73,6 +75,8 @@ export const createBulkProjects = defineSpec({
       savedCount,
       projects: built.projects.map((p) => ({ id: p.id, rowIndex: p.rowIndex, label: p.label, ready: p.ready, duplicateOf: p.duplicateOf, issues: p.issues.map((i) => `${i.column}: ${i.message}`) })),
       videosRendered: 0 as const,
+      mode: 'free' as const,
+      paidCalls: 0 as const,
       notice: persisted
         ? `${savedCount} project(s) saved. These are projects, not videos: nothing has been rendered.`
         : 'Nothing was saved (dry run, or this host cannot save projects). These are projects, not videos: nothing has been rendered.',

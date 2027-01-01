@@ -1,0 +1,2006 @@
+diff -ruN a/apps/backend/src/api/api.module.ts b/apps/backend/src/api/api.module.ts
+--- a/apps/backend/src/api/api.module.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/api.module.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -25,6 +25,8 @@
+ import { SmartVideoNativeActionService } from '@postmill-ai/nestjs-libraries/smartvideo/publish/smartvideo-native-action.service';
+ import { SmartVideoActionController } from '@postmill-ai/backend/api/routes/smartvideo-action.controller';
+ import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
++import { SmartVideoDeleteController } from '@postmill-ai/backend/api/routes/smartvideo-delete.controller';
++import { SmartVideoNativeDeleteService } from '@postmill-ai/nestjs-libraries/smartvideo/publish/smartvideo-native-delete.service';
+ import { SettingsController } from '@postmill-ai/backend/api/routes/settings.controller';
+ import { LeaveOrganizationController } from '@postmill-ai/backend/api/routes/leave-organization.controller';
+ import { SetupController } from '@postmill-ai/backend/api/routes/setup.controller';
+@@ -135,6 +137,7 @@
+   SmartVideoActionController,
+   SettingsController,
+   LeaveOrganizationController,
++  SmartVideoDeleteController,
+   SetupController,
+   OrganizationsController,
+   SocialCommentsController,
+@@ -248,6 +251,7 @@
+     AiGuardMiddleware,
+     SessionCleanupService,
+     HealthService,
++    SmartVideoNativeDeleteService,
+     AiDesignerGateway,
+     MediaStreamService,
+     SmartVideoNativePublishService,
+diff -ruN a/apps/backend/src/api/routes/smartvideo-delete.controller.ts b/apps/backend/src/api/routes/smartvideo-delete.controller.ts
+--- a/apps/backend/src/api/routes/smartvideo-delete.controller.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/backend/src/api/routes/smartvideo-delete.controller.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,69 @@
++import { Body, Controller, HttpCode, Post } from '@nestjs/common';
++import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
++import { Throttle } from '@nestjs/throttler';
++import { Organization, User } from '@prisma/client';
++import { GetOrgFromRequest } from '@postmill-ai/nestjs-libraries/user/org.from.request';
++import { GetUserFromRequest } from '@postmill-ai/nestjs-libraries/user/user.from.request';
++import { SmartVideoNativeDeleteService } from '@postmill-ai/nestjs-libraries/smartvideo/publish/smartvideo-native-delete.service';
++import { SmartVideoDeleteNowDto, SmartVideoDeletePreviewDto } from '@postmill-ai/nestjs-libraries/smartvideo/publish/smartvideo-native-publish.dto';
++import { RequirePermission } from '@postmill-ai/backend/services/auth/rbac/require-permission.decorator';
++
++/**
++ * SMARTVIDEO APPROVED REMOTE DELETE (carried patch 0073, PORT-FIX-02 phase 2c). The ONLY route that removes a published post from a native
++ * network (Bluesky, Telegram, Mastodon, GoToSocial, Akkoma, Friendica, Misskey, Sharkey, Pixelfed, WordPress). One approval = one post. It
++ * needs a host-signed, single-use `delete_native` approval for exactly this person, organization, account, post and remote post id (the id is
++ * read from this server's own publish record); without one it answers 403 and writes an audit record. Cookie-session route (CSRF enforced) in
++ * the caller's own organization. Nothing here is reachable from a timer, workflow, queue, calendar or agent tool, and there is no bulk form.
++ */
++@ApiTags('SmartVideo')
++@Controller('/smartvideo/publish/delete')
++export class SmartVideoDeleteController {
++  constructor(private _delete: SmartVideoNativeDeleteService) {}
++
++  @Post('/preview')
++  @HttpCode(200)
++  @ApiOperation({
++    summary: 'What the host approval dialog shows for deleting ONE published post from its network, and what the approval will cover.',
++    description:
++      'Authentication: the signed-in SmartSocial cookie session (CSRF token required), permission posts:delete. Read-only: nothing is deleted. The account, the remote post id and its link come from this server, not from the request. Answers 409 REMOTE_DELETE_UNSUPPORTED for a channel type that cannot delete (and for every MuAPI channel), and 4xx { code, message } when this post cannot be deleted from the network (not published, no stored id, thread, recurring).',
++  })
++  @ApiResponse({ status: 200, description: 'The content, its hash, the account display and the remote post the host-signed approval must cover.' })
++  @ApiResponse({ status: 409, description: 'REMOTE_DELETE_UNSUPPORTED, post not published, no stored remote id, already deleted, or delete in progress.' })
++  @RequirePermission('posts', 'delete')
++  @Throttle({ default: { limit: 30, ttl: 60_000 } })
++  preview(@GetOrgFromRequest() org: Organization, @GetUserFromRequest() user: User, @Body() body: SmartVideoDeletePreviewDto) {
++    return this._delete.preview(org.id, user, body?.postId);
++  }
++
++  @Post('/now')
++  @HttpCode(200)
++  @ApiOperation({
++    summary: 'Delete ONE published post from its network, only with a host-signed single-use approval.',
++    description:
++      'Authentication: the signed-in SmartSocial cookie session (CSRF token required), permission posts:delete. Answers 403 (approval_missing, approval_replayed and the other refusal codes) and writes an audit record when the approval is missing, expired, already used or does not match the post and remote id as this server stores them. 502 delete_failed when the network did not confirm (the local post is never changed). The local post is not removed by this route.',
++  })
++  @ApiResponse({
++    status: 200,
++    description: 'The network confirmed the deletion (deleted) or reported the post as already gone (alreadyDeleted).',
++    schema: {
++      type: 'object',
++      required: ['approvalId', 'deleted', 'status', 'postId', 'localDeleted'],
++      properties: {
++        deleted: { type: 'boolean' },
++        alreadyDeleted: { type: 'boolean' },
++        status: { type: 'string', enum: ['deleted', 'already_deleted'] },
++        postId: { type: 'string' },
++        provider: { type: 'string' },
++        localDeleted: { type: 'boolean', description: 'Always false: removing the post from SmartSocial is a separate action.' },
++      },
++    },
++  })
++  @ApiResponse({ status: 403, description: 'Approval missing, invalid, expired, replayed or for another post, account or remote post.' })
++  @ApiResponse({ status: 409, description: 'REMOTE_DELETE_UNSUPPORTED, already deleted, delete in progress, post not published or no stored remote id.' })
++  @ApiResponse({ status: 502, description: 'The network did not confirm the deletion.' })
++  @RequirePermission('posts', 'delete')
++  @Throttle({ default: { limit: 10, ttl: 60_000 } })
++  now(@GetOrgFromRequest() org: Organization, @GetUserFromRequest() user: User, @Body() body: SmartVideoDeleteNowDto) {
++    return this._delete.deleteNow(org.id, user, body);
++  }
++}
+diff -ruN a/apps/frontend/src/components/launches/delete-post.modal.tsx b/apps/frontend/src/components/launches/delete-post.modal.tsx
+--- a/apps/frontend/src/components/launches/delete-post.modal.tsx	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/launches/delete-post.modal.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -7,6 +7,8 @@
+ import { useToaster } from '@postmill-ai/react/toaster/toaster';
+ import { Button } from '@postmill-ai/react/form/button';
+ import { LoadingRows } from '@postmill-ai/frontend/components/ui/loading-rows';
++import { useNativeDeleteNow } from '@postmill-ai/frontend/components/smartvideo/native-publish/use-native-delete';
++import type { NativeDeleteOutcome } from '@postmill-ai/frontend/components/smartvideo/native-publish/native-delete';
+ 
+ type DeletionChannel = {
+   integrationId: string;
+@@ -16,7 +18,9 @@
+   releaseCount: number;
+   supported: boolean;
+   reason?: string;
+-  reasonCode?: 'no_releases' | 'missing_release_id' | 'recurring_series' | 'unsupported_provider' | 'legacy_comment_id';
++  reasonCode?: 'no_releases' | 'missing_release_id' | 'recurring_series' | 'unsupported_provider' | 'native_delete_requires_approval' | 'legacy_comment_id';
++  /** Set by the server only when ONE published post of this channel can be deleted from its network with the approved action (patch 0073). */
++  nativeDelete?: { postId: string; providerLabel: string };
+ };
+ 
+ type DeletionPreview = {
+@@ -68,6 +72,27 @@
+   const submittingRef = useRef(false);
+   const [result, setResult] = useState<DeletionResult | null>(null);
+   const [requestError, setRequestError] = useState<string | null>(null);
++  // Patch 0073: the explicit "Delete from <platform>" action of ONE post, separate from the local-only removal.
++  const deleteFromNetwork = useNativeDeleteNow();
++  const [nativeBusy, setNativeBusy] = useState<string | null>(null);
++  const nativeBusyRef = useRef(false);
++  const [nativeResults, setNativeResults] = useState<Record<string, NativeDeleteOutcome>>({});
++
++  const deleteNative = useCallback(
++    async (channel: DeletionChannel) => {
++      if (nativeBusyRef.current || !channel.nativeDelete) return;
++      nativeBusyRef.current = true;
++      setNativeBusy(channel.integrationId);
++      try {
++        const outcome = await deleteFromNetwork(channel.nativeDelete.postId, channel.nativeDelete.providerLabel);
++        setNativeResults((current) => ({ ...current, [channel.integrationId]: outcome }));
++      } finally {
++        nativeBusyRef.current = false;
++        setNativeBusy(null);
++      }
++    },
++    [deleteFromNetwork]
++  );
+ 
+   const deleteFromPlatforms = useCallback(async () => {
+     if (submittingRef.current) return;
+@@ -168,6 +193,40 @@
+                     {t(`remote_delete_reason_${channel.reasonCode}`, channel.reason || '')}
+                   </div>
+                 )}
++                {'nativeDelete' in channel && channel.nativeDelete && (() => {
++                  const label = channel.nativeDelete.providerLabel;
++                  const outcome = nativeResults[channel.integrationId];
++                  return (
++                    <div className="flex flex-col gap-[6px] pt-[6px]" data-testid="native-delete">
++                      {outcome?.state === 'deleted' ? (
++                        <div role="status" className="text-[13px] text-(--positive)">
++                          {outcome.alreadyDeleted
++                            ? t('native_delete_already_gone', 'The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.', { platform: label })
++                            : t('native_delete_done', 'Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.', { platform: label })}
++                        </div>
++                      ) : (
++                        <>
++                          {outcome?.state === 'failed' && (
++                            <div role="alert" className="text-[13px] text-dangerText">{outcome.message}</div>
++                          )}
++                          {outcome?.state === 'declined' && (
++                            <div className="text-[13px] text-newTableText">{t('native_delete_declined', 'Not approved. Nothing was deleted.')}</div>
++                          )}
++                          <div>
++                            <Button
++                              danger
++                              loading={nativeBusy === channel.integrationId}
++                              disabled={!!nativeBusy || submitting}
++                              onClick={() => deleteNative(channel)}
++                            >
++                              {t('native_delete_button', 'Delete from {{platform}}', { platform: label })}
++                            </Button>
++                          </div>
++                        </>
++                      )}
++                    </div>
++                  );
++                })()}
+                 {failedRelease?.code && (
+                   <div className="text-[13px] text-dangerText">
+                     {t(`remote_delete_error_${failedRelease.code}`, failedRelease.message || '')}
+diff -ruN a/apps/frontend/src/components/media-tools/designer/bulk-video/nativeAction.ts b/apps/frontend/src/components/media-tools/designer/bulk-video/nativeAction.ts
+--- a/apps/frontend/src/components/media-tools/designer/bulk-video/nativeAction.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/media-tools/designer/bulk-video/nativeAction.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,98 @@
++/**
++ * Postmill-side "ask the host for a native ACTION approval" client (PORT-FIX-02 phase 2c, patch 0073): today the approved remote delete
++ * of ONE published post. Runs in the Postmill frontend (inside the SmartVideo iframe/popup); carried verbatim into the Postmill frontend by
++ * patch 0073 (`apps/frontend/src/components/media-tools/designer/bulk-video/nativeAction.ts`, next to the copies of `protocol.ts` and
++ * `nativePublish.ts`; `test/nativePublishPatch.test.ts` fails on drift). Same shape as nativePublish.ts:
++ *   1. sends `action.request` (the action content as the Postmill SERVER built it, with the server's content hash) to the host window;
++ *   2. accepts only an `action.approval` from one of the configured host origins, from the host window, with a valid envelope, THIS
++ *      request's id, a fresh nonce and an allowed payload (parseEnvelope: content guard, shape, expiry);
++ *   3. returns the approval document. It deletes nothing: the Postmill server verifies the signature and recomputes the hash.
++ * One request at a time; a second call while one is open answers `busy`. Nothing here polls, loops or retries.
++ */
++import {
++  type BridgeAppId, type ActionApprovalPayload, type ActionRequestPayload, NonceCache, buildEnvelope, normalizeOrigin, parseEnvelope, randomId,
++} from './protocol';
++
++/** The person may take a while; the host closes its dialog after 10 minutes, so this waits a little longer than that. */
++export const NATIVE_ACTION_TIMEOUT_MS = 10 * 60_000 + 15_000;
++
++export interface NativeActionWindowLike { postMessage(message: unknown, targetOrigin: string): void }
++export interface NativeActionListenerLike {
++  addEventListener(type: 'message', fn: (e: { origin: string; data: unknown; source?: unknown }) => void): void;
++  removeEventListener(type: 'message', fn: (e: { origin: string; data: unknown; source?: unknown }) => void): void;
++}
++
++export interface NativeActionAskOptions {
++  /** exact host origin -> appId (same shape as the Bulk Create client's `hosts`). */
++  hosts: Readonly<Record<string, BridgeAppId>>;
++  /** The host window (window.parent / window.opener); null when Postmill is not embedded. */
++  target: NativeActionWindowLike | null;
++  listen: NativeActionListenerLike;
++  now?: () => number;
++  timeoutMs?: number;
++}
++
++export type NativeActionAnswer =
++  | { state: 'approved'; approval: Record<string, unknown> }
++  | { state: 'declined' }
++  | { state: 'no-host' }
++  | { state: 'busy' }
++  | { state: 'timeout' }
++  /** The host refused or failed (`action-unavailable` = an older host without this feature, `publish-busy`, `rate-limited`, ...). */
++  | { state: 'host-error'; code: string; message?: string };
++
++export function createNativeActionAsk(options: NativeActionAskOptions) {
++  const now = options.now ?? (() => Date.now());
++  const hosts = new Map<string, BridgeAppId>();
++  for (const [origin, appId] of Object.entries(options.hosts)) {
++    const n = normalizeOrigin(origin);
++    if (n) hosts.set(n, appId);
++  }
++  const nonces = new NonceCache(200);
++  let inFlight = false;
++  let detach: (() => void) | null = null;
++  let disposed = false;
++
++  return {
++    ask(request: ActionRequestPayload): Promise<NativeActionAnswer> {
++      if (disposed || !options.target || hosts.size === 0) return Promise.resolve({ state: 'no-host' });
++      if (inFlight) return Promise.resolve({ state: 'busy' });
++      inFlight = true;
++      const requestId = `a${randomId(12)}`;
++      return new Promise<NativeActionAnswer>((resolve) => {
++        const onMessage = (e: { origin: string; data: unknown; source?: unknown }) => {
++          const appId = hosts.get(e.origin);
++          if (!appId) return; // not one of our hosts: ignore silently
++          if (e.source !== undefined && e.source !== options.target) return;
++          const parsed = parseEnvelope(e.data, { direction: 'to-postmill', now: now() });
++          if (parsed.ok === false) return;
++          const msg = parsed.envelope;
++          if (msg.appId !== appId || msg.batchId !== requestId) return;
++          if (msg.type !== 'action.approval' && msg.type !== 'error') return;
++          if (nonces.reserve(`${e.origin}:${msg.nonce}`, msg.expiresAt, now()) !== true) return;
++          if (msg.type === 'error') return done({ state: 'host-error', code: msg.payload.code, message: msg.payload.message });
++          const answer: ActionApprovalPayload = msg.payload;
++          if (answer.outcome === 'approved') done({ state: 'approved', approval: answer.approval });
++          else if (answer.outcome === 'declined') done({ state: 'declined' });
++          else done({ state: 'host-error', code: answer.code, message: answer.message });
++        };
++        const timer = setTimeout(() => done({ state: 'timeout' }), options.timeoutMs ?? NATIVE_ACTION_TIMEOUT_MS);
++        const done = (a: NativeActionAnswer) => {
++          clearTimeout(timer);
++          options.listen.removeEventListener('message', onMessage);
++          detach = null;
++          inFlight = false;
++          resolve(a);
++        };
++        detach = () => done({ state: 'no-host' });
++        options.listen.addEventListener('message', onMessage);
++        for (const [origin, appId] of hosts) {
++          // Posting to every allowed origin is safe: the browser delivers it only to a window that really has that origin.
++          options.target!.postMessage(buildEnvelope('action.request', appId, requestId, request, { now: now() }), origin);
++        }
++      });
++    },
++    dispose() { disposed = true; detach?.(); },
++  };
++}
++export type NativeActionAsk = ReturnType<typeof createNativeActionAsk>;
+diff -ruN a/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts b/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts
+--- a/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -35,8 +35,8 @@
+ export const BRIDGE_APP_IDS = ['smartvid', 'go'] as const;
+ export type BridgeAppId = (typeof BRIDGE_APP_IDS)[number];
+ 
+-export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status', 'channels.request', 'publish.request'] as const;
+-export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error', 'channels.snapshot', 'publish.approval'] as const;
++export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status', 'channels.request', 'publish.request', 'action.request'] as const;
++export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error', 'channels.snapshot', 'publish.approval', 'action.approval'] as const;
+ export type PostmillToHostType = (typeof POSTMILL_TO_HOST)[number];
+ export type HostToPostmillType = (typeof HOST_TO_POSTMILL)[number];
+ export type BridgeMessageType = PostmillToHostType | HostToPostmillType;
+@@ -192,6 +192,28 @@
+   | { outcome: 'approved'; approval: Record<string, unknown> }
+   | { outcome: 'declined' }
+   | { outcome: 'failed'; code: string; message: string };
++// ---- Native ACTION approval (PORT-FIX-02 phase 2c, patch 0073: approved remote delete of ONE published post) ------------------
++// Same shape as the publish exchange: the batchId slot carries a one-off request id, Postmill sends what ITS SERVER built (the delete
++// preview with the server's content hash), the host shows the person the platform account and the remote post, and answers with the
++// host-signed ACTION approval (services/postmill/muapi/src/publish/nativeActionContent.ts owns the content and the hash). `delete` is the
++// only action the host accepts here today; reply, like and thread have their own slices and stay refused ('bad action.request').
++// A Bluesky post id is an `at://` URI, so these two message types (and only these) may carry the `at` scheme.
++export const NATIVE_ACTION_REQUEST_KINDS = ['delete'] as const;
++export type NativeActionRequestKind = (typeof NATIVE_ACTION_REQUEST_KINDS)[number];
++export interface ActionRequestPayload {
++  action: NativeActionRequestKind;
++  /** Postmill's server-built action content (see nativeActionContent.ts). The host rebuilds and re-hashes it; it never trusts this hash. */
++  content: Record<string, unknown>;
++  contentHash: string;
++  display?: { accountName?: string; accountHandle?: string };
++}
++export type ActionApprovalPayload =
++  | { outcome: 'approved'; approval: Record<string, unknown> }
++  | { outcome: 'declined' }
++  | { outcome: 'failed'; code: string; message: string };
++export const ACTION_CONTENT_KEYS = ['v', 'kind', 'tenantId', 'organizationId', 'provider', 'integrationId', 'postId', 'targetId', 'settings'] as const;
++/** The `action` of the approval document the host signs for each request kind (nativeActionContent.ts NATIVE_ACTION_APPROVAL_ACTIONS). */
++export const ACTION_APPROVAL_DOC_ACTIONS: Readonly<Record<NativeActionRequestKind, string>> = Object.freeze({ delete: 'delete_native' });
+ export const PUBLISH_CONTENT_KEYS = ['v', 'tenantId', 'organizationId', 'provider', 'integrationId', 'postId', 'content', 'media', 'settings'] as const;
+ 
+ export interface PayloadByType {
+@@ -211,6 +233,9 @@
+   /** Asks the host to show the person ONE native post and, if they approve, return the host-signed approval. Tokenless like `hello`; the origin allow-list, envelope, replay and rate checks apply, and the person's click is the gate. */
+   'publish.request': PublishRequestPayload;
+   'publish.approval': PublishApprovalPayload;
++  /** Asks the host to show the person ONE native action (remote delete) and, if they approve, return the host-signed action approval. Gates as `publish.request`. */
++  'action.request': ActionRequestPayload;
++  'action.approval': ActionApprovalPayload;
+ }
+ 
+ export interface BridgeEnvelope<T extends BridgeMessageType = BridgeMessageType> {
+@@ -409,6 +434,25 @@
+       if (p.display !== undefined && !(isRecord(p.display) && Object.keys(p.display).every((k) => ['accountName', 'accountHandle'].includes(k)) && Object.values(p.display).every((v) => typeof v === 'string' && v.length <= 200))) return 'bad display';
+       return null;
+     }
++    case 'action.request': {
++      if (Object.keys(p).some((k) => !['action', 'content', 'contentHash', 'display'].includes(k))) return 'bad action.request';
++      if (!(NATIVE_ACTION_REQUEST_KINDS as readonly unknown[]).includes(p.action)) return 'bad action.request';
++      if (!isRecord(p.content) || Object.keys(p.content).some((k) => !(ACTION_CONTENT_KEYS as readonly string[]).includes(k))) return 'bad action content';
++      if (p.content.kind !== p.action) return 'bad action content';
++      if (typeof p.contentHash !== 'string' || !/^[0-9a-f]{64}$/.test(p.contentHash)) return 'bad contentHash';
++      if (p.display !== undefined && !(isRecord(p.display) && Object.keys(p.display).every((k) => ['accountName', 'accountHandle'].includes(k)) && Object.values(p.display).every((v) => typeof v === 'string' && v.length <= 200))) return 'bad display';
++      return null;
++    }
++    case 'action.approval': {
++      if (p.outcome === 'declined') return Object.keys(p).length === 1 ? null : 'bad action.approval';
++      if (p.outcome === 'failed') return Object.keys(p).length === 3 && str(p.code, 64) && typeof p.message === 'string' && p.message.length <= 500 ? null : 'bad action.approval';
++      if (p.outcome !== 'approved' || Object.keys(p).length !== 2 || !isRecord(p.approval)) return 'bad action.approval';
++      const a = p.approval;
++      const fields = ['action', 'provider', 'integrationId', 'organizationId', 'postId', 'targetId', 'contentHash', 'approvedBy', 'approvedAt', 'expiresAt', 'signature'];
++      if (Object.keys(a).some((k) => !fields.includes(k)) || !fields.every((k) => str(a[k], 800))) return 'bad approval document';
++      if (!Object.values(ACTION_APPROVAL_DOC_ACTIONS).includes(a.action as string)) return 'bad approval document';
++      return null;
++    }
+     case 'publish.approval': {
+       if (p.outcome === 'declined') return Object.keys(p).length === 1 ? null : 'bad publish.approval';
+       if (p.outcome === 'failed') return Object.keys(p).length === 3 && str(p.code, 64) && typeof p.message === 'string' && p.message.length <= 500 ? null : 'bad publish.approval';
+@@ -524,7 +568,7 @@
+   if (data.expiresAt > opts.now + (opts.maxTtlMs ?? MAX_MESSAGE_TTL_MS)) return fail('expiry-too-far');
+   // Header fields are format-checked above (so random nonces are never mistaken for key material); the guard scans the payload.
+   const violation = findForbiddenContent(data.payload, 'payload', {
+-    allowedSchemes: opts.direction === 'to-host' ? ['https'] : ['https', 'blob'],
++    allowedSchemes: opts.direction === 'to-host' ? (data.type === 'action.request' ? ['https', 'at'] : ['https']) : (data.type === 'action.approval' ? ['https', 'blob', 'at'] : ['https', 'blob']),
+     tokenPaths: opts.direction === 'to-postmill' && data.type === 'capabilities' ? ['payload.token'] : [],
+   });
+   if (violation) return fail('forbidden-content', `${violation.code} at ${violation.path}`);
+diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/native-delete-affordance.spec.tsx b/apps/frontend/src/components/smartvideo/native-publish/native-delete-affordance.spec.tsx
+--- a/apps/frontend/src/components/smartvideo/native-publish/native-delete-affordance.spec.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/native-publish/native-delete-affordance.spec.tsx	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,115 @@
++// Patch 0073: the "Delete from <platform>" affordance of the delete modal. Visible only where the server says ONE published post can be
++// deleted from its network; separate from the local-only removal; the group delete is never used for it.
++import React from 'react';
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++import { render, screen, fireEvent, waitFor } from '@testing-library/react';
++import { SWRConfig } from 'swr';
++
++const mockFetch = vi.fn();
++const mockShow = vi.fn();
++const mockNativeDelete = vi.fn();
++
++vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => mockFetch }));
++vi.mock('@postmill-ai/react/toaster/toaster', () => ({ useToaster: () => ({ show: mockShow }) }));
++vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
++  useT: () => (_key: string, fallback: string, params?: Record<string, unknown>) =>
++    Object.entries(params || {}).reduce((text, [key, value]) => text.replace(`{{${key}}}`, String(value)), fallback),
++}));
++vi.mock('@postmill-ai/frontend/components/ui/loading-rows', () => ({ LoadingRows: () => <div>Loading availability</div> }));
++vi.mock('@postmill-ai/frontend/components/smartvideo/native-publish/use-native-delete', () => ({ useNativeDeleteNow: () => mockNativeDelete }));
++
++import { DeletePostModal } from '@postmill-ai/frontend/components/launches/delete-post.modal';
++
++const channel = (overrides: Record<string, any> = {}) => ({
++  integrationId: 'integration-1', providerIdentifier: 'mastodon', providerVersion: 'v1', channelName: 'My Mastodon', releaseCount: 1, supported: false,
++  reasonCode: 'native_delete_requires_approval', reason: 'Deleting from Mastodon needs your approval for this one post.', nativeDelete: { postId: 'post-1', providerLabel: 'Mastodon' }, ...overrides,
++});
++const preview = (channels: any[]) => ({ group: 'group-1', canDelete: false, releaseCount: channels.length, channels });
++const response = (body: any, ok = true) => ({ ok, json: async () => body });
++
++const renderModal = (channels: any[]) => {
++  mockFetch.mockImplementation(() => Promise.resolve(response(preview(channels))));
++  const props = { group: 'group-1', close: vi.fn(), onDeleted: vi.fn(), onRemoveLocal: vi.fn() };
++  render(
++    <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
++      <DeletePostModal {...props} />
++    </SWRConfig>
++  );
++  return props;
++};
++
++describe('Delete from <platform> in the delete modal', () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++  });
++
++  it('is visible for a channel with an eligible post, next to (not instead of) the Postmill-only removal; there is no group delete', async () => {
++    const props = renderModal([channel()]);
++    expect(await screen.findByRole('button', { name: 'Delete from Mastodon' })).toBeTruthy();
++    expect(screen.getByRole('button', { name: /Remove from (Postmill|SmartSocial) only/ })).toBeTruthy();
++    expect(screen.queryByRole('button', { name: 'Delete everywhere' })).toBeNull();
++    fireEvent.click(screen.getByRole('button', { name: /Remove from (Postmill|SmartSocial) only/ }));
++    expect(props.onRemoveLocal).toHaveBeenCalled();
++    expect(mockNativeDelete).not.toHaveBeenCalled();
++  });
++
++  it('is hidden for a channel type that cannot delete, and for a post without a stored remote id', async () => {
++    renderModal([
++      channel({ integrationId: 'i-d', providerIdentifier: 'discourse', channelName: 'Forum', nativeDelete: undefined, reasonCode: 'unsupported_provider', reason: 'Deleting from Discourse is not available in SmartVideo.' }),
++      channel({ integrationId: 'i-m', providerIdentifier: 'mastodon', channelName: 'No id', nativeDelete: undefined, reasonCode: 'unsupported_provider', reason: 'Deleting from Mastodon is not available in SmartVideo.' }),
++    ]);
++    expect(await screen.findByText('Forum')).toBeTruthy();
++    expect(screen.queryByRole('button', { name: /^Delete from / })).toBeNull();
++    expect(screen.getByRole('button', { name: /Remove from (Postmill|SmartSocial) only/ })).toBeTruthy();
++  });
++
++  it('asks only for the one post of that channel (the local post id), shows the confirmed deletion and does not remove the local post', async () => {
++    mockNativeDelete.mockResolvedValue({ state: 'deleted', postId: 'post-1', alreadyDeleted: false });
++    const props = renderModal([channel()]);
++    fireEvent.click(await screen.findByRole('button', { name: 'Delete from Mastodon' }));
++    await waitFor(() => expect(mockNativeDelete).toHaveBeenCalledWith('post-1', 'Mastodon'));
++    expect(mockNativeDelete).toHaveBeenCalledTimes(1);
++    expect((await screen.findByRole('status')).textContent).toContain('Deleted from Mastodon');
++    expect(props.onDeleted).not.toHaveBeenCalled();
++    expect(props.onRemoveLocal).not.toHaveBeenCalled();
++    expect(mockFetch.mock.calls.some((c) => String(c[0]).includes('/remote'))).toBe(false);
++    expect(screen.queryByRole('button', { name: 'Delete from Mastodon' })).toBeNull();
++  });
++
++  it('reports a post that was already gone without claiming this request deleted it', async () => {
++    mockNativeDelete.mockResolvedValue({ state: 'deleted', postId: 'post-1', alreadyDeleted: true });
++    renderModal([channel()]);
++    fireEvent.click(await screen.findByRole('button', { name: 'Delete from Mastodon' }));
++    const note = await screen.findByRole('status');
++    expect(note.textContent).toContain('already gone');
++    expect(note.textContent).toContain('Nothing was deleted by this request');
++  });
++
++  it('shows the honest failure, keeps the button for a retry (a new approval) and changes nothing locally', async () => {
++    mockNativeDelete.mockResolvedValue({ state: 'failed', code: 'delete_failed', message: 'Mastodon did not confirm the deletion. The post may still be on Mastodon; nothing was changed in SmartSocial.', uncertain: false });
++    const props = renderModal([channel()]);
++    fireEvent.click(await screen.findByRole('button', { name: 'Delete from Mastodon' }));
++    expect((await screen.findByRole('alert')).textContent).toContain('may still be on Mastodon');
++    expect(screen.getByRole('button', { name: 'Delete from Mastodon' })).toBeTruthy();
++    expect(props.onDeleted).not.toHaveBeenCalled();
++  });
++
++  it('a declined approval deletes nothing and says so', async () => {
++    mockNativeDelete.mockResolvedValue({ state: 'declined' });
++    renderModal([channel()]);
++    fireEvent.click(await screen.findByRole('button', { name: 'Delete from Mastodon' }));
++    expect(await screen.findByText('Not approved. Nothing was deleted.')).toBeTruthy();
++  });
++
++  it('ignores a second click while the first approval is open (one approval, one post)', async () => {
++    let resolve: (v: any) => void = () => undefined;
++    mockNativeDelete.mockImplementation(() => new Promise((r) => { resolve = r; }));
++    renderModal([channel()]);
++    const button = await screen.findByRole('button', { name: 'Delete from Mastodon' });
++    fireEvent.click(button);
++    fireEvent.click(button);
++    expect(mockNativeDelete).toHaveBeenCalledTimes(1);
++    resolve({ state: 'declined' });
++    await screen.findByText('Not approved. Nothing was deleted.');
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/native-delete.spec.ts b/apps/frontend/src/components/smartvideo/native-publish/native-delete.spec.ts
+--- a/apps/frontend/src/components/smartvideo/native-publish/native-delete.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/native-publish/native-delete.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,80 @@
++// Patch 0073 frontend flow: delete preview -> host approval -> POST /smartvideo/publish/delete/now. The backend and the host are STUBS here.
++import { describe, it, expect, vi } from 'vitest';
++import { runNativeDeleteNow, nativeDeleteMessage } from './native-delete';
++
++const PREVIEW = { postId: 'p1', content: { v: 1, kind: 'delete', postId: 'p1', targetId: '1234' }, contentHash: 'a'.repeat(64), display: { accountName: 'Me' }, remote: { id: '1234', url: 'https://m.example/1' } };
++const ok = (body: any) => ({ ok: true, status: 200, json: async () => body });
++const bad = (status: number, body: any) => ({ ok: false, status, json: async () => body });
++
++describe('runNativeDeleteNow', () => {
++  it('previews, asks the host, then posts the approval; the request body carries the local post id and the approval only', async () => {
++    const calls: Array<[string, any]> = [];
++    const fetch = vi.fn(async (url: string, init?: any) => {
++      calls.push([url, init]);
++      return url.endsWith('/preview') ? ok(PREVIEW) : ok({ deleted: true, alreadyDeleted: false, status: 'deleted', postId: 'p1', localDeleted: false });
++    });
++    const ask = vi.fn(async () => ({ state: 'approved' as const, approval: { signature: 'sig' } }));
++    const out = await runNativeDeleteNow({ fetch, ask }, 'p1', 'Mastodon');
++    expect(out).toEqual({ state: 'deleted', postId: 'p1', alreadyDeleted: false });
++    expect(ask).toHaveBeenCalledWith({ action: 'delete', content: PREVIEW.content, contentHash: PREVIEW.contentHash, display: PREVIEW.display });
++    expect(calls[0][0]).toBe('/smartvideo/publish/delete/preview');
++    expect(JSON.parse(calls[0][1].body)).toEqual({ postId: 'p1' });
++    expect(calls[1][0]).toBe('/smartvideo/publish/delete/now');
++    expect(JSON.parse(calls[1][1].body)).toEqual({ postId: 'p1', approval: { signature: 'sig' } });
++  });
++
++  it('reports a post the network already reports gone as such', async () => {
++    const fetch = vi.fn(async (url: string) => (url.endsWith('/preview') ? ok(PREVIEW) : ok({ deleted: false, alreadyDeleted: true, status: 'already_deleted', postId: 'p1' })));
++    expect(await runNativeDeleteNow({ fetch, ask: async () => ({ state: 'approved', approval: {} }) }, 'p1')).toEqual({ state: 'deleted', postId: 'p1', alreadyDeleted: true });
++  });
++
++  it('never deletes without an approval: declined, no host, busy, timeout and host errors all stop before /now', async () => {
++    for (const answer of [
++      { state: 'declined' as const }, { state: 'no-host' as const }, { state: 'busy' as const }, { state: 'timeout' as const },
++      { state: 'host-error' as const, code: 'action-unavailable', message: 'x' },
++    ]) {
++      const fetch = vi.fn(async () => ok(PREVIEW));
++      const out = await runNativeDeleteNow({ fetch, ask: async () => answer }, 'p1');
++      expect(out.state === 'declined' || out.state === 'failed').toBe(true);
++      expect(fetch).toHaveBeenCalledTimes(1);
++    }
++  });
++
++  it('an unsupported or ineligible post is refused at the preview and never reaches the host', async () => {
++    const ask = vi.fn();
++    const fetch = vi.fn(async () => bad(409, { code: 'REMOTE_DELETE_UNSUPPORTED', message: 'Deleting from this network is not available in SmartSocial.' }));
++    const out = await runNativeDeleteNow({ fetch, ask: ask as any }, 'p1', 'Discourse');
++    expect(out).toMatchObject({ state: 'failed', code: 'REMOTE_DELETE_UNSUPPORTED', uncertain: false });
++    expect(ask).not.toHaveBeenCalled();
++  });
++
++  it('shows the server refusal and a provider failure honestly: no success is claimed', async () => {
++    const f1 = vi.fn(async (url: string) => (url.endsWith('/preview') ? ok(PREVIEW) : bad(403, { code: 'approval_replayed', message: 'This approval was already used.' })));
++    expect(await runNativeDeleteNow({ fetch: f1, ask: async () => ({ state: 'approved', approval: {} }) }, 'p1')).toMatchObject({ state: 'failed', code: 'approval_replayed', uncertain: false });
++    const f2 = vi.fn(async (url: string) => (url.endsWith('/preview') ? ok(PREVIEW) : bad(502, { code: 'delete_failed', message: 'Mastodon did not confirm the deletion (x). The post may still be on Mastodon; nothing was changed in SmartSocial.' })));
++    const out = await runNativeDeleteNow({ fetch: f2, ask: async () => ({ state: 'approved', approval: {} }) }, 'p1', 'Mastodon');
++    expect(out).toMatchObject({ state: 'failed', code: 'delete_failed', uncertain: false });
++    expect((out as any).message).toContain('may still be on Mastodon');
++  });
++
++  it('a lost connection after sending the approval is uncertain, never "not deleted" and never "deleted"', async () => {
++    const fetch = vi.fn(async (url: string) => {
++      if (url.endsWith('/preview')) return ok(PREVIEW);
++      throw new Error('socket hang up');
++    });
++    const out = await runNativeDeleteNow({ fetch, ask: async () => ({ state: 'approved', approval: {} }) }, 'p1', 'Bluesky');
++    expect(out).toMatchObject({ state: 'failed', code: 'delete_outcome_uncertain', uncertain: true });
++    expect((out as any).message).toContain('Check Bluesky');
++  });
++
++  it('an answer without a deletion status is not taken as success', async () => {
++    const fetch = vi.fn(async (url: string) => (url.endsWith('/preview') ? ok(PREVIEW) : ok({ ok: true })));
++    expect(await runNativeDeleteNow({ fetch, ask: async () => ({ state: 'approved', approval: {} }) }, 'p1')).toMatchObject({ state: 'failed', uncertain: true });
++  });
++
++  it('messages never claim a deletion', () => {
++    for (const c of ['no-host', 'timeout', 'busy', 'action-unavailable', 'rate-limited', 'REMOTE_DELETE_UNSUPPORTED', 'x']) {
++      expect(nativeDeleteMessage(c, undefined, 'Telegram').replace(/Nothing was deleted|was not deleted/g, '')).not.toMatch(/\bdeleted\b/i);
++    }
++  });
++});
+diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/native-delete.ts b/apps/frontend/src/components/smartvideo/native-publish/native-delete.ts
+--- a/apps/frontend/src/components/smartvideo/native-publish/native-delete.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/native-publish/native-delete.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,102 @@
++/**
++ * Customer-side "Delete from <platform>" for ONE published post of a native channel (carried patch 0073, PORT-FIX-02 phase 2c). Same
++ * shape as the Post now flow, one post at a time and only from the person's own click:
++ *   1. POST /smartvideo/publish/delete/preview   what the Postmill SERVER recorded (account, remote post id and link) and its content hash;
++ *   2. ask the SmartVideo host window (bridge `action.request`) to show its approval dialog; the person must press the button;
++ *   3. POST /smartvideo/publish/delete/now       the host-signed approval. The server verifies the signature, recomputes the hash from its
++ *      own record of the post and calls the provider's delete exactly once.
++ * There is no path that skips step 2: step 3 without an approval is refused by the server (403) and is audit-logged. The remote post id is
++ * never sent by this page. The local post is not changed by a remote delete.
++ */
++import type { NativeActionAnswer } from '@postmill-ai/frontend/components/media-tools/designer/bulk-video/nativeAction';
++import type { FetchLike } from '@postmill-ai/frontend/components/smartvideo/native-publish/native-publish-now';
++
++export type NativeDeleteOutcome =
++  | { state: 'deleted'; postId: string; alreadyDeleted: boolean }
++  | { state: 'declined' }
++  | { state: 'failed'; code: string; message: string; uncertain: boolean };
++
++export interface NativeDeleteFlowDeps {
++  fetch: FetchLike;
++  ask: (request: {
++    action: 'delete';
++    content: Record<string, unknown>;
++    contentHash: string;
++    display?: { accountName?: string; accountHandle?: string };
++  }) => Promise<NativeActionAnswer>;
++}
++
++/** Plain-language messages for every refusal the customer can meet. Never claims a deletion the server did not confirm. */
++export const nativeDeleteMessage = (code: string, serverMessage?: string, label = 'the network'): string => {
++  switch (code) {
++    case 'no-host':
++      return 'Open this editor from SmartVideo to delete from the network: SmartVideo asks you to approve every deletion.';
++    case 'timeout':
++      return `The approval request timed out. Nothing was deleted on ${label}.`;
++    case 'busy':
++    case 'publish-busy':
++      return 'Another approval window is already open. Finish or close it, then try again.';
++    case 'action-unavailable':
++    case 'publish-unavailable':
++      return `This SmartVideo page is out of date. Reload SmartVideo and try again. Nothing was deleted on ${label}.`;
++    case 'rate-limited':
++      return `Too many approval requests. Wait a minute and try again. Nothing was deleted on ${label}.`;
++    case 'REMOTE_DELETE_UNSUPPORTED':
++      return serverMessage || `Deleting from ${label} is not available in SmartSocial. Delete the post on ${label}, then remove it here.`;
++    case 'delete_outcome_uncertain':
++      return serverMessage || `The request to ${label} was sent but its result was not confirmed. Check ${label} before trying again.`;
++    default:
++      return serverMessage || `The post was not deleted from ${label}.`;
++  }
++};
++
++const readError = async (res: { json: () => Promise<any> }): Promise<{ code: string; message: string }> => {
++  const body = await res.json().catch(() => null);
++  const code = typeof body?.code === 'string' ? body.code : 'error';
++  const message = typeof body?.message === 'string' ? body.message : Array.isArray(body?.message) ? String(body.message[0] ?? '') : '';
++  return { code, message };
++};
++
++export async function runNativeDeleteNow(deps: NativeDeleteFlowDeps, postId: string, label = 'the network'): Promise<NativeDeleteOutcome> {
++  const fail = (code: string, message?: string, uncertain = false): NativeDeleteOutcome => ({
++    state: 'failed',
++    code,
++    message: nativeDeleteMessage(code, message, label),
++    uncertain,
++  });
++  let preview: any;
++  try {
++    const res = await deps.fetch('/smartvideo/publish/delete/preview', { method: 'POST', body: JSON.stringify({ postId }) });
++    if (!res.ok) {
++      const e = await readError(res);
++      return fail(e.code, e.message);
++    }
++    preview = await res.json();
++  } catch {
++    return fail('network', `Could not reach the server. Nothing was deleted on ${label}.`);
++  }
++  if (!preview || typeof preview.contentHash !== 'string' || typeof preview.content !== 'object' || preview.content === null) {
++    return fail('preview_invalid', `The server returned an unexpected answer. Nothing was deleted on ${label}.`);
++  }
++
++  const answer = await deps.ask({ action: 'delete', content: preview.content, contentHash: preview.contentHash, display: preview.display });
++  if (answer.state === 'declined') return { state: 'declined' };
++  if (answer.state === 'host-error') return fail(answer.code, answer.message);
++  if (answer.state !== 'approved') return fail(answer.state);
++
++  try {
++    const res = await deps.fetch('/smartvideo/publish/delete/now', { method: 'POST', body: JSON.stringify({ postId, approval: answer.approval }) });
++    if (!res.ok) {
++      const e = await readError(res);
++      return fail(e.code, e.message, e.code === 'delete_outcome_uncertain');
++    }
++    const body = await res.json();
++    if (body?.status !== 'deleted' && body?.status !== 'already_deleted') {
++      return fail('delete_outcome_uncertain', `The server did not confirm the deletion. Check ${label} before trying again.`, true);
++    }
++    return { state: 'deleted', postId: typeof body?.postId === 'string' ? body.postId : postId, alreadyDeleted: body.status === 'already_deleted' };
++  } catch {
++    // The request may have reached the server: do not claim it was deleted or not, and do not retry by ourselves.
++    return fail('delete_outcome_uncertain', `The connection was lost while deleting. Check ${label} before trying again.`, true);
++  }
++}
+diff -ruN a/apps/frontend/src/components/smartvideo/native-publish/use-native-delete.ts b/apps/frontend/src/components/smartvideo/native-publish/use-native-delete.ts
+--- a/apps/frontend/src/components/smartvideo/native-publish/use-native-delete.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/apps/frontend/src/components/smartvideo/native-publish/use-native-delete.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,44 @@
++'use client';
++
++import { useCallback, useEffect, useRef } from 'react';
++import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
++import { channelSyncHosts } from '@postmill-ai/frontend/components/smartvideo/channel-sync/smartvideo-channel-sync';
++import { createNativeActionAsk } from '@postmill-ai/frontend/components/media-tools/designer/bulk-video/nativeAction';
++import type { FetchLike } from '@postmill-ai/frontend/components/smartvideo/native-publish/native-publish-now';
++import { runNativeDeleteNow, type NativeDeleteOutcome } from '@postmill-ai/frontend/components/smartvideo/native-publish/native-delete';
++
++/**
++ * Returns `remove(postId, label)`: delete preview -> host approval dialog -> POST /smartvideo/publish/delete/now, for ONE saved post.
++ * It is only ever called from the person's own click on "Delete from <platform>". Nothing here runs on load, on a timer or in bulk.
++ */
++export const useNativeDeleteNow = () => {
++  const fetch = useFetch();
++  const askRef = useRef<ReturnType<typeof createNativeActionAsk> | null>(null);
++
++  useEffect(
++    () => () => {
++      askRef.current?.dispose();
++      askRef.current = null;
++    },
++    []
++  );
++
++  return useCallback(
++    (postId: string, providerLabel = 'the network'): Promise<NativeDeleteOutcome> => {
++      if (!askRef.current && typeof window !== 'undefined') {
++        const target = window.parent !== window ? window.parent : window.opener ?? null;
++        askRef.current = createNativeActionAsk({ hosts: channelSyncHosts(), target, listen: window });
++      }
++      const ask = askRef.current;
++      return runNativeDeleteNow(
++        {
++          fetch: fetch as unknown as FetchLike,
++          ask: (request) => (ask ? ask.ask(request) : Promise.resolve({ state: 'no-host' as const })),
++        },
++        postId,
++        providerLabel
++      );
++    },
++    [fetch]
++  );
++};
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native-delete.spec.ts b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native-delete.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native-delete.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native-delete.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,72 @@
++// Patch 0073 (PORT-FIX-02 phase 2c): the deletion capability preview offers the separate, approved "Delete from <platform>" only where ONE
++// published post of a channel can be deleted from its network. The group delete itself (deleteRemote) stays closed for native providers.
++import { describe, it, expect, vi, beforeEach } from 'vitest';
++import { ConflictException } from '@nestjs/common';
++import { PostDeletionService } from './post-deletion.service';
++
++const integration = (providerIdentifier: string, id = 'integration-1') => ({
++  id, organizationId: 'org-1', providerIdentifier, providerVersion: 'v1', internalId: 'x', name: 'Me', token: 't', refreshToken: 'r', providerConfigId: null,
++  customInstanceDetails: 'e', refreshNeeded: false, disabled: false, deletedAt: null,
++});
++const post = (providerIdentifier: string, over: Record<string, unknown> = {}) => ({
++  id: 'post-1', organizationId: 'org-1', integrationId: 'integration-1', integration: integration(providerIdentifier), parentPostId: null,
++  releaseId: '110123456789012345', releaseURL: 'https://m.example/1', settings: '{}', state: 'PUBLISHED', deletedAt: null, creationMethod: 'WEB', additionalReleases: null, intervalInDays: null, image: '[]', ...over,
++});
++
++describe('capability preview of the approved single-post remote delete', () => {
++  let service: PostDeletionService;
++  let repo: any, posts: any, provider: any;
++  const preview = async (rows: unknown[]) => {
++    repo.getPostsByGroupIncludingDeleted.mockResolvedValue(rows);
++    return service.getCapabilities('org-1', 'group-1');
++  };
++  beforeEach(() => {
++    provider = { deletePost: vi.fn() };
++    repo = { getPostsByGroupIncludingDeleted: vi.fn() };
++    posts = { deletePost: vi.fn() };
++    const manager: any = { getSocialIntegrationUnchecked: vi.fn().mockReturnValue(provider), requireClientInformation: vi.fn(), mergeExternalInstanceDetails: vi.fn() };
++    service = new PostDeletionService(repo, posts, manager, { refresh: vi.fn() } as any, { disconnectChannel: vi.fn() } as any, { resolve: vi.fn() } as any, { record: vi.fn() } as any);
++  });
++
++  it.each([
++    ['mastodon', '110123456789012345'], ['telegram', '41'], ['gotosocial', '01H8Z5X0Q3K4M7N9P2R6T8V0WY'], ['akkoma', 'AbCdEf123456'], ['friendica', '987654'],
++    ['misskey', '9abcdefghi'], ['sharkey', '9abcdefghj'], ['pixelfed', '123456'], ['wordpress', '4242'],
++    ['bluesky', 'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3kpublishedaa'],
++  ])('%s with a stored remote id: offered, group delete stays closed', async (id, releaseId) => {
++    const r = await preview([post(id, { releaseId })]);
++    expect(r.canDelete).toBe(false);
++    expect(r.channels[0]).toMatchObject({ supported: false, reasonCode: 'native_delete_requires_approval', nativeDelete: { postId: 'post-1' } });
++    repo.getPostsByGroupIncludingDeleted.mockResolvedValue([post(id, { releaseId })]);
++    const err = await service.deleteRemote('org-1', 'group-1', 'user-1').then(() => null, (e) => e);
++    expect(err).toBeInstanceOf(ConflictException);
++    expect(err.getResponse()).toMatchObject({ code: 'REMOTE_DELETE_UNSUPPORTED' });
++    expect(provider.deletePost).not.toHaveBeenCalled();
++    expect(posts.deletePost).not.toHaveBeenCalled();
++  });
++
++  it.each(['discourse', 'hashnode', 'matrix', 'devto', 'medium', 'line'])('%s (no delete method): never offered, keeps the unavailable wording', async (id) => {
++    const r = await preview([post(id, { releaseId: '123456' })]);
++    expect(r.channels[0].nativeDelete).toBeUndefined();
++    expect(r.channels[0]).toMatchObject({ supported: false, reasonCode: 'unsupported_provider' });
++  });
++
++  it('is hidden for a post without a stored remote id, a bad id, a thread, a recurring post and an unpublished post; an imported post is refused outright (upstream: imported posts are read-only)', async () => {
++    for (const over of [{ releaseId: null }, { releaseId: 'missing' }, { releaseId: '../x' }, { intervalInDays: 7 }, { state: 'QUEUE' }, { additionalReleases: [{ releaseId: '2' }] }]) {
++      const r = await preview([post('mastodon', over)]);
++      expect(r.channels[0].nativeDelete, JSON.stringify(over)).toBeUndefined();
++    }
++    const thread = await preview([post('mastodon'), post('mastodon', { id: 'post-2', parentPostId: 'post-1', releaseId: '110123456789012346' })]);
++    expect(thread.channels[0].nativeDelete).toBeUndefined();    await expect(preview([post('mastodon', { creationMethod: 'IMPORT' })])).rejects.toThrow(/read-only/);
++  });
++
++  it('is per channel: one approval per post, so two channels each carry their own post id', async () => {
++    const r = await preview([post('mastodon'), post('bluesky', { id: 'post-2', integrationId: 'integration-2', integration: integration('bluesky', 'integration-2'), releaseId: 'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3kpublishedaa' })]);
++    expect(r.channels.map((c) => c.nativeDelete?.postId).sort()).toEqual(['post-1', 'post-2']);
++  });
++
++  it('other providers (X, LinkedIn) keep upstream behaviour and never get the field', async () => {
++    const r = await preview([post('x', { releaseId: 'tweet-1' })]);
++    expect(r.canDelete).toBe(true);
++    expect(r.channels[0].nativeDelete).toBeUndefined();
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native.spec.ts b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.native.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -32,12 +32,12 @@
+     service = new PostDeletionService(repo, posts, manager, refresh, { disconnectChannel: vi.fn() } as any, egress, audit);
+   });
+ 
+-  it('the preview says Bluesky cannot be deleted remotely, even though the provider has a deletePost method', async () => {
++  it('the group preview stays closed for Bluesky; it only points at the separate, approved "Delete from Bluesky" (patch 0073)', async () => {
+     const r = await build([post('bluesky')]).getCapabilities('org-1', 'group-1');
+     expect(provider.deletePost).not.toHaveBeenCalled();
+     expect(r.canDelete).toBe(false);
+-    expect(r.channels[0]).toMatchObject({ providerIdentifier: 'bluesky', supported: false, reasonCode: 'unsupported_provider', releaseCount: 1 });
+-    expect(r.channels[0].reason).toMatch(/not available in SmartVideo/i);
++    expect(r.channels[0]).toMatchObject({ providerIdentifier: 'bluesky', supported: false, reasonCode: 'native_delete_requires_approval', releaseCount: 1, nativeDelete: { postId: 'post-1', providerLabel: 'Bluesky' } });
++    expect(r.channels[0].reason).toMatch(/needs your approval/i);
+   });
+ 
+   it('deleteRemote refuses with REMOTE_DELETE_UNSUPPORTED: no provider call, no login, no local delete, nothing recorded as deleted', async () => {
+@@ -74,12 +74,12 @@
+   describe('remote delete of a published Telegram message', () => {
+     const tgPost = (over: Record<string, unknown> = {}) => post('telegram', { releaseId: '41,42', releaseURL: 'https://t.me/channel/41', ...over });
+ 
+-    it('the preview says Telegram cannot be deleted remotely, with the Telegram wording', async () => {
++    it('the group preview stays closed for Telegram, with the Telegram wording; a one-post group points at the approved delete (patch 0073)', async () => {
+       const r = await build([tgPost()]).getCapabilities('org-1', 'group-1');
+       expect(provider.deletePost).not.toHaveBeenCalled();
+       expect(r.canDelete).toBe(false);
+-      expect(r.channels[0]).toMatchObject({ providerIdentifier: 'telegram', supported: false, reasonCode: 'unsupported_provider' });
+-      expect(r.channels[0].reason).toMatch(/Deleting from Telegram is not available in SmartVideo/);
++      expect(r.channels[0]).toMatchObject({ providerIdentifier: 'telegram', supported: false, reasonCode: 'native_delete_requires_approval', nativeDelete: { postId: 'post-1', providerLabel: 'Telegram' } });
++      expect(r.channels[0].reason).toMatch(/Deleting from Telegram needs your approval/);
+       expect(r.channels[0].reason).not.toMatch(/Bluesky/);
+     });
+ 
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -14,6 +14,7 @@
+ import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
+ import { isSmartVideoNativeProvider } from '@postmill-ai/nestjs-libraries/smartvideo/native-providers';
+ import { classificationOf } from '@postmill-ai/nestjs-libraries/smartvideo/providerClassification';
++import { nativeDeleteTargetOf } from '@postmill-ai/nestjs-libraries/smartvideo/publish/nativeDeleteTarget';
+ import { ChannelEgressService } from '@postmill-ai/nestjs-libraries/vpn/channel-egress.service';
+ import { runWithVpnDispatcher } from '@postmill-ai/nestjs-libraries/vpn/vpn.context';
+ import { RefreshTokenError } from '@postmill-ai/nestjs-libraries/inngest/errors/refresh-token.error';
+@@ -41,6 +42,7 @@
+   | 'missing_release_id'
+   | 'recurring_series'
+   | 'unsupported_provider'
++  | 'native_delete_requires_approval'
+   | 'legacy_comment_id';
+ 
+ export type RemoteDeletionChannel = {
+@@ -52,6 +54,12 @@
+   supported: boolean;
+   reason?: string;
+   reasonCode?: RemoteDeletionReasonCode;
++  /**
++   * PORT-FIX-02 phase 2c (patch 0073): set only when ONE published post of this channel can be deleted from its network with the explicit,
++   * host-approved "Delete from <platform>" action (POST /smartvideo/publish/delete/*). Never set for a channel type that cannot delete, for a
++   * post without a stored remote id, or for a thread, recurring or imported post. The group delete below stays closed for these channels.
++   */
++  nativeDelete?: { postId: string; providerLabel: string };
+ };
+ 
+ export type RemoteDeletionPreview = {
+@@ -326,6 +334,24 @@
+       // provider's own deletePost refuses as well (requireApprovedNativePublish).
+       const nativeRemoteDeleteBlocked =
+         releases.length > 0 && isSmartVideoNativeProvider(integration.providerIdentifier);
++      // PORT-FIX-02 phase 2c: the single-post, approved remote delete (a separate action; this group delete stays closed for native providers).
++      const livePosts = integrationPosts.filter((post) => !post.deletedAt);
++      const nativeTarget =
++        nativeRemoteDeleteBlocked && livePosts.length === 1
++          ? nativeDeleteTargetOf(
++              integration.providerIdentifier,
++              integration.id,
++              livePosts[0],
++              posts.some((post) => !post.deletedAt && post.parentPostId === livePosts[0].id)
++            )
++          : undefined;
++      const nativeDelete =
++        nativeTarget?.ok === true
++          ? {
++              postId: livePosts[0].id,
++              providerLabel: classificationOf(integration.providerIdentifier)?.label ?? integration.providerIdentifier,
++            }
++          : undefined;
+       const supported =
+         !nativeRemoteDeleteBlocked &&
+         !missingRelease &&
+@@ -335,7 +361,9 @@
+       const reasonCode: RemoteDeletionReasonCode | undefined = supported
+         ? undefined
+         : nativeRemoteDeleteBlocked
+-          ? 'unsupported_provider'
++          ? nativeDelete
++            ? 'native_delete_requires_approval'
++            : 'unsupported_provider'
+           : recurring
+           ? 'recurring_series'
+           : legacyComment
+@@ -354,10 +382,13 @@
+         releaseCount: releases.length,
+         supported,
+         reasonCode,
++        nativeDelete,
+         reason: supported
+           ? undefined
+           : nativeRemoteDeleteBlocked
+-            ? integration.providerIdentifier === 'telegram'
++            ? nativeDelete
++              ? `Deleting from ${nativeDelete.providerLabel} needs your approval for this one post. Use "Delete from ${nativeDelete.providerLabel}", or remove it from SmartSocial only.`
++              : integration.providerIdentifier === 'telegram'
+               ? 'Deleting from Telegram is not available in SmartVideo. Delete the message in Telegram, then remove it here.'
+               : `Deleting from ${classificationOf(integration.providerIdentifier)?.label ?? 'this channel'} is not available in SmartVideo. Delete the post on ${classificationOf(integration.providerIdentifier)?.label ?? 'the network'}, then remove it here.`
+             : recurring
+diff -ruN a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.shared.spec.ts b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.shared.spec.ts
+--- a/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.shared.spec.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/database/prisma/posts/post-deletion.shared.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -36,7 +36,15 @@
+     expect(provider.deletePost).not.toHaveBeenCalled();
+     expect(r.canDelete).toBe(false);
+     expect(r.channels[0]).toMatchObject({ providerIdentifier: id, supported: false, releaseCount: 1 });
+-    expect(r.channels[0].reason).toMatch(/not available in SmartVideo/i);
++    // Patch 0073: a Bluesky post with a well formed stored id is offered the separate, approved "Delete from Bluesky" (the group delete below
++    // stays closed). Every other row here has an id of the wrong shape for its provider, so it keeps the "not available" wording.
++    if (id === 'bluesky') {
++      expect(r.channels[0]).toMatchObject({ reasonCode: 'native_delete_requires_approval', nativeDelete: { postId: 'post-1', providerLabel: 'Bluesky' } });
++      expect(r.channels[0].reason).toMatch(/needs your approval/i);
++    } else {
++      expect(r.channels[0].nativeDelete).toBeUndefined();
++      expect(r.channels[0].reason).toMatch(/not available in SmartVideo/i);
++    }
+     expect(r.channels[0].reason).toContain(id === 'telegram' ? 'Telegram' : PROVIDER_CLASSIFICATION.find((e) => e.id === id)!.label);
+   });
+ 
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeDeleteTarget.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeDeleteTarget.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeDeleteTarget.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeDeleteTarget.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,42 @@
++// Patch 0073: which published post may be removed from its network, and which remote id the approval names.
++import { describe, it, expect } from 'vitest';
++import { nativeDeleteTargetOf, safeReleaseUrl } from './nativeDeleteTarget';
++
++const post = (over: Record<string, unknown> = {}) => ({ id: 'p1', state: 'PUBLISHED', integrationId: 'i1', releaseId: '12345', releaseURL: 'https://m.example/1', additionalReleases: null, parentPostId: null, intervalInDays: null, creationMethod: 'WEB', deletedAt: null, image: '[]', ...over });
++
++describe('nativeDeleteTargetOf', () => {
++  it('names the server-held id and an https link', () => {
++    expect(nativeDeleteTargetOf('mastodon', 'i1', post(), false)).toEqual({ ok: true, remoteId: '12345', releaseURL: 'https://m.example/1' });
++  });
++  it('never uses a link that is not plain https', () => {
++    expect(safeReleaseUrl('http://x.example')).toBeNull();
++    expect(safeReleaseUrl('https://u:p@x.example')).toBeNull();
++    expect(safeReleaseUrl('javascript:alert(1)')).toBeNull();
++    expect(nativeDeleteTargetOf('mastodon', 'i1', post({ releaseURL: 'ftp://x' }), false)).toMatchObject({ ok: true, releaseURL: null });
++  });
++  it.each([
++    ['unsupported', 'discourse', post()],
++    ['not_published', 'mastodon', post({ state: 'ERROR' })],
++    ['not_published', 'mastodon', post({ deletedAt: new Date() })],
++    ['other_account', 'mastodon', post({ integrationId: 'i2' })],
++    ['is_comment', 'mastodon', post({ parentPostId: 'p0' })],
++    ['recurring', 'mastodon', post({ intervalInDays: 1 })],
++    ['imported', 'mastodon', post({ creationMethod: 'IMPORT' })],
++    ['multiple_releases', 'mastodon', post({ additionalReleases: [{ postId: '9' }] })],
++    ['no_remote_id', 'mastodon', post({ releaseId: '' })],
++    ['no_remote_id', 'mastodon', post({ releaseId: 'missing' })],
++    ['remote_id_invalid', 'mastodon', post({ releaseId: '12/../3' })],
++    ['remote_id_invalid', 'bluesky', post({ releaseId: '12345' })],
++    ['remote_id_invalid', 'telegram', post({ releaseId: '1,2,x' })],
++    ['partial_remote_ids', 'telegram', post({ releaseId: '7', image: '[{"path":"a"},{"path":"b"}]' })],
++  ] as const)('refuses %s (%s)', (code, provider, p) => {
++    expect(nativeDeleteTargetOf(provider, 'i1', p as any, false)).toMatchObject({ ok: false, code });
++  });
++  it('refuses a post that has comments or thread parts', () => {
++    expect(nativeDeleteTargetOf('mastodon', 'i1', post(), true)).toMatchObject({ ok: false, code: 'has_comments' });
++  });
++  it('accepts a complete Telegram album (comma list) and a single message', () => {
++    expect(nativeDeleteTargetOf('telegram', 'i1', post({ releaseId: '7,8', image: '[{"path":"a"},{"path":"b"}]' }), false)).toMatchObject({ ok: true, remoteId: '7,8' });
++    expect(nativeDeleteTargetOf('telegram', 'i1', post({ releaseId: '7', image: '[{"path":"a"}]' }), false)).toMatchObject({ ok: true, remoteId: '7' });
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/nativeDeleteTarget.ts b/libraries/nestjs-libraries/src/smartvideo/publish/nativeDeleteTarget.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/nativeDeleteTarget.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/nativeDeleteTarget.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,93 @@
++/**
++ * PORT-FIX-02 phase 2c (patch 0073): which published post may be removed from its network, and which remote id that deletion would name.
++ *
++ * Pure (no Nest, no Prisma enum, no I/O). Used twice: by the deletion capability preview (to decide whether "Delete from <platform>" is
++ * offered at all) and by SmartVideoNativeDeleteService (to build the content the person approves). Both read ONLY the server's own rows;
++ * nothing here ever looks at a client value. One approval names exactly one local post and one remote post (Telegram: the stored
++ * comma list of message ids of that one post).
++ *
++ * Refused (never offered, never approved): a post that is not PUBLISHED, has no stored remote id or a shape the provider never issues,
++ * is a comment or has comments/thread parts (phase 2b), is recurring, was imported, carries extra stored releases, belongs to another
++ * account than the one it is deleted through, or (Telegram) is an album whose stored id list is incomplete.
++ */
++import { isValidTargetId, providerSupportsAction } from '../providerActions';
++
++export interface NativeDeletePostLike {
++  id: string;
++  state?: string | null;
++  integrationId?: string | null;
++  releaseId?: string | null;
++  releaseURL?: string | null;
++  additionalReleases?: unknown;
++  parentPostId?: string | null;
++  intervalInDays?: number | null;
++  creationMethod?: string | null;
++  deletedAt?: Date | string | null;
++  image?: string | null;
++}
++
++export type NativeDeleteBlockCode =
++  | 'unsupported'
++  | 'not_published'
++  | 'no_remote_id'
++  | 'remote_id_invalid'
++  | 'is_comment'
++  | 'has_comments'
++  | 'recurring'
++  | 'imported'
++  | 'multiple_releases'
++  | 'other_account'
++  | 'partial_remote_ids';
++
++export type NativeDeleteTarget =
++  | { ok: true; remoteId: string; releaseURL: string | null }
++  | { ok: false; code: NativeDeleteBlockCode; message: string };
++
++const mediaCount = (image: string | null | undefined): number => {
++  if (!image) return 0;
++  try {
++    const v = JSON.parse(image);
++    return Array.isArray(v) ? v.length : 0;
++  } catch {
++    return 0;
++  }
++};
++
++/** An https link without credentials, or null. Shown to the person; never used to decide what is deleted. */
++export const safeReleaseUrl = (url: unknown): string | null => {
++  if (typeof url !== 'string' || url.length === 0 || url.length > 2000) return null;
++  try {
++    const u = new URL(url);
++    return u.protocol === 'https:' && !u.username && !u.password ? url : null;
++  } catch {
++    return null;
++  }
++};
++
++export function nativeDeleteTargetOf(
++  provider: string,
++  integrationId: string,
++  post: NativeDeletePostLike,
++  hasChildren: boolean
++): NativeDeleteTarget {
++  const no = (code: NativeDeleteBlockCode, message: string): NativeDeleteTarget => ({ ok: false, code, message });
++  if (!providerSupportsAction(provider, 'delete')) return no('unsupported', 'This channel type cannot delete a published post from here.');
++  if (post.deletedAt) return no('not_published', 'This post was already removed from SmartSocial.');
++  if (post.state !== 'PUBLISHED') return no('not_published', 'This post is not published, so there is nothing to delete on the network.');
++  if (post.integrationId !== integrationId) return no('other_account', 'This post was not published through this connected account.');
++  if (post.parentPostId) return no('is_comment', 'A comment or thread part cannot be deleted from here.');
++  if (hasChildren) return no('has_comments', 'Posts with comments or thread parts cannot be deleted from the network here. Delete the post in SmartSocial only, or delete each part on the network.');
++  if (post.intervalInDays !== null && post.intervalInDays !== undefined) return no('recurring', 'A recurring post may have earlier copies online, so it cannot be deleted from the network here.');
++  if (post.creationMethod === 'IMPORT') return no('imported', 'An imported post was not published by SmartSocial and is read-only.');
++  if (Array.isArray(post.additionalReleases) && post.additionalReleases.length > 0) {
++    return no('multiple_releases', 'This post has more than one published copy, and one approval covers one post. Delete it on the network.');
++  }
++  const remoteId = post.releaseId;
++  if (!remoteId || remoteId === 'missing') return no('no_remote_id', 'SmartSocial did not keep the id of this post on the network, so it cannot be deleted from here.');
++  if (!isValidTargetId(provider, 'post', remoteId)) return no('remote_id_invalid', 'The stored id of this post is not an id this network issues, so it will not be used.');
++  // A Telegram album published before every message id was kept stored only the first id: deleting it would leave the rest online.
++  if (provider === 'telegram' && mediaCount(post.image) > 1 && !remoteId.includes(',')) {
++    return no('partial_remote_ids', 'This Telegram album was published before every message id was kept. Remove the remaining photos or videos in Telegram.');
++  }
++  return { ok: true, remoteId, releaseURL: safeReleaseUrl(post.releaseURL) };
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.spec.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.spec.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.spec.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,312 @@
++// Patch 0073 (PORT-FIX-02 phase 2c): approved remote delete of ONE published post. Posts, the provider adapter, Redis and audit are
++// in-memory STUBS: no network is touched. The adapter stub calls requireApprovedNativePublish(provider, 'delete') exactly as the real
++// adapters do, so a call outside the approved context would fail here too.
++import { describe, it, expect, vi } from 'vitest';
++vi.mock('bcrypt', () => ({ hashSync: vi.fn(), compareSync: vi.fn() }));
++vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => ({ ioRedis: { async set() { return 'OK'; }, async get() { return null; }, async del() { return 1; } } }));
++import { generateKeyPairSync, sign } from 'node:crypto';
++import { requireApprovedNativePublish } from '@postmill-ai/provider-kernel';
++import { SmartVideoNativeDeleteService } from './smartvideo-native-delete.service';
++import type { NativePublishStore } from './smartvideo-native-publish.service';
++import { buildNativeActionContent, NATIVE_ACTION_APPROVAL_ACTIONS } from './nativeActionContent';
++import { nativeActionSigningMessage } from './nativeActionApproval';
++import { providersSupporting } from '../providerActions';
++
++const ORG = 'org-a';
++const USER = { id: 'u-1', providerId: 'smartvid:user_alice' };
++const TENANT = 'user_alice';
++const NOW = Date.parse('2026-12-28T10:00:00.000Z');
++const keys = generateKeyPairSync('ed25519');
++const otherKeys = generateKeyPairSync('ed25519');
++const pubPem = (k: typeof keys) => k.publicKey.export({ type: 'spki', format: 'pem' }) as string;
++const ENV = { SMARTVIDEO_APPROVAL_PUBLIC_KEYS: JSON.stringify({ smartvid: pubPem(keys), go: pubPem(otherKeys) }) };
++const DID = 'did:plc:z72i7hdynmk6r22z27h6tvur';
++
++/** The ten providers whose delete flag is true, each with an id of the shape that provider issues. */
++const PROVIDERS: Array<{ id: string; remote: string; label: string }> = [
++  { id: 'bluesky', remote: `at://${DID}/app.bsky.feed.post/3kpublishedaa`, label: 'Bluesky' },
++  { id: 'telegram', remote: '4821', label: 'Telegram' },
++  { id: 'mastodon', remote: '110123456789012345', label: 'Mastodon' },
++  { id: 'gotosocial', remote: '01H8Z5X0Q3K4M7N9P2R6T8V0WY', label: 'GoToSocial' },
++  { id: 'akkoma', remote: 'AbCdEf123456', label: 'Akkoma' },
++  { id: 'friendica', remote: '987654', label: 'Friendica' },
++  { id: 'misskey', remote: '9abcdefghi', label: 'Misskey' },
++  { id: 'sharkey', remote: '9abcdefghj', label: 'Sharkey' },
++  { id: 'pixelfed', remote: '123456', label: 'Pixelfed' },
++  { id: 'wordpress', remote: '4242', label: 'WordPress' },
++];
++const UNSUPPORTED = ['discourse', 'hashnode', 'matrix', 'devto', 'medium', 'line'];
++
++const mkIntegration = (provider: string, over: any = {}) => ({
++  id: 'int-1', organizationId: ORG, providerIdentifier: provider, providerVersion: 'v1', name: 'Alice', profile: 'alice', disabled: false, refreshNeeded: false,
++  inBetweenSteps: false, deletedAt: null, token: 'ACCESS-TOKEN-SECRET', refreshToken: 'REFRESH-TOKEN-SECRET', internalId: 'int-internal', providerConfigId: null, ...over,
++});
++const mkPost = (provider: string, remote: string, over: any = {}) => ({
++  id: 'post-1', organizationId: ORG, integrationId: 'int-1', content: '<p>Hello</p>', image: '[]', settings: '{}', state: 'PUBLISHED', deletedAt: null, parentPostId: null,
++  releaseId: remote, releaseURL: 'https://example.org/p/1', additionalReleases: null, intervalInDays: null, creationMethod: 'WEB', integration: mkIntegration(provider), ...over,
++});
++
++function memStore(durable = true): NativePublishStore & { map: Map<string, string> } {
++  const map = new Map<string, string>();
++  return {
++    map, durable: () => durable,
++    setIfAbsent: async (k, v) => (map.has(k) ? false : (map.set(k, v), true)),
++    get: async (k) => map.get(k) ?? null, set: async (k, v) => void map.set(k, v), del: async (k) => void map.delete(k),
++  };
++}
++
++function build(provider: string, remote: string, o: { post?: any; thread?: any[]; deletePost?: (...a: any[]) => Promise<any>; env?: Record<string, string>; store?: ReturnType<typeof memStore> } = {}) {
++  const post = o.post === undefined ? mkPost(provider, remote) : o.post;
++  const state = { post, calls: [] as any[], audits: [] as any[], contexts: [] as any[], egress: 0 };
++  const store = o.store ?? memStore();
++  const adapter = {
++    deletePost: async (...args: any[]) => {
++      state.calls.push(args);
++      state.contexts.push(requireApprovedNativePublish(provider, 'delete'));
++      return o.deletePost ? o.deletePost(...args) : { status: 'deleted' };
++    },
++  };
++  const svc = SmartVideoNativeDeleteService.withDeps({
++    posts: {
++      getPostById: async (id: string, org: string) => (state.post && state.post.id === id && state.post.organizationId === org ? state.post : null),
++      getPostsRecursively: async () => o.thread ?? [state.post],
++    } as any,
++    manager: {
++      getSocialIntegration: async () => adapter,
++      requireClientInformation: async () => ({ client_id: 'c' }),
++      mergeExternalInstanceDetails: (_i: any, c: any) => c,
++    } as any,
++    egress: { resolve: async () => { state.egress += 1; return undefined; } } as any,
++    audit: { record: async (e: any) => void state.audits.push(e) } as any,
++    store, now: () => NOW, env: o.env ?? ENV,
++  });
++  return { svc, state, store };
++}
++
++/** What the HOST would sign (same bytes as host-core signing kind `native-action:delete`). */
++function approve(provider: string, remote: string, o: { over?: Record<string, unknown>; key?: typeof keys; tenant?: string; org?: string; target?: string; at?: number; post?: any } = {}) {
++  const post = o.post ?? mkPost(provider, remote);
++  const built = buildNativeActionContent(
++    'delete',
++    { provider, organizationId: o.org ?? ORG, integrationId: 'int-1', postId: post.id, targetId: o.target ?? remote, settings: post.releaseURL ? { releaseURL: post.releaseURL } : {} },
++    o.tenant ?? TENANT
++  );
++  if (built.ok === false) throw new Error(`build ${built.message}`);
++  const at = o.at ?? NOW - 5_000;
++  const doc: Record<string, unknown> = {
++    action: NATIVE_ACTION_APPROVAL_ACTIONS.delete, provider, integrationId: 'int-1', organizationId: o.org ?? ORG, postId: post.id, targetId: o.target ?? remote, contentHash: built.contentHash,
++    approvedBy: o.tenant ?? TENANT, approvedAt: new Date(at).toISOString(), expiresAt: new Date(at + 5 * 60_000).toISOString(), ...o.over,
++  };
++  doc.signature = sign(null, nativeActionSigningMessage('delete', doc), (o.key ?? keys).privateKey).toString('base64url');
++  return doc;
++}
++const codeOf = async (p: Promise<unknown>): Promise<string> => {
++  try {
++    await p;
++    return 'ok';
++  } catch (e: any) {
++    return String(e?.code ?? e?.message ?? e);
++  }
++};
++
++describe('the delete table', () => {
++  it('has the same ten providers as the capability table, and the six others are refused', () => {
++    expect(PROVIDERS.map((p) => p.id).sort()).toEqual([...providersSupporting('delete')].sort());
++    for (const id of UNSUPPORTED) expect(providersSupporting('delete')).not.toContain(id);
++  });
++});
++
++describe.each(PROVIDERS)('$id: approved remote delete', ({ id, remote, label }) => {
++  it('preview names the account and the remote post taken from the server record (id and link), and changes nothing', async () => {
++    const { svc, state } = build(id, remote);
++    const out = await svc.preview(ORG, USER, 'post-1');
++    expect(out.remote).toEqual({ id: remote, url: 'https://example.org/p/1' });
++    expect(out.summary).toMatchObject({ kind: 'delete', provider: id, providerLabel: label, accountName: 'Alice', targetId: remote, postId: 'post-1', integrationId: 'int-1' });
++    expect(out.content).toMatchObject({ kind: 'delete', targetId: remote, tenantId: TENANT, organizationId: ORG });
++    expect(state.calls).toHaveLength(0);
++  });
++
++  it('with a valid approval calls the adapter exactly once, with the server-held id, inside an approved delete context; the local post is untouched', async () => {
++    const { svc, state } = build(id, remote);
++    const out = await svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(id, remote) });
++    expect(out).toMatchObject({ deleted: true, alreadyDeleted: false, status: 'deleted', postId: 'post-1', localDeleted: false });
++    expect(state.calls).toHaveLength(1);
++    const [internalId, token, details, integration] = state.calls[0];
++    expect(internalId).toBe('int-internal');
++    expect(token).toBe('ACCESS-TOKEN-SECRET');
++    expect(details).toMatchObject({ id: 'post-1', releaseId: remote, parentReleaseId: undefined });
++    expect(integration.id).toBe('int-1');
++    expect(state.contexts[0]).toMatchObject({ operation: 'delete', provider: id, postId: 'post-1', integrationId: 'int-1', targetId: remote });
++    expect(state.post.state).toBe('PUBLISHED');
++    expect(state.post.deletedAt).toBeNull();
++    const history = state.audits.find((a) => a.action === 'post.remote-delete');
++    expect(history).toMatchObject({ resource: 'post', resourceId: 'post-1', metadata: { outcome: 'deleted', native: true, deletedCount: 1, failedCount: 0 } });
++  });
++
++  it('ignores a client-supplied remote id: the body is read for the post id and the approval only', async () => {
++    const { svc, state } = build(id, remote);
++    const body: any = { postId: 'post-1', approval: approve(id, remote), targetId: '999999', releaseId: '999999', remoteId: '999999', integrationId: 'int-evil', organizationId: 'org-b' };
++    expect(await codeOf(svc.deleteNow(ORG, USER, body))).toBe('ok');
++    expect(state.calls).toHaveLength(1);
++    expect(state.calls[0][2].releaseId).toBe(remote);
++    expect(JSON.stringify(state.calls[0])).not.toContain('999999');
++  });
++
++  it('an approval for another remote id (what a client might pick) is refused: no provider call', async () => {
++    const { svc, state } = build(id, remote);
++    // `approve` builds content for a different (but well formed) id, so the signature is genuine but names the wrong post.
++    const other = id === 'bluesky' ? `at://${DID}/app.bsky.feed.post/3kotherpostaa` : id === 'gotosocial' ? '01H8Z5X0Q3K4M7N9P2R6T8V0WZ' : id === 'akkoma' ? 'ZzYyXx987654' : id === 'misskey' ? '9abcdefgzz' : id === 'sharkey' ? '9abcdefgzy' : '77';
++    expect(other).not.toBe(remote);
++    expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(id, remote, { target: other }) }))).toBe('approval_wrong_target');
++    expect(state.calls).toHaveLength(0);
++  });
++
++  it.each([
++    ['another user signed in', { tenant: 'user_bob' }, 'approval_wrong_user'],
++    ['another organization', { org: 'org-b' }, 'approval_wrong_organization'],
++    ['a different content hash', { over: { contentHash: 'a'.repeat(64) } }, 'approval_content_mismatch'],
++    ['another post', { over: { postId: 'post-9' } }, 'approval_wrong_post'],
++    ['another account', { over: { integrationId: 'int-9' } }, 'approval_wrong_account'],
++    ['another provider', { over: { provider: id === 'mastodon' ? 'telegram' : 'mastodon' } }, 'approval_wrong_provider'],
++    ['a publish approval used as a delete', { over: { action: 'publish_now_native' } }, 'approval_wrong_action'],
++    ['an expired approval', { at: NOW - 20 * 60_000 }, 'approval_expired'],
++    ['the other host app key', { key: otherKeys }, 'approval_signature_invalid'],
++  ] as const)('refuses %s with no provider call and no lock', async (_name, o, code) => {
++    const { svc, state, store } = build(id, remote);
++    const approval = approve(id, remote, o as any);
++    if ((o as any).tenant) (approval as any).approvedBy = (o as any).tenant;
++    expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1', approval }))).toBe(code);
++    expect(state.calls).toHaveLength(0);
++    expect([...store.map.keys()].filter((k) => k.startsWith('smartvideo:native-delete:'))).toEqual([]);
++  });
++
++  it('refuses a missing approval, and never calls the provider', async () => {
++    const { svc, state } = build(id, remote);
++    expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1' }))).toBe('approval_missing');
++    expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1', approval: null }))).toBe('approval_missing');
++    expect(state.calls).toHaveLength(0);
++  });
++
++  it('after a success the same approval is useless, and the post is reported as already deleted (no second provider call)', async () => {
++    const { svc, state } = build(id, remote);
++    const approval = approve(id, remote);
++    await svc.deleteNow(ORG, USER, { postId: 'post-1', approval });
++    expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1', approval }))).toBe('already_deleted');
++    expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(id, remote, { at: NOW - 1000 }) }))).toBe('already_deleted');
++    expect(state.calls).toHaveLength(1);
++  });
++
++  it('a failed attempt reports the failure honestly, changes nothing locally, consumes the approval (replay refused) and allows a retry with a NEW approval', async () => {
++    let n = 0;
++    const { svc, state } = build(id, remote, { deletePost: async () => { n += 1; if (n === 1) throw Object.assign(new Error('boom ACCESS-TOKEN-SECRET'), { status: 503 }); return { status: 'deleted' }; } });
++    const approval = approve(id, remote);
++    let err: any;
++    try { await svc.deleteNow(ORG, USER, { postId: 'post-1', approval }); } catch (e) { err = e; }
++    expect(err?.code).toBe('delete_failed');
++    expect(err.getStatus()).toBe(502);
++    expect(err.getResponse()).toMatchObject({ reason: 'provider_unavailable', localDeleted: false });
++    expect(err.message).toContain(`${label} did not confirm the deletion`);
++    expect(err.message).toContain('may still be on');
++    expect(err.message).not.toContain('ACCESS-TOKEN-SECRET');
++    expect(state.post.state).toBe('PUBLISHED');
++    expect(state.audits.find((a) => a.action === 'post.remote-delete')?.metadata).toMatchObject({ outcome: 'failed', failedCount: 1, deletedCount: 0 });
++    expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1', approval }))).toBe('approval_replayed');
++    expect(state.calls).toHaveLength(1);
++    expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(id, remote, { at: NOW - 1000 }) }))).toBe('ok');
++    expect(state.calls).toHaveLength(2);
++  });
++
++  it('the network reporting the post as already gone is reported as that, not as a deletion made by this request', async () => {
++    const { svc, state } = build(id, remote, { deletePost: async () => ({ status: 'already_deleted' }) });
++    const out = await svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(id, remote) });
++    expect(out).toMatchObject({ deleted: false, alreadyDeleted: true, status: 'already_deleted', localDeleted: false });
++    expect(state.audits.find((a) => a.action === 'post.remote-delete')?.metadata).toMatchObject({ outcome: 'already_deleted', alreadyDeletedCount: 1, deletedCount: 0 });
++  });
++
++  it('an adapter answer without a status is a failure, never a claimed success', async () => {
++    const { svc } = build(id, remote, { deletePost: async () => ({}) });
++    expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(id, remote) }))).toBe('delete_failed');
++  });
++
++  it('is not offered, and calls nothing, for a post without a stored remote id, an invalid one, a thread, a comment, recurring or imported post', async () => {
++    const cases: Array<[string, any, string]> = [
++      ['no remote id', { releaseId: null }, 'no_remote_id'],
++      ['missing', { releaseId: 'missing' }, 'no_remote_id'],
++      ['invalid id shape', { releaseId: '../../x' }, 'remote_id_invalid'],
++      ['not published', { state: 'QUEUE' }, 'post_not_published'],
++      ['comment', { parentPostId: 'post-0' }, 'post_is_comment'],
++      ['recurring', { intervalInDays: 7 }, 'recurring_series'],
++      ['imported', { creationMethod: 'IMPORT' }, 'post_imported'],
++      ['extra releases', { additionalReleases: [{ releaseId: '1' }] }, 'multiple_releases'],
++      ['another account', { integrationId: 'int-2' }, 'approval_wrong_account'],
++    ];
++    for (const [name, over, code] of cases) {
++      const { svc, state } = build(id, remote, { post: mkPost(id, remote, over) });
++      expect(await codeOf(svc.preview(ORG, USER, 'post-1')), name).toBe(code);
++      expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(id, remote) })), name).toBe(code);
++      expect(state.calls, name).toHaveLength(0);
++    }
++    const thread = build(id, remote, { thread: [{ id: 'post-1' }, { id: 'post-2' }] });
++    expect(await codeOf(thread.svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(id, remote) }))).toBe('thread_not_supported');
++    expect(thread.state.calls).toHaveLength(0);
++  });
++
++  it('refuses another organization, an unknown post, a disabled account and a sign-in that did not come through a host', async () => {
++    const a = build(id, remote);
++    expect(await codeOf(a.svc.deleteNow('org-b', USER, { postId: 'post-1', approval: approve(id, remote) }))).toBe('post_not_found');
++    expect(await codeOf(a.svc.deleteNow(ORG, USER, { postId: 'nope', approval: approve(id, remote) }))).toBe('post_not_found');
++    expect(await codeOf(a.svc.deleteNow(ORG, { id: 'u-1', providerId: null }, { postId: 'post-1', approval: approve(id, remote) }))).toBe('approval_key_missing');
++    const b = build(id, remote, { post: mkPost(id, remote, { integration: mkIntegration(id, { refreshNeeded: true }) }) });
++    expect(await codeOf(b.svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(id, remote) }))).toBe('account_unavailable');
++    for (const x of [a, b]) expect(x.state.calls).toHaveLength(0);
++  });
++
++  it('fails closed without verification keys or without a durable single-use store', async () => {
++    const noKeys = build(id, remote, { env: {} });
++    expect(await codeOf(noKeys.svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(id, remote) }))).toBe('approval_key_missing');
++    const volatile = build(id, remote, { store: memStore(false) });
++    expect(await codeOf(volatile.svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve(id, remote) }))).toBe('redis_required');
++    expect(noKeys.state.calls.length + volatile.state.calls.length).toBe(0);
++  });
++});
++
++describe('telegram media groups', () => {
++  it('deletes the stored comma list of one post with ONE adapter call', async () => {
++    const post = mkPost('telegram', '4821,4822,4823', { image: JSON.stringify([{ path: 'a' }, { path: 'b' }, { path: 'c' }]) });
++    const { svc, state } = build('telegram', '4821,4822,4823', { post });
++    const out = await svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve('telegram', '4821,4822,4823', { post }) });
++    expect(out.deleted).toBe(true);
++    expect(state.calls).toHaveLength(1);
++    expect(state.calls[0][2].releaseId).toBe('4821,4822,4823');
++  });
++  it('refuses an album whose id list is incomplete (published before every id was kept): nothing is offered, nothing is called', async () => {
++    const post = mkPost('telegram', '4821', { image: JSON.stringify([{ path: 'a' }, { path: 'b' }]) });
++    const { svc, state } = build('telegram', '4821', { post });
++    expect(await codeOf(svc.preview(ORG, USER, 'post-1'))).toBe('manual_cleanup_required_telegram');
++    expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1', approval: approve('telegram', '4821', { post }) }))).toBe('manual_cleanup_required_telegram');
++    expect(state.calls).toHaveLength(0);
++  });
++});
++
++describe('unsupported providers keep the 409 REMOTE_DELETE_UNSUPPORTED answer', () => {
++  it.each(UNSUPPORTED)('%s: refused in preview and delete, no provider call, no approval consumed', async (id) => {
++    const { svc, state, store } = build(id, '123456');
++    expect(await codeOf(svc.preview(ORG, USER, 'post-1'))).toBe('REMOTE_DELETE_UNSUPPORTED');
++    let err: any;
++    try { await svc.deleteNow(ORG, USER, { postId: 'post-1', approval: { action: 'delete_native', signature: 'x' } }); } catch (e) { err = e; }
++    expect(err.getStatus()).toBe(409);
++    expect(err.code).toBe('REMOTE_DELETE_UNSUPPORTED');
++    expect(state.calls).toHaveLength(0);
++    expect(store.map.size).toBe(0);
++  });
++  it('MuAPI channels are refused the same way (their delete is a separate task) and never reach a provider', async () => {
++    const { svc, state } = build('muapi-youtube', 'muapi:abc', { post: mkPost('muapi-youtube', 'muapi:abc') });
++    expect(await codeOf(svc.deleteNow(ORG, USER, { postId: 'post-1', approval: {} }))).toBe('REMOTE_DELETE_UNSUPPORTED');
++    expect(state.calls).toHaveLength(0);
++  });
++  it('a channel type that is not a SmartSocial provider at all is refused', async () => {
++    const { svc, state } = build('x', '123');
++    expect(await codeOf(svc.preview(ORG, USER, 'post-1'))).toBe('approval_wrong_provider');
++    expect(state.calls).toHaveLength(0);
++  });
++});
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-delete.service.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -0,0 +1,341 @@
++import { HttpStatus, Injectable, Logger } from '@nestjs/common';
++import type { Integration, Post } from '@prisma/client';
++import { runWithApprovedNativePublish, type ApprovedNativePublishContext } from '@postmill-ai/provider-kernel';
++import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
++import { PostsService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service';
++import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
++import { ChannelEgressService } from '@postmill-ai/nestjs-libraries/vpn/channel-egress.service';
++import { runWithVpnDispatcher } from '@postmill-ai/nestjs-libraries/vpn/vpn.context';
++import { isSmartVideoNativeProvider } from '../native-providers';
++import { providerSupportsAction } from '../providerActions';
++import { hostAppOf } from '../channels/smartvideo-channels.service';
++import { NativeApprovalConfigError, loadNativeApprovalKeyLists } from './nativeApproval';
++import { verifyAndConsumeNativeActionApproval, type NativeActionRefusalCode } from './nativeActionApproval';
++import { buildNativeActionContent, type NativeActionSummary, type NativeDeleteContent } from './nativeActionContent';
++import { nativeDeleteTargetOf, type NativeDeleteBlockCode } from './nativeDeleteTarget';
++import { isMuapiChannelIdentifier } from './muapiPublish';
++import {
++  NATIVE_PUBLISH_AUDIT_ENTITY, NativePublishError, NativeStoreUnavailableError, hostUserIdOf, redactSecrets, redisNativePublishStore, type NativePublishStore,
++} from './smartvideo-native-publish.service';
++
++/**
++ * SMARTVIDEO APPROVED REMOTE DELETE (carried patch 0073, PORT-FIX-02 phase 2c). Removes ONE published post from its network, through the
++ * provider's existing `deletePost`, only after a host-signed, single-use approval for exactly this person, organization, provider, account,
++ * local post and remote post id (`delete_native`, signing domain `native-action:delete`).
++ *
++ * The remote id is taken from THIS server's own record of the publish (`Post.releaseId`, written by the approved Publish Now), never from
++ * the request: the request carries a local post id and the approval, nothing else is read. The provider call runs inside an approved
++ * context with operation `delete`, which is what the adapters require. One approval = one post = one provider call; nothing here loops,
++ * retries, refreshes a token and retries, or is reachable from a timer, queue, calendar, workflow or agent tool. MuAPI channels are
++ * refused (their delete is a separate task) and never reach `/social/posts`.
++ *
++ * The local post is NOT changed by a remote delete: "Delete from <platform>" and "remove from SmartSocial" are two separate actions. The
++ * outcome is written to the audit history (`post.remote-delete`, the record the group deletion also uses) and to a 30 day record.
++ * It is never reported as a success the provider did not confirm.
++ */
++const DELETE_KEY = (postId: string) => `smartvideo:native-delete:${postId}`;
++const THIRTY_DAYS = 30 * 24 * 3600;
++const LOCK_SECONDS = 300;
++const REFUSAL_STATUS: Partial<Record<NativeActionRefusalCode, number>> = { approval_key_missing: 503 };
++
++export type NativeDeleteDeps = {
++  posts: Pick<PostsService, 'getPostById' | 'getPostsRecursively'>;
++  manager: Pick<IntegrationManager, 'getSocialIntegration' | 'requireClientInformation' | 'mergeExternalInstanceDetails'>;
++  egress?: Pick<ChannelEgressService, 'resolve'>;
++  audit: Pick<AuditService, 'record'>;
++  store: NativePublishStore;
++  now?: () => number;
++  env?: Record<string, string | undefined>;
++};
++
++type Actor = { id?: string; providerId?: string | null };
++type Loaded = {
++  post: Post & { integration: Integration };
++  integration: Integration;
++  remoteId: string;
++  releaseURL: string | null;
++  content: NativeDeleteContent;
++  contentHash: string;
++  summary: NativeActionSummary;
++  display: { accountName?: string; accountHandle?: string };
++};
++type DeleteRecord = { state: 'deleting' | 'deleted' | 'already_deleted' | 'failed'; approvalId?: string; at?: number };
++
++const BLOCK_STATUS: Record<NativeDeleteBlockCode, [number, string]> = {
++  unsupported: [HttpStatus.CONFLICT, 'REMOTE_DELETE_UNSUPPORTED'],
++  not_published: [HttpStatus.CONFLICT, 'post_not_published'],
++  no_remote_id: [HttpStatus.CONFLICT, 'no_remote_id'],
++  remote_id_invalid: [HttpStatus.UNPROCESSABLE_ENTITY, 'remote_id_invalid'],
++  is_comment: [HttpStatus.UNPROCESSABLE_ENTITY, 'post_is_comment'],
++  has_comments: [HttpStatus.UNPROCESSABLE_ENTITY, 'thread_not_supported'],
++  recurring: [HttpStatus.CONFLICT, 'recurring_series'],
++  imported: [HttpStatus.UNPROCESSABLE_ENTITY, 'post_imported'],
++  multiple_releases: [HttpStatus.UNPROCESSABLE_ENTITY, 'multiple_releases'],
++  other_account: [HttpStatus.FORBIDDEN, 'approval_wrong_account'],
++  partial_remote_ids: [HttpStatus.CONFLICT, 'manual_cleanup_required_telegram'],
++};
++
++const parseRecord = (raw: string | null): DeleteRecord | null => {
++  if (!raw) return null;
++  try {
++    const v = JSON.parse(raw);
++    return v && typeof v.state === 'string' ? v : { state: 'failed' };
++  } catch {
++    return { state: 'failed' };
++  }
++};
++const safeJson = (s: string | null | undefined): Record<string, unknown> => {
++  try {
++    const v = JSON.parse(s || '{}');
++    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
++  } catch {
++    return {};
++  }
++};
++const secretsOf = (i: Integration): string[] => [i.token, i.refreshToken].filter((x): x is string => typeof x === 'string' && x.length > 0);
++const statusOf = (e: any): number | undefined =>
++  [e?.status, e?.statusCode, e?.response?.status, e?.code].find((v): v is number => typeof v === 'number');
++const failureCode = (e: unknown): { code: string; hint: string } => {
++  const s = statusOf(e);
++  if (s === 401) return { code: 'reconnect_required', hint: 'Reconnect the account, then try again.' };
++  if (s === 403) return { code: 'permission_denied', hint: 'The connected account is not allowed to delete this post.' };
++  if (s === 429) return { code: 'rate_limited', hint: 'The network rate limit was reached. Try again later.' };
++  if (typeof s === 'number' && s >= 500) return { code: 'provider_unavailable', hint: 'The network is temporarily unavailable. Try again later.' };
++  return { code: 'provider_failed', hint: 'The network did not confirm the deletion.' };
++};
++
++@Injectable()
++export class SmartVideoNativeDeleteService {
++  private readonly logger = new Logger(SmartVideoNativeDeleteService.name);
++  private readonly deps: NativeDeleteDeps;
++
++  constructor(posts: PostsService, manager: IntegrationManager, audit: AuditService, egress: ChannelEgressService) {
++    this.deps = { posts, manager, audit, egress, store: redisNativePublishStore() };
++  }
++
++  /** Test seam (specs build the service with fakes). */
++  static withDeps(deps: NativeDeleteDeps): SmartVideoNativeDeleteService {
++    const s = Object.create(SmartVideoNativeDeleteService.prototype) as SmartVideoNativeDeleteService;
++    (s as any).logger = new Logger(SmartVideoNativeDeleteService.name);
++    (s as any).deps = deps;
++    return s;
++  }
++
++  private now() {
++    return this.deps.now ? this.deps.now() : Date.now();
++  }
++
++  /** Everything the approval covers, computed from THIS server's database. Never from the request. */
++  private async load(orgId: string, user: Actor | undefined, postId: unknown): Promise<Loaded> {
++    if (typeof postId !== 'string' || !/^[A-Za-z0-9_.:-]{1,120}$/.test(postId)) {
++      throw new NativePublishError(HttpStatus.BAD_REQUEST, 'post_invalid', 'A post id is required.');
++    }
++    const tenant = hostUserIdOf(user);
++    if (!tenant) {
++      throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_key_missing', 'Deleting from the network needs a sign-in through SmartVideo, which signs the approval.');
++    }
++    const post = (await this.deps.posts.getPostById(postId, orgId)) as (Post & { integration: Integration }) | null;
++    if (!post || post.organizationId !== orgId || post.deletedAt) {
++      throw new NativePublishError(HttpStatus.NOT_FOUND, 'post_not_found', 'That post was not found.');
++    }
++    const integration = post.integration;
++    if (!integration || integration.organizationId !== orgId || integration.deletedAt) {
++      throw new NativePublishError(HttpStatus.NOT_FOUND, 'account_not_found', 'The connected account for this post was not found.');
++    }
++    const provider = integration.providerIdentifier;
++    if (isMuapiChannelIdentifier(provider)) {
++      throw new NativePublishError(HttpStatus.CONFLICT, 'REMOTE_DELETE_UNSUPPORTED', 'Deleting from this network is not available in SmartSocial. Delete the post on the network, then remove it here.', { channels: [{ providerIdentifier: provider }] });
++    }
++    if (!isSmartVideoNativeProvider(provider)) {
++      throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_wrong_provider', 'This channel does not publish through SmartSocial.');
++    }
++    if (!providerSupportsAction(provider, 'delete')) {
++      throw new NativePublishError(HttpStatus.CONFLICT, 'REMOTE_DELETE_UNSUPPORTED', 'Deleting from this network is not available in SmartSocial. Delete the post on the network, then remove it here.', { channels: [{ providerIdentifier: provider }] });
++    }
++    if (integration.disabled || integration.refreshNeeded || integration.inBetweenSteps) {
++      throw new NativePublishError(HttpStatus.CONFLICT, 'account_unavailable', 'This account is disabled or needs to be reconnected.');
++    }
++    const thread = await this.deps.posts.getPostsRecursively(post.id, false, orgId);
++    const target = nativeDeleteTargetOf(provider, integration.id, post as any, (thread?.length ?? 1) > 1);
++    if (target.ok === false) {
++      const [status, code] = BLOCK_STATUS[target.code];
++      throw new NativePublishError(status, code, target.message);
++    }
++    const prior = parseRecord(await this.deps.store.get(DELETE_KEY(post.id)));
++    if (prior?.state === 'deleted' || prior?.state === 'already_deleted') {
++      throw new NativePublishError(HttpStatus.CONFLICT, 'already_deleted', 'This post was already deleted from the network.', { remoteState: prior.state });
++    }
++    if (prior?.state === 'deleting') {
++      throw new NativePublishError(HttpStatus.CONFLICT, 'delete_in_progress', 'This post is being deleted right now.');
++    }
++    const display = { accountName: integration.name || undefined, accountHandle: integration.profile || undefined };
++    const built = buildNativeActionContent(
++      'delete',
++      {
++        provider, organizationId: orgId, integrationId: integration.id, postId: post.id, targetId: target.remoteId,
++        settings: target.releaseURL ? { releaseURL: target.releaseURL } : {},
++      },
++      tenant,
++      display
++    );
++    if (built.ok === false) {
++      throw new NativePublishError(
++        built.code === 'scheduled_publish_refused' ? HttpStatus.FORBIDDEN : built.code === 'action_unsupported' ? HttpStatus.CONFLICT : HttpStatus.UNPROCESSABLE_ENTITY,
++        built.code === 'action_unsupported' ? 'REMOTE_DELETE_UNSUPPORTED' : built.code, built.message, { issues: built.issues }
++      );
++    }
++    return { post, integration, remoteId: target.remoteId, releaseURL: target.releaseURL, content: built.content as NativeDeleteContent, contentHash: built.contentHash, summary: built.summary, display };
++  }
++
++  private async audit(orgId: string, user: Actor | undefined, action: string, postId: unknown, metadata: Record<string, unknown>, provider = 'native') {
++    try {
++      await this.deps.audit.record({
++        orgId, userId: user?.id, action, resource: NATIVE_PUBLISH_AUDIT_ENTITY, resourceId: typeof postId === 'string' ? postId.slice(0, 120) : undefined,
++        resourceName: provider, metadata,
++      });
++    } catch (e) {
++      this.logger.warn(`audit write failed: ${(e as Error)?.name}`);
++    }
++  }
++
++  /** Step 1: what the host dialog shows (account, remote post id and link) and what the approval will cover. Read-only. */
++  async preview(orgId: string, user: Actor | undefined, postId: unknown) {
++    try {
++      const l = await this.load(orgId, user, postId);
++      await this.audit(orgId, user, 'delete_preview', postId, { ok: true }, l.integration.providerIdentifier);
++      return { postId: l.post.id, content: l.content, contentHash: l.contentHash, display: l.display, summary: l.summary, remote: { id: l.remoteId, url: l.releaseURL } };
++    } catch (e) {
++      await this.audit(orgId, user, 'delete_preview', postId, { ok: false, code: (e as NativePublishError).code ?? 'error' });
++      throw e;
++    }
++  }
++
++  /** Step 2: delete ONE published post on the network, only with a verified, single-use approval. */
++  async deleteNow(orgId: string, user: Actor | undefined, body: { postId?: unknown; approval?: unknown }) {
++    const postId = body?.postId;
++    try {
++      const out = await this.run(orgId, user, postId, body?.approval);
++      await this.audit(orgId, user, 'delete_now', postId, { ok: true, status: out.result.status, approvalId: out.approvalId }, out.provider);
++      return out.result;
++    } catch (raw) {
++      const e = raw instanceof NativeStoreUnavailableError
++        ? new NativePublishError(HttpStatus.SERVICE_UNAVAILABLE, 'redis_unavailable', 'Deleting is paused: the single-use approval store is unavailable. Nothing was deleted. Try again shortly.')
++        : raw;
++      await this.audit(orgId, user, 'delete_now', postId, { ok: false, code: (e as NativePublishError).code ?? 'delete_failed' });
++      throw e;
++    }
++  }
++
++  private async run(orgId: string, user: Actor | undefined, postId: unknown, approval: unknown) {
++    const { store } = this.deps;
++    if (approval === undefined || approval === null) {
++      throw new NativePublishError(HttpStatus.FORBIDDEN, 'approval_missing', 'Deleting from the network needs an explicit approval. None was given.');
++    }
++    // 1. what the server itself would delete (also refuses unsupported providers, other organizations, posts without a stored remote id)
++    const l = await this.load(orgId, user, postId);
++    const lbl = l.summary.providerLabel;
++    let keys;
++    try {
++      keys = loadNativeApprovalKeyLists(this.deps.env ?? process.env);
++    } catch (e) {
++      if (e instanceof NativeApprovalConfigError) throw new NativePublishError(HttpStatus.SERVICE_UNAVAILABLE, 'not_configured', 'Deleting is not configured on this deployment.');
++      throw e;
++    }
++    if (!store.durable()) {
++      throw new NativePublishError(HttpStatus.SERVICE_UNAVAILABLE, 'redis_required', 'Deleting needs Redis (REDIS_URL) to guarantee a single use per approval.');
++    }
++    // 2. the approval: signature, signed-in person, organization, provider, account, local post, remote post id, content hash, window,
++    //    and (atomically, last) single use. Nothing is called on the network unless this says ok.
++    const verdict = await verifyAndConsumeNativeActionApproval(
++      'delete', approval,
++      {
++        signedInUser: l.content.tenantId, organizationId: orgId, provider: l.integration.providerIdentifier, integrationId: l.integration.id, postId: l.post.id,
++        targetId: l.remoteId, contentHash: l.contentHash, nowMs: this.now(), publicKey: keys.get(hostAppOf(user)),
++      },
++      store
++    );
++    if (verdict.ok === false) {
++      throw new NativePublishError(REFUSAL_STATUS[verdict.code] ?? HttpStatus.FORBIDDEN, verdict.code, verdict.message);
++    }
++    // 3. one deletion at a time per post (the lock outlives the call by a few minutes; a failed attempt may be retried with a new approval)
++    const record = (state: DeleteRecord['state']) => JSON.stringify({ state, approvalId: verdict.approvalId, at: this.now() });
++    if (!(await store.setIfAbsent(DELETE_KEY(l.post.id), record('deleting'), LOCK_SECONDS))) {
++      const cur = parseRecord(await store.get(DELETE_KEY(l.post.id)));
++      if (cur?.state !== 'failed') throw new NativePublishError(HttpStatus.CONFLICT, 'delete_in_progress', 'This post is being deleted right now.');
++      await store.set(DELETE_KEY(l.post.id), record('deleting'), LOCK_SECONDS);
++    }
++    // 4. the one and only provider call, inside the approved context the adapter itself requires
++    const provider = l.integration.providerIdentifier;
++    const ctx: ApprovedNativePublishContext = {
++      // `delete` is a valid operation for requireApprovedNativePublish (it takes a string); the context type only lists post and reply.
++      operation: 'delete' as unknown as ApprovedNativePublishContext['operation'],
++      provider, postId: l.post.id, integrationId: l.integration.id, approvalId: verdict.approvalId, targetId: l.remoteId,
++    };
++    let result: { status?: string } | undefined;
++    try {
++      const adapter = await this.deps.manager.getSocialIntegration(provider, orgId, l.integration.providerVersion);
++      if (typeof (adapter as any)?.deletePost !== 'function') {
++        throw new NativePublishError(HttpStatus.CONFLICT, 'REMOTE_DELETE_UNSUPPORTED', 'Deleting from this network is not available in SmartSocial.');
++      }
++      const clientInformation = this.deps.manager.mergeExternalInstanceDetails(
++        l.integration,
++        await this.deps.manager.requireClientInformation(provider, orgId, l.integration.providerConfigId).catch(() => undefined)
++      );
++      const dispatcher = this.deps.egress ? await this.deps.egress.resolve(l.integration) : undefined;
++      result = (await runWithApprovedNativePublish(ctx, () =>
++        runWithVpnDispatcher(dispatcher, async () =>
++          (adapter as any).deletePost(
++            l.integration.internalId, l.integration.token,
++            { id: l.post.id, releaseId: l.remoteId, parentReleaseId: undefined, rootReleaseId: undefined, settings: safeJson(l.post.settings), releaseURL: l.releaseURL },
++            l.integration, clientInformation
++          )
++        )
++      )) as { status?: string };
++    } catch (err) {
++      if (err instanceof NativePublishError) {
++        await store.set(DELETE_KEY(l.post.id), record('failed'), THIRTY_DAYS).catch(() => undefined);
++        throw err;
++      }
++      const safe = redactSecrets(err, secretsOf(l.integration));
++      const { code, hint } = failureCode(err);
++      // A delete is idempotent, so a failed attempt is never "stuck": it may be retried with a NEW approval. Nothing is claimed about the post.
++      await store.set(DELETE_KEY(l.post.id), record('failed'), THIRTY_DAYS).catch(() => undefined);
++      await this.history(orgId, user, l, 'failed', verdict.approvalId, code);
++      throw new NativePublishError(
++        HttpStatus.BAD_GATEWAY, 'delete_failed',
++        `${lbl} did not confirm the deletion (${safe}). ${hint} The post may still be on ${lbl}; nothing was changed in SmartSocial.`,
++        { reason: code, localDeleted: false }
++      );
++    }
++    if (result?.status !== 'deleted' && result?.status !== 'already_deleted') {
++      await store.set(DELETE_KEY(l.post.id), record('failed'), THIRTY_DAYS).catch(() => undefined);
++      await this.history(orgId, user, l, 'failed', verdict.approvalId, 'no_status');
++      throw new NativePublishError(
++        HttpStatus.BAD_GATEWAY, 'delete_failed', `${lbl} answered without confirming the deletion. The post may still be on ${lbl}; nothing was changed in SmartSocial.`,
++        { reason: 'no_status', localDeleted: false }
++      );
++    }
++    await store.set(DELETE_KEY(l.post.id), record(result.status), THIRTY_DAYS).catch(() => this.logger.warn('deleted, but the delete record could not be written (store unavailable)'));
++    await this.history(orgId, user, l, result.status, verdict.approvalId);
++    return {
++      approvalId: verdict.approvalId, provider,
++      result: {
++        deleted: result.status === 'deleted', alreadyDeleted: result.status === 'already_deleted', status: result.status, postId: l.post.id, provider,
++        // The local post is untouched: removing it from SmartSocial is its own action.
++        localDeleted: false,
++      },
++    };
++  }
++
++  /** The outcome in the existing history (`post.remote-delete`, as the group deletion records it). Never throws. */
++  private async history(orgId: string, user: Actor | undefined, l: Loaded, outcome: 'deleted' | 'already_deleted' | 'failed', approvalId: string, reason?: string) {
++    try {
++      await this.deps.audit.record({
++        orgId, userId: user?.id, action: 'post.remote-delete', resource: 'post', resourceId: l.post.id.slice(0, 120), resourceName: l.integration.providerIdentifier,
++        metadata: { outcome, native: true, approvalId, reason, releaseCount: 1, deletedCount: outcome === 'deleted' ? 1 : 0, alreadyDeletedCount: outcome === 'already_deleted' ? 1 : 0, failedCount: outcome === 'failed' ? 1 : 0 },
++      });
++    } catch {
++      this.logger.warn(`Failed to audit remote deletion for post ${l.post.id}`);
++    }
++  }
++}
+diff -ruN a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.dto.ts b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.dto.ts
+--- a/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.dto.ts	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/nestjs-libraries/src/smartvideo/publish/smartvideo-native-publish.dto.ts	2026-12-28 00:00:00.000000000 +0000
+@@ -76,3 +76,20 @@
+   @IsObject()
+   approval?: Record<string, unknown>;
+ }
++
++/**
++ * Bodies of `POST /smartvideo/publish/delete/preview` and `/delete/now` (patch 0073, approved remote delete). The local post id is the only
++ * input besides the approval: the remote post id, the account and the organization are read from this server's own records. Any other
++ * key is rejected by the global whitelist pipe.
++ */
++export class SmartVideoDeletePreviewDto {
++  @IsString()
++  @Length(1, 120)
++  postId: string;
++}
++
++export class SmartVideoDeleteNowDto extends SmartVideoDeletePreviewDto {
++  @IsOptional()
++  @IsObject()
++  approval?: Record<string, unknown>;
++}
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ar/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -7176,6 +7176,10 @@
+   "delete_from_platforms_menu": "الحذف من المنصات أيضًا",
+   "delete_from_platforms_too": "هل تريد الحذف من المنصات أيضًا؟",
+   "remote_delete_success": "تم حذف المنشور من المنصات ومن Postmill",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "بعض عمليات الحذف على المنصات تحتاج اهتمامًا",
+   "remote_delete_request_failed": "تعذر بدء الحذف. قم بتحديث قائمة القنوات وحاول مرة أخرى.",
+   "remote_delete_unavailable_explanation": "الحذف من المنصات غير متاح لهذه المجموعة. لا يزال بإمكانك إزالتها من Postmill فقط.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/de/translation.json b/libraries/react-shared-libraries/src/translation/locales/de/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/de/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6992,6 +6992,10 @@
+   "delete_from_platforms_menu": "Auch von Plattformen löschen",
+   "delete_from_platforms_too": "Auch von Plattformen löschen?",
+   "remote_delete_success": "Beitrag von den Plattformen und Postmill gelöscht",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "Einige Plattform-Löschungen erfordern Aufmerksamkeit",
+   "remote_delete_request_failed": "Das Löschen konnte nicht gestartet werden. Aktualisieren Sie die Kanalliste und versuchen Sie es erneut.",
+   "remote_delete_unavailable_explanation": "Das Löschen von Plattformen ist für diese Gruppe nicht verfügbar. Sie können sie weiterhin nur aus Postmill entfernen.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/en/translation.json b/libraries/react-shared-libraries/src/translation/locales/en/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/en/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6124,6 +6124,10 @@
+   "delete_from_platforms_menu": "Delete from platforms too",
+   "delete_from_platforms_too": "Delete from platforms too?",
+   "remote_delete_success": "Post deleted from the platforms and Postmill",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "Some platform deletions need attention",
+   "remote_delete_request_failed": "The deletion could not be started. Refresh the channel list and try again.",
+   "remote_delete_unavailable_explanation": "Delete from platforms is unavailable for this group. You can still remove it from Postmill only.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/es/translation.json b/libraries/react-shared-libraries/src/translation/locales/es/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/es/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6999,6 +6999,10 @@
+   "delete_from_platforms_menu": "Eliminar también de las plataformas",
+   "delete_from_platforms_too": "¿Eliminar también de las plataformas?",
+   "remote_delete_success": "Publicación eliminada de las plataformas y de Postmill",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "Algunas eliminaciones en plataformas necesitan atención",
+   "remote_delete_request_failed": "No se pudo iniciar la eliminación. Actualice la lista de canales e inténtelo de nuevo.",
+   "remote_delete_unavailable_explanation": "La eliminación desde plataformas no está disponible para este grupo. Aún puede eliminarla solo de Postmill.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/fr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6999,6 +6999,10 @@
+   "delete_from_platforms_menu": "Supprimer aussi des plateformes",
+   "delete_from_platforms_too": "Supprimer aussi des plateformes ?",
+   "remote_delete_success": "Publication supprimée des plateformes et de Postmill",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "Certaines suppressions sur plateforme nécessitent votre attention",
+   "remote_delete_request_failed": "La suppression n'a pas pu démarrer. Actualisez la liste des canaux et réessayez.",
+   "remote_delete_unavailable_explanation": "La suppression depuis les plateformes n'est pas disponible pour ce groupe. Vous pouvez toujours la retirer uniquement de Postmill.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/id/translation.json b/libraries/react-shared-libraries/src/translation/locales/id/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/id/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6992,6 +6992,10 @@
+   "delete_from_platforms_menu": "Hapus dari platform juga",
+   "delete_from_platforms_too": "Hapus dari platform juga?",
+   "remote_delete_success": "Postingan dihapus dari platform dan Postmill",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "Beberapa penghapusan platform memerlukan perhatian",
+   "remote_delete_request_failed": "Penghapusan tidak dapat dimulai. Segarkan daftar kanal dan coba lagi.",
+   "remote_delete_unavailable_explanation": "Penghapusan dari platform tidak tersedia untuk grup ini. Anda masih dapat menghapusnya hanya dari Postmill.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/it/translation.json b/libraries/react-shared-libraries/src/translation/locales/it/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/it/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6999,6 +6999,10 @@
+   "delete_from_platforms_menu": "Elimina anche dalle piattaforme",
+   "delete_from_platforms_too": "Eliminare anche dalle piattaforme?",
+   "remote_delete_success": "Post eliminato dalle piattaforme e da Postmill",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "Alcune eliminazioni dalla piattaforma richiedono attenzione",
+   "remote_delete_request_failed": "Impossibile avviare l'eliminazione. Aggiorna l'elenco dei canali e riprova.",
+   "remote_delete_unavailable_explanation": "L'eliminazione dalle piattaforme non è disponibile per questo gruppo. Puoi comunque rimuoverlo solo da Postmill.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ja/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6992,6 +6992,10 @@
+   "delete_from_platforms_menu": "プラットフォームからも削除",
+   "delete_from_platforms_too": "プラットフォームからも削除しますか？",
+   "remote_delete_success": "投稿をプラットフォームとPostmillから削除しました",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "一部のプラットフォーム削除に注意が必要です",
+   "remote_delete_request_failed": "削除を開始できませんでした。チャンネル一覧を更新して再試行してください。",
+   "remote_delete_unavailable_explanation": "このグループではプラットフォームからの削除は利用できません。Postmillのみから削除することは可能です。",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ko/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6992,6 +6992,10 @@
+   "delete_from_platforms_menu": "플랫폼에서도 삭제",
+   "delete_from_platforms_too": "플랫폼에서도 삭제하시겠습니까?",
+   "remote_delete_success": "게시물이 플랫폼과 Postmill에서 삭제되었습니다",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "일부 플랫폼 삭제에 주의가 필요합니다",
+   "remote_delete_request_failed": "삭제를 시작할 수 없습니다. 채널 목록을 새로고침하고 다시 시도하세요.",
+   "remote_delete_unavailable_explanation": "이 그룹에서는 플랫폼에서 삭제를 사용할 수 없습니다. Postmill에서만 삭제할 수 있습니다.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/nl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6992,6 +6992,10 @@
+   "delete_from_platforms_menu": "Ook van platforms verwijderen",
+   "delete_from_platforms_too": "Ook van platforms verwijderen?",
+   "remote_delete_success": "Bericht verwijderd van de platforms en Postmill",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "Sommige platform-verwijderingen vereisen aandacht",
+   "remote_delete_request_failed": "Het verwijderen kon niet worden gestart. Vernieuw de kanalenlijst en probeer het opnieuw.",
+   "remote_delete_unavailable_explanation": "Verwijderen van platforms is niet beschikbaar voor deze groep. U kunt het nog steeds alleen uit Postmill verwijderen.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pl/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -7092,6 +7092,10 @@
+   "delete_from_platforms_menu": "Usuń również z platform",
+   "delete_from_platforms_too": "Usunąć również z platform?",
+   "remote_delete_success": "Post usunięty z platform i Postmill",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "Niektóre usunięcia na platformach wymagają uwagi",
+   "remote_delete_request_failed": "Nie można rozpocząć usuwania. Odśwież listę kanałów i spróbuj ponownie.",
+   "remote_delete_unavailable_explanation": "Usuwanie z platform nie jest dostępne dla tej grupy. Nadal możesz usunąć je tylko z Postmill.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/pt/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6999,6 +6999,10 @@
+   "delete_from_platforms_menu": "Excluir das plataformas também",
+   "delete_from_platforms_too": "Excluir das plataformas também?",
+   "remote_delete_success": "Post excluído das plataformas e do Postmill",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "Algumas exclusões na plataforma precisam de atenção",
+   "remote_delete_request_failed": "Não foi possível iniciar a exclusão. Atualize a lista de canais e tente novamente.",
+   "remote_delete_unavailable_explanation": "A exclusão das plataformas não está disponível para este grupo. Você ainda pode removê-la apenas do Postmill.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/ru/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -7084,6 +7084,10 @@
+   "delete_from_platforms_menu": "Удалить и с платформ",
+   "delete_from_platforms_too": "Удалить и с платформ?",
+   "remote_delete_success": "Пост удалён с платформ и из Postmill",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "Некоторым удалениям на платформах требуется внимание",
+   "remote_delete_request_failed": "Не удалось начать удаление. Обновите список каналов и повторите попытку.",
+   "remote_delete_unavailable_explanation": "Удаление с платформ недоступно для этой группы. Вы всё ещё можете удалить её только из Postmill.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/tr/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6992,6 +6992,10 @@
+   "delete_from_platforms_menu": "Platformlardan da sil",
+   "delete_from_platforms_too": "Platformlardan da silinsin mi?",
+   "remote_delete_success": "Gönderi platformlardan ve Postmill'den silindi",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "Bazı platform silme işlemleri dikkat gerektiriyor",
+   "remote_delete_request_failed": "Silme işlemi başlatılamadı. Kanal listesini yenileyin ve tekrar deneyin.",
+   "remote_delete_unavailable_explanation": "Bu grup için platformlardan silme kullanılamıyor. Yine de yalnızca Postmill'den kaldırabilirsiniz.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/vi/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6992,6 +6992,10 @@
+   "delete_from_platforms_menu": "Cũng xóa khỏi nền tảng",
+   "delete_from_platforms_too": "Cũng xóa khỏi nền tảng?",
+   "remote_delete_success": "Đã xóa bài đăng khỏi các nền tảng và Postmill",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "Một số lần xóa trên nền tảng cần được chú ý",
+   "remote_delete_request_failed": "Không thể bắt đầu xóa. Làm mới danh sách kênh và thử lại.",
+   "remote_delete_unavailable_explanation": "Không thể xóa khỏi các nền tảng cho nhóm này. Bạn vẫn có thể xóa khỏi Postmill.",
+diff -ruN a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json
+--- a/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
++++ b/libraries/react-shared-libraries/src/translation/locales/zh/translation.json	2026-12-28 00:00:00.000000000 +0000
+@@ -6992,6 +6992,10 @@
+   "delete_from_platforms_menu": "同时从平台删除",
+   "delete_from_platforms_too": "同时从平台删除？",
+   "remote_delete_success": "帖子已从平台和 Postmill 删除",
++  "native_delete_button": "Delete from {{platform}}",
++  "native_delete_done": "Deleted from {{platform}}. The post is still in SmartSocial; remove it from SmartSocial below if you want it gone here too.",
++  "native_delete_already_gone": "The post was already gone from {{platform}} (the platform reported it as not found). Nothing was deleted by this request.",
++  "native_delete_declined": "Not approved. Nothing was deleted.",
+   "remote_delete_needs_attention": "部分平台删除需要关注",
+   "remote_delete_request_failed": "无法开始删除。请刷新频道列表后重试。",
+   "remote_delete_unavailable_explanation": "此分组暂不支持从平台删除。您仍可以仅从 Postmill 移除。",

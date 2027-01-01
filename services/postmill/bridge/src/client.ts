@@ -6,7 +6,7 @@
  * appId, batchId, replay, content guard) and folds host messages into a small immutable state the dialog renders.
  */
 import {
-  type BatchCounts, type BridgeAppId, type BridgeMessage, type CapabilitiesPayload, type RowDelivery, type RowStatus, type StartBatchPayload,
+  type BatchCounts, type BridgeAppId, type BridgeMessage, type CapabilitiesPayload, type ProjectItem, type RowDelivery, type RowStatus, type StartBatchPayload,
   type VideoAspect, NonceCache, buildEnvelope, normalizeOrigin, parseEnvelope, randomId,
 } from './protocol';
 
@@ -20,8 +20,11 @@ export interface BridgeRowResult {
   rowIndex: number;
   aspect: VideoAspect | null;
   label: string;
-  /** `queued`: the person asked for a retry and the host has not started that row yet. */
-  status: RowStatus | 'rendering' | 'queued';
+  /**
+   * `queued`: the person asked for it (or every row renders) and the host has not started that row yet.
+   * `awaiting`: the row only has a project so far; it renders when the person approves it (`render-rows`).
+   */
+  status: RowStatus | 'rendering' | 'queued' | 'awaiting';
   progress?: number;
   error?: string;
   issues?: Array<{ column: string; message: string }>;
@@ -34,6 +37,8 @@ export interface BridgeRowResult {
  */
 export type BridgePhase = 'idle' | 'connecting' | 'ready' | 'no-host' | 'running' | 'reconnecting' | 'lost' | 'finished' | 'cancelled' | 'error';
 export type LostReason = 'host-restarted' | 'no-response';
+/** The editable SmartVideo projects the host saved for this batch (one per ready row), separate from the videos rendered. */
+export interface BridgeProjects { total: number; created: number; failed: number; saving: boolean; byRow: Record<number, ProjectItem> }
 export interface BridgeClientState {
   phase: BridgePhase;
   /** Why the batch cannot be followed any more (phase `lost`). */
@@ -43,11 +48,13 @@ export interface BridgeClientState {
   capabilities: CapabilitiesPayload | null;
   counts: BatchCounts | null;
   rows: BridgeRowResult[];
+  /** Null until the host reports projects (an older host never does). */
+  projects: BridgeProjects | null;
   error: { code: string; message: string } | null;
 }
 
 export const initialBridgeState = (batchId: string): BridgeClientState => ({
-  phase: 'idle', lost: null, appId: null, batchId, capabilities: null, counts: null, rows: [], error: null,
+  phase: 'idle', lost: null, appId: null, batchId, capabilities: null, counts: null, rows: [], projects: null, error: null,
 });
 
 const rowKey = (r: { rowIndex: number; aspect: VideoAspect | null }) => `${r.rowIndex}:${r.aspect ?? '-'}`;
@@ -70,7 +77,22 @@ export function reduceHostMessage(state: BridgeClientState, msg: BridgeMessage):
         else if (existing) rows = rows.map((r) => (rowKey(r) === key ? { ...r, status: 'rendering', progress: cur.progress } : r));
         else rows = [...rows, { rowIndex: cur.rowIndex, aspect: cur.aspect, label: cur.label, status: 'rendering', progress: cur.progress }];
       }
+      // The host is idle (finished or cancelled): a row still "queued" is not waiting for a render, it was never approved.
+      if (p.state === 'finished' || p.state === 'cancelled') rows = rows.map((r) => (r.status === 'queued' ? { ...r, status: 'awaiting' } : r));
       return { ...state, phase, lost: phase === 'reconnecting' || phase === 'lost' ? state.lost : null, error: state.error?.code === 'unknown-batch' ? null : state.error, counts: p.counts, rows };
+    }
+    case 'projects': {
+      const p = msg.payload;
+      const byRow = { ...(state.projects?.byRow ?? {}) };
+      let rows = state.rows;
+      for (const item of p.items) {
+        byRow[item.rowIndex] = item;
+        // A row that has a project but no video yet is listed as waiting (once per aspect), in row order after the rows already shown.
+        for (const aspect of item.aspects) {
+          if (!rows.some((r) => rowKey(r) === rowKey({ rowIndex: item.rowIndex, aspect }))) rows = [...rows, { rowIndex: item.rowIndex, aspect, label: item.label, status: item.approved ? 'queued' : 'awaiting' }];
+        }
+      }
+      return { ...state, rows, projects: { total: p.total, created: p.created, failed: p.failed, saving: p.state === 'saving', byRow } };
     }
     case 'row-done': {
       const p = msg.payload;
@@ -232,7 +254,7 @@ export function createBridgeClient(options: BridgeClientOptions) {
     return refreshing;
   };
 
-  const post = (type: 'start-batch' | 'cancel' | 'retry-row' | 'status', payload: unknown): StartResult => {
+  const post = (type: 'start-batch' | 'cancel' | 'retry-row' | 'render-rows' | 'status', payload: unknown): StartResult => {
     if (!options.target || !hostOrigin || !token) return { ok: false, error: 'Not connected to SmartVideo.' };
     const appId = hosts.get(hostOrigin)!;
     const envelope = buildEnvelope(type, appId, batchId, payload as never, { now: now(), token: token.value });
@@ -280,6 +302,24 @@ export function createBridgeClient(options: BridgeClientOptions) {
     async retryAll(): Promise<StartResult> {
       if (!state.capabilities?.features?.includes('retry-all')) return { ok: false, error: 'This SmartVideo version cannot retry all rows at once.' };
       return retry({ all: true }, () => true);
+    },
+    /**
+     * Approve rows that have a project but no video yet (needs the host's `render-rows` feature): the next `n` waiting rows, or exactly
+     * `rowIndexes`. They render one at a time; the host reports each one as usual.
+     */
+    async renderRows(which: { next: number } | { rowIndexes: number[] }): Promise<StartResult> {
+      if (!state.capabilities?.features?.includes('render-rows')) return { ok: false, error: 'This SmartVideo version cannot render rows one batch at a time.' };
+      if (state.phase !== 'finished' && state.phase !== 'cancelled') return { ok: false, error: 'Wait for the batch to stop before rendering more rows.' };
+      if (!(await freshToken())) return { ok: false, error: 'The SmartVideo session expired. Reconnect and try again.' };
+      const result = post('render-rows', which);
+      if (result.ok) {
+        // The same choice the host makes: the next rows that only have a project, in row order (or exactly the rows asked for).
+        const waiting = [...new Set(state.rows.filter((r) => r.status === 'awaiting').map((r) => r.rowIndex))].sort((a, b) => a - b);
+        const chosen = new Set('next' in which ? waiting.slice(0, which.next) : which.rowIndexes);
+        const rows = state.rows.map((r): BridgeRowResult => (r.status === 'awaiting' && chosen.has(r.rowIndex) ? { ...r, status: 'queued' } : r));
+        set({ ...state, phase: 'running', rows, error: null });
+      }
+      return result;
     },
     /** After a finished/cancelled batch: new batch id, same host. */
     reset() {

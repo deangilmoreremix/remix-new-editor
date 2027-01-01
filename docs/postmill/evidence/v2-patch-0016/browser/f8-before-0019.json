@@ -1,0 +1,20 @@
+{
+ "label": "before-0019",
+ "shareButtons": 1,
+ "apiBefore": [],
+ "afterOpen": {
+  "unavailable": true,
+  "enableButton": 0,
+  "expiry": 0,
+  "clientLinkInput": 0,
+  "calls": [
+   "200 GET bodyBytes=0"
+  ]
+ },
+ "pageErrors": [
+  "e: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+ ],
+ "blockedHosts": [
+  "js.stripe.com"
+ ]
+}

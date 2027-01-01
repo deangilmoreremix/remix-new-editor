@@ -9,10 +9,22 @@ export const abortError = () => Object.assign(new Error('Stopped'), { name: 'Abo
 export const SEEK_TIMEOUT_MS = 12000;
 
 /** A video element ready for seeking (a CORS-enabled source is needed to export the canvas). */
+/** Safari (WebKit) draws a BLANK picture from a video that is not in the page, so every seek looked the same. This puts the video in the page,
+ *  invisible, out of the way and not clickable; release() takes it out again. Where there is no page (a worker, a test) it does nothing. */
+export function attachHidden(v) {
+  try {
+    if (typeof document === 'undefined' || !document.body) return v;
+    v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+    v.style.cssText = 'position:fixed;left:0;top:0;width:160px;height:90px;opacity:0.01;pointer-events:none;z-index:-1';
+    document.body.appendChild(v);
+  } catch { /* a detached video still works where the browser allows it */ }
+  return v;
+}
+
 export function openVideo(src, { signal, timeoutMs = SEEK_TIMEOUT_MS } = {}) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) { reject(abortError()); return; }
-    const v = document.createElement('video');
+    const v = attachHidden(document.createElement('video'));
     v.crossOrigin = 'anonymous';
     v.muted = true; v.playsInline = true; v.preload = 'auto';
     let timer = null;
@@ -29,6 +41,7 @@ export function openVideo(src, { signal, timeoutMs = SEEK_TIMEOUT_MS } = {}) {
 /** Lets go of a video's data (its element, buffer and object URL are freed). */
 export function release(v) {
   try { v.pause?.(); v.removeAttribute?.('src'); v.load?.(); } catch { /* already released */ }
+  try { v.remove?.(); } catch { /* not in the page */ }
 }
 
 /** Moves a video to time `t` and resolves when that picture is ready. Ends on error, release, cancel or timeout.

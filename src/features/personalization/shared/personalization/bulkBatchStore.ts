@@ -14,6 +14,7 @@
  */
 import type { BulkItemState, BulkItemStatus, BulkQueueSnapshot } from './bulkRenderQueue'
 import { readCell, type FactoryMode, type FactoryProject, type FieldMap } from './bulkVideoFactory'
+import type { GenerationUsage } from './bulkGeneration'
 
 export type BatchItemStatus = BulkItemStatus
 
@@ -52,6 +53,13 @@ export interface BatchItemRecord {
   interruptions: number
   /** Provenance / credit lines that must travel with the output (licensed images, music...). */
   credits: string[]
+  /**
+   * Postmill Bulk Create: the person approved this row for rendering (a batch can hold projects that wait for approval). Absent on
+   * batches made before approval existed: those render everything, as they always did.
+   */
+  approved?: boolean
+  /** The durable https link the finished video was uploaded to, kept so a reloaded page can still offer "Open video". */
+  delivery?: { url: string; downloadUrl?: string }
 }
 
 export interface BatchProjectRecord {
@@ -62,6 +70,10 @@ export interface BatchProjectRecord {
   ready: boolean
   duplicateOf: string | null
   issues: string[]
+  /** Bulk Create: the saved SmartVideo project (a `personalization_saved_projects` row id) made for this row, once it exists. */
+  savedId?: string
+  /** The link that opens that project in the editor. */
+  projectUrl?: string | null
 }
 
 /**
@@ -91,8 +103,12 @@ export interface BatchRecord {
   projects: BatchProjectRecord[]
   /** One per ready, non-duplicate project, in row order. */
   items: BatchItemRecord[]
+  /** Hybrid / Full only: what the approved generation did before rendering (calls, reuse, estimated spend, limits). Absent in Free mode. */
+  generation?: GenerationUsage
   /** Only for batches started through the Postmill bridge. */
   bridge?: BatchBridgeMeta
+  /** Bridge batches: every row was approved for rendering when the batch started (no `renderFirst`), so a resume renders them all. */
+  renderAll?: boolean
 }
 
 export interface BatchSummary {
@@ -270,6 +286,7 @@ export interface CreateBatchInput {
   rows: Array<Record<string, unknown>>
   projects: FactoryProject[]
   bridge?: BatchBridgeMeta
+  generation?: GenerationUsage
   now?: number
 }
 
@@ -278,7 +295,7 @@ export function createBatchRecord(input: CreateBatchInput): MergeResult {
   const empty: BatchRecord = {
     version: 1, batchId: input.batchId, masterId: input.masterId, createdAt: now, updatedAt: now, mode: input.mode ?? 'free', aspect: input.aspect,
     durationSec: input.durationSec ?? null, fieldMap: input.fieldMap, rows: input.rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, readCell(v)]))),
-    projects: [], items: [], ...(input.bridge ? { bridge: input.bridge } : {}),
+    projects: [], items: [], ...(input.bridge ? { bridge: input.bridge } : {}), ...(input.generation ? { generation: input.generation } : {}),
   }
   return mergeProjects(empty, input.projects, now)
 }
@@ -418,6 +435,8 @@ export interface BatchPersistenceOptions {
 export interface BatchPersistence {
   /** Pass to `createBulkRenderQueue({ onChange })`. Synchronous; the writes happen in order behind it. */
   onChange(items: BulkItemState[]): void
+  /** Change the record outside the queue's own state (approval, the saved project, the delivery link) and store it, in order. */
+  update(change: (batch: BatchRecord) => BatchRecord): void
   /** Resolves when everything seen so far is stored. */
   flush(): Promise<void>
   current(): BatchRecord
@@ -479,6 +498,7 @@ export function createBatchPersistence(options: BatchPersistenceOptions): BatchP
       const sig = batch.items.map((i) => `${i.id}:${i.status}:${i.attempts}:${i.error ?? ''}`).join('|')
       if (sig !== lastSig || now() - lastSaved >= heartbeatMs) { lastSig = sig; save() }
     },
+    update(change) { batch = { ...change(batch), updatedAt: now() }; save() },
     flush: async () => { await tail; await tail },
     current: () => batch,
     errors: () => [...errors],

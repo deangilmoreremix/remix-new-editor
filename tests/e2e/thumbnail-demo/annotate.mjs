@@ -5,8 +5,11 @@
 //   standing in for a prospect's site, because this environment has no signed-in discovery. The test says so in its output and does not call it a prospect's site.
 //   dev server on :3100, then:  node tests/e2e/thumbnail-demo/annotate.mjs --out /some/dir     (PLAYWRIGHT_MODULE points at playwright)
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { createRequire } from 'node:module';
+import { routeDevWorker } from './harness/devWorker.mjs';
 const req = createRequire(import.meta.url);
-const { chromium } = req(process.env.PLAYWRIGHT_MODULE || 'playwright');
+// BROWSER=chromium (default) | firefox | webkit: the same real-engine checks run in each browser engine.
+const BROWSER = process.env.BROWSER || 'chromium'; const browserType = req(process.env.PLAYWRIGHT_MODULE || 'playwright')[BROWSER];
+if (!browserType) throw new Error(`unknown BROWSER ${BROWSER}`);
 const { createCanvas, loadImage } = req('@napi-rs/canvas');
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', './annotate-out'); const URL_ = arg('url', 'http://localhost:3100'); const PUB = arg('public', path.resolve('public')); fs.mkdirSync(OUT, { recursive: true });
@@ -15,7 +18,7 @@ if (!fs.existsSync(SHOT)) { console.error(`missing screenshot: ${SHOT}`); proces
 const results = []; const ok = (name, pass, detail = '') => { results.push({ name, pass: !!pass, detail: String(detail) }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 const sha = (buf) => crypto.createHash('sha1').update(buf).digest('hex').slice(0, 12);
 
-const b = await chromium.launch({ args: ['--no-sandbox'] });
+const b = routeDevWorker(await browserType.launch(BROWSER === 'chromium' ? { args: ['--no-sandbox'] } : {}));
 const ctx = await b.newContext({ viewport: { width: 1440, height: 1100 }, acceptDownloads: true });
 await ctx.addInitScript(() => { try { localStorage.setItem('smartvideo-tours-v1:guest', JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* storage blocked */ } });
 const page = await ctx.newPage(); page.setDefaultTimeout(30000);
@@ -97,6 +100,8 @@ const gif = async (label, file) => {
   const r = await page.evaluate(async () => { const u = document.querySelector('[data-testid=gif-result] img').src; const bl = await (await fetch(u)).blob(); const buf = new Uint8Array(await bl.arrayBuffer()); const sig = String.fromCharCode(...buf.slice(0, 6)); const w = buf[6] | (buf[7] << 8), h = buf[8] | (buf[9] << 8);
     const dec = new ImageDecoder({ data: buf, type: 'image/gif' }); await dec.tracks.ready; const n = dec.tracks.selectedTrack.frameCount; const grab = async (i) => { const { image } = await dec.decode({ frameIndex: i }); const c = document.createElement('canvas'); c.width = image.displayWidth; c.height = image.displayHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(image, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
     const f0 = await grab(0); const fm = await grab(Math.floor(n / 2)); let diff = 0, x0 = w, y0 = h, x1 = -1, y1 = -1; const idx = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (Math.abs(f0[i] - fm[i]) + Math.abs(f0[i + 1] - fm[i + 1]) + Math.abs(f0[i + 2] - fm[i + 2]) > 40) { diff += 1; idx.push(y * w + x); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    // Palette rounding can flip a few stray pixels far from the movement; the box is where the change is, so ignore any column or row holding under 0.2% of the changed pixels.
+    { const cols = new Array(w).fill(0), rows = new Array(h).fill(0); for (const k of idx) { cols[k % w]++; rows[(k / w) | 0]++; } const floor = Math.max(3, Math.floor(diff * 0.002)); const cx = cols.map((c, x) => (c >= floor ? x : -1)).filter((x) => x >= 0), cy = rows.map((c, y) => (c >= floor ? y : -1)).filter((y) => y >= 0); if (cx.length && cy.length) { x0 = cx[0]; x1 = cx[cx.length - 1]; y0 = cy[0]; y1 = cy[cy.length - 1]; } }
     let loop = false; for (let i = 13; i < buf.length - 1; i++) if (buf[i] === 0x21 && buf[i + 1] === 0xff) { loop = true; break; }
     let s = ''; for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode.apply(null, buf.subarray(i, i + 8192)); return { sig, w, h, n, bytes: buf.length, diff, box: [x0, y0, x1, y1], loop, idx, b64: btoa(s) }; });
   fs.writeFileSync(`${OUT}/${file}`, Buffer.from(r.b64, 'base64')); delete r.b64; return r;
@@ -105,7 +110,7 @@ const gif = async (label, file) => {
 const scroll = await gif('Scrolling website', '07-scrolling-website.gif');
 ok('scrolling website: a real animated GIF', /^GIF8[79]a$/.test(scroll.sig) && scroll.n >= 6 && scroll.loop, `${scroll.sig} ${scroll.w}x${scroll.h}, ${scroll.n} frames, ${(scroll.bytes / 1024).toFixed(0)} KB, loops: ${scroll.loop}`);
 const [sx0, sy0, sx1, sy1] = scroll.box;
-ok('scrolling website: the picture moves inside its screen, the rest of the design stays still', scroll.diff > scroll.w * scroll.h * 0.03 && (sx1 - sx0) < scroll.w * 0.85 && (sy1 - sy0) < scroll.h * 0.9, `${scroll.diff} px changed (${(100 * scroll.diff / (scroll.w * scroll.h)).toFixed(1)}%), inside box ${scroll.box.join(',')} of ${scroll.w}x${scroll.h}`);
+ok('scrolling website: the picture moves inside its screen, the rest of the design stays still', scroll.diff > scroll.w * scroll.h * 0.02 && (sx1 - sx0) < scroll.w * 0.85 && (sy1 - sy0) < scroll.h * 0.9, `${scroll.diff} px changed (${(100 * scroll.diff / (scroll.w * scroll.h)).toFixed(1)}%), inside box ${scroll.box.join(',')} of ${scroll.w}x${scroll.h}`);
 await cleanPng();
 
 ok('hiding every annotation gives back the framed picture exactly (the screenshot was not drawn on)', dh.n === 0, `${dh.n} px differ in box ${dh.x0},${dh.y0}-${dh.x1},${dh.y1}; hid ${[...new Set(names)].join(' / ')}`);

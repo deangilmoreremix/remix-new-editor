@@ -1,0 +1,103 @@
+{
+  "assertions": {
+    "valid (control)": {
+      "status": 302,
+      "reason": null,
+      "setCookie": true
+    },
+    "replay: first use": {
+      "status": 302,
+      "reason": null,
+      "setCookie": true
+    },
+    "replay: second use": {
+      "status": 401,
+      "reason": "replayed",
+      "setCookie": false
+    },
+    "expired (exp in the past)": {
+      "status": 401,
+      "reason": "expired",
+      "setCookie": false
+    },
+    "ttl too long (3600 s)": {
+      "status": 401,
+      "reason": "ttl-too-long",
+      "setCookie": false
+    },
+    "wrong audience": {
+      "status": 401,
+      "reason": "bad-audience",
+      "setCookie": false
+    },
+    "signed with another app key (go key claiming smartvid)": {
+      "status": 401,
+      "reason": "bad-signature",
+      "setCookie": false
+    },
+    "signed with an unregistered key": {
+      "status": 401,
+      "reason": "bad-signature",
+      "setCookie": false
+    },
+    "unknown issuer": {
+      "status": 401,
+      "reason": "unknown-app",
+      "setCookie": false
+    },
+    "no entitlement claim": {
+      "status": 401,
+      "reason": "not-entitled",
+      "setCookie": false
+    },
+    "no jti": {
+      "status": 401,
+      "reason": "no-jti",
+      "setCookie": false
+    },
+    "alg none": {
+      "status": 401,
+      "reason": "bad-alg",
+      "setCookie": false
+    },
+    "tampered payload (sub changed after signing)": {
+      "status": 401,
+      "reason": "bad-signature",
+      "setCookie": false
+    },
+    "prototype-key issuer": {
+      "status": 401,
+      "reason": "unknown-app",
+      "setCookie": false
+    },
+    "garbage": {
+      "status": 401,
+      "reason": "malformed",
+      "setCookie": false
+    },
+    "host: unpaid customer": {
+      "postmillSessionStatus": "403",
+      "line": "postmill-session -> 403 not_entitled",
+      "iframes": [
+        ""
+      ]
+    },
+    "host: unverified e-mail": {
+      "postmillSessionStatus": "403",
+      "line": "postmill-session -> 403 email_not_verified",
+      "iframes": [
+        ""
+      ]
+    },
+    "host: not signed in": {
+      "postmillSessionStatus": "401",
+      "line": "postmill-session -> 401 not_signed_in",
+      "iframes": [
+        ""
+      ]
+    },
+    "Postmill users created by rejected/unpaid attempts": "0",
+    "valid control created exactly the forge_ok user": "",
+    "authorize with a wrong client id": 400
+  }
+}

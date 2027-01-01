@@ -1,0 +1,765 @@
+{
+  "auto-default": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "auto",
+      "quality": "default"
+    },
+    "options": {},
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 8787,
+    "bytes": 165359,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013333333333334,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013333333333334,
+      "videoCodec": "avc",
+      "audioCodec": "aac",
+      "container": "MP4",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 15.321432388664093,
+          "spread": 6.579457152149867
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 17.095619163292888,
+          "spread": 20.03045220210183
+        },
+        {
+          "atSec": 4.866666666666666,
+          "label": "end",
+          "luma": 17.095619163292888,
+          "spread": 20.03045220210183
+        }
+      ],
+      "audioLevels": {
+        "rms": 0,
+        "peak": 0,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.013333333333334
+      }
+    }
+  },
+  "mp4-h264": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "mp4",
+      "quality": "default"
+    },
+    "options": {
+      "videoCodec": "h264",
+      "container": "mp4"
+    },
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 8942,
+    "bytes": 165288,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013333333333334,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013333333333334,
+      "videoCodec": "avc",
+      "audioCodec": "aac",
+      "container": "MP4",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 15.321432388664093,
+          "spread": 6.579457152149867
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 17.101045344129567,
+          "spread": 20.026628620832764
+        },
+        {
+          "atSec": 4.866666666666666,
+          "label": "end",
+          "luma": 17.101045344129567,
+          "spread": 20.026628620832764
+        }
+      ],
+      "audioLevels": {
+        "rms": 0,
+        "peak": 0,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.013333333333334
+      }
+    }
+  },
+  "auto-av1": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "auto",
+      "quality": "default",
+      "codec": "av1"
+    },
+    "options": {
+      "videoCodec": "av1",
+      "container": "mp4"
+    },
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 10180,
+    "bytes": 100166,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013333333333334,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013333333333334,
+      "videoCodec": "av1",
+      "audioCodec": "aac",
+      "container": "MP4",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 14.507752226720775,
+          "spread": 6.61797722164967
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 16.990353036437273,
+          "spread": 20.026275752952394
+        },
+        {
+          "atSec": 4.866666666666666,
+          "label": "end",
+          "luma": 16.990353036437273,
+          "spread": 20.026275752952394
+        }
+      ],
+      "audioLevels": {
+        "rms": 0,
+        "peak": 0,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.013333333333334
+      }
+    }
+  },
+  "webm-av1": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "webm",
+      "quality": "default",
+      "codec": "av1"
+    },
+    "options": {
+      "videoCodec": "av1",
+      "container": "webm"
+    },
+    "ext": "webm",
+    "mime": "video/webm",
+    "warning": null,
+    "ms": 11290,
+    "bytes": 68357,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013,
+      "videoCodec": "av1",
+      "audioCodec": "opus",
+      "container": "WebM",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 14.507752226720775,
+          "spread": 6.61797722164967
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 16.990353036437273,
+          "spread": 20.026275752952394
+        },
+        {
+          "atSec": 4.867,
+          "label": "end",
+          "luma": 16.990353036437273,
+          "spread": 20.026275752952394
+        }
+      ],
+      "audioLevels": {
+        "rms": 2.03458694837994e-34,
+        "peak": 2.0345869483764863e-34,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.0135
+      }
+    }
+  },
+  "webm-vp8": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "webm",
+      "quality": "default",
+      "codec": "vp8"
+    },
+    "options": {
+      "videoCodec": "vp8",
+      "container": "webm"
+    },
+    "ext": "webm",
+    "mime": "video/webm",
+    "warning": null,
+    "ms": 37779,
+    "bytes": 556119,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013,
+      "videoCodec": "vp8",
+      "audioCodec": "opus",
+      "container": "WebM",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 15.559021052631694,
+          "spread": 6.496908266445191
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 17.019395681511497,
+          "spread": 20.019268770884217
+        },
+        {
+          "atSec": 4.867,
+          "label": "end",
+          "luma": 17.015929554655884,
+          "spread": 20.02314765227308
+        }
+      ],
+      "audioLevels": {
+        "rms": 2.03458694837994e-34,
+        "peak": 2.0345869483764863e-34,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.0135
+      }
+    }
+  },
+  "mkv-default": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "mkv",
+      "quality": "default"
+    },
+    "options": {
+      "videoCodec": "h264",
+      "container": "mkv"
+    },
+    "ext": "mkv",
+    "mime": "video/x-matroska",
+    "warning": null,
+    "ms": 8423,
+    "bytes": 134307,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013,
+      "videoCodec": "avc",
+      "audioCodec": "aac",
+      "container": "Matroska",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 15.321432388664093,
+          "spread": 6.579457152149867
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 17.09908744939278,
+          "spread": 20.027962893321586
+        },
+        {
+          "atSec": 4.867,
+          "label": "end",
+          "luma": 17.09908744939278,
+          "spread": 20.027962893321586
+        }
+      ],
+      "audioLevels": {
+        "rms": 0,
+        "peak": 0,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.034666666666666
+      }
+    }
+  },
+  "mkv-vp9": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "mkv",
+      "quality": "default",
+      "codec": "vp9"
+    },
+    "options": {
+      "videoCodec": "vp9",
+      "container": "mkv"
+    },
+    "ext": "mkv",
+    "mime": "video/x-matroska",
+    "warning": null,
+    "ms": 9152,
+    "bytes": 192003,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013,
+      "videoCodec": "vp9",
+      "audioCodec": "aac",
+      "container": "Matroska",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 14.454821322537011,
+          "spread": 6.645029087587033
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 16.995081511471028,
+          "spread": 20.060489870799774
+        },
+        {
+          "atSec": 4.867,
+          "label": "end",
+          "luma": 16.998076113360366,
+          "spread": 20.06412087156194
+        }
+      ],
+      "audioLevels": {
+        "rms": 0,
+        "peak": 0,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.034666666666666
+      }
+    }
+  },
+  "mov-default": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "mov",
+      "quality": "default"
+    },
+    "options": {
+      "videoCodec": "h264",
+      "container": "mov"
+    },
+    "ext": "mov",
+    "mime": "video/quicktime",
+    "warning": null,
+    "ms": 8186,
+    "bytes": 164746,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013333333333334,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013333333333334,
+      "videoCodec": "avc",
+      "audioCodec": "aac",
+      "container": "QuickTime File Format",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 15.321432388664093,
+          "spread": 6.579457152149867
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 17.06789473684217,
+          "spread": 20.02058777656986
+        },
+        {
+          "atSec": 4.866666666666666,
+          "label": "end",
+          "luma": 17.06789473684217,
+          "spread": 20.02058777656986
+        }
+      ],
+      "audioLevels": {
+        "rms": 0,
+        "peak": 0,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.013333333333334
+      }
+    }
+  },
+  "mov-av1-720p-2500k": {
+    "ok": true,
+    "prefs": {
+      "resolution": "720p",
+      "format": "mov",
+      "quality": "default",
+      "codec": "av1",
+      "bitrateKbps": 2500
+    },
+    "options": {
+      "scale": 0.6666666666666666,
+      "videoCodec": "av1",
+      "container": "mov",
+      "videoBitrate": 2500000
+    },
+    "ext": "mov",
+    "mime": "video/quicktime",
+    "warning": null,
+    "ms": 8238,
+    "bytes": 77362,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013333333333334,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013333333333334,
+      "videoCodec": "av1",
+      "audioCodec": "aac",
+      "container": "QuickTime File Format",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 15.005833738191608,
+          "spread": 6.546603369513501
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 17.0449778677463,
+          "spread": 20.229489261301556
+        },
+        {
+          "atSec": 4.866666666666666,
+          "label": "end",
+          "luma": 17.0449778677463,
+          "spread": 20.229489261301556
+        }
+      ],
+      "audioLevels": {
+        "rms": 0,
+        "peak": 0,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.013333333333334
+      }
+    }
+  },
+  "auto-hevc": {
+    "ok": false,
+    "prefs": {
+      "resolution": "source",
+      "format": "auto",
+      "quality": "default",
+      "codec": "h265"
+    },
+    "options": {
+      "videoCodec": "h265",
+      "container": "mp4"
+    },
+    "error": "This browser cannot encode HEVC (H.265). Most desktop browsers have no HEVC encoder (Chrome only offers one with hardware support, Firefox none); Safari on a recent Mac can. Supported alternative: MP4 (H.264) — we can produce that instead.",
+    "reason": "unsupported-codec",
+    "ms": 2
+  },
+  "mp4-hevc": {
+    "ok": false,
+    "prefs": {
+      "resolution": "source",
+      "format": "mp4",
+      "quality": "default",
+      "codec": "h265"
+    },
+    "options": {
+      "videoCodec": "h265",
+      "container": "mp4"
+    },
+    "error": "This browser cannot encode HEVC (H.265). Most desktop browsers have no HEVC encoder (Chrome only offers one with hardware support, Firefox none); Safari on a recent Mac can. Supported alternative: MP4 (H.264) — we can produce that instead.",
+    "reason": "unsupported-codec",
+    "ms": 1
+  },
+  "mov-hevc-4mbps": {
+    "ok": false,
+    "prefs": {
+      "resolution": "source",
+      "format": "mov",
+      "quality": "default",
+      "codec": "h265",
+      "bitrateKbps": 4000
+    },
+    "options": {
+      "videoCodec": "h265",
+      "container": "mov",
+      "videoBitrate": 4000000
+    },
+    "error": "This browser cannot encode HEVC (H.265). Most desktop browsers have no HEVC encoder (Chrome only offers one with hardware support, Firefox none); Safari on a recent Mac can. Supported alternative: MP4 (H.264) — we can produce that instead.",
+    "reason": "unsupported-codec",
+    "ms": 1
+  },
+  "mp4-transparent": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "mp4",
+      "quality": "default",
+      "transparent": true
+    },
+    "options": {
+      "videoCodec": "h264",
+      "container": "mp4"
+    },
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 8178,
+    "bytes": 164956,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013333333333334,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013333333333334,
+      "videoCodec": "avc",
+      "audioCodec": "aac",
+      "container": "MP4",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 15.321432388664093,
+          "spread": 6.579457152149867
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 17.086731713900196,
+          "spread": 20.017856363737437
+        },
+        {
+          "atSec": 4.866666666666666,
+          "label": "end",
+          "luma": 17.086731713900196,
+          "spread": 20.017856363737437
+        }
+      ],
+      "audioLevels": {
+        "rms": 0,
+        "peak": 0,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.013333333333334
+      }
+    }
+  },
+  "webm-transparent": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "webm",
+      "quality": "default",
+      "transparent": true
+    },
+    "options": {
+      "videoCodec": "vp9",
+      "container": "webm",
+      "transparent": true
+    },
+    "ext": "webm",
+    "mime": "video/webm",
+    "warning": null,
+    "ms": 12933,
+    "bytes": 147897,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013,
+      "videoCodec": "vp9",
+      "audioCodec": "opus",
+      "container": "WebM",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 0,
+          "spread": 0
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 3.742422132253711,
+          "spread": 20.998781342259438
+        },
+        {
+          "atSec": 4.867,
+          "label": "end",
+          "luma": 3.742422132253711,
+          "spread": 20.998781342259438
+        }
+      ],
+      "audioLevels": {
+        "rms": 2.03458694837994e-34,
+        "peak": 2.0345869483764863e-34,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.0135
+      }
+    }
+  },
+  "mkv-transparent": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "mkv",
+      "quality": "default",
+      "transparent": true
+    },
+    "options": {
+      "videoCodec": "vp9",
+      "container": "mkv",
+      "transparent": true
+    },
+    "ext": "mkv",
+    "mime": "video/x-matroska",
+    "warning": null,
+    "ms": 12795,
+    "bytes": 148432,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013,
+      "videoCodec": "vp9",
+      "audioCodec": "aac",
+      "container": "Matroska",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 0,
+          "spread": 0
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 3.742422132253711,
+          "spread": 20.998781342259438
+        },
+        {
+          "atSec": 4.867,
+          "label": "end",
+          "luma": 3.742422132253711,
+          "spread": 20.998781342259438
+        }
+      ],
+      "audioLevels": {
+        "rms": 0,
+        "peak": 0,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.034666666666666
+      }
+    }
+  },
+  "webm-h264-stored": {
+    "ok": true,
+    "prefs": {
+      "resolution": "source",
+      "format": "auto",
+      "quality": "default",
+      "codec": "h264"
+    },
+    "options": {
+      "videoCodec": "h264",
+      "container": "mp4"
+    },
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "warning": null,
+    "ms": 7155,
+    "bytes": 165615,
+    "probe": {
+      "hasVideo": true,
+      "hasAudio": true,
+      "durationSec": 5.013333333333334,
+      "videoDurationSec": 5,
+      "audioDurationSec": 5.013333333333334,
+      "videoCodec": "avc",
+      "audioCodec": "aac",
+      "container": "MP4",
+      "frames": [
+        {
+          "atSec": 0,
+          "label": "start",
+          "luma": 15.321432388664093,
+          "spread": 6.579457152149867
+        },
+        {
+          "atSec": 2.5,
+          "label": "middle",
+          "luma": 17.07281754385968,
+          "spread": 20.02549610477989
+        },
+        {
+          "atSec": 4.866666666666666,
+          "label": "end",
+          "luma": 17.07281754385968,
+          "spread": 20.02549610477989
+        }
+      ],
+      "audioLevels": {
+        "rms": 0,
+        "peak": 0,
+        "clippedFraction": 0,
+        "silentFraction": 1,
+        "seconds": 5.013333333333334
+      }
+    }
+  }
+}

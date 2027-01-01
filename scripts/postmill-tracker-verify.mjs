@@ -15,7 +15,7 @@ const args = process.argv.slice(2)
 const flag = (n) => args.includes(n)
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null }
 const root = process.cwd()
-const host = opt('--host') ?? (existsSync(join(root, 'src/features/personalization/shared/personalization')) ? 'remix' : 'ohb')
+const host = opt('--host') ?? (existsSync(join(root, 'src/features/personalization/shared/personalization/webExport.ts')) ? 'remix' : 'ohb')
 
 export const LADDER = ['not-started', 'source-identified', 'source-imported', 'dependencies-adapted', 'integrated', 'unit-tested', 'integration-tested', 'browser-verified', 'live-provider-verified']
 const OFF_LADDER = ['blocked', 'excluded']
@@ -24,8 +24,12 @@ const isImage = (f) => /\.(png|jpe?g|webp|gif|mp4|webm|html|json|txt|log|md)$/i.
 
 const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'))
 const sha = (p) => createHash('sha256').update(readFileSync(join(root, p))).digest('hex').slice(0, 16)
-const fileOk = (p) => existsSync(join(root, p)) && statSync(join(root, p)).size > 0
-const symbolIn = (p, symbol) => !symbol || (fileOk(p) && readFileSync(join(root, p), 'utf8').includes(symbol))
+// The two apps may host the same Netlify function under .js or .mjs (OpenHiggsBolt renamed postmill-session to .mjs); accept either.
+const altExt = (p) => (p.endsWith('.mjs') ? `${p.slice(0, -4)}.js` : p.endsWith('.js') ? `${p.slice(0, -3)}.mjs` : null)
+const present = (p) => existsSync(join(root, p)) && statSync(join(root, p)).size > 0
+const resolveFile = (p) => (present(p) ? p : altExt(p) && present(altExt(p)) ? altExt(p) : null)
+const fileOk = (p) => resolveFile(p) !== null
+const symbolIn = (p, symbol) => !symbol || (fileOk(p) && readFileSync(join(root, resolveFile(p)), 'utf8').includes(symbol))
 const globToRe = (g) => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$')
 
 export const REQUIRED_DOCS = ['UPSTREAM_MANIFEST', 'COMPLETE_FEATURE_INVENTORY', 'SOURCE_MAPPING', 'SOURCE_COMPARISON', 'IMPLEMENTATION_TRACKER', 'SHARED_SERVICE_ARCHITECTURE', 'DEPLOYMENT_CONFIGURATION', 'DATABASE_MIGRATIONS', 'AUTHENTICATION_AND_SSO', 'MUAPI_PUBLISHING_CAPABILITY_MATRIX', 'MUAPI_MEDIA_CAPABILITY_MATRIX', 'AI_AGENT_PORT', 'CREATIVE_SUITE_PORT', 'DESIGNER_PORT', 'VIDEO_EDITOR_PORT', 'CALENDAR_PORT', 'OPENVERSE_INTEGRATION', 'BULK_CREATE_SOURCE_PORT', 'BULK_VIDEO_FACTORY', 'SMARTVIDEO_INTEGRATIONS', 'COST_AND_INFRASTRUCTURE_REPORT', 'SECURITY_TEST_REPORT', 'TEST_REPORT', 'CROSS_REPOSITORY_PARITY', 'BLOCKERS', 'DEPLOYMENT_AND_ROLLBACK', 'UPSTREAM_UPDATE_GUIDE']
@@ -130,7 +134,7 @@ for (const n of REQUIRED_DOCS) { docs[n] = findDoc(root, n); if (!docs[n]) bad('
 let parity = null
 if (opt('--parity')) {
   const other = opt('--parity')
-  const h = (base, p) => (existsSync(join(base, p)) ? createHash('sha256').update(readFileSync(join(base, p))).digest('hex').slice(0, 16) : 'MISSING')
+  const h = (base, p) => (existsSync(join(base, p)) ? createHash('sha256').update(readFileSync(join(base, p), 'utf8').replace(/postmill-session\.mjs/g, 'postmill-session.js')).digest('hex').slice(0, 16) : 'MISSING')
   parity = {}
   for (const p of ['docs/postmill/feature-inventory.json', 'docs/postmill/tracker.overrides.json', 'services/postmill/db/migrations/0001_postmill_baseline.sql', 'services/postmill/db/guard.mjs', 'services/postmill/broker/src/tokens.mjs', 'vendor/postmill/SMARTVIDEO_PROVENANCE.md', 'docs/postmill/DATABASE_MIGRATIONS.md']) {
     parity[p] = { here: h(root, p), other: h(other, p), same: h(root, p) === h(other, p) && h(root, p) !== 'MISSING' }

@@ -1,0 +1,59 @@
+{
+ "label": "after",
+ "base": "http://127.0.0.1:3200",
+ "mcp": {
+  "status": 200,
+  "serverInfo": {
+   "name": "SmartSocial MCP",
+   "version": "1.0.0"
+  }
+ },
+ "mediaMcp": {
+  "status": 200,
+  "serverInfo": {
+   "name": "media-pipeline-mcp",
+   "version": "0.4.0"
+  }
+ },
+ "publicIntegrations": {
+  "status": 200,
+  "identifiers": [
+   "bluesky"
+  ],
+  "count": 1,
+  "keys": [
+   "disabled",
+   "id",
+   "identifier",
+   "name",
+   "picture",
+   "profile"
+  ]
+ },
+ "internalList": {
+  "status": 200,
+  "identifiers": [
+   "bluesky"
+  ]
+ },
+ "listsAgree": true,
+ "docsJson": {
+  "status": 200,
+  "operations": 681,
+  "smartvideo": [
+   "GET /smartvideo/publish/preview",
+   "POST /smartvideo/channels/sync",
+   "POST /smartvideo/publish/now"
+  ]
+ },
+ "openapiYml": {
+  "operations": 681,
+  "smartvideo": [
+   "GET /smartvideo/publish/preview",
+   "POST /smartvideo/channels/sync",
+   "POST /smartvideo/publish/now"
+  ],
+  "runtimeOnly": [],
+  "fileOnly": []
+ }
+}
