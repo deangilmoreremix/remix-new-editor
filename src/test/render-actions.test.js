@@ -164,5 +164,24 @@ describe('renderActions', () => {
       const result = await getVideoMetadata('');
       expect(result).toBeNull();
     });
+
+    it('returns the real duration and size, not the values after the element is reset', async () => {
+      // Like a browser: emptying the source and reloading resets the duration to NaN and the size to 0.
+      class FakeVideo extends globalThis.EventTarget {
+        constructor() { super(); this.duration = NaN; this.videoWidth = 0; this.videoHeight = 0; this.src = ''; this.preload = ''; }
+        load() { if (!this.src) { this.duration = NaN; this.videoWidth = 0; this.videoHeight = 0; } }
+      }
+      const fake = new FakeVideo();
+      const realCreate = document.createElement.bind(document);
+      const spy = vi.spyOn(document, 'createElement').mockImplementation((tag, ...rest) => (tag === 'video' ? fake : realCreate(tag, ...rest)));
+      try {
+        const pending = getVideoMetadata('https://example.com/clip.mp4');
+        fake.duration = 6.2; fake.videoWidth = 1280; fake.videoHeight = 720; // the file's metadata arrives
+        fake.dispatchEvent(new Event('loadedmetadata'));
+        await expect(pending).resolves.toEqual({ duration: 6.2, width: 1280, height: 720 });
+      } finally {
+        spy.mockRestore();
+      }
+    });
   });
 });

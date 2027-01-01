@@ -26,7 +26,10 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { TARGETS, DANGEROUS, SKIP_STUDIOS } from './guide-screenshot-targets.js';
-import { BASE, apiModalOpen, closeApiModal, open, findControl } from './guide-helpers.js';
+import { BASE, apiModalOpen, closeApiModal, open as openStudio, findControl } from './guide-helpers.js';
+
+// This recorder answers /__tour_media/ itself, so studios can open with the sample video and asset already loaded.
+const open = (page, route, opts = {}) => openStudio(page, route, { sampleStart: true, ...opts });
 import { loadGuides, loadNarration, wordCount } from '../../scripts/guide-videos/lib.mjs';
 
 const ROOT = process.cwd();
@@ -294,6 +297,12 @@ for (const guide of GUIDES) {
   test(`guide video: ${guide.slug}`, async ({ page }) => {
     const narr = loadNarration(guide.slug);
     CURRENT_PAGE = page;
+    // GUIDE_DEBUG_NET=1 prints every failed or rejected request, to find uploads the recorder does not answer.
+    if (process.env.GUIDE_DEBUG_NET) {
+      const short = (u) => u.replace(/\?.*$/, '').slice(0, 150);
+      page.on('requestfailed', (r) => console.log(`[net-fail] ${guide.slug} ${r.method()} ${short(r.url())} ${r.failure()?.errorText || ''}`));
+      page.on('response', (r) => { if (r.status() >= 400) console.log(`[net-${r.status()}] ${guide.slug} ${r.request().method()} ${short(r.url())} x-endpoint=${r.request().headers()['x-endpoint'] || '-'} ct=${(r.request().headers()['content-type'] || '-').slice(0, 40)} body=${(r.request().postData() || '').slice(0, 160).replace(/\s+/g, ' ')}`); });
+    }
     let demos = {};
     try { demos = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'tests/e2e/guide-demos', `${guide.slug}.json`), 'utf8')); } catch {}
 
@@ -315,6 +324,39 @@ for (const guide of GUIDES) {
       const file = KINDS[kind][0];
       const url = `${BASE}/__tour_media/${file}`;
       return route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ url, file_url: url, data: { url }, result: { url } }) });
+    });
+    // The stock-media pickers (Director B-roll, Content Library, Timeline) call /api/pexels/*, which has no backend
+    // here and shows "Failed to load media". Answer with a few results built from the site's own template thumbnails
+    // and the sample video, so the picker looks like it does with a working connection. Nothing leaves the machine.
+    await page.context().route(/\/api\/pexels\//, (route) => {
+      const u = new URL(route.request().url());
+      const thumbs = fs.readdirSync(path.join(process.cwd(), 'public/thumbnails/templates')).filter((f) => /\.webp$/i.test(f)).sort();
+      const perPage = Math.min(Number(u.searchParams.get('per_page')) || 12, 12);
+      const pick = (i) => `${BASE}/thumbnails/templates/${thumbs[(i * 7 + (u.searchParams.get('page') | 0) * 3) % thumbs.length]}`;
+      const ids = Array.from({ length: perPage }, (_, i) => 910000 + i);
+      const common = { page: Number(u.searchParams.get('page')) || 1, per_page: perPage, total_results: 240, next_page: null };
+      const wantsVideos = /\/videos\//.test(u.pathname) || /media/.test(u.pathname);
+      const body = wantsVideos
+        ? { ...common, videos: ids.map((id, i) => ({ id, width: 1920, height: 1080, duration: 8 + (i % 5) * 3, image: pick(i), user: { id, name: 'SmartVideo sample', url: BASE },
+            video_files: [{ id: id * 10, quality: 'hd', file_type: 'video/mp4', width: 1280, height: 720, link: `${BASE}/__tour_media/sample-video.mp4` }] })) }
+        : { ...common, photos: ids.map((id, i) => ({ id, width: 1600, height: 1000, photographer: 'SmartVideo sample', photographer_url: BASE, alt: 'Sample image', url: BASE,
+            src: { original: pick(i), large2x: pick(i), large: pick(i), medium: pick(i), small: pick(i), portrait: pick(i), landscape: pick(i), tiny: pick(i) } })) };
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify(body) });
+    });
+    // Lead Finder lists saved leads from /api/personalization/leads, which has no backend here and answers with an error
+    // ("Saved leads are not available right now"). Answer with a few made-up businesses (reserved example.com domains and
+    // fictional 555 phone numbers) so the list looks like it does for a signed-in account. Nothing leaves the machine.
+    await page.context().route(/\/api\/personalization\/leads(\?|$)/, (route) => {
+      if (route.request().method() !== 'GET') return route.fallback();
+      const biz = [
+        ['Brightside Dental', 'Dentist', 'Austin, TX', 'Converted', true], ['Harbor Coffee Roasters', 'Coffee shop', 'Austin, TX', 'Responded', false],
+        ['Summit Roofing Co.', 'Roofing contractor', 'Denver, CO', 'Contacted', true], ['Green Leaf Landscaping', 'Landscaper', 'Denver, CO', 'Demo Created', false],
+        ['Northside Fitness', 'Gym', 'Portland, OR', 'Shortlisted', false], ['Maple Street Bakery', 'Bakery', 'Portland, OR', 'Qualified', false],
+        ['Bluebird Auto Repair', 'Auto repair', 'Raleigh, NC', 'New', false], ['Oak & Ivy Interiors', 'Interior designer', 'Raleigh, NC', 'New', false],
+      ];
+      const leads = biz.map(([name, category, location, stage, starred], i) => ({ id: `tour-lead-${i}`, stage, starred, niche: category, location,
+        business: { name, category, address: `${100 + i * 17} Main St, ${location}`, website: `https://example.com/${name.toLowerCase().replace(/[^a-z]+/g, '-')}`, phone: `(555) 010-${String(100 + i * 13).padStart(4, '0')}`, city: location.split(',')[0], region: location.split(', ')[1] } }));
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ leads }) });
     });
     // Smart Video Viral shows X media from hosts the capture machine may not reach (and plays videos through the app's
     // own /proxy/video route). Demo videos may only show owned imagery, so every card image request is answered with a
@@ -353,6 +395,9 @@ for (const guide of GUIDES) {
       });
     }
     // A placeholder key keeps the "set up your API keys" modal from interrupting the tour. It is never valid, so nothing can be billed.
+    // The app's own guided tours (driver.js coach-marks, e.g. Director's "1 of 3") would sit over the recording; record
+    // with them turned off, the same as a person who chose "Don't show tours again".
+    await page.addInitScript(() => { try { const off = JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } }); localStorage.setItem('smartvideo-tours-v1:guest', off); localStorage.setItem('smartvideo-tours-v1', off); } catch {} });
     await page.addInitScript(() => { try { const v = btoa('muapi_2024_tour-placeholder-key'); for (const k of ['muapi_key', 'openai_key', 'pexels_key', 'pixabay_key', 'videodb_key']) if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch {} }); // the app stores keys obfuscated (apiKeyManager.js), so a raw value reads as no key
     // Second layer: if the API-key modal is ever mounted (page or studio iframe), remove it the moment it appears,
     // so it can never be on screen in a recorded frame. The seeded keys above are the real fix; this is the net.
@@ -381,9 +426,9 @@ for (const guide of GUIDES) {
 
     // One narrated segment: ready the page (unrecorded), then record `body` with the caption up.
     // `body(extend)` returns once the visuals are done; the rest of the line's time is held.
-    async function segment(key, text, { route = guide.route, prepare, body, tag, slide } = {}) {
+    async function segment(key, text, { route = guide.route, prepare, body, tag, slide, plain = false } = {}) {
       if (CAPTION_ONLY.has(guide.slug)) await showSlide(page, slide || { kicker: guide.name, title: guide.name });
-      else await open(page, route);
+      else await open(page, route, { plain });
       if (prepare) await prepare();
       await installOverlay(page);
       const need = lineSeconds(guide.slug, key, text);
@@ -444,12 +489,13 @@ for (const guide of GUIDES) {
 
       await segment(id, text, {
         route,
+        plain: Boolean(target?.plain), // the target needs the studio's default state, not the sample video
         prepare: async () => {
           // A heavy studio can still be mounting after the page load: wait until this element exists.
           if (target?.waitFor) await page.waitForSelector(target.waitFor, { timeout: 90000 }).catch(() => console.log(`    waitFor timed out: ${target.waitFor}`));
           if (target?.setup) {
             await page.evaluate(target.setup).catch(() => {});
-            if (target.reload !== false) await open(page, route);
+            if (target.reload !== false) await open(page, route, { plain: Boolean(target?.plain) });
           }
           for (const step of target?.steps || []) {
             // Look in the page and in any embedded studio frame (the dashboard studios live in iframes).

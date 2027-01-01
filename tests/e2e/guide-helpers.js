@@ -88,11 +88,28 @@ export async function waitForStudio(page) {
   await page.waitForTimeout(1500); // images and entrance animations
 }
 
-export async function open(page, route) {
+// Studios that need something in the address bar to open in a useful state. Director reads ?videoUrl=, and
+// without it shows "No video loaded" and refuses to run an agent. The file is answered by the recorder
+// (see __tour_media in guide-videos.spec.js), so nothing leaves the machine.
+const START_QUERY = {
+  director: () => `videoUrl=${encodeURIComponent(`${BASE}/__tour_media/sample-video.mp4`)}`,
+  // The Asset Editor opens the asset named in ?id= and shows "Asset not found" without one. 'guide-asset-1' is the sample
+  // asset the guide targets seed (tests/e2e/guide-targets/asset-editor.json), so a fresh open of this page finds it.
+  'asset-editor': () => 'id=guide-asset-1',
+  'asset-edit': () => 'id=guide-asset-1',
+  // Render opens on an empty "Pick a generated video" placeholder without a video; it reads the same parameter.
+  render: () => `videoUrl=${encodeURIComponent(`${BASE}/__tour_media/sample-video.mp4`)}&prompt=${encodeURIComponent('Spring launch ad')}`,
+};
+
+// The sample video/asset start state is opt-in per call (`sampleStart`): the screenshot runner does not serve
+// /__tour_media/, so it keeps the studios' default start. `plain` wins over it, for a segment that needs the default
+// state (Render's video picker).
+export async function open(page, route, { sampleStart = false, plain = false } = {}) {
   // ?dev= is the form the app rewrites ?dev to (no navigation race). Going via about:blank forces a
   // real load even when only the hash changes, so seeded localStorage is read again.
   await page.goto('about:blank');
-  await page.goto(`${BASE}/?dev=#/${route}`, { waitUntil: 'domcontentloaded' });
+  const extra = sampleStart && !plain && START_QUERY[route] ? `&${START_QUERY[route]()}` : '';
+  await page.goto(`${BASE}/?dev=${extra}#/${route}`, { waitUntil: 'domcontentloaded' });
   await waitForStudio(page);
   await dismissOverlays(page);
   await page.evaluate(() => window.scrollTo(0, 0));
