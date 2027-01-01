@@ -1,0 +1,700 @@
+{
+  "version": "1.0",
+  "scenes": [
+    {
+      "id": "b1-hook",
+      "type": "broll",
+      "script_section_id": "b1-hook",
+      "description": "Owner muapi footage with a headline; no app screens.",
+      "start_seconds": 0,
+      "end_seconds": 24.4,
+      "transition_in": "cut with flash",
+      "narrative_role": "establish_context",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "owner muapi clips",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "b1-agenda",
+      "type": "broll",
+      "script_section_id": "b1-agenda",
+      "description": "Owner muapi footage with a headline; no app screens.",
+      "start_seconds": 24.4,
+      "end_seconds": 70.5,
+      "transition_in": "cut with flash",
+      "narrative_role": "establish_context",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "owner muapi clips",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "b1-p1",
+      "type": "text_card",
+      "script_section_id": "b1-p1",
+      "description": "Large headline or price card over dimmed owner footage.",
+      "start_seconds": 70.5,
+      "end_seconds": 82.3,
+      "transition_in": "cut with flash",
+      "narrative_role": "transition",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "owner muapi clips",
+          "source": "provided"
+        }
+      ],
+      "overlay_notes": "Lifetime version only"
+    },
+    {
+      "id": "part1-1",
+      "type": "screen_recording",
+      "script_section_id": "part1-1",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph.",
+      "start_seconds": 82.3,
+      "end_seconds": 161.9,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ],
+      "overlay_notes": "Lifetime version only"
+    },
+    {
+      "id": "part1-2",
+      "type": "screen_recording",
+      "script_section_id": "part1-2",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph.",
+      "start_seconds": 161.9,
+      "end_seconds": 204.3,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ],
+      "overlay_notes": "Lifetime version only"
+    },
+    {
+      "id": "part1-3",
+      "type": "screen_recording",
+      "script_section_id": "part1-3",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 204.3,
+      "end_seconds": 299.3,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ],
+      "overlay_notes": "Lifetime version only"
+    },
+    {
+      "id": "part1-4",
+      "type": "screen_recording",
+      "script_section_id": "part1-4",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 299.3,
+      "end_seconds": 417.5,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ],
+      "overlay_notes": "Lifetime version only"
+    },
+    {
+      "id": "part1-5",
+      "type": "screen_recording",
+      "script_section_id": "part1-5",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph.",
+      "start_seconds": 417.5,
+      "end_seconds": 470.5,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ],
+      "overlay_notes": "Lifetime version only"
+    },
+    {
+      "id": "part1-6",
+      "type": "screen_recording",
+      "script_section_id": "part1-6",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 470.5,
+      "end_seconds": 518.2,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ],
+      "overlay_notes": "Lifetime version only"
+    },
+    {
+      "id": "part1-7",
+      "type": "screen_recording",
+      "script_section_id": "part1-7",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 518.2,
+      "end_seconds": 591.6,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ],
+      "overlay_notes": "Lifetime version only"
+    },
+    {
+      "id": "b1-p2",
+      "type": "text_card",
+      "script_section_id": "b1-p2",
+      "description": "Large headline or price card over dimmed owner footage.",
+      "start_seconds": 591.6,
+      "end_seconds": 602.4,
+      "transition_in": "cut with flash",
+      "narrative_role": "transition",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "owner muapi clips",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part2-1",
+      "type": "screen_recording",
+      "script_section_id": "part2-1",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph.",
+      "start_seconds": 602.4,
+      "end_seconds": 680.3,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part2-2",
+      "type": "screen_recording",
+      "script_section_id": "part2-2",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 680.3,
+      "end_seconds": 824.1,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part2-3",
+      "type": "screen_recording",
+      "script_section_id": "part2-3",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 824.1,
+      "end_seconds": 941.8,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part2-4",
+      "type": "screen_recording",
+      "script_section_id": "part2-4",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 941.8,
+      "end_seconds": 1034.5,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part2-5",
+      "type": "screen_recording",
+      "script_section_id": "part2-5",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 1034.5,
+      "end_seconds": 1118.0,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part2-6",
+      "type": "screen_recording",
+      "script_section_id": "part2-6",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 1118.0,
+      "end_seconds": 1238.9,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "b1-p3",
+      "type": "text_card",
+      "script_section_id": "b1-p3",
+      "description": "Large headline or price card over dimmed owner footage.",
+      "start_seconds": 1238.9,
+      "end_seconds": 1249.4,
+      "transition_in": "cut with flash",
+      "narrative_role": "transition",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "owner muapi clips",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part3-1",
+      "type": "screen_recording",
+      "script_section_id": "part3-1",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph.",
+      "start_seconds": 1249.4,
+      "end_seconds": 1338.2,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part3-2",
+      "type": "screen_recording",
+      "script_section_id": "part3-2",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 1338.2,
+      "end_seconds": 1435.0,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part3-3",
+      "type": "screen_recording",
+      "script_section_id": "part3-3",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 1435.0,
+      "end_seconds": 1558.2,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part3-4",
+      "type": "screen_recording",
+      "script_section_id": "part3-4",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 1558.2,
+      "end_seconds": 1627.1,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part3-5",
+      "type": "screen_recording",
+      "script_section_id": "part3-5",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 1627.1,
+      "end_seconds": 1729.1,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part3-6",
+      "type": "screen_recording",
+      "script_section_id": "part3-6",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 1729.1,
+      "end_seconds": 1835.4,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "b1-p4",
+      "type": "text_card",
+      "script_section_id": "b1-p4",
+      "description": "Large headline or price card over dimmed owner footage.",
+      "start_seconds": 1835.4,
+      "end_seconds": 1847.0,
+      "transition_in": "cut with flash",
+      "narrative_role": "transition",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "owner muapi clips",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part4-1",
+      "type": "screen_recording",
+      "script_section_id": "part4-1",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph.",
+      "start_seconds": 1847.0,
+      "end_seconds": 1921.9,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part4-2",
+      "type": "screen_recording",
+      "script_section_id": "part4-2",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 1921.9,
+      "end_seconds": 2076.0,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part4-3",
+      "type": "screen_recording",
+      "script_section_id": "part4-3",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 2076.0,
+      "end_seconds": 2241.4,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part4-4",
+      "type": "screen_recording",
+      "script_section_id": "part4-4",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 2241.4,
+      "end_seconds": 2373.6,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "b1-p5",
+      "type": "text_card",
+      "script_section_id": "b1-p5",
+      "description": "Large headline or price card over dimmed owner footage.",
+      "start_seconds": 2373.6,
+      "end_seconds": 2384.4,
+      "transition_in": "cut with flash",
+      "narrative_role": "transition",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "owner muapi clips",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part5-1",
+      "type": "screen_recording",
+      "script_section_id": "part5-1",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph.",
+      "start_seconds": 2384.4,
+      "end_seconds": 2441.1,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part5-2",
+      "type": "screen_recording",
+      "script_section_id": "part5-2",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 2441.1,
+      "end_seconds": 2557.2,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part5-3",
+      "type": "screen_recording",
+      "script_section_id": "part5-3",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 2557.2,
+      "end_seconds": 2676.1,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part5-4",
+      "type": "screen_recording",
+      "script_section_id": "part5-4",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph. Ends on feature cards, 2 s a page, with the new spoken line.",
+      "start_seconds": 2676.1,
+      "end_seconds": 2799.3,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part5-5",
+      "type": "screen_recording",
+      "script_section_id": "part5-5",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph.",
+      "start_seconds": 2799.3,
+      "end_seconds": 2887.7,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "part5-6",
+      "type": "screen_recording",
+      "script_section_id": "part5-6",
+      "description": "App recording is the picture, with the owner muapi clips on story lines. Punch in on the control being used so its text is readable. One short headline per paragraph.",
+      "start_seconds": 2887.7,
+      "end_seconds": 2953.5,
+      "transition_in": "cut with flash",
+      "narrative_role": "evidence",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "app recordings",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "b1-one",
+      "type": "broll",
+      "script_section_id": "b1-one",
+      "description": "Owner muapi footage with a headline; no app screens.",
+      "start_seconds": 2953.5,
+      "end_seconds": 2981.6,
+      "transition_in": "cut with flash",
+      "narrative_role": "establish_context",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "owner muapi clips",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "b1-offer",
+      "type": "text_card",
+      "script_section_id": "b1-offer",
+      "description": "Large headline or price card over dimmed owner footage.",
+      "start_seconds": 2981.6,
+      "end_seconds": 3043.8,
+      "transition_in": "cut with flash",
+      "narrative_role": "establish_context",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "owner muapi clips",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "b1-qa",
+      "type": "broll",
+      "script_section_id": "b1-qa",
+      "description": "Owner muapi footage with a headline; no app screens.",
+      "start_seconds": 3043.8,
+      "end_seconds": 3096.2,
+      "transition_in": "cut with flash",
+      "narrative_role": "establish_context",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "owner muapi clips",
+          "source": "provided"
+        }
+      ]
+    },
+    {
+      "id": "b1-close",
+      "type": "text_card",
+      "script_section_id": "b1-close",
+      "description": "Large headline or price card over dimmed owner footage.",
+      "start_seconds": 3096.2,
+      "end_seconds": 3118.6,
+      "transition_in": "cut with flash",
+      "narrative_role": "call_to_action",
+      "required_assets": [
+        {
+          "type": "video",
+          "description": "owner muapi clips",
+          "source": "provided"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "anchor_rules": "App recordings stay primary in part scenes; no full-screen cover while a control is being shown",
+    "support_rules": "One headline on screen at a time; captions always",
+    "safe_zones": "Captions bottom 12%; headlines top 20%",
+    "variant_rules": "16:9 only. Monthly drops part one and renumbers",
+    "overlay_density_limits": "Headline under 3.2 s"
+  }
+}
