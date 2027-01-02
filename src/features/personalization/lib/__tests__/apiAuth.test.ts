@@ -35,7 +35,8 @@ describe('personalization api auth', () => {
     setTimeout(() => ctl.abort(), 100)
     await expect(p).rejects.toMatchObject({ name: 'AbortError' })
     expect(Date.now() - t).toBeLessThan(1500)
-    // Any call that did reach the native fetch carried the aborted signal and no token.
+    // The aborted request is still handed to the native fetch, but only with the aborted signal and no token (it never reaches a server).
+    expect(native).toHaveBeenCalled()
     for (const call of native.mock.calls as any[][]) {
       const init = call[1]
       expect(init?.signal?.aborted).toBe(true)
