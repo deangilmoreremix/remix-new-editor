@@ -70,7 +70,7 @@ const host = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/i, '').replace
 
 const COLS = 'lg:grid-cols-[150px_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_110px_80px_220px]';
 
-export function renderProspectTable({ links = [], contacts = [], stats = null, filter = 'all', setFilter = () => {}, total = links.length, onAddProspects = () => {}, share = () => {}, menu = () => [], remove = null } = {}) {
+export function renderProspectTable({ links = [], contacts = [], stats = null, filter = 'all', setFilter = () => {}, total = links.length, onAddProspects = () => {}, share = () => {}, menu = () => [], remove = null, savedProfileName = () => '' } = {}) {
   const box = el('div', 'flex flex-col gap-4');
   box.setAttribute('data-outreach-prospect-table', '');
   const generated = links.filter((l) => l.link).length;
@@ -119,6 +119,9 @@ export function renderProspectTable({ links = [], contacts = [], stats = null, f
     const company = el('div', 'truncate text-sm text-white/80', c.company || l.company || '');
     const site = el('div', 'flex min-w-0 flex-col items-start gap-1 text-sm');
     if (c.website) { const a = el('a', 'max-w-full truncate text-primary hover:underline', host(c.website)); a.href = /^https?:\/\//.test(c.website) ? c.website : `https://${c.website}`; a.target = '_blank'; a.rel = 'noopener noreferrer'; site.appendChild(a); }
+    // The owner's saved Video Pages profile of this prospect's business (approved items only; the studio decides what may be shown). Display only.
+    const saved = c.website ? String(savedProfileName(c) || '').trim() : '';
+    if (saved) { const chip = el('span', 'inline-flex max-w-full truncate rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-bold text-emerald-300', `Saved Video Pages profile: ${saved}`); chip.setAttribute('data-shared-profile', String(c.id || l.contactId || '')); site.appendChild(chip); }
     // Sendspark's orange fallback indicator: this prospect's video shows the fallback website.
     if (l.site === 'fallback') {
       const f = el('span', 'inline-flex rounded-full border border-orange-400/40 bg-orange-400/10 px-2 py-0.5 text-[10px] font-bold text-orange-300', 'Fallback');
