@@ -27,6 +27,7 @@ describe('PageImage optimise (VP-128)', () => {
   it('uses the resize route with six widths when optimise is yes', () => {
     const img = mount({ optimise: 'yes' });
     expect(img.getAttribute('src')).toContain('/.netlify/images?url=');
+    expect(img.getAttribute('srcset')).not.toBeNull();
     expect(img.getAttribute('srcset').split(',')).toHaveLength(6);
   });
   it('falls back to the original link if the resize route fails', () => {
