@@ -1219,7 +1219,7 @@ Record once, greet every contact by name in your own voice, and add a booking bu
 | Approved details for pages and messages | Prospects step > Research > a prospect's Details > 'Details for pages and messages'. Nine details (price, headline, call-to-action text, booking link, purchase link, phone, email, address, brand colour). Pick a value found on their website, or type one, then… |
 | Batch reliability | Generate step. With prospects approved in the campaign review, 'Generate campaign' (or 'Regenerate N approved and republish') covers only the approved ones and a note lists the skipped prospects and the reason (changed since approved, needs an asset, failed,… |
 | Draft pages for the ticked prospects (Personal pages card) | After the campaign is made, the Personal pages card lists every prospect with a table: a draft page per prospect (click Make draft pages, or Make/Update personal page on one row), the thumbnail that will be that prospect's own video picture, the approved deta… |
-| Saved Video Pages profile on a prospect (Generated videos list) | When a prospect's website matches a business you saved to your clients from Video Pages (Save to my clients), their row in the Generated videos list shows a green chip, Saved Video Pages profile, with the saved business name. Studio opening also pulls your sa… |
+| Saved Video Pages profile on a prospect (Generated videos list) | When a prospect's website matches a business you saved to your clients from Video Pages (Save to my clients), their row in the Generated videos list shows a green chip, Saved Video Pages profile, with the saved business name. Two businesses on one shared host… |
 
 ### Find My Brand
 
